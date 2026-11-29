@@ -1,7 +1,7 @@
 import { runtime as __kirana_runtime } from "@kirana-style/core/internal";
 const __k = /* @__PURE__ */ __kirana_runtime("k", "className");
 
-import paddingOf, { reexported, value, notExported } from "./exports"
+
 import Anonymous from "./anonymous"
 import { asserted } from "./assertions"
 
@@ -12,20 +12,20 @@ const withMethod = { method() { return 1 } }
 const withGetter = { get value() { return 1 } }
 const withPrivate = class { #x = 1 }
 const spreadArray = [...["a", "b"], ...holes]
-const functionExpression = function (size: number) { return `${size}rem` }
-const optional = { deep: { value: "3px" } } as { deep?: { value: string } } | undefined
-const nothing = undefined as { value: string } | undefined
+
+
+
 enum Numbers { Zero, One, Five = 5, Six, "Quoted" = "q" }
 enum Computed { [`template`] = "t" }
 enum NonLiteral { Runtime = Math.random() }
-const numericObject = { 1: "one", 2.5: "twoAndHalf" }
-const logical = (a: string | undefined) => a ?? "fallback"
-const conditional = (on: boolean) => (on ? "yes" : "no")
-const plus = (value: string) => +value
+
+
+
+
 const loweredObject = (value: string) => ({ "quoted": value, 3: value })
 const loweredArray = (value: string) => [value, ...[value]]
-const loweredCall = (value: number) => paddingOf(value)
-const loweredAs = (value: string) => (value as string) satisfies string
+
+
 const loweredNonFunctionCall = (value: number) => value(1)
 const loweredBadUnary = (value: number) => void value
 const loweredSpreadCall = (value: number[]) => Math.max(...value)

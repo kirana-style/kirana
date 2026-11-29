@@ -10,9 +10,9 @@ import { parts, spreadParts } from "./parts"
 const side = Math.random() > 0.5 ? "left" : "right"
 const extra = Math.random() > 0.5 ? { color: "red" } : {}
 
-const keyed = { display: "grid", [side]: 0 }
-const spread = { display: "grid", ...extra }
-const again = keyed
+
+
+
 
 export const local = ""
 export const spreads = ""

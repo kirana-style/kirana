@@ -3,7 +3,7 @@ const __k = /* @__PURE__ */ __kirana_runtime("k", "className");
 
 
 const group = ({"name": "group", "anchor": "krYXFN"})
-const media = "@media (width >= 48rem)"
+
 const handle = "k50_D9ur"
 
 export function Edge({ on, value, list }: { on: boolean; value: string; list: string[] }) {

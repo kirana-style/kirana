@@ -2083,6 +2083,16 @@ the implementation tracker names its evidence.
   author's and stays, as does one read only in a type. The compiled module no longer names the modules
   dropped from it, so a host that walks imports finds them through the transform's `dependencies`
   (the plugins register those for their watchers already).
+- **Amended (2026-11-29, KF-146):** the code a style was written from goes too. A top-level
+  `const` that is not exported, holds no compiled style, and is read only inside folded code or inside
+  another such declaration is removed when its initializers only build values: the syntax above, or a
+  call of a project function the evaluator applied at build time, which lowers only a single `return`
+  of reads, literals and such calls and so acts on nothing. Its reads then keep no import. A bundler
+  keeps a property read or a call it cannot prove free of effects, so a style module written once for
+  every base (`opacity: { ...when(overlay.starting, 0) }`) kept its helper and every state vocabulary
+  it named in kirana-ui's site (70 KB in a chunk every page loads) after its styles had become class
+  strings. A declaration holding a compiled style stays: it is a class string a bundler drops, and its
+  handle is what puts the style in the build.
 - **Elaborated in:** [10-compiler-architecture](./10-compiler-architecture.md#source-rewrite).
 
 ### D-119 — A component's physical side that beats a caller's logical one is reported

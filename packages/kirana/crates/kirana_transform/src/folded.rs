@@ -1,24 +1,95 @@
-//! Imports the compiler folded away (D-118): when every read of an import's bindings is inside an
-//! edit that writes none of it back, and the module it names does nothing when it loads, the import
-//! goes too, so a bundler does not resolve and load a token module only to drop it.
+//! What the compiler folded away (D-118). A top-level constant whose every read is inside an edit
+//! that writes none of it back, or inside another such constant, goes when building it does nothing
+//! else (KF-146); then an import read only there goes too, when the module it names does nothing when
+//! it loads, so a bundler neither keeps the code a style was written from nor resolves and loads a
+//! token module only to drop it.
 
 use kirana_evaluator::Evaluator;
-use oxc_ast::ast::Statement;
-use oxc_span::GetSpan;
+use oxc_ast::ast::{Statement, VariableDeclarationKind};
+use oxc_semantic::SymbolId;
+use oxc_span::{GetSpan, Span};
 
 use crate::{Edit, Piece};
 
 /// The package Kirana's API comes from: its import is removed by the rewriter.
 const CORE: &str = "@kirana-style/core";
 
-/// An edit removing each import whose bindings the compiler folded away, of a module that can be
-/// left unimported. `edits` are the rewriter's, sorted as `finish_edits` sorts them.
-pub(crate) fn folded_imports(evaluator: &Evaluator<'_, '_, '_>, edits: &[Edit]) -> Vec<Edit> {
+/// An edit removing each top-level constant and each import whose bindings the compiler folded away.
+/// `edits` are the rewriter's, sorted as `finish_edits` sorts them.
+pub(crate) fn folded(evaluator: &Evaluator<'_, '_, '_>, edits: &[Edit]) -> Vec<Edit> {
+    let removed = folded_constants(evaluator, edits);
+    let mut folded: Vec<Edit> =
+        removed.iter().map(|span| Edit { start: span.start, end: span.end, ..Edit::default() }).collect();
+    folded.extend(folded_imports(evaluator, edits, &removed));
+    folded
+}
+
+/// The start of each read of `symbols`.
+fn reads(evaluator: &Evaluator<'_, '_, '_>, symbols: impl IntoIterator<Item = SymbolId>) -> Vec<u32> {
     let parsed = evaluator.parsed();
     let scoping = parsed.semantic.scoping();
     let nodes = parsed.semantic.nodes();
-    let mut removed = Vec::new();
-    for statement in &parsed.program.body {
+    symbols
+        .into_iter()
+        .flat_map(|symbol| scoping.get_resolved_reference_ids(symbol))
+        .map(|reference| nodes.kind(scoping.get_reference(*reference).node_id()).span().start)
+        .collect()
+}
+
+/// Whether there are reads and none of them is left in the output.
+fn all_folded(reads: &[u32], edits: &[Edit], removed: &[Span]) -> bool {
+    !reads.is_empty()
+        && reads.iter().all(|&at| !kept(edits, at) || removed.iter().any(|span| span.start <= at && at < span.end))
+}
+
+/// The top-level `const` declarations nothing reads any longer (KF-146): not exported, holding no
+/// compiled style, every binding read, every read folded away or inside another declaration that
+/// goes, and every initializer only building its value ([`Evaluator::builds_only`]). Repeated until no more go, as a constant read only
+/// by another one goes with it. A component's script block keeps every one, as it keeps its imports:
+/// its template reads bindings the compiler never sees.
+fn folded_constants(evaluator: &Evaluator<'_, '_, '_>, edits: &[Edit]) -> Vec<Span> {
+    if kirana_frontend::sfc::is_block_id(evaluator.context().path) {
+        return Vec::new();
+    }
+    let mut removed: Vec<Span> = Vec::new();
+    loop {
+        let before = removed.len();
+        for statement in &evaluator.parsed().program.body {
+            let Statement::VariableDeclaration(declaration) = statement else { continue };
+            if declaration.kind != VariableDeclarationKind::Const
+                || declaration.declare
+                || removed.contains(&declaration.span)
+                // One holding a style the compiler wrote stays: it is a class string a bundler drops
+                // by itself, and its handle is what puts the style in the build.
+                || edits.iter().any(|edit| declaration.span.start <= edit.start && edit.end <= declaration.span.end)
+            {
+                continue;
+            }
+            let symbols = declaration
+                .declarations
+                .iter()
+                .flat_map(|declarator| declarator.id.get_binding_identifiers())
+                .filter_map(|identifier| identifier.symbol_id.get());
+            if all_folded(&reads(evaluator, symbols), edits, &removed)
+                && declaration
+                    .declarations
+                    .iter()
+                    .all(|declarator| declarator.init.as_ref().is_some_and(|init| evaluator.builds_only(init)))
+            {
+                removed.push(declaration.span);
+            }
+        }
+        if removed.len() == before {
+            return removed;
+        }
+    }
+}
+
+/// An edit removing each import whose bindings the compiler folded away, or read only in the
+/// constants `removed`, of a module that can be left unimported.
+fn folded_imports(evaluator: &Evaluator<'_, '_, '_>, edits: &[Edit], removed: &[Span]) -> Vec<Edit> {
+    let mut imports = Vec::new();
+    for statement in &evaluator.parsed().program.body {
         let Statement::ImportDeclaration(import) = statement else { continue };
         // A side-effect import (`import "./reset.css"`) is there for loading the module.
         let Some(specifiers) = import.specifiers.as_ref().filter(|specifiers| !specifiers.is_empty()) else { continue };
@@ -26,21 +97,12 @@ pub(crate) fn folded_imports(evaluator: &Evaluator<'_, '_, '_>, edits: &[Edit]) 
         if import.import_kind.is_type() {
             continue;
         }
-        let mut reads = specifiers
-            .iter()
-            .filter_map(|specifier| specifier.local().symbol_id.get())
-            .flat_map(|symbol| scoping.get_resolved_reference_ids(symbol))
-            .map(|reference| nodes.kind(scoping.get_reference(*reference).node_id()).span().start);
-        let mut any = false;
-        let folded = reads.all(|at| {
-            any = true;
-            !kept(edits, at)
-        });
-        if any && folded && evaluator.import_droppable(source) {
-            removed.push(Edit { start: import.span.start, end: import.span.end, ..Edit::default() });
+        let symbols = specifiers.iter().filter_map(|specifier| specifier.local().symbol_id.get());
+        if all_folded(&reads(evaluator, symbols), edits, removed) && evaluator.import_droppable(source) {
+            imports.push(Edit { start: import.span.start, end: import.span.end, ..Edit::default() });
         }
     }
-    removed
+    imports
 }
 
 /// Whether the source at `at` is still in the output: outside every edit, or inside a range the

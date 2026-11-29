@@ -19,7 +19,7 @@ export function Card({ sx, theme }: { sx?: string; theme: { brand: string } }) {
 }
 const tones = Object.fromEntries([["brand", "navy"]]) as { brand: string }
 export const fromRuntime = (on: boolean) => /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k50_OuAg", "--k50", (on ? tones.brand : "red")))
-const Object2 = { fromEntries: (x: unknown) => x }
+
 export const notGlobal = ""
 export function Shadowed({ Object }: { Object: { assign: () => string } }) {
   return /* @__PURE__ */ __k.cx((Object.assign()))

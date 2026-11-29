@@ -65,7 +65,7 @@ pub fn transform(evaluator: &Evaluator<'_, '_, '_>, maps: bool) -> TransformOutp
     let source = parsed.source;
     let mut diagnostics = std::mem::take(&mut visitor.diagnostics);
     let mut edits = visitor.finish_edits();
-    edits.extend(folded::folded_imports(evaluator, &edits));
+    edits.extend(folded::folded(evaluator, &edits));
     edits.sort_by(|a, b| a.start.cmp(&b.start).then(b.end.cmp(&a.end)));
     let runtime_needed = visitor.runtime_needed;
     let anchors = std::mem::take(&mut visitor.anchors);

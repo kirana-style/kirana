@@ -1,0 +1,46 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.atoms {
+  .k0_HV2H {
+    padding: 1rem;
+  }
+  .k5_wwfA {
+    margin: 0;
+  }
+  .kf_GvB4 {
+    border-width: 1px;
+  }
+  .kk_hzJB {
+    border-color: red;
+  }
+  .kJ_iExv {
+    gap: 1rem;
+  }
+  .k50_W0yl {
+    color: black;
+  }
+  .k88_tIfm {
+    opacity: 1;
+  }
+  .k8f_jXCf {
+    outline-width: var(--k8f);
+  }
+  .kaP_tIfm {
+    z-index: 1;
+  }
+  .kap_oD60 {
+    translate: 0;
+  }
+  .k0-NCc5_x79H:where([data-style=vega]) {
+    padding: 1.5rem;
+  }
+  .k88-8wwh_oD60:where([data-ending-style]), .k88-NS0g_oD60:where([data-entering]), .k88-w1ZK_oD60:where([data-exiting]), .k88-uDOx_oD60:where([data-starting-style]) {
+    opacity: 0;
+  }
+  .kap-NS0g_WcNy:where([data-entering]), .kap-uDOx_WcNy:where([data-starting-style]) {
+    translate: 2.5rem 0;
+  }
+  .k50-hZpy_mjaJ:where([data-style=nova]) {
+    color: navy;
+  }
+}
