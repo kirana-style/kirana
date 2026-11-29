@@ -86,7 +86,8 @@ select.child(target: string): SelectTarget
 
 Top-level keys that style elements below this one, in a layer their own styles
 beat. A target is one compound selector: an element name, classes, attribute
-selectors and pseudo-classes.
+selectors and pseudo-classes. A condition key inside a target's style is the state
+of the element carrying it; write it with `&` before it (`"&:hover"`) to say so.
 [Contextual styles](/docs/styling/contextual).
 
 ## `keyframes(frames)`

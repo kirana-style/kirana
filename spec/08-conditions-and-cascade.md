@@ -22,8 +22,9 @@ opposite behaviour produced a real bug in the StyleX port
 | **Relation**     | `field.within(":hover")`, `field.after(":checked")`, `field.before()`                   | `.k…:where(.kr…:hover *)`, `.k…:where(.kr…:checked ~ *)`, `.k…:where(:has(~ .kr…))` |
 
 A key may combine selector conditions in one string: `"[aria-haspopup]:active"` is the condition set
-`{ [aria-haspopup], :active }`, exactly as if the two were nested (D-038). A key that is not a CSS
-property, a recognised condition string, or a condition value is `unknown-condition`.
+`{ [aria-haspopup], :active }`, exactly as if the two were nested (D-038). Under a `select` target a
+selector key may begin with `&` (`"&:hover"`), the same condition set (KRN-CAS-006, D-098). A key that is
+not a CSS property, a recognised condition string, or a condition value is `unknown-condition`.
 Nesting conditions means **and**. A condition set is normalized — sorted and deduplicated — so
 `{ [md]: { ":hover": v } }` and `{ ":hover": { [md]: v } }` produce the same atom.
 
@@ -266,6 +267,11 @@ custom-property assignments, which StyleX left unlayered (U3).
 `kirana.atoms`, any style the target element applies to itself wins, whatever its conditions (D-016).
 Targets are one compound selector: an optional element name, classes, attribute selectors and
 pseudo-classes (`span:last-child`, `a:hover`, `svg.ts-chart`; D-061) ([06](./06-authoring-api.md#select--contextual-descendant-styles)).
+A condition nested in a target's style is the state of the element carrying the style, as under a
+pseudo-element (KRN-CAS-007). A selector key written there with `&` before it (`"&:hover"`,
+`"&[data-open]"`) says so: it is the condition set of the key without `&`, with the same merge, rank and
+CSS, and is not the `select-state-on-parent` info. `&` joins the selector right after it, so `"& :hover"`
+is `unknown-condition`, as is any `&` key outside a target, where only one element is styled (D-098).
 
 **INFERENCE:** this replaces both StyleX's hand-down custom properties (A8) and Tailwind's
 `[&_svg:not([class*='size-'])]` guard: the guard exists only because Tailwind's parent selector would

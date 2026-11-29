@@ -987,14 +987,14 @@
       },
       "select-state-on-parent": {
         "css": {
-          "raw": 509,
-          "gzip": 269,
-          "brotli": 231
+          "raw": 715,
+          "gzip": 364,
+          "brotli": 307
         },
         "js": {
-          "raw": 500,
-          "gzip": 294,
-          "brotli": 251
+          "raw": 1141,
+          "gzip": 553,
+          "brotli": 475
         }
       },
       "shorthand-atoms": {

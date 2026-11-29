@@ -241,6 +241,9 @@ pub(crate) fn key_at(text: &str, offset: usize) -> Option<Focus> {
     let key = &text[start..end];
     if key.starts_with([':', '@', '[']) {
         Some(Focus::Condition(key.to_owned()))
+    } else if let Some(own) = kirana_ir::own_state(key) {
+        // A key under a target written with `&` (KF-149) compiles as the key without it.
+        Some(Focus::Condition(own.to_owned()))
     } else if key == "base" || key.starts_with("::") {
         None
     } else {

@@ -430,7 +430,8 @@ impl<'a> Evaluator<'_, 'a, '_> {
     /// A pseudo-class nested under a `select` target reads the element carrying the style, not the
     /// target (KF-014, D-061): `[select.child("a")]: { color: { ":hover": x } }` turns the link `x`
     /// while its parent is hovered. Said once per condition key, as an info: the parent's state is
-    /// sometimes meant, and a relation read says so without one.
+    /// sometimes meant, and a key written with `&` before it (`"&:hover"`) says so without one
+    /// (KF-149, D-098).
     fn check_select_state(&self, parsed: &[Condition], target: &Target, span: (u32, u32)) {
         let Target::Contextual { child, selector, .. } = target else { return };
         let state: String = parsed
@@ -444,13 +445,20 @@ impl<'a> Evaluator<'_, 'a, '_> {
             return;
         }
         let call = if *child { "child" } else { "descendant" };
+        // The key's selectors as written, which `&` goes before: `[data-open]:hover`.
+        let written: String = parsed
+            .iter()
+            .filter(|condition| matches!(condition, Condition::Pseudo(_) | Condition::Attribute(_)))
+            .map(Condition::canonical)
+            .collect();
         self.report(
             Code::SelectStateOnParent,
             span,
             format!("`{state}` under select.{call}({selector:?}) is the state of this element, not of the {selector}"),
             Some(&format!(
-                "for the {selector}'s own state, put it in the target: `[select.{call}({:?})]`; for this element's, read it through a relation",
-                format!("{selector}{state}")
+                "for the {selector}'s own state, put it in the target: `[select.{call}({:?})]`; for this element's, write the key with `&` before it: `\"&{}\"`",
+                format!("{selector}{state}"),
+                written
             )),
         );
     }
@@ -625,16 +633,29 @@ impl<'a> Evaluator<'_, 'a, '_> {
                                 None,
                             ),
                         },
-                        Key::Str(key) => match parse_condition_key(&key[..]) {
-                            Ok(parsed) => {
-                                self.check_select_state(&parsed, target, span);
-                                self.nested(name, inner, target, &conditions.with(&parsed), span, parts)
+                        Key::Str(key) => {
+                            // Under a target, `&` before a key says the element's own state is
+                            // meant (KF-149, D-098): the same conditions, without the info.
+                            let contextual = matches!(target, Target::Contextual { .. });
+                            let own = kirana_ir::own_state(key).filter(|_| contextual);
+                            match parse_condition_key(own.unwrap_or(key)) {
+                                Ok(parsed) => {
+                                    if own.is_none() {
+                                        self.check_select_state(&parsed, target, span);
+                                    }
+                                    self.nested(name, inner, target, &conditions.with(&parsed), span, parts)
+                                }
+                                Err(error) => {
+                                    let error = kirana_ir::ConditionError { key: key.to_string(), ..error };
+                                    let help = if contextual {
+                                        kirana_ir::target_condition_help(key)
+                                    } else {
+                                        kirana_ir::condition_help(key)
+                                    };
+                                    self.report(Code::UnknownCondition, span, error.to_string(), help.as_deref());
+                                }
                             }
-                            Err(error) => {
-                                let help = kirana_ir::condition_help(key);
-                                self.report(Code::UnknownCondition, span, error.to_string(), help.as_deref());
-                            }
-                        },
+                        }
                         Key::Conditions(parsed) => {
                             self.check_select_state(parsed, target, span);
                             self.record_relation_reads(parsed, span);

@@ -10,7 +10,7 @@
     },
     "message": "`:hover` under select.child(\"a\") is the state of this element, not of the a",
     "help": [
-      "for the a's own state, put it in the target: `[select.child(\"a:hover\")]`; for this element's, read it through a relation"
+      "for the a's own state, put it in the target: `[select.child(\"a:hover\")]`; for this element's, write the key with `&` before it: `\"&:hover\"`"
     ]
   },
   {
@@ -24,7 +24,63 @@
     },
     "message": "`:focus-visible:hover` under select.descendant(\"svg\") is the state of this element, not of the svg",
     "help": [
-      "for the svg's own state, put it in the target: `[select.descendant(\"svg:focus-visible:hover\")]`; for this element's, read it through a relation"
+      "for the svg's own state, put it in the target: `[select.descendant(\"svg:focus-visible:hover\")]`; for this element's, write the key with `&` before it: `\"&:focus-visible:hover\"`"
+    ]
+  },
+  {
+    "code": "KRN1304",
+    "name": "select-state-on-parent",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 1664,
+      "end": 1686
+    },
+    "message": "`:hover` under select.descendant(\"svg\") is the state of this element, not of the svg",
+    "help": [
+      "for the svg's own state, put it in the target: `[select.descendant(\"svg:hover\")]`; for this element's, write the key with `&` before it: `\"&[data-open]:hover\"`"
+    ]
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1754,
+      "end": 1771
+    },
+    "message": "\"& :hover\": expected a pseudo-class, an attribute selector or an at-rule",
+    "help": [
+      "write `&:hover`, with no space after `&`"
+    ]
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1773,
+      "end": 1789
+    },
+    "message": "\"&:hovr\": :hovr is not a pseudo-class",
+    "help": [
+      "did you mean `&:hover`?"
+    ]
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1835,
+      "end": 1851
+    },
+    "message": "\"&:hover\": expected a pseudo-class, an attribute selector or an at-rule",
+    "help": [
+      "write `:hover`: a condition key is the selector alone, without `&`, except under a `select` target"
     ]
   }
 ]

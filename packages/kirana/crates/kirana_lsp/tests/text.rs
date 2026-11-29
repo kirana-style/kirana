@@ -66,6 +66,10 @@ fn slots_tell_keys_from_values() {
     assert_eq!(slot(r#"css({ color: { [":hover"]: ""#), Slot::Value { property: "color".to_owned() });
     assert_eq!(slot(r#"css({ color: { [card.within(":hover")]: ""#), Slot::Value { property: "color".to_owned() });
     assert_eq!(
+        slot(r#"css({ [select.child("a")]: { color: { "&:hover": ""#),
+        Slot::Value { property: "color".to_owned() }
+    );
+    assert_eq!(
         slot(r#"css({ color: { "@media (width >= 1px)": { ":hover": ""#),
         Slot::Value { property: "color".to_owned() }
     );
