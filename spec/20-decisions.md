@@ -1801,6 +1801,12 @@ the implementation tracker names its evidence.
   `update` and `preset` place items again from the settings, so a choice made for one install would
   be undone by the next; the setting is the one place. Icons stay the project's one library either
   way.
+- **Amended (2026-11-29, KF-147):** a build may be empty, so `styles` can hold what only a project
+  keeping every design installs (a module naming every design, every base's state keys) while a
+  project keeping one installs nothing there. And `flattened.bases` holds the files built for each
+  base alone: beside the build for the project's value and base when the item flattens for an axis,
+  in place of `styles` when it flattens for none, so a file that differs by base alone is written
+  once per base, not once per value and base. With `ui.allDesigns` neither applies.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md).
 
 ### D-111 — The registry runs on its own, and init leaves a project that can run it

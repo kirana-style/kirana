@@ -304,24 +304,37 @@ export const ITEM_SCHEMA: Schema = {
     flattened: {
       type: "object",
       description:
-        "Its style modules flattened for each value of `axis` and each base, in place of `styles`; with `axes`, the files that read one other axis alone, built for each of its values. `axis` and `builds` come together, and `axes` can stand alone.",
+        "Its style modules flattened for each value of `axis` and each base, in place of `styles`; with `bases`, the files built for each base alone; with `axes`, the files that read one other axis alone, built for each of its values. `axis` and `builds` come together, and `bases` and `axes` can stand alone.",
       minProperties: 1,
       dependentRequired: { axis: ["builds"], builds: ["axis"] },
       properties: {
         axis: { type: "string", minLength: 1 },
         builds: {
           type: "object",
+          description:
+            "For each value of `axis`, each base's build, in place of `styles`: an empty build installs nothing there.",
           patternProperties: {
             "^.+$": {
               type: "object",
               patternProperties: {
                 [`^${NAME}$`]: {
                   type: "array",
-                  minItems: 1,
                   items: { $ref: "#/$defs/file" },
                 },
               },
               additionalProperties: false,
+            },
+          },
+          additionalProperties: false,
+        },
+        bases: {
+          type: "object",
+          description:
+            "The files built for each base alone, for a project that keeps one design: with `axis`, installed beside the build for the project's value and base; without, in place of `styles`, where an empty list installs nothing.",
+          patternProperties: {
+            [`^${NAME}$`]: {
+              type: "array",
+              items: { $ref: "#/$defs/file" },
             },
           },
           additionalProperties: false,

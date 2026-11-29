@@ -1,4 +1,5 @@
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -529,6 +530,105 @@ describe("KF-080 kirana-style ui add flattens every axis the registry built for,
     expect(preset.code).toBe(0)
     expect(preset.text).not.toContain("  + ")
     expect(read(cwd, "index.html")).toContain('data-color="neutral"')
+  })
+})
+
+/**
+ * The kit with a module naming every base and every base's states, which only a project keeping
+ * every design reads, and a module built for each base alone (KF-147).
+ */
+const KIT_BY_BASE: Item = {
+  ...KIT,
+  styles: [
+    file("kit/kirana.ts", "every base\n", "lib"),
+    file("kit/states.ts", "every state\n", "lib"),
+  ],
+  flattened: {
+    bases: { base: [file("kit/kirana.ts", "base\n", "lib")], aria: [] },
+  },
+}
+/** The same, flattened for the style too: an empty build for one base, a file for the other. */
+const KIT_BY_STYLE: Item = {
+  ...KIT_BY_BASE,
+  flattened: {
+    axis: "style",
+    builds: {
+      vega: { base: [], aria: [file("kit/aria.ts", "vega aria\n", "lib")] },
+    },
+    bases: { base: [file("kit/kirana.ts", "base\n", "lib")] },
+  },
+}
+
+describe("KF-147 kirana-style ui add takes an empty build and the files built per base", () => {
+  const exists = (cwd: string, name: string) => existsSync(path.join(cwd, name))
+
+  it("installs the base's files in place of the styles when the item flattens for no axis", async () => {
+    const kit = { "acme/kit.json": JSON.stringify(KIT_BY_BASE) }
+    const cwd = await installed({ base: "base" }, kit)
+    expect(read(cwd, "src/lib/kit/kirana.ts")).toBe("base\n")
+    expect(exists(cwd, "src/lib/kit/states.ts")).toBe(false)
+    expect(read(cwd, "src/lib/kit/tokens.ts")).toBe(
+      "export const tokens = {}\n"
+    )
+    expect(readLockfile(cwd).items["@acme/kit"]!.design).toBe("base=base")
+    // An empty list installs nothing in place of the styles.
+    const aria = await installed({ base: "aria" }, kit)
+    expect(exists(aria, "src/lib/kit/kirana.ts")).toBe(false)
+    expect(exists(aria, "src/lib/kit/states.ts")).toBe(false)
+    expect(readLockfile(aria).items["@acme/kit"]!.design).toBe("base=aria")
+    // No base: the styles as written.
+    const baseless = await installed(
+      { framework: "react" },
+      {
+        ...kit,
+        "acme/button.json": JSON.stringify({
+          ...BUTTON,
+          frameworks: undefined,
+        }),
+      }
+    )
+    expect(read(baseless, "src/lib/kit/kirana.ts")).toBe("every base\n")
+    expect(read(baseless, "src/lib/kit/states.ts")).toBe("every state\n")
+    expect(readLockfile(baseless).items["@acme/kit"]!.design).toBeUndefined()
+  })
+
+  it("installs them beside the style's build, which may be empty, and neither for a style it did not build", async () => {
+    const kit = { "acme/kit.json": JSON.stringify(KIT_BY_STYLE) }
+    const cwd = await installed(
+      { base: "base", design: { style: "vega" } },
+      kit
+    )
+    expect(read(cwd, "src/lib/kit/kirana.ts")).toBe("base\n")
+    expect(exists(cwd, "src/lib/kit/states.ts")).toBe(false)
+    expect(readLockfile(cwd).items["@acme/kit"]!.design).toBe(
+      "style=vega, base=base"
+    )
+    // A build and no list for the base: the build alone.
+    const aria = await installed(
+      { base: "aria", design: { style: "vega" } },
+      kit
+    )
+    expect(read(aria, "src/lib/kit/aria.ts")).toBe("vega aria\n")
+    expect(exists(aria, "src/lib/kit/kirana.ts")).toBe(false)
+    expect(readLockfile(aria).items["@acme/kit"]!.design).toBe("style=vega")
+    // A style the registry did not build: the styles as written, the base's files with them not.
+    const preset = await run(cwd, "preset", code(0, 0), "--no-check")
+    expect(preset.code).toBe(0)
+    expect(preset.text).toContain("  + src/lib/kit/states.ts\n")
+    expect(read(cwd, "src/lib/kit/kirana.ts")).toBe("every base\n")
+    expect(readLockfile(cwd).items["@acme/kit"]!.design).toBeUndefined()
+  })
+
+  it("installs the styles as written with ui.allDesigns", async () => {
+    for (const kit of [KIT_BY_BASE, KIT_BY_STYLE]) {
+      const cwd = await installed(
+        { base: "base", design: { style: "vega" }, allDesigns: true },
+        { "acme/kit.json": JSON.stringify(kit) }
+      )
+      expect(read(cwd, "src/lib/kit/kirana.ts")).toBe("every base\n")
+      expect(read(cwd, "src/lib/kit/states.ts")).toBe("every state\n")
+      expect(readLockfile(cwd).items["@acme/kit"]!.design).toBeUndefined()
+    }
   })
 })
 

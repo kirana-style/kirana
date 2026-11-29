@@ -49,6 +49,8 @@ function filesOf(item: Item): [string, RegistryFile][] {
   for (const [value, bases] of Object.entries(item.flattened?.builds ?? {}))
     for (const [base, files] of Object.entries(bases))
       add(`/flattened/builds/${value}/${base}`, files)
+  for (const [base, files] of Object.entries(item.flattened?.bases ?? {}))
+    add(`/flattened/bases/${base}`, files)
   for (const [axis, values] of Object.entries(item.flattened?.axes ?? {}))
     for (const [value, files] of Object.entries(values))
       add(`/flattened/axes/${axis}/${value}`, files)

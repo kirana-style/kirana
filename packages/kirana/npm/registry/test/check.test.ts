@@ -189,6 +189,55 @@ describe("KRN-DX-021 an item", () => {
     ])
   })
 
+  it("takes an empty build, and files built per base, alone or with an axis (KF-147)", () => {
+    const item: Item = {
+      name: "kit",
+      type: "design-system",
+      version: "1.0.0",
+      styles: [file("kit/states.ts", "lib", "every base\n")],
+      flattened: {
+        axis: "style",
+        builds: { vega: { base: [], aria: [] } },
+        bases: {
+          base: [file("kit/kirana.ts", "lib", "base\n")],
+          aria: [],
+        },
+        // A build of a file the item installs for one base alone.
+        axes: {
+          baseColor: { stone: [file("kit/kirana.ts", "lib", "stone\n")] },
+        },
+      },
+    }
+    expect(check(item).problems).toEqual([])
+    const { axis: _, builds: __, ...alone } = item.flattened!
+    expect(check({ ...item, flattened: alone }).problems).toEqual([])
+    expect(
+      check({ ...item, flattened: { bases: { "Not A Base": [] } } }).problems
+    ).toEqual([
+      {
+        pointer: "/flattened/bases/Not A Base",
+        message: "is not allowed here",
+      },
+    ])
+    expect(
+      check({
+        ...item,
+        flattened: {
+          bases: {
+            base: [
+              file("kit/kirana.ts", "lib", "base\n", { hash: hashOf("x\n") }),
+            ],
+          },
+        },
+      }).problems
+    ).toEqual([
+      {
+        pointer: "/flattened/bases/base/0/hash",
+        message: `does not match the content, whose hash is ${hashOf("base\n")}`,
+      },
+    ])
+  })
+
   it("wants a target on a file of type file, and on no other", () => {
     const item: Item = {
       name: "setup",
