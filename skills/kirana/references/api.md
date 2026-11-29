@@ -104,6 +104,10 @@ const field = relation("field")
 
 css({ [select.descendant("svg")]: { width: "1rem", height: "1rem" } })
 // ranks below the svg's own styles, so an icon that sets its size keeps it.
+css({ [select.child("a:hover")]: { color: "red" } })      // a link while the link is hovered
+css({ [select.child("a")]: { color: { "&:hover": "red" } } }) // a link while this element is hovered
+// a key under a target is this element's state; bare (":hover") it compiles the same with the
+// select-state-on-parent info, and `&` outside a target is unknown-condition.
 ```
 
 ## Tokens, themes and modes

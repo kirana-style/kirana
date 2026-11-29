@@ -170,7 +170,7 @@
     },
     "message": "\"&:active\": expected a pseudo-class, an attribute selector or an at-rule",
     "help": [
-      "write `:active`: a condition key is the selector alone, without `&`"
+      "write `:active`: a condition key is the selector alone, without `&`, except under a `select` target"
     ]
   },
   {

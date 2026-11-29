@@ -29,7 +29,7 @@ export const box = css({
   color: { base: color.ink, ":hover": "#ff0000", "@media (width >= 48rem)": "red" },
   outlineColor: color.wash,
   opacity: { [card.within(":hover")]: 0.5 },
-  [select.child("svg")]: { width: "1rem" },
+  [select.child("svg")]: { width: { base: "1rem", "&:hover": "2rem" } },
   mixBlendMode: color.blend,
   borderColor: "currentcolor",
   zIndex: undefined,
@@ -274,6 +274,9 @@ fn hover_explains_styles_properties_conditions_and_tokens() {
     // A condition key.
     let hovered = hover_text(&f.ok("textDocument/hover", f.at("\":hover\": \"#ff0000\"", 0, 2)));
     assert!(hovered.contains(":where(:hover)"), "{hovered}");
+    // One under a target written with `&` (KF-149): the rules of the key without it, not the site's.
+    let own = hover_text(&f.ok("textDocument/hover", f.at("\"&:hover\": \"2rem\"", 0, 2)));
+    assert!(own.contains("2 declarations") && own.contains(":where(:hover) > :where(svg)"), "{own}");
     // The site itself, a recipe, an sx attribute, a utility string, a variable token read.
     assert!(hover_text(&f.ok("textDocument/hover", f.at("css({\n  display", 0, 1))).contains("`css()`"));
     assert!(hover_text(&f.ok("textDocument/hover", f.at("recipe(", 0, 1))).contains("`recipe()`"));

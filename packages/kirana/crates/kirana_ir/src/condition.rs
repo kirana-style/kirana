@@ -137,29 +137,58 @@ pub fn parse_condition_key(key: &str) -> Result<Vec<Condition>, ConditionError> 
     parse_simple_selectors(trimmed).map_err(|reason| ConditionError { key: key.to_owned(), reason })
 }
 
+/// The selector a condition key under a `select` target writes after `&` (`"&:hover"` → `":hover"`):
+/// the state of the element carrying the style, said so (KF-149, D-098). It means what the key
+/// without `&` means; only the `select-state-on-parent` info, which asks whether the target's state
+/// was meant, is not given. `&` joins the selector it is written before, so `"& :hover"` (a
+/// descendant in nested CSS) is not one.
+pub fn own_state(key: &str) -> Option<&str> {
+    key.trim().strip_prefix('&').filter(|rest| rest.starts_with([':', '[']))
+}
+
 /// The fix for a condition key [`parse_condition_key`] rejects, when one can be named: the at-rule
 /// (`@meda` → `@media`) or pseudo-class (`:hovr` → `:hover`) nearest to a misspelt one
 /// ([`kirana_shared::nearest`]), a pseudo-class written without its colon (`hover`), or the selector
-/// without the `&` that nested CSS writes before it (`&:hover`).
+/// without the `&` that nested CSS writes before it (`&:hover`), which only a key under a `select`
+/// target takes ([`target_condition_help`]).
 pub fn condition_help(key: &str) -> Option<String> {
     let trimmed = key.trim();
     if let Some(rest) = trimmed.strip_prefix('&') {
         let rest = rest.trim();
-        return parse_condition_key(rest)
-            .is_ok()
-            .then(|| format!("write `{rest}`: a condition key is the selector alone, without `&`"));
+        return parse_condition_key(rest).is_ok().then(|| {
+            format!(
+                "write `{rest}`: a condition key is the selector alone, without `&`, except under a `select` target"
+            )
+        });
     }
+    meant_condition(trimmed).map(|meant| kirana_shared::did_you_mean(&meant))
+}
+
+/// [`condition_help`] for a key under a `select` target, where a key may begin with `&`
+/// ([`own_state`]): the fix keeps it (`&:hovr` → `&:hover`), and a space after it is named
+/// (`& :hover` → `&:hover`).
+pub fn target_condition_help(key: &str) -> Option<String> {
+    let Some(rest) = key.trim().strip_prefix('&') else { return condition_help(key) };
+    let rest = rest.trim();
+    if own_state(key).is_none() && parse_condition_key(rest).is_ok() {
+        return Some(format!("write `&{rest}`, with no space after `&`"));
+    }
+    meant_condition(rest).map(|meant| kirana_shared::did_you_mean(&format!("&{meant}")))
+}
+
+/// The key a rejected condition key most likely meant: the nearest at-rule or pseudo-class, or the
+/// pseudo-class written without its colon.
+fn meant_condition(trimmed: &str) -> Option<String> {
     if trimmed.starts_with('@') {
         let word = trimmed.split([' ', '(']).next().unwrap_or_default();
-        let nearest = kirana_shared::nearest(word, ["@media", "@container", "@supports"])?;
-        return Some(kirana_shared::did_you_mean(nearest));
+        return kirana_shared::nearest(word, ["@media", "@container", "@supports"]).map(str::to_owned);
     }
     let word_end = |text: &str| text.find(|c: char| !(c.is_ascii_alphanumeric() || c == '-')).unwrap_or(text.len());
     if trimmed.starts_with(|c: char| c.is_ascii_alphabetic()) {
         let word = &trimmed[..word_end(trimmed)];
         let pseudo = format!(":{}", word.to_ascii_lowercase());
         let meant = if is_pseudo_class(&pseudo) { Some(pseudo.as_str()) } else { nearest_pseudo_class(&pseudo) };
-        return meant.map(|meant| kirana_shared::did_you_mean(&format!("{meant}{}", &trimmed[word.len()..])));
+        return meant.map(|meant| format!("{meant}{}", &trimmed[word.len()..]));
     }
     trimmed.match_indices(':').find_map(|(at, _)| {
         let rest = &trimmed[at + 1..];
@@ -170,7 +199,7 @@ pub fn condition_help(key: &str) -> Option<String> {
         if is_pseudo_class(&name) {
             return None;
         }
-        nearest_pseudo_class(&name).map(kirana_shared::did_you_mean)
+        nearest_pseudo_class(&name).map(str::to_owned)
     })
 }
 

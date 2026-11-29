@@ -1445,9 +1445,15 @@ the implementation tracker names its evidence.
 
 ### D-098 — Two traps a port falls into are said
 
-- **Status:** Accepted (2026-10-24). Answers KF-014 and KF-017.
+- **Status:** Accepted (2026-10-24). Answers KF-014 and KF-017. Amended (2026-11-29, KF-149): a key
+  written with `&` under a target is the element's own state, without the info.
 - **Decision:** a pseudo-class nested under a `select` target is the `select-state-on-parent` info
-  (KRN1304), suggesting the target form (`select.child("a:hover")`). An inline logical inset beside a
+  (KRN1304), suggesting the target form (`select.child("a:hover")`). When the element's own state is
+  meant, a key under the target written with `&` before it (`"&:hover"`, `"&:has(> x)"`) says so: it
+  parses to the conditions of the key without `&` (same merge, rank and CSS) and is not reported; the
+  info's help names this spelling. `&` joins the selector right after it (`"& :hover"` is rejected,
+  with `"&:hover"` as the fix), and outside a target, where one element is styled, a key is the
+  selector alone and `&` stays `unknown-condition`. An inline logical inset beside a
   `translate` or `transform` that moves along x by an amount known at build time is
   `mixed-logical-physical` (KRN1205), unless the translate is written per direction or read from a
   custom property.
@@ -1456,9 +1462,15 @@ the implementation tracker names its evidence.
   `translate: "-50% …"`, each its own width off centre in right-to-left text (the dialog 384px); this
   repository's port had the same, in the dialog, alert dialog, radio dot, carousel, message scroller,
   sidebar rail and two site figures. A nested state keeps its meaning, the parent's, as under a
-  pseudo-element; only the note is new, so it is an info.
+  pseudo-element; only the note is new, so it is an info. The help first sent the parent's state to a
+  relation read, which cannot express it: under a target a read applies to the element carrying the
+  style, and a reader carrying the anchor reads an outer instance (D-101). kirana-ui's field
+  (`has-[>[data-slot=field-content]]:[&>[role=checkbox]]:mt-px`) meant the parent's state and had no
+  silent spelling (KF-149). `&` is nested CSS's word for the element the rule is written on, so it
+  reads as meant; a self call (`select.self(…)`) would have added an API for one key.
 - **Trade-off:** a translate read from a custom property is not judged, so a runtime value that moves
-  along the inline axis goes unreported; a swipe offset, the common case, is physical and right.
+  along the inline axis goes unreported; a swipe offset, the common case, is physical and right. Two
+  spellings now compile to one rule under a target, `":hover"` and `"&:hover"`; only the bare one asks.
 - **Elaborated in:** [06-authoring-api](./06-authoring-api.md),
   [08-conditions-and-cascade](./08-conditions-and-cascade.md).
 

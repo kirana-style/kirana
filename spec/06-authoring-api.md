@@ -259,8 +259,10 @@ A condition nested inside a target's style object is the state of the element ca
 the target, as it is under a pseudo-element (KRN-CAS-007): `[select.child("a")]: { color: { ":hover": x } }`
 colours the link while its parent is hovered. The link's own hover is part of the target,
 `[select.child("a:hover")]`. A pseudo-class nested that way is the `select-state-on-parent` info, since
-a port from Tailwind (`*:hover:`) nearly always means the target's own state; reading the parent's state
-through a relation says so without one (D-098).
+a port from Tailwind (`*:hover:`) nearly always means the target's own state. A key written with `&`
+before it, `{ color: { "&:hover": x } }`, says the element's own state is meant: it compiles exactly as
+`":hover"` does, without the info. `&` is taken only under a target; elsewhere a key is the selector
+alone and `"&:hover"` is `unknown-condition` (D-098).
 
 ## `keyframes()`
 

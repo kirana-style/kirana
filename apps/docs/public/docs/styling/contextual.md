@@ -76,8 +76,22 @@ const nav = css({
 
 Tailwind's `*:hover:text-red-500` means the second. The first compiles, and the
 compiler adds an info (`select-state-on-parent`) suggesting the target form. When
-the parent's state is what you mean, read it through a
-[relation](/docs/styling/relations) and the info goes away.
+the parent's state is what you mean, write the key with `&` before it, as nested
+CSS does, and the info goes away:
+
+```tsx
+const field = css({
+  // A checkbox moves down 1px while the field holds a FieldContent.
+  [select.child('[role="checkbox"]')]: {
+    marginTop: { '&:has(> [data-slot="field-content"])': "1px" },
+  },
+})
+```
+
+Written with `&`, a key compiles to what it does without, under the same
+precedence; it only says which element you meant. `&` belongs to keys under a
+target, where there are two elements to tell apart. On the element itself a key is
+the selector alone, and `&` before it is an error (`unknown-condition`).
 
 A class is for markup you do not write: a chart library's
 `<g class="ts-chart__grid">` offers no other hook. Kirana's own class names are

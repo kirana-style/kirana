@@ -7,8 +7,11 @@
   .k8L-C9M-slFi_u8ni:where([data-open]) :where(svg) {
     rotate: 180deg;
   }
-  .k88-C9M-wPbZ_tIfm:where(:focus-visible:hover) :where(svg) {
+  .k88-C9M-wPbZ_tIfm:where(:focus-visible:hover) :where(svg), .k88-C9M-OrhI_tIfm:where(:hover[data-open]) :where(svg) {
     opacity: 1;
+  }
+  .k9-ZBm-wyeD_eK8R:where(:has(> [data-slot="field-content"])[data-orientation="horizontal"]) > :where([role="checkbox"]) {
+    margin-top: 1px;
   }
 }
 @layer kirana.atoms {

@@ -60,10 +60,11 @@ under it can apply, so it is left out of the stylesheet. Two libraries' states t
 configuration declares apart with `exclusiveAcross` are left out the same way, but
 quietly: nesting them is how a style is written once for every library.
 
-**`select-state-on-parent`**: an info. A pseudo-class nested under a `select`
-target, `[select.child("a")]: { color: { ":hover": … } }`, is the state of the
-element carrying the style. For the link's own hover, write it into the target:
-`[select.child("a:hover")]`.
+**`select-state-on-parent`**: an info. A pseudo-class nested under a target,
+`[select.child("a")]: { color: { ":hover": … } }`, is the state of the element
+carrying the style. For the link's own hover, write it into the target:
+`[select.child("a:hover")]`. When the parent's hover is meant, write the key as
+`"&:hover"`: the same rule, without the info.
 
 **`unsplittable-shorthand`**: a shorthand whose value cannot be split into
 longhands exactly, usually `border: var(--something)`. It stays whole, which means

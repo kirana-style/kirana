@@ -317,13 +317,49 @@ fn a_rejected_condition_names_its_fix() {
         ("hover", "did you mean `:hover`?"),
         ("hovr", "did you mean `:hover`?"),
         ("hover[data-open]", "did you mean `:hover[data-open]`?"),
-        ("&:hover", "write `:hover`: a condition key is the selector alone, without `&`"),
-        ("& [data-open]", "write `[data-open]`: a condition key is the selector alone, without `&`"),
+        (
+            "&:hover",
+            "write `:hover`: a condition key is the selector alone, without `&`, except under a `select` target",
+        ),
+        (
+            "& [data-open]",
+            "write `[data-open]`: a condition key is the selector alone, without `&`, except under a `select` target",
+        ),
     ] {
         assert!(parse_condition_key(key).is_err(), "{key}");
         assert_eq!(condition_help(key).as_deref(), Some(help), "{key}");
     }
     for key in ["md", "&", "& > div", "@layer base", ":zzzzzz", "::befor", "*", "12px", ":hover"] {
         assert_eq!(condition_help(key), None, "{key}");
+    }
+}
+
+/// Under a `select` target a key may begin with `&`, the element's own state said so (KF-149,
+/// D-098): it names the selector after it, which the evaluator parses as the key without `&`. A space after
+/// `&` (a descendant in nested CSS) is not one, and the fix for a rejected key keeps the `&`.
+#[test]
+fn a_key_with_ampersand_under_a_target_is_the_elements_own_state() {
+    for (key, rest) in [
+        ("&:hover", ":hover"),
+        (" &[data-open]:hover ", "[data-open]:hover"),
+        ("&:has(> [data-slot=field-content])", ":has(> [data-slot=field-content])"),
+    ] {
+        assert_eq!(own_state(key), Some(rest), "{key}");
+    }
+    for key in [":hover", "& :hover", "&", "&&:hover", "&.open", "@media (x)"] {
+        assert_eq!(own_state(key), None, "{key}");
+    }
+    for (key, help) in [
+        ("&:hovr", "did you mean `&:hover`?"),
+        ("&[data-open]:focus-visble", "did you mean `&:focus-visible`?"),
+        ("& hovr", "did you mean `&:hover`?"),
+        ("& :hover", "write `&:hover`, with no space after `&`"),
+        ("&  [data-open]", "write `&[data-open]`, with no space after `&`"),
+        (":hovr", "did you mean `:hover`?"),
+    ] {
+        assert_eq!(target_condition_help(key).as_deref(), Some(help), "{key}");
+    }
+    for key in ["&", "&:zzzzzz", "&:hover", "& > div", "md"] {
+        assert_eq!(target_condition_help(key), None, "{key}");
     }
 }

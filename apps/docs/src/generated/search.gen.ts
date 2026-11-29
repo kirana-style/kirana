@@ -1086,7 +1086,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Contextual styles",
     "section": "composition",
     "heading": "A state under a target is the parent's",
-    "text": "A condition nested inside a target's style object reads the element that carries the style, as it does under a pseudo-element. The target's own state goes into the target: Tailwind's means the second. The first compiles, and the compiler adds an info ( ) suggesting the target form. When the parent's state is what you mean, read it through a relation and the info goes away. A class is for markup you do not write: a chart library's offers no other hook. Kirana's own class names are hashes that change with the style, so never target them: read the element through a relation, or give it a data attribute. Anything else is an error ( ), reported once."
+    "text": "A condition nested inside a target's style object reads the element that carries the style, as it does under a pseudo-element. The target's own state goes into the target: Tailwind's means the second. The first compiles, and the compiler adds an info ( ) suggesting the target form. When the parent's state is what you mean, write the key with before it, as nested CSS does, and the info goes away: Written with , a key compiles to what it does without, under the same precedence; it only says which element you meant. belongs to keys under a target, where there are two elements to tell apart. On the element itself a key is the selector alone, and before it is an error ( ). A class is for markup you do not write: a chart library's offers no other hook. Kirana's own class names are hashes that change with the style, so never target them: read the element through a relation, or give it a data attribute. Anything else is an error ( ), reported once."
   },
   {
     "id": "/docs/styling/contextual#when-to-reach-for-it",
@@ -4688,7 +4688,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "API reference",
     "section": "reference",
     "heading": "select.descendant(target)  ·  select.child(target)",
-    "text": "Top-level keys that style elements below this one, in a layer their own styles beat. A target is one compound selector: an element name, classes, attribute selectors and pseudo-classes. Contextual styles ."
+    "text": "Top-level keys that style elements below this one, in a layer their own styles beat. A target is one compound selector: an element name, classes, attribute selectors and pseudo-classes. A condition key inside a target's style is the state of the element carrying it; write it with before it ( ) to say so. Contextual styles ."
   },
   {
     "id": "/docs/reference/api#keyframes-frames",
