@@ -12903,6 +12903,28 @@ its own file. A file that reads two axes stays as written. A value you did not
 build keeps the file as written, and the checks refuse a build that replaces no
 file of the item.
 
+A build can be empty: the project installs nothing in place of `styles` for that
+design and base. `styles` can then hold what only a project keeping every design
+reads, such as a module listing every base's states.
+
+Files that differ by base alone go under `bases`, written once per base rather
+than under every value of the axis. Beside `axis` and `builds`, a base's files
+install with the build for the project's design and base, and not for a design
+you did not build. Without them, a base's files replace `styles`, and an empty
+list installs nothing:
+
+```json
+"flattened": {
+  "bases": {
+    "base": [{ "path": "kit/kirana.ts", "type": "lib", "content": "…", "hash": "sha256-…" }],
+    "aria": []
+  }
+}
+```
+
+With `ui.allDesigns` (`ui init --all-designs`), none of these builds applies:
+`styles` installs as written, with every design.
+
 ## The index
 
 The index is the item named `index`, valid against

@@ -63,8 +63,8 @@ export type Planned = {
   files: RegistryFile[]
   packages: Packages
   /**
-   * The flattened builds it installs, `style=vega` or several (`style=vega, baseColor=stone`); none
-   * when every file is as written.
+   * The flattened builds it installs, `style=vega` or several (`style=vega, baseColor=stone`), with
+   * `base=aria` for the files built for the base alone (KF-147); none when every file is as written.
    */
   design?: string
   /** The icons its files draw inline, read from their library's data (`readIcons`). */
@@ -200,6 +200,16 @@ export function planItem(
       ? undefined
       : // `builds` comes with `axis` (KF-084).
         flattened!.builds![value]?.[base]
+  // The files built for the base alone (KF-147): beside the value's build when the item flattens
+  // for an axis and has one, in place of `styles` when it flattens for none.
+  const forBase =
+    base === undefined || (axis !== undefined && build === undefined)
+      ? undefined
+      : flattened?.bases?.[base]
+  const styles =
+    build === undefined && forBase === undefined
+      ? (item.styles ?? [])
+      : [...(build ?? []), ...(forBase ?? [])]
   // Each file that reads one other axis alone, as the registry built it for the project's value.
   const built = Object.entries(flattened?.axes ?? {}).flatMap(
     ([name, values]) => {
@@ -215,6 +225,7 @@ export function planItem(
   )
   const designs = [
     ...(build === undefined ? [] : [`${axis}=${value}`]),
+    ...(forBase === undefined ? [] : [`base=${base}`]),
     ...built.map((flat) => `${flat.name}=${flat.value}`),
   ]
   return {
@@ -222,11 +233,9 @@ export function planItem(
     template: registryOf(parseReference(key).namespace, settings).template,
     item,
     ...chosen,
-    files: [
-      ...(item.files ?? []),
-      ...(build ?? item.styles ?? []),
-      ...(entry?.files ?? []),
-    ].map((file) => replaced.get(`${file.type}:${file.path}`) ?? file),
+    files: [...(item.files ?? []), ...styles, ...(entry?.files ?? [])].map(
+      (file) => replaced.get(`${file.type}:${file.path}`) ?? file
+    ),
     packages: { ...item.dependencies, ...entry?.dependencies },
     ...(designs.length === 0 ? {} : { design: designs.join(", ") }),
   }

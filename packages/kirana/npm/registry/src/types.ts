@@ -72,13 +72,19 @@ export type Design = {
 }
 
 /**
- * Style modules flattened for each value of `axis` and each base (D-110), and the files built per
- * value of another axis (`axes`). `axis` and `builds` come together; an item with no style modules
- * publishes `axes` alone (KF-084).
+ * Style modules flattened for each value of `axis` and each base (D-110), the files built for each
+ * base alone (`bases`), and the files built per value of another axis (`axes`). `axis` and `builds`
+ * come together; `bases` and `axes` can stand alone (KF-084, KF-147).
  */
 export type Flattened = {
   axis?: string
+  /** A value's build for a base; an empty one installs nothing in place of `styles` (KF-147). */
   builds?: Record<string, Record<string, RegistryFile[]>>
+  /**
+   * The files built for each base alone (KF-147): with `axis`, installed beside the project's
+   * value's build for its base; without, in place of `styles`.
+   */
+  bases?: Record<string, RegistryFile[]>
   /**
    * The files that read one other axis alone, built for each of its values (KF-080): each build
    * replaces the item's file of the same type and path.

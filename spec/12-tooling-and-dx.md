@@ -152,7 +152,7 @@ own checks read, so the format has one definition.
 | setup                | a design system's wiring: the configuration it spreads, the stylesheets the app imports, the styles `<html>` takes, each by `module` and `export` or an `@/registry/` path |
 | font                 | a font item's `family` (the stack a design's tokens write) and `import`, the stylesheet that loads it, from a package in `dependencies`                                    |
 | design               | a design system's axes: the `<html>` attribute, its values (the first the default) and the item each installs (`items`); the axis to flatten; its preset layouts           |
-| flattened            | its style modules flattened for each value of that axis and each base (`builds.vega.base`), which installation takes for the project's design                              |
+| flattened            | its style modules flattened for each value of that axis and each base (`builds.vega.base`), which installation takes for the project's design; files per base (`bases`)    |
 | meta                 | free data, for documentation and provenance                                                                                                                                |
 
 `name`, `type` and `version` are required. A file is `{ path, type, content, hash }`: `type` says
@@ -240,7 +240,9 @@ none its registry's index names as the default for the framework, MUST stop the 
 the item supports; the index is read only then, once per registry, and one that cannot be read
 names no default. An item's style modules MUST be its
 `flattened` build for `ui.design`'s value of the build's axis and the project's base when the item
-has one, and as written otherwise (D-110). Each of its `flattened.axes` MUST then replace, for
+has one, and as written otherwise (D-110); an empty build installs none. The item's `flattened.bases`
+build for the project's base MUST install beside that build, or, for an item that flattens for no
+axis, in place of its style modules (KF-147). Each of its `flattened.axes` MUST then replace, for
 `ui.design`'s value of that axis, each file of the same type and path with the value's build; a
 value without a build keeps the files as written (KF-080). With `ui.allDesigns`, no build is taken. Each file is written in the directory the
 project's `tsconfig.json` (its `extends` and `references` followed) maps its type's alias to, or at
@@ -470,7 +472,7 @@ when given an argument.
 **KRN-DX-025** — The lockfile MUST be `kirana-style.lock.json`, at the project's root:
 `{ lockfileVersion: 1, items }`, each item by `@namespace/name`, with the registry template it came
 from, its version, the framework and base, the builds it was flattened for (`style=vega`, or several:
-`style=vega, baseColor=stone`), and for
+`style=vega, base=base, baseColor=stone`, `base=` naming a build for the base alone), and for
 each installed file, by its path in the project, the hash of the registry's content (`source`), of
 what was written (`written`: the project's own text where `add` kept a file it only reformatted), and,
 for a file whose kind has one, of its code with formatting set aside (`code`, KF-136). A changed

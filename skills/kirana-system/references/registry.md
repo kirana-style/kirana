@@ -131,7 +131,7 @@ if (built.problems.length > 0) throw new Error(built.problems.join("\n"))
 | `frameworks`           | `react`, `vue`, `svelte`, `solid`, `angular`: each base by name, `{ files, dependencies?, registryDependencies? }` |
 | `font`                 | a font item's `{ family, import }`; `import` from a package in `dependencies`                                      |
 | `design`, `setup`      | a design system's axes and presets, and its wiring                                                                 |
-| `flattened`            | style modules built per value of one axis and per base, and files built per value of other axes                    |
+| `flattened`            | style modules built per value of one axis and per base, files per base alone, files per value of other axes        |
 | `meta`                 | anything else, unread                                                                                              |
 
 Each file is `{ path, type, target?, content, hash }`: `target` only on a `file`, and `hash` is
@@ -183,6 +183,12 @@ as the module written does for that value):
 
 `axis` and `builds` come together; `axes` can stand alone. Each axis under `axes` builds its own
 file, never one per combination of axes, and a build must replace a file the item installs.
+
+A build can be empty (`"base": []`): nothing installs in place of `styles`, which can then hold what
+only a project keeping every design reads. Files that differ by base alone go in `bases`
+(`"bases": { "base": [ … ] }`), once per base: with `axis`, installed beside the build for the
+project's value and base, never for a value without one; without `axis`, in place of `styles`.
+`ui.allDesigns` (`ui init --all-designs`) takes none of them and installs `styles`.
 
 ## The index
 
