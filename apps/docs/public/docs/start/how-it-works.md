@@ -38,7 +38,10 @@ express intent: every rule is a single class.
 
 **6 · Rewrite.** `css({ … })` becomes a class string, and `sx` becomes
 `className`. A value known only at runtime becomes either a choice between class
-strings or a custom-property bridge.
+strings or a custom-property bridge. What the styles were written from goes with
+them: a constant or helper only the compiled styles read, and an import read only
+there, are removed, so a bundler does not keep a token or state module for code
+that no longer runs.
 
 ## What reaches the browser
 

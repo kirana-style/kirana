@@ -12,8 +12,8 @@ enum Names {
   Plain = "1px",
   "\uD800" = "2px",
 }
-const keyed = (value: string) => ({ "\uD800": value })
-const templated = (value: string) => `\uD800${value}`
+
+
 
 export const values = /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("kaG_5ath", "--kaG", (lone)), "k6W_eK8R", /* @__PURE__ */ __k.b("k9_ZhSI", "--k9", (fromReexport)), /* @__PURE__ */ __k.b("k6_fYDk", "--k6", (namespaced)), "k1_eK8R")
 

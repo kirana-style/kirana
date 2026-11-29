@@ -3,8 +3,8 @@
 
 // Base UI names `[data-side="left"]` for its popups, so the across rule keeps it apart from React
 // Aria's `[data-entering]`: a popup's slide, written once for both, leaves that pair out.
-const side = '[data-side="left"]'
-const starting = { base: "[data-starting-style]", aria: "[data-entering]" }
+
+
 
 export const popup = ""
 

@@ -2,23 +2,23 @@ import { runtime as __kirana_runtime } from "@kirana-style/core/internal";
 const __k = /* @__PURE__ */ __kirana_runtime("k", "className");
 
 
-const rem = (value: number) => `${value / 4}rem`
+
 function px(value: number) {
   return `${value}px`
 }
-const pick = (on: boolean) => (on ? "block" : "none")
-const both = (a: string, b: string) => a || b
-const shape = (radius: number) => ({ top: `${radius}px`, list: [radius], ...{ extra: 1 }, [`k${radius}`]: radius })
-const nested = (value: number) => rem(value) + " " + px(value)
-const typed = (value: string) => typeof value === "string" && !false
-const minus = (value: number) => -value
-const member = (value: { a: string }) => value.a
-const computed = (value: string[]) => value[0]
+
+
+
+
+
+
+
+
 const unsupported = (value: number) => {
   const doubled = value * 2
   return doubled
 }
-const defaulted = (value = 1) => value
+
 const rest = (...values: number[]) => values
 function* generator() {}
 async function later() {}

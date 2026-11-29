@@ -80,6 +80,17 @@ impl<'a> Evaluator<'_, 'a, '_> {
     }
 
     fn pure_expression(&self, expression: &Expression<'a>) -> bool {
+        self.pure(expression, false)
+    }
+
+    /// Whether evaluating `expression` only builds its value, so that code nothing reads at runtime
+    /// can go (KF-146): what [`top_level_loads`](Self::top_level_loads) accepts, and calls of the
+    /// module's or an imported project function that the evaluator applied at build time.
+    pub fn builds_only(&self, expression: &Expression<'a>) -> bool {
+        self.pure(expression, true)
+    }
+
+    fn pure(&self, expression: &Expression<'a>, applied: bool) -> bool {
         match expression {
             Expression::BooleanLiteral(_)
             | Expression::NullLiteral(_)
@@ -90,47 +101,54 @@ impl<'a> Evaluator<'_, 'a, '_> {
             | Expression::Identifier(_)
             | Expression::ArrowFunctionExpression(_)
             | Expression::FunctionExpression(_) => true,
-            Expression::TemplateLiteral(template) => {
-                template.expressions.iter().all(|inner| self.pure_expression(inner))
-            }
+            Expression::TemplateLiteral(template) => template.expressions.iter().all(|inner| self.pure(inner, applied)),
             Expression::ArrayExpression(array) => array.elements.iter().all(|element| match element {
-                ArrayExpressionElement::SpreadElement(spread) => self.pure_expression(&spread.argument),
+                ArrayExpressionElement::SpreadElement(spread) => self.pure(&spread.argument, applied),
                 ArrayExpressionElement::Elision(_) => true,
-                element => self.pure_expression(element.to_expression()),
+                element => self.pure(element.to_expression(), applied),
             }),
             Expression::ObjectExpression(object) => object.properties.iter().all(|property| match property {
                 ObjectPropertyKind::ObjectProperty(property) => {
-                    self.pure_key(&property.key) && self.pure_expression(&property.value)
+                    self.pure_key(&property.key, applied) && self.pure(&property.value, applied)
                 }
-                ObjectPropertyKind::SpreadProperty(spread) => self.pure_expression(&spread.argument),
+                ObjectPropertyKind::SpreadProperty(spread) => self.pure(&spread.argument, applied),
             }),
             Expression::UnaryExpression(unary) => {
-                unary.operator != UnaryOperator::Delete && self.pure_expression(&unary.argument)
+                unary.operator != UnaryOperator::Delete && self.pure(&unary.argument, applied)
             }
             Expression::BinaryExpression(binary) => {
-                self.pure_expression(&binary.left) && self.pure_expression(&binary.right)
+                self.pure(&binary.left, applied) && self.pure(&binary.right, applied)
             }
             Expression::LogicalExpression(logical) => {
-                self.pure_expression(&logical.left) && self.pure_expression(&logical.right)
+                self.pure(&logical.left, applied) && self.pure(&logical.right, applied)
             }
             Expression::ConditionalExpression(conditional) => {
-                self.pure_expression(&conditional.test)
-                    && self.pure_expression(&conditional.consequent)
-                    && self.pure_expression(&conditional.alternate)
+                self.pure(&conditional.test, applied)
+                    && self.pure(&conditional.consequent, applied)
+                    && self.pure(&conditional.alternate, applied)
             }
-            Expression::StaticMemberExpression(member) => self.pure_expression(&member.object),
+            Expression::StaticMemberExpression(member) => self.pure(&member.object, applied),
             Expression::ComputedMemberExpression(member) => {
-                self.pure_expression(&member.object) && self.pure_expression(&member.expression)
+                self.pure(&member.object, applied) && self.pure(&member.expression, applied)
             }
-            Expression::ParenthesizedExpression(inner) => self.pure_expression(&inner.expression),
-            Expression::TSAsExpression(inner) => self.pure_expression(&inner.expression),
-            Expression::TSSatisfiesExpression(inner) => self.pure_expression(&inner.expression),
-            Expression::TSNonNullExpression(inner) => self.pure_expression(&inner.expression),
-            // Kirana's own calls (`defineTokens`, `css`, a recipe or relation method) are compiled.
+            Expression::ParenthesizedExpression(inner) => self.pure(&inner.expression, applied),
+            Expression::TSAsExpression(inner) => self.pure(&inner.expression, applied),
+            Expression::TSSatisfiesExpression(inner) => self.pure(&inner.expression, applied),
+            Expression::TSNonNullExpression(inner) => self.pure(&inner.expression, applied),
+            // Kirana's own calls (`defineTokens`, `css`, a recipe or relation method) are compiled. With
+            // `applied`, so is a call of a project function the evaluator applied to a value known at
+            // build time: it lowers only a single `return` of reads, literals and such calls, which
+            // acts on nothing (KF-146).
             Expression::CallExpression(call) => {
-                matches!(self.quietly(|| self.eval(&call.callee)), Value::Api(_) | Value::Method(_) | Value::Recipe(_))
+                let callee = self.quietly(|| self.eval(&call.callee));
+                let compiled = match callee {
+                    Value::Api(_) | Value::Method(_) | Value::Recipe(_) => true,
+                    Value::Function(_) => applied && self.quietly(|| self.eval(expression)).is_static(),
+                    _ => false,
+                };
+                compiled
                     && call.arguments.iter().all(|argument| match argument.as_expression() {
-                        Some(argument) => self.pure_expression(argument),
+                        Some(argument) => self.pure(argument, applied),
                         None => false,
                     })
             }
@@ -138,7 +156,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
         }
     }
 
-    fn pure_key(&self, key: &PropertyKey<'a>) -> bool {
-        key.as_expression().is_none_or(|key| self.pure_expression(key))
+    fn pure_key(&self, key: &PropertyKey<'a>, applied: bool) -> bool {
+        key.as_expression().is_none_or(|key| self.pure(key, applied))
     }
 }

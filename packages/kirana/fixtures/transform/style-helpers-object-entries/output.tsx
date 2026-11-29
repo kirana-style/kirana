@@ -4,32 +4,24 @@ const __k = /* @__PURE__ */ __kirana_runtime("k", "className");
 
 const radius = ({"lg": "0.5rem", "md": "0.375rem"})
 const ctx = ({"gap": "var(--kvFN39)"})
-const vega = '[data-style="vega"]'
+
 const wide = "@media (min-width: 40rem)"
 
 // A value per style, built from one table of them (KF-053): every input is known at build time,
 // so the corners compile to atoms instead of runtime variables.
-const END = { base: radius.lg, [vega]: radius.md, [wide]: "1rem" } as const
-const perStyle = (value: (r: string) => string) =>
-  Object.fromEntries(Object.entries(END).map(([key, r]) => [key, value(r)]))
+
+
 // Keys, values, the index, a function expression, a block body, a missing element, and a callback
 // that reads the helper's parameter.
-const sides = (unit: string) =>
-  Object.fromEntries(Object.keys({ top: 1, left: 2 }).map((side, index) => [side, `${index}${unit}`]))
-const widths = (scale: number) =>
-  Object.values({ a: 1, b: 2 }).map(function (n) {
-    return n * scale
-  })
-const firstOf = (pairs: string[][]) => pairs.map(([, second]) => second)
-const orSolid = (pairs: string[][]) => pairs.map(([, second]) => second ?? "solid")
-const block = (items: string[]) =>
-  items.map((item) => {
-    return item
-  })
-const twice = (join: (a: string, b: string) => string) => join("1px", "2px")
+
+
+
+
+
+
 // Every kind of key reads back as itself: a string, a condition, a contextual target, a token.
-const echo = (style: object) => Object.fromEntries(Object.entries(style))
-const short = () => Object.fromEntries([["opacity"]])
+
+
 
 export const item = "ka-246u_ kb-246u_zsK3 kc-246u_wwfA kd-246u_wwfA ke-246u_zsK3 ka-STrL_ kb-STrL_BBZQ kc-STrL_wwfA kd-STrL_wwfA ke-STrL_BBZQ ka-qxdQ_ kb-qxdQ_HV2H kc-qxdQ_wwfA kd-qxdQ_wwfA ke-qxdQ_HV2H ku_FIQV kg_vqnf ks_5sOf kq_5sOf kt_8Gds k5_ k9_GvB4 k8_8bbU k6_GvB4 k7_8bbU k88_ufrO k50_D9ur k50-RekC_LB88 k5U-C9M_D9ur klJTi8_kbjD"
 

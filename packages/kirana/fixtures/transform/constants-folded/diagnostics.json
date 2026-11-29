@@ -1,0 +1,14 @@
+[
+  {
+    "code": "KRN1601",
+    "name": "dynamic-bridged",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 1400,
+      "end": 1411
+    },
+    "message": "outlineWidth is set at runtime through --k8f",
+    "help": []
+  }
+]
