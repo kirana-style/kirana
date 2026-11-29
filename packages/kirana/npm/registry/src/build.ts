@@ -17,6 +17,12 @@ import path from "node:path"
 
 import { check, hashOf } from "./check.ts"
 import { parseArgs } from "./command.ts"
+import {
+  PLACEHOLDER_ITEM,
+  iconProblems,
+  isPlaceholderImport,
+  keepsPlaceholder,
+} from "./icons.ts"
 import { RegistryError } from "./read.ts"
 import type {
   FileType,
@@ -324,7 +330,22 @@ export function buildRegistry(
       const own = located
         .get(file.source)!
         .find((place) => place.item === item.name)!
-      let content = readFileSync(absolute, "utf8").replace(
+      const original = readFileSync(absolute, "utf8")
+      // The placeholder's own imports, which the installer drops, need no item (KF-148).
+      const placeholderImports = (text: string) =>
+        new Set(
+          [
+            ...text.matchAll(
+              /^[ \t]*import\b[^;"'`]*?\bfrom\s*(["'])([^"'\n]+)\1/gm
+            ),
+          ].flatMap(([statement, , specifier]) =>
+            isPlaceholderImport(statement) ? [specifier!] : []
+          )
+        )
+      let placeholders = placeholderImports(original)
+      const needs = (specifier: string, holder: string) =>
+        !(placeholders.has(specifier) && holder === PLACEHOLDER_ITEM)
+      let content = original.replace(
         /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(["'])(\.{1,2}\/[^"']+)\2/g,
         (whole, lead: string, quote: string, specifier: string) => {
           const target = resolve(file.source, specifier)
@@ -337,7 +358,8 @@ export function buildRegistry(
           const places = located.get(target)!
           const place =
             places.find((entry) => entry.item === item.name) ?? places[0]!
-          if (place.item !== item.name) into.items.add(place.item)
+          if (place.item !== item.name && needs(specifier, place.item))
+            into.items.add(place.item)
           // A folder's `index`, imported by the folder, keeps being imported by the folder.
           const imported = specifier.endsWith("index")
             ? named(place.path)
@@ -350,6 +372,7 @@ export function buildRegistry(
           return `${lead}${quote}${beside ? `./${path.posix.basename(keep)}` : `@/registry/${place.type}/${keep}`}${quote}`
         }
       )
+      placeholders = placeholderImports(content)
       for (const specifier of importsOf(content)) {
         if (specifier.startsWith(".")) continue
         if (specifier.startsWith("@/registry/")) {
@@ -359,7 +382,8 @@ export function buildRegistry(
             problems.push(
               `${where}: imports ${specifier}, which no item provides`
             )
-          else if (!held.includes(item.name)) into.items.add(held[0]!)
+          else if (!held.includes(item.name) && needs(specifier, held[0]!))
+            into.items.add(held[0]!)
           continue
         }
         if (specifier.startsWith("node:") || specifier.startsWith("@/"))
@@ -380,6 +404,12 @@ export function buildRegistry(
         }
       }
       content = content.replace(/\r\n/g, "\n")
+      // Each placeholder the installer cannot resolve for some library, at its source's line.
+      const keeps =
+        item.name === PLACEHOLDER_ITEM ||
+        keepsPlaceholder([...(item.registryDependencies ?? []), ...into.items])
+      for (const { line, message } of iconProblems(content, keeps))
+        problems.push(`${where}:${line}: ${message}`)
       return {
         path: file.path,
         type: file.type,
@@ -473,7 +503,8 @@ export function buildRegistry(
       ...built,
     } as Item
     if (Object.keys(dependencies).length === 0) delete document.dependencies
-    for (const problem of check(document).problems)
+    // Its placeholders are reported by source, above.
+    for (const problem of check(document, { icons: false }).problems)
       problems.push(`${item.name}: ${problem.pointer} ${problem.message}`)
     return document
   })

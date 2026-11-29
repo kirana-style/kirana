@@ -22,8 +22,13 @@ import { codeHash, sameCode } from "./code.ts"
 import { parseArgs } from "./command.ts"
 import type { Options, Run } from "./command.ts"
 import { importFonts } from "./font.ts"
-import { inlineNames, resolveIcons } from "./icons.ts"
-import { fetchInlineIcons } from "./inline-icons.ts"
+import {
+  checkedNames,
+  inlineNames,
+  keepsPlaceholder,
+  resolveIcons,
+} from "./icons.ts"
+import { fetchInlineIcons, fetchPackagedIcons } from "./inline-icons.ts"
 import type { InlineIcon } from "./inline-icons.ts"
 import { readLockfile, writeLockfile } from "./lockfile.ts"
 import {
@@ -318,7 +323,8 @@ export async function plan(
 
 /**
  * Reads the icons the planned files draw inline in the project's icon library, once each, and gives
- * every planned item the ones it draws.
+ * every planned item the ones it draws. A name a package draws only when its exports have it
+ * (`@lucide/angular`, KF-148) is checked first, and drawn inline when the package lacks it.
  */
 export async function readIcons(
   planned: readonly Planned[],
@@ -327,6 +333,22 @@ export async function readIcons(
   options: Options = {}
 ): Promise<void> {
   const framework = settings.framework ?? frameworkOf(project)
+  const packaged = await fetchPackagedIcons(
+    [
+      ...new Set(
+        planned.flatMap((entry) =>
+          entry.files.flatMap((file) =>
+            checkedNames(
+              file.content,
+              entry.framework ?? framework,
+              settings.iconLibrary
+            )
+          )
+        )
+      ),
+    ].sort(),
+    options
+  )
   const names = new Map<Planned, string[]>()
   for (const entry of planned)
     names.set(
@@ -336,7 +358,8 @@ export async function readIcons(
           file.content,
           entry.framework ?? framework,
           settings.iconLibrary,
-          onSolid2(project)
+          onSolid2(project),
+          packaged
         )
       )
     )
@@ -391,7 +414,7 @@ export function place(
   const placed: Placed[] = []
   const taken = new Map<string, string>()
   const projectFramework = settings.framework ?? frameworkOf(project)
-  for (const { key, files, framework, icons: inline } of planned)
+  for (const { key, item, files, framework, base, icons: inline } of planned)
     for (const file of files) {
       const icons = resolveIcons(
         `${key}: ${file.path}`,
@@ -399,7 +422,14 @@ export function place(
         framework ?? projectFramework,
         settings.iconLibrary,
         inline,
-        onSolid2(project)
+        onSolid2(project),
+        // An item that depends on the placeholder's own item keeps it (KF-148).
+        keepsPlaceholder([
+          ...(item.registryDependencies ?? []),
+          ...((framework &&
+            item.frameworks?.[framework]?.[base!]?.registryDependencies) ??
+            []),
+        ])
       )
       const content = icons.content.replace(
         IMPORT,

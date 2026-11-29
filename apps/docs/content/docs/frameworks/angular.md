@@ -163,6 +163,10 @@ Angular type-checks it against `Sx`. The element's own class and style attribute
 the directive adds and removes only what it set. Templates in a `templateUrl`
 file work the same way.
 
+A component on the same element that rewrites the whole class attribute, as
+Lucide's Angular icons do, does not lose those classes: the directive adds them
+back once the view is checked.
+
 A relation's anchor written in a template, `[sx]="[menu.anchor, styles.item]"`,
 counts as applied, as one in the component's code does: the build, `kirana-style
 check`, the editor and the [lint rules](/docs/tooling/lint) read it there. They

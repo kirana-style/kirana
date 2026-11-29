@@ -83,6 +83,44 @@ component that draws an icon names it once for every library, as shadcn/ui's do:
 />
 ```
 
+On Angular the placeholder is a directive on the `<svg>` itself,
+`<svg iconPlaceholder lucide="ChevronDownIcon" …></svg>`. A part that is the icon
+itself, drawn on its host `<svg>`, names the placeholder in its `host`:
+
+```ts
+@Directive({
+  selector: "svg[kitSpinner]",
+  host: {
+    iconPlaceholder: "",
+    lucide: "Loader2Icon",
+    tabler: "IconLoader",
+    hugeicons: "Loading03Icon",
+    phosphor: "SpinnerIcon",
+    remixicon: "RiLoaderLine",
+    role: "status",
+  },
+})
+export class Spinner {}
+```
+
+Installation makes it a `@Component` whose template is the icon's shapes, with
+the icon's `<svg>` attributes added to `host` where it sets none of its own. A
+directive has no template, which is why it changes; a part written as a
+`@Component` stays one, and must have no template of its own.
+
+Each placeholder names every library as written text. `ui build` reports, by
+file and line, a placeholder the installer cannot draw:
+
+- one missing a library's name;
+- a spread or a `v-bind` object;
+- a bound name, such as `:lucide` or `[lucide]`;
+- the placeholder used as a value, as in `h(IconPlaceholder, …)`.
+
+An item that keeps the placeholder to draw such icons at run time says so by
+listing `icon-placeholder`, the item holding the placeholder, in its
+`registryDependencies`. The placeholder's own import makes no item depend on it,
+since installation drops that import.
+
 ## A design system
 
 An item of type `design-system` carries its wiring in `setup`, which
@@ -448,7 +486,8 @@ project:
 
 - an import of another of the registry's files (`../lib/utils`) becomes
   `@/registry/lib/utils`, or `./name` beside it, and the item holding that file
-  becomes a registry dependency;
+  becomes a registry dependency, unless it is the icon placeholder's own import
+  from `icon-placeholder`, which installation drops;
 - a package it imports becomes a dependency, at the range your `package.json`
   gives it (a workspace's `catalog:` and named `catalog:<name>` included),
   unless the item names one. The framework's own packages and Kirana's are left
@@ -459,7 +498,14 @@ project:
 Every item, then the index, is checked as `validate` checks it, and nothing is
 written when a problem is found: an import of no file of the registry, a package
 with no range, a file that is not there, a default base or a runtime for a base
-no item has.
+no item has, or an icon placeholder the installer cannot draw, reported by file
+and line:
+
+```console
+$ npx kirana-style ui build
+menu: src/ui/menu.tsx:12: an <IconPlaceholder> names its icons at run time: write each library's name on it, or list icon-placeholder in the item's registryDependencies to keep the placeholder
+build: 1 problem(s), nothing written
+```
 
 ### Two bases on two majors
 
@@ -498,6 +544,7 @@ reads the name alone still works.
 npx kirana-style ui validate public/r/button.json public/r/index.json
 ```
 
-`validate` checks each document against its schema and each file's hash. Run it
+`validate` checks each document against its schema and each file's hash, and an
+item's icon placeholders as `build` does, by file content and line. Run it
 in your registry's CI before you publish, on what `build` wrote or on documents
 you write yourself.

@@ -259,7 +259,8 @@ Less, and the markup of Vue, Svelte, Astro and Angular components (each script a
 expression, an Angular component's inline `template`). Any other file, or one its kind cannot read,
 is compared byte for byte. `--dry-run` writes and installs nothing. Each icon placeholder MUST be drawn with
 the project's icon library (KRN-DX-033); a placeholder that names no icon for the library stops the
-command. A base on another runtime than the project's (KF-134) MUST stop the command before
+command, and so does one that names its icons at run time (KF-148), at its file and line, unless the
+item keeps the placeholder. A base on another runtime than the project's (KF-134) MUST stop the command before
 anything is written, naming the runtime the base needs (KRN-DX-022), the project's, and the item's
 bases for the framework on the project's runtime (`ui.base` to set). Kirana tells a project's
 runtime apart for Solid alone: `solid2` where it lists `@solidjs/web` or a `solid-js` range whose
@@ -428,16 +429,30 @@ installed, 2 for an unknown option, settings it cannot use or a code for another
 in React, Vue, Svelte, Solid and Angular markup with the project's icon library (D-126). In React,
 Vue and Solid markup (`<IconPlaceholder … />`) and Svelte's, it becomes the library's own component
 where the library has a package for the framework, every other attribute kept, its import added and
-the placeholder's dropped. Where it has none, and for every library in Angular markup (the
-`iconPlaceholder` directive on an `<svg>` in a component's template), the element MUST become an
-inline `<svg>` drawn as the library's package draws it, its other attributes kept, from the
-library's own published data at the version the release pins, read once per install over the
-network; the directive and its entry in the component's `imports` are dropped where no bound
-placeholder (`[lucide]="…"`) is left, and the file MUST carry the library's notice (its name, home,
-licence and copyright) in a comment. A placeholder in a comment is left as it is. An icon the pinned
-data does not have stops the command before anything is written. A project that lists `@solidjs/web`
-is on Solid 2, whose packages are not Solid 1's: Lucide's is `@lucide/solid`, and Tabler, whose Solid
-package has Solid 1 as its peer, is drawn inline (KF-129).
+the placeholder's dropped (an import whose module names the placeholder, or that imports only
+`IconPlaceholder`). In Angular markup (the `iconPlaceholder` directive on an `<svg>` in a component's
+template), Lucide's icon MUST become `@lucide/angular`'s component on that `<svg>`
+(`<svg lucideSearch>`, `Lucide` and the placeholder's name without its `Icon` suffix), added to the
+component's `imports` and imported, when the package's declarations at the version the release pins
+export it, read once per install (KF-148). Where the library has no package, for Tabler, Hugeicons,
+Phosphor and Remix Icon in Angular markup, and for a Lucide icon `@lucide/angular` lacks or one
+outside a component's decorator, the element MUST become an inline `<svg>` drawn as the library's
+package draws it, its other attributes kept, from the library's own published data at the version
+the release pins, read once per install over the network; the directive and its entry in the
+component's `imports` are dropped where no placeholder is kept, and the file MUST carry the library's
+notice (its name, home, licence and copyright) in a comment. An Angular part drawn on its host names
+the placeholder in its decorator's `host` (`host: { iconPlaceholder: "", lucide: "…", … }`): it MUST
+be drawn inline in every library, the decorator made a `@Component` whose `template` is the icon's
+shapes in Angular's SVG namespace (`<svg:path … />`) and whose `host` carries the icon's `<svg>`
+attributes but those it already sets, in place of the placeholder's entries; such a part with a
+`template` of its own stops the command. A placeholder that names its icons at run time (a spread, a
+`v-bind` object, a bound name such as `:lucide` or `[lucide]`, the placeholder used as a value such as
+`h(IconPlaceholder, …)`) MUST stop the command unless its item, or the base it is in, lists the
+placeholder's item (`icon-placeholder`) in its `registryDependencies`, which keeps it as written with
+its import. A placeholder in a comment is left as it is. An icon the pinned data does not have stops
+the command before anything is written. A project that lists `@solidjs/web` is on Solid 2, whose
+packages are not Solid 1's: Lucide's is `@lucide/solid`, and Tabler, whose Solid package has Solid 1
+as its peer, is drawn inline (KF-129).
 
 **KRN-DX-034** — `kirana-style ui build [registry.json] [--out <dir>]` MUST build a registry from its
 source (D-127): the item schema's items, each file named by the path it is read from (a string, or
@@ -445,7 +460,9 @@ source (D-127): the item schema's items, each file named by the path it is read 
 `hooks/`, `components/`, `blocks/`, `pages/`) unless given, and its path what follows that folder.
 Each file MUST be read, each relative import of another of the registry's files written as
 `@/registry/<type>/<path>` (or `./<name>` for a file of the same type and folder), the item holding
-that file added to the importing item's (or base's) `registryDependencies`, each package it imports
+that file added to the importing item's (or base's) `registryDependencies` (not the
+`icon-placeholder` item for the placeholder's own import, which installation drops, KF-148), each
+package it imports
 added to its `dependencies` at the range the item (or base) names, else, for a base's files, the
 range `bases/<framework>-<base>/package.json` gives (KF-130), else the registry's `package.json`
 (a workspace `catalog:` or `catalog:<name>` read from the nearest manifest above with catalogs), the
@@ -455,7 +472,10 @@ the item's `dependencies` when every base of the item takes one range, else into
 once the items are valid, MUST be checked as `validate` checks it, and `<out>/<name>.json` and
 `<out>/index.json` written (`public/r` by default), nothing at all when a problem is found (an
 import of no file of the registry or of no item, a package without a range, a missing file, an item
-named `index`, a default base or a runtime for a base no item has): exit 1. Exit 2 for a malformed command.
+named `index`, a default base or a runtime for a base no item has, an icon placeholder `ui add` cannot
+draw for some library, reported at its source's file and line, KF-148): exit 1. Exit 2 for a
+malformed command. `validate` MUST report an item's icon placeholders the same way, at each file's
+content and line.
 
 **KRN-DX-035** — `kirana-style ui mcp` MUST be a Model Context Protocol server over stdio (D-128):
 each line of stdin a JSON-RPC 2.0 message, each answer one line of stdout, nothing else written

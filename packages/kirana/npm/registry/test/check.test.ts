@@ -323,6 +323,62 @@ describe("KRN-DX-021 an item", () => {
   })
 })
 
+describe("KF-148 an item's icon placeholders", () => {
+  const spread =
+    'import { IconPlaceholder } from "@/registry/lib/icons/icon-placeholder"\nexport const M = () => <IconPlaceholder {...item.icon} />\n'
+  const item: Item = {
+    name: "menu",
+    type: "component",
+    version: "1.0.0",
+    files: [file("menu.tsx", "ui", spread)],
+    frameworks: {
+      react: {
+        base: {
+          files: [file("menu-base.tsx", "ui", spread)],
+          registryDependencies: ["icon-placeholder"],
+        },
+      },
+      vue: {
+        ark: {
+          files: [
+            file(
+              "Menu.vue",
+              "ui",
+              '<template>\n  <IconPlaceholder lucide="XIcon" />\n</template>\n'
+            ),
+          ],
+        },
+      },
+    },
+  }
+
+  it("reports each one the installer cannot resolve, at its file's content and line", () => {
+    expect(check(item).problems).toEqual([
+      {
+        pointer: "/files/0/content",
+        message:
+          "line 2: an <IconPlaceholder> names its icons at run time: write each library's name on it, or list icon-placeholder in the item's registryDependencies to keep the placeholder",
+      },
+      {
+        pointer: "/frameworks/vue/ark/files/0/content",
+        message:
+          "line 2: an <IconPlaceholder> names no icon for tabler, hugeicons, phosphor, remixicon",
+      },
+    ])
+  })
+
+  it("lets an item keep them by depending on icon-placeholder, and leaves them out on request", () => {
+    expect(
+      check({ ...item, registryDependencies: ["@kit/icon-placeholder"] })
+        .problems
+    ).toHaveLength(1)
+    expect(check({ ...item, name: "icon-placeholder" }).problems).toHaveLength(
+      1
+    )
+    expect(check(item, { icons: false }).problems).toEqual([])
+  })
+})
+
 describe("KRN-DX-022 an index", () => {
   it("lists items with their frameworks and bases", () => {
     const index: Index = {

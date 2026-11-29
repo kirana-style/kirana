@@ -2,8 +2,11 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import {
   ICON_DATA,
+  LUCIDE_ANGULAR,
   dataUrl,
   fetchInlineIcons,
+  fetchPackagedIcons,
+  lucideAngularIcons,
   hugeiconAliases,
   kebab,
   parseHugeicon,
@@ -256,5 +259,47 @@ describe("KRN-DX-033 icons drawn inline from their library's data", () => {
     } finally {
       vi.unstubAllGlobals()
     }
+  })
+})
+
+/** `@lucide/angular`'s declarations, as its package writes them (1.x). */
+const LUCIDE_ANGULAR_TYPES = `export declare class LucideIconBase {}
+export declare class LucideLoaderCircle extends LucideIconBase {
+  static ɵcmp: i0.ɵɵComponentDeclaration<LucideLoaderCircle, "svg[lucideLoaderCircle], svg[lucideLoader2]", never, {}, {}, never, ["title", "*"], true, never>;
+}
+export declare const LucideLoader2: typeof LucideLoaderCircle;
+export declare class LucideSearch extends LucideIconBase {
+  static ɵcmp: i0.ɵɵComponentDeclaration<LucideSearch, "svg[lucideSearch]", never, {}, {}, never, ["title", "*"], true, never>;
+}
+export declare class LucideDynamicIcon extends LucideIconBase {
+  static ɵcmp: i0.ɵɵComponentDeclaration<LucideDynamicIcon, "svg[lucideIcon]", never, {}, {}, never, ["title", "*"], true, never>;
+}
+`
+
+describe("KF-148 the icons @lucide/angular draws", () => {
+  it("reads each icon component its declarations export, by its selector, aliases too", () => {
+    expect([...lucideAngularIcons(LUCIDE_ANGULAR_TYPES)].sort()).toEqual([
+      "Loader2",
+      "LoaderCircle",
+      "Search",
+    ])
+  })
+
+  it("checks a placeholder's names against them, read once, nothing read when none is asked for", async () => {
+    const seen: string[] = []
+    const url = `https://cdn.jsdelivr.net/npm/${LUCIDE_ANGULAR}/types/lucide-angular.d.ts`
+    expect(await fetchPackagedIcons([], { fetch: served({}, seen) })).toEqual(
+      new Set()
+    )
+    expect(seen).toEqual([])
+    const has = await fetchPackagedIcons(
+      ["Loader2Icon", "SearchIcon", "SparkleIcon"],
+      { fetch: served({ [url]: LUCIDE_ANGULAR_TYPES }, seen) }
+    )
+    expect(has).toEqual(new Set(["Loader2Icon", "SearchIcon"]))
+    expect(seen).toEqual([url])
+    await expect(
+      fetchPackagedIcons(["SearchIcon"], { fetch: served({}) })
+    ).rejects.toThrow(`${url}: answered 404`)
   })
 })

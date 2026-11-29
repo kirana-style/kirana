@@ -586,6 +586,113 @@ const SOLID_SOURCE: SourceRegistry = {
   ],
 }
 
+describe("KF-148 the icon placeholder in a source registry", () => {
+  const PLACEHOLDER = {
+    "src/lib/icons/icon-placeholder.tsx":
+      "export const IconPlaceholder = () => null\nexport const ICONS = {}\n",
+    "src/lib/icons/angular.ts": "export class IconPlaceholder {}\n",
+  }
+  const items = (more: SourceRegistry["items"]): SourceRegistry => ({
+    items: [
+      {
+        name: "icon-placeholder",
+        type: "lib",
+        version: "1.0.0",
+        files: [
+          "src/lib/icons/icon-placeholder.tsx",
+          "src/lib/icons/angular.ts",
+        ],
+      },
+      ...more,
+    ],
+  })
+
+  it("makes no item depend on the placeholder for its own import, which the installer drops", () => {
+    const at = sources("placeholder-import", {
+      ...PLACEHOLDER,
+      "src/ui/close.tsx":
+        'import { IconPlaceholder } from "../lib/icons/icon-placeholder"\nexport const C = () => <IconPlaceholder lucide="X" tabler="X" hugeicons="X" phosphor="X" remixicon="X" />\n',
+      "src/ui/close.ts":
+        'import { IconPlaceholder } from "@/registry/lib/icons/angular"\nexport const template = `<svg iconPlaceholder lucide="X" tabler="X" hugeicons="X" phosphor="X" remixicon="X"></svg>`\n',
+      "src/ui/both.tsx":
+        'import { ICONS, IconPlaceholder } from "../lib/icons/angular"\nexport const B = ICONS\n',
+    })
+    const built = buildRegistry(
+      items([
+        {
+          name: "close",
+          type: "component",
+          version: "1.0.0",
+          files: ["src/ui/close.tsx"],
+        },
+        {
+          name: "close-ng",
+          type: "component",
+          version: "1.0.0",
+          files: ["src/ui/close.ts"],
+        },
+        {
+          name: "both",
+          type: "component",
+          version: "1.0.0",
+          files: ["src/ui/both.tsx"],
+        },
+      ]),
+      at
+    )
+    expect(built.problems).toEqual([])
+    expect(built.items[1]).not.toHaveProperty("registryDependencies")
+    expect(built.items[2]).not.toHaveProperty("registryDependencies")
+    // A file that imports more from it needs it.
+    expect(built.items[3]!.registryDependencies).toEqual(["icon-placeholder"])
+  })
+
+  it("reports each placeholder the installer cannot resolve, by source and line, unless the item keeps it", () => {
+    const at = sources("placeholder-problems", {
+      ...PLACEHOLDER,
+      "src/ui/menu.tsx":
+        'import { IconPlaceholder } from "../lib/icons/icon-placeholder"\n\nexport const M = () => <IconPlaceholder {...item.icon} />\n',
+      "src/ui/x.tsx":
+        'import { IconPlaceholder } from "../lib/icons/icon-placeholder"\nexport const X = () => <IconPlaceholder lucide="XIcon" />\n',
+    })
+    const built = buildRegistry(
+      items([
+        {
+          name: "menu",
+          type: "component",
+          version: "1.0.0",
+          files: ["src/ui/menu.tsx"],
+        },
+        {
+          name: "kept",
+          type: "component",
+          version: "1.0.0",
+          registryDependencies: ["icon-placeholder"],
+          files: ["src/ui/menu.tsx"],
+        },
+        {
+          name: "x",
+          type: "component",
+          version: "1.0.0",
+          frameworks: {
+            react: {
+              base: {
+                files: ["src/ui/x.tsx"],
+                registryDependencies: ["icon-placeholder"],
+              },
+            },
+          },
+        },
+      ]),
+      at
+    )
+    expect(built.problems).toEqual([
+      "menu: src/ui/menu.tsx:3: an <IconPlaceholder> names its icons at run time: write each library's name on it, or list icon-placeholder in the item's registryDependencies to keep the placeholder",
+      "x: src/ui/x.tsx:2: an <IconPlaceholder> names no icon for tabler, hugeicons, phosphor, remixicon",
+    ])
+  })
+})
+
 describe("KF-130 ranges per framework and base", () => {
   it("takes a base's range from its own package.json, else the registry's", () => {
     const built = buildRegistry(SOLID_SOURCE, sources("solid", SOLID))

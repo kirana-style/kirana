@@ -6581,6 +6581,10 @@ Angular type-checks it against `Sx`. The element's own class and style attribute
 the directive adds and removes only what it set. Templates in a `templateUrl`
 file work the same way.
 
+A component on the same element that rewrites the whole class attribute, as
+Lucide's Angular icons do, does not lose those classes: the directive adds them
+back once the view is checked.
+
 A relation's anchor written in a template, `[sx]="[menu.anchor, styles.item]"`,
 counts as applied, as one in the component's code does: the build, `kirana-style
 check`, the editor and the [lint rules](/docs/tooling/lint) read it there. They
@@ -11238,8 +11242,8 @@ takes the same commands as `kirana-style ui`.
 | `kirana-style ui preset <code>`         | Change your project's design: the code read with the design system's own layouts, `ui.design` and `<html>`'s attributes set, and every installed component placed again for it, its style modules the registry's flattening for the new design. A code for another framework than the project's (`ui.framework`, else its packages') stops it with exit 2. A file you changed stops it until you pass `--overwrite`. `--pointer` and `--rtl` set `init`'s attributes on `<html>`, `--no-pointer` and `--no-rtl` take them off. `--dry-run`; `--no-check` skips the `kirana-style check` it runs on what it wrote.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `kirana-style ui view <item…>`          | Show what an item is: its version, type and description, the Kirana versions it was checked with, its dependencies, its style modules, each framework's bases with their files, and the files every framework installs. `--json` prints the items as read.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `kirana-style ui search [query]`        | List the items of your registries' indexes whose name, title or description holds every word of the query; without one, every item. `--registry <namespace>` searches only that registry (repeatable), `--json` prints the results.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `kirana-style ui validate <document…>`  | Check registry items, indexes and lockfiles: each against its schema, and every file's hash against its content. A document is a file, a URL, or an item of your registries. Exit 1 on a problem, 2 without a document or with unusable settings.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `kirana-style ui build [registry.json]` | Build a registry from its source: each item's files read, imports between the registry's files written as an installed project names them, packages and the items each needs found (at a base's own `bases/<framework>-<base>/package.json` range first), hashed and checked, into `--out <dir>` (`public/r`). Nothing is written on a problem; exit 1. See [building a registry](/docs/tooling/registries#building-it).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `kirana-style ui validate <document…>`  | Check registry items, indexes and lockfiles: each against its schema, every file's hash against its content, and an item's icon placeholders the installer cannot draw. A document is a file, a URL, or an item of your registries. Exit 1 on a problem, 2 without a document or with unusable settings.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `kirana-style ui build [registry.json]` | Build a registry from its source: each item's files read, imports between the registry's files written as an installed project names them, packages and the items each needs found (at a base's own `bases/<framework>-<base>/package.json` range first), hashed and checked (an icon placeholder the installer cannot draw is reported by file and line), into `--out <dir>` (`public/r`). Nothing is written on a problem; exit 1. See [building a registry](/docs/tooling/registries#building-it).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `kirana-style ui mcp`                   | A Model Context Protocol server over stdio, for AI assistants: your registries, searching and viewing items, their files and the `add` command. See [registries for AI assistants](/docs/tooling/mcp).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 A registry is static JSON: one document per item at a URL template holding
@@ -12525,7 +12529,7 @@ where the library has a package for your framework:
 
 | Icon library | React, Vue | Svelte  | Solid   | Solid 2 | Angular |
 | ------------ | ---------- | ------- | ------- | ------- | ------- |
-| Lucide       | package    | package | package | package | inline  |
+| Lucide       | package    | package | package | package | package |
 | Tabler       | package    | package | package | inline  | inline  |
 | Hugeicons    | package    | package | inline  | inline  | inline  |
 | Phosphor     | package    | package | inline  | inline  | inline  |
@@ -12546,6 +12550,15 @@ the library's own published data at the version your Kirana release names, and
 the file keeps the library's licence notice in a comment. An Angular component
 gets the `<svg>` in its template in place of the placeholder directive, which is
 dropped from its imports.
+
+On Angular, Lucide's icon is `@lucide/angular`'s component on the same
+element, `<svg lucideSearch>`, which joins the component's imports in place of
+the placeholder directive; an icon that package does not have yet is drawn
+inline. Tabler's and Hugeicons' Angular packages draw an element of their own in
+its place, which a parent's styles for its icons no longer reach, so those two
+are drawn inline. A part that is itself the icon, such as a spinner on the
+caller's `<svg>`, is drawn inline in every library: it becomes a component whose
+template is the icon.
 
 `add` never changes a file you already have unless you pass `--overwrite`.
 `--dry-run` shows what it would do.
@@ -12800,6 +12813,44 @@ component that draws an icon names it once for every library, as shadcn/ui's do:
   hugeicons="ArrowDown01Icon"
 />
 ```
+
+On Angular the placeholder is a directive on the `<svg>` itself,
+`<svg iconPlaceholder lucide="ChevronDownIcon" …></svg>`. A part that is the icon
+itself, drawn on its host `<svg>`, names the placeholder in its `host`:
+
+```ts
+@Directive({
+  selector: "svg[kitSpinner]",
+  host: {
+    iconPlaceholder: "",
+    lucide: "Loader2Icon",
+    tabler: "IconLoader",
+    hugeicons: "Loading03Icon",
+    phosphor: "SpinnerIcon",
+    remixicon: "RiLoaderLine",
+    role: "status",
+  },
+})
+export class Spinner {}
+```
+
+Installation makes it a `@Component` whose template is the icon's shapes, with
+the icon's `<svg>` attributes added to `host` where it sets none of its own. A
+directive has no template, which is why it changes; a part written as a
+`@Component` stays one, and must have no template of its own.
+
+Each placeholder names every library as written text. `ui build` reports, by
+file and line, a placeholder the installer cannot draw:
+
+- one missing a library's name;
+- a spread or a `v-bind` object;
+- a bound name, such as `:lucide` or `[lucide]`;
+- the placeholder used as a value, as in `h(IconPlaceholder, …)`.
+
+An item that keeps the placeholder to draw such icons at run time says so by
+listing `icon-placeholder`, the item holding the placeholder, in its
+`registryDependencies`. The placeholder's own import makes no item depend on it,
+since installation drops that import.
 
 ## A design system
 
@@ -13166,7 +13217,8 @@ project:
 
 - an import of another of the registry's files (`../lib/utils`) becomes
   `@/registry/lib/utils`, or `./name` beside it, and the item holding that file
-  becomes a registry dependency;
+  becomes a registry dependency, unless it is the icon placeholder's own import
+  from `icon-placeholder`, which installation drops;
 - a package it imports becomes a dependency, at the range your `package.json`
   gives it (a workspace's `catalog:` and named `catalog:<name>` included),
   unless the item names one. The framework's own packages and Kirana's are left
@@ -13177,7 +13229,14 @@ project:
 Every item, then the index, is checked as `validate` checks it, and nothing is
 written when a problem is found: an import of no file of the registry, a package
 with no range, a file that is not there, a default base or a runtime for a base
-no item has.
+no item has, or an icon placeholder the installer cannot draw, reported by file
+and line:
+
+```console
+$ npx kirana-style ui build
+menu: src/ui/menu.tsx:12: an <IconPlaceholder> names its icons at run time: write each library's name on it, or list icon-placeholder in the item's registryDependencies to keep the placeholder
+build: 1 problem(s), nothing written
+```
 
 ### Two bases on two majors
 
@@ -13216,7 +13275,8 @@ reads the name alone still works.
 npx kirana-style ui validate public/r/button.json public/r/index.json
 ```
 
-`validate` checks each document against its schema and each file's hash. Run it
+`validate` checks each document against its schema and each file's hash, and an
+item's icon placeholders as `build` does, by file content and line. Run it
 in your registry's CI before you publish, on what `build` wrote or on documents
 you write yourself.
 ---

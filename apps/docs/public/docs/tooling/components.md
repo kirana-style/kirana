@@ -202,7 +202,7 @@ where the library has a package for your framework:
 
 | Icon library | React, Vue | Svelte  | Solid   | Solid 2 | Angular |
 | ------------ | ---------- | ------- | ------- | ------- | ------- |
-| Lucide       | package    | package | package | package | inline  |
+| Lucide       | package    | package | package | package | package |
 | Tabler       | package    | package | package | inline  | inline  |
 | Hugeicons    | package    | package | inline  | inline  | inline  |
 | Phosphor     | package    | package | inline  | inline  | inline  |
@@ -223,6 +223,15 @@ the library's own published data at the version your Kirana release names, and
 the file keeps the library's licence notice in a comment. An Angular component
 gets the `<svg>` in its template in place of the placeholder directive, which is
 dropped from its imports.
+
+On Angular, Lucide's icon is `@lucide/angular`'s component on the same
+element, `<svg lucideSearch>`, which joins the component's imports in place of
+the placeholder directive; an icon that package does not have yet is drawn
+inline. Tabler's and Hugeicons' Angular packages draw an element of their own in
+its place, which a parent's styles for its icons no longer reach, so those two
+are drawn inline. A part that is itself the icon, such as a spinner on the
+caller's `<svg>`, is drawn inline in every library: it becomes a component whose
+template is the icon.
 
 `add` never changes a file you already have unless you pass `--overwrite`.
 `--dry-run` shows what it would do.

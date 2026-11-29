@@ -200,6 +200,49 @@ export function hugeiconAliases(index: string): Map<string, string> {
   return aliases
 }
 
+/**
+ * `@lucide/angular`, at the version whose exports a placeholder's Lucide names are checked against
+ * on Angular (KF-148): an icon it has is its component, one it lacks is drawn inline.
+ */
+export const LUCIDE_ANGULAR = "@lucide/angular@1.83.0"
+
+/**
+ * The icons `@lucide/angular`'s declarations draw, by the name a placeholder gives without its
+ * `Icon` suffix (`Search`, `Loader2`): each exported `LucideX` whose component's selector has
+ * `svg[lucideX]`, aliases (`LucideLoader2`) too.
+ */
+export function lucideAngularIcons(declarations: string): Set<string> {
+  const selected = new Set(
+    [...declarations.matchAll(/svg\[lucide([A-Z0-9]\w*)\]/g)].map(
+      ([, name]) => name!
+    )
+  )
+  return new Set(
+    [
+      ...declarations.matchAll(
+        /export declare (?:class|const) Lucide([A-Z0-9]\w*)\b/g
+      ),
+    ]
+      .map(([, name]) => name!)
+      .filter((name) => selected.has(name))
+  )
+}
+
+/**
+ * The names of `names` (a placeholder's Lucide names, `SearchIcon`) `@lucide/angular` has, from its
+ * declarations, read once; none read when there is none to check.
+ */
+export async function fetchPackagedIcons(
+  names: readonly string[],
+  io: Io = {}
+): Promise<Set<string>> {
+  if (names.length === 0) return new Set()
+  const has = lucideAngularIcons(
+    await text(`${CDN}${LUCIDE_ANGULAR}/types/lucide-angular.d.ts`, io)
+  )
+  return new Set(names.filter((name) => has.has(name.replace(/Icon$/, ""))))
+}
+
 /** The icons `names` of `library`, each read from its data; one that is not there stops it. */
 export async function fetchInlineIcons(
   library: IconLibrary,

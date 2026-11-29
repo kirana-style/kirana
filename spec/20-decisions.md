@@ -2307,7 +2307,8 @@ the implementation tracker names its evidence.
 ### D-126 — An icon with no package for the framework is written inline from its library's data
 
 - **Status:** Accepted (2026-11-06). The maintainer's choice, for kirana-ui on Svelte, Solid and
-  Angular (KRN-DX-033).
+  Angular (KRN-DX-033). Amended 2026-11-29 for KF-148: Lucide on Angular from `@lucide/angular`, a
+  part drawn on its host, and placeholders named at run time.
 - **Decision:** an icon placeholder becomes the icon library's own component where the library
   publishes a maintained package for the framework (Lucide and Tabler everywhere but Angular,
   Hugeicons and Phosphor on React, Vue and Svelte, Remix Icon on React and Vue). Elsewhere, and for
@@ -2323,10 +2324,27 @@ the implementation tracker names its evidence.
   the placeholder already is keeps it the flex item and the target of `[sx]`, with no `imports`
   array to edit. Pinning the data's version makes an install reproducible; the notice keeps the
   licences' terms.
+- **Amendment (KF-148):** on Angular, Lucide's icon is `@lucide/angular`'s component on the `<svg>`
+  itself (`<svg lucideSearch>`, joining the component's `imports`), checked against the package's
+  declarations at a pinned version as the icons are read, and inline for an icon it lacks. Tabler's
+  and Hugeicons' Angular packages stay unused: each renders an element of its own in the `<svg>`'s
+  place, which a parent's `> svg` rules no longer reach, and binds the icon from a field of the
+  component's class. `@lucide/angular` binds the host's whole `class` attribute, so `SxDirective`
+  adds back after each view check a class it applied that the element lost. A part that is the icon
+  itself, on its host `<svg>` (a spinner), names the placeholder in its decorator's `host` and is
+  drawn inline in every library: Lucide's icons are components, which `hostDirectives` refuses
+  (NG0310) and which cannot share the element with the part's own component. A `@Directive` has no
+  template, so the part becomes a `@Component` whose template is the icon's shapes and whose host
+  carries the icon's `<svg>` attributes. A placeholder named at run time (a spread, a `v-bind`
+  object, a bound name, the placeholder as a value) stops the install, and `ui build` and `validate`
+  report it by file and line, unless the item lists `icon-placeholder` in its `registryDependencies`:
+  keeping the placeholder at run time is the item's choice, never a fallback. The placeholder's own
+  import no longer makes an item depend on it in `ui build`, since the install drops it.
 - **Trade-off:** installing an inline icon needs the network, and a pinned icon set changes only
   with a Kirana release. An icon bound at runtime (`[lucide]="name()"`) cannot be resolved at
-  install and is left to the placeholder directive, which the item then keeps. Inline icons are
-  bytes in the project's source, not a shared package.
+  install; it is left to the placeholder directive only in an item that keeps it. Inline icons are
+  bytes in the project's source, not a shared package. A project on an older `@lucide/angular` than
+  the pinned one can lack an icon the check found.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md#component-registry).
 
 ### D-127 — `ui build` builds a registry from a source that names its files

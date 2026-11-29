@@ -204,7 +204,8 @@ export async function read(
   io: Io = {}
 ): Promise<{ url: URL; kind: Kind; document: unknown }> {
   const { url, document } = await fetchReference(reference, settings, io)
-  const { kind, problems } = check(document)
+  // The install stops on a placeholder only for the project's icon library (`resolveIcons`).
+  const { kind, problems } = check(document, { icons: false })
   const wrong = expectation(reference, document, kind)
   if (wrong !== undefined) throw new RegistryError(`${url.href}: ${wrong}`)
   if (problems.length > 0)
