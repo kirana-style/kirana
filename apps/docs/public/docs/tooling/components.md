@@ -253,8 +253,17 @@ components (with an Angular component's inline `template`) are compared this way
 any other kind of file is compared byte for byte.
 
 Each command that writes components ends by checking the scripts it wrote with
-Kirana. `--no-check` skips that, for a project whose configuration cannot load
-until its packages are installed.
+Kirana. Errors and warnings are printed in full; infos, notes for whoever wrote
+the files, come as one line with the command that prints them, from the project's
+root:
+
+```console
+4 info(s) not shown; kirana-style check src/components/ui/field.styles.ts shows them
+4 diagnostic(s), 0 error(s)
+```
+
+`--no-check` skips the check, for a project whose configuration cannot load until
+its packages are installed.
 
 A font (`ui add font-lora`) is a package and the stylesheet that loads it, which
 `add` imports after Kirana's stylesheet.

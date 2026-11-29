@@ -634,6 +634,9 @@ const SCRIPT = /\.(?:[cm]?[jt]sx?|vue|svelte)$/
  * A design system's relation is read by the items installed after it, so a project that has only
  * the design system reads none of them yet: `relation-unused` on a relation declared in one of the
  * `designSystems`' files is left out (KF-035).
+ *
+ * Errors and warnings are printed in full; infos, notes to the author of files the reader mostly did
+ * not write, are counted, with the command that shows them (KF-149).
  */
 export async function checkWritten(
   placed: readonly Placed[],
@@ -670,16 +673,25 @@ export async function checkWritten(
     (diagnostic) =>
       !(diagnostic.name === "relation-unused" && quiet.has(diagnostic.file))
   )
+  const infos = shown.filter((diagnostic) => diagnostic.severity === "info")
+  const reported = shown.filter((diagnostic) => diagnostic.severity !== "info")
   // A diagnostic with a span points into a file the check just read; one without names its file.
   const spanned = new Set(
-    shown
+    reported
       .filter(({ span }) => span.start > 0 || span.end > 0)
       .map(({ file }) => file)
   )
   const source = (file: string) =>
     spanned.has(file) ? readFileSync(path.join(root, file), "utf8") : undefined
-  for (const report of formatDiagnostics(shown, source)) write(`\n${report}\n`)
-  if (shown.length) write("\n")
+  for (const report of formatDiagnostics(reported, source))
+    write(`\n${report}\n`)
+  if (reported.length) write("\n")
+  if (infos.length) {
+    const files = [...new Set(infos.map(({ file }) => file))].join(" ")
+    write(
+      `${infos.length} info(s) not shown; kirana-style check ${files} shows them\n`
+    )
+  }
   const errors = shown.filter((diagnostic) => diagnostic.severity === "error")
   write(`${shown.length} diagnostic(s), ${errors.length} error(s)\n`)
   if (errors.length === 0) return true

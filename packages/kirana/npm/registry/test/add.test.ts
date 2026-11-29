@@ -723,6 +723,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     )
     expect(text).toContain("╭─[src/lib/orphan/relation.ts:2:")
     expect(text).toMatch(/1 diagnostic\(s\), 0 error\(s\)\n$/)
+    expect(text).not.toContain("info(s)")
     // A relation read with no anchor points at the property that reads it.
     const reader: Item = {
       name: "reader",
@@ -759,6 +760,61 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     expect(collided.code).toBe(1)
     expect(collided.text).toMatch(
       /× KRN1502 token-namespace-collision: token namespace "theme" is also declared in \S+ \(src\/lib\/two\.ts\)\n/
+    )
+  })
+
+  it("prints errors and warnings in full and counts infos, with the command that shows them (KF-149)", async () => {
+    const parent = (name: string) =>
+      `import { css, select } from "@kirana-style/core"\nexport const ${name} = css({ [select.child("a")]: { color: { ":hover": "red" } } })\n`
+    const mixed: Item = {
+      name: "mixed",
+      type: "lib",
+      version: "1.0.0",
+      files: [
+        file(
+          "links.ts",
+          "lib",
+          `${parent("links")}export const more = css({ [select.child("b")]: { color: { ":hover": "blue" } } })\n`
+        ),
+        file(
+          "orphan.ts",
+          "lib",
+          'import { css, relation } from "@kirana-style/core"\nexport const orphan = relation("orphan")\nexport const html = css(orphan.anchor, { color: "red" })\n'
+        ),
+        file("icons.ts", "lib", parent("icons")),
+        file(
+          "wrong.ts",
+          "lib",
+          'import { css } from "@kirana-style/core"\nexport const x = css({ colour: "red" })\n'
+        ),
+      ],
+    }
+    const { code, text } = await add(project({}, [mixed]), "@acme/mixed")
+    expect(code).toBe(1)
+    // The error and the warning in full, each with its frame.
+    expect(text).toContain(
+      "× KRN1201 unknown-property: colour is not a CSS property\n"
+    )
+    expect(text).toContain("╭─[src/lib/wrong.ts:2:")
+    expect(text).toContain(
+      '  ⚠ KRN1402 relation-unused: relation "orphan" is anchored but never read\n'
+    )
+    expect(text).toContain("╭─[src/lib/orphan.ts:2:")
+    // The infos as one line, each file once, and no frame of theirs.
+    expect(text).not.toContain("select-state-on-parent")
+    expect(text).not.toContain("src/lib/links.ts:")
+    expect(text).toContain(
+      "\n3 info(s) not shown; kirana-style check src/lib/icons.ts src/lib/links.ts shows them\n5 diagnostic(s), 1 error(s)\n"
+    )
+    expect(text).toMatch(
+      /kirana-style check found errors in what was written \(above\)\n$/
+    )
+    // Infos alone: no error, no frame, the count and the summary.
+    const notes: Item = { ...mixed, name: "notes", files: [mixed.files![2]!] }
+    const quiet = await add(project({}, [notes]), "@acme/notes")
+    expect(quiet.code).toBe(0)
+    expect(quiet.text).toMatch(
+      /check: kirana-style check on 1 file\(s\)\n1 info\(s\) not shown; kirana-style check src\/lib\/icons\.ts shows them\n1 diagnostic\(s\), 0 error\(s\)\n$/
     )
   })
 
