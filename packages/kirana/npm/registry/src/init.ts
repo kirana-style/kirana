@@ -1333,7 +1333,16 @@ export async function runInit(
         write,
         options,
         (unpacked) =>
-          vetTemplate(unpacked, parsed.values, chosen, start, options)
+          vetTemplate(unpacked, parsed.values, chosen, start, options),
+        // The flags `init` goes on with once a failed install is put right (KF-150).
+        [
+          ...parsed.flags,
+          ...[...parsed.values]
+            .filter(([option]) => option !== "--template")
+            .flatMap(([option, values]) =>
+              values.flatMap((value) => [option, value])
+            ),
+        ]
       )
     } catch (error) {
       write(`${(error as Error).message}\n`)

@@ -18,7 +18,11 @@ npx kirana-style ui build registry.json --out public/r      # your own registry,
 `kirana-style ui …` resolves this package from your project and runs it with the arguments after
 `ui`, so the compiler every Kirana project installs carries no registry client. Before a project
 exists, the package runs on its own (`npx @kirana-style/registry <command>`, its `kirana-style-ui`
-bin), and `init` adds it to the project it sets up.
+bin), and `init` adds it to the project it sets up. `init --template` installs the template with
+the package manager running it, read from the runner that started it (`deno run -A npm:` included);
+when that install fails, it prints the line that goes on: the install again (after
+`pnpm approve-builds` where pnpm stopped at build scripts nobody approved), then `init` in the app
+with the same flags.
 
 ## Commands
 

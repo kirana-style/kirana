@@ -1828,7 +1828,8 @@ the implementation tracker names its evidence.
   a template and a base name their runtime, and `init` and `add` refuse a mismatch. Amended
   2026-11-25 for KF-137: `init` refuses flags its preset disagrees with, and a template of another
   framework than it records; `init` and `ui preset` refuse a code or flag for another framework than
-  the project's.
+  the project's. Amended 2026-11-29 for KF-150: `init --template` knows Deno, and a failed install
+  says how to go on.
 - **Decision:** `@kirana-style/registry` has one bin, `kirana-style-ui`, which runs its own `main`, so
   `npx @kirana-style/registry init --template vite-react my-app` starts from an empty folder. The
   `kirana-style` CLI still runs the project's copy (D-103). `ui init` installs Kirana's packages,
@@ -1892,6 +1893,21 @@ the implementation tracker names its evidence.
   flag for another with exit 2, nothing written. Trade-off: a project whose packages name no
   framework or two (a workspace's root, an Astro site with islands of two) is not checked, and a
   project moving to another framework edits `ui.framework` and its packages by hand first.
+- **Amended (2026-11-29, KF-150):** the package manager running `init` is read from
+  `npm_config_user_agent`, which `deno run npm:` sets to `deno/<version>` as the others set theirs,
+  else from `Deno.version` when Deno runs it without one; so `{packageManager}` becomes
+  `deno@<version>`, `files` takes a `deno` archive and the template installs with `deno install`.
+  `vpx` needs nothing of its own: it runs a package through `vp dlx`, which hands it to one of the
+  others. A failed template install stops `init` as before and prints one command line that goes
+  on: `cd` into the template, its install again (after `pnpm approve-builds` where pnpm stopped at
+  build scripts nobody approved), then `init` without `--template` in the folder it goes on in,
+  with the same flags, by the runner that started it at the same release. Not a `--skip-install`
+  flag: `init` without `--template` in that folder already is the resume, and a flag would be one
+  more to document for a failure that needs a person anyway (approving builds, a network, a
+  registry's credentials). Ignored builds are told from pnpm's `node_modules/.modules.yaml`, where
+  `pnpm approve-builds` reads them, rather than from the install's output, which streams to the
+  terminal as it runs and is not kept. Trade-off: the line is written for a POSIX shell (quoted
+  with `'`), so on Windows `cmd` a path with spaces needs its quotes changed.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md).
 
 ### D-112 — A relation may be read where its anchor is not installed

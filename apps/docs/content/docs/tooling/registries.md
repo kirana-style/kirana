@@ -399,7 +399,7 @@ Each archive:
 - is a gzipped tar with the project's files under one top folder, as `giget`
   and `npm pack` read one, at a path relative to `templates/index.json`;
 - can be one per package manager: `files` in place of `file`, keyed by the
-  package manager's name, and `init` takes the one it runs under;
+  package manager's name, and `init` takes the one it runs under (Deno's too);
 - is enough alone when its root `package.json` asks for the package manager with
   `"packageManager": "{packageManager}"`, which `init` fills with the one
   running it, at its version (a Turborepo needs the field).
@@ -424,7 +424,10 @@ From there `init`:
 
 1. unpacks the archive into `my-app` and names the root package after the folder;
 2. installs the workspace with the package manager its root names, else the one
-   running `init`;
+   running `init`; when that install fails, it stops and prints the line that
+   goes on, the install again and then `init` in the app with the same flags
+   (after `pnpm approve-builds` where pnpm stopped at build scripts nobody
+   approved);
 3. sets `apps/web` up as it sets up any project, with the design system from your
    registry, a preset, and the pointer and right-to-left flags.
 

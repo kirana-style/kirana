@@ -70,6 +70,10 @@
               "bun": {
                 "type": "string",
                 "minLength": 1
+              },
+              "deno": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "additionalProperties": false

@@ -523,7 +523,7 @@ export const LOCKFILE_SCHEMA: Schema = {
 const TEMPLATE_NAME = "[a-z0-9]+(-{1,2}[a-z0-9]+)*"
 
 /** The package managers a `package.json`'s `packageManager` names, a template's archive is for. */
-export const TEMPLATE_MANAGERS = ["npm", "pnpm", "yarn", "bun"] as const
+export const TEMPLATE_MANAGERS = ["npm", "pnpm", "yarn", "bun", "deno"] as const
 
 /** A registry's project templates: `templates/index.json`, beside its index (KRN-DX-029). */
 export const TEMPLATES_SCHEMA: Schema = {
