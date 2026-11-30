@@ -98,8 +98,9 @@ export const root = mode.system
 ```
 
 `space` and `radius` here share their names with `@kirana-style/preset-scales`' groups: they compile
-apart, and `check` reports the pair as `token-namespace-shared` (an info). Build on the preset's
-scales or name your groups apart.
+apart, and once the project also imports the preset's group of that name, `check` reports the pair
+as `token-namespace-shared` (an info). Importing the preset's other scales leaves its `radius` out.
+Build on the preset's scales or name your groups apart.
 
 ## Themes and modes
 
@@ -118,10 +119,10 @@ has the code).
 
 ## What the compiler checks
 
-| Diagnostic                  | When                                           |
-| --------------------------- | ---------------------------------------------- |
-| `unknown-token`             | a token the group does not have                |
-| `dynamic-token`             | a token reference computed at runtime          |
-| `token-not-variable`        | a theme, or a style key, on an inlined token   |
-| `token-namespace-collision` | two groups of one namespace in a package       |
-| `token-namespace-shared`    | info: two packages declare a group of one name |
+| Diagnostic                  | When                                                                      |
+| --------------------------- | ------------------------------------------------------------------------- |
+| `unknown-token`             | a token the group does not have                                           |
+| `dynamic-token`             | a token reference computed at runtime                                     |
+| `token-not-variable`        | a theme, or a style key, on an inlined token                              |
+| `token-namespace-collision` | two groups of one namespace in a package                                  |
+| `token-namespace-shared`    | info: two packages declare a group of one name, and the project uses both |

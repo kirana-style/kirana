@@ -132,6 +132,9 @@ pub(crate) struct State {
     pub unresolved: FxHashSet<ModulePath>,
     /// `(package, namespace)` → files declaring that token namespace, from every evaluation.
     pub namespaces: std::collections::BTreeMap<(String, String), std::collections::BTreeSet<String>>,
+    /// Module → the token groups, as `(package, namespace)`, its last compile declared or imported
+    /// a binding of: the groups in use, which `token-namespace-shared` weighs (KF-156).
+    pub groups: FxHashMap<ModulePath, std::collections::BTreeSet<(String, String)>>,
     /// Relation marker → `(name, files declaring it)`. A relation is identified by package and name,
     /// so two modules declaring one name share a marker (`relation-name-collision`).
     pub relations: std::collections::BTreeMap<String, (String, std::collections::BTreeSet<String>)>,
@@ -585,6 +588,8 @@ impl Project {
         diagnostics.sort_by(|a, b| a.span.start.cmp(&b.span.start).then(a.code.code().cmp(b.code.code())));
         let missed = host.missed();
         let record = ModuleRecord::new(&self.names, &output, &definitions);
+        let mut groups = host.carried();
+        groups.extend(definitions.namespaces.iter().map(|(namespace, _)| (package.clone(), namespace.clone())));
         let mut transformed = Transformed {
             code: output.code,
             map: output.map,
@@ -610,7 +615,7 @@ impl Project {
         let mut state = self.state.write().expect("not poisoned");
         register_definitions_in(&mut state, &definitions, &package, &file);
         transformed.css_changed =
-            finish_in(&mut state, &self.names, path, record, &transformed.dependencies, missed, entry);
+            finish_in(&mut state, &self.names, path, (record, groups), &transformed.dependencies, missed, entry);
         transformed
     }
 
@@ -629,7 +634,7 @@ impl Project {
             &mut self.state.write().expect("not poisoned"),
             &self.names,
             path,
-            record,
+            (record, Default::default()),
             dependencies,
             missed,
             reusable,
@@ -748,6 +753,7 @@ impl Project {
         state.set_imports(path, &[]);
         state.reused.remove(&*key(path));
         state.unresolved.remove(&*key(path));
+        state.groups.remove(&*key(path));
         state.take_module(&self.names, path).is_some_and(|record| !record.is_empty())
     }
 
@@ -838,17 +844,23 @@ impl Project {
     }
 }
 
-/// [`Project::finish`] on a state already locked.
+/// [`Project::finish`] on a state already locked, with the token groups the compile declared or
+/// imported a binding of (KF-156).
 fn finish_in(
     state: &mut State,
     names: &Names,
     path: &Path,
-    record: ModuleRecord,
+    (record, groups): (ModuleRecord, std::collections::BTreeSet<(String, String)>),
     dependencies: &[PathBuf],
     missed: bool,
     reusable: Option<Reusable>,
 ) -> bool {
     state.set_imports(path, dependencies);
+    if groups.is_empty() {
+        state.groups.remove(&*key(path));
+    } else {
+        state.groups.insert(ModulePath::new(path), groups);
+    }
     if missed {
         state.unresolved.insert(ModulePath::new(path));
     } else {

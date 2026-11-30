@@ -1367,7 +1367,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Tokens",
     "section": "tokens",
     "heading": "Tokens",
-    "text": "A token is a named value your styles refer to. In Kirana it is an ordinary imported constant, so your editor shows the value, \"go to definition\" works, and nothing needs code generation. The first argument is the namespace . It has to be unique in a package: two groups claiming one namespace is an error ( ). A token's identity carries its package, so packages may each have a group and compile to different variables, which keeps libraries from overwriting each other's. Because they then read alike, the compiler points such a pair out with an info ( ), and names each token's package."
+    "text": "A token is a named value your styles refer to. In Kirana it is an ordinary imported constant, so your editor shows the value, \"go to definition\" works, and nothing needs code generation. The first argument is the namespace . It has to be unique in a package: two groups claiming one namespace is an error ( ). A token's identity carries its package, so packages may each have a group and compile to different variables, which keeps libraries from overwriting each other's. Because they then read alike, the compiler points such a pair out with an info ( ), and names each token's package. The info counts only the groups your project uses: one declared in a module the build compiles, or one a compiled module imports. Importing a preset's leaves its out, so your own group beside it is not reported."
   },
   {
     "id": "/docs/tokens/overview#inlined-or-a-custom-property",

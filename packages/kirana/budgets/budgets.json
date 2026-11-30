@@ -1177,6 +1177,18 @@
           "brotli": 84
         }
       },
+      "tokens-namespace-shared": {
+        "css": {
+          "raw": 340,
+          "gzip": 207,
+          "brotli": 170
+        },
+        "js": {
+          "raw": 184,
+          "gzip": 167,
+          "brotli": 137
+        }
+      },
       "tokens-registered": {
         "css": {
           "raw": 832,

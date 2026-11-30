@@ -537,6 +537,72 @@ fn a_group_name_two_packages_share_is_pointed_out() {
     fs::remove_dir_all(root).unwrap();
 }
 
+/// A preset's module declares every scale; a project that imports its `space`, through a barrel and
+/// a module of its own that re-exports it, reads its own `radius`, never the preset's. Only groups in
+/// use count (KF-156): the info comes back once a module reads the preset's `radius` too, by name,
+/// through a namespace import or a default export holding it, and goes with that module.
+#[test]
+fn a_group_name_only_one_package_reads_is_not_pointed_out() {
+    let core = "import { defineTokens } from \"@kirana-style/core\"\n";
+    let (root, project) = temp_project(&[
+        ("package.json", "{\"name\":\"app\"}"),
+        (
+            "tokens.ts",
+            &format!(
+                "{core}export const radius = defineTokens(\"radius\", {{ lg: {{ value: \"0.5rem\", variable: true }} }})\n"
+            ),
+        ),
+        ("scales.ts", "export { space } from \"./preset/index\"\n"),
+        ("preset/package.json", "{\"name\":\"@scope/preset\"}"),
+        (
+            "preset/scales.ts",
+            &format!(
+                "{core}export const space = defineTokens(\"space\", {{ x: \"1rem\" }})\nexport const radius = defineTokens(\"radius\", {{ lg: \"8px\" }})\n"
+            ),
+        ),
+        ("preset/index.ts", "export { radius, space } from \"./scales\"\n"),
+        ("preset/list.ts", "import { radius } from \"./scales\"\nexport default [radius]\n"),
+        (
+            "input.ts",
+            "import { css } from \"@kirana-style/core\"\nimport { radius } from \"./tokens\"\nimport { space } from \"./scales\"\nexport const box = css({ borderRadius: radius.lg, padding: space.x })\n",
+        ),
+        (
+            "named.ts",
+            "import { css } from \"@kirana-style/core\"\nimport { radius } from \"./preset/index\"\nexport const named = css({ borderRadius: radius.lg })\n",
+        ),
+        (
+            "namespace.ts",
+            "import { css } from \"@kirana-style/core\"\nimport * as preset from \"./preset/index\"\nexport const all = css({ borderRadius: preset.radius.lg })\n",
+        ),
+        (
+            "default.ts",
+            "import { css } from \"@kirana-style/core\"\nimport list from \"./preset/list\"\nexport const first = css({ borderRadius: list[0].lg })\n",
+        ),
+    ]);
+    let shared = |project: &Project| {
+        project
+            .diagnostics()
+            .iter()
+            .filter(|diagnostic| diagnostic.code == Code::TokenNamespaceShared)
+            .map(|diagnostic| (diagnostic.file.clone(), diagnostic.message.clone()))
+            .collect::<Vec<_>>()
+    };
+    let input = root.join("input.ts");
+    project.transform(&input, &fs::read_to_string(&input).unwrap());
+    assert_eq!(shared(&project), []);
+    for name in ["named.ts", "namespace.ts", "default.ts"] {
+        let path = root.join(name);
+        project.transform(&path, &fs::read_to_string(&path).unwrap());
+        let found = shared(&project);
+        assert_eq!(found.len(), 1, "{name}: {found:?}");
+        assert_eq!(found[0].0, "tokens.ts", "{name}: {found:?}");
+        assert!(found[0].1.contains("\"radius\" is also declared by \"@scope/preset\""), "{name}: {found:?}");
+        assert!(project.remove(&path));
+        assert_eq!(shared(&project), [], "{name}");
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
 #[test]
 fn dense_names_cover_the_build_and_keep_their_codes() {
     // A shorthand that a later override unfolds (D-045), conditions, a bridged value (one under a

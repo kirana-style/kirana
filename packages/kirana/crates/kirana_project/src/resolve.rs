@@ -2,6 +2,7 @@
 //! evaluated once and cached with the content hashes they were computed from.
 
 use std::cell::{Cell, RefCell};
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -41,6 +42,9 @@ pub(crate) struct Exports {
     /// The modules loading this one loads, when that is all it does beyond declaring its values
     /// (`Evaluator::top_level_loads`, D-118); `None` when its top level may act.
     pub loads: Option<Vec<String>>,
+    /// Export → the token groups, as `(package, namespace)`, whose tokens its value carries: the
+    /// module's own, or ones it imported (KF-156).
+    pub groups: FxHashMap<String, Vec<(String, String)>>,
 }
 
 /// One module's evaluated exports.
@@ -83,6 +87,9 @@ pub(crate) struct ModuleHost<'p> {
     /// The modules being transformed on this thread, this one last: one of them is never dropped
     /// from an import, so compiling what an import would load ends (D-118).
     compiling: Vec<PathBuf>,
+    /// The token groups, as `(package, namespace)`, the bindings this module imported carry
+    /// (KF-156).
+    carried: RefCell<BTreeSet<(String, String)>>,
 }
 
 impl<'p> ModuleHost<'p> {
@@ -98,6 +105,7 @@ impl<'p> ModuleHost<'p> {
             exports: RefCell::default(),
             styles: RefCell::default(),
             compiling: Vec::new(),
+            carried: RefCell::default(),
         }
     }
 
@@ -162,6 +170,18 @@ impl<'p> ModuleHost<'p> {
             closure.push(module.to_path_buf());
         }
         only
+    }
+
+    /// The token groups, as `(package, namespace)`, the bindings this module imported carry.
+    pub fn carried(&self) -> BTreeSet<(String, String)> {
+        self.carried.take()
+    }
+
+    /// Notes the token groups export `name` of `exports` carries as imported here.
+    fn carry(&self, exports: &Exports, name: &str) {
+        if let Some(groups) = exports.groups.get(name) {
+            self.carried.borrow_mut().extend(groups.iter().cloned());
+        }
     }
 
     /// Whether an import failed to resolve, here or in a module it imported: a file created later
@@ -290,7 +310,7 @@ impl<'p> ModuleHost<'p> {
             config: &self.project.config,
             written: self.project.records_written(),
         };
-        let (exports, definitions) = kirana_frontend::with_parsed(path, &file, &source, |parsed| {
+        let (mut exports, definitions) = kirana_frontend::with_parsed(path, &file, &source, |parsed| {
             let evaluator = Evaluator::new(parsed, context, &nested);
             let values = evaluator
                 .export_names()
@@ -313,12 +333,32 @@ impl<'p> ModuleHost<'p> {
                 stars: evaluator.star_exports(),
                 sx_forwarding: evaluator.sx_forwarding_exports().into_iter().collect(),
                 loads: evaluator.top_level_loads(),
+                groups: FxHashMap::default(),
             };
             let (_, definitions) = evaluator.finish();
             (exports, definitions)
         })
         .ok()?;
         nested.keep_styles();
+        // A group travels with the tokens of an export's value, whether the module declares it or
+        // imported it: a barrel re-exporting a preset's groups carries each in its own export, so
+        // importing one of them never counts the others as in use (KF-156).
+        let carried = nested.carried();
+        let groups: Vec<(String, String)> = definitions
+            .namespaces
+            .iter()
+            .map(|(namespace, _)| (package.clone(), namespace.clone()))
+            .chain(carried)
+            .collect();
+        if !groups.is_empty() {
+            for (name, value) in &exports.values {
+                let held: Vec<(String, String)> =
+                    groups.iter().filter(|(_, namespace)| carries(value, namespace)).cloned().collect();
+                if !held.is_empty() {
+                    exports.groups.insert(name.clone(), held);
+                }
+            }
+        }
         self.project.register_definitions(&definitions, &package, &file);
         let exports = Arc::new(exports);
         // Kept deduplicated: every importer's cache hit checks and copies it.
@@ -378,6 +418,13 @@ impl Host for ModuleHost<'_> {
             return Value::unknown("external module");
         }
         let Some(exports) = self.exports_of(&path) else { return Value::unknown("module could not be evaluated") };
+        // The token groups the binding carries are in use here; a name found through `export *` is
+        // noted by the import of it that follows (KF-156).
+        match name {
+            ImportName::Named(name) => self.carry(&exports, name),
+            ImportName::Default => self.carry(&exports, "default"),
+            ImportName::Namespace => exports.values.keys().for_each(|name| self.carry(&exports, name)),
+        }
         match name {
             ImportName::Named(name) => exports.values.get(name).cloned().unwrap_or_else(|| {
                 if self.stars.borrow().contains(&path) {
@@ -483,5 +530,15 @@ fn through_cycle(value: Value, chain: &str) -> Value {
             entries.iter().map(|(key, value)| (key.clone(), through_cycle(value.clone(), chain))).collect(),
         )),
         other => other,
+    }
+}
+
+/// Whether `value` holds a token of `namespace`, in a group, a nested object or a list.
+fn carries(value: &Value, namespace: &str) -> bool {
+    match value {
+        Value::Token(token) => token.identity.strip_prefix(namespace).is_some_and(|rest| rest.starts_with('.')),
+        Value::Object(entries) => entries.iter().any(|(_, value)| carries(value, namespace)),
+        Value::Array(items) => items.iter().any(|item| carries(item, namespace)),
+        _ => false,
     }
 }

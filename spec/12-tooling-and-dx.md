@@ -569,7 +569,7 @@ groups and options in declaration order, defaults and compound count; every rela
 declare, anchor and read it; and the exported keyframes, `positionTry` and `viewTransition` names. Origins
 are project-relative; no source text is included; every list is sorted. The exit code follows `check`.
 Each token also names its package, so two packages' groups of one name stay apart (the
-`token-namespace-shared` info points such a pair out).
+`token-namespace-shared` info points such a pair out when the project uses both).
 
 With `--definitions` it MUST also give what each exported `css()` handle (and each one inside an exported
 object) and each part of each exported recipe evaluates to (D-096): its entries in merge order, each with
