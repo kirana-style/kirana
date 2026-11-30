@@ -102,10 +102,10 @@ as this build writes them
 ([an editor in a web page](/docs/tooling/editor#an-editor-in-a-web-page)).
 
 Measured on the three applications of
-[the benchmarks](/docs/project/benchmarks), Kirana 0.4.1 with
-dense names against hashed names: the CSS in gzip, not measured; the
-CSS and JavaScript a page downloads, not measured; cold builds,
-not measured. On this site, the stylesheet is 12.7 % smaller in
+[the benchmarks](/docs/project/benchmarks), Kirana 0.4.4 with
+dense names against hashed names: the CSS in gzip, 18 % smaller; the
+CSS and JavaScript a page downloads, 3 % smaller; cold builds,
+2 % slower. On this site, the stylesheet is 12.7 % smaller in
 gzip and brotli.
 
 They have one cost besides the build time: a code goes to the most used
