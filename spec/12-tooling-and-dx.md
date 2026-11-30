@@ -274,7 +274,9 @@ in the script that imports Kirana's stylesheet, after it; a project without one 
 `@kirana;` directive) is told to import it by hand. Then `kirana-style check` MUST run on the
 scripts written, from the project's root, an error in them exiting 1; `--no-check` skips it. Its
 errors and warnings are printed in full and its infos as one count with the `kirana-style check`
-command that shows them, since an info is a note to the files' author (KF-149). Exit 1
+command that shows them, since an info is a note to the files' author (KF-149); an info in a file
+the command wrote MUST NOT be counted, since that file's author is the item's, who checked it
+(KF-155). Exit 1
 when an item cannot be read or installed, 2 without an item or with settings it cannot use.
 
 **KRN-DX-029** — `kirana-style ui init` MUST set a project up for a registry: Kirana itself where it

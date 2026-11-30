@@ -279,13 +279,14 @@ components (with an Angular component's inline `template`) are compared this way
 any other kind of file is compared byte for byte.
 
 Each command that writes components ends by checking the scripts it wrote with
-Kirana. Errors and warnings are printed in full; infos, notes for whoever wrote
-the files, come as one line with the command that prints them, from the project's
-root:
+Kirana. Errors and warnings are printed in full. Infos are notes for whoever
+wrote a file, so those in the files the command just wrote stay with the
+registry, which checked them before publishing. An info in one of your own files
+comes as one line with the command that prints it, from the project's root:
 
 ```console
-4 info(s) not shown; kirana-style check src/components/ui/field.styles.ts shows them
-4 diagnostic(s), 0 error(s)
+1 info(s) not shown; kirana-style check src/lib/brand.ts shows them
+1 diagnostic(s), 0 error(s)
 ```
 
 `--no-check` skips the check, for a project whose configuration cannot load until

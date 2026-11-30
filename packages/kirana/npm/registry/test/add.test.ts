@@ -926,18 +926,49 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     // The infos as one line, each file once, and no frame of theirs.
     expect(text).not.toContain("select-state-on-parent")
     expect(text).not.toContain("src/lib/links.ts:")
-    expect(text).toContain(
-      "\n3 info(s) not shown; kirana-style check src/lib/icons.ts src/lib/links.ts shows them\n5 diagnostic(s), 1 error(s)\n"
-    )
+    // The infos are in files just written from the item: its author's, not counted (KF-155).
+    expect(text).not.toContain("info(s) not shown")
+    expect(text).toContain("\n2 diagnostic(s), 1 error(s)\n")
     expect(text).toMatch(
       /kirana-style check found errors in what was written \(above\)\n$/
     )
-    // Infos alone: no error, no frame, the count and the summary.
+    // Infos alone, in the item's file: nothing to look at.
     const notes: Item = { ...mixed, name: "notes", files: [mixed.files![2]!] }
     const quiet = await add(project({}, [notes]), "@acme/notes")
     expect(quiet.code).toBe(0)
     expect(quiet.text).toMatch(
-      /check: kirana-style check on 1 file\(s\)\n1 info\(s\) not shown; kirana-style check src\/lib\/icons\.ts shows them\n1 diagnostic\(s\), 0 error\(s\)\n$/
+      /check: kirana-style check on 1 file\(s\)\n0 diagnostic\(s\), 0 error\(s\)\n$/
+    )
+  })
+
+  it("counts an info in the project's own file, not in the files it just wrote (KF-155)", async () => {
+    const group = (name: string) =>
+      `import { defineTokens } from "@kirana-style/core"\nexport const ${name} = defineTokens("theme", { brand: "red" })\n`
+    const theme: Item = {
+      name: "theme",
+      type: "lib",
+      version: "1.0.0",
+      files: [
+        file(
+          "theme.ts",
+          "lib",
+          `${group("theme")}import { css } from "@kirana-style/core"\nimport { own } from "../../own/tokens"\nexport const box = css({ color: theme.brand, background: own.brand })\n`
+        ),
+      ],
+    }
+    // The project's own group of the same name, in a package of its own: the info is said there.
+    const cwd = project({}, [theme], {
+      "package.json": JSON.stringify({
+        name: "app",
+        dependencies: { react: "^19.0.0", "@kirana-style/core": "0.3.2" },
+      }),
+      "own/package.json": JSON.stringify({ name: "zz-own" }),
+      "own/tokens.ts": group("own"),
+    })
+    const { code, text } = await add(cwd, "@acme/theme")
+    expect(code).toBe(0)
+    expect(text).toMatch(
+      /\n1 info\(s\) not shown; kirana-style check own\/tokens\.ts shows them\n1 diagnostic\(s\), 0 error\(s\)\n$/
     )
   })
 
