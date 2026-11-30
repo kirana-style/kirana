@@ -1,0 +1,14 @@
+[
+  {
+    "code": "KRN1507",
+    "name": "token-namespace-shared",
+    "severity": "info",
+    "file": "tokens.ts",
+    "span": {
+      "start": 0,
+      "end": 0
+    },
+    "message": "token group \"color\" is also declared by \"@fixture/preset\" in preset/scales.ts: the two stay apart, but read alike as `color.*`; `kirana-style export` tells them apart by `package`",
+    "help": []
+  }
+]

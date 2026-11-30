@@ -88,7 +88,7 @@ const FIXES: Record<string, string> = {
   "token-not-variable":
     "A theme overrides, or a style needs to vary, a token declared without `{ variable: true }`. Declare it as a variable token.",
   "token-namespace-shared":
-    "Info: two packages declare a token group of one name. Their tokens compile apart but read alike as `group.*`; `kirana-style export` names each token's package. Rename one if both are in use.",
+    "Info: two packages declare a token group of one name, and the project uses both: a compiled module declares each, or imports a binding that holds its tokens. Their tokens compile apart but read alike as `group.*`; `kirana-style export` names each token's package. Rename one, or read one package's group only.",
   "dynamic-bridged":
     "Info: a runtime value became a custom property and an inline `style`. Fine for continuous values; a few known values are cheaper as variants.",
   "branch-budget-exceeded":

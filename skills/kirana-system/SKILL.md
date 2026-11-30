@@ -47,7 +47,8 @@ Themes are `defineTheme(tokens, overrides)` handles on a subtree; the mode is `m
    scale step moves every layout that uses it; theme the meaning (`theme.primary`), not `space[4]`.
 3. **One namespace per token group in a package.** A second `defineTokens("theme", ...)` is
    `token-namespace-collision`. A group named like one of `@kirana-style/preset-scales`' (`space`,
-   `radius`) compiles apart but reads alike, and `check` says so (`token-namespace-shared`).
+   `radius`) compiles apart but reads alike, and `check` says so (`token-namespace-shared`) once
+   the project imports the preset's group of that name too.
 4. **A parent hands a value down through a variable token used as a key** (`[ctx.iconSize]: "0.875rem"`
    on the parent, `width: ctx.iconSize` on the icon), never through a class name a child hopes to
    read: neither side needs the other's class names.

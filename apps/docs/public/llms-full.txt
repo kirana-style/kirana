@@ -3297,6 +3297,10 @@ other's. Because they then read alike, the compiler points such a pair out with 
 info (`token-namespace-shared`), and `kirana-style export` names each token's
 package.
 
+The info counts only the groups your project uses: one declared in a module the
+build compiles, or one a compiled module imports. Importing a preset's `space`
+leaves its `radius` out, so your own `radius` group beside it is not reported.
+
 ## Inlined or a custom property
 
 By default a token is **inlined**: `gap: space[2]` compiles to `gap: 0.5rem`. The

@@ -1,0 +1,21 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.tokens {
+  :root {
+    --kvYVog: 0.5rem;
+  }
+}
+@layer kirana.atoms {
+  .k0_HV2H {
+    padding: 1rem;
+  }
+  .ka_55Dh {
+    border-radius: var(--kvYVog);
+  }
+  .k44_4U33 {
+    background-color: white;
+  }
+  .k50_W0yl {
+    color: black;
+  }
+}

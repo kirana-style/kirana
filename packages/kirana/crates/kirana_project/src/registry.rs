@@ -713,8 +713,20 @@ impl Project {
         }
         // One group name in two packages compiles to two sets of properties, but reads alike in
         // `export`, hovers and code (KF-011): say so once, where the later package declares it.
+        // Only groups in use count: declared by a compiled module, or carried by a binding one
+        // imported. A preset's module declares every scale, and a project importing its `space`
+        // never reads its `radius` beside its own (KF-156).
+        let in_use: BTreeSet<(&str, &str)> = state
+            .groups
+            .values()
+            .flatten()
+            .map(|(package, namespace)| (package.as_str(), namespace.as_str()))
+            .collect();
         let mut packages: BTreeMap<&str, Vec<(&str, &str)>> = BTreeMap::new();
         for ((package, namespace), files) in &state.namespaces {
+            if !in_use.contains(&(package.as_str(), namespace.as_str())) {
+                continue;
+            }
             let file = files.iter().next().expect("a namespace has a file");
             packages.entry(namespace).or_default().push((package, file));
         }
