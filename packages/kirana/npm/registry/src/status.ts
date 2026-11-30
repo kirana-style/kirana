@@ -16,7 +16,7 @@ import { againstInstalled, codeHash } from "./code.ts"
 import { failureLine, parseArgs } from "./command.ts"
 import type { Failure, Options } from "./command.ts"
 import { readLockfile } from "./lockfile.ts"
-import { readProject } from "./project.ts"
+import { frameworkOf, readProject } from "./project.ts"
 import type { Project } from "./project.ts"
 import { parseReference, read, RegistryError } from "./read.ts"
 import { loadSettings } from "./settings.ts"
@@ -111,7 +111,13 @@ export async function statusOf(
         throw new RegistryError("is not installed (kirana-style.lock.json)")
       const found = await read(key, settings, options)
       const item = found.document as Item
-      const planned = planItem(key, item, settings, choose(key, item, locked))
+      const planned = planItem(
+        key,
+        item,
+        settings,
+        choose(key, item, locked),
+        settings.framework ?? frameworkOf(project)
+      )
       await readIcons([planned], settings, project, options)
       const placed = place([planned], settings, project, undefined, false)
       const files: FileStatus[] = placed.map((next) => {

@@ -1819,6 +1819,12 @@ the implementation tracker names its evidence.
   base alone: beside the build for the project's value and base when the item flattens for an axis,
   in place of `styles` when it flattens for none, so a file that differs by base alone is written
   once per base, not once per value and base. With `ui.allDesigns` neither applies.
+- **Amended (2026-11-29, KF-151):** a base on several frameworks has markup that reads different
+  parts of one style module, so a build or a `bases` entry may be keyed `<framework>/<base>`
+  (`react/kirana`), taken before the base's own key by a project on that framework. The plain key
+  stays the fallback, so a registry that writes none keeps working, and a project on a framework the
+  registry built nothing for gets the base's own files. The lockfile's design label names the key
+  taken (`base=react/kirana`).
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md).
 
 ### D-111 — The registry runs on its own, and init leaves a project that can run it

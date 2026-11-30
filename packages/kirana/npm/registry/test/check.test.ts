@@ -238,6 +238,45 @@ describe("KRN-DX-021 an item", () => {
     ])
   })
 
+  it("takes a build and the files built per base for one framework's markup on a base (KF-151)", () => {
+    const item: Item = {
+      name: "kit",
+      type: "lib",
+      version: "1.0.0",
+      styles: [file("kit/states.ts", "lib", "every base\n")],
+      flattened: {
+        axis: "style",
+        builds: {
+          vega: { "vue/kirana": [], kirana: [] },
+        },
+        bases: {
+          "react/kirana": [
+            file("kit/kirana.ts", "lib", "react\n", { hash: hashOf("x\n") }),
+          ],
+          kirana: [],
+        },
+      },
+    }
+    expect(check(item).problems).toEqual([
+      {
+        pointer: "/flattened/bases/react~1kirana/0/hash",
+        message: `does not match the content, whose hash is ${hashOf("react\n")}`,
+      },
+    ])
+    expect(
+      check({
+        ...item,
+        flattened: { bases: { "qwik/kirana": [], "react/": [] } },
+      }).problems
+    ).toEqual([
+      {
+        pointer: "/flattened/bases/qwik~1kirana",
+        message: "is not allowed here",
+      },
+      { pointer: "/flattened/bases/react~1", message: "is not allowed here" },
+    ])
+  })
+
   it("wants a target on a file of type file, and on no other", () => {
     const item: Item = {
       name: "setup",

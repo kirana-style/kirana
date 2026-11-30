@@ -46,6 +46,18 @@ export const FRAMEWORKS = [
   "solid",
   "angular",
 ] as const
+
+/**
+ * A flattening's files for a base, under its name or under `<framework>/<base>` for one framework's
+ * markup on it (KF-151).
+ */
+const BASE_KEYS: Record<string, Schema> = Object.fromEntries(
+  [`^${NAME}$`, `^(${FRAMEWORKS.join("|")})/${NAME}$`].map((key) => [
+    key,
+    { type: "array", items: { $ref: "#/$defs/file" } },
+  ])
+)
+
 export const ITEM_TYPES = [
   "component",
   "block",
@@ -312,16 +324,11 @@ export const ITEM_SCHEMA: Schema = {
         builds: {
           type: "object",
           description:
-            "For each value of `axis`, each base's build, in place of `styles`: an empty build installs nothing there.",
+            "For each value of `axis`, each base's build, in place of `styles`: an empty build installs nothing there. A key `<framework>/<base>` holds the build for that framework's markup on the base, taken before the base's own.",
           patternProperties: {
             "^.+$": {
               type: "object",
-              patternProperties: {
-                [`^${NAME}$`]: {
-                  type: "array",
-                  items: { $ref: "#/$defs/file" },
-                },
-              },
+              patternProperties: BASE_KEYS,
               additionalProperties: false,
             },
           },
@@ -330,13 +337,8 @@ export const ITEM_SCHEMA: Schema = {
         bases: {
           type: "object",
           description:
-            "The files built for each base alone, for a project that keeps one design: with `axis`, installed beside the build for the project's value and base; without, in place of `styles`, where an empty list installs nothing.",
-          patternProperties: {
-            [`^${NAME}$`]: {
-              type: "array",
-              items: { $ref: "#/$defs/file" },
-            },
-          },
+            "The files built for each base alone, for a project that keeps one design: with `axis`, installed beside the build for the project's value and base; without, in place of `styles`, where an empty list installs nothing. A key `<framework>/<base>` holds the files for that framework's markup on the base, taken before the base's own.",
+          patternProperties: BASE_KEYS,
           additionalProperties: false,
         },
         axes: {
