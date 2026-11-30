@@ -86,6 +86,26 @@ describe("host helpers", () => {
       false
     )
     expect(compilesModule("/app/src/a.ts", [])).toBe(true)
+    // Yarn's Plug'n'Play: inside a zip archive of its cache, and the `__virtual__` path of a
+    // package with peer dependencies (KF-157).
+    expect(
+      compilesModule(
+        "/home/me/.yarn/berry/cache/acme-ui-npm-1.0.0-0a1b2c3d4e-10c0.zip/node_modules/acme-ui/a.js",
+        ["acme-ui"]
+      )
+    ).toBe(true)
+    expect(
+      compilesModule(
+        "/app/.yarn/__virtual__/@acme-ui-virtual-0a1b2c3d4e/0/cache/@acme-ui-npm-1.0.0-0a1b2c3d4e-10c0.zip/node_modules/@acme/ui/a.js",
+        ["@acme/ui"]
+      )
+    ).toBe(true)
+    expect(
+      compilesModule(
+        "/app/.yarn/__virtual__/@acme-ui-virtual-0a1b2c3d4e/0/cache/@acme-ui-npm-1.0.0-0a1b2c3d4e-10c0.zip/node_modules/@acme/ui/a.js",
+        []
+      )
+    ).toBe(false)
   })
 
   it("compiles Kirana's own style packages from node_modules without listing them", () => {

@@ -207,6 +207,10 @@ reopened by a named experiment).
   resolution and source maps use Oxc crates. Babel and SWC are not used.
 - **Rationale:** VoidZero-first toolchain (Oxc, Rolldown, Vite, Oxlint, Oxfmt); Panda v2 validates Oxc
   for this workload. Rust/Oxc is a baseline, not a differentiator (the landscape notes).
+- **Amended (2026-11-30, KF-157):** `oxc_resolver` is built with its `yarn_pnp` feature, on only when a
+  `.pnp.cjs` sits at or above the project root (with it on and no manifest, every bare import fails).
+  Files the resolver answers inside Yarn's zip archives are read through its own Plug'n'Play reader;
+  every other file through the project's file system, as before.
 - **Elaborated in:** [10-compiler-architecture](./10-compiler-architecture.md).
 
 ### D-022 — The compiler never executes user code

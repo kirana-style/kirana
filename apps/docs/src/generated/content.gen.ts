@@ -151,6 +151,8 @@ export const PAGES: readonly PageMeta[] = [
       "preact",
       "solid",
       "tarballs",
+      "yarn",
+      "pnp",
       "kirana-style init",
       "kirana-style doctor"
     ],
@@ -178,6 +180,11 @@ export const PAGES: readonly PageMeta[] = [
       {
         "id": "two-versions-in-one-process",
         "text": "Two versions in one process",
+        "level": 2
+      },
+      {
+        "id": "yarn-plug-n-play",
+        "text": "Yarn Plug'n'Play",
         "level": 2
       },
       {
@@ -5645,6 +5652,8 @@ export const NAV: readonly NavGroup[] = [
           "preact",
           "solid",
           "tarballs",
+          "yarn",
+          "pnp",
           "kirana-style init",
           "kirana-style doctor"
         ]

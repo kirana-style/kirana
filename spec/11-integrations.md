@@ -331,6 +331,9 @@ Plug'n'Play) and Bun (D-029):
   only the matching one. Targets: `darwin-arm64`, `darwin-x64`, `linux-x64-gnu`, `linux-x64-musl`,
   `linux-arm64-gnu`, `linux-arm64-musl`, `win32-x64-msvc`, `win32-arm64-msvc`, plus
   `@kirana-style/compiler-wasm32-wasi` as the fallback.
+- Under Yarn's Plug'n'Play the engine resolves packages through the project's `.pnp.cjs` and reads them
+  from Yarn's zip archives itself (KRN-CMP-004, KF-157); the configuration file and the adapters rely on
+  Yarn's runtime, which `yarn <command>` loads into Node.js.
 - No Kirana package runs `preinstall`, `install` or `postinstall` scripts, so no allow-list
   (`trustedDependencies`, `onlyBuiltDependencies`) is required.
 - All packages are ESM with type declarations; the CLI is also published as standalone binaries for CI

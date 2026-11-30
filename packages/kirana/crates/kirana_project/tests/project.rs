@@ -203,6 +203,84 @@ fn a_file_created_during_the_session_is_resolved() {
     fs::remove_dir_all(root).unwrap();
 }
 
+/// A zip archive holding `files` uncompressed, as Yarn writes its cache.
+fn zip(files: &[(&str, &str)]) -> Vec<u8> {
+    let crc32 = |bytes: &[u8]| {
+        !bytes.iter().fold(!0u32, |crc, &byte| {
+            (0..8).fold(crc ^ u32::from(byte), |crc, _| if crc & 1 == 1 { (crc >> 1) ^ 0xEDB8_8320 } else { crc >> 1 })
+        })
+    };
+    let (mut archive, mut directory) = (Vec::new(), Vec::new());
+    for (name, contents) in files {
+        let (name, contents) = (name.as_bytes(), contents.as_bytes());
+        let offset = u32::try_from(archive.len()).unwrap();
+        let size = u32::try_from(contents.len()).unwrap().to_le_bytes();
+        let length = u16::try_from(name.len()).unwrap().to_le_bytes();
+        // Version 2.0, no flags, stored, no time; then the checksum and both sizes.
+        let common =
+            [&[20, 0, 0, 0, 0, 0, 0, 0, 0, 0][..], &crc32(contents).to_le_bytes(), &size, &size, &length].concat();
+        archive.extend([&0x0403_4b50u32.to_le_bytes()[..], &common, &[0, 0], name, contents].concat());
+        directory.extend(
+            [&0x0201_4b50u32.to_le_bytes()[..], &[20, 0], &common, &[0; 12], &offset.to_le_bytes(), name].concat(),
+        );
+    }
+    let count = u16::try_from(files.len()).unwrap().to_le_bytes();
+    let at = u32::try_from(archive.len()).unwrap().to_le_bytes();
+    let size = u32::try_from(directory.len()).unwrap().to_le_bytes();
+    let end = [&0x0605_4b50u32.to_le_bytes()[..], &[0; 4], &count, &count, &size, &at, &[0, 0]].concat();
+    [archive, directory, end].concat()
+}
+
+/// Under Yarn's Plug'n'Play there is no `node_modules` (KF-157): a package is found through the
+/// `.pnp.cjs` manifest, in a zip archive of Yarn's cache (here through the `__virtual__` path a
+/// package with peer dependencies gets) or unplugged into a folder, and its tokens fold as they do
+/// from `node_modules`.
+#[test]
+fn packages_resolve_through_yarn_plug_n_play() {
+    let registry = r#"[[null,[[null,{"packageLocation":"./","packageDependencies":[["app","workspace:."],["scales","virtual:1#npm:1.0.0"],["units","npm:1.0.0"]],"linkType":"SOFT"}]]],["app",[["workspace:.",{"packageLocation":"./","packageDependencies":[["app","workspace:."],["scales","virtual:1#npm:1.0.0"],["units","npm:1.0.0"]],"linkType":"SOFT"}]]],["scales",[["virtual:1#npm:1.0.0",{"packageLocation":"./.yarn/__virtual__/scales-virtual-1/0/cache/scales-npm-1.0.0.zip/node_modules/scales/","packageDependencies":[["@kirana-style/core",null],["scales","virtual:1#npm:1.0.0"]],"packagePeers":["@kirana-style/core"],"linkType":"HARD"}]]],["units",[["npm:1.0.0",{"packageLocation":"./.yarn/unplugged/units-npm-1.0.0/node_modules/units/","packageDependencies":[["units","npm:1.0.0"]],"linkType":"HARD"}]]]]"#;
+    let manifest = format!(
+        "#!/usr/bin/env node\n/* eslint-disable */\n\"use strict\";\n\nconst RAW_RUNTIME_STATE =\n'{{\"dependencyTreeRoots\":[{{\"name\":\"app\",\"reference\":\"workspace:.\"}}],\"enableTopLevelFallback\":true,\"ignorePatternData\":null,\"fallbackExclusionList\":[[\"app\",[\"workspace:.\"]]],\"fallbackPool\":[],\"packageRegistryData\":{registry}}}';\n"
+    );
+    let input = "import { css } from \"@kirana-style/core\"\nimport { breakpoint, space } from \"scales\"\nimport { hairline } from \"units\"\nexport const box = css({ padding: { base: space[2], [breakpoint.md]: space[4] }, borderWidth: hairline })\n";
+    let (root, project) = temp_project(&[
+        ("package.json", "{\"name\":\"app\",\"dependencies\":{\"scales\":\"1.0.0\",\"units\":\"1.0.0\"}}"),
+        (".pnp.cjs", &manifest),
+        (
+            ".yarn/unplugged/units-npm-1.0.0/node_modules/units/package.json",
+            "{\"name\":\"units\",\"main\":\"index.js\",\"dependencies\":{\"@kirana-style/core\":\"*\"}}",
+        ),
+        (".yarn/unplugged/units-npm-1.0.0/node_modules/units/index.js", "export const hairline = \"1px\"\n"),
+        ("src/box.ts", input),
+    ]);
+    fs::create_dir_all(root.join(".yarn/cache")).unwrap();
+    fs::write(
+        root.join(".yarn/cache/scales-npm-1.0.0.zip"),
+        zip(&[
+            ("node_modules/scales/package.json", "{\"name\":\"scales\",\"main\":\"index.js\",\"peerDependencies\":{\"@kirana-style/core\":\"*\"}}"),
+            (
+                "node_modules/scales/index.js",
+                "import { media } from \"@kirana-style/core\"\nexport const space = { 2: \"0.5rem\", 4: \"1rem\" }\nexport const breakpoint = { md: media(\"(width >= 48rem)\") }\n",
+            ),
+        ]),
+    )
+    .unwrap();
+    let box_path = root.join("src/box.ts");
+    let scales = project.resolve(&box_path, "scales").unwrap();
+    assert!(
+        scales
+            .ends_with(".yarn/__virtual__/scales-virtual-1/0/cache/scales-npm-1.0.0.zip/node_modules/scales/index.js"),
+        "{}",
+        scales.display()
+    );
+    let result = project.transform(&box_path, input);
+    assert_eq!(result.diagnostics, Vec::new());
+    let sheet = project.stylesheet(false);
+    for rule in ["padding: 0.5rem", "@media (width >= 48rem)", "padding: 1rem", "border-width: 1px"] {
+        assert!(sheet.contains(rule), "{rule} in {sheet}");
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
 /// A spread of a state from `states.ts`, which re-exports it from `kirana.ts` (KF-038).
 const SEPARATOR: &str = "import { css } from \"@kirana-style/core\"\nimport { orientation } from \"./states\"\nexport const separator = css({ width: { base: \"1px\", ...{ [orientation.vertical]: \"100%\" } } })\n";
 const STATES: &str =

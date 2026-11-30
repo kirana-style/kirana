@@ -87,7 +87,8 @@ export function compiledLibraries(libraries: readonly string[]): string[] {
 /**
  * Whether a module is the application's to compile: anything outside `node_modules`, and inside it
  * only the packages listed in `libraries` (KRN-INT-008). The path is matched as
- * `node_modules/<name>/`, which holds for npm's, pnpm's and Bun's layouts alike.
+ * `node_modules/<name>/`, which holds for npm's, pnpm's and Bun's layouts alike, and for Yarn's
+ * Plug'n'Play, whose zip archives hold each package as `node_modules/<name>/` (KF-157).
  */
 export function compilesModule(
   id: string,
@@ -118,7 +119,11 @@ export function cleanId(id: string): string {
   return id.split("?", 1)[0]!
 }
 
-/** Where `@kirana-style/core/stylesheet.css` resolves from a project root. */
+/**
+ * Where `@kirana-style/core/stylesheet.css` resolves from a project root. Under Yarn's Plug'n'Play
+ * it is Yarn's runtime that answers, which `yarn <command>` loads into Node.js, with a path inside
+ * the package's zip archive that the bundler resolves the import to as well (KF-157).
+ */
 export function stylesheetPath(root: string): string {
   return createRequire(path.join(root, "package.json")).resolve(
     "@kirana-style/core/stylesheet.css"
