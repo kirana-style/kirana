@@ -682,8 +682,9 @@ const SCRIPT = /\.(?:[cm]?[jt]sx?|vue|svelte)$/
  * the design system reads none of them yet: `relation-unused` on a relation declared in one of the
  * `designSystems`' files is left out (KF-035).
  *
- * Errors and warnings are printed in full; infos, notes to the author of files the reader mostly did
- * not write, are counted, with the command that shows them (KF-149).
+ * Errors and warnings are printed in full; infos, notes to a file's author, are counted with the
+ * command that shows them (KF-149), and only in the project's own files: one in a file just written
+ * from an item is for the item's author, who checked it before publishing (KF-155).
  */
 export async function checkWritten(
   placed: readonly Placed[],
@@ -720,7 +721,11 @@ export async function checkWritten(
     (diagnostic) =>
       !(diagnostic.name === "relation-unused" && quiet.has(diagnostic.file))
   )
-  const infos = shown.filter((diagnostic) => diagnostic.severity === "info")
+  const written = new Set(placed.map((file) => file.relative))
+  const infos = shown.filter(
+    (diagnostic) =>
+      diagnostic.severity === "info" && !written.has(diagnostic.file)
+  )
   const reported = shown.filter((diagnostic) => diagnostic.severity !== "info")
   // A diagnostic with a span points into a file the check just read; one without names its file.
   const spanned = new Set(
@@ -739,8 +744,12 @@ export async function checkWritten(
       `${infos.length} info(s) not shown; kirana-style check ${files} shows them\n`
     )
   }
-  const errors = shown.filter((diagnostic) => diagnostic.severity === "error")
-  write(`${shown.length} diagnostic(s), ${errors.length} error(s)\n`)
+  const errors = reported.filter(
+    (diagnostic) => diagnostic.severity === "error"
+  )
+  write(
+    `${reported.length + infos.length} diagnostic(s), ${errors.length} error(s)\n`
+  )
   if (errors.length === 0) return true
   write("kirana-style check found errors in what was written (above)\n")
   return false
