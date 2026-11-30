@@ -1839,7 +1839,8 @@ the implementation tracker names its evidence.
   2026-11-25 for KF-137: `init` refuses flags its preset disagrees with, and a template of another
   framework than it records; `init` and `ui preset` refuse a code or flag for another framework than
   the project's. Amended 2026-11-29 for KF-150: `init --template` knows Deno, and a failed install
-  says how to go on.
+  says how to go on. Amended 2026-11-29 for KF-153: a template's README names the installing
+  package manager's commands through placeholders.
 - **Decision:** `@kirana-style/registry` has one bin, `kirana-style-ui`, which runs its own `main`, so
   `npx @kirana-style/registry init --template vite-react my-app` starts from an empty folder. The
   `kirana-style` CLI still runs the project's copy (D-103). `ui init` installs Kirana's packages,
@@ -1918,6 +1919,12 @@ the implementation tracker names its evidence.
   `pnpm approve-builds` reads them, rather than from the install's output, which streams to the
   terminal as it runs and is not kept. Trade-off: the line is written for a POSIX shell (quoted
   with `'`), so on Windows `cmd` a path with spaces needs its quotes changed.
+- **Amended (2026-11-29, KF-153):** a template's README says how to run the project, which differs
+  per package manager, and the only way to say it in the reader's words was an archive per manager.
+  `init --template` now fills `{manager}`, `{run}`, `{exec}` and `{dlx}` in the root `README.md`, or
+  in the files `kirana-template.substitute` lists, from the manager that installs the template, as
+  it fills `{packageManager}` in `package.json`. Only those files are read: a placeholder anywhere
+  else stays as written, so code that happens to hold `{run}` is never touched.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md).
 
 ### D-112 — A relation may be read where its anchor is not installed

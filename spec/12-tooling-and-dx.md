@@ -321,7 +321,10 @@ tar whose files sit under one top folder, which is left out, as `giget` leaves i
 leave the directory stops it. Its root `package.json` is named after the directory; a
 `packageManager` of `{packageManager}` becomes the running package manager at its version (exit 1
 when nothing says which runs); `kirana-template.project` names the folder `init` goes on in (the
-root by default) and is dropped. The template is installed at its root with the package manager its
+root by default) and is dropped. In the root `README.md`, or in the files `kirana-template.substitute`
+lists (each one of the archive's, else exit 1), `{manager}`, `{run}`, `{exec}` and `{dlx}` MUST
+become the installing package manager's name and its own words for running a script, a binary the
+project installed, and a package it does not install (`pnpm`, `pnpm exec`, `pnpm dlx`; KF-153). The template is installed at its root with the package manager its
 `packageManager` names, else the running one, and `init` then goes on in that folder as in any
 project, its `--preset`, `--pointer`, `--rtl` and `--registry` included (KF-108). A failed install
 MUST stop it (exit 1), naming the directory and the command line that goes on: the install again,
