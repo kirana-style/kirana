@@ -270,6 +270,19 @@ list installs nothing:
 }
 ```
 
+One base can carry several frameworks' markup, each reading other parts of the
+same style module. A key `<framework>/<base>` under a build or under `bases`
+(`"react/kirana"`) holds the files built for that framework's markup on the base.
+A project on that framework takes it before the base's own key, which every other
+framework keeps:
+
+```json
+"bases": {
+  "react/kirana": [{ "path": "kit/kirana.ts", "type": "lib", "content": "…", "hash": "sha256-…" }],
+  "kirana": [{ "path": "kit/kirana.ts", "type": "lib", "content": "…", "hash": "sha256-…" }]
+}
+```
+
 With `ui.allDesigns` (`ui init --all-designs`), none of these builds applies:
 `styles` installs as written, with every design.
 

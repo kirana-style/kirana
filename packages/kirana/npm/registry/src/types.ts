@@ -74,7 +74,9 @@ export type Design = {
 /**
  * Style modules flattened for each value of `axis` and each base (D-110), the files built for each
  * base alone (`bases`), and the files built per value of another axis (`axes`). `axis` and `builds`
- * come together; `bases` and `axes` can stand alone (KF-084, KF-147).
+ * come together; `bases` and `axes` can stand alone (KF-084, KF-147). A base's key may name one
+ * framework's markup on it, `react/kirana`, which a project on that framework takes before the
+ * base's own (KF-151).
  */
 export type Flattened = {
   axis?: string

@@ -9,7 +9,7 @@ import { hashOf } from "./hash.ts"
 import { iconProblems, keepsPlaceholder, PLACEHOLDER_ITEM } from "./icons.ts"
 import { INDEX_SCHEMA, ITEM_SCHEMA, LOCKFILE_SCHEMA } from "./schema.ts"
 import type { Framework, Index, Item, RegistryFile } from "./types.ts"
-import { validate } from "./validate.ts"
+import { escape, validate } from "./validate.ts"
 import type { Problem } from "./validate.ts"
 
 export type Kind = "item" | "index" | "lockfile"
@@ -46,9 +46,9 @@ function filesOf(item: Item): [string, RegistryFile][] {
   add("/files", item.files)
   for (const [value, bases] of Object.entries(item.flattened?.builds ?? {}))
     for (const [base, files] of Object.entries(bases))
-      add(`/flattened/builds/${value}/${base}`, files)
+      add(`/flattened/builds/${escape(value)}/${escape(base)}`, files)
   for (const [base, files] of Object.entries(item.flattened?.bases ?? {}))
-    add(`/flattened/bases/${base}`, files)
+    add(`/flattened/bases/${escape(base)}`, files)
   for (const [axis, values] of Object.entries(item.flattened?.axes ?? {}))
     for (const [value, files] of Object.entries(values))
       add(`/flattened/axes/${axis}/${value}`, files)

@@ -188,7 +188,8 @@ export function planItem(
   key: string,
   item: Item,
   settings: Settings,
-  chosen: { framework?: Framework; base?: string }
+  chosen: { framework?: Framework; base?: string },
+  projectFramework?: Framework
 ): Planned {
   const entry =
     chosen.framework === undefined
@@ -200,21 +201,28 @@ export function planItem(
   const axis = flattened?.axis
   const value = axis === undefined ? undefined : settings.design[axis]
   const base = chosen.base ?? settings.base
+  const framework = chosen.framework ?? projectFramework
+  // A base's entry, the one written for the framework's markup on it first (`react/kirana`, KF-151).
+  const forProject = <T>(entries: Record<string, T> | undefined) => {
+    const own = `${framework}/${base}`
+    const taken = entries?.[own] ? own : base!
+    return entries?.[taken] && { key: taken, files: entries[taken] }
+  }
   const build =
     value === undefined || base === undefined
       ? undefined
       : // `builds` comes with `axis` (KF-084).
-        flattened!.builds![value]?.[base]
+        forProject(flattened!.builds![value])?.files
   // The files built for the base alone (KF-147): beside the value's build when the item flattens
   // for an axis and has one, in place of `styles` when it flattens for none.
   const forBase =
     base === undefined || (axis !== undefined && build === undefined)
       ? undefined
-      : flattened?.bases?.[base]
+      : forProject(flattened?.bases)
   const styles =
     build === undefined && forBase === undefined
       ? (item.styles ?? [])
-      : [...(build ?? []), ...(forBase ?? [])]
+      : [...(build ?? []), ...(forBase?.files ?? [])]
   // Each file that reads one other axis alone, as the registry built it for the project's value.
   const built = Object.entries(flattened?.axes ?? {}).flatMap(
     ([name, values]) => {
@@ -230,7 +238,7 @@ export function planItem(
   )
   const designs = [
     ...(build === undefined ? [] : [`${axis}=${value}`]),
-    ...(forBase === undefined ? [] : [`base=${base}`]),
+    ...(forBase === undefined ? [] : [`base=${forBase.key}`]),
     ...built.map((flat) => `${flat.name}=${flat.value}`),
   ]
   return {
@@ -314,7 +322,7 @@ export async function plan(
       ...(entry?.registryDependencies ?? []),
     ])
       await visit(qualify(dependency, namespace))
-    planned.push(planItem(key, item, settings, chosen))
+    planned.push(planItem(key, item, settings, chosen, framework))
   }
   for (const reference of references) await visit(reference)
   await readIcons(planned, settings, project, options)

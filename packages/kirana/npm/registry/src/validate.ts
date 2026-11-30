@@ -49,7 +49,8 @@ const TYPES: Record<
 }
 
 /** A key as a JSON pointer writes it (RFC 6901). */
-const escape = (key: string) => key.replaceAll("~", "~0").replaceAll("/", "~1")
+export const escape = (key: string) =>
+  key.replaceAll("~", "~0").replaceAll("/", "~1")
 
 const plural = (count: number, noun: string, nouns = `${noun}s`) =>
   `${count} ${count === 1 ? noun : nouns}`

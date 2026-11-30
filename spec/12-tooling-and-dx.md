@@ -242,7 +242,9 @@ names no default. An item's style modules MUST be its
 `flattened` build for `ui.design`'s value of the build's axis and the project's base when the item
 has one, and as written otherwise (D-110); an empty build installs none. The item's `flattened.bases`
 build for the project's base MUST install beside that build, or, for an item that flattens for no
-axis, in place of its style modules (KF-147). Each of its `flattened.axes` MUST then replace, for
+axis, in place of its style modules (KF-147). Under a build or `flattened.bases`, a
+`<framework>/<base>` key MUST be taken before the base's own for a project on that framework
+(KF-151). Each of its `flattened.axes` MUST then replace, for
 `ui.design`'s value of that axis, each file of the same type and path with the value's build; a
 value without a build keeps the files as written (KF-080). With `ui.allDesigns`, no build is taken. Each file is written in the directory the
 project's `tsconfig.json` (its `extends` and `references` followed) maps its type's alias to, or at

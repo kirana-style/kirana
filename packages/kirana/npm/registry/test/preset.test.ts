@@ -632,6 +632,63 @@ describe("KF-147 kirana-style ui add takes an empty build and the files built pe
   })
 })
 
+/**
+ * Style modules built for each framework's markup on a base as well as for the base (KF-151): React's
+ * parts on `base` read handles of their own.
+ */
+const SHARED_BY_FRAMEWORK: Item = {
+  ...SHARED,
+  flattened: {
+    axis: "style",
+    builds: {
+      vega: {
+        "react/base": [file("shared.styles.ts", "vega react base\n")],
+        base: [file("shared.styles.ts", "vega base\n")],
+      },
+    },
+    bases: {
+      "react/base": [file("shared.base.ts", "react base\n")],
+      base: [file("shared.base.ts", "base\n")],
+    },
+  },
+}
+
+describe("KF-151 kirana-style ui add takes the build written for the project's framework on its base", () => {
+  const shared = { "acme/shared.json": JSON.stringify(SHARED_BY_FRAMEWORK) }
+
+  it("before the base's own, on React", async () => {
+    const cwd = await installed(
+      { base: "base", design: { style: "vega" } },
+      shared
+    )
+    expect(read(cwd, "src/components/ui/shared.styles.ts")).toBe(
+      "vega react base\n"
+    )
+    expect(read(cwd, "src/components/ui/shared.base.ts")).toBe("react base\n")
+    expect(readLockfile(cwd).items["@acme/shared"]!.design).toBe(
+      "style=vega, base=react/base"
+    )
+  })
+
+  it("and the base's own on a framework the registry built none for", async () => {
+    const cwd = await installed(
+      { framework: "vue", base: "base", design: { style: "vega" } },
+      {
+        ...shared,
+        "acme/button.json": JSON.stringify({
+          ...BUTTON,
+          frameworks: undefined,
+        }),
+      }
+    )
+    expect(read(cwd, "src/components/ui/shared.styles.ts")).toBe("vega base\n")
+    expect(read(cwd, "src/components/ui/shared.base.ts")).toBe("base\n")
+    expect(readLockfile(cwd).items["@acme/shared"]!.design).toBe(
+      "style=vega, base=base"
+    )
+  })
+})
+
 describe("KRN-DX-032 kirana-style ui preset", () => {
   it("writes the design, sets <html>'s attributes, and places every item again", async () => {
     const cwd = await installed()

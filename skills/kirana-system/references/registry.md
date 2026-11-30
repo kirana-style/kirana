@@ -188,6 +188,8 @@ A build can be empty (`"base": []`): nothing installs in place of `styles`, whic
 only a project keeping every design reads. Files that differ by base alone go in `bases`
 (`"bases": { "base": [ … ] }`), once per base: with `axis`, installed beside the build for the
 project's value and base, never for a value without one; without `axis`, in place of `styles`.
+A key `<framework>/<base>` (`"react/kirana"`) under a build or `bases` holds the files for that
+framework's markup on the base; a project on that framework takes it before the base's own key.
 `ui.allDesigns` (`ui init --all-designs`) takes none of them and installs `styles`.
 
 ## The index

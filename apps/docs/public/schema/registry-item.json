@@ -206,12 +206,18 @@
         },
         "builds": {
           "type": "object",
-          "description": "For each value of `axis`, each base's build, in place of `styles`: an empty build installs nothing there.",
+          "description": "For each value of `axis`, each base's build, in place of `styles`: an empty build installs nothing there. A key `<framework>/<base>` holds the build for that framework's markup on the base, taken before the base's own.",
           "patternProperties": {
             "^.+$": {
               "type": "object",
               "patternProperties": {
                 "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/file"
+                  }
+                },
+                "^(react|vue|svelte|solid|angular)/[a-z0-9]+(-[a-z0-9]+)*$": {
                   "type": "array",
                   "items": {
                     "$ref": "#/$defs/file"
@@ -225,9 +231,15 @@
         },
         "bases": {
           "type": "object",
-          "description": "The files built for each base alone, for a project that keeps one design: with `axis`, installed beside the build for the project's value and base; without, in place of `styles`, where an empty list installs nothing.",
+          "description": "The files built for each base alone, for a project that keeps one design: with `axis`, installed beside the build for the project's value and base; without, in place of `styles`, where an empty list installs nothing. A key `<framework>/<base>` holds the files for that framework's markup on the base, taken before the base's own.",
           "patternProperties": {
             "^[a-z0-9]+(-[a-z0-9]+)*$": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/file"
+              }
+            },
+            "^(react|vue|svelte|solid|angular)/[a-z0-9]+(-[a-z0-9]+)*$": {
               "type": "array",
               "items": {
                 "$ref": "#/$defs/file"
