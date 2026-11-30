@@ -236,8 +236,8 @@ project's value and base, never for a value without one; without `axis`, in plac
 ```
 
 - Each archive is a gzipped tar with the project under one top folder, at a path relative to
-  `templates/index.json`; `files` keyed by package manager (`npm`, `pnpm`, `yarn`, `bun`) replaces
-  `file` for one archive each.
+  `templates/index.json`; `files` keyed by package manager (`pnpm`, `deno`, …, as the schema lists
+  them) replaces `file` for one archive each.
 - A root `package.json` with `"packageManager": "{packageManager}"` gets the one running `init`; a
   workspace names its app in `"kirana-template": { "project": "apps/web" }`.
 - `runtime` needs `framework`. `init` refuses a template on another framework or runtime than the

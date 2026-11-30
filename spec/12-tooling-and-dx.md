@@ -309,8 +309,9 @@ source archive read once, the example's `package.json` named after the directory
 `@kirana-style/*` package and `kirana-style` at the release's version. `--template @namespace/name`
 MUST instead read that registry's `templates/index.json` (the document its URL template gives for
 `templates/index`, valid against `registry-templates.json`) and take the entry's archive for the
-package manager running it (`files.<manager>`, the manager read from `npm_config_user_agent`, npm
-when it names none), else its `file`, each relative to the index; a name the index does not list
+package manager running it (`files.<manager>`, the manager read from `npm_config_user_agent`, which
+`deno run npm:` sets to `deno/<version>`, else Deno when Deno runs it, npm when nothing names one;
+KF-150), else its `file`, each relative to the index; a name the index does not list
 exits 1 saying so. Any other value is a template's archive by URL or path. An archive is a gzipped
 tar whose files sit under one top folder, which is left out, as `giget` leaves it; a path that would
 leave the directory stops it. Its root `package.json` is named after the directory; a
@@ -318,7 +319,11 @@ leave the directory stops it. Its root `package.json` is named after the directo
 when nothing says which runs); `kirana-template.project` names the folder `init` goes on in (the
 root by default) and is dropped. The template is installed at its root with the package manager its
 `packageManager` names, else the running one, and `init` then goes on in that folder as in any
-project, its `--preset`, `--pointer`, `--rtl` and `--registry` included (KF-108). A template
+project, its `--preset`, `--pointer`, `--rtl` and `--registry` included (KF-108). A failed install
+MUST stop it (exit 1), naming the directory and the command line that goes on: the install again,
+after `pnpm approve-builds` where pnpm's `node_modules/.modules.yaml` lists ignored builds, then
+`init` without `--template`, in the folder it goes on in, with the same flags, by the runner that
+started it at the same release (KF-150). A template
 on another runtime than the base the project gets needs (KF-134, KRN-DX-022) MUST stop it before
 anything is written (exit 1), naming the two runtimes and, from a registry's template, the entry of
 its index of the same framework on the needed runtime that shares the most `--` parts of its name in

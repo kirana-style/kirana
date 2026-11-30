@@ -136,7 +136,7 @@ export type TemplateEntry = {
   /** The framework's runtime it is on, `solid2`; none for the framework's default (KF-134). */
   runtime?: string
   file?: string
-  files?: Partial<Record<"npm" | "pnpm" | "yarn" | "bun", string>>
+  files?: Partial<Record<"npm" | "pnpm" | "yarn" | "bun" | "deno", string>>
   meta?: Record<string, unknown>
 }
 

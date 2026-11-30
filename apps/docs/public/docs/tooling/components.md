@@ -86,6 +86,16 @@ in the app the template names (`apps/web` in a workspace) as in any project.
 `--dry-run` cannot start from a template. How a registry lists them is in
 [publishing a registry](/docs/tooling/registries#templates).
 
+Under Deno, run it as `deno run -A npm:@kirana-style/registry init --template …`
+and the template installs with `deno install`.
+
+When the install fails, the template stays in its folder and `init` prints one
+command line that goes on from there:
+
+- the install again, after `pnpm approve-builds` where pnpm stopped at build
+  scripts nobody approved;
+- then `init` in the app, with the flags you gave.
+
 Start with a design by its preset code, which a design system's site gives you:
 
 ```bash

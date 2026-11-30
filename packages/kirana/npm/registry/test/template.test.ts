@@ -12,12 +12,13 @@ import path from "node:path"
 import { pathToFileURL } from "node:url"
 import { gzipSync } from "node:zlib"
 
-import { afterAll, describe, expect, it } from "vite-plus/test"
+import { afterAll, describe, expect, it, vi } from "vite-plus/test"
 
 import { hashOf } from "../src/check.ts"
 import { main } from "../src/index.ts"
 import {
   fetchExample,
+  runningManager,
   startTemplate,
   untar,
   writeExample,
@@ -352,6 +353,7 @@ function templateRegistry(): string {
           files: {
             npm: "vite-react--turbo--oxlint.npm.tgz",
             pnpm: "vite-react--turbo--oxlint.pnpm.tgz",
+            deno: "vite-react--turbo--oxlint.deno.tgz",
           },
           meta: { monorepo: "turbo" },
         },
@@ -362,14 +364,23 @@ function templateRegistry(): string {
   )
   write("vite-react--turbo--oxlint.npm.tgz", packed(TURBO))
   write("vite-react--turbo--oxlint.pnpm.tgz", packed(TURBO))
+  write("vite-react--turbo--oxlint.deno.tgz", packed(TURBO))
   write("single.tgz", packed(SINGLE))
   return registry
 }
 
-/** `init` in a new folder of `root`, with what it printed and every command it ran. */
+/**
+ * `init` in a new folder of `root`, with what it printed and every command it ran; `modules` is the
+ * `node_modules/.modules.yaml` a pnpm install leaves.
+ */
 async function initIn(
   argv: string[],
-  options: { env?: Record<string, string>; fetch?: typeof fetch; fails?: true }
+  options: {
+    env?: Record<string, string>
+    fetch?: typeof fetch
+    fails?: true
+    modules?: string
+  }
 ) {
   const cwd = mkdtempSync(path.join(root, "projects-"))
   const ran: [string, string][] = []
@@ -385,8 +396,18 @@ async function initIn(
       run: (command, where) => {
         ran.push([command, path.relative(cwd, where)])
         // The install writes the lockfile the package manager is then read from.
-        if (command === "pnpm install")
+        if (command === "pnpm install") {
           writeFileSync(path.join(where, "pnpm-lock.yaml"), "")
+          if (options.modules !== undefined) {
+            mkdirSync(path.join(where, "node_modules"))
+            writeFileSync(
+              path.join(where, "node_modules/.modules.yaml"),
+              options.modules
+            )
+          }
+        }
+        if (command === "deno install")
+          writeFileSync(path.join(where, "deno.lock"), "{}\n")
         return options.fails ? 1 : 0
       },
     }
@@ -474,7 +495,9 @@ describe("KRN-DX-029 a project from a registry's template, or an archive's URL (
     expect(text).toBe(
       `template: @kirana/single from https://ui.kirana.style/r/files/single.tgz in ${path.join(cwd, "single")}\n` +
         "packages: bun install\n" +
-        `bun install failed: the template is in ${path.join(cwd, "single")}, Kirana is not set up in it\n`
+        `bun install failed: the template is in ${path.join(cwd, "single")}, Kirana is not set up in it\n` +
+        // What to run to go on, by the runner that started it (KF-150).
+        `to go on: cd ${path.join(cwd, "single")} && bun install && bunx @kirana-style/registry@${await version()} init\n`
     )
     expect(
       JSON.parse(readFileSync(path.join(cwd, "single/package.json"), "utf8"))
@@ -513,6 +536,10 @@ describe("KRN-DX-029 a project from a registry's template, or an archive's URL (
       // Nothing says which package manager: npm, as for any project without a lockfile.
       "packages: npm install",
     ])
+    // Nothing says which runner started it either: npx goes on (KF-150).
+    expect(byPath.text.split("\n")[3]).toBe(
+      `to go on: cd ${path.join(byPath.cwd, "here")} && npm install && npx @kirana-style/registry@${await version()} init`
+    )
   })
 
   it("takes the archive for the package manager running init, else the template's one archive", async () => {
@@ -537,7 +564,7 @@ describe("KRN-DX-029 a project from a registry's template, or an archive's URL (
     )
     expect(yarn).toMatchObject({
       code: 1,
-      text: `@acme/vite-react--turbo--oxlint has no archive for yarn: ${pathToFileURL(registry).href}/templates/index.json has one for npm, pnpm\n`,
+      text: `@acme/vite-react--turbo--oxlint has no archive for yarn: ${pathToFileURL(registry).href}/templates/index.json has one for npm, pnpm, deno\n`,
     })
     // Installed, init goes on in the template's root.
     const single = await initIn(
@@ -556,7 +583,7 @@ describe("KRN-DX-029 a project from a registry's template, or an archive's URL (
     )
     expect(unknown.code).toBe(1)
     expect(unknown.text).toBe(
-      `${pathToFileURL(registry).href}/templates/vite-react--turbo--oxlint.npm.tgz: names the package manager running kirana-style ({packageManager}), which says nothing of itself: run it with npx, pnpm dlx, yarn dlx or bunx\n`
+      `${pathToFileURL(registry).href}/templates/vite-react--turbo--oxlint.npm.tgz: names the package manager running kirana-style ({packageManager}), which says nothing of itself: run it with npx, pnpm dlx, yarn dlx, bunx or deno run -A npm:\n`
     )
     expect(
       existsSync(path.join(unknown.cwd, "vite-react--turbo--oxlint"))
@@ -790,6 +817,135 @@ function runtimeRegistry(
   write("solid2.tgz", packed(solidApp(true)))
   return registry
 }
+
+/** The user agent `deno run -A npm:…` sets, as Deno 2.9.8 writes it. */
+const DENO = {
+  npm_config_user_agent: "deno/2.9.8 npm/? deno/2.9.8 linux x86_64",
+}
+
+describe("KF-150 ui init --template runs under Deno, and a failed install says how to go on", () => {
+  it("reads Deno from its user agent, else from Deno itself, the user agent first", () => {
+    expect(runningManager(DENO, undefined)).toEqual({
+      name: "deno",
+      version: "2.9.8",
+    })
+    const deno = { version: { deno: "2.9.9" } }
+    expect(runningManager({}, deno)).toEqual({ name: "deno", version: "2.9.9" })
+    expect(runningManager(BUN, deno)).toEqual({ name: "bun", version: "1.3.1" })
+    expect(runningManager({}, undefined)).toBeUndefined()
+    // Under Node.js, which has no Deno: the user agent alone.
+    expect(runningManager({})).toBeUndefined()
+  })
+
+  it("takes the template's archive for Deno, names it the package manager and installs with it", async () => {
+    const registry = templateRegistry()
+    const { code, text, ran, cwd } = await initIn(
+      [
+        "--template",
+        "@acme/vite-react--turbo--oxlint",
+        "my-app",
+        "--registry",
+        `@acme=${registry}/{name}.json`,
+        "--design",
+        "@acme/kit",
+        "--no-check",
+      ],
+      { env: DENO }
+    )
+    expect(code).toBe(0)
+    const app = path.join(cwd, "my-app")
+    expect(text.split("\n").slice(0, 3)).toEqual([
+      `template: @acme/vite-react--turbo--oxlint from ${pathToFileURL(registry).href}/templates/vite-react--turbo--oxlint.deno.tgz in ${app}`,
+      "packages: deno install",
+      "template: init goes on in apps/web",
+    ])
+    expect(
+      JSON.parse(readFileSync(path.join(app, "package.json"), "utf8"))
+        .packageManager
+    ).toBe("deno@2.9.8")
+    expect(ran[0]).toEqual(["deno install", "my-app"])
+    // Kirana's packages go into the app with Deno too, as npm: specifiers.
+    expect(ran.slice(1).length).toBeGreaterThan(0)
+    for (const [command] of ran.slice(1))
+      expect(command).toMatch(/^deno add .*npm:@kirana-style\//)
+  })
+
+  it("installs a template that names no package manager with Deno when Deno runs init without a user agent", async () => {
+    vi.stubGlobal("Deno", { version: { deno: "2.9.8" } })
+    try {
+      const registry = templateRegistry()
+      const { code, ran } = await initIn(
+        [
+          "--template",
+          "@acme/single",
+          "--registry",
+          `@acme=${registry}/{name}.json`,
+          "--design",
+          "@acme/kit",
+          "--no-check",
+        ],
+        {}
+      )
+      expect(code).toBe(0)
+      expect(ran[0]).toEqual(["deno install", "single"])
+      // The lockfile `deno install` writes says Deno to what follows.
+      for (const [command] of ran.slice(1)) expect(command).toMatch(/^deno /)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it("says what to run to go on, with the same flags, and pnpm approve-builds where pnpm ignored builds", async () => {
+    const registry = templateRegistry()
+    const flags = [
+      "--registry",
+      `@acme=${registry}/{name}.json`,
+      "--design",
+      "@acme/kit",
+      "--pointer",
+    ]
+    const run = (modules?: string) =>
+      initIn(
+        ["--template", "@acme/vite-react--turbo--oxlint", "my app", ...flags],
+        {
+          env: PNPM,
+          fails: true,
+          ...(modules === undefined ? {} : { modules }),
+        }
+      )
+    const release = await version()
+    const goOn = (cwd: string, approve: boolean) =>
+      `to go on: cd '${path.join(cwd, "my app")}' && ${approve ? "pnpm approve-builds && " : ""}pnpm install && cd apps/web && pnpm dlx @kirana-style/registry@${release} init --pointer --registry @acme=${registry}/{name}.json --design @acme/kit`
+    // pnpm 11 stops at build scripts nobody approved, and lists them where approve-builds reads them,
+    // in the JSON pnpm writes to `.modules.yaml`.
+    const ignored = await run(
+      JSON.stringify({
+        ignoredBuilds: ["esbuild@0.27.0", "sharp@0.34.5"],
+        layoutVersion: 5,
+      })
+    )
+    expect(ignored.code).toBe(1)
+    expect(ignored.ran).toEqual([["pnpm install", "my app"]])
+    expect(ignored.text.split("\n").slice(2)).toEqual([
+      `pnpm install failed: the template is in ${path.join(ignored.cwd, "my app")}, Kirana is not set up in it`,
+      "pnpm ignored build scripts nobody approved: pnpm approve-builds picks those that may run",
+      goOn(ignored.cwd, true),
+      "",
+    ])
+    // Another failure, with no modules file, none ignored, or one pnpm did not write: the install again.
+    for (const modules of [
+      undefined,
+      JSON.stringify({ ignoredBuilds: [], layoutVersion: 5 }),
+      "not: [json\n",
+    ]) {
+      const failed = await run(modules)
+      expect(failed.text.split("\n").slice(3)).toEqual([
+        goOn(failed.cwd, false),
+        "",
+      ])
+    }
+  })
+})
 
 describe("KF-134 ui init --template checks the runtime the base needs", () => {
   /** `init --template` from the registry, and whether anything was written or run. */

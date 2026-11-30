@@ -6,7 +6,13 @@
  * template's then names its package manager where it asks, is installed, and says which folder
  * `init` goes on in.
  */
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs"
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs"
 import path from "node:path"
 import { gunzipSync } from "node:zlib"
 
@@ -158,19 +164,94 @@ export function writeExample(
 /** What a template's root `package.json` writes for `packageManager` to be the one running `init`. */
 export const PACKAGE_MANAGER = "{packageManager}"
 
-/** The package manager running this, and its version, from the user agent npx, pnpm dlx, yarn dlx and bunx set. */
+/** A package manager a template's archive is for, and `init` can install it with. */
+type Manager = (typeof TEMPLATE_MANAGERS)[number]
+
+/** How each package manager runs a package without installing it, as `init --template` is run. */
+const RUNNERS: Record<Manager, string> = {
+  npm: "npx ",
+  pnpm: "pnpm dlx ",
+  yarn: "yarn dlx ",
+  bun: "bunx ",
+  deno: "deno run -A npm:",
+}
+
+/** The runners, as a sentence names them. */
+const RUNNER_NAMES = Object.values(RUNNERS)
+  .map((runner) => runner.trim())
+  .join(", ")
+  .replace(/, (?!.*, )/, " or ")
+
+/** What `globalThis` has of Deno's namespace when Deno runs this: its version. */
+type DenoRuntime = { version: { deno: string } }
+
+/**
+ * The package manager running this, and its version: from the user agent npx, pnpm dlx, yarn dlx,
+ * bunx and `deno run npm:` set, else Deno itself when it runs this without one (KF-150).
+ */
 export function runningManager(
-  env: Readonly<Record<string, string | undefined>>
-): { name: (typeof TEMPLATE_MANAGERS)[number]; version: string } | undefined {
-  const match = /^(npm|pnpm|yarn|bun)\/(\d\S*)/.exec(
+  env: Readonly<Record<string, string | undefined>>,
+  deno = (globalThis as { Deno?: DenoRuntime }).Deno
+): { name: Manager; version: string } | undefined {
+  const match = new RegExp(`^(${TEMPLATE_MANAGERS.join("|")})/(\\d\\S*)`).exec(
     env.npm_config_user_agent ?? ""
   )
-  return match
-    ? {
-        name: match[1] as (typeof TEMPLATE_MANAGERS)[number],
-        version: match[2]!,
-      }
-    : undefined
+  if (match) return { name: match[1] as Manager, version: match[2]! }
+  return deno && { name: "deno", version: deno.version.deno }
+}
+
+/** A word as a POSIX shell reads it back: quoted when it holds anything but plain characters. */
+const shellWord = (word: string) =>
+  /^[\w@%+=:,./{}-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`
+
+/**
+ * Whether pnpm left build scripts nobody approved in this install: the `ignoredBuilds` of
+ * `node_modules/.modules.yaml`, which pnpm writes as JSON and `pnpm approve-builds` reads. No such
+ * file, or one pnpm did not write so, says nothing.
+ */
+function ignoredBuilds(directory: string): boolean {
+  try {
+    const { ignoredBuilds: ignored } = JSON.parse(
+      readFileSync(
+        path.join(directory, "node_modules", ".modules.yaml"),
+        "utf8"
+      )
+    ) as { ignoredBuilds?: unknown }
+    return Array.isArray(ignored) && ignored.length > 0
+  } catch {
+    return false
+  }
+}
+
+/**
+ * What to run once the template's install failed (KF-150): the install again in its folder, after
+ * `pnpm approve-builds` where pnpm stopped at build scripts nobody approved, then `init` without the
+ * template, in the folder it goes on in, with the same flags and release, by the runner that started
+ * it.
+ */
+async function goOn(
+  manager: Manager,
+  running: Manager,
+  directory: string,
+  project: string | undefined,
+  again: readonly string[]
+): Promise<string> {
+  const ignored = manager === "pnpm" && ignoredBuilds(directory)
+  const steps = [
+    `cd ${shellWord(directory)}`,
+    ...(ignored ? ["pnpm approve-builds"] : []),
+    `${manager} install`,
+    ...(project === undefined ? [] : [`cd ${shellWord(project)}`]),
+    [
+      `${RUNNERS[running]}@kirana-style/registry@${await release()} init`,
+      ...again.map(shellWord),
+    ].join(" "),
+  ]
+  return `${
+    ignored
+      ? "pnpm ignored build scripts nobody approved: pnpm approve-builds picks those that may run\n"
+      : ""
+  }to go on: ${steps.join(" && ")}`
 }
 
 /**
@@ -231,7 +312,7 @@ async function locateTemplate(
   reference: string,
   start: string,
   registries: Readonly<Record<string, string>>,
-  manager: (typeof TEMPLATE_MANAGERS)[number],
+  manager: Manager,
   env: Readonly<Record<string, string | undefined>>,
   options: Options
 ): Promise<{
@@ -286,7 +367,8 @@ async function locateTemplate(
  * manager running this where `packageManager` is `{packageManager}`, and loses `kirana-template`,
  * whose `project` names the folder `init` goes on in (the root by default, `apps/web` in a
  * workspace); then the template is installed with that package manager. `vet` reads each template
- * before anything is written (KF-134).
+ * before anything is written (KF-134). A failed install says how to go on, with `again`, the flags
+ * `init` passes on (KF-150).
  */
 export async function startTemplate(
   template: string,
@@ -295,7 +377,8 @@ export async function startTemplate(
   registries: Readonly<Record<string, string>>,
   write: (text: string) => void,
   options: Options,
-  vet: Vet
+  vet: Vet,
+  again: readonly string[] = []
 ): Promise<string> {
   if (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(template)) {
     const current = await release()
@@ -366,7 +449,7 @@ export async function startTemplate(
   if (manifest.packageManager === PACKAGE_MANAGER) {
     if (!running)
       throw new RegistryError(
-        `${url.href}: names the package manager running kirana-style (${PACKAGE_MANAGER}), which says nothing of itself: run it with npx, pnpm dlx, yarn dlx or bunx`
+        `${url.href}: names the package manager running kirana-style (${PACKAGE_MANAGER}), which says nothing of itself: run it with ${RUNNER_NAMES}`
       )
     manifest.packageManager = `${running.name}@${running.version}`
   }
@@ -396,7 +479,13 @@ export async function startTemplate(
   write(`packages: ${install}\n`)
   if (runOf(options)(install, directory) !== 0)
     throw new RegistryError(
-      `${install} failed: the template is in ${directory}, Kirana is not set up in it`
+      `${install} failed: the template is in ${directory}, Kirana is not set up in it\n${await goOn(
+        manager,
+        running?.name ?? "npm",
+        directory,
+        project === undefined ? undefined : String(project),
+        again
+      )}`
     )
   if (project === undefined) return directory
   write(`template: init goes on in ${project}\n`)
