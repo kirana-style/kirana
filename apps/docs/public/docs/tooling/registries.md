@@ -443,6 +443,21 @@ An archive's URL works the same without an index:
 `--template https://acme.dev/r/templates/vite-react.tgz`. `kirana-style ui build`
 writes no template: pack each with your own build, beside what `build` writes.
 
+The archive's README can tell the reader how to run the project with their own
+package manager. `init` fills these placeholders in the root `README.md`, or in
+the files `kirana-template.substitute` lists (`["README.md", "apps/web/README.md"]`),
+with the package manager that installs the template:
+
+| Written             | npm           | pnpm               | Yarn             | Bun           | Deno                     |
+| ------------------- | ------------- | ------------------ | ---------------- | ------------- | ------------------------ |
+| `{run} dev`         | `npm run dev` | `pnpm dev`         | `yarn dev`       | `bun run dev` | `deno task dev`          |
+| `{exec} eslint`     | `npx eslint`  | `pnpm exec eslint` | `yarn eslint`    | `bunx eslint` | `deno run -A npm:eslint` |
+| `{dlx} giget`       | `npx giget`   | `pnpm dlx giget`   | `yarn dlx giget` | `bunx giget`  | `deno run -A npm:giget`  |
+| `{manager} install` | `npm install` | `pnpm install`     | `yarn install`   | `bun install` | `deno install`           |
+
+One archive then serves every package manager; keep `files` for archives that
+differ in more than their text, such as pnpm's `pnpm-workspace.yaml`.
+
 ## Building it
 
 Write your registry's source as items whose files name where they are read

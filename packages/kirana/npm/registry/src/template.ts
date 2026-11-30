@@ -167,18 +167,26 @@ export const PACKAGE_MANAGER = "{packageManager}"
 /** A package manager a template's archive is for, and `init` can install it with. */
 type Manager = (typeof TEMPLATE_MANAGERS)[number]
 
-/** How each package manager runs a package without installing it, as `init --template` is run. */
-const RUNNERS: Record<Manager, string> = {
-  npm: "npx ",
-  pnpm: "pnpm dlx ",
-  yarn: "yarn dlx ",
-  bun: "bunx ",
-  deno: "deno run -A npm:",
+/**
+ * How each package manager runs a script (`run`), a binary the project installed (`exec`), and a
+ * package without installing it (`dlx`, as `init --template` is run): what a template's
+ * `{run}`, `{exec}` and `{dlx}` become (KF-153).
+ */
+const COMMANDS: Record<Manager, Record<"run" | "exec" | "dlx", string>> = {
+  npm: { run: "npm run ", exec: "npx ", dlx: "npx " },
+  pnpm: { run: "pnpm ", exec: "pnpm exec ", dlx: "pnpm dlx " },
+  yarn: { run: "yarn ", exec: "yarn ", dlx: "yarn dlx " },
+  bun: { run: "bun run ", exec: "bunx ", dlx: "bunx " },
+  deno: {
+    run: "deno task ",
+    exec: "deno run -A npm:",
+    dlx: "deno run -A npm:",
+  },
 }
 
 /** The runners, as a sentence names them. */
-const RUNNER_NAMES = Object.values(RUNNERS)
-  .map((runner) => runner.trim())
+const RUNNER_NAMES = Object.values(COMMANDS)
+  .map(({ dlx }) => dlx.trim())
   .join(", ")
   .replace(/, (?!.*, )/, " or ")
 
@@ -224,6 +232,23 @@ function ignoredBuilds(directory: string): boolean {
 }
 
 /**
+ * A template's text with `{manager}`, `{run}`, `{exec}` and `{dlx}` in the package manager's own
+ * spelling (KF-153): `{run} dev` is `pnpm dev` under pnpm and `deno task dev` under Deno. The space
+ * after a placeholder is the command's, so `{exec} kirana-style` is `deno run -A npm:kirana-style`.
+ */
+export function substitute(text: string, manager: Manager): string {
+  return text.replace(
+    /\{(manager|run|exec|dlx)\}( ?)/g,
+    (_, name: "manager" | "run" | "exec" | "dlx", space: string) =>
+      name === "manager"
+        ? `${manager}${space}`
+        : space === ""
+          ? COMMANDS[manager][name].trimEnd()
+          : COMMANDS[manager][name]
+  )
+}
+
+/**
  * What to run once the template's install failed (KF-150): the install again in its folder, after
  * `pnpm approve-builds` where pnpm stopped at build scripts nobody approved, then `init` without the
  * template, in the folder it goes on in, with the same flags and release, by the runner that started
@@ -243,7 +268,7 @@ async function goOn(
     `${manager} install`,
     ...(project === undefined ? [] : [`cd ${shellWord(project)}`]),
     [
-      `${RUNNERS[running]}@kirana-style/registry@${await release()} init`,
+      `${COMMANDS[running].dlx}@kirana-style/registry@${await release()} init`,
       ...again.map(shellWord),
     ].join(" "),
   ]
@@ -444,6 +469,19 @@ export async function startTemplate(
     throw new RegistryError(
       `${url.href}: kirana-template.project in its package.json is ${JSON.stringify(project)}, not a folder of it with a package.json`
     )
+  // The files whose text names the package manager's commands: its README unless it lists them.
+  const listed = (manifest["kirana-template"] as { substitute?: unknown })
+    ?.substitute
+  if (
+    listed !== undefined &&
+    !(
+      Array.isArray(listed) &&
+      listed.every((name) => typeof name === "string" && files.has(name))
+    )
+  )
+    throw new RegistryError(
+      `${url.href}: kirana-template.substitute in its package.json is ${JSON.stringify(listed)}, not a list of its files`
+    )
   delete manifest["kirana-template"]
   manifest.name = path.basename(directory)
   if (manifest.packageManager === PACKAGE_MANAGER) {
@@ -463,11 +501,6 @@ export async function startTemplate(
     ),
     ...listing,
   })
-  files.set("package.json", manifestBytes(manifest))
-  writeFiles(files, directory)
-  write(
-    `template: ${template === url.href ? "" : `${template} from `}${url.href} in ${directory}\n`
-  )
   // The package manager the template names, else the one running this.
   const manager =
     TEMPLATE_MANAGERS.find((name) =>
@@ -475,6 +508,21 @@ export async function startTemplate(
     ) ??
     running?.name ??
     "npm"
+  for (const name of (listed as string[] | undefined) ?? ["README.md"]) {
+    const text = files.get(name)
+    if (text !== undefined)
+      files.set(
+        name,
+        new TextEncoder().encode(
+          substitute(new TextDecoder().decode(text), manager)
+        )
+      )
+  }
+  files.set("package.json", manifestBytes(manifest))
+  writeFiles(files, directory)
+  write(
+    `template: ${template === url.href ? "" : `${template} from `}${url.href} in ${directory}\n`
+  )
   const install = `${manager} install`
   write(`packages: ${install}\n`)
   if (runOf(options)(install, directory) !== 0)

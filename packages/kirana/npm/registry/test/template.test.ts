@@ -20,6 +20,7 @@ import {
   fetchExample,
   runningManager,
   startTemplate,
+  substitute,
   untar,
   writeExample,
 } from "../src/template.ts"
@@ -943,6 +944,127 @@ describe("KF-150 ui init --template runs under Deno, and a failed install says h
         goOn(failed.cwd, false),
         "",
       ])
+    }
+  })
+})
+
+describe("KF-153 ui init --template writes a template's commands in the package manager's words", () => {
+  const README = [
+    "{manager} install",
+    "{run} dev",
+    "{exec} kirana-style ui add button",
+    "{dlx} giget",
+    "then {run}",
+    "{packageManager} and {other} stay",
+  ].join("\n")
+
+  it("names each package manager's script, binary and package runner", () => {
+    expect(substitute(README, "pnpm").split("\n")).toEqual([
+      "pnpm install",
+      "pnpm dev",
+      "pnpm exec kirana-style ui add button",
+      "pnpm dlx giget",
+      // A placeholder with no space after it gives the command alone.
+      "then pnpm",
+      "{packageManager} and {other} stay",
+    ])
+    expect(substitute(README, "deno").split("\n").slice(0, 5)).toEqual([
+      "deno install",
+      "deno task dev",
+      "deno run -A npm:kirana-style ui add button",
+      "deno run -A npm:giget",
+      "then deno task",
+    ])
+    expect(
+      (["npm", "yarn", "bun"] as const).map((manager) =>
+        substitute("{run} dev, {exec} x, {dlx} y", manager)
+      )
+    ).toEqual([
+      "npm run dev, npx x, npx y",
+      "yarn dev, yarn x, yarn dlx y",
+      "bun run dev, bunx x, bunx y",
+    ])
+  })
+
+  it("fills the root README, or the files the template lists, from the package manager installing it", async () => {
+    const start = async (
+      files: Record<string, string>,
+      env: Record<string, string> = PNPM
+    ) => {
+      const archive = path.join(
+        mkdtempSync(path.join(root, "archives-")),
+        "shop.tgz"
+      )
+      writeFileSync(archive, packed(files))
+      const started = await initIn(["--template", archive, "app"], {
+        env,
+        fails: true,
+      })
+      return {
+        ...started,
+        read: (name: string) =>
+          readFileSync(path.join(started.cwd, "app", name), "utf8"),
+      }
+    }
+    const root_ = await start({ ...TURBO, "README.md": README })
+    expect(root_.read("README.md").split("\n").slice(0, 2)).toEqual([
+      "pnpm install",
+      "pnpm dev",
+    ])
+    // The package manager the template names, over the one running init.
+    const named = await start({
+      ...SINGLE,
+      "package.json": JSON.stringify({
+        name: "x",
+        packageManager: "bun@1.3.1",
+      }),
+      "README.md": "{run} dev\n",
+    })
+    expect(named.read("README.md")).toBe("bun run dev\n")
+    // Listed files only: the root README stays as written.
+    const listed = await start({
+      ...TURBO,
+      "package.json": JSON.stringify({
+        packageManager: "{packageManager}",
+        "kirana-template": {
+          project: "apps/web",
+          substitute: ["apps/web/README.md"],
+        },
+      }),
+      "README.md": "{run} dev\n",
+      "apps/web/README.md": "{exec} kirana-style ui add button\n",
+    })
+    expect(listed.read("README.md")).toBe("{run} dev\n")
+    expect(listed.read("apps/web/README.md")).toBe(
+      "pnpm exec kirana-style ui add button\n"
+    )
+    // No README: nothing to fill, and the install goes on.
+    const bare = await start(SINGLE)
+    expect(existsSync(path.join(bare.cwd, "app", "README.md"))).toBe(false)
+    expect(bare.text).toContain("packages: pnpm install\n")
+  })
+
+  it("refuses a substitute that is not a list of the template's files", async () => {
+    for (const listed of ["README.md", ["docs/README.md"], [7]]) {
+      const archive = path.join(
+        mkdtempSync(path.join(root, "archives-")),
+        "shop.tgz"
+      )
+      writeFileSync(
+        archive,
+        packed({
+          ...SINGLE,
+          "package.json": JSON.stringify({
+            "kirana-template": { substitute: listed },
+          }),
+          "README.md": "",
+        })
+      )
+      const { code, text } = await initIn(["--template", archive], {})
+      expect(code).toBe(1)
+      expect(text).toBe(
+        `${pathToFileURL(archive).href}: kirana-template.substitute in its package.json is ${JSON.stringify(listed)}, not a list of its files\n`
+      )
     }
   })
 })

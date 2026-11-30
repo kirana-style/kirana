@@ -242,6 +242,9 @@ framework's markup on the base; a project on that framework takes it before the 
   them) replaces `file` for one archive each.
 - A root `package.json` with `"packageManager": "{packageManager}"` gets the one running `init`; a
   workspace names its app in `"kirana-template": { "project": "apps/web" }`.
+- `{run}`, `{exec}`, `{dlx}` and `{manager}` in the root `README.md` (or the files
+  `kirana-template.substitute` lists) become the installing package manager's words: `{run} dev` is
+  `pnpm dev` under pnpm, `deno task dev` under Deno. One archive then serves every package manager.
 - `runtime` needs `framework`. `init` refuses a template on another framework or runtime than the
   base the project gets, naming your closest template that fits.
 - `ui build` writes no template, and `ui validate` does not read this file.
