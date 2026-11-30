@@ -8,8 +8,8 @@ use std::sync::Arc;
 
 use kirana_evaluator::{Context, Evaluator, Host, ImportName, portable};
 use kirana_ir::{Dep, Key, Value};
-use kirana_shared::{FxHashMap, FxHashSet, hash64};
-use oxc_resolver::{ResolveOptions, Resolver, TsconfigDiscovery};
+use kirana_shared::{Fs, FxHashMap, FxHashSet, hash64};
+use oxc_resolver::{FileSystem, FileSystemOs, ResolveOptions, Resolver, TsconfigDiscovery};
 
 use crate::Project;
 use crate::path::{ModulePath, key};
@@ -18,8 +18,20 @@ use crate::path::{ModulePath, key};
 /// literal styles fit, a long editing session's every keystroke does not.
 pub(crate) const STYLES: usize = 1 << 14;
 
-pub(crate) fn resolver() -> Resolver {
+/// The directory of the Yarn Plug'n'Play manifest (`.pnp.cjs`) that governs `root`, the nearest one
+/// at or above it, when there is one (KF-157).
+pub(crate) fn plug_n_play(root: &Path) -> Option<PathBuf> {
+    root.ancestors().find(|directory| directory.join(".pnp.cjs").is_file()).map(Path::to_path_buf)
+}
+
+/// The resolver for a project. Under Yarn's Plug'n'Play (`pnp`, the manifest's directory) there is
+/// no `node_modules`: each bare import is looked up in the manifest, as Yarn's runtime does, and
+/// resolves into the zip archive Yarn keeps the package in. Without a manifest the lookup stays off:
+/// the resolver would fail every bare import for want of one, rather than walk `node_modules`.
+pub(crate) fn resolver(pnp: Option<&Path>) -> Resolver {
     Resolver::new(ResolveOptions {
+        yarn_pnp: pnp.is_some(),
+        cwd: pnp.map(Path::to_path_buf),
         tsconfig: Some(TsconfigDiscovery::Auto),
         extensions: [".tsx", ".ts", ".jsx", ".js", ".mts", ".mjs"].map(str::to_owned).to_vec(),
         extension_alias: vec![(".js".to_owned(), vec![".ts".to_owned(), ".tsx".to_owned(), ".js".to_owned()])],
@@ -28,6 +40,32 @@ pub(crate) fn resolver() -> Resolver {
         symlinks: true,
         ..ResolveOptions::default()
     })
+}
+
+/// The project's file system under Yarn's Plug'n'Play (KF-157): a package resolves to a path inside
+/// a zip archive (`.yarn/cache/<package>.zip/node_modules/<name>/index.js`), or to a `__virtual__`
+/// path standing for one with its peer dependencies, which only a reader of Yarn's archives can
+/// open. Those paths are read through the resolver's own reader; every other path through the
+/// project's file system, as before.
+pub(crate) struct Archives {
+    fs: Arc<dyn Fs>,
+    archives: FileSystemOs,
+}
+
+impl Archives {
+    pub fn new(fs: Arc<dyn Fs>) -> Self {
+        Self { fs, archives: FileSystemOs::new(true) }
+    }
+}
+
+impl Fs for Archives {
+    fn read_to_string(&self, path: &Path) -> std::io::Result<String> {
+        let archived = path.components().any(|component| {
+            let name = component.as_os_str().to_string_lossy();
+            name == "__virtual__" || name.ends_with(".zip")
+        });
+        if archived { self.archives.read_to_string(path) } else { self.fs.read_to_string(path) }
+    }
 }
 
 /// A module's evaluated exports and its `export *` sources.

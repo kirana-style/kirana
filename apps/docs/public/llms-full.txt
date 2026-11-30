@@ -485,6 +485,27 @@ raise glibc's reserve for the run:
 GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 npx vite
 ```
 
+## Yarn Plug'n'Play
+
+Yarn's default linker writes no `node_modules`. A `.pnp.cjs` beside `package.json`
+maps every import to the zip archive Yarn keeps the package in, and the compiler
+reads that map and those archives itself: the tokens and conditions a package such
+as `@kirana-style/preset-scales` exports fold as they do from npm's layout.
+
+Run Kirana's commands and your bundler through Yarn, which loads its runtime into
+Node.js: that is how the configuration file and the bundler's adapter find their
+packages.
+
+```bash
+yarn kirana-style check src
+yarn vite build
+```
+
+Kirana 0.4.3 and earlier resolve no package under Plug'n'Play: a token imported from
+one is reported as `unresolved-import`, and a condition from one as `dynamic-key`.
+With those versions, set `nodeLinker: node-modules` in `.yarnrc.yml` and install
+again.
+
 ## What every setup has
 
 The guides differ in names, not in shape. Whatever the framework, a project needs

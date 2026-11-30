@@ -167,7 +167,11 @@ module path → (content hash,
 Installed packages (resolved paths inside `node_modules`) are evaluated the same way only when they are
 Kirana packages — named `@kirana-style/*` or declaring `@kirana-style/core` in `dependencies` or `peerDependencies` — so a
 preset or design system from npm folds exactly as its workspace copy does, while icon sets and utility
-libraries are never parsed. Any other installed module is a runtime value. An import that does not resolve
+libraries are never parsed. Any other installed module is a runtime value. Under Yarn's Plug'n'Play,
+which writes no `node_modules`, the resolver looks each bare import up in the `.pnp.cjs` nearest at or
+above the project root, as Yarn's runtime does, and the engine reads the module from the zip archive (or
+the `__virtual__` path standing for one) it resolves into; such paths still hold the package as
+`node_modules/<name>/`. Without a `.pnp.cjs` the lookup is off (KF-157). An import that does not resolve
 at all makes every value depending on it a runtime value and produces the `unresolved-import` warning, once
 per import per module, where a style first reads it: that is almost always missing dependencies or an
 alias the engine's resolver does not know. A value no style reads (a prop, a callee, a component's name,

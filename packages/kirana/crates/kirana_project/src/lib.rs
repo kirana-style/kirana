@@ -298,8 +298,10 @@ impl Project {
         let names = Names { prefix: config.names.prefix.clone(), mark: false };
         let marked = Names { mark: true, ..names.clone() };
         let root = PathBuf::from(&config.root);
+        let pnp = resolve::plug_n_play(&root);
+        let fs: Arc<dyn Fs> = if pnp.is_some() { Arc::new(resolve::Archives::new(fs)) } else { fs };
         Ok(Project {
-            resolver: resolve::resolver(),
+            resolver: resolve::resolver(pnp.as_deref()),
             resolutions: RwLock::default(),
             names,
             marked,

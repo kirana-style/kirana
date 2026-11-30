@@ -207,6 +207,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "On Linux with glibc, the engines of 0.4.0 and 0.4.1 cannot load beside another Kirana engine in the same process: a monorepo whose packages resolve two versions into one Vite, Vitest or editor process, say. Whichever loads second fails with . Engines released after 0.4.1 load side by side. Until every package is on one of them, give the workspace one version, or raise glibc's reserve for the run:"
   },
   {
+    "id": "/docs/start/installation#yarn-plug-n-play",
+    "href": "/docs/start/installation#yarn-plug-n-play",
+    "page": "Installation",
+    "section": "start",
+    "heading": "Yarn Plug'n'Play",
+    "text": "Yarn's default linker writes no . A beside maps every import to the zip archive Yarn keeps the package in, and the compiler reads that map and those archives itself: the tokens and conditions a package such as exports fold as they do from npm's layout. Run Kirana's commands and your bundler through Yarn, which loads its runtime into Node.js: that is how the configuration file and the bundler's adapter find their packages. Kirana 0.4.3 and earlier resolve no package under Plug'n'Play: a token imported from one is reported as , and a condition from one as . With those versions, set in and install again."
+  },
+  {
     "id": "/docs/start/installation#what-every-setup-has",
     "href": "/docs/start/installation#what-every-setup-has",
     "page": "Installation",
