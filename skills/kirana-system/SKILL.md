@@ -78,7 +78,11 @@ Themes are `defineTheme(tokens, overrides)` handles on a subtree; the mode is `m
     hugeicons=… phosphor=… remixicon=… />` becomes the project's own icon at install, and an install
     whose library it does not name fails. Keep the placeholder module itself as a file of an item
     (the design system's): `ui build` refuses an import that no item provides. A file every framework
-    installs (`styles`, `files`) cannot draw icons.
+    installs (`styles`, `files`) cannot draw icons. Write every name as text: `ui build` reports a
+    spread, a `v-bind` object, a bound name or `h(IconPlaceholder, …)`, unless the item lists
+    `icon-placeholder` in its `registryDependencies` to keep the placeholder at run time. An Angular
+    part that is the icon, on its host `<svg>`, is a `@Directive` with `host: { iconPlaceholder: "",
+    lucide: …, … }`, made a `@Component` with the icon as its template at install.
 11. **Let `ui build` write the documents.** It writes each file's content and hash; a hand-edited
     file whose hash no longer matches fails `ui validate`, and so fails every install.
 

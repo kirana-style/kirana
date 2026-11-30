@@ -22,7 +22,8 @@ export class Card {
 ```
 
 - **`SxDirective`** merges the handles with Kirana's runtime and adds and removes only the classes
-  and custom properties it set. `provideKirana({ prefix })` matches a `names.prefix` other than `k`.
+  and custom properties it set, adding its classes back when a component on the same element rewrites
+  the whole `class` attribute (`@lucide/angular`'s icons). `provideKirana({ prefix })` matches a `names.prefix` other than `k`.
 - **Parts.** A directive that takes `sx` merges it with its own styles through `partSx(own, sx)`,
   binds the `class` and `style` it returns to its host, types the input `SxInput`, and lists
   `provideSxPart()` in its `providers`, which keeps `SxDirective` off its element.

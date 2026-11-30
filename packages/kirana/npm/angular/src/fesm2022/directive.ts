@@ -34,7 +34,7 @@ export function provideSxPart(): i0.Provider {
   return { provide: SX_PART, useValue: true }
 }
 
-export class SxDirective implements i0.OnChanges {
+export class SxDirective implements i0.OnChanges, i0.AfterViewChecked {
   /**
    * The handles: one, or an array with falsy guards (`[styles.card, active && styles.on]`). Compiled
    * handles are class strings (the Angular CLI builders type-check the compiled copy), so both are
@@ -57,6 +57,18 @@ export class SxDirective implements i0.OnChanges {
       this.sx,
       this.#prefix
     )
+  }
+
+  /**
+   * Adds back a class it applied that the element lost: a component on the same element that binds
+   * its whole `class` attribute from its host (`[attr.class]`, as `@lucide/angular`'s icons do on
+   * the `<svg>`) writes it after `ngOnChanges`, in the same change detection (KF-148).
+   */
+  ngAfterViewChecked(): void {
+    const { classList } = this.#element as Element
+    for (const name of this.#applied.classes)
+      if (!classList.contains(name))
+        this.#renderer.addClass(this.#element, name)
   }
 
   static ɵfac: i0.ɵɵFactoryDeclaration<SxDirective, never> =

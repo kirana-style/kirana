@@ -248,7 +248,8 @@ still holding the placeholder; on every other host it finds nothing to do.
 **Angular** (D-068, `design-notes/angular.md`). A template reaches only its component's members, so
 `sx` there cannot be compiled away: `@kirana-style/angular` exports `SxDirective` (selector `[sx]`, input
 `Sx`), which merges the handles with the private runtime through `Renderer2` and adds and removes
-only the classes and properties it set. A part, an attribute directive that takes `sx` and merges it
+only the classes and properties it set, adding back after each view check a class a component on the
+same element dropped by binding its whole `class` attribute (`@lucide/angular`'s icons, KF-148). A part, an attribute directive that takes `sx` and merges it
 with its own styles (D-100), does so with `partSx(own, sx)`, the same runtime merge, typed `SxInput`
 (`Sx` or the class strings of the compiled copy the CLI builders type-check), and lists
 `provideSxPart()` in its `providers`: `SxDirective` on that element then applies nothing, so a template

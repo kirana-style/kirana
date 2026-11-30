@@ -15,6 +15,7 @@ import { runInShell } from "../src/add.ts"
 import { buildRegistry } from "../src/build.ts"
 import { check, hashOf } from "../src/check.ts"
 import { main } from "../src/index.ts"
+import { ICON_DATA, LUCIDE_ANGULAR } from "../src/inline-icons.ts"
 import { readLockfile, writeLockfile } from "../src/lockfile.ts"
 import { aliasDirectory, frameworkOf, readProject } from "../src/project.ts"
 import type { Item, RegistryFile } from "../src/types.ts"
@@ -661,6 +662,128 @@ describe("KRN-DX-028 kirana-style ui add", () => {
       'export const C = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M1 1"/></svg>'
     )
     expect(written).not.toContain("icon-placeholder")
+  })
+
+  it("draws Angular's Lucide icons with @lucide/angular where it has them, inline where it does not, and a host inline (KF-148)", async () => {
+    const card: Item = {
+      name: "card",
+      type: "component",
+      version: "1.0.0",
+      frameworks: {
+        angular: {
+          ng: {
+            files: [
+              file(
+                "card.ts",
+                "ui",
+                'import { Component } from "@angular/core"\nimport { IconPlaceholder } from "@/registry/lib/icons/angular"\n@Component({\n  selector: "kui-card",\n  imports: [IconPlaceholder],\n  template: `<svg iconPlaceholder lucide="SearchIcon"></svg><svg iconPlaceholder lucide="SparkleIcon"></svg>`,\n})\nexport class Card {}\n'
+              ),
+              file(
+                "spinner.ts",
+                "ui",
+                'import { Directive } from "@angular/core"\n@Directive({\n  selector: "svg[kuiSpinner]",\n  host: { iconPlaceholder: "", lucide: "Loader2Icon", role: "status" },\n})\nexport class Spinner {}\n'
+              ),
+            ],
+          },
+        },
+      },
+    }
+    const angular = project({ framework: "angular" }, [card], {
+      "package.json": JSON.stringify({
+        dependencies: { "@angular/core": "21" },
+      }),
+    })
+    const lucide = `https://cdn.jsdelivr.net/npm/${ICON_DATA.lucide}/icons/`
+    const served: Record<string, string> = {
+      [`https://cdn.jsdelivr.net/npm/${LUCIDE_ANGULAR}/types/lucide-angular.d.ts`]:
+        'export declare class LucideSearch extends LucideIconBase {\n  static ɵcmp: i0.ɵɵComponentDeclaration<LucideSearch, "svg[lucideSearch]">;\n}\n',
+      [`${lucide}sparkle.svg`]:
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M1 1" /></svg>',
+      [`${lucide}loader-2.svg`]:
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><path d="M2 2" /></svg>',
+    }
+    const seen: string[] = []
+    const commands: string[] = []
+    let text = ""
+    const code = await main(
+      ["add", "@acme/card", "--no-check"],
+      angular,
+      (chunk) => void (text += chunk),
+      {
+        run: (command) => (commands.push(command), 0),
+        fetch: (async (input: string | URL | Request) => {
+          seen.push(String(input))
+          const body = served[String(input)]
+          return new Response(body ?? "", { status: body ? 200 : 404 })
+        }) as typeof fetch,
+      }
+    )
+    expect(code, text).toBe(0)
+    expect(seen.sort()).toEqual(Object.keys(served).sort())
+    expect(commands).toEqual(["npm install @lucide/angular"])
+    const written = read(angular, "src/components/ui/card.ts")
+    expect(written).toMatch(/^\/\* Icons drawn from Lucide, /)
+    expect(written).toContain('import { LucideSearch } from "@lucide/angular"')
+    expect(written).toContain("imports: [LucideSearch]")
+    expect(written).toContain(
+      '<svg lucideSearch></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M1 1" /></svg>'
+    )
+    expect(read(angular, "src/components/ui/spinner.ts")).toContain(
+      '@Component({\n  selector: "svg[kuiSpinner]",\n  host: { viewBox: "0 0 24 24", fill: "none", role: "status" },\n  template: `<svg:path d="M2 2" />`,\n})'
+    )
+  })
+
+  it("keeps a placeholder named at run time only in an item that depends on icon-placeholder (KF-148)", async () => {
+    const spread = file(
+      "menu.tsx",
+      "ui",
+      'import { IconPlaceholder } from "@/registry/lib/icons/icon-placeholder"\nexport const M = () => <IconPlaceholder {...item.icon} />\n'
+    )
+    const placeholder: Item = {
+      name: "icon-placeholder",
+      type: "lib",
+      version: "1.0.0",
+      files: [
+        file(
+          "icons/icon-placeholder.tsx",
+          "lib",
+          "export const IconPlaceholder = () => null\n"
+        ),
+      ],
+    }
+    const loose: Item = {
+      name: "menu",
+      type: "component",
+      version: "1.0.0",
+      files: [spread],
+    }
+    const stopped = await add(project({}, [loose]), "@acme/menu", "--no-check")
+    expect(stopped.code).toBe(1)
+    expect(stopped.text).toContain(
+      "@acme/menu: menu.tsx:2: an <IconPlaceholder> names its icons at run time: write each library's name on it"
+    )
+    for (const menu of [
+      { ...loose, registryDependencies: ["icon-placeholder"] },
+      {
+        ...loose,
+        files: undefined,
+        frameworks: {
+          react: {
+            base: {
+              files: [spread],
+              registryDependencies: ["icon-placeholder"],
+            },
+          },
+        },
+      },
+    ] as Item[]) {
+      const keeps = project({}, [menu, placeholder])
+      const kept = await add(keeps, "@acme/menu", "--no-check")
+      expect(kept.code, kept.text).toBe(0)
+      expect(read(keeps, "src/components/ui/menu.tsx")).toBe(
+        spread.content.replace("@/registry/lib/", "@/lib/")
+      )
+    }
   })
 
   it("checks what it wrote with Kirana, unless told not to", async () => {

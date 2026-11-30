@@ -8,7 +8,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
-import { hashOf } from "../../npm/registry/src/check.ts"
+// Node alone: CI runs this in containers with no packages installed.
+import { hashOf } from "../../npm/registry/src/hash.ts"
 
 const file = (source: string, type: string, where: string) => {
   const content = readFileSync(path.join(import.meta.dirname, source), "utf8")

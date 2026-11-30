@@ -2,10 +2,11 @@
  * What a registry document is and everything wrong with it: its schema's problems, then what a
  * schema cannot say (KRN-DX-021, KRN-DX-024): each file's hash against its content, and a `target`
  * on exactly the files of type `file`; an index's default bases among its items' (KF-120), and the
- * bases it names runtimes for (KF-134).
+ * bases it names runtimes for (KF-134); each icon placeholder the installer cannot resolve for some
+ * library (KF-148).
  */
-import { createHash } from "node:crypto"
-
+import { hashOf } from "./hash.ts"
+import { iconProblems, keepsPlaceholder, PLACEHOLDER_ITEM } from "./icons.ts"
 import { INDEX_SCHEMA, ITEM_SCHEMA, LOCKFILE_SCHEMA } from "./schema.ts"
 import type { Framework, Index, Item, RegistryFile } from "./types.ts"
 import { validate } from "./validate.ts"
@@ -19,10 +20,7 @@ const SCHEMAS = {
   lockfile: LOCKFILE_SCHEMA,
 } as const
 
-/** A file's integrity hash: `sha256-` and the base64 SHA-256 of its UTF-8 bytes. */
-export function hashOf(content: string): string {
-  return `sha256-${createHash("sha256").update(content, "utf8").digest("base64")}`
-}
+export { hashOf }
 
 /**
  * Which document this is: what its `$schema` names, else its shape (a lockfile has a
@@ -166,14 +164,47 @@ function indexProblems(index: Index): Problem[] {
   return problems
 }
 
-/** The document's kind and its problems, in document order; none when it is valid. */
-export function check(document: unknown): { kind: Kind; problems: Problem[] } {
+/**
+ * Each icon placeholder of the item's files the installer cannot resolve for some library (KF-148),
+ * at its file's content and line. A file keeps a placeholder named at run time when its item, or the
+ * base it is in, depends on the placeholder's own item.
+ */
+function placeholderProblems(item: Item): Problem[] {
+  const own = item.name === PLACEHOLDER_ITEM
+  return filesOf(item).flatMap(([pointer, file]) => {
+    const base = /^\/frameworks\/([^/]+)\/([^/]+)\//.exec(pointer)
+    const keeps =
+      own ||
+      keepsPlaceholder([
+        ...(item.registryDependencies ?? []),
+        ...((base &&
+          item.frameworks![base[1] as Framework]![base[2]!]!
+            .registryDependencies) ??
+          []),
+      ])
+    return iconProblems(file.content, keeps).map(({ line, message }) => ({
+      pointer: `${pointer}/content`,
+      message: `line ${line}: ${message}`,
+    }))
+  })
+}
+
+/**
+ * The document's kind and its problems, in document order; none when it is valid. `icons: false`
+ * leaves out an item's icon placeholders: the installer, reading an item, stops on a placeholder only
+ * for the project's library, and `ui build` reports them by source.
+ */
+export function check(
+  document: unknown,
+  { icons = true }: { icons?: boolean } = {}
+): { kind: Kind; problems: Problem[] } {
   const kind = kindOf(document)
   const problems = validate(document, SCHEMAS[kind])
   if (kind === "item" && problems.length === 0)
     problems.push(
       ...itemProblems(document as Item),
-      ...fileProblems(document as Item)
+      ...fileProblems(document as Item),
+      ...(icons ? placeholderProblems(document as Item) : [])
     )
   if (kind === "index" && problems.length === 0)
     problems.push(...indexProblems(document as Index))

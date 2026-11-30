@@ -108,6 +108,31 @@ describe("D-068 [sx] for Angular", () => {
     expect(root.get(KIRANA_PREFIX)).toBe("k")
   })
 
+  it("adds back its classes after a component on the element rewrites its class attribute (KF-148)", () => {
+    const { fake, classes } = renderer()
+    const element = {
+      classList: { contains: (name: string) => classes.has(name) },
+    }
+    const injector = Injector.create({
+      providers: [
+        { provide: ElementRef, useValue: new ElementRef(element) },
+        { provide: Renderer2, useValue: fake },
+        ...provideKirana({ prefix: "k" }),
+      ],
+    })
+    const directive = runInInjectionContext(injector, () => new SxDirective())
+    directive.sx = "k50_aaaa" as never
+    directive.ngOnChanges()
+    // `@lucide/angular`'s host binding, `[attr.class]="computedClass()"`, after `ngOnChanges`.
+    classes.clear()
+    classes.add("lucide")
+    vi.mocked(fake.addClass).mockClear()
+    directive.ngAfterViewChecked()
+    expect([...classes]).toEqual(["lucide", "k50_aaaa"])
+    directive.ngAfterViewChecked()
+    expect(fake.addClass).toHaveBeenCalledTimes(1)
+  })
+
   it("leaves `sx` to a part that merges it on the same element (KF-049)", () => {
     const { fake, classes } = renderer()
     const element = { part: true }
