@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.4.4](https://github.com/kirana-style/kirana/compare/v0.4.3...v0.4.4) (2026-11-30)
+
+
+### Features
+
+* a key written with & under a target is the element's own state ([#357](https://github.com/kirana-style/kirana/issues/357)) ([a4fe3f6](https://github.com/kirana-style/kirana/commit/a4fe3f600af5075b1b9b962e3da3da77be2e4857))
+* a template's readme names the package manager's own commands ([#365](https://github.com/kirana-style/kirana/issues/365)) ([8d02940](https://github.com/kirana-style/kirana/commit/8d029404a3c428a9c6fc58b7cfebee802997a57e))
+* angular icons from @lucide/angular, on a host, checked by build ([#359](https://github.com/kirana-style/kirana/issues/359)) ([9fdcaa0](https://github.com/kirana-style/kirana/commit/9fdcaa0caadb67737ee1f62773ca1c64d51e6e48))
+* registry builds can be keyed by framework and base ([#361](https://github.com/kirana-style/kirana/issues/361)) ([6fe117d](https://github.com/kirana-style/kirana/commit/6fe117d56ade5348ff35c793f736e8ba02a6d502))
+* registry items take an empty build and files built per base ([#355](https://github.com/kirana-style/kirana/issues/355)) ([065765b](https://github.com/kirana-style/kirana/commit/065765b207f03557e31da21736cfa2df3006bf59))
+
+
+### Bug fixes
+
+* init --template runs under deno and says how to go on ([#360](https://github.com/kirana-style/kirana/issues/360)) ([dfd2859](https://github.com/kirana-style/kirana/commit/dfd2859033601a70de51e22f47cbaefaf9121634))
+* resolve and read installed packages under yarn plug'n'play ([#364](https://github.com/kirana-style/kirana/issues/364)) ([642a469](https://github.com/kirana-style/kirana/commit/642a4690218f56b2fe84c78a0401b59248d634ed))
+* token-namespace-shared counts only the token groups a project uses ([#363](https://github.com/kirana-style/kirana/issues/363)) ([f1eb992](https://github.com/kirana-style/kirana/commit/f1eb9929b620c7e974591f9105933de053e3396e))
+* ui add counts infos only in the project's own files ([#362](https://github.com/kirana-style/kirana/issues/362)) ([c0b8a88](https://github.com/kirana-style/kirana/commit/c0b8a88c25b147b3e3799767cb713c94a06360de))
+* ui add, init, update and preset print infos as a count ([#356](https://github.com/kirana-style/kirana/issues/356)) ([d0990fd](https://github.com/kirana-style/kirana/commit/d0990fd584c2b76d68ffe306219517151afbb03b))
+
+
+### Performance
+
+* compiled modules drop the constants only their styles read ([#354](https://github.com/kirana-style/kirana/issues/354)) ([fda3549](https://github.com/kirana-style/kirana/commit/fda35494d63f9cb5907459c1dbde28fcf3ac3e77))
+
 ## [0.4.3](https://github.com/kirana-style/kirana/compare/v0.4.2...v0.4.3) (2026-11-26)
 
 
