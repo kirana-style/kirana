@@ -12,7 +12,7 @@ comparison with StyleX holds whichever one you use. It measures on every Kirana
 release and once a week, so an update to StyleX or Tailwind shows up too, and the
 site takes the newest run through a pull request.
 
-The figures below are Kirana 0.4.1.
+The figures below are Kirana 0.4.4.
 
 ## What the numbers include
 
@@ -42,15 +42,15 @@ Every headline number here is the second kind:
 
 | | |
 | --- | --- |
-| Kirana | 0.4.1, from npm |
-| Date | 2026-11-16 |
-| Versions | @stylexjs/stylex 0.19.1, @stylexjs/unplugin 0.19.1, @stylexswc/unplugin 0.19.1, @stylexswc/rs-compiler 0.19.1, tailwindcss 4.3.3, @tailwindcss/vite 4.3.3, vite 8.3.4, react 19.3.1 |
-| Machine | GitHub-hosted runner, 4 cores (Intel(R) Xeon(R) 6975P-C), 15 GB, Linux 7.0.0-1016-aws |
-| Tools | Node.js 26.3.0, Bun 1.4.3, Chrome 157.0.8103.78 |
+| Kirana | 0.4.4, from npm |
+| Date | 2026-11-30 |
+| Versions | @stylexjs/stylex 0.19.2, @stylexjs/unplugin 0.19.2, @stylexswc/unplugin 0.20.1, @stylexswc/rs-compiler 0.20.1, tailwindcss 4.3.5, @tailwindcss/vite 4.3.5, vite 8.3.8, react 19.3.1 |
+| Machine | GitHub-hosted runner, 4 cores (INTEL(R) XEON(R) PLATINUM 8573C), 16 GB, Linux 7.0.0-1020-azure |
+| Tools | Node.js 26.3.0, Bun 1.4.3, Chrome 158.0.8127.88 |
 | Rounds | 10 cold builds per app after 1 warm-up; 20 browser runs; 20 rounds at each large-dom size; 10 cold builds at each scale-curve size |
-| Scale curve | its own GitHub-hosted runner, 4 cores (AMD EPYC 7763), 16 GB |
+| Scale curve | its own GitHub-hosted runner, 4 cores (Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz), 16 GB |
 | Conformance | web passed, blocks passed, examples passed, large-dom passed, scale-curve/100 passed, scale-curve/1000 passed, scale-curve/10000 passed |
-| Run | https://github.com/kirana-style/kirana-lab/actions/runs/43855033615 |
+| Run | https://github.com/kirana-style/kirana-lab/actions/runs/46428901495 |
 
 ## How to read it
 
@@ -76,20 +76,15 @@ take them.
 
 Every measure on which Kirana measured higher, by its interval:
 
-- CSS, apps/web: 1.004× StyleX (1.004–1.004)
-- CSS, apps/examples: 1.003× StyleX (1.003–1.003)
-- Colour-scheme switch, style recalc, apps/web, CPU throttled 4×, about 6211 elements: 1.02× StyleX (1.01–1.02)
-- Colour-scheme switch, style recalc, apps/web, CPU throttled 4×, about 6211 elements: 1.01× StyleX (SWC) (1.01–1.02)
-- Frame time, p95, apps/web, CPU throttled 4×, about 6211 elements: 1.06× StyleX (1.01–1.09)
-- Colour-scheme switch, style recalc, apps/web, CPU throttled 6×, about 6211 elements: 1.02× StyleX (SWC) (1.01–1.03)
-- Layout, apps/web, CPU throttled 6×, about 6211 elements: 1.05× StyleX (SWC) (1.01–1.08)
-- Filter, to the next frame, the large-dom table, 1,000 rows, CPU throttled 4×, about 22552 elements: 1.03× Tailwind (1.01–1.07)
-- JavaScript heap, the large-dom table, 1,000 rows, CPU throttled 4×, about 22552 elements: 1.005× Tailwind (1.002–1.009)
-- Every row again, to the next frame, the large-dom table, 5,000 rows, CPU throttled 4×, about 112608 elements: 1.02× StyleX (SWC) (1.01–1.04)
-- Every row again, style recalc, the large-dom table, 5,000 rows, CPU throttled 4×, about 112608 elements: 1.18× StyleX (1.16–1.19)
-- Every row again, style recalc, the large-dom table, 5,000 rows, CPU throttled 4×, about 112608 elements: 1.18× StyleX (SWC) (1.16–1.19)
+- Frame time, p95, apps/web, CPU throttled 4×, about 6199 elements: 1.04× StyleX (1.01–1.06)
+- Layout, apps/web, CPU throttled 6×, about 6199 elements: 1.024× StyleX (1.002–1.064)
+- Filter, to the next frame, the large-dom table, 1,000 rows, CPU throttled 4×, about 22552 elements: 1.06× Tailwind (1.03–1.08)
+- JavaScript heap, the large-dom table, 1,000 rows, CPU throttled 4×, about 22552 elements: 1.007× Tailwind (1.004–1.010)
+- Filter, layout, the large-dom table, 5,000 rows, CPU throttled 4×, about 112608 elements: 1.16× StyleX (1.01–1.23)
+- Filter, layout, the large-dom table, 5,000 rows, CPU throttled 4×, about 112608 elements: 1.09× StyleX (SWC) (1.01–1.17)
+- Every row again, style recalc, the large-dom table, 5,000 rows, CPU throttled 4×, about 112608 elements: 1.14× StyleX (SWC) (1.13–1.16)
 - JavaScript heap, the large-dom table, 5,000 rows, CPU throttled 4×, about 112608 elements: 1.03× Tailwind (1.03–1.03)
-- Build, cold, the scale curve, 10,000 components: 1.20× Tailwind (1.18–1.21)
+- Build, cold, the scale curve, 10,000 components: 1.18× Tailwind (1.17–1.20)
 
 ## Build and output
 
@@ -103,15 +98,15 @@ brotli at quality 11.
 
 | Measure | Kirana | StyleX | StyleX (SWC) | Tailwind | Kirana ÷ StyleX | Kirana ÷ StyleX (SWC) | Kirana ÷ Tailwind |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Build, cold | 6.10 s | 20.88 s | 10.03 s | 6.61 s | 0.29× (0.29–0.30) lower | 0.61× (0.60–0.62) lower | 0.92× (0.92–0.94) lower |
-| CSS | 226.4 kB | 228.2 kB | 232.3 kB | 586.9 kB | 0.99× (0.99–0.99) lower | 0.97× (0.97–0.97) lower | 0.39× (0.39–0.39) lower |
-| CSS, gzip | 50.9 kB | 62.8 kB | 62.8 kB | 87.1 kB | 0.81× (0.81–0.81) lower | 0.81× (0.81–0.81) lower | 0.58× (0.58–0.58) lower |
-| CSS, brotli | 42.7 kB | 55.3 kB | 55.5 kB | 69.5 kB | 0.77× (0.77–0.77) lower | 0.77× (0.77–0.77) lower | 0.61× (0.61–0.61) lower |
-| JavaScript | 4.76 MB | 4.88 MB | 4.84 MB | 4.96 MB | 0.97× (0.97–0.97) lower | 0.98× (0.98–0.98) lower | 0.96× (0.96–0.96) lower |
-| JavaScript, gzip | 1.53 MB | 1.61 MB | 1.59 MB | 1.57 MB | 0.95× (0.95–0.95) lower | 0.96× (0.96–0.96) lower | 0.97× (0.97–0.97) lower |
-| CSS + JavaScript, gzip | 1.58 MB | 1.67 MB | 1.65 MB | 1.66 MB | 0.94× (0.94–0.94) lower | 0.96× (0.96–0.96) lower | 0.95× (0.95–0.95) lower |
-| Style rules | 4,163 | 3,878 | 4,016 | 2,467 | not judged | not judged | not judged |
-| Declarations | 4,616 | 4,370 | 4,499 | 3,681 | not judged | not judged | not judged |
+| Build, cold | 8.61 s | 29.34 s | 13.19 s | 9.11 s | 0.29× (0.29–0.30) lower | 0.65× (0.65–0.66) lower | 0.94× (0.94–0.95) lower |
+| CSS | 224.8 kB | 227.8 kB | 232.6 kB | 586.6 kB | 0.99× (0.99–0.99) lower | 0.97× (0.97–0.97) lower | 0.38× (0.38–0.38) lower |
+| CSS, gzip | 50.7 kB | 62.4 kB | 62.9 kB | 86.5 kB | 0.81× (0.81–0.81) lower | 0.81× (0.81–0.81) lower | 0.59× (0.59–0.59) lower |
+| CSS, brotli | 42.5 kB | 55.2 kB | 55.6 kB | 68.8 kB | 0.77× (0.77–0.77) lower | 0.77× (0.77–0.77) lower | 0.62× (0.62–0.62) lower |
+| JavaScript | 4.89 MB | 5.01 MB | 4.97 MB | 5.09 MB | 0.97× (0.97–0.97) lower | 0.98× (0.98–0.98) lower | 0.96× (0.96–0.96) lower |
+| JavaScript, gzip | 1.56 MB | 1.64 MB | 1.62 MB | 1.61 MB | 0.95× (0.95–0.95) lower | 0.96× (0.96–0.96) lower | 0.97× (0.97–0.97) lower |
+| CSS + JavaScript, gzip | 1.61 MB | 1.70 MB | 1.68 MB | 1.69 MB | 0.95× (0.95–0.95) lower | 0.96× (0.96–0.96) lower | 0.95× (0.95–0.95) lower |
+| Style rules | 4,153 | 3,884 | 4,022 | 2,467 | not judged | not judged | not judged |
+| Declarations | 4,606 | 4,376 | 4,505 | 3,681 | not judged | not judged | not judged |
 
 Style rules and declarations are shown without a verdict: an atomic stylesheet
 always has more, smaller rules, and what that costs is measured by the sizes and
@@ -121,43 +116,43 @@ the browser times.
 
 | Measure | Kirana | StyleX | StyleX (SWC) | Tailwind | Kirana ÷ StyleX | Kirana ÷ StyleX (SWC) | Kirana ÷ Tailwind |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Build, cold | 1.61 s | 3.93 s | 2.43 s | 1.80 s | 0.41× (0.40–0.42) lower | 0.67× (0.65–0.67) lower | 0.90× (0.87–0.91) lower |
-| CSS | 65.7 kB | 65.4 kB | 66.5 kB | 184.2 kB | 1.004× (1.004–1.004) higher | 0.99× (0.99–0.99) lower | 0.36× (0.36–0.36) lower |
-| CSS, gzip | 14.7 kB | 17.8 kB | 17.8 kB | 26.9 kB | 0.83× (0.83–0.83) lower | 0.82× (0.82–0.82) lower | 0.55× (0.55–0.55) lower |
-| CSS, brotli | 12.5 kB | 15.8 kB | 15.9 kB | 21.7 kB | 0.79× (0.79–0.79) lower | 0.78× (0.78–0.78) lower | 0.58× (0.58–0.58) lower |
-| JavaScript | 852.8 kB | 875.4 kB | 874.6 kB | 889.9 kB | 0.97× (0.97–0.97) lower | 0.98× (0.98–0.98) lower | 0.96× (0.96–0.96) lower |
-| JavaScript, gzip | 274.1 kB | 284.9 kB | 284.7 kB | 282.5 kB | 0.96× (0.96–0.96) lower | 0.96× (0.96–0.96) lower | 0.97× (0.97–0.97) lower |
-| CSS + JavaScript, gzip | 288.8 kB | 302.8 kB | 302.6 kB | 309.4 kB | 0.95× (0.95–0.95) lower | 0.95× (0.95–0.95) lower | 0.93× (0.93–0.93) lower |
-| Style rules | 1,150 | 1,059 | 1,101 | 724 | not judged | not judged | not judged |
-| Declarations | 1,296 | 1,223 | 1,262 | 1,090 | not judged | not judged | not judged |
+| Build, cold | 2.24 s | 5.60 s | 3.27 s | 2.42 s | 0.40× (0.39–0.41) lower | 0.69× (0.67–0.70) lower | 0.92× (0.91–0.93) lower |
+| CSS | 65.1 kB | 65.1 kB | 66.5 kB | 184.1 kB | 1.000× (1.000–1.000) lower | 0.98× (0.98–0.98) lower | 0.35× (0.35–0.35) lower |
+| CSS, gzip | 14.6 kB | 17.7 kB | 17.9 kB | 26.7 kB | 0.83× (0.83–0.83) lower | 0.82× (0.82–0.82) lower | 0.55× (0.55–0.55) lower |
+| CSS, brotli | 12.4 kB | 15.8 kB | 15.9 kB | 21.4 kB | 0.78× (0.78–0.78) lower | 0.78× (0.78–0.78) lower | 0.58× (0.58–0.58) lower |
+| JavaScript | 852.1 kB | 875.1 kB | 874.3 kB | 889.5 kB | 0.97× (0.97–0.97) lower | 0.97× (0.97–0.97) lower | 0.96× (0.96–0.96) lower |
+| JavaScript, gzip | 274.0 kB | 284.9 kB | 284.6 kB | 282.4 kB | 0.96× (0.96–0.96) lower | 0.96× (0.96–0.96) lower | 0.97× (0.97–0.97) lower |
+| CSS + JavaScript, gzip | 288.6 kB | 302.6 kB | 302.5 kB | 309.1 kB | 0.95× (0.95–0.95) lower | 0.95× (0.95–0.95) lower | 0.93× (0.93–0.93) lower |
+| Style rules | 1,145 | 1,060 | 1,102 | 724 | not judged | not judged | not judged |
+| Declarations | 1,291 | 1,224 | 1,263 | 1,090 | not judged | not judged | not judged |
 
 ### apps/blocks
 
 | Measure | Kirana | StyleX | StyleX (SWC) | Tailwind | Kirana ÷ StyleX | Kirana ÷ StyleX (SWC) | Kirana ÷ Tailwind |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Build, cold | 2.29 s | 9.63 s | 3.95 s | 2.42 s | 0.24× (0.23–0.24) lower | 0.58× (0.57–0.59) lower | 0.95× (0.93–0.96) lower |
-| CSS | 78.6 kB | 80.9 kB | 82.3 kB | 204.0 kB | 0.97× (0.97–0.97) lower | 0.95× (0.95–0.95) lower | 0.39× (0.39–0.39) lower |
-| CSS, gzip | 17.7 kB | 22.2 kB | 22.2 kB | 30.4 kB | 0.80× (0.80–0.80) lower | 0.80× (0.80–0.80) lower | 0.58× (0.58–0.58) lower |
-| CSS, brotli | 14.8 kB | 19.4 kB | 19.5 kB | 24.1 kB | 0.76× (0.76–0.76) lower | 0.76× (0.76–0.76) lower | 0.61× (0.61–0.61) lower |
-| JavaScript | 1.87 MB | 1.93 MB | 1.91 MB | 1.99 MB | 0.97× (0.97–0.97) lower | 0.98× (0.98–0.98) lower | 0.94× (0.94–0.94) lower |
-| JavaScript, gzip | 629.8 kB | 665.8 kB | 657.6 kB | 657.4 kB | 0.95× (0.95–0.95) lower | 0.96× (0.96–0.96) lower | 0.96× (0.96–0.96) lower |
-| CSS + JavaScript, gzip | 647.5 kB | 688.0 kB | 679.7 kB | 687.9 kB | 0.94× (0.94–0.94) lower | 0.95× (0.95–0.95) lower | 0.94× (0.94–0.94) lower |
-| Style rules | 1,477 | 1,404 | 1,452 | 881 | not judged | not judged | not judged |
-| Declarations | 1,631 | 1,568 | 1,613 | 1,298 | not judged | not judged | not judged |
+| Build, cold | 3.23 s | 13.46 s | 5.09 s | 3.36 s | 0.24× (0.24–0.24) lower | 0.64× (0.63–0.64) lower | 0.96× (0.95–0.97) lower |
+| CSS | 78.1 kB | 80.8 kB | 82.5 kB | 203.9 kB | 0.97× (0.97–0.97) lower | 0.95× (0.95–0.95) lower | 0.38× (0.38–0.38) lower |
+| CSS, gzip | 17.6 kB | 22.0 kB | 22.2 kB | 30.2 kB | 0.80× (0.80–0.80) lower | 0.79× (0.79–0.79) lower | 0.58× (0.58–0.58) lower |
+| CSS, brotli | 14.8 kB | 19.4 kB | 19.5 kB | 23.9 kB | 0.76× (0.76–0.76) lower | 0.76× (0.76–0.76) lower | 0.62× (0.62–0.62) lower |
+| JavaScript | 1.93 MB | 1.99 MB | 1.97 MB | 2.04 MB | 0.97× (0.97–0.97) lower | 0.98× (0.98–0.98) lower | 0.95× (0.95–0.95) lower |
+| JavaScript, gzip | 646.3 kB | 682.3 kB | 673.9 kB | 672.5 kB | 0.95× (0.95–0.95) lower | 0.96× (0.96–0.96) lower | 0.96× (0.96–0.96) lower |
+| CSS + JavaScript, gzip | 663.9 kB | 704.3 kB | 696.2 kB | 702.7 kB | 0.94× (0.94–0.94) lower | 0.95× (0.95–0.95) lower | 0.94× (0.94–0.94) lower |
+| Style rules | 1,477 | 1,407 | 1,455 | 881 | not judged | not judged | not judged |
+| Declarations | 1,631 | 1,571 | 1,616 | 1,298 | not judged | not judged | not judged |
 
 ### apps/examples
 
 | Measure | Kirana | StyleX | StyleX (SWC) | Tailwind | Kirana ÷ StyleX | Kirana ÷ StyleX (SWC) | Kirana ÷ Tailwind |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Build, cold | 2.22 s | 7.31 s | 3.65 s | 2.36 s | 0.30× (0.30–0.31) lower | 0.61× (0.60–0.62) lower | 0.94× (0.93–0.96) lower |
-| CSS | 82.2 kB | 81.9 kB | 83.5 kB | 198.7 kB | 1.003× (1.003–1.003) higher | 0.98× (0.98–0.98) lower | 0.41× (0.41–0.41) lower |
-| CSS, gzip | 18.5 kB | 22.8 kB | 22.8 kB | 29.8 kB | 0.81× (0.81–0.81) lower | 0.81× (0.81–0.81) lower | 0.62× (0.62–0.62) lower |
-| CSS, brotli | 15.4 kB | 20.0 kB | 20.1 kB | 23.7 kB | 0.77× (0.77–0.77) lower | 0.77× (0.77–0.77) lower | 0.65× (0.65–0.65) lower |
-| JavaScript | 2.03 MB | 2.08 MB | 2.06 MB | 2.09 MB | 0.98× (0.98–0.98) lower | 0.99× (0.99–0.99) lower | 0.97× (0.97–0.97) lower |
-| JavaScript, gzip | 622.8 kB | 656.3 kB | 644.4 kB | 632.9 kB | 0.95× (0.95–0.95) lower | 0.97× (0.97–0.97) lower | 0.98× (0.98–0.98) lower |
-| CSS + JavaScript, gzip | 641.2 kB | 679.2 kB | 667.2 kB | 662.7 kB | 0.94× (0.94–0.94) lower | 0.96× (0.96–0.96) lower | 0.97× (0.97–0.97) lower |
-| Style rules | 1,536 | 1,415 | 1,463 | 862 | not judged | not judged | not judged |
-| Declarations | 1,689 | 1,579 | 1,624 | 1,293 | not judged | not judged | not judged |
+| Build, cold | 3.13 s | 10.35 s | 4.86 s | 3.31 s | 0.30× (0.30–0.31) lower | 0.65× (0.64–0.65) lower | 0.95× (0.94–0.96) lower |
+| CSS | 81.6 kB | 81.9 kB | 83.5 kB | 198.6 kB | 0.997× (0.997–0.997) lower | 0.98× (0.98–0.98) lower | 0.41× (0.41–0.41) lower |
+| CSS, gzip | 18.4 kB | 22.7 kB | 22.8 kB | 29.6 kB | 0.81× (0.81–0.81) lower | 0.80× (0.80–0.80) lower | 0.62× (0.62–0.62) lower |
+| CSS, brotli | 15.3 kB | 20.0 kB | 20.1 kB | 23.5 kB | 0.77× (0.77–0.77) lower | 0.76× (0.76–0.76) lower | 0.65× (0.65–0.65) lower |
+| JavaScript | 2.10 MB | 2.15 MB | 2.13 MB | 2.16 MB | 0.98× (0.98–0.98) lower | 0.98× (0.98–0.98) lower | 0.97× (0.97–0.97) lower |
+| JavaScript, gzip | 641.4 kB | 675.2 kB | 663.4 kB | 652.3 kB | 0.95× (0.95–0.95) lower | 0.97× (0.97–0.97) lower | 0.98× (0.98–0.98) lower |
+| CSS + JavaScript, gzip | 659.8 kB | 697.9 kB | 686.3 kB | 681.9 kB | 0.95× (0.95–0.95) lower | 0.96× (0.96–0.96) lower | 0.97× (0.97–0.97) lower |
+| Style rules | 1,531 | 1,417 | 1,465 | 862 | not judged | not judged | not judged |
+| Declarations | 1,684 | 1,581 | 1,626 | 1,293 | not judged | not judged | not judged |
 
 ## In the browser
 
@@ -170,23 +165,23 @@ style recalculation when the colour scheme switches, a hover, layout, and the
 
 | Measure | Kirana | StyleX | StyleX (SWC) | Tailwind | Kirana ÷ StyleX | Kirana ÷ StyleX (SWC) | Kirana ÷ Tailwind |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Colour-scheme switch, style recalc | 1.01 s | 992.5 ms | 995.2 ms | 3.94 s | 1.02× (1.01–1.02) higher | 1.01× (1.01–1.02) higher | 0.26× (0.25–0.26) lower |
-| Colour-scheme switch, recalcs | 10 | 10 | 10 | 12 | 1.000× (1.000–1.000) no clear difference | 1.000× (1.000–1.000) no clear difference | 0.83× (0.83–0.91) lower |
-| Hover, style recalc | 8.1 ms | 7.0 ms | 6.8 ms | 22.7 ms | 1.16× (0.89–1.44) no clear difference | 1.20× (0.88–1.50) no clear difference | 0.36× (0.30–0.42) lower |
-| Hover, recalcs | 19 | 19 | 19 | 40 | 1.000× (1.000–1.000) no clear difference | 1.000× (1.000–1.000) no clear difference | 0.47× (0.47–0.49) lower |
-| Layout | 10.6 ms | 10.4 ms | 10.3 ms | 11.5 ms | 1.01× (0.96–1.07) no clear difference | 1.02× (0.99–1.08) no clear difference | 0.92× (0.88–0.98) lower |
-| Frame time, p95 | 129.0 ms | 122.2 ms | 123.0 ms | 997.5 ms | 1.06× (1.01–1.09) higher | 1.049× (0.996–1.080) no clear difference | 0.13× (0.12–0.13) lower |
+| Colour-scheme switch, style recalc | 1.37 s | 1.36 s | 1.36 s | 5.08 s | 1.01× (0.99–1.03) no clear difference | 1.01× (0.99–1.03) no clear difference | 0.27× (0.26–0.27) lower |
+| Colour-scheme switch, recalcs | 12 | 11 | 12 | 11 | 1.09× (0.92–1.20) no clear difference | 1.04× (0.91–1.20) no clear difference | 1.09× (0.95–1.09) no clear difference |
+| Hover, style recalc | 10.4 ms | 10.7 ms | 10.5 ms | 24.9 ms | 0.97× (0.90–1.09) no clear difference | 0.99× (0.92–1.13) no clear difference | 0.42× (0.40–0.47) lower |
+| Hover, recalcs | 19 | 19 | 19 | 39 | 1.000× (1.000–1.000) no clear difference | 1.000× (1.000–1.000) no clear difference | 0.49× (0.48–0.49) lower |
+| Layout | 13.0 ms | 12.9 ms | 12.8 ms | 13.5 ms | 1.004× (0.971–1.038) no clear difference | 1.01× (0.98–1.04) no clear difference | 0.96× (0.93–0.98) lower |
+| Frame time, p95 | 168.5 ms | 162.2 ms | 165.0 ms | 1.21 s | 1.04× (1.01–1.06) higher | 1.02× (0.98–1.06) no clear difference | 0.14× (0.13–0.14) lower |
 
 ### CPU throttled 6×
 
 | Measure | Kirana | StyleX | StyleX (SWC) | Tailwind | Kirana ÷ StyleX | Kirana ÷ StyleX (SWC) | Kirana ÷ Tailwind |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Colour-scheme switch, style recalc | 1.54 s | 1.52 s | 1.52 s | 6.02 s | 1.014× (0.998–1.030) no clear difference | 1.02× (1.01–1.03) higher | 0.26× (0.25–0.26) lower |
-| Colour-scheme switch, recalcs | 11 | 11 | 11 | 12 | 1.000× (0.917–1.095) no clear difference | 1.000× (0.917–1.091) no clear difference | 0.92× (0.92–1.04) no clear difference |
-| Hover, style recalc | 11.3 ms | 10.8 ms | 11.6 ms | 37.1 ms | 1.05× (0.80–1.42) no clear difference | 0.97× (0.76–1.36) no clear difference | 0.31× (0.24–0.39) lower |
-| Hover, recalcs | 19 | 19 | 19 | 40 | 1.000× (1.000–1.000) no clear difference | 1.000× (1.000–1.000) no clear difference | 0.48× (0.47–0.49) lower |
-| Layout | 16.0 ms | 15.6 ms | 15.3 ms | 16.9 ms | 1.03× (0.99–1.08) no clear difference | 1.05× (1.01–1.08) higher | 0.95× (0.93–0.97) lower |
-| Frame time, p95 | 194.5 ms | 189.0 ms | 196.3 ms | 1.49 s | 1.029× (0.996–1.055) no clear difference | 0.99× (0.97–1.05) no clear difference | 0.13× (0.13–0.13) lower |
+| Colour-scheme switch, style recalc | 2.05 s | 2.05 s | 2.05 s | 7.61 s | 0.997× (0.989–1.019) no clear difference | 0.998× (0.987–1.018) no clear difference | 0.27× (0.27–0.27) lower |
+| Colour-scheme switch, recalcs | 11 | 11 | 11 | 11 | 1.000× (0.957–1.091) no clear difference | 1.000× (0.917–1.095) no clear difference | 1.000× (0.955–1.091) no clear difference |
+| Hover, style recalc | 14.9 ms | 14.5 ms | 13.8 ms | 34.0 ms | 1.02× (0.91–1.16) no clear difference | 1.08× (0.92–1.21) no clear difference | 0.44× (0.38–0.47) lower |
+| Hover, recalcs | 19 | 19 | 19 | 36 | 1.000× (1.000–1.000) no clear difference | 1.000× (1.000–1.000) no clear difference | 0.53× (0.52–0.53) lower |
+| Layout | 19.5 ms | 19.0 ms | 18.9 ms | 20.2 ms | 1.024× (1.002–1.064) higher | 1.03× (0.99–1.07) no clear difference | 0.97× (0.94–1.01) no clear difference |
+| Frame time, p95 | 269.1 ms | 271.6 ms | 267.1 ms | 1.84 s | 0.99× (0.97–1.02) no clear difference | 1.01× (0.98–1.04) no clear difference | 0.15× (0.14–0.15) lower |
 
 ## A large page
 
@@ -204,14 +199,14 @@ HTML and `class` attributes are its size.
 
 | Measure | Kirana | StyleX | StyleX (SWC) | Tailwind | Kirana ÷ StyleX | Kirana ÷ StyleX (SWC) | Kirana ÷ Tailwind |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CSS | 26.8 kB | 32.3 kB | 32.6 kB | 183.4 kB | 0.83× (0.83–0.83) lower | 0.82× (0.82–0.82) lower | 0.15× (0.15–0.15) lower |
-| CSS, gzip | 6.8 kB | 9.3 kB | 9.4 kB | 26.8 kB | 0.73× (0.73–0.73) lower | 0.73× (0.73–0.73) lower | 0.25× (0.25–0.25) lower |
-| CSS, brotli | 5.8 kB | 8.4 kB | 8.4 kB | 21.6 kB | 0.69× (0.69–0.69) lower | 0.69× (0.69–0.69) lower | 0.27× (0.27–0.27) lower |
-| JavaScript | 412.9 kB | 416.4 kB | 415.4 kB | 439.4 kB | 0.99× (0.99–0.99) lower | 0.99× (0.99–0.99) lower | 0.94× (0.94–0.94) lower |
-| JavaScript, gzip | 133.6 kB | 135.9 kB | 135.4 kB | 143.1 kB | 0.98× (0.98–0.98) lower | 0.99× (0.99–0.99) lower | 0.93× (0.93–0.93) lower |
-| CSS + JavaScript, gzip | 140.4 kB | 145.2 kB | 144.8 kB | 169.9 kB | 0.97× (0.97–0.97) lower | 0.97× (0.97–0.97) lower | 0.83× (0.83–0.83) lower |
+| CSS | 26.7 kB | 32.2 kB | 32.6 kB | 183.3 kB | 0.83× (0.83–0.83) lower | 0.82× (0.82–0.82) lower | 0.15× (0.15–0.15) lower |
+| CSS, gzip | 6.8 kB | 9.4 kB | 9.4 kB | 26.6 kB | 0.72× (0.72–0.72) lower | 0.72× (0.72–0.72) lower | 0.25× (0.25–0.25) lower |
+| CSS, brotli | 5.7 kB | 8.4 kB | 8.4 kB | 21.4 kB | 0.68× (0.68–0.68) lower | 0.68× (0.68–0.68) lower | 0.27× (0.27–0.27) lower |
+| JavaScript | 412.5 kB | 416.6 kB | 415.6 kB | 439.6 kB | 0.99× (0.99–0.99) lower | 0.99× (0.99–0.99) lower | 0.94× (0.94–0.94) lower |
+| JavaScript, gzip | 133.4 kB | 135.9 kB | 135.5 kB | 143.1 kB | 0.98× (0.98–0.98) lower | 0.98× (0.98–0.98) lower | 0.93× (0.93–0.93) lower |
+| CSS + JavaScript, gzip | 140.2 kB | 145.3 kB | 144.8 kB | 169.7 kB | 0.96× (0.96–0.96) lower | 0.97× (0.97–0.97) lower | 0.83× (0.83–0.83) lower |
 | Style rules | 459 | 484 | 494 | 710 | not judged | not judged | not judged |
-| Declarations | 546 | 644 | 655 | 1,079 | not judged | not judged | not judged |
+| Declarations | 545 | 644 | 655 | 1,079 | not judged | not judged | not judged |
 
 **1,000 rows, CPU throttled 4×, about 22552 elements**
 
@@ -219,16 +214,16 @@ HTML and `class` attributes are its size.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | HTML | 3.92 MB | 4.33 MB | 4.33 MB | 5.76 MB | 0.91× (0.91–0.91) lower | 0.91× (0.91–0.91) lower | 0.68× (0.68–0.68) lower |
 | class attributes | 1.38 MB | 1.78 MB | 1.78 MB | 3.20 MB | 0.78× (0.78–0.78) lower | 0.78× (0.78–0.78) lower | 0.43× (0.43–0.43) lower |
-| Filter, to the next frame | 246.0 ms | 255.7 ms | 259.0 ms | 238.4 ms | 0.96× (0.92–1.01) no clear difference | 0.95× (0.91–0.98) lower | 1.03× (1.01–1.07) higher |
-| Filter, style recalc | 1.6 ms | 1.8 ms | 1.8 ms | 2.4 ms | 0.91× (0.79–1.03) no clear difference | 0.93× (0.82–1.09) no clear difference | 0.69× (0.60–0.81) lower |
-| Filter, layout | 37.6 ms | 38.8 ms | 38.0 ms | 38.3 ms | 0.967× (0.945–1.004) no clear difference | 0.99× (0.97–1.02) no clear difference | 0.98× (0.97–1.03) no clear difference |
-| Every row again, to the next frame | 1.29 s | 1.28 s | 1.30 s | 1.44 s | 1.01× (0.99–1.03) no clear difference | 0.998× (0.972–1.021) no clear difference | 0.90× (0.88–0.92) lower |
-| Every row again, style recalc | 283.4 ms | 284.7 ms | 287.3 ms | 464.1 ms | 0.995× (0.976–1.007) no clear difference | 0.986× (0.966–1.003) no clear difference | 0.61× (0.61–0.62) lower |
-| Every row again, layout | 366.8 ms | 360.5 ms | 362.6 ms | 359.2 ms | 1.018× (0.995–1.040) no clear difference | 1.012× (0.995–1.037) no clear difference | 1.021× (0.997–1.039) no clear difference |
-| Scroll, frame time p95 | 81.0 ms | 84.7 ms | 86.8 ms | 91.7 ms | 0.96× (0.81–1.15) no clear difference | 0.93× (0.80–1.12) no clear difference | 0.88× (0.78–1.08) no clear difference |
-| Scroll, style recalc | 1.0 ms | 1.0 ms | 0.8 ms | 2.0 ms | 1.03× (0.63–1.53) no clear difference | 1.23× (0.73–2.64) no clear difference | 0.49× (0.33–0.76) lower |
-| Hover across rows, style recalc | 17.8 ms | 18.2 ms | 20.8 ms | 24.7 ms | 0.98× (0.76–1.22) no clear difference | 0.86× (0.75–1.12) no clear difference | 0.72× (0.63–0.86) lower |
-| JavaScript heap | 16.48 MB | 17.38 MB | 17.39 MB | 16.40 MB | 0.95× (0.94–0.95) lower | 0.95× (0.94–0.95) lower | 1.005× (1.002–1.009) higher |
+| Filter, to the next frame | 282.4 ms | 283.6 ms | 284.6 ms | 267.4 ms | 0.996× (0.972–1.016) no clear difference | 0.99× (0.96–1.02) no clear difference | 1.06× (1.03–1.08) higher |
+| Filter, style recalc | 1.8 ms | 1.8 ms | 1.8 ms | 2.4 ms | 0.99× (0.88–1.15) no clear difference | 0.999× (0.843–1.068) no clear difference | 0.75× (0.67–0.80) lower |
+| Filter, layout | 41.5 ms | 42.2 ms | 42.8 ms | 41.4 ms | 0.99× (0.97–1.01) no clear difference | 0.97× (0.95–1.01) no clear difference | 1.002× (0.980–1.036) no clear difference |
+| Every row again, to the next frame | 1.56 s | 1.55 s | 1.55 s | 1.73 s | 1.006× (0.999–1.017) no clear difference | 1.003× (0.990–1.015) no clear difference | 0.90× (0.89–0.91) lower |
+| Every row again, style recalc | 361.6 ms | 360.7 ms | 364.9 ms | 586.2 ms | 1.002× (0.987–1.043) no clear difference | 0.99× (0.97–1.03) no clear difference | 0.62× (0.61–0.64) lower |
+| Every row again, layout | 426.9 ms | 437.0 ms | 424.4 ms | 425.1 ms | 0.98× (0.96–0.99) lower | 1.01× (0.97–1.01) no clear difference | 1.004× (0.985–1.015) no clear difference |
+| Scroll, frame time p95 | 100.8 ms | 99.3 ms | 100.6 ms | 102.5 ms | 1.02× (0.90–1.08) no clear difference | 1.001× (0.894–1.056) no clear difference | 0.98× (0.88–1.10) no clear difference |
+| Scroll, style recalc | 0.2 ms | 0.7 ms | 1.3 ms | 2.1 ms | 0.33× (0.00–1.44) no clear difference | 0.19× (0.00–0.77) lower | 0.11× (0.00–0.44) lower |
+| Hover across rows, style recalc | 21.1 ms | 24.8 ms | 24.2 ms | 25.3 ms | 0.85× (0.76–1.01) no clear difference | 0.87× (0.79–1.03) no clear difference | 0.835× (0.728–0.999) lower |
+| JavaScript heap | 16.70 MB | 17.60 MB | 17.58 MB | 16.59 MB | 0.95× (0.95–0.95) lower | 0.95× (0.95–0.95) lower | 1.007× (1.004–1.010) higher |
 
 **5,000 rows, CPU throttled 4×, about 112608 elements**
 
@@ -236,16 +231,16 @@ HTML and `class` attributes are its size.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | HTML | 19.60 MB | 21.63 MB | 21.63 MB | 28.77 MB | 0.91× (0.91–0.91) lower | 0.91× (0.91–0.91) lower | 0.68× (0.68–0.68) lower |
 | class attributes | 6.90 MB | 8.88 MB | 8.88 MB | 15.96 MB | 0.78× (0.78–0.78) lower | 0.78× (0.78–0.78) lower | 0.43× (0.43–0.43) lower |
-| Filter, to the next frame | 1.38 s | 1.46 s | 1.49 s | 1.40 s | 0.94× (0.91–0.97) lower | 0.93× (0.90–0.96) lower | 0.99× (0.96–1.03) no clear difference |
-| Filter, style recalc | 2.8 ms | 4.0 ms | 3.7 ms | 6.2 ms | 0.69× (0.59–0.79) lower | 0.75× (0.61–0.97) lower | 0.45× (0.39–0.85) lower |
-| Filter, layout | 295.0 ms | 340.0 ms | 344.8 ms | 364.0 ms | 0.87× (0.83–0.93) lower | 0.86× (0.82–0.91) lower | 0.81× (0.78–0.87) lower |
-| Every row again, to the next frame | 6.78 s | 6.70 s | 6.67 s | 7.51 s | 1.012× (1.000–1.030) no clear difference | 1.02× (1.01–1.04) higher | 0.90× (0.88–0.92) lower |
-| Every row again, style recalc | 1.81 s | 1.54 s | 1.54 s | 2.80 s | 1.18× (1.16–1.19) higher | 1.18× (1.16–1.19) higher | 0.65× (0.64–0.65) lower |
-| Every row again, layout | 1.62 s | 1.95 s | 1.92 s | 1.81 s | 0.83× (0.82–0.85) lower | 0.84× (0.82–0.86) lower | 0.90× (0.88–0.91) lower |
-| Scroll, frame time p95 | 420.6 ms | 441.5 ms | 437.6 ms | 421.3 ms | 0.95× (0.92–0.99) lower | 0.961× (0.914–1.000) no clear difference | 0.998× (0.956–1.031) no clear difference |
-| Scroll, style recalc | 0.1 ms | 0.6 ms | 0.1 ms | 0.5 ms | 0.16× (0.12–2.41) no clear difference | 1.24× (0.67–7.23) no clear difference | 0.17× (0.12–1.50) no clear difference |
-| Hover across rows, style recalc | 95.6 ms | 96.5 ms | 98.7 ms | 104.0 ms | 0.99× (0.93–1.09) no clear difference | 0.97× (0.90–1.03) no clear difference | 0.920× (0.862–0.998) lower |
-| JavaScript heap | 66.74 MB | 71.26 MB | 71.27 MB | 64.99 MB | 0.94× (0.94–0.94) lower | 0.94× (0.94–0.94) lower | 1.03× (1.03–1.03) higher |
+| Filter, to the next frame | 1.58 s | 1.64 s | 1.67 s | 1.56 s | 0.97× (0.95–0.97) lower | 0.95× (0.93–0.97) lower | 1.013× (0.999–1.035) no clear difference |
+| Filter, style recalc | 2.5 ms | 8.1 ms | 8.3 ms | 3.4 ms | 0.31× (0.25–0.51) lower | 0.30× (0.26–0.58) lower | 0.74× (0.67–0.84) lower |
+| Filter, layout | 323.9 ms | 278.9 ms | 298.1 ms | 298.5 ms | 1.16× (1.01–1.23) higher | 1.09× (1.01–1.17) higher | 1.085× (0.998–1.143) no clear difference |
+| Every row again, to the next frame | 8.27 s | 8.10 s | 8.07 s | 9.28 s | 1.02× (0.99–1.04) no clear difference | 1.024× (0.997–1.050) no clear difference | 0.89× (0.88–0.91) lower |
+| Every row again, style recalc | 2.25 s | 2.01 s | 1.97 s | 3.51 s | 1.12× (0.98–1.15) no clear difference | 1.14× (1.13–1.16) higher | 0.64× (0.63–0.65) lower |
+| Every row again, layout | 1.98 s | 2.28 s | 2.28 s | 2.17 s | 0.87× (0.85–0.89) lower | 0.87× (0.85–0.87) lower | 0.91× (0.89–0.92) lower |
+| Scroll, frame time p95 | 442.6 ms | 473.2 ms | 448.1 ms | 432.5 ms | 0.94× (0.88–0.99) lower | 0.99× (0.94–1.02) no clear difference | 1.02× (0.99–1.06) no clear difference |
+| Scroll, style recalc | 0.1 ms | 0.1 ms | 0.3 ms | 0.6 ms | 1.02× (0.37–4.39) no clear difference | 0.33× (0.13–3.45) no clear difference | 0.16× (0.10–0.71) lower |
+| Hover across rows, style recalc | 90.4 ms | 91.5 ms | 94.1 ms | 96.5 ms | 0.99× (0.94–1.02) no clear difference | 0.96× (0.91–1.02) no clear difference | 0.94× (0.89–0.98) lower |
+| JavaScript heap | 66.94 MB | 71.50 MB | 71.49 MB | 65.18 MB | 0.94× (0.94–0.94) lower | 0.94× (0.94–0.94) lower | 1.03× (1.03–1.03) higher |
 
 ## The same components, more of them
 
@@ -261,22 +256,22 @@ with the tables above.
 
 |  | 100 | 1,000 | 10,000 |
 | --- | --- | --- | --- |
-| Kirana | 2.42 s | 3.48 s | 14.17 s |
-| StyleX | 9.95 s | 61.32 s | 610.17 s |
-| StyleX (SWC) | 4.02 s | 9.02 s | 60.05 s |
-| Tailwind | 2.70 s | 3.49 s | 11.84 s |
-| Kirana ÷ StyleX | 0.24× (0.24–0.25) lower | 0.06× (0.06–0.06) lower | 0.02× (0.02–0.02) lower |
-| Kirana ÷ StyleX (SWC) | 0.60× (0.60–0.62) lower | 0.39× (0.38–0.39) lower | 0.24× (0.23–0.24) lower |
-| Kirana ÷ Tailwind | 0.89× (0.88–0.91) lower | 0.998× (0.984–1.007) no clear difference | 1.20× (1.18–1.21) higher |
+| Kirana | 2.05 s | 2.87 s | 11.38 s |
+| StyleX | 8.86 s | 53.90 s | 543.00 s |
+| StyleX (SWC) | 3.17 s | 6.81 s | 43.89 s |
+| Tailwind | 2.36 s | 2.97 s | 9.63 s |
+| Kirana ÷ StyleX | 0.23× (0.23–0.23) lower | 0.05× (0.05–0.05) lower | 0.02× (0.02–0.02) lower |
+| Kirana ÷ StyleX (SWC) | 0.65× (0.64–0.66) lower | 0.42× (0.42–0.43) lower | 0.26× (0.26–0.26) lower |
+| Kirana ÷ Tailwind | 0.87× (0.86–0.88) lower | 0.97× (0.96–0.98) lower | 1.18× (1.17–1.20) higher |
 
 **CSS + JavaScript, gzip, at every size**
 
 |  | 100 | 1,000 | 10,000 |
 | --- | --- | --- | --- |
-| Kirana | 141.7 kB | 169.1 kB | 427.0 kB |
-| StyleX | 147.3 kB | 184.4 kB | 527.9 kB |
-| StyleX (SWC) | 146.9 kB | 184.2 kB | 527.8 kB |
-| Tailwind | 172.6 kB | 206.6 kB | 522.9 kB |
+| Kirana | 141.5 kB | 168.9 kB | 426.8 kB |
+| StyleX | 147.3 kB | 184.5 kB | 528.0 kB |
+| StyleX (SWC) | 147.0 kB | 184.3 kB | 527.9 kB |
+| Tailwind | 172.4 kB | 206.5 kB | 522.7 kB |
 | Kirana ÷ StyleX | 0.96× (0.96–0.96) lower | 0.92× (0.92–0.92) lower | 0.81× (0.81–0.81) lower |
 | Kirana ÷ StyleX (SWC) | 0.96× (0.96–0.96) lower | 0.92× (0.92–0.92) lower | 0.81× (0.81–0.81) lower |
 | Kirana ÷ Tailwind | 0.82× (0.82–0.82) lower | 0.82× (0.82–0.82) lower | 0.82× (0.82–0.82) lower |
@@ -285,43 +280,43 @@ with the tables above.
 
 | Measure | Kirana | StyleX | StyleX (SWC) | Tailwind | Kirana ÷ StyleX | Kirana ÷ StyleX (SWC) | Kirana ÷ Tailwind |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Build, cold | 2.42 s | 9.95 s | 4.02 s | 2.70 s | 0.24× (0.24–0.25) lower | 0.60× (0.60–0.62) lower | 0.89× (0.88–0.91) lower |
-| CSS | 26.2 kB | 31.9 kB | 32.7 kB | 185.5 kB | 0.82× (0.82–0.82) lower | 0.80× (0.80–0.80) lower | 0.14× (0.14–0.14) lower |
-| CSS, gzip | 6.6 kB | 9.3 kB | 9.3 kB | 27.1 kB | 0.72× (0.72–0.72) lower | 0.71× (0.71–0.71) lower | 0.24× (0.24–0.24) lower |
-| CSS, brotli | 5.6 kB | 8.3 kB | 8.3 kB | 21.8 kB | 0.68× (0.68–0.68) lower | 0.67× (0.67–0.67) lower | 0.26× (0.26–0.26) lower |
-| JavaScript | 454.5 kB | 470.6 kB | 469.7 kB | 506.8 kB | 0.97× (0.97–0.97) lower | 0.97× (0.97–0.97) lower | 0.90× (0.90–0.90) lower |
-| JavaScript, gzip | 135.1 kB | 138.0 kB | 137.6 kB | 145.5 kB | 0.98× (0.98–0.98) lower | 0.98× (0.98–0.98) lower | 0.93× (0.93–0.93) lower |
-| CSS + JavaScript, gzip | 141.7 kB | 147.3 kB | 146.9 kB | 172.6 kB | 0.96× (0.96–0.96) lower | 0.96× (0.96–0.96) lower | 0.82× (0.82–0.82) lower |
+| Build, cold | 2.05 s | 8.86 s | 3.17 s | 2.36 s | 0.23× (0.23–0.23) lower | 0.65× (0.64–0.66) lower | 0.87× (0.86–0.88) lower |
+| CSS | 26.0 kB | 31.9 kB | 32.7 kB | 185.4 kB | 0.82× (0.82–0.82) lower | 0.79× (0.79–0.79) lower | 0.14× (0.14–0.14) lower |
+| CSS, gzip | 6.6 kB | 9.3 kB | 9.3 kB | 26.9 kB | 0.71× (0.71–0.71) lower | 0.70× (0.70–0.70) lower | 0.24× (0.24–0.24) lower |
+| CSS, brotli | 5.5 kB | 8.3 kB | 8.3 kB | 21.6 kB | 0.67× (0.67–0.67) lower | 0.66× (0.66–0.66) lower | 0.26× (0.26–0.26) lower |
+| JavaScript | 454.2 kB | 470.8 kB | 469.8 kB | 507.0 kB | 0.96× (0.96–0.96) lower | 0.97× (0.97–0.97) lower | 0.90× (0.90–0.90) lower |
+| JavaScript, gzip | 134.9 kB | 138.0 kB | 137.6 kB | 145.5 kB | 0.98× (0.98–0.98) lower | 0.98× (0.98–0.98) lower | 0.93× (0.93–0.93) lower |
+| CSS + JavaScript, gzip | 141.5 kB | 147.3 kB | 147.0 kB | 172.4 kB | 0.96× (0.96–0.96) lower | 0.96× (0.96–0.96) lower | 0.82× (0.82–0.82) lower |
 | Style rules | 429 | 451 | 484 | 712 | not judged | not judged | not judged |
-| Declarations | 513 | 611 | 645 | 1,081 | not judged | not judged | not judged |
+| Declarations | 511 | 611 | 645 | 1,081 | not judged | not judged | not judged |
 
 **1,000 components**
 
 | Measure | Kirana | StyleX | StyleX (SWC) | Tailwind | Kirana ÷ StyleX | Kirana ÷ StyleX (SWC) | Kirana ÷ Tailwind |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Build, cold | 3.48 s | 61.32 s | 9.02 s | 3.49 s | 0.06× (0.06–0.06) lower | 0.39× (0.38–0.39) lower | 0.998× (0.984–1.007) no clear difference |
-| CSS | 34.1 kB | 42.1 kB | 48.2 kB | 202.4 kB | 0.81× (0.81–0.81) lower | 0.71× (0.71–0.71) lower | 0.17× (0.17–0.17) lower |
-| CSS, gzip | 8.5 kB | 12.7 kB | 12.9 kB | 29.3 kB | 0.67× (0.67–0.67) lower | 0.66× (0.66–0.66) lower | 0.29× (0.29–0.29) lower |
-| CSS, brotli | 6.6 kB | 10.7 kB | 10.8 kB | 22.5 kB | 0.61× (0.61–0.61) lower | 0.61× (0.61–0.61) lower | 0.29× (0.29–0.29) lower |
-| JavaScript | 891.4 kB | 1.03 MB | 1.03 MB | 1.18 MB | 0.87× (0.87–0.87) lower | 0.87× (0.87–0.87) lower | 0.75× (0.75–0.75) lower |
-| JavaScript, gzip | 160.6 kB | 171.8 kB | 171.4 kB | 177.3 kB | 0.93× (0.93–0.93) lower | 0.94× (0.94–0.94) lower | 0.91× (0.91–0.91) lower |
-| CSS + JavaScript, gzip | 169.1 kB | 184.4 kB | 184.2 kB | 206.6 kB | 0.92× (0.92–0.92) lower | 0.92× (0.92–0.92) lower | 0.82× (0.82–0.82) lower |
+| Build, cold | 2.87 s | 53.90 s | 6.81 s | 2.97 s | 0.05× (0.05–0.05) lower | 0.42× (0.42–0.43) lower | 0.97× (0.96–0.98) lower |
+| CSS | 33.9 kB | 42.1 kB | 48.2 kB | 202.0 kB | 0.81× (0.81–0.81) lower | 0.70× (0.70–0.70) lower | 0.17× (0.17–0.17) lower |
+| CSS, gzip | 8.4 kB | 12.7 kB | 12.9 kB | 29.1 kB | 0.67× (0.67–0.67) lower | 0.66× (0.66–0.66) lower | 0.29× (0.29–0.29) lower |
+| CSS, brotli | 6.5 kB | 10.7 kB | 10.8 kB | 22.3 kB | 0.61× (0.61–0.61) lower | 0.60× (0.60–0.60) lower | 0.29× (0.29–0.29) lower |
+| JavaScript | 891.1 kB | 1.03 MB | 1.03 MB | 1.18 MB | 0.87× (0.87–0.87) lower | 0.87× (0.87–0.87) lower | 0.75× (0.75–0.75) lower |
+| JavaScript, gzip | 160.4 kB | 171.8 kB | 171.4 kB | 177.4 kB | 0.93× (0.93–0.93) lower | 0.94× (0.94–0.94) lower | 0.90× (0.90–0.90) lower |
+| CSS + JavaScript, gzip | 168.9 kB | 184.5 kB | 184.3 kB | 206.5 kB | 0.92× (0.92–0.92) lower | 0.92× (0.92–0.92) lower | 0.82× (0.82–0.82) lower |
 | Style rules | 429 | 451 | 725 | 712 | not judged | not judged | not judged |
-| Declarations | 513 | 611 | 886 | 1,081 | not judged | not judged | not judged |
+| Declarations | 511 | 611 | 886 | 1,081 | not judged | not judged | not judged |
 
 **10,000 components**
 
 | Measure | Kirana | StyleX | StyleX (SWC) | Tailwind | Kirana ÷ StyleX | Kirana ÷ StyleX (SWC) | Kirana ÷ Tailwind |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Build, cold | 14.17 s | 610.17 s | 60.05 s | 11.84 s | 0.02× (0.02–0.02) lower | 0.24× (0.23–0.24) lower | 1.20× (1.18–1.21) higher |
-| CSS | 106.4 kB | 134.9 kB | 189.2 kB | 355.6 kB | 0.79× (0.79–0.79) lower | 0.56× (0.56–0.56) lower | 0.30× (0.30–0.30) lower |
-| CSS, gzip | 23.8 kB | 41.8 kB | 42.1 kB | 43.1 kB | 0.57× (0.57–0.57) lower | 0.57× (0.57–0.57) lower | 0.55× (0.55–0.55) lower |
-| CSS, brotli | 14.7 kB | 31.0 kB | 31.3 kB | 28.3 kB | 0.47× (0.47–0.47) lower | 0.47× (0.47–0.47) lower | 0.52× (0.52–0.52) lower |
+| Build, cold | 11.38 s | 543.00 s | 43.89 s | 9.63 s | 0.02× (0.02–0.02) lower | 0.26× (0.26–0.26) lower | 1.18× (1.17–1.20) higher |
+| CSS | 106.2 kB | 134.9 kB | 189.2 kB | 353.1 kB | 0.79× (0.79–0.79) lower | 0.56× (0.56–0.56) lower | 0.30× (0.30–0.30) lower |
+| CSS, gzip | 23.8 kB | 41.8 kB | 42.1 kB | 42.9 kB | 0.57× (0.57–0.57) lower | 0.56× (0.56–0.56) lower | 0.55× (0.55–0.55) lower |
+| CSS, brotli | 14.6 kB | 31.0 kB | 31.3 kB | 28.1 kB | 0.47× (0.47–0.47) lower | 0.47× (0.47–0.47) lower | 0.52× (0.52–0.52) lower |
 | JavaScript | 5.30 MB | 6.62 MB | 6.62 MB | 7.98 MB | 0.80× (0.80–0.80) lower | 0.80× (0.80–0.80) lower | 0.66× (0.66–0.66) lower |
-| JavaScript, gzip | 403.2 kB | 486.2 kB | 485.7 kB | 479.8 kB | 0.83× (0.83–0.83) lower | 0.83× (0.83–0.83) lower | 0.84× (0.84–0.84) lower |
-| CSS + JavaScript, gzip | 427.0 kB | 527.9 kB | 527.8 kB | 522.9 kB | 0.81× (0.81–0.81) lower | 0.81× (0.81–0.81) lower | 0.82× (0.82–0.82) lower |
+| JavaScript, gzip | 403.0 kB | 486.2 kB | 485.7 kB | 479.8 kB | 0.83× (0.83–0.83) lower | 0.83× (0.83–0.83) lower | 0.84× (0.84–0.84) lower |
+| CSS + JavaScript, gzip | 426.8 kB | 528.0 kB | 527.9 kB | 522.7 kB | 0.81× (0.81–0.81) lower | 0.81× (0.81–0.81) lower | 0.82× (0.82–0.82) lower |
 | Style rules | 429 | 451 | 2,914 | 712 | not judged | not judged | not judged |
-| Declarations | 513 | 611 | 3,075 | 1,081 | not judged | not judged | not judged |
+| Declarations | 511 | 611 | 3,075 | 1,081 | not judged | not judged | not judged |
 
 ## What it does not say
 
