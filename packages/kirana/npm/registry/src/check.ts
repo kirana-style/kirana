@@ -5,8 +5,7 @@
  * bases it names runtimes for (KF-134); each icon placeholder the installer cannot resolve for some
  * library (KF-148).
  */
-import { createHash } from "node:crypto"
-
+import { hashOf } from "./hash.ts"
 import { iconProblems, keepsPlaceholder, PLACEHOLDER_ITEM } from "./icons.ts"
 import { INDEX_SCHEMA, ITEM_SCHEMA, LOCKFILE_SCHEMA } from "./schema.ts"
 import type { Framework, Index, Item, RegistryFile } from "./types.ts"
@@ -21,10 +20,7 @@ const SCHEMAS = {
   lockfile: LOCKFILE_SCHEMA,
 } as const
 
-/** A file's integrity hash: `sha256-` and the base64 SHA-256 of its UTF-8 bytes. */
-export function hashOf(content: string): string {
-  return `sha256-${createHash("sha256").update(content, "utf8").digest("base64")}`
-}
+export { hashOf }
 
 /**
  * Which document this is: what its `$schema` names, else its shape (a lockfile has a

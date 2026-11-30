@@ -247,7 +247,7 @@ export function isPlaceholderImport(statement: string): boolean {
   if (from === null) return false
   return (
     /icon-placeholder|IconPlaceholder/.test(from[1]!) ||
-    /^\s*import\s*(?:\{\s*IconPlaceholder\s*,?\s*\}|IconPlaceholder)\s*from\b/.test(
+    /^\s*import\s*(?:\{\s*IconPlaceholder\s*(?:,\s*)?\}|IconPlaceholder)\s*from\b/.test(
       statement
     )
   )

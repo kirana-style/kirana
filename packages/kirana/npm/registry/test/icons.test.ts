@@ -768,6 +768,12 @@ class A {}
       isPlaceholderImport('import { X, IconPlaceholder } from "./icons"')
     ).toBe(false)
     expect(isPlaceholderImport('import "./icon-placeholder.css"')).toBe(false)
+    // A long run of spaces is read once, not once per way to split it.
+    const spaced = `import{IconPlaceholder${" ".repeat(100_000)}`
+    const started = performance.now()
+    expect(isPlaceholderImport(`${spaced}from "./icons"`)).toBe(false)
+    expect(isPlaceholderImport(`${spaced}} from "./icons"`)).toBe(true)
+    expect(performance.now() - started).toBeLessThan(100)
     const moved = `import {
   IconPlaceholder,
 } from "@/registry/lib/icons/placeholder"
