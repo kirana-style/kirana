@@ -44,8 +44,8 @@ string_wizard = { version = "=1.3.3", default-features = false, features = [
 ] }
 lightningcss = { version = "=1.0.0-alpha.72", default-features = false }
 napi = { version = "=3.16.2", default-features = false, features = ["napi6"] }
-napi-derive = "=3.7.1"
-napi-build = "=2.6.0"
+napi-derive = "=3.7.2"
+napi-build = "=2.7.0"
 rustc-hash = "=2.1.3"
 xxhash-rust = { version = "=0.8.21", features = ["xxh3"] }
 rayon = "=1.12.0"
