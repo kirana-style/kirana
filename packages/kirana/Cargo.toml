@@ -39,7 +39,7 @@ oxc_span = "=0.159.0"
 oxc_syntax = "=0.159.0"
 oxc_resolver = { version = "=11.24.3", features = ["yarn_pnp"] }
 oxc_sourcemap = "=8.1.2"
-string_wizard = { version = "=1.3.3", default-features = false, features = [
+string_wizard = { version = "=1.3.4", default-features = false, features = [
   "sourcemap",
 ] }
 lightningcss = { version = "=1.0.0-alpha.72", default-features = false }
@@ -58,7 +58,7 @@ libmimalloc-sys = { version = "=0.1.49", default-features = false, features = [
   "extended",
 ] }
 lsp-types = "=0.97.0"
-clap = { version = "=4.6.9", features = ["derive"] }
+clap = { version = "=4.6.10", features = ["derive"] }
 insta = "=1.49.0"
 proptest = "=1.12.0"
 
