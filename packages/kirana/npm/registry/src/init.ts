@@ -1044,6 +1044,26 @@ function configure(
   }
 }
 
+/**
+ * A design system's stylesheet as a configuration's `css` list names it (Nuxt's): its alias, unless
+ * the file is installed outside the app, into a workspace's package (D-129). Nuxt resolves the list
+ * itself, without the alias Kirana's plugin resolves for scripts, and imports each entry from
+ * `.nuxt/css.mjs`, where a relative path does not reach: such a file is named from the app's root,
+ * `~~/` (KF-158).
+ */
+function listedSpecifier(
+  files: Files,
+  config: string,
+  alias: string,
+  target: Placed
+): string {
+  const relative = path
+    .relative(path.dirname(path.join(files.root, config)), target.destination)
+    .split(path.sep)
+    .join("/")
+  return relative.startsWith("../") ? `~~/${relative}` : alias
+}
+
 /** The planned edits that load the design system's stylesheets and give `<html>` its styles. */
 function wire(
   files: Files,
@@ -1083,20 +1103,31 @@ function wire(
           .stylesheets()
           .find((file) => /^[ \t]*@kirana\b/m.test(files.read(file)!))
       : undefined
+  const installed = (stylesheet: string) => {
+    const target = installedOf(stylesheet, placed)
+    if (!target)
+      throw new RegistryError(
+        `${item.name}: setup.stylesheets names ${stylesheet}, which the item does not install`
+      )
+    return target
+  }
   for (const stylesheet of setup.stylesheets ?? []) {
-    const specifier = aliased(stylesheet)
     if (loader !== undefined) {
       const { file, listed } = loader
+      const specifier = listed
+        ? listedSpecifier(
+            files,
+            file,
+            aliased(stylesheet),
+            installed(stylesheet)
+          )
+        : aliased(stylesheet)
       if (!files.read(file)!.includes(specifier)) {
         files.write(file, withStylesheet(files.read(file)!, specifier, listed))
         report.push(loadsLine(file, specifier, listed))
       }
     } else if (cssEntry !== undefined) {
-      const target = installedOf(stylesheet, placed)
-      if (!target)
-        throw new RegistryError(
-          `${item.name}: setup.stylesheets names ${stylesheet}, which the item does not install`
-        )
+      const target = installed(stylesheet)
       const relative = path
         .relative(
           path.dirname(path.join(files.root, cssEntry)),
@@ -1111,7 +1142,8 @@ function wire(
         files.write(cssEntry, `@import "${imported}";\n${css}`)
         report.push(`${cssEntry}: imports ${imported}`)
       }
-    } else manual.push(`import "${specifier}" after Kirana's stylesheet`)
+    } else
+      manual.push(`import "${aliased(stylesheet)}" after Kirana's stylesheet`)
   }
   if (setup.document) {
     const { export: name } = setup.document

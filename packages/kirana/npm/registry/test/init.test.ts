@@ -1153,6 +1153,15 @@ describe("KRN-DX-029 kirana-style ui init", () => {
     expect((await init(lost, "--registry", ACME)).text).toBe(
       "kit: setup.stylesheets names @/registry/ui/gone.css, which the item does not install\n"
     )
+    // The same where Kirana's stylesheet is listed in a configuration (Nuxt's css, KF-158).
+    const listed = nuxt({
+      "acme/kit.json": JSON.stringify(
+        kit({ stylesheets: ["@/registry/ui/gone.css"] })
+      ),
+    })
+    expect((await init(listed, "--registry", ACME)).text).toContain(
+      "kit: setup.stylesheets names @/registry/ui/gone.css, which the item does not install\n"
+    )
   })
 
   it("keeps what it wrote when a package fails to install, without the lockfile", async () => {
@@ -1837,6 +1846,39 @@ const NUXT_REFERENCES = JSON.stringify({
 })
 
 describe("KF-108 ui init in a workspace (D-129)", () => {
+  it("names a stylesheet the package installs from the app's root in Nuxt's css, which resolves no alias (KF-158)", async () => {
+    // Vite's files out: the app is Nuxt's.
+    const none = Object.fromEntries(
+      Object.keys(viteFiles()).map((name) => [name, undefined])
+    )
+    const { app } = turborepo({
+      ...none,
+      "package.json": JSON.stringify({
+        type: "module",
+        dependencies: { nuxt: "^4.5.0", vue: "^3.5.0" },
+        devDependencies: { "@kirana-style/vite": "0.4.0" },
+      }),
+      "nuxt.config.ts":
+        'import kirana from "@kirana-style/vite"\n\nexport default defineNuxtConfig({\n  css: ["@kirana-style/core/stylesheet.css"],\n  vite: { plugins: [kirana()] },\n})\n',
+      "tsconfig.json": NUXT_REFERENCES,
+      "app/app.vue": "<template><p>Styled by Kirana.</p></template>\n",
+    })
+    const { code, text } = await init(
+      app,
+      "--workspace",
+      "packages/ui",
+      "--registry",
+      ACME
+    )
+    expect(code).toBe(0)
+    expect(text).toContain(
+      "setup: app: nuxt.config.ts: css lists ~~/../../packages/ui/src/components/reset.css\n"
+    )
+    expect(read(app, "nuxt.config.ts")).toContain(
+      'css: ["@kirana-style/core/stylesheet.css", "~~/../../packages/ui/src/components/reset.css"]'
+    )
+  })
+
   it("makes the workspace's package the project with --workspace, the app wired to it (KF-108, D-129)", async () => {
     const release = await version()
     const { app, ui } = turborepo()

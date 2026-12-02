@@ -2578,7 +2578,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Nuxt",
     "section": "frameworks",
     "heading": "The document",
-    "text": "Nuxt writes itself, from the a page, a layout or renders. It takes like any element, so a design system's styles and attributes go there: writes this: on the component that renders ; where none does, on a it adds first in 's template, beside the page, since renders nothing; the reset and the fonts in 's , after Kirana's stylesheet."
+    "text": "Nuxt writes itself, from the a page, a layout or renders. It takes like any element, so a design system's styles and attributes go there: writes this: on the component that renders ; where none does, on a it adds first in 's template, beside the page, since renders nothing; the reset and the fonts in 's , after Kirana's stylesheet. In a workspace whose shared package holds the reset, the entry names it from the app's root ( ): Nuxt resolves its itself, without the package's alias, and a relative entry does not reach."
   },
   {
     "id": "/docs/frameworks/nuxt#next",
