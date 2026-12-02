@@ -166,13 +166,11 @@
         "@kirana-style/vite": "workspace:*",
       },
       "peerDependencies": {
-        "@angular-devkit/architect": ">=0.2000.0",
         "@angular/build": ">=20.0.0",
         "@angular/core": ">=20.0.0",
         "@kirana-style/vite": "workspace:*",
       },
       "optionalPeers": [
-        "@angular-devkit/architect",
         "@angular/build",
         "@kirana-style/vite",
       ],

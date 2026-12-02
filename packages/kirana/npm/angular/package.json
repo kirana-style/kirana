@@ -31,7 +31,6 @@
   "peerDependencies": {
     "@angular/core": ">=20.0.0",
     "@angular/build": ">=20.0.0",
-    "@angular-devkit/architect": ">=0.2000.0",
     "@kirana-style/vite": "workspace:*"
   },
   "devDependencies": {
@@ -44,9 +43,6 @@
   "builders": "./builders.json",
   "peerDependenciesMeta": {
     "@angular/build": {
-      "optional": true
-    },
-    "@angular-devkit/architect": {
       "optional": true
     },
     "@kirana-style/vite": {

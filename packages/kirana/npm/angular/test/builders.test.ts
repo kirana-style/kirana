@@ -299,4 +299,23 @@ describe("D-068 the Angular CLI builders", () => {
       ).toEqual(read(path.join(build, `src/builders/${folder}/schema.json`)))
     }
   })
+
+  it("take Architect from @angular/build, which an Angular CLI project declares (KF-163)", () => {
+    // Under Plug'n'Play a peer the project does not declare is no peer at all: none is asked for.
+    const manifest = JSON.parse(
+      readFileSync(path.join(import.meta.dirname, "../package.json"), "utf8")
+    ) as { peerDependencies: Record<string, string> }
+    expect(Object.keys(manifest.peerDependencies)).not.toContain(
+      "@angular-devkit/architect"
+    )
+    // The builders carry the mark of the Architect @angular/build depends on, which the CLI reads.
+    const require = createRequire(import.meta.url)
+    const architect = createRequire(
+      require.resolve("@angular/build/package.json")
+    )("@angular-devkit/architect") as object
+    const mark = Symbol.for("@angular-devkit/architect:builder")
+    for (const builder of [applicationBuilder, devServerBuilder])
+      expect((builder as unknown as Record<symbol, unknown>)[mark]).toBe(true)
+    expect(architect).toHaveProperty("createBuilder")
+  })
 })
