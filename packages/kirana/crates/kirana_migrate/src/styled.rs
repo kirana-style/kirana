@@ -848,7 +848,7 @@ impl<'s, 'e> Walker<'s, 'e> {
             Expression::ObjectExpression(object) if body_kind == Body::Object => {
                 for property in &object.properties {
                     if let ObjectPropertyKind::ObjectProperty(property) = property
-                        && !property.computed
+                        && !property.key.is_computed()
                     {
                         scan_expression(&property.value, &self.survey.kinds, &mut scan);
                     }
@@ -1212,7 +1212,7 @@ fn scan_expression<'b, 'a>(expression: &'b Expression<'a>, kinds: &BTreeMap<Stri
                     scan.refuse("spreads an object");
                     continue;
                 };
-                if property.computed
+                if property.key.is_computed()
                     && let Some(key) = property.key.as_expression()
                 {
                     scan_expression(key, kinds, scan);

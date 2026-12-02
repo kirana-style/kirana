@@ -20,6 +20,7 @@ export function Elements(props) {
     children: [
       _jsx("div", { className: "k5P_23ai" }),
       _jsx("div", { className: "k5P_23ai", id: "quoted" }),
+      _jsx("div", { className: "k5P_23ai", id: "computed" }),
       _jsx("div", { className: undefined, id: "empty" }),
       _jsx("div", { ...__k.sx(["k5P_23ai"], [("a")], [({ color: "red" })]) }),
       _jsx("div", { "data-x": "1", ...__k.sx(["k5P_23ai"], [(props.className)], [(props.style)]) }),

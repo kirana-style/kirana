@@ -5,8 +5,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 1172,
-      "end": 1183
+      "start": 1225,
+      "end": 1236
     },
     "message": "string `sx` values need a utility grammar",
     "help": [
@@ -19,8 +19,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 1212,
-      "end": 1223
+      "start": 1265,
+      "end": 1276
     },
     "message": "string `sx` values need a utility grammar",
     "help": [
@@ -33,8 +33,8 @@
     "severity": "warning",
     "file": "input.tsx",
     "span": {
-      "start": 1252,
-      "end": 1260
+      "start": 1305,
+      "end": 1313
     },
     "message": "a component from \"headless\" receives `sx`, which it does not read",
     "help": [
@@ -47,8 +47,8 @@
     "severity": "warning",
     "file": "input.tsx",
     "span": {
-      "start": 1294,
-      "end": 1302
+      "start": 1347,
+      "end": 1355
     },
     "message": "a component from \"headless\" receives `sx`, which it does not read",
     "help": [

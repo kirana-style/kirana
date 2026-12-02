@@ -336,7 +336,7 @@ impl<'e, 'p, 'a, 'c> Rewriter<'e, 'p, 'a, 'c> {
                 }
                 ObjectPropertyKind::ObjectProperty(property) => match property_name(&property.key) {
                     Some("sx") => {}
-                    Some(name) if !property.computed && carries(name, class) => {
+                    Some(name) if !property.key.is_computed() && carries(name, class) => {
                         let target = if name == "style" { &mut style_sources } else { &mut class_sources };
                         let (start, end) = sp(property.value.span());
                         target.push(vec![Piece::Text("(".into()), Piece::Source(start, end), Piece::Text(")".into())]);
@@ -525,7 +525,7 @@ fn utility_text<'b>(literal: &'b StringLiteral<'_>) -> Cow<'b, str> {
 fn property_name<'b>(key: &'b PropertyKey<'_>) -> Option<&'b str> {
     match key {
         PropertyKey::StaticIdentifier(identifier) => Some(identifier.name.as_str()),
-        PropertyKey::StringLiteral(literal) => literal.value.as_str(),
+        PropertyKey::StaticStringLiteral(literal) | PropertyKey::StringLiteral(literal) => literal.value.as_str(),
         _ => None,
     }
 }

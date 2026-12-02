@@ -86,7 +86,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
         let BindingPattern::ObjectPattern(object) = &params.items.first()?.pattern else { return None };
         let reads_sx = object.properties.iter().any(|property| match &property.key {
             PropertyKey::StaticIdentifier(key) => key.name == "sx",
-            PropertyKey::StringLiteral(key) => key.value == "sx",
+            PropertyKey::StaticStringLiteral(key) | PropertyKey::StringLiteral(key) => key.value == "sx",
             // A computed key may be `sx`; stay silent rather than guess.
             _ => true,
         });

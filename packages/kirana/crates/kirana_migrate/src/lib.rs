@@ -186,7 +186,7 @@ impl<'a> Visit<'a> for Survey {
 
 /// A key's name when it has one: `color`, `"color"`, `":hover"`; `None` for `[key]`.
 fn key_name(property: &ObjectProperty<'_>) -> Option<String> {
-    if property.computed {
+    if property.key.is_computed() {
         return None;
     }
     property.key.static_name().and_then(|name| name.as_str().map(str::to_owned))
@@ -813,13 +813,13 @@ impl<'s> Walker<'s> {
             let (Some(light), Some(dark)) = (light, dark) else { continue };
             self.replace(light.key.span(), "light");
             // A computed key's brackets go with it.
-            let end = if dark.computed {
+            let end = if dark.key.is_computed() {
                 let after = dark.key.span().end as usize;
                 (after + self.source[after..].find(']').map_or(0, |at| at + 1)) as u32
             } else {
                 dark.key.span().end
             };
-            let start = if dark.computed { dark.span.start } else { dark.key.span().start };
+            let start = if dark.key.is_computed() { dark.span.start } else { dark.key.span().start };
             self.replace(Span::new(start, end), "dark");
             converted = true;
         }
@@ -837,8 +837,10 @@ impl<'s> Walker<'s> {
     /// Whether a theme value's key is the dark-scheme condition, written out or held in a constant.
     fn is_dark(&self, pair: &ObjectProperty<'_>) -> bool {
         match &pair.key {
-            PropertyKey::StringLiteral(literal) => literal.value == DARK_SCHEME,
-            key if pair.computed => key
+            PropertyKey::StaticStringLiteral(literal) | PropertyKey::StringLiteral(literal) => {
+                literal.value == DARK_SCHEME
+            }
+            key if pair.key.is_computed() => key
                 .as_expression()
                 .and_then(Expression::get_identifier_reference)
                 .is_some_and(|reference| self.survey.dark.iter().any(|name| name == reference.name.as_str())),
