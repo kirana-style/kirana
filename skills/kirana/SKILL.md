@@ -183,7 +183,7 @@ The pointer cursor on buttons and right to left are attributes on `<html>`, `dat
 
 ## The family
 
-Kirana is the compiler. Two more products are built to be used with it, each with skills of its
+Kirana is the compiler. The products below are built to be used with it, each with skills of its
 own (`npx skills add kirana-style/kirana-ui`); use them when the project has these packages:
 
 | The project has                                     | It is                                                                                                               | Skill                  |

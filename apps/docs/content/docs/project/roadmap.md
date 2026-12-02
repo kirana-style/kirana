@@ -138,8 +138,9 @@ Modules; see [the guides](/docs/migration/from-styled-components).
 
 ## Beyond the compiler
 
-Products built on Kirana, each released on its own. Kirana UI is there to use
-with the compiler; the rest are planned, with no dates for the same reason.
+Products built on Kirana, each released on its own. Kirana UI and Kirana UI
+Primitives are there to use with the compiler; the rest are planned, with no
+dates for the same reason.
 
 <!-- ::products -->
 

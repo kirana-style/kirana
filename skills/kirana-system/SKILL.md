@@ -163,23 +163,23 @@ change.
 
 ## Where things go
 
-| You need                                     | Write                                                                                                      |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| A scale value                                | the scales module, inlined                                                                                 |
-| A colour that changes with the scheme        | the semantic group, `{ variable: true }`, as a `light-dark()` pair                                         |
-| A non-colour value per mode                  | `{ light, dark }` in a variable group                                                                      |
-| A brand or a section's look                  | `defineTheme(theme, overrides)`, applied as `sx` on the subtree                                            |
-| The page's mode                              | `mode.system` on `<html>`; in a registry, the design system's `setup.document` export                      |
-| A value a parent hands to its children       | a variable token in the conditions layer, set as a key, read as a value                                    |
-| A group or peer state components share       | `relation(name)` in one module; `{ optional: true }` when the anchor's component may not be installed      |
-| A component's variants                       | `recipe()` in the component's style module                                                                 |
-| A headless library's state                   | its typed key from `@kirana-style/states/<library>`, one module for every base, `conditionsOf` in config   |
-| What every consumer's config needs           | an exported object: the design system's `setup.config`, or spread by the library's users                   |
-| A reset or `@font-face`                      | a stylesheet in a layer before Kirana's, named in `setup.stylesheets`                                      |
-| A font a design picks                        | a `font` item per family, named by its axis's `items`                                                      |
-| A design choice (style, radius, base colour) | an axis in the design system's `design.axes`, an attribute on `<html>`, and a preset layout                |
-| Markup for another framework or library      | another base under `frameworks.<framework>`, and its default in the index's `defaultBase`                  |
-| A base on another major of its framework     | the index's `requires` (`{ "solid": { "uisdk": "solid2" } }`), and `bases/<framework>-<base>/package.json` |
+| You need                                     | Write                                                                                                                          |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| A scale value                                | the scales module, inlined                                                                                                     |
+| A colour that changes with the scheme        | the semantic group, `{ variable: true }`, as a `light-dark()` pair                                                             |
+| A non-colour value per mode                  | `{ light, dark }` in a variable group                                                                                          |
+| A brand or a section's look                  | `defineTheme(theme, overrides)`, applied as `sx` on the subtree                                                                |
+| The page's mode                              | `mode.system` on `<html>`; in a registry, the design system's `setup.document` export                                          |
+| A value a parent hands to its children       | a variable token in the conditions layer, set as a key, read as a value                                                        |
+| A group or peer state components share       | `relation(name)` in one module; `{ optional: true }` when the anchor's component may not be installed                          |
+| A component's variants                       | `recipe()` in the component's style module                                                                                     |
+| A headless library's state                   | its typed key from `@kirana-style/states/<library>`, one module for every base, `conditionsOf` in config                       |
+| What every consumer's config needs           | an exported object: the design system's `setup.config`, or spread by the library's users                                       |
+| A reset or `@font-face`                      | a stylesheet in a layer before Kirana's, named in `setup.stylesheets`                                                          |
+| A font a design picks                        | a `font` item per family, named by its axis's `items`                                                                          |
+| A design choice (style, radius, base colour) | an axis in the design system's `design.axes`, an attribute on `<html>`, and a preset layout                                    |
+| Markup for another framework or library      | another base under `frameworks.<framework>`, and its default in the index's `defaultBase`                                      |
+| A base on another major of its framework     | the index's `requires` (`{ "solid": { "uisdk": "solid2", "kirana": "solid2" } }`), and `bases/<framework>-<base>/package.json` |
 
 ## What not to write
 

@@ -144,7 +144,7 @@ runs (`kirana-style lsp`, with extensions for VS Code and Zed).
 - **[Kirana UI](https://kirana.style/ui)**: shadcn/ui's design system, on your framework and your
   headless library. Its components, blocks and charts have style modules Kirana compiles, and
   `kirana-style ui add` installs them as code you own.
-- **[Kirana UI Primitives](https://kirana.style/ecosystem)**: headless parts that are the same on
+- **[Kirana UI Primitives](https://ui.kirana.style/docs/primitives)**: headless parts that are the same on
   every framework, checked state by state. A library of their own, not built on Kirana, which Kirana
   UI uses as one of its bases.
 
