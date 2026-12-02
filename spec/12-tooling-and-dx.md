@@ -382,7 +382,10 @@ lockfile, the core its files import, and the check; the app gets Kirana's own se
 packages, `ui.workspace` and the configuration spread in its `kirana.config.*`, the same `paths`
 to the package's source in its tsconfig with Vite
 told to read them, and the stylesheets, the fonts with their packages, and the `<html>` styles and
-attributes. Where either tsconfig's `include` takes scripts only, the framework's `.svelte` or
+attributes. A stylesheet listed in a configuration the framework resolves itself (Nuxt's `css`) is
+named from the app's root, `~~/` and the path to the package's file, not by the alias: Nuxt resolves
+the list without it, and imports each entry from `.nuxt/`, where a relative path does not reach
+(KF-158). Where either tsconfig's `include` takes scripts only, the framework's `.svelte` or
 `.vue` files are added to it, as a single app's are, since Vite resolves the aliases in no file it
 leaves out (KF-113). What the app gets is reported with `app: ` before it. In an app whose
 `ui.workspace` names a package already, `init` works on that package, and a `--workspace` naming

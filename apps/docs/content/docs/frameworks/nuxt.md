@@ -81,6 +81,9 @@ import { htmlStyles } from "@/lib/kirana/document"
 - where none does, on a `<Html />` it adds first in `app.vue`'s template, beside
   the page, since `<Html>` renders nothing;
 - the reset and the fonts in `nuxt.config.ts`'s `css`, after Kirana's stylesheet.
+  In a workspace whose shared package holds the reset, the entry names it from the
+  app's root (`~~/../../packages/ui/src/components/reset.css`): Nuxt resolves its
+  `css` itself, without the package's alias, and a relative entry does not reach.
 
 ## Next
 
