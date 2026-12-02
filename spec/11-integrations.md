@@ -272,7 +272,9 @@ transform a source before it:
   (KF-131). In watch mode
   each change is mirrored again with the modules that read from it. The builders' schemas are copies
   of `@angular/build`'s, kept equal as JSON by a test, because Architect resolves a schema only inside the
-  builder's package.
+  builder's package. They load Architect through `@angular/build`, which depends on it, and ask for it
+  as no peer: an Angular CLI project declares `@angular/build`, never `@angular-devkit/architect`, and
+  under Yarn's Plug'n'Play a package reaches only what it or the project declares (KF-163).
 
 On both, `Driver.transform` compiles a component's module with the `.anchor` chains its template's
 `[sx]` bindings name appended, inline or from its `templateUrl` (read from the source on disk when the

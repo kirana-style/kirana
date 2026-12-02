@@ -7,9 +7,10 @@
  *
  * The dev server is Angular's, given a context whose build target's options carry the mirror.
  */
+import { createRequire } from "node:module"
 import path from "node:path"
 
-import { createBuilder } from "@angular-devkit/architect"
+import type * as Architect from "@angular-devkit/architect"
 import type {
   Builder,
   BuilderContext,
@@ -24,6 +25,15 @@ import type {
 
 import { STYLESHEET, createMirror, watchMirror } from "./mirror.ts"
 import type { Mirror } from "./mirror.ts"
+
+/**
+ * Architect, from Angular's build package, which depends on it (KF-163): an Angular CLI project
+ * declares `@angular/build`, never `@angular-devkit/architect`, which only comes in under it, and
+ * under Yarn's Plug'n'Play a package reaches only what it or the project declares.
+ */
+const { createBuilder } = createRequire(
+  createRequire(import.meta.url).resolve("@angular/build/package.json")
+)("@angular-devkit/architect") as typeof Architect
 
 /** The project's source folder, from its configuration (`src` unless it says otherwise). */
 async function sourceRootOf(context: BuilderContext): Promise<string> {

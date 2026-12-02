@@ -195,7 +195,8 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
-  # The installation matrix: vite-react, because it isolates the package manager. Installs, builds,
+  # The installation matrix: vite-react, because it isolates the package manager (and angular-cli
+  # under Plug'n'Play, KF-163). Installs, builds,
   # checks the stylesheet, then reads a probe's computed style (and hover) back in Chromium.
   install:
     name: install (${{ matrix.os }} · ${{ matrix.pm }})
@@ -240,6 +241,12 @@ jobs:
 
       - name: vite-react with ${{ matrix.pm }}
         run: bun run kirana:example vite-react --pm ${{ matrix.pm }}
+
+      # Plug'n'Play reaches no package a project leaves undeclared: the Angular CLI builders load
+      # Architect through @angular/build, which an Angular CLI project declares (KF-163).
+      - name: angular-cli with Yarn Plug'n'Play
+        if: matrix.pm == 'yarn-pnp'
+        run: bun run kirana:example angular-cli --pm yarn-pnp
 
   # The WASI engine end to end (KRN-INT-006): installed explicitly, forced, used for a whole build,
   # and required to write the same stylesheet as the native engine on the same project.
