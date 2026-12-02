@@ -5893,7 +5893,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Roadmap",
     "section": "project",
     "heading": "Beyond the compiler",
-    "text": "Products built on Kirana, each released on its own. Kirana UI is there to use with the compiler; the rest are planned, with no dates for the same reason."
+    "text": "Products built on Kirana, each released on its own. Kirana UI and Kirana UI Primitives are there to use with the compiler; the rest are planned, with no dates for the same reason."
   },
   {
     "id": "/docs/project/roadmap#the-gates",

@@ -266,7 +266,7 @@ function UiPage() {
             wide
             art={<ChartArt />}
             title="Charts, and blocks to start from"
-            text="shadcn/ui's chart types, each installed the way a component is. The blocks (dashboards, sign-in pages, sidebars) are on the site to start a page from."
+            text="shadcn/ui's chart types and blocks (dashboards, sign-in pages, sidebars), each installed the way a component is, to start a page from."
           >
             <PillLinks
               links={[

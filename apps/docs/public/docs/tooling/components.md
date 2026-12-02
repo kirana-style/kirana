@@ -114,7 +114,7 @@ to `ui.base` when its index names one, and says so. Your project keeps that base
 when the registry changes its default later.
 
 A registry can say that a base runs on one major of its framework only, as
-Solid on ui-sdk needs Solid 2. Then `init` refuses, before it writes anything:
+Solid on ui-sdk or on Kirana UI Primitives needs Solid 2. Then `init` refuses, before it writes anything:
 
 - a template on another runtime than the base you get from `--preset`, `--base`
   or the registry's default, and names the registry's template that fits:
@@ -225,7 +225,7 @@ refused before anything is written, with the bases that fit:
 
 ```console
 $ npx kirana-style ui add @acme/dialog
-@acme/dialog: @acme's solid/uisdk base needs solid2, and the project is on solid1: set ui.base to a base on solid1 (ark, kirana)
+@acme/dialog: @acme's solid/uisdk base needs solid2, and the project is on solid1: set ui.base to a base on solid1 (ark)
 ```
 
 Elsewhere it is written into the file as an inline `<svg>`, read at install from
