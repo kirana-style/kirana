@@ -156,7 +156,10 @@ out, its numbering kept.
 
 **KRN-CMP-004** — Imports MUST be resolved with `oxc_resolver` (relative paths, extension probing,
 `tsconfig` paths, `package.json` `exports` and conditions) and followed through named, namespace,
-default and re-export forms and barrels (D-006). Each resolved module keeps an export entry cache:
+default and re-export forms and barrels (D-006). A tsconfig that cannot be loaded (what it `extends`
+cannot be found, it is not JSON, it extends or references itself) MUST NOT fail the imports of the
+files it governs: they resolve without it, and an import that still fails MUST say why the tsconfig
+was not read, naming it (KF-162). Each resolved module keeps an export entry cache:
 
 ```text
 module path → (content hash,

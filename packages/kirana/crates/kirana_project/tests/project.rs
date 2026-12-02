@@ -281,6 +281,57 @@ fn packages_resolve_through_yarn_plug_n_play() {
     fs::remove_dir_all(root).unwrap();
 }
 
+/// A tsconfig whose `extends` cannot be found (SvelteKit's `$app/tsconfig` under Plug'n'Play, where
+/// `$app` is no dependency) fails no relative import: imports resolve without it, and one only its
+/// `paths` could have mapped says why it fails (KF-162).
+#[test]
+fn imports_resolve_past_a_tsconfig_that_cannot_be_loaded() {
+    let input = "import { css } from \"@kirana-style/core\"\nimport { red } from \"./tokens\"\nimport { blue } from \"$lib/tokens\"\nexport const box = css({ color: red, borderColor: blue })\n";
+    let (root, project) = temp_project(&[
+        ("package.json", "{\"name\":\"app\"}"),
+        ("tsconfig.json", "{ \"extends\": \"$app/tsconfig\" }"),
+        ("src/tokens.ts", "export const red = \"rgb(255, 0, 0)\"\n"),
+        ("src/box.ts", input),
+    ]);
+    let box_path = root.join("src/box.ts");
+    let result = project.transform(&box_path, input);
+    let unresolved: Vec<_> =
+        result.diagnostics.iter().filter(|d| d.code == Code::UnresolvedImport).map(|d| d.message.clone()).collect();
+    assert_eq!(unresolved.len(), 1, "{unresolved:?}");
+    assert_eq!(
+        unresolved[0],
+        "`blue` depends on \"$lib/tokens\" from src/box.ts (tsconfig.json extends \"$app/tsconfig\", which cannot be found, so its paths are not read), which cannot be resolved, so it compiles as a runtime value"
+    );
+    assert!(project.stylesheet(false).contains("color: rgb(255, 0, 0)"));
+    fs::remove_dir_all(root).unwrap();
+    // Two tsconfigs that extend each other, one that is not JSON, one that references itself.
+    for (files, expected) in [
+        (
+            vec![
+                ("tsconfig.json", "{ \"extends\": \"./base.json\" }"),
+                ("base.json", "{ \"extends\": \"./tsconfig.json\" }"),
+            ],
+            "tsconfig.json extends itself, \"tsconfig.json\" -> \"base.json\" -> \"tsconfig.json\"",
+        ),
+        (vec![("tsconfig.json", "{ \"compilerOptions\": ")], "tsconfig.json cannot be read as JSON"),
+        (
+            vec![("tsconfig.json", "{ \"references\": [{ \"path\": \"./tsconfig.json\" }] }")],
+            "tsconfig.json lists itself in its references",
+        ),
+    ] {
+        let (root, project) = temp_project(
+            &[files, vec![("src/tokens.ts", "export const red = \"rgb(255, 0, 0)\"\n"), ("src/box.ts", input)]]
+                .concat(),
+        );
+        let result = project.transform(&root.join("src/box.ts"), input);
+        let unresolved: Vec<_> =
+            result.diagnostics.iter().filter(|d| d.code == Code::UnresolvedImport).map(|d| d.message.clone()).collect();
+        assert_eq!(unresolved.len(), 1, "{unresolved:?}");
+        assert!(unresolved[0].contains(expected), "{}", unresolved[0]);
+        fs::remove_dir_all(root).unwrap();
+    }
+}
+
 /// A spread of a state from `states.ts`, which re-exports it from `kirana.ts` (KF-038).
 const SEPARATOR: &str = "import { css } from \"@kirana-style/core\"\nimport { orientation } from \"./states\"\nexport const separator = css({ width: { base: \"1px\", ...{ [orientation.vertical]: \"100%\" } } })\n";
 const STATES: &str =

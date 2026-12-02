@@ -83,6 +83,12 @@ pub struct Project {
     pub(crate) root: PathBuf,
     pub(crate) fs: Arc<dyn Fs>,
     pub(crate) resolver: oxc_resolver::Resolver,
+    /// The resolver without tsconfigs, sharing the other's cache: what an import falls back to when
+    /// the importer's tsconfig cannot be loaded (KF-162).
+    pub(crate) untyped: oxc_resolver::Resolver,
+    /// Why each importing file's tsconfig could not be loaded, where one could not (KF-162), cleared
+    /// with `resolutions`.
+    pub(crate) unread_tsconfigs: RwLock<FxHashMap<ModulePath, String>>,
     /// What each specifier resolved to from each importing file (`Project::resolved`), cleared
     /// with the resolver's own cache.
     pub(crate) resolutions: RwLock<FxHashMap<ModulePath, FxHashMap<String, Option<PathBuf>>>>,
@@ -300,8 +306,11 @@ impl Project {
         let root = PathBuf::from(&config.root);
         let pnp = resolve::plug_n_play(&root);
         let fs: Arc<dyn Fs> = if pnp.is_some() { Arc::new(resolve::Archives::new(fs)) } else { fs };
+        let resolver = resolve::resolver(pnp.as_deref());
         Ok(Project {
-            resolver: resolve::resolver(pnp.as_deref()),
+            untyped: resolve::untyped(&resolver, pnp.as_deref()),
+            resolver,
+            unread_tsconfigs: RwLock::default(),
             resolutions: RwLock::default(),
             names,
             marked,
@@ -396,7 +405,17 @@ impl Project {
         if let Some(resolved) = known {
             return resolved;
         }
-        let resolved = self.resolver.resolve_file(from, specifier).ok().map(|resolution| resolution.full_path());
+        let resolved = match self.resolver.resolve_file(from, specifier) {
+            Ok(resolution) => Some(resolution.full_path()),
+            // A tsconfig that cannot be loaded fails every import of the files it governs, relative
+            // ones too: they resolve without it, its `paths` unread, and why is kept for the import
+            // that still fails (KF-162).
+            Err(error) => resolve::unread_tsconfig(&error, &self.tsconfig_of(from)).and_then(|reason| {
+                let reason = reason.replace(&format!("{}/", self.root.display()), "");
+                self.unread_tsconfigs.write().expect("not poisoned").insert(ModulePath::new(from), reason);
+                self.untyped.resolve_file(from, specifier).ok().map(|resolution| resolution.full_path())
+            }),
+        };
         self.resolutions
             .write()
             .expect("not poisoned")
@@ -404,6 +423,21 @@ impl Project {
             .or_default()
             .insert(specifier.to_owned(), resolved.clone());
         resolved
+    }
+
+    /// The tsconfig that governs `from`, as diagnostics name it: the nearest `tsconfig.json` at or
+    /// above its folder, as the resolver finds it.
+    fn tsconfig_of(&self, from: &Path) -> String {
+        from.ancestors()
+            .skip(1)
+            .map(|directory| directory.join("tsconfig.json"))
+            .find(|tsconfig| self.fs.read_to_string(tsconfig).is_ok())
+            .map_or("tsconfig.json".to_owned(), |tsconfig| self.display_name(&tsconfig))
+    }
+
+    /// Why the tsconfig that governs `from` could not be loaded, when it could not (KF-162).
+    pub(crate) fn unread_tsconfig(&self, from: &Path) -> Option<String> {
+        self.unread_tsconfigs.read().expect("not poisoned").get(&*key(from)).cloned()
     }
 
     /// Whether `specifier`, imported from `from`, is an installed package the application does not
@@ -699,6 +733,7 @@ impl Project {
         if reshaped {
             self.resolver.clear_cache();
             self.resolutions.write().expect("not poisoned").clear();
+            self.unread_tsconfigs.write().expect("not poisoned").clear();
             state.exports.clear();
             state.reused.clear();
         }
