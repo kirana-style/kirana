@@ -9,7 +9,7 @@ use std::sync::Arc;
 use kirana_evaluator::{Context, Evaluator, Host, ImportName, portable};
 use kirana_ir::{Dep, Key, Value};
 use kirana_shared::{Fs, FxHashMap, FxHashSet, hash64};
-use oxc_resolver::{FileSystem, FileSystemOs, ResolveOptions, Resolver, TsconfigDiscovery};
+use oxc_resolver::{FileSystem, FileSystemOs, ResolveError, ResolveOptions, Resolver, TsconfigDiscovery};
 
 use crate::Project;
 use crate::path::{ModulePath, key};
@@ -29,7 +29,12 @@ pub(crate) fn plug_n_play(root: &Path) -> Option<PathBuf> {
 /// resolves into the zip archive Yarn keeps the package in. Without a manifest the lookup stays off:
 /// the resolver would fail every bare import for want of one, rather than walk `node_modules`.
 pub(crate) fn resolver(pnp: Option<&Path>) -> Resolver {
-    Resolver::new(ResolveOptions {
+    Resolver::new(options(pnp))
+}
+
+/// The resolver's options (`resolver`).
+fn options(pnp: Option<&Path>) -> ResolveOptions {
+    ResolveOptions {
         yarn_pnp: pnp.is_some(),
         cwd: pnp.map(Path::to_path_buf),
         tsconfig: Some(TsconfigDiscovery::Auto),
@@ -39,7 +44,28 @@ pub(crate) fn resolver(pnp: Option<&Path>) -> Resolver {
         main_fields: vec!["module".to_owned(), "main".to_owned()],
         symlinks: true,
         ..ResolveOptions::default()
-    })
+    }
+}
+
+/// The project's resolver without tsconfigs, sharing its cache (KF-162).
+pub(crate) fn untyped(resolver: &Resolver, pnp: Option<&Path>) -> Resolver {
+    resolver.clone_with_options(ResolveOptions { tsconfig: None, ..options(pnp) })
+}
+
+/// Why a resolution failed, when it failed because a tsconfig could not be loaded (KF-162): one it
+/// extends that cannot be found, a file that cannot be read as one, a cycle of them. `tsconfig`
+/// names the one that governs the importer.
+pub(crate) fn unread_tsconfig(error: &ResolveError, tsconfig: &str) -> Option<String> {
+    match error {
+        ResolveError::TsconfigNotFound(extended) => {
+            Some(format!("{tsconfig} extends \"{}\", which cannot be found", extended.display()))
+        }
+        ResolveError::TsconfigCircularExtend(chain) => Some(format!("{tsconfig} extends itself, {chain}")),
+        ResolveError::TsconfigSelfReference(_) => Some(format!("{tsconfig} lists itself in its references")),
+        // What fails to load is a file that is not JSON (one that cannot be read is not found).
+        ResolveError::TsconfigLoadFailed { path, .. } => Some(format!("{} cannot be read as JSON", path.display())),
+        _ => None,
+    }
 }
 
 /// The project's file system under Yarn's Plug'n'Play (KF-157): a package resolves to a path inside
@@ -447,7 +473,13 @@ impl Host for ModuleHost<'_> {
             if self.project.config.externals.iter().any(|prefix| specifier.starts_with(prefix.as_str())) {
                 return Value::unknown("external module");
             }
-            return Value::unresolved(specifier, &self.project.display_name(from));
+            // Why the importer's tsconfig could not be read goes with it: its `paths` may be what
+            // was missing (KF-162).
+            let from = match self.project.unread_tsconfig(from) {
+                Some(reason) => format!("{} ({reason}, so its paths are not read)", self.project.display_name(from)),
+                None => self.project.display_name(from),
+            };
+            return Value::unresolved(specifier, &from);
         };
         if let Some(chain) = self.closes_cycle(&path) {
             return Value::cycle(&chain);

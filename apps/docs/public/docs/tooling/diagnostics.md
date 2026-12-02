@@ -100,6 +100,12 @@ its value compiles as a runtime value. Check the specifier and your tsconfig
 paths. An import no style reads, such as a string from a Vite virtual module
 passed as a prop, is a runtime value already and is not reported.
 
+A tsconfig that cannot be loaded, because what it extends cannot be found, it
+is not JSON or it extends itself, leaves imports to resolve without it: relative
+imports and packages still resolve, and only an alias its paths would have mapped
+is reported. The message then says why the tsconfig was not read, for example
+`tsconfig.json extends "$app/tsconfig", which cannot be found`.
+
 **`import-cycle`**: a value a style reads comes through an import cycle, and the
 message names it (`core/states.ts → core/kirana.ts → core/states.ts`). The module
 that closes the cycle reads the other one before it has been evaluated, so the

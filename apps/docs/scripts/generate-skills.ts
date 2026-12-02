@@ -32,7 +32,7 @@ const FIXES: Record<string, string> = {
   "unsupported-syntax":
     "The expression is valid JavaScript the evaluator does not run in a style (calling a non-function, applying a plain object as a style). Wrap style objects in `css()`; move logic out of the style.",
   "unresolved-import":
-    "An import a style depends on did not resolve, so its value is treated as runtime. Check the specifier and `tsconfig` paths.",
+    "An import a style depends on did not resolve, so its value is treated as runtime. Check the specifier and `tsconfig` paths; when the message says the tsconfig was not read, fix what it extends.",
   "import-cycle":
     "A value a style reads comes through an import cycle (`a.ts → b.ts → a.ts`): the module that closes it reads the other before it is evaluated, so the value is treated as runtime. Move what both need into a module neither imports back. `import type` never makes a cycle.",
   "unknown-property":
