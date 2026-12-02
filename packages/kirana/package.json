@@ -46,7 +46,7 @@
     "reka-ui": "2.12.0",
     "bits-ui": "2.22.0",
     "@kirana-ui/vocabulary": "0.4.2",
-    "@ui-sdk/core": "0.1.0-beta.20",
+    "@ui-sdk/core": "0.1.0-beta.23",
     "ng-primitives": "0.132.0",
     "vue": "catalog:",
     "svelte": "catalog:",
