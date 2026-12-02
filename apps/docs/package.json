@@ -51,7 +51,7 @@
     "@workspace/vite-config": "workspace:*",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "wrangler": "^4.166.0",
+    "wrangler": "^4.169.1",
     "vite-plus": "catalog:"
   }
 }

@@ -10,7 +10,7 @@
     }
   },
   "dependencies": {
-    "@cloudflare/vite-plugin": "^1.70.1",
+    "@cloudflare/vite-plugin": "^1.70.2",
     "@kirana-style/vite": "workspace:*",
     "@tanstack/devtools-vite": "^0.8.7",
     "@tanstack/react-start": "catalog:",
