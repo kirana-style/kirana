@@ -97,13 +97,12 @@ describe("kirana-ui", () => {
   })
 
   it("follows the library's releases: 0.4.2's message scroller, carousel and resizable (KF-159, KF-161)", () => {
-    const { Root, Viewport, Item, Button } = kiranaUi.MessageScroller
+    const { Root, Viewport, Button } = kiranaUi.MessageScroller
     expect([Root.atTop, Root.hasOverflowY, Viewport.atTop]).toEqual([
       "[data-at-top]",
       "[data-has-overflow-y]",
       "[data-at-top]",
     ])
-    expect(Item).toEqual({})
     expect([Button.active, Button.atTop, Button.direction.bottom]).toEqual([
       "[data-active]",
       "[data-at-top]",
@@ -116,6 +115,13 @@ describe("kirana-ui", () => {
     expect(kiranaUi.Carousel.Root.playing).toBe("[data-playing]")
     expect(kiranaUi.Carousel.Viewport.dragging).toBe("[data-dragging]")
     expect(kiranaUi.Resizable.Panel.collapsed).toBe("[data-collapsed]")
+  })
+
+  it("follows the library's releases: 0.4.3's message scroller items, in view and current", () => {
+    expect(kiranaUi.MessageScroller.Item).toEqual({
+      inView: "[data-in-view]",
+      current: "[data-current]",
+    })
   })
 
   it("names a value with a hyphen in camel case, as every vocabulary here does", () => {
