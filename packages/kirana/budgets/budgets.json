@@ -356,9 +356,9 @@
           "brotli": 116
         },
         "js": {
-          "raw": 1804,
-          "gzip": 662,
-          "brotli": 563
+          "raw": 1866,
+          "gzip": 667,
+          "brotli": 572
         }
       },
       "jsx-compiled-utilities": {

@@ -52,6 +52,8 @@ fn written_out<'e, 'a>(expression: &'e Expression<'a>, roots: &mut Vec<&'e Ident
                     && !property.method
                     && match &property.key {
                         PropertyKey::StaticIdentifier(_)
+                        | PropertyKey::StaticStringLiteral(_)
+                        | PropertyKey::StaticNumericLiteral(_)
                         | PropertyKey::StringLiteral(_)
                         | PropertyKey::NumericLiteral(_) => true,
                         key => key.as_expression().is_some_and(|key| written_out(key, roots)),
@@ -620,7 +622,14 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                             }
                             let key = match &property.key {
                                 PropertyKey::StaticIdentifier(name) => Key::Str(Arc::from(name.name.as_str())),
-                                key if property.computed => match self.eval(key.to_expression()) {
+                                PropertyKey::StaticStringLiteral(literal) => match literal.value.as_str() {
+                                    Some(name) => Key::Str(Arc::from(name)),
+                                    None => return Value::unknown(LONE_SURROGATE),
+                                },
+                                PropertyKey::StaticNumericLiteral(literal) => {
+                                    Key::Str(Arc::from(number_to_string(literal.value)))
+                                }
+                                key if key.is_computed() => match self.eval(key.to_expression()) {
                                     // A key whose own problem was reported, as a refused `select` target is
                                     // (KF-079), is not a `dynamic-key` as well.
                                     Value::Unknown(reason) if &*reason == crate::helpers::REPORTED => {
@@ -631,20 +640,11 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                                         None => return Value::Unknown(self.runtime_part(DYNAMIC_KEY, sp(key.span()))),
                                     },
                                 },
-                                key => match key.as_expression() {
-                                    Some(Expression::StringLiteral(literal)) => match literal.value.as_str() {
-                                        Some(name) => Key::Str(Arc::from(name)),
-                                        None => return Value::unknown(LONE_SURROGATE),
-                                    },
-                                    Some(Expression::NumericLiteral(literal)) => {
-                                        Key::Str(Arc::from(number_to_string(literal.value)))
-                                    }
-                                    _ => return Value::unknown("unsupported key"),
-                                },
+                                _ => return Value::unknown("unsupported key"),
                             };
                             let value = self.eval(&property.value);
                             if let Key::Str(name) = &key
-                                && (!property.computed || literal_key(&property.key))
+                                && (!property.key.is_computed() || literal_key(&property.key))
                             {
                                 self.record_key(name, property_span(property, &value));
                             }
@@ -1438,15 +1438,13 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                                     self.record_key(&name, sp(property.span));
                                     ExprKey::Static(name)
                                 }
-                                key if property.computed => ExprKey::Computed(self.lower(key.to_expression(), params)?),
-                                key => match key.to_expression() {
-                                    Expression::StringLiteral(literal) => {
-                                        let name: Arc<str> = Arc::from(literal.value.as_str()?);
-                                        self.record_key(&name, sp(property.span));
-                                        ExprKey::Static(name)
-                                    }
-                                    _ => return None,
-                                },
+                                PropertyKey::StaticStringLiteral(literal) => {
+                                    let name: Arc<str> = Arc::from(literal.value.as_str()?);
+                                    self.record_key(&name, sp(property.span));
+                                    ExprKey::Static(name)
+                                }
+                                key if key.is_computed() => ExprKey::Computed(self.lower(key.to_expression(), params)?),
+                                _ => return None,
                             };
                             Some((key, self.lower(&property.value, params)?))
                         }

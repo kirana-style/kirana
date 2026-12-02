@@ -69,3 +69,8 @@ export function Overloaded(props: { open: boolean }): JSX.Element
 export function Overloaded({ ...props }) {
   return <Popup {...props} />
 }
+
+// `sx` read through a computed key that is a string: oxc 0.160 tells it from `"sx"`. Not reported.
+export function ComputedString({ ["sx"]: sx, ...props }) {
+  return <Popup {...props} data-sx={String(sx)} />
+}

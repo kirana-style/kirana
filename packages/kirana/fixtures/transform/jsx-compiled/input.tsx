@@ -18,6 +18,7 @@ export function Elements(props) {
     children: [
       _jsx("div", { sx: root }),
       _jsx("div", { "sx": root, id: "quoted" }),
+      _jsx("div", { ["sx"]: root, id: "computed" }),
       _jsx("div", { sx: empty, id: "empty" }),
       _jsx("div", { className: "a", sx: root, style: { color: "red" } }),
       _jsx("div", { className: props.className, sx: root, style: props.style, "data-x": "1" }),

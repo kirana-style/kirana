@@ -840,7 +840,7 @@ impl<'s, 'm, 'e> Walker<'s, 'm, 'e> {
     fn object(&mut self, object: &oxc_ast::ast::ObjectExpression<'_>, out: &mut List) -> bool {
         object.properties.iter().all(|property| {
             let ObjectPropertyKind::ObjectProperty(property) = property else { return false };
-            if !property.computed {
+            if !property.key.is_computed() {
                 return false;
             }
             let key = property.key.as_expression().expect("a computed key is an expression");
