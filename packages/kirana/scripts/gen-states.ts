@@ -1268,10 +1268,11 @@ function followedValues(
       module.text
     )?.[1]
     const home = inject ? rekaDeclaration(inject, module, source) : undefined
+    // `createRekaContext` since Reka UI 2.12, `createContext` before.
     const name =
       home &&
       new RegExp(
-        `\\b${inject}\\b[^\\]]*\\]\\s*=\\s*createContext<(\\w+)>`
+        `\\b${inject}\\b[^\\]]*\\]\\s*=\\s*create(?:Reka)?Context<(\\w+)>`
       ).exec(home.text)?.[1]
     const body =
       name &&
@@ -1309,6 +1310,134 @@ function followedValues(
   ]
 }
 
+/** The module a script imports a name from (`import { useX } from './useX'`), with its text. */
+function importedModule(
+  name: string,
+  script: string,
+  directory: string,
+  source: string
+): { file: string; text: string } | undefined {
+  const from = new RegExp(
+    `import\\s*\\{[^}]*\\b${name}\\b[^}]*\\}\\s*from\\s*["']([^"']+)["']`
+  ).exec(script)?.[1]
+  if (!from) return undefined
+  const base = from.startsWith("@/")
+    ? path.join(source, from.slice(2))
+    : path.join(directory, from)
+  const file = [`${base}.ts`, path.join(base, "index.ts")].find((candidate) =>
+    existsSync(candidate)
+  )
+  return file ? { file, text: readFileSync(file, "utf8") } : undefined
+}
+
+/** The text from `start`, the first `{` at or after it, to the brace that closes it. */
+function braced(text: string, start: number): string {
+  const open = text.indexOf("{", start)
+  if (open < 0) return ""
+  let level = 0
+  let end = open
+  while (end < text.length) {
+    const char = text[end++]
+    if (char === "{") level++
+    else if (char === "}" && --level === 0) break
+  }
+  return text.slice(open, end)
+}
+
+/**
+ * The `data-*` keys of an object a template binds whole (Reka UI 2.12), each with the expression
+ * that sets it or, where a type gives them, its values: written in it (`v-bind="{ 'data-x': … }"`),
+ * returned by a helper it calls (`v-bind="triggerAttrs()"`, AccordionTrigger), by a method of what
+ * a composable returns (`roving.attrs()` where `const roving = useRovingFocusItem(…)`,
+ * RovingFocusItem and TabsTrigger), through the helpers and composables each of those calls in
+ * turn, or a Carousel part's surface (`surface.attrs.value`).
+ */
+function boundObject(
+  expression: string,
+  script: string,
+  directory: string,
+  source: string,
+  depth = 0
+): [string, string | string[]][] {
+  const out: [string, string | string[]][] = [
+    ...expression.matchAll(/["'](data-[a-z][a-z0-9-]*)["']\s*:\s*([^,\n}]+)/g),
+  ].map(([, attribute, value]) => [attribute!, value!.trim()])
+  if (depth >= 3) return out
+  for (const [, receiver] of expression.matchAll(
+    /\b([A-Za-z_$][\w$]*)\.attrs\.value\b/g
+  ))
+    out.push(...surfaceAttributes(receiver!, script, directory, source))
+  for (const [, receiver, method] of expression.matchAll(
+    /\b([A-Za-z_$][\w$]*)(?:\.([A-Za-z_$][\w$]*))?\s*\(\s*\)/g
+  )) {
+    if (!method) {
+      const body = helperBody(receiver!, script, directory)
+      if (body)
+        out.push(...boundObject(body, script, directory, source, depth + 1))
+      continue
+    }
+    const composable = new RegExp(
+      `\\b(?:const|let)\\s+${receiver}\\s*=\\s*(use\\w+)\\(`
+    ).exec(script)?.[1]
+    const module =
+      composable && importedModule(composable, script, directory, source)
+    const at = module && new RegExp(`\\b${method}\\s*[:(]`).exec(module.text)
+    if (!module || !at) continue
+    out.push(
+      ...boundObject(
+        braced(module.text, at.index),
+        module.text,
+        path.dirname(module.file),
+        source,
+        depth + 1
+      )
+    )
+  }
+  return out
+}
+
+/**
+ * What a Carousel part's surface writes (`const surface = getCarouselItemSurface(…)`, bound as
+ * `surface.attrs.value`): `createSurface<CarouselItemState>(…)` turns each key of its state into
+ * `data-<key>` (`inView` into `data-in-view`), present for `true`, gone for `false` and
+ * `undefined`, the text of any other value. A key typed as string literals has those values; a
+ * number (`index`) is a position, not a state, and is left out.
+ */
+function surfaceAttributes(
+  receiver: string,
+  script: string,
+  directory: string,
+  source: string
+): [string, string[]][] {
+  const builder = new RegExp(
+    `\\b(?:const|let)\\s+${receiver}\\s*=\\s*(get\\w+Surface)\\(`
+  ).exec(script)?.[1]
+  const module = builder && importedModule(builder, script, directory, source)
+  if (!module) return []
+  const declared = new RegExp(`\\bfunction\\s+${builder}\\b`).exec(module.text)
+  const type =
+    declared &&
+    /createSurface<(\w+)>/.exec(module.text.slice(declared.index))?.[1]
+  const body =
+    type &&
+    braced(
+      module.text,
+      new RegExp(`\\btype\\s+${type}\\s*=`).exec(module.text)?.index ?? -1
+    )
+  if (!body) return []
+  return [...body.matchAll(/(\w+)\??\s*:\s*([^,}]+)/g)].flatMap(
+    ([, key, typed]) => {
+      const kinds = typed!.split("|").map((kind) => kind.trim())
+      if (kinds.includes("number")) return []
+      const values = kinds.flatMap(
+        (kind) => /^["']([a-z0-9][a-z0-9-]*)["']$/.exec(kind)?.[1] ?? []
+      )
+      const attribute = `data-${key!.replace(/([a-z\d])([A-Z])/g, "$1-$2").toLowerCase()}`
+      return [[attribute, values] as [string, string[]]]
+    }
+  )
+}
+
 /**
  * The `data-*` attributes a Reka UI component's template sets, and those of the library's own
  * components it renders the element through: the root (`Presence`), one an attribute is set on
@@ -1331,6 +1460,23 @@ function rekaAttributes(
       /<([A-Za-z][\w-]*)((?:\s+[^\s=>"'/]+(?:=(?:"[^"]*"|'[^']*'))?)*)\s*(\/?)>/g
     ),
   ]
+  /** The values a bound attribute's expression gives it. */
+  const rekaValues = (attribute: string, value: string) => {
+    let values = valuesIn(value)
+    const reference = /^\s*([A-Za-z_$][\w$]*)\s*(?:\(|$|\.value\s*$)/.exec(
+      value
+    )?.[1]
+    if (values.length === 0 && reference)
+      values = valuesIn(helperBody(reference, script, directory))
+    if (values.length === 0 && attribute === "data-state") {
+      values = followedValues(value, file, source)
+      if (values.length === 0)
+        throw new Error(
+          `reka-ui: the values of ${path.relative(source, file)}'s data-state (${value}) are unknown`
+        )
+    }
+    return values
+  }
   let passed = false
   for (const [index, [, tag, attributes, closed]] of tags.entries()) {
     let carries: boolean = index === 0 || passed
@@ -1343,24 +1489,23 @@ function rekaAttributes(
       carries = true
       set.add(attribute!)
       const value = double ?? single ?? ""
-      if (!bound) {
-        out.push([attribute!, value ? [value] : []])
-        continue
-      }
-      let values = valuesIn(value)
-      const reference = /^\s*([A-Za-z_$][\w$]*)\s*(?:\(|$|\.value\s*$)/.exec(
-        value
-      )?.[1]
-      if (values.length === 0 && reference)
-        values = valuesIn(helperBody(reference, script, directory))
-      if (values.length === 0 && attribute === "data-state") {
-        values = followedValues(value, file, source)
-        if (values.length === 0)
-          throw new Error(
-            `reka-ui: the values of ${path.relative(source, file)}'s data-state (${value}) are unknown`
-          )
-      }
-      out.push([attribute!, values])
+      out.push([
+        attribute!,
+        bound ? rekaValues(attribute!, value) : value ? [value] : [],
+      ])
+    }
+    // An object bound whole (`v-bind="triggerAttrs()"`), whose `data-*` keys are attributes too.
+    const spread = /(?:^|\s)v-bind="([^"]*)"/.exec(attributes!)?.[1]
+    for (const [attribute, value] of spread
+      ? boundObject(spread, script, directory, source)
+      : []) {
+      if (attribute.startsWith("data-reka-")) continue
+      carries = true
+      set.add(attribute)
+      out.push([
+        attribute,
+        Array.isArray(value) ? value : rekaValues(attribute, value),
+      ])
     }
     // An element rendered `as-child` is this one: the first tag inside it carries it too.
     passed = carries && !closed && /(?:^|\s)as-child(?=\s|$)/.test(attributes!)
@@ -2296,7 +2441,7 @@ const outputs = [
     "Reka UI",
     [
       `// @generated by scripts/gen-states.ts from reka-ui ${reka.version} (MIT, Copyright (c) 2023 UnoVue):`,
-      "// each part's data attributes, read from its template. Do not edit.",
+      "// each part's data attributes, read from its template and the objects it binds. Do not edit.",
     ],
     reka.vocabulary
   ),
