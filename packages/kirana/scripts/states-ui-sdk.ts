@@ -1177,6 +1177,22 @@ function writesOn(body: Node, element: string, env: Env, collected: Collected) {
     const args = node.arguments as Node[]
     const method =
       callee.type === "MemberExpression" ? memberKey(callee) : undefined
+    // Several elements handed over together, each written on in a callback: the popup layer
+    // animates its popup and backdrop out as one (`animateOutTogether([el, backdrop], …)`), which
+    // hands each to `exit(el, …)` from `els.map((el) => …)`.
+    const callback = args[0] && unwrap(args[0])
+    if (
+      (method === "forEach" || method === "map") &&
+      callee.type === "MemberExpression" &&
+      name(unwrap(callee.object as Node)) === element &&
+      callback &&
+      isFunction(callback)
+    ) {
+      const each = (callback.params as Node[])[0]
+      const item = each && name(each)
+      if (item) writesOn(callback.body as Node, item, env, collected)
+      return
+    }
     const at = args.findIndex((arg) => name(unwrap(arg)) === element)
     if (at < 0) return
     const targets = functions(evaluate(callee, env))
@@ -1408,6 +1424,8 @@ function popupLayer(core: string): { connect: Node; collected: Collected } {
   })
   if (!collected.attributes.has("data-starting-style"))
     throw new Error("createPopupLayer() no longer animates its popup in")
+  if (!collected.attributes.has("data-ending-style"))
+    throw new Error("createPopupLayer() no longer animates its popup out")
   return { connect: connect.node, collected }
 }
 
