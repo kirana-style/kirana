@@ -93,7 +93,7 @@
         "@kirana-style/preset-scales": "workspace:*",
         "@kirana-style/states": "workspace:*",
         "@kirana-style/vite": "workspace:*",
-        "@kirana-ui/vocabulary": "0.4.1",
+        "@kirana-ui/vocabulary": "0.4.2",
         "@napi-rs/cli": "catalog:",
         "@napi-rs/wasm-runtime": "catalog:",
         "@types/node": "catalog:",
@@ -1350,7 +1350,7 @@
 
     "@kirana-style/workspace": ["@kirana-style/workspace@workspace:packages/kirana"],
 
-    "@kirana-ui/vocabulary": ["@kirana-ui/vocabulary@0.4.1", "", {}, "sha512-w9VovxHo9aNUvYPiJmcqFyQ1roIdCZ1Ul75NFIDnTHrNvel5WFHGG4tDOHsCiS6brLNTR6H0IpiWb8Zf96BmuQ=="],
+    "@kirana-ui/vocabulary": ["@kirana-ui/vocabulary@0.4.2", "", {}, "sha512-pGyVvvrd7RCuytH+gibMIsSByqrIHlmt5mzdEcjK8N1SSPeOk9AsvB0kyh324bMnG7AdiVAxB0yHDY3TVn1gOw=="],
 
     "@lezer/common": ["@lezer/common@1.5.3", "", {}, "sha512-H0iErY4e43LpXbYDyBci5W4v/RwTgGV3YzYOlJPiGZ8RY8w51kVE+xLn1tg3Z6UmSfyETvtsUK3r7YsgDQEI7Q=="],
 
