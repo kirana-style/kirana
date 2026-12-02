@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "prepare": "vp config",
+    "prepare": "vp config && bun scripts/clear-vitest-cache.ts",
     "dev:local": "bun --env-file=.env vp run dev",
     "deps:check": "bun outdated --filter='*'",
     "deps:update": "bun update --recursive",

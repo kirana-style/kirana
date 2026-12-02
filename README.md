@@ -217,23 +217,29 @@ task reads: each task's inputs are the folders it reads (`sourcesIn` in
 coverage and the budgets standing. `VP_GIT_HOOKS=0 git push` skips
 them once; `vp hooks status` shows their state.
 
+The same `prepare` script empties Vitest's module cache (`node_modules/.vitest-cache`)
+after every install (`scripts/clear-vitest-cache.ts`): Vitest clears it only when
+`bun.lock` changes, so tests run between a pull and the install that follows it kept
+loading packages that were no longer installed.
+
 When a Rust tool is missing, the command stops and prints the line that installs
 it.
 
 ### Troubleshooting
 
-| Symptom                                                         | Fix                                                                                                         |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `Kirana needs Rust, and cargo was not found`                    | install rustup ([CONTRIBUTING.md](CONTRIBUTING.md#developing-kirana)), then open a new terminal             |
-| `Internal Error: cargo metadata failed to run`                  | cargo is not reachable: install rustup, or `. "$HOME/.cargo/env"`                                           |
-| `Cannot find module '…/kirana.<platform>.node'`                 | `vp run engine`                                                                                             |
-| `This command needs cargo-nextest …`                            | run the `cargo install` line it prints                                                                      |
-| `vp run dev` starts on :3001 or later                           | another server holds :3000; stop it (`lsof -i :3000` shows which)                                           |
-| `lockfile had changes, but lockfile is frozen` / missing module | `vp install`                                                                                                |
-| A task reruns though nothing it reads changed                   | `vp run -v <task>` names the input that changed; a file it does not read belongs out of its `cache.input`   |
-| A task replays a stale result                                   | `vp cache clean`, then run it again                                                                         |
-| `default_*.profraw` files outside `target/`                     | left by an instrumented engine; ignored: `find . -name 'default_*.profraw' -not -path '*/target/*' -delete` |
-| `Kirana has no engine` from `vp check`                          | `vp run engine`                                                                                             |
+| Symptom                                                           | Fix                                                                                                         |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `Kirana needs Rust, and cargo was not found`                      | install rustup ([CONTRIBUTING.md](CONTRIBUTING.md#developing-kirana)), then open a new terminal             |
+| `Internal Error: cargo metadata failed to run`                    | cargo is not reachable: install rustup, or `. "$HOME/.cargo/env"`                                           |
+| `Cannot find module '…/kirana.<platform>.node'`                   | `vp run engine`                                                                                             |
+| `This command needs cargo-nextest …`                              | run the `cargo install` line it prints                                                                      |
+| `vp run dev` starts on :3001 or later                             | another server holds :3000; stop it (`lsof -i :3000` shows which)                                           |
+| `lockfile had changes, but lockfile is frozen` / missing module   | `vp install`                                                                                                |
+| A task reruns though nothing it reads changed                     | `vp run -v <task>` names the input that changed; a file it does not read belongs out of its `cache.input`   |
+| A task replays a stale result                                     | `vp cache clean`, then run it again                                                                         |
+| A test fails in `prepush` but passes alone, naming an old version | `vp install`: it empties Vitest's module cache                                                              |
+| `default_*.profraw` files outside `target/`                       | left by an instrumented engine; ignored: `find . -name 'default_*.profraw' -not -path '*/target/*' -delete` |
+| `Kirana has no engine` from `vp check`                            | `vp run engine`                                                                                             |
 
 ### Editor, lint and brand-logo tooling
 
