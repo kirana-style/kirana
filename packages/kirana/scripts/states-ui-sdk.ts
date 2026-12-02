@@ -13,7 +13,7 @@
  *   (`...openAttrs(state.open)`), of another slot's `attrs` (`...trigger.attrs(state, part)` from
  *   `popupTrigger(slot)`), or of a slot it is built from (`slot({ ...root, … })`), across files,
  *   each function once; and of what `live(read)` writes as the part changes;
- * - what its `bind(el, part)` writes on `el` itself (`el.toggleAttribute("data-checked", …)`), in
+ * - what its `bind(el, part)` or `asleep(el, part)` writes on `el` itself (`el.toggleAttribute("data-checked", …)`), in
  *   the functions it hands `el` to (`animateIn(el)` writes `data-starting-style`), and where one of
  *   them keeps `el` in an entry that its api reads back (Menu's `register(el, …)`, then
  *   `data-highlighted` on `entryFor(key)?.el`, KF-133): what the api writes on it there, in the
@@ -2185,7 +2185,7 @@ export function uiSdk(): {
   ].flat()
   const slotFunctions = new Set(
     definitions.flatMap(({ definition }) =>
-      ["attrs", "bind"].flatMap((key) =>
+      ["attrs", "asleep", "bind"].flatMap((key) =>
         functions(member(definition, key, 0)).map((fn) => fn.node)
       )
     )
@@ -2233,7 +2233,10 @@ export function uiSdk(): {
       ...functions(member(member(definition, "live", 0), "read", 0)),
     ]
     for (const fn of attrs) collectReturns(fn, [], fn.env, collected, 0)
-    for (const fn of functions(member(definition, "bind", 0)))
+    // `asleep(el, part)` runs on the element as `bind` does, before the part wakes (beta.20).
+    for (const fn of ["asleep", "bind"].flatMap((hook) =>
+      functions(member(definition, hook, 0))
+    ))
       imperative(fn, 0, collected)
     const props = member(definition, "props", 0)
     if (entryOf(props, "side") && entryOf(props, "align")) {
