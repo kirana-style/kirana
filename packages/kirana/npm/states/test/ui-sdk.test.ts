@@ -14,6 +14,12 @@ describe("ui-sdk", () => {
     expect(uiSdk.Button.pending).toBe("[data-pending]")
     // beta.17: a dialog's close part is disabled with it.
     expect(uiSdk.Dialog.Close.disabled).toBe("[data-disabled]")
+    // beta.19: an indicator says when it has a tab to sit under, and a popup and its backdrop
+    // still animate out, now together.
+    expect(uiSdk.Tabs.Indicator.visible).toBe("[data-visible]")
+    expect(uiSdk.SegmentedControl.Indicator.visible).toBe("[data-visible]")
+    expect(uiSdk.Dialog.Backdrop.endingStyle).toBe("[data-ending-style]")
+    expect(uiSdk.Popover.Content.endingStyle).toBe("[data-ending-style]")
   })
 
   it("holds only attribute selectors, and the pairs ui-sdk never sets together", () => {
