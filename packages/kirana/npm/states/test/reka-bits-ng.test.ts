@@ -163,6 +163,32 @@ describe("@kirana-style/states for Vue, Svelte and Angular libraries", () => {
     expect(ng.exclusive).toContainEqual(["[data-open]", "[data-closed]"])
   })
 
+  it("names what Reka UI 2.12 binds as one object, and what a Carousel part's surface writes", () => {
+    // `v-bind="triggerAttrs()"`: the accordion trigger no longer renders `CollapsibleTrigger`.
+    expect(reka.Accordion.Trigger.state).toEqual({
+      open: '[data-state="open"]',
+      closed: '[data-state="closed"]',
+    })
+    expect(reka.Accordion.Trigger.disabled).toBe("[data-disabled]")
+    // `roving.attrs()`, from `useRovingFocusItem`, on the item and on what renders through it.
+    for (const part of [
+      reka.RovingFocus.Item,
+      reka.Tabs.Trigger,
+      reka.RadioGroup.Item,
+      reka.Toolbar.Button,
+    ])
+      expect(part.active).toBe("[data-active]")
+    // `createSurface<CarouselItemState>`: each key of the state is an attribute.
+    expect(reka.Carousel.Item.inView).toBe("[data-in-view]")
+    expect(reka.Carousel.Indicator.active).toBe("[data-active]")
+    expect(reka.Carousel.AutoplayToggle.state).toEqual({
+      playing: '[data-state="playing"]',
+      paused: '[data-state="paused"]',
+    })
+    expect("index" in reka.Carousel.Item).toBe(false)
+    expect(reka.SliderArea.Thumb.disabled).toBe("[data-disabled]")
+  })
+
   it("names a state written bare and with a value, and what a portal writes (KF-100, KF-102)", () => {
     // Button writes `data-disabled="soft"`, or an empty one when hard-disabled: `any` is the
     // attribute's presence, whatever its value. A menu item composes the button.
