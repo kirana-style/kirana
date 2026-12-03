@@ -68,6 +68,66 @@ export function readProject(root: string): Project {
 }
 
 /**
+ * Formatters a project may list, first found first: the package, its binary, and how it writes the
+ * files it is given in place, quietly passing over one it cannot format or ignores.
+ */
+const FORMATTERS: [string, string, string][] = [
+  ["vite-plus", "vp", "fmt --no-error-on-unmatched-pattern"],
+  [
+    "@biomejs/biome",
+    "biome",
+    "format --write --no-errors-on-unmatched --files-ignore-unknown=true",
+  ],
+  ["oxfmt", "oxfmt", "--no-error-on-unmatched-pattern"],
+  ["prettier", "prettier", "--write --ignore-unknown"],
+]
+
+/** How each package manager runs a binary the project installed. */
+const EXEC: Record<PackageManager, string> = {
+  npm: "npx ",
+  pnpm: "pnpm exec ",
+  yarn: "yarn ",
+  bun: "bunx ",
+  deno: "deno run -A npm:",
+}
+
+/** Whether `name` is installed where `root` resolves packages: in a `node_modules` at or above it. */
+function installedFrom(root: string, name: string): boolean {
+  for (let at = path.resolve(root); ; at = path.dirname(at)) {
+    if (existsSync(path.join(at, "node_modules", name, "package.json")))
+      return true
+    if (path.dirname(at) === at) return false
+  }
+}
+
+/**
+ * The project's formatter (KF-165, D-108): the one it lists, run on the files given (`files`), else
+ * its `format` script, run on the whole project; none when it names neither. `installed`: the
+ * formatter can run now (a script always can); one listed but not installed under `node_modules`
+ * (Yarn's Plug'n'Play, an install still to run) is named, not run, since `npx` would fetch it.
+ */
+export function formatterOf(
+  project: Project
+): { command: string; files: boolean; installed: boolean } | undefined {
+  const { manager, packageJson, listed, root } = project
+  const found = FORMATTERS.find(([name]) => name in listed)
+  if (found !== undefined) {
+    const [name, binary, args] = found
+    return {
+      command: `${EXEC[manager]}${binary} ${args}`,
+      files: true,
+      installed: installedFrom(root, name),
+    }
+  }
+  if (packageJson.scripts?.format === undefined) return undefined
+  return {
+    command: `${manager === "deno" ? "deno task" : `${manager} run`} format`,
+    files: false,
+    installed: true,
+  }
+}
+
+/**
  * A component whose markup can render `<html>` beside the script that imports what it uses: an
  * Astro layout and its frontmatter (KF-109); a Svelte or Vue component and its `<script>`, which can
  * import Kirana's stylesheet (SvelteKit's `+layout.svelte`, KF-113) or render Nuxt's `<Html>`

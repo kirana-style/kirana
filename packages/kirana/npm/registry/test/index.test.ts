@@ -86,6 +86,10 @@ describe("KRN-DX-020 the commands kirana-style ui runs", () => {
     expect((await run("add", "-h")).text).toContain(
       "\n--no-check skips the kirana-style check"
     )
+    expect((await run("add", "-h")).text).toContain(
+      "\n--no-format skips the project's formatter"
+    )
+    expect((await run("update", "--help")).text).not.toContain("--no-format")
     expect((await run("diff", "--help")).text).not.toContain("--no-check")
   })
 
