@@ -77,7 +77,7 @@ import {
   attributeList,
   attributesOf,
   decodePreset,
-  DIRECTION,
+  direction,
   findDocument,
   htmlAt,
   htmlTag,
@@ -1601,7 +1601,7 @@ export async function runInit(
     }
     if (Object.keys(attributes).length > 0)
       setAttributes(appFiles, attributes, appLines.report, appLines.manual)
-    if (asked.dir === "rtl") manual.push(DIRECTION)
+    if (asked.dir === "rtl") manual.push(direction(settings.base))
     lockfile = readLockfile(root)
   } catch (error) {
     write(`${(error as Error).message}\n`)
