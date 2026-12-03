@@ -377,7 +377,8 @@ app the Vue component that renders Nuxt's `<Html>` (KF-112), else the first of
 `index.html`, `src/index.html`, `src/app.html` and `resources/views/app.blade.php` (the view Inertia
 renders into on Laravel) the project has (KF-109); with none, or several layouts, the attributes
 are printed as a step by hand, and `--rtl` also prints that a component library reading the
-direction from a provider needs it. `--no-pointer` and `--no-rtl` take them off; a flag given with
+direction from a provider needs it, naming the project's base's library and the registry's
+`DirectionProvider` (`ui add direction`), or the library by no name without a base (KF-171). `--no-pointer` and `--no-rtl` take them off; a flag given with
 its `--no-` exits 2. Neither is written to the `ui` settings: no later command rewrites an item for
 them, so `<html>` stays the one place that holds them (KF-077). `--workspace <folder>`, a package
 of the workspace from its root (the folder whose `package.json` has `workspaces`, or that holds

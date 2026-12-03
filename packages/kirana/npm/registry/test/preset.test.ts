@@ -17,6 +17,7 @@ import { readLockfile } from "../src/lockfile.ts"
 import {
   attributeList,
   decodePreset,
+  direction,
   documentOf,
   htmlAt,
   optionAttributes,
@@ -291,6 +292,15 @@ describe("D-110 the settings and the document a preset writes", () => {
       dir: undefined,
     })
     expect(optionAttributes(new Set())).toEqual({})
+    expect(direction("kirana")).toBe(
+      'dir="rtl" is on <html>: give Kirana Primitives the direction too, which it reads from a provider: wrap the app in the registry\'s DirectionProvider (kirana-style ui add direction)'
+    )
+    expect(direction("aria")).toContain("give React Aria the direction")
+    expect(direction("ng")).toContain("give NG Primitives the direction")
+    // A base this release does not know, or none: the library by no name.
+    expect(direction("other")).toContain(
+      "give your components' library the direction"
+    )
     expect(optionAttributes(new Set(["--rtl", "--no-rtl"]))).toBe(
       "--rtl and --no-rtl contradict each other"
     )
@@ -1140,7 +1150,8 @@ describe("KRN-DX-032 kirana-style ui preset", () => {
       'document: index.html: <html> data-style="vega" data-color="neutral" data-pointer dir="rtl"\n'
     )
     expect(on.text).toContain(
-      'by hand: dir="rtl" is on <html>: give your components\' library the direction too'
+      // The project's base, by name (KF-171).
+      'by hand: dir="rtl" is on <html>: give Base UI the direction too, which it reads from a provider'
     )
     const document =
       '<html dir="rtl" data-pointer data-color="neutral" data-style="vega" lang="en">'

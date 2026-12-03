@@ -767,7 +767,8 @@ describe("KRN-DX-029 kirana-style ui init", () => {
       '<html dir="rtl" data-pointer lang="en">'
     )
     expect(both.text).toContain(
-      "by hand: dir=\"rtl\" is on <html>: give your components' library the direction too where it reads it from a provider (Base UI's DirectionProvider, React Aria's I18nProvider)"
+      // A project with no base: its library, by no name (KF-171).
+      "by hand: dir=\"rtl\" is on <html>: give your components' library the direction too, which it reads from a provider: wrap the app in the registry's DirectionProvider (kirana-style ui add direction)"
     )
     // A layout that renders <html> (Next.js, React Router, TanStack Start, SolidStart), beside the
     // design system's styles.

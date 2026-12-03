@@ -347,9 +347,26 @@ export function optionAttributes(
   return attributes
 }
 
-/** Where a component library reads direction from rather than `dir` (KF-077): a step by hand. */
-export const DIRECTION =
-  "dir=\"rtl\" is on <html>: give your components' library the direction too where it reads it from a provider (Base UI's DirectionProvider, React Aria's I18nProvider)"
+/** Each base's headless library, as a step by hand names it. */
+const LIBRARIES: Readonly<Record<string, string>> = {
+  kirana: "Kirana Primitives",
+  base: "Base UI",
+  aria: "React Aria",
+  ark: "Ark UI",
+  reka: "Reka UI",
+  bits: "Bits UI",
+  uisdk: "ui-sdk",
+  ng: "NG Primitives",
+}
+
+/**
+ * Where a component library reads direction from rather than `dir` (KF-077): a step by hand that
+ * names the project's base (KF-171). Every base of Kirana UI's registry has its provider as the
+ * `direction` item, a `DirectionProvider` whatever the library calls it (React Aria's
+ * `I18nProvider`, Ark UI's `LocaleProvider`).
+ */
+export const direction = (base: string | undefined) =>
+  `dir="rtl" is on <html>: give ${LIBRARIES[base ?? ""] ?? "your components' library"} the direction too, which it reads from a provider: wrap the app in the registry's DirectionProvider (kirana-style ui add direction)`
 
 /** The design's axes as `<html>` attributes. */
 export const attributesOf = (
@@ -568,7 +585,7 @@ export async function runPreset(
     write(
       `by hand: set <html>'s attributes, as no layout or HTML page renders it: ${attributeList(attributes)}\n`
     )
-  if (asked.dir === "rtl") write(`by hand: ${DIRECTION}\n`)
+  if (asked.dir === "rtl") write(`by hand: ${direction(next.base)}\n`)
 
   const commands = packageCommands(
     added,
