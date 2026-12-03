@@ -162,7 +162,7 @@ Chakra UI, under the same MIT License): its part names, the states of its Field 
 getters each part merges and the `open` and `closed` its presence writes.
 
 The React Aria vocabulary's component names, state names, selectors and descriptions come from
-`react-aria-components` 1.22.1, Copyright 2019 Adobe, used under the Apache License 2.0, whose full
+`react-aria-components` 1.23.0, Copyright 2019 Adobe, used under the Apache License 2.0, whose full
 text ships in this package as `licenses/react-aria-components.txt`. They are reorganised here as
 condition keys; the selectors and descriptions are otherwise as React Aria writes them.
 

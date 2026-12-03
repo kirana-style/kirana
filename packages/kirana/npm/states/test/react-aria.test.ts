@@ -3,7 +3,14 @@ import * as Aria from "react-aria-components"
 import { describe, expect, it } from "vite-plus/test"
 
 import * as states from "../src/react-aria.ts"
-import { Button, ListBoxItem, ProgressBar } from "../src/react-aria.ts"
+import {
+  Button,
+  ListBoxItem,
+  ProgressBar,
+  ProgressListItem,
+  Wizard,
+  WizardStep,
+} from "../src/react-aria.ts"
 import { entries, SELECTOR } from "./entries.ts"
 
 // This suite runs under the Kirana Vite plugin, so the vocabulary is compiled exactly as an
@@ -28,6 +35,15 @@ describe("@kirana-style/states/react-aria", () => {
       '[data-selection-mode="multiple"]'
     )
     expect(ProgressBar.indeterminate).toBe(":not([aria-valuenow])")
+  })
+
+  it("follows the library's releases: 1.23's wizard and progress list", () => {
+    expect(Wizard.orientation.vertical).toBe('[data-orientation="vertical"]')
+    expect([WizardStep.current, WizardStep.completed]).toEqual([
+      "[data-current]",
+      "[data-completed]",
+    ])
+    expect(ProgressListItem.completed).toBe("[data-completed]")
   })
 
   it("compiles as condition keys", () => {
