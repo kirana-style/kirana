@@ -659,7 +659,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     const written = read(solid, "src/components/ui/close.tsx")
     expect(written).toMatch(/^\/\* Icons drawn from Remix Icon, /)
     expect(written).toContain(
-      'export const C = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M1 1"/></svg>'
+      'export const C = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 1"/></svg>'
     )
     expect(written).not.toContain("icon-placeholder")
   })
@@ -726,7 +726,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     expect(written).toContain('import { LucideSearch } from "@lucide/angular"')
     expect(written).toContain("imports: [LucideSearch]")
     expect(written).toContain(
-      '<svg lucideSearch></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M1 1" /></svg>'
+      '<svg lucideSearch></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 1" /></svg>'
     )
     expect(read(angular, "src/components/ui/spinner.ts")).toContain(
       '@Component({\n  selector: "svg[kuiSpinner]",\n  host: { viewBox: "0 0 24 24", fill: "none", role: "status" },\n  template: `<svg:path d="M2 2" />`,\n})'

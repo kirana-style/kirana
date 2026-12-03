@@ -234,6 +234,12 @@ the file keeps the library's licence notice in a comment. An Angular component
 gets the `<svg>` in its template in place of the placeholder directive, which is
 dropped from its imports.
 
+- An inline `<svg>` is decorative, as a library's own icon component is: it is
+  hidden from screen readers unless the placeholder gives it a name or a role.
+- A package's icon is imported under the name the package exports. Vue's
+  Phosphor package names `CaretDownIcon` `PhCaretDown`; Svelte's has an icon
+  Phosphor renamed only under its new name.
+
 On Angular, Lucide's icon is `@lucide/angular`'s component on the same
 element, `<svg lucideSearch>`, which joins the component's imports in place of
 the placeholder directive; an icon that package does not have yet is drawn
