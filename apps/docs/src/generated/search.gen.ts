@@ -1572,7 +1572,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Themes and modes",
     "section": "tokens",
     "heading": "Modes",
-    "text": "gives you three handles that set : Put it on the root element , not the body: the root decides the page's canvas and scrollbars, and an iframe whose root scheme differs from its frame gets an opaque backdrop. With every colour written as a pair , that single declaration is the whole dark-mode implementation. needs no JavaScript at all. A three-way switch is then ordinary state:"
+    "text": "gives you three handles that set : Put it on the root element , not the body: the root decides the page's canvas and scrollbars, and an iframe whose root scheme differs from its frame gets an opaque backdrop. With every colour written as a pair , that single declaration is the whole dark-mode implementation. needs no JavaScript at all. A three-way switch is then ordinary state: A design system installed with already sets the scheme: its styles ( ) read on the root, and its own colour-mode switch writes that attribute. In such a project, switch the attribute and leave out the handles; they are for a project that wrote its own design system."
   },
   {
     "id": "/docs/tokens/themes-and-modes#themes",

@@ -32,29 +32,45 @@ borrows from all three:
    `import { props as styleProps } from "@kirana-style/core"` then `<Menu.Popup {...styleProps(styles.popup, sx)} />`.
    Do not also write `className` or `style` on that element. Where a part cannot take props, style
    it from an ancestor you render (`select`), or read its state from a parent (a relation).
-5. **Dark mode lives in tokens.** Give a colour token both values as a `light-dark()` pair, and switch
+5. **A headless library's state is its typed key, never a hand-written attribute.**
+   `import { Switch } from "@kirana-style/states/base-ui"`, then
+   `backgroundColor: { base: muted, [Switch.Root.checked]: primary }`; each library has its module
+   (the table under "Where new things go"). A key is checked; an attribute string is not:
+
+   | Written as              | `kirana-style check` | `tsc`                     | ESLint |
+   | ----------------------- | -------------------- | ------------------------- | ------ |
+   | `[Switch.Root.chekced]` | error                | error ("Did you mean …?") | error  |
+   | `"[data-chekced]"`      | passes               | passes                    | passes |
+
+   A component `ui add` installed for one design may hold attribute strings and literal sizes: it is
+   written out for that design. A style of the project's own uses the keys and the scales.
+
+6. **Dark mode lives in tokens.** Give a colour token both values as a `light-dark()` pair, and switch
    modes with `mode.light` / `mode.dark` / `mode.system` on the root element. A
-   `prefers-color-scheme` condition ignores the mode the page chose.
-6. **Prefer a finite set over a runtime value.** `tone === "danger" ? styles.danger : styles.calm` or a
+   `prefers-color-scheme` condition ignores the mode the page chose. A design system installed with
+   `kirana-style ui init` already sets the scheme from `data-mode` on `<html>`
+   (`lib/kirana/document.ts`): switch that attribute, not both. The handles are for a project that
+   wrote its own.
+7. **Prefer a finite set over a runtime value.** `tone === "danger" ? styles.danger : styles.calm` or a
    `recipe()` variant compiles to static classes. A value only known at runtime
    (`(w) => css({ width: w })`) becomes a custom property and an inline `style` (`dynamic-bridged`);
    keep that for continuous values.
-7. **Everything in a style is static.** Keys, spreads and token values must be known at build time;
+8. **Everything in a style is static.** Keys, spreads and token values must be known at build time;
    imports must resolve. The compiler reports what it cannot evaluate instead of guessing. A helper
    that computes a value is fine: default parameters, optional values, `in`, and `Object.entries`,
    `Object.fromEntries` and `.map()` with a callback written in place all run at build time. A whole
    style built from data (`css(Object.fromEntries(rows))`) is `not-evaluable`: write the
    declarations out. So is a call of a helper whose every `return` is an object, when its body is
    more than one `return` or calls a string method (`.split()`): the error names where it stopped.
-8. **Name the longhands you set** and prefer logical properties (`paddingInline`, `marginBlockStart`).
+9. **Name the longhands you set** and prefer logical properties (`paddingInline`, `marginBlockStart`).
    A font size goes with its line height.
-9. **A ladder decides what wins, not specificity or source order.** Every rule is one class. More
-   conditions win, then the narrower declaration (`paddingTop` beats `padding`, in either order).
-   When two states can match together with different values, nest the winner inside the other:
-   `backgroundColor: { '[aria-invalid="true"]': { base: red, "[data-checked]": blue } }`, or list
-   the pair in `conditions.exclusive` when they never match together. Never turn
-   `ambiguous-precedence` off: it hides real bugs.
-10. **Animate the property you set.** `translate`, `scale` and `rotate` are properties of their own:
+10. **A ladder decides what wins, not specificity or source order.** Every rule is one class. More
+    conditions win, then the narrower declaration (`paddingTop` beats `padding`, in either order).
+    When two states can match together with different values, nest the winner inside the other:
+    `backgroundColor: { '[aria-invalid="true"]': { base: red, "[data-checked]": blue } }`, or list
+    the pair in `conditions.exclusive` when they never match together. Never turn
+    `ambiguous-precedence` off: it hides real bugs.
+11. **Animate the property you set.** `translate`, `scale` and `rotate` are properties of their own:
     `transitionProperty: "translate"`, not `"transform"`, which does not cover them.
 
 ## What the compiler does not catch

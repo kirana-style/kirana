@@ -3780,6 +3780,12 @@ const [scheme, setScheme] = useState<"system" | "light" | "dark">("system")
 <html sx={mode[scheme]}>
 ```
 
+A design system installed with `kirana-style ui init` already sets the scheme:
+its `<html>` styles (`lib/kirana/document.ts`) read `data-mode` on the root, and
+its own colour-mode switch writes that attribute. In such a project, switch the
+attribute and leave out the handles; they are for a project that wrote its own
+design system.
+
 ## Themes
 
 `defineTheme` overrides variable tokens for a subtree:
