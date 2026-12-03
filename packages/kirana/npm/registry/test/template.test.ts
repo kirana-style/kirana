@@ -184,7 +184,7 @@ describe("KRN-DX-029 a project from one of Kirana's examples", () => {
       "createRoot(document.body)\n"
     )
     expect(() => writeExample(new Map(), directory, "0.4.0")).toThrow(
-      `${directory} is not empty: name a new directory`
+      `${directory} is not empty (it holds package.json, src): name a new directory`
     )
     const bare = path.join(root, "bare")
     writeExample(
@@ -381,9 +381,12 @@ async function initIn(
     fetch?: typeof fetch
     fails?: true
     modules?: string
+    /** Writes into the folder before `init` runs. */
+    prepare?: (cwd: string) => void
   }
 ) {
   const cwd = mkdtempSync(path.join(root, "projects-"))
+  options.prepare?.(cwd)
   const ran: [string, string][] = []
   let text = ""
   const code = await main(
@@ -948,6 +951,69 @@ describe("KF-150 ui init --template runs under Deno, and a failed install says h
   })
 })
 
+describe("KF-170 ui init --template in a cloned repository", () => {
+  /** `init --template <archive> app` in a folder `prepare` filled first. */
+  const into = async (
+    files: Record<string, string>,
+    prepare: (app: string) => void
+  ) => {
+    const archive = path.join(
+      mkdtempSync(path.join(root, "archives-")),
+      "shop.tgz"
+    )
+    writeFileSync(archive, packed(files))
+    return initIn(["--template", archive, "app"], {
+      env: PNPM,
+      fails: true,
+      prepare: (cwd) => {
+        mkdirSync(path.join(cwd, "app"))
+        prepare(path.join(cwd, "app"))
+      },
+    })
+  }
+
+  it("writes the template beside a clone's .git and an agent's folder, its README titled by {name}", async () => {
+    const started = await into(
+      { ...SINGLE, "README.md": "# {name}\n" },
+      (app) => {
+        mkdirSync(path.join(app, ".git"))
+        writeFileSync(path.join(app, ".git/HEAD"), "ref: refs/heads/main\n")
+        mkdirSync(path.join(app, ".claude"))
+        writeFileSync(path.join(app, ".claude/settings.json"), "{}")
+      }
+    )
+    const app = path.join(started.cwd, "app")
+    expect(readFileSync(path.join(app, "README.md"), "utf8")).toBe("# app\n")
+    expect(readFileSync(path.join(app, ".git/HEAD"), "utf8")).toBe(
+      "ref: refs/heads/main\n"
+    )
+    expect(existsSync(path.join(app, ".claude/settings.json"))).toBe(true)
+  })
+
+  it("stops on anything else, and on a kept folder the template writes into, naming them", async () => {
+    const own = await into(SINGLE, (app) => {
+      mkdirSync(path.join(app, ".git"))
+      writeFileSync(path.join(app, "notes.md"), "mine\n")
+    })
+    expect(own.code).toBe(1)
+    expect(own.text).toContain(
+      "is not empty (it holds notes.md): name a new directory"
+    )
+    const editor = await into(
+      { ...SINGLE, ".vscode/settings.json": "{}" },
+      (app) => {
+        mkdirSync(path.join(app, ".vscode"))
+        writeFileSync(path.join(app, ".vscode/settings.json"), "{ mine }")
+      }
+    )
+    expect(editor.code).toBe(1)
+    expect(editor.text).toContain("is not empty (it holds .vscode)")
+    expect(
+      readFileSync(path.join(editor.cwd, "app/.vscode/settings.json"), "utf8")
+    ).toBe("{ mine }")
+  })
+})
+
 describe("KF-153 ui init --template writes a template's commands in the package manager's words", () => {
   const README = [
     "{manager} install",
@@ -957,6 +1023,14 @@ describe("KF-153 ui init --template writes a template's commands in the package 
     "then {run}",
     "{packageManager} and {other} stay",
   ].join("\n")
+
+  it("names the project in {name}, as its package.json is named (KF-173)", () => {
+    expect(substitute("# {name}\n{run} dev in {name}", "npm", "shop")).toBe(
+      "# shop\nnpm run dev in shop"
+    )
+    // Without a name, the placeholder stays.
+    expect(substitute("# {name}", "npm")).toBe("# {name}")
+  })
 
   it("names each package manager's script, binary and package runner", () => {
     expect(substitute(README, "pnpm").split("\n")).toEqual([

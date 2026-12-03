@@ -111,13 +111,42 @@ export async function fetchExample(
   return found
 }
 
-/** Writes the files into `directory`, which must be new or empty. */
+/**
+ * What a folder may already hold for a template to be written into it (KF-170): a clone's `.git`,
+ * and what an editor or a coding agent puts in a folder it opens, so that a repository created on
+ * GitHub, cloned and opened can take a template in place (`init --template <name> .`).
+ */
+const KEPT = new Set([
+  ".git",
+  ".agents",
+  ".claude",
+  ".codex",
+  ".cursor",
+  ".gemini",
+  ".idea",
+  ".vscode",
+  ".zed",
+  ".DS_Store",
+])
+
+/**
+ * Writes the files into `directory`, which must be new or hold nothing but `KEPT` entries the files
+ * do not write into: never a file of the project's is replaced.
+ */
 function writeFiles(
   files: ReadonlyMap<string, Uint8Array>,
   directory: string
 ): void {
-  if (existsSync(directory) && readdirSync(directory).length > 0)
-    throw new RegistryError(`${directory} is not empty: name a new directory`)
+  if (existsSync(directory)) {
+    const written = new Set([...files.keys()].map((name) => name.split("/")[0]))
+    const blocking = readdirSync(directory)
+      .filter((entry) => !KEPT.has(entry) || written.has(entry))
+      .sort()
+    if (blocking.length > 0)
+      throw new RegistryError(
+        `${directory} is not empty (it holds ${blocking.join(", ")}): name a new directory`
+      )
+  }
   for (const [name, body] of files) {
     const file = path.join(directory, name)
     mkdirSync(path.dirname(file), { recursive: true })
@@ -235,16 +264,29 @@ function ignoredBuilds(directory: string): boolean {
  * A template's text with `{manager}`, `{run}`, `{exec}` and `{dlx}` in the package manager's own
  * spelling (KF-153): `{run} dev` is `pnpm dev` under pnpm and `deno task dev` under Deno. The space
  * after a placeholder is the command's, so `{exec} kirana-style` is `deno run -A npm:kirana-style`.
+ * `{name}` is the project's name, as its `package.json` gets it (KF-173): `# {name}` titles a README.
  */
-export function substitute(text: string, manager: Manager): string {
+export function substitute(
+  text: string,
+  manager: Manager,
+  project?: string
+): string {
   return text.replace(
-    /\{(manager|run|exec|dlx)\}( ?)/g,
-    (_, name: "manager" | "run" | "exec" | "dlx", space: string) =>
-      name === "manager"
-        ? `${manager}${space}`
-        : space === ""
-          ? COMMANDS[manager][name].trimEnd()
-          : COMMANDS[manager][name]
+    /\{(manager|run|exec|dlx|name)\}( ?)/g,
+    (
+      found: string,
+      name: "manager" | "run" | "exec" | "dlx" | "name",
+      space: string
+    ) =>
+      name === "name"
+        ? project === undefined
+          ? found
+          : `${project}${space}`
+        : name === "manager"
+          ? `${manager}${space}`
+          : space === ""
+            ? COMMANDS[manager][name].trimEnd()
+            : COMMANDS[manager][name]
   )
 }
 
@@ -469,7 +511,8 @@ export async function startTemplate(
     throw new RegistryError(
       `${url.href}: kirana-template.project in its package.json is ${JSON.stringify(project)}, not a folder of it with a package.json`
     )
-  // The files whose text names the package manager's commands: its README unless it lists them.
+  // The files whose text names the package manager's commands or the project: its README unless it
+  // lists them.
   const listed = (manifest["kirana-template"] as { substitute?: unknown })
     ?.substitute
   if (
@@ -514,7 +557,11 @@ export async function startTemplate(
       files.set(
         name,
         new TextEncoder().encode(
-          substitute(new TextDecoder().decode(text), manager)
+          substitute(
+            new TextDecoder().decode(text),
+            manager,
+            manifest.name as string
+          )
         )
       )
   }

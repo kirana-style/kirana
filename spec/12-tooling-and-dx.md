@@ -316,7 +316,10 @@ change it cannot make safely MUST be printed as a step to do by hand. Every chan
 anything is written, and `--dry-run` writes and installs nothing. Exit 1 when a document cannot be
 read or the setup cannot be written, 2 for an unknown option or settings it cannot use. With
 `--template <example> [directory]` it MUST first write one of Kirana's examples, as the release
-being run has it, into a new or empty directory (the example's name by default): the release's
+being run has it, into a new or empty directory (the example's name by default; a directory that
+holds only `.git` and the folders editors and coding agents keep, `.agents`, `.claude`, `.codex`,
+`.cursor`, `.gemini`, `.idea`, `.vscode`, `.zed`, counts as empty while the template writes nothing
+into them, and any other entry stops it, named; KF-170): the release's
 source archive read once, the example's `package.json` named after the directory with every
 `@kirana-style/*` package and `kirana-style` at the release's version. `--template @namespace/name`
 MUST instead read that registry's `templates/index.json` (the document its URL template gives for
@@ -332,7 +335,8 @@ when nothing says which runs); `kirana-template.project` names the folder `init`
 root by default) and is dropped. In the root `README.md`, or in the files `kirana-template.substitute`
 lists (each one of the archive's, else exit 1), `{manager}`, `{run}`, `{exec}` and `{dlx}` MUST
 become the installing package manager's name and its own words for running a script, a binary the
-project installed, and a package it does not install (`pnpm`, `pnpm exec`, `pnpm dlx`; KF-153). The template is installed at its root with the package manager its
+project installed, and a package it does not install (`pnpm`, `pnpm exec`, `pnpm dlx`; KF-153), and
+`{name}` the project's name, as its `package.json` gets it (KF-173). The template is installed at its root with the package manager its
 `packageManager` names, else the running one, and `init` then goes on in that folder as in any
 project, its `--preset`, `--pointer`, `--rtl` and `--registry` included (KF-108). A failed install
 MUST stop it (exit 1), naming the directory and the command line that goes on: the install again,
