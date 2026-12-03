@@ -80,6 +80,15 @@ npx @kirana-style/registry init --template @acme/vite-react--turbo my-app --regi
 npx @kirana-style/registry init --template https://acme.dev/r/templates/shop.tgz
 ```
 
+To set up a repository you already created and cloned, name its folder as `.`.
+A folder that holds only the clone's git data and what an editor or a coding
+agent keeps there takes the template; anything else stops it, named, so none of
+your files is replaced.
+
+```bash
+npx @kirana-style/registry init --template vite-react .
+```
+
 `init` unpacks the template, installs it with the package manager you ran it
 with, written as the root's `packageManager` where the template asks, and goes on
 in the app the template names (`apps/web` in a workspace) as in any project.

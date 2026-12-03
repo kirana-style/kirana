@@ -455,6 +455,9 @@ with the package manager that installs the template:
 | `{dlx} giget`       | `npx giget`   | `pnpm dlx giget`   | `yarn dlx giget` | `bunx giget`  | `deno run -A npm:giget`  |
 | `{manager} install` | `npm install` | `pnpm install`     | `yarn install`   | `bun install` | `deno install`           |
 
+`{name}` in the same files is the project's name, the one its `package.json` gets
+from the folder: `# {name}` titles the README after the project.
+
 One archive then serves every package manager; keep `files` for archives that
 differ in more than their text, such as pnpm's `pnpm-workspace.yaml`.
 
