@@ -37,9 +37,11 @@ function memberReads(program: Node, declarator: Node): Set<string> | undefined {
       else if (parent.property.type === "Literal")
         reads.add(String(parent.property.value))
       else escapes = true
-    } else if (
-      !(parent.type === "Property" && parent.key === node && !parent.computed)
-    )
+    } else if (!(
+      parent.type === "Property" &&
+      parent.key === node &&
+      !parent.computed
+    ))
       escapes = true
   })
   return escapes ? undefined : reads
