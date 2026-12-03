@@ -1158,6 +1158,51 @@ describe("kirana command", () => {
     expect(output).toContain("kirana")
   })
 
+  it("checks the workspace's packages, or the folder under the configuration above, given no path (KF-172)", async () => {
+    const quiet = '{"diagnostics":{"dynamic-bridged":"off"}}'
+    const root = project({
+      "package.json": '{"name":"workspace"}',
+      "apps/web/kirana.config.json": quiet,
+      "apps/web/src/a.tsx": INPUT,
+      "packages/ui/kirana.config.json": "{}",
+      "packages/ui/src/a.tsx": INPUT,
+      "node_modules/dep/kirana.config.json": "{}",
+      "dist/kirana.config.json": "{}",
+      ".cache/kirana.config.json": "{}",
+      // Four folders down is as deep as it looks.
+      "a/b/c/d/e/kirana.config.json": "{}",
+    })
+    let output = ""
+    const write = (text: string) => (output += text)
+    // At the root, which has no configuration: each package that has one, with its own.
+    expect(await main(["check"], root, write)).toBe(0)
+    expect(output).toContain(
+      `${path.join("apps", "web", "kirana.config.json")}: ${path.join("apps", "web")}\n0 diagnostic(s)`
+    )
+    expect(output).toContain(
+      `${path.join("packages", "ui", "kirana.config.json")}: ${path.join("packages", "ui")}\n`
+    )
+    expect(output).toContain("1 diagnostic(s), 0 error(s)")
+    for (const skipped of [
+      "node_modules",
+      "dist",
+      ".cache",
+      path.join("a", "b"),
+    ])
+      expect(output).not.toContain(skipped)
+    // In a folder of a package: the configuration above it.
+    output = ""
+    await main(["check"], path.join(root, "apps", "web", "src"), write)
+    expect(output).toContain(
+      `${path.join("..", "kirana.config.json")}: .\n0 diagnostic(s)`
+    )
+    // No configuration anywhere: the folder, with the defaults.
+    const bare = project({ "src/a.tsx": INPUT })
+    output = ""
+    await main(["check"], bare, write)
+    expect(output).toContain("1 diagnostic(s), 0 error(s)")
+  })
+
   it("reads each path's own configuration, or the one --config names (KF-003)", async () => {
     const quiet = '{"diagnostics":{"dynamic-bridged":"off"}}'
     const root = project({
@@ -1264,9 +1309,9 @@ describe("kirana command", () => {
         new Error("Cannot find package 'zod' imported from x.ts")
       ).message
     ).toBe("loading x.ts: zod not found")
-    // Anything else still throws.
+    // Anything else still throws: an engine error, in a project whose configuration loads.
     await expect(
-      main(["check"], path.join(root, "src"), write, {
+      main(["check"], project({ "src/a.ts": "export const x = 1\n" }), write, {
         runCli: () => {
           throw new Error("engine")
         },

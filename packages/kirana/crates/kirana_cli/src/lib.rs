@@ -292,8 +292,23 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
             }
             exit_code(&diagnostics)
         }
-        Command::Check { paths, format, max_warnings, stats, .. } => {
-            let (diagnostics, sources) = project.compile_paths(&paths);
+        Command::Check { mut paths, format, max_warnings, stats, .. } => {
+            // No path: the project, as `report` reads it (KF-172). It checked nothing before, and said
+            // "0 diagnostic(s)" as a clean project does.
+            let given = !paths.is_empty();
+            if !given {
+                paths.push(project.root().to_path_buf());
+            }
+            let tree = project.compile_tree(&paths);
+            if tree.checked == 0 && format == Format::Human {
+                let place = if given {
+                    paths.iter().map(|path| path.display().to_string()).collect::<Vec<_>>().join(", ")
+                } else {
+                    "the project".to_owned()
+                };
+                let _ = writeln!(out, "nothing checked: no script or component under {place}");
+            }
+            let (diagnostics, sources) = (tree.diagnostics, tree.sources);
             print_diagnostics(out, &diagnostics, format, &sources, colour);
             if stats {
                 let work = project.work();

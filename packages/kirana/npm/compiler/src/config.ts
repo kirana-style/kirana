@@ -40,7 +40,8 @@ export const importFile = new Function(
 export type ImportFile = (url: string) => Promise<unknown>
 
 /** The configuration file in `root`, if any. */
-function findConfigFile(root: string): string | undefined {
+/** The configuration file in `root` itself, by the names Kirana reads. */
+export function findConfigFile(root: string): string | undefined {
   return CANDIDATES.map((name) => path.join(root, name)).find((file) =>
     existsSync(file)
   )

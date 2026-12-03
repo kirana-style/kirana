@@ -540,6 +540,30 @@ fn migration_reports_what_it_cannot_do() {
 
 /// `check --stats`: what the engine did, for E-02 and KRN-PERF-002.
 #[test]
+fn check_without_a_path_checks_the_project_and_says_when_it_checked_nothing() {
+    // KF-172: no path used to check nothing, and printed what a clean project prints.
+    let root = temp(&[("src/broken.tsx", BROKEN)]);
+    let config = format!(r#"{{"root":{:?}}}"#, root.to_string_lossy());
+    let (code, output) = run(&["--config-json", &config, "check"]);
+    assert_eq!(code, 1, "{output}");
+    assert!(!output.contains("nothing checked"), "{output}");
+
+    let empty = temp(&[("README.md", b"# empty\n")]);
+    let config = format!(r#"{{"root":{:?}}}"#, empty.to_string_lossy());
+    let (code, output) = run(&["--config-json", &config, "check"]);
+    assert_eq!(code, 0, "{output}");
+    assert!(output.starts_with("nothing checked: no script or component under the project\n"), "{output}");
+    let named = empty.to_string_lossy().into_owned();
+    let (_, output) = run(&["--config-json", &config, "check", &named]);
+    assert!(output.starts_with(&format!("nothing checked: no script or component under {named}\n")), "{output}");
+    // JSON stays a list.
+    let (_, output) = run(&["--config-json", &config, "check", "--format", "json"]);
+    assert_eq!(output.trim(), "[]");
+    fs::remove_dir_all(root).unwrap();
+    fs::remove_dir_all(empty).unwrap();
+}
+
+#[test]
 fn check_reports_how_much_work_it_did() {
     let root = temp(&[
         ("src/styled.tsx", STYLE),

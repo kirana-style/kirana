@@ -5,7 +5,7 @@
  * runs the native command line, or the language server for `kirana-style lsp`.
  */
 import { spawnSync } from "node:child_process"
-import { statSync } from "node:fs"
+import { readdirSync, statSync } from "node:fs"
 import path from "node:path"
 import { createInterface } from "node:readline/promises"
 import type { Readable, Writable } from "node:stream"
@@ -13,6 +13,7 @@ import type { Readable, Writable } from "node:stream"
 import {
   ConfigLoadError,
   findConfigAbove,
+  findConfigFile,
   resolveConfig,
   resolveConfigFile,
 } from "./config.ts"
@@ -241,7 +242,26 @@ async function runGrouped(
     return emit(write, run(json, every))
   }
   const own = await resolveConfig(cwd)
-  if (paths.length === 0) return emit(write, run(own.json, args))
+  if (paths.length === 0) {
+    // `check` with no path and no configuration here (KF-172): the folder under the configuration
+    // above it, else, at a workspace's root, each package of it that has one, each with its own.
+    // Before, it checked nothing and said "0 diagnostic(s)" as a clean project does.
+    const workspace =
+      command === "check" && own.file === undefined
+        ? findConfigAbove(cwd) === undefined
+          ? configuredBelow(cwd)
+          : ["."]
+        : []
+    if (workspace.length > 0)
+      return runGrouped(
+        [command, ...args, ...workspace],
+        cwd,
+        write,
+        binding,
+        colour
+      )
+    return emit(write, run(own.json, args))
+  }
   // Each path's configuration file, or undefined for the working directory's.
   const groups = new Map<string | undefined, number[]>()
   for (const [index, entry] of paths.entries()) {
@@ -286,6 +306,31 @@ async function runGrouped(
   }
   if (asJson && groups.size > 1) write(`${JSON.stringify(answers, null, 2)}\n`)
   return code
+}
+
+/**
+ * The folders under `root` that have a `kirana.config.*` of their own, outside installed packages,
+ * build output and hidden folders, a workspace's apps and packages (`apps/web`, `packages/ui`), none
+ * looked for inside one that has (KF-172).
+ */
+function configuredBelow(root: string, depth = 4): string[] {
+  const found: string[] = []
+  const walk = (directory: string, left: number) => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      if (
+        !entry.isDirectory() ||
+        entry.name.startsWith(".") ||
+        entry.name === "node_modules" ||
+        entry.name === "dist"
+      )
+        continue
+      const inner = path.join(directory, entry.name)
+      if (findConfigFile(inner)) found.push(path.relative(root, inner))
+      else if (left > 1) walk(inner, left - 1)
+    }
+  }
+  walk(root, depth)
+  return found.sort()
 }
 
 function emit(
