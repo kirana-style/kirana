@@ -63,6 +63,9 @@ pub struct Tree {
     /// Each Angular component (D-068), its `.ts` file or its `.html` template: its module and the
     /// diagnostics in it, which `diagnostics` already holds as the script's.
     pub angular: Vec<(PathBuf, Module, Vec<Diagnostic>)>,
+    /// How many scripts and components it compiled: none tells a check of nothing apart from a clean
+    /// one (KF-172).
+    pub checked: usize,
 }
 
 impl Project {
@@ -89,7 +92,7 @@ impl Project {
             collect_sources(path, &mut angular, &["ts", "html"]);
         }
         self.walked.store(true, std::sync::atomic::Ordering::Relaxed);
-        let mut tree = Tree::default();
+        let mut tree = Tree { checked: files.len() + components.len(), ..Tree::default() };
         // Only each module's diagnostics are kept: its code and source map, which a check never
         // reads, would otherwise be held for every module until the last compiles, and the map is
         // not written at all.

@@ -229,7 +229,15 @@ kirana-style check src --format github --max-warnings 0
 ```
 
 It walks the paths you give it, skipping `node_modules`, `dist`, dotfiles and
-`.d.ts` files, and compiles:
+`.d.ts` files. With none, it walks the project:
+
+- the folder `kirana-style check` runs in, with the configuration there or the
+  nearest one above it;
+- at a workspace's root, which has no configuration of its own, each package
+  that has one (`apps/web`, `packages/ui`), each read with its own.
+
+A check that finds no script or component to compile says so above its count,
+so a check of nothing never reads as a clean project. It compiles:
 
 - each script as a module;
 - each Vue, Svelte and Astro component as the build does: every script block,
