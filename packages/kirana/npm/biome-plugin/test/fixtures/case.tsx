@@ -35,6 +35,21 @@ export const Nested = () => (
   </div>
 )
 
+// A spread on another element, inside an attribute's value, replaces nothing here (KF-168).
+export const Inside = () => (
+  <List
+    style={s}
+    asChild={(child) => <ul {...child()} {...styleProps(styles.a)} />}
+  />
+)
+export const Read = ({ sx }) => (
+  <Toaster
+    className={styleProps(styles.a, sx).className}
+    style={s}
+    icons={{ success: <Icon {...styleProps(styles.a)} /> }}
+  />
+)
+
 export const Last = ({ sx }) => <div sx={[styles.a, sx]} />
 export const Handed = ({ sx, className }) => (
   <div sx={[styles.a, sx, className]} />
