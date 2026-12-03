@@ -260,7 +260,9 @@ text as React reads it, and the imports and their names sorted; for scripts, JSO
 Less, and the markup of Vue, Svelte, Astro and Angular components (each script and style block, each
 expression, an Angular component's inline `template`). Any other file, or one its kind cannot read,
 is compared byte for byte. `--dry-run` writes and installs nothing. Each icon placeholder MUST be drawn with
-the project's icon library (KRN-DX-033); a placeholder that names no icon for the library stops the
+the project's icon library (KRN-DX-033), under the name its package exports (Vue's Phosphor
+`Ph<Name>`, Svelte's the new name of a renamed icon; KF-167); an icon written inline MUST carry
+`aria-hidden="true"` unless the placeholder gives it a name or a role (KF-169); a placeholder that names no icon for the library stops the
 command, and so does one that names its icons at run time (KF-148), at its file and line, unless the
 item keeps the placeholder. A base on another runtime than the project's (KF-134) MUST stop the command before
 anything is written, naming the runtime the base needs (KRN-DX-022), the project's, and the item's

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test"
 import {
   checkedNames,
   iconProblems,
+  PHOSPHOR_RENAMED,
   inlineNames,
   isPlaceholderImport,
   keepsPlaceholder,
@@ -196,6 +197,57 @@ describe("KRN-DX-033 icons on Svelte, Solid and Angular", () => {
     ])
   })
 
+  it("names Phosphor's icons as Vue's and Svelte's packages export them (KF-167)", () => {
+    const vue = resolveIcons("x", VUE, "vue", "phosphor")
+    expect(vue.packages).toEqual(["@phosphor-icons/vue"])
+    expect(vue.content).toContain(
+      'import { PhCaretDown } from "@phosphor-icons/vue"'
+    )
+    expect(vue.content).toContain('<PhCaretDown :sx="[select.icon]" />')
+    // phosphor-svelte has React's names, but not the old names of renamed icons.
+    expect(resolveIcons("x", SVELTE, "svelte", "phosphor").content).toContain(
+      "<XIcon sx={dialog.close} />"
+    )
+    const renamed = resolveIcons(
+      "x",
+      SVELTE.replace('phosphor="XIcon"', 'phosphor="ActivityIcon"'),
+      "svelte",
+      "phosphor"
+    )
+    expect(renamed.content).toContain(
+      'import { PulseIcon } from "phosphor-svelte"'
+    )
+    expect(renamed.content).toContain("<PulseIcon sx={dialog.close} />")
+    expect(PHOSPHOR_RENAMED.FileSearch).toBe("FileMagnifyingGlass")
+  })
+
+  it("hides an inlined icon from assistive technology unless the placeholder names it (KF-169)", () => {
+    const drawn = (attribute: string) =>
+      resolveIcons(
+        "x",
+        SVELTE.replace("sx={dialog.close}", `${attribute} sx={dialog.close}`),
+        "svelte",
+        "remixicon",
+        DRAWN
+      ).content
+    expect(drawn('aria-label="Close"')).toContain(
+      'viewBox="0 0 24 24" aria-label="Close" sx={dialog.close}>'
+    )
+    for (const attribute of [
+      'aria-label="Close"',
+      ':title="label"',
+      'v-bind:aria-labelledby="id"',
+      '[attr.aria-label]="label"',
+      'role="img"',
+      'aria-hidden="false"',
+    ])
+      expect(drawn(attribute), attribute).not.toContain('aria-hidden="true"')
+    // A name that only ends like one is not one.
+    expect(drawn('data-title="x"')).toContain(
+      'aria-hidden="true" data-title="x"'
+    )
+  })
+
   it("draws a library a framework has no package for inline, with its notice", () => {
     const remix = resolveIcons("x", SVELTE, "svelte", "remixicon", DRAWN)
     expect(remix.packages).toEqual([])
@@ -203,14 +255,14 @@ describe("KRN-DX-033 icons on Svelte, Solid and Angular", () => {
       /^<!-- Icons drawn from Remix Icon, https:\/\/remixicon\.com/
     )
     expect(remix.content).toContain(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" sx={dialog.close}><path d="M18 6 6 18" /></svg>'
+      '<svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" aria-hidden="true" sx={dialog.close}><path d="M18 6 6 18" /></svg>'
     )
     expect(remix.content).not.toContain("IconPlaceholder")
     // A size the placeholder gives wins over the data's.
     const huge = resolveIcons("x", SOLID, "solid", "hugeicons", DRAWN)
     expect(huge.content).toMatch(/^\/\* Icons drawn from Hugeicons, /)
     expect(huge.content).toContain(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="close" width="16"><path d="M18 6 6 18" /></svg>'
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" class="close" width="16"><path d="M18 6 6 18" /></svg>'
     )
     expect(huge.content).not.toContain("./icon-placeholder")
     expect(resolveIcons("x", SOLID, "solid", "lucide").content).toContain(
@@ -252,7 +304,7 @@ describe("KRN-DX-033 icons on Svelte, Solid and Angular", () => {
     expect(content).not.toContain("import { IconPlaceholder }")
     expect(content).toContain("imports: [SxDirective]")
     expect(content).toContain(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24"\n        [sx]="styles.icon"\n        data-label="a > b"><path d="M18 6 6 18" /></svg>'
+      '<svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" aria-hidden="true"\n        [sx]="styles.icon"\n        data-label="a > b"><path d="M18 6 6 18" /></svg>'
     )
     // Documentation and another <svg> stay as written.
     expect(content).toContain('<svg iconPlaceholder lucide="…">')
@@ -539,7 +591,7 @@ class B {}
       true
     )
     expect(tabler.content).toContain(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24"><path d="M18 6 6 18" /></svg>\n      <svg viewBox'
+      '<svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /></svg>\n      <svg viewBox'
     )
   })
 
@@ -604,11 +656,25 @@ class B {}
       new Map([["AIcon", odd]])
     )
     expect(content).toContain(
-      '@Component({ selector: "svg[a]", host: { viewBox: "0 0 1 1" }, template: `<svg:text>\\`\\${a}\\\\</svg:text>` })'
+      '@Component({ selector: "svg[a]", host: { viewBox: "0 0 1 1", "aria-hidden": "true" }, template: `<svg:text>\\`\\${a}\\\\</svg:text>` })'
     )
     expect(content).toContain(
       'import { Component, Directive } from "@angular/core"'
     )
+    // A host that names the icon keeps it for assistive technology (KF-169).
+    const labelled = component.replace(
+      'iconPlaceholder: "",',
+      'iconPlaceholder: "", "[attr.aria-label]": "label",'
+    )
+    expect(
+      resolveIcons(
+        "x",
+        labelled,
+        "angular",
+        "lucide",
+        new Map([["AIcon", odd]])
+      ).content
+    ).not.toContain("aria-hidden")
     // Only names it writes: a host that is not an object, or names no placeholder, stays.
     const other =
       '@Component({ host: HOST, template: "" })\n@Directive({ host: { role: "x" } })\nclass C {}\n'
@@ -623,7 +689,7 @@ class A {}
 `
     const { content } = resolveIcons("x", tight, "angular", "lucide", DRAWN)
     expect(content).toContain(
-      '@Component({selector, host: { width: "24", viewBox: "0 0 24 24"}, template: `<svg:path d="M18 6 6 18" />`})'
+      '@Component({selector, host: { width: "24", viewBox: "0 0 24 24", "aria-hidden": "true"}, template: `<svg:path d="M18 6 6 18" />`})'
     )
     expect(content).toContain('import { Component } from "@angular/core"')
     expect(inlineNames(tight, "angular", "tabler")).toEqual([])

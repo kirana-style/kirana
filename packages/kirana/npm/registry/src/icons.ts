@@ -41,6 +41,35 @@ const plain = (icon: string, rest: string) => `<${icon}${rest} />`
 const INLINE = "inline"
 
 /**
+ * Phosphor's renamed icons, the old name to the new one: `@phosphor-icons/react` and
+ * `@phosphor-icons/vue` export both, `phosphor-svelte` 3 only the new (read from
+ * `@phosphor-icons/vue` 2.2.1's `PhPulse as PhActivity` exports, KF-167).
+ */
+export const PHOSPHOR_RENAMED: Record<string, string> = {
+  Activity: "Pulse",
+  ArchiveBox: "BoxArrowDown",
+  ArchiveTray: "TrayArrowDown",
+  Caduceus: "Asclepius",
+  CircleWavy: "Seal",
+  CircleWavyCheck: "SealCheck",
+  CircleWavyQuestion: "SealQuestion",
+  CircleWavyWarning: "SealWarning",
+  FileDotted: "FileDashed",
+  FileSearch: "FileMagnifyingGlass",
+  FolderDotted: "FolderDashed",
+  FolderNotch: "Folder",
+  FolderNotchMinus: "FolderMinus",
+  FolderNotchOpen: "FolderOpen",
+  FolderNotchPlus: "FolderPlus",
+  FolderSimpleDotted: "FolderSimpleDashed",
+  Lemniscate: "Infinity",
+  TextBolder: "TextB",
+}
+
+/** A placeholder's Phosphor name without React's `Icon` suffix (`CaretDownIcon` → `CaretDown`). */
+const phosphorBare = (icon: string) => icon.replace(/Icon$/, "")
+
+/**
  * shadcn/ui's table for React, and its counterparts for the other frameworks. On Angular, Lucide's
  * package is a component on the `<svg>` itself (`<svg lucideSearch>`), the placeholder's own place,
  * and draws the icons its exports have (`checkedNames`, read with the icons); Hugeicons' and Tabler's
@@ -106,6 +135,8 @@ const DRAWINGS: Record<
     phosphor: {
       packages: ["@phosphor-icons/vue"],
       imports: named("@phosphor-icons/vue"),
+      // `@phosphor-icons/vue` names its components `Ph<Name>` (KF-167).
+      name: (icon) => `Ph${phosphorBare(icon)}`,
       element: plain,
     },
     remixicon: {
@@ -137,6 +168,11 @@ const DRAWINGS: Record<
     phosphor: {
       packages: ["phosphor-svelte"],
       imports: named("phosphor-svelte"),
+      // `phosphor-svelte` has React's names, but not the old names of renamed icons (KF-167).
+      name: (icon) => {
+        const renamed = PHOSPHOR_RENAMED[phosphorBare(icon)]
+        return renamed === undefined ? icon : `${renamed}Icon`
+      },
       element: plain,
     },
     remixicon: INLINE,
@@ -464,8 +500,25 @@ function inlineSvg(icon: InlineIcon, rest: string): string {
     .filter(([name]) => !new RegExp(`(^|\\s)\\[?${name}\\]?=`).test(rest))
     .map(([name, value]) => ` ${name}="${value}"`)
     .join("")
-  return `<svg${own}${rest}>${icon.inner}</svg>`
+  const hidden = NAMED.test(rest) ? "" : ' aria-hidden="true"'
+  return `<svg${own}${hidden}${rest}>${icon.inner}</svg>`
 }
+
+/**
+ * Attributes that give an icon a name or say it is not decorative, written plain, bound
+ * (`:title`, `v-bind:`, `[attr.aria-label]`) or as a JSX expression: an inlined `<svg>` without
+ * one is hidden from assistive technology, as a library's own component is (KF-169).
+ */
+const NAMED_ATTRIBUTES = [
+  "aria-label",
+  "aria-labelledby",
+  "aria-hidden",
+  "title",
+  "role",
+]
+const NAMED = new RegExp(
+  `(^|\\s)(?::|v-bind:|\\[(?:attr\\.)?)?(?:${NAMED_ATTRIBUTES.join("|")})\\]?(?=[\\s=/>]|$)`
+)
 
 /** The opening `<svg …>` at `start`: its attributes and the index after its `>`, past quoted values. */
 function openingTag(
@@ -811,7 +864,11 @@ function hostDrawn(
     entries.some((entry) =>
       [name, `[${name}]`, `[attr.${name}]`].includes(entry.key)
     )
-  const attributes = icon.attributes
+  const attributes = [
+    ...icon.attributes,
+    // Hidden from assistive technology unless the part names the icon (KF-169).
+    ...(NAMED_ATTRIBUTES.some(sets) ? [] : [["aria-hidden", "true"] as const]),
+  ]
     .filter(([name]) => name !== "xmlns" && !sets(name))
     .map(([name, value]) => `${keyOf(name)}: "${value}"`)
   const kept = entries.flatMap((entry) =>
@@ -1060,12 +1117,17 @@ export function resolveIcons(
       kept = true
       continue
     }
-    used.add(icon)
-    text +=
-      content.slice(from, found.start) +
-      (drawing === INLINE
-        ? inlineSvg(inlineIcon(where, inline, library, icon), rest)
-        : drawing.element(icon, rest))
+    if (drawing === INLINE) {
+      used.add(icon)
+      text +=
+        content.slice(from, found.start) +
+        inlineSvg(inlineIcon(where, inline, library, icon), rest)
+    } else {
+      // The name the package exports, in the import and the element (KF-167).
+      const name = drawing.name?.(icon) ?? icon
+      used.add(name)
+      text += content.slice(from, found.start) + drawing.element(name, rest)
+    }
     from = found.end
   }
   text += content.slice(from)
