@@ -275,8 +275,18 @@ $ npx kirana-style ui add @acme/card
 @acme/card 1.0.0 · react/base
   + src/components/ui/card.tsx
 1 file(s) differ only in formatting (~): kept as the project has them
+format: npx prettier --write --ignore-unknown on 1 file(s)
 kirana-style.lock.json: 2 item(s) recorded
 ```
+
+`init` and `ui add` also format what they write, once the packages are in, so a
+new project passes its own format check and the files still read as installed:
+
+- with the formatter your project lists (Vite+, Biome, Oxfmt or Prettier), on
+  those files alone;
+- else with your `format` script;
+- a formatter you list but have not installed is named for you to run instead;
+- `--no-format` skips the step.
 
 A file whose code you changed is marked `!` and stops the command, as before:
 `--overwrite` replaces it, and keeps the ones you only reformatted. Scripts,
@@ -296,7 +306,7 @@ comes as one line with the command that prints it, from the project's root:
 ```
 
 `--no-check` skips the check, for a project whose configuration cannot load until
-its packages are installed.
+its packages are installed; `--no-format` skips the formatter.
 
 A font (`ui add font-lora`) is a package and the stylesheet that loads it, which
 `add` imports after Kirana's stylesheet.

@@ -136,7 +136,7 @@ const COMMANDS: readonly (readonly [string, readonly string[]])[] = [
       'pointer cursor) and --rtl (dir="rtl" on <html>), --no-pointer and --no-rtl',
       "take them off; --workspace <package> (from the workspace's root, as",
       "packages/ui) makes that package the project ui installs into, named in",
-      "the app's ui.workspace; --dry-run, --overwrite, --no-check",
+      "the app's ui.workspace; --dry-run, --overwrite, --no-check, --no-format",
     ],
   ],
   [
@@ -146,7 +146,7 @@ const COMMANDS: readonly (readonly [string, readonly string[]])[] = [
       "(ui.aliases, through tsconfig.json's paths), packages with its package",
       "manager, each recorded in kirana-style.lock.json; in an app whose",
       "ui.workspace names a package, into that package; --dry-run, --overwrite,",
-      "--no-check",
+      "--no-check, --no-format",
     ],
   ],
   [
@@ -230,6 +230,10 @@ const COMMANDS: readonly (readonly [string, readonly string[]])[] = [
 const NO_CHECK =
   "--no-check skips the kirana-style check a command runs on the scripts it wrote."
 
+/** What `init` and `add` take, which run the project's formatter on what they wrote (KF-165). */
+const NO_FORMAT =
+  "--no-format skips the project's formatter, which init and add run on what they wrote."
+
 const USAGE = `Usage: kirana-style ui <command>
        npx @kirana-style/registry <command>   (where no project has the package yet)
 
@@ -239,6 +243,7 @@ ${COMMANDS.map(
     `  ${command.padEnd(23)}${help.join(`\n${" ".repeat(25)}`)}\n`
 ).join("")}
 ${NO_CHECK}
+${NO_FORMAT}
 
 \`kirana-style ui <command> --help\` prints one command's help.
 `
@@ -249,7 +254,8 @@ function helpOf(name: string): string | undefined {
   if (found === undefined) return undefined
   const [command, help] = found
   const checks = help.some((line) => line.includes("--no-check"))
-  return `Usage: kirana-style ui ${command}\n\n${help.join("\n")}\n${checks ? `\n${NO_CHECK}\n` : ""}`
+  const formats = help.some((line) => line.includes("--no-format"))
+  return `Usage: kirana-style ui ${command}\n\n${help.join("\n")}\n${checks ? `\n${NO_CHECK}\n` : ""}${formats ? `${NO_FORMAT}\n` : ""}`
 }
 
 /**

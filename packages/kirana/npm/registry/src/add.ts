@@ -38,6 +38,7 @@ import {
   generateCommand,
   onSolid2,
   readProject,
+  formatterOf,
 } from "./project.ts"
 import type { Project, ReadFile } from "./project.ts"
 import { parseReference, read, RegistryError, registryOf } from "./read.ts"
@@ -601,6 +602,7 @@ export async function runAdd(
     "--dry-run",
     "--overwrite",
     "--no-check",
+    "--no-format",
   ])
   if (typeof parsed === "string") {
     write(`${parsed}\n`)
@@ -657,6 +659,14 @@ export async function runAdd(
   writePlaced(placed)
   writeEdits(app.root, fonts.edits)
   if (!installBoth(commands, project, app, write, options)) return 1
+  if (!parsed.flags.has("--no-format"))
+    formatWritten(
+      placed,
+      [{ root: app.root, files: fonts.edits.keys() }],
+      [project, app],
+      write,
+      options
+    )
   record(lockfile, planned, placed)
   writeLockfile(project.root, lockfile)
   write(`kirana-style.lock.json: ${planned.length} item(s) recorded\n`)
@@ -776,6 +786,64 @@ export function writeEdits(
   edits: ReadonlyMap<string, string>
 ): void {
   for (const [file, text] of edits) writeFileSync(path.join(root, file), text)
+}
+
+/** The most files one formatter command takes, so a long list stays under Windows' command length. */
+const FILES_PER_COMMAND = 50
+
+/**
+ * Lays out what `init` or `add` wrote as the project's formatter does (KF-165, D-108 amended): the
+ * files written and those `edited` (each relative to its root), by the first of `projects` that names a formatter, from its
+ * root. A file the formatter only re-laid out is recorded as the project has it (`current`), as
+ * KF-136 records one the project reformatted. A formatter that fails leaves the files as written,
+ * said; one that cannot run yet is named for the project to run.
+ */
+export function formatWritten(
+  placed: readonly Placed[],
+  edited: readonly { root: string; files: Iterable<string> }[],
+  projects: readonly Project[],
+  write: (text: string) => void,
+  options: Options
+): void {
+  const written = placed.filter(
+    (file) => file.state === "new" || file.state === "differs"
+  )
+  const files = written.map((file) => file.destination)
+  for (const { root, files: changed } of edited)
+    for (const file of changed) files.push(path.join(root, file))
+  if (files.length === 0) return
+  const project = projects.find((each) => formatterOf(each) !== undefined)
+  if (project === undefined) return
+  const { command, files: takesFiles, installed } = formatterOf(project)!
+  if (!installed) {
+    write(
+      `format: ${command} lays out what was written as the project's formatter does; ui add keeps a file that differs only in formatting\n`
+    )
+    return
+  }
+  write(
+    `format: ${command}${takesFiles ? ` on ${files.length} file(s)` : ""}\n`
+  )
+  const run = runOf(options)
+  const relative = files.map(
+    (file) => `"${path.relative(project.root, file).split(path.sep).join("/")}"`
+  )
+  const batches = takesFiles
+    ? Array.from(
+        { length: Math.ceil(relative.length / FILES_PER_COMMAND) },
+        (_, index) =>
+          `${command} ${relative
+            .slice(index * FILES_PER_COMMAND, (index + 1) * FILES_PER_COMMAND)
+            .join(" ")}`
+      )
+    : [command]
+  if (!batches.every((batch) => run(batch, project.root) === 0))
+    write(`format: ${command} failed: the files stay as they were written\n`)
+  for (const file of written) {
+    const now = readFileSync(file.destination, "utf8")
+    if (now !== file.content && sameCode(file.relative, file.content, now))
+      file.current = now
+  }
 }
 
 /** Says how many files the project only reformatted, which are kept (KF-136). */

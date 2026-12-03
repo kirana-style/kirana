@@ -1722,7 +1722,8 @@ the implementation tracker names its evidence.
 
 ### D-108 — Installed files name each other through the project's aliases
 
-- **Status:** Accepted (2026-10-25). For `kirana-style ui add`. Amended 2026-11-24 for KF-136.
+- **Status:** Accepted (2026-10-25). For `kirana-style ui add`. Amended 2026-11-24 for KF-136, and
+  2026-12-03 for KF-165.
 - **Decision:** a registry file names another installed file as `@/registry/<type>/<path>`, its
   type and path exactly as the item lists that file. Installation rewrites the prefix to the
   project's alias for the type (`ui.aliases`, defaulting to shadcn/ui's `@/components/ui`, `@/lib`,
@@ -1735,7 +1736,12 @@ the implementation tracker names its evidence.
   (quotes, semicolons, trailing commas, optional parentheses, JSX text as React reads it, import
   order), for scripts, JSON, CSS and the markup of Vue, Svelte, Astro and Angular components; any
   other file byte for byte. The lockfile records the hash of that form beside the other two
-  (`code`), so `update`, `diff` and `remove` read a reformatted file as installed.
+  (`code`), so `update`, `diff` and `remove` read a reformatted file as installed. Once they have
+  written, `init` and `add` run the project's formatter on the files they wrote or edited: the one
+  it lists (Vite+, Biome, Oxfmt, Prettier, the first found), installed under `node_modules`, run
+  by its package manager on those files, else its `format` script; a formatter listed and not
+  installed is named instead, and `--no-format` skips it. A file the formatter only laid out
+  otherwise is recorded as the project has it (KF-165).
 - **Rationale:** a registry cannot know a project's layout, and a project already says it once, in
   its `paths`; reading it there keeps one source and makes the written imports resolve as the
   project's own do. Naming a file by its type and path keeps the import tied to the file the item
@@ -1747,7 +1753,12 @@ the implementation tracker names its evidence.
   or run, gives every command the same answer offline, and is the same whichever formatter the
   project uses. Running the project's formatter on what is written instead would spawn it on every
   command that compares, depend on its configuration matching the editor's, and still fail where
-  the project formats in a way Kirana does not run. Printing the code with Oxc's codegen through
+  the project formats in a way Kirana does not run. That holds for comparing, which every command
+  does; running the formatter once on what `init` and `add` just wrote is another use (KF-165): a
+  new project otherwise fails its own `format:check`, and a reader told nothing concludes that the
+  installed files must not be formatted. Running a binary already installed, on the files written
+  alone, keeps it from fetching a package (`npx` would) or touching the rest of the project, and a
+  formatter that fails leaves the files as written, so it never stops an install. Printing the code with Oxc's codegen through
   the native engine would cover scripts only, add a dependency and a napi export, and change the
   recorded hashes with every Oxc release.
 - **Trade-off:** a project without `paths` for its aliases must add them (the message says which),
@@ -1757,6 +1768,9 @@ the implementation tracker names its evidence.
   differs. A lockfile written before `code` hashes reads a reformatted file as installed only while
   the registry's file is the one installed; `add` records the hashes again for every item it
   touches. Changing the form changes the hashes lockfiles hold: a later change is a decision.
+  Running the formatter spawns a process per install and depends on the project's configuration;
+  a formatter Kirana does not know (dprint, a script under another name) is not run, and under
+  Yarn's Plug'n'Play, with no `node_modules`, the formatter is named rather than run.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md).
 
 ### D-109 — A design system says how a project wires it

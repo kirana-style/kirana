@@ -27,6 +27,7 @@ import {
   checkWritten,
   defaultBase,
   designSystemsOf,
+  formatWritten,
   indexReader,
   installPackages,
   MARKS,
@@ -1311,6 +1312,7 @@ export async function runInit(
       "--dry-run",
       "--overwrite",
       "--no-check",
+      "--no-format",
       "--pointer",
       "--no-pointer",
       "--rtl",
@@ -1685,6 +1687,17 @@ export async function runInit(
   if (!installPackages(commands, project, write, options)) return 1
   if (root !== app && !installPackages(appCommands, appProject, write, options))
     return 1
+  if (!parsed.flags.has("--no-format"))
+    formatWritten(
+      placed,
+      [...new Set([files, appFiles])].map((into) => ({
+        root: into.root,
+        files: into.changed.keys(),
+      })),
+      [project, appProject],
+      write,
+      options
+    )
   record(lockfile, planned, placed)
   writeLockfile(root, lockfile)
   write(`kirana-style.lock.json: ${planned.length} item(s) recorded\n`)

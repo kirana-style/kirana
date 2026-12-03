@@ -235,6 +235,35 @@ describe("KRN-DX-029 kirana-style ui init", () => {
     expect(text).not.toContain("@kirana-style/registry@")
   })
 
+  it("formats what it wrote and edited with the project's formatter, unless --no-format (KF-165)", async () => {
+    const formatted = () =>
+      vite({
+        "package.json": JSON.stringify({
+          type: "module",
+          dependencies: { react: "^19.0.0", "react-dom": "^19.0.0" },
+          devDependencies: { vite: "^8.0.0", prettier: "^3.0.0" },
+        }),
+        "node_modules/prettier/package.json": "{}",
+      })
+    const { code, text, commands } = await init(formatted(), "--registry", ACME)
+    expect(code).toBe(0)
+    const prettier = commands.find((command) =>
+      command.startsWith("npx prettier")
+    )!
+    // The design system's files and the ones init edited, as the project names them.
+    expect(prettier).toContain('"src/lib/kit/document.ts"')
+    expect(prettier).toContain('"kirana.config.ts"')
+    expect(prettier).toContain('"src/main.tsx"')
+    expect(text).toMatch(
+      /\nformat: npx prettier --write --ignore-unknown on \d+ file\(s\)\nkirana-style\.lock\.json/
+    )
+    const off = await init(formatted(), "--registry", ACME, "--no-format")
+    expect(off.commands.some((command) => command.includes("prettier"))).toBe(
+      false
+    )
+    expect(off.text).not.toContain("format:")
+  })
+
   it("sets a Vite app up: Kirana, the aliases, the settings, the design system and its wiring", async () => {
     const release = await version()
     const cwd = vite()

@@ -17,7 +17,13 @@ import { check, hashOf } from "../src/check.ts"
 import { main } from "../src/index.ts"
 import { ICON_DATA, LUCIDE_ANGULAR } from "../src/inline-icons.ts"
 import { readLockfile, writeLockfile } from "../src/lockfile.ts"
-import { aliasDirectory, frameworkOf, readProject } from "../src/project.ts"
+import {
+  aliasDirectory,
+  formatterOf,
+  frameworkOf,
+  readProject,
+} from "../src/project.ts"
+import type { Project } from "../src/project.ts"
 import type { Item, RegistryFile } from "../src/types.ts"
 
 const root = mkdtempSync(path.join(tmpdir(), "kirana-registry-add-"))
@@ -139,6 +145,157 @@ async function add(cwd: string, ...argv: string[]) {
 
 const read = (cwd: string, name: string) =>
   readFileSync(path.join(cwd, name), "utf8")
+
+describe("KF-165 the project's formatter, run on what was written", () => {
+  const CORE = { react: "^19.0.0", "@kirana-style/core": "0.3.2" }
+  /** A project whose package.json is `manifest`, with `installed` under its node_modules. */
+  const formatted = (manifest: object, installed: string[] = []) =>
+    project(undefined, undefined, {
+      "package.json": JSON.stringify(manifest),
+      ...Object.fromEntries(
+        installed.map((name) => [`node_modules/${name}/package.json`, "{}"])
+      ),
+    })
+  /** `ui add` whose formatter command rewrites its files as `format` says, and exits `status`. */
+  async function addFormatting(
+    cwd: string,
+    format: (name: string, text: string) => string = (_, text) => text,
+    status = 0,
+    ...argv: string[]
+  ) {
+    let text = ""
+    const ran: [string, string][] = []
+    const code = await main(
+      ["add", "@acme/button", ...argv],
+      cwd,
+      (chunk) => void (text += chunk),
+      {
+        run: (command, where) => {
+          ran.push([command, where])
+          if (!/prettier|format/.test(command)) return 0
+          for (const [, name] of command.matchAll(/"([^"]+)"/g)) {
+            const at = path.join(where, name!)
+            writeFileSync(at, format(name!, readFileSync(at, "utf8")))
+          }
+          return status
+        },
+      }
+    )
+    return { code, lines: text.split("\n"), ran }
+  }
+
+  it("runs the formatter the project lists on the files written, before the lockfile records them", async () => {
+    const cwd = formatted(
+      { devDependencies: { prettier: "^3" }, dependencies: CORE },
+      ["prettier"]
+    )
+    // Prettier's quotes: the same code, laid out otherwise.
+    const { code, lines, ran } = await addFormatting(cwd, (_, text) =>
+      text.replaceAll("'", '"')
+    )
+    expect(code).toBe(0)
+    const command = ran.find(([run]) => run.includes("prettier"))!
+    expect(command).toEqual([
+      'npx prettier --write --ignore-unknown "src/lib/kit/axes.ts" "app/globals.css" "src/lib/sx.ts" "src/components/ui/button.styles.ts" "src/components/ui/button.tsx"',
+      cwd,
+    ])
+    const at = lines.indexOf(
+      "format: npx prettier --write --ignore-unknown on 5 file(s)"
+    )
+    expect(at).toBeGreaterThan(-1)
+    expect(lines[at + 1]).toBe("kirana-style.lock.json: 3 item(s) recorded")
+    const button = read(cwd, "src/components/ui/button.tsx")
+    expect(button).toContain('import type { Sx } from "@/lib/sx"')
+    // Recorded as the project has it, so `ui add` reads it as installed, not as an edit.
+    expect(
+      readLockfile(cwd).items["@acme/button"]!.files[
+        "src/components/ui/button.tsx"
+      ]!.written
+    ).toBe(hashOf(button))
+  })
+
+  it("records a file the formatter changed beyond its layout as written, and goes on when it fails", async () => {
+    const cwd = formatted(
+      { devDependencies: { prettier: "^3" }, dependencies: CORE },
+      ["prettier"]
+    )
+    const { code, lines } = await addFormatting(
+      cwd,
+      (name, text) =>
+        name.endsWith("button.tsx") ? `${text}export {}\n` : text,
+      1
+    )
+    expect(code).toBe(0)
+    expect(lines).toContain(
+      "format: npx prettier --write --ignore-unknown failed: the files stay as they were written"
+    )
+    expect(
+      readLockfile(cwd).items["@acme/button"]!.files[
+        "src/components/ui/button.tsx"
+      ]!.written
+    ).not.toBe(hashOf(read(cwd, "src/components/ui/button.tsx")))
+  })
+
+  it("runs the format script where the project lists no formatter, and nothing with --no-format", async () => {
+    const script = formatted({ scripts: { format: "x" }, dependencies: CORE })
+    const { lines, ran } = await addFormatting(script)
+    expect(lines).toContain("format: npm run format")
+    expect(ran).toContainEqual(["npm run format", script])
+    const off = await addFormatting(
+      formatted({ scripts: { format: "x" }, dependencies: CORE }),
+      undefined,
+      0,
+      "--no-format"
+    )
+    expect(off.lines.some((line) => line.startsWith("format:"))).toBe(false)
+    expect(off.ran.some(([run]) => run.includes("format"))).toBe(false)
+  })
+
+  it("names a formatter it lists but has not installed, rather than fetching it", async () => {
+    const cwd = formatted({
+      devDependencies: { prettier: "^3" },
+      dependencies: CORE,
+    })
+    const { lines, ran } = await addFormatting(cwd)
+    expect(lines).toContain(
+      "format: npx prettier --write --ignore-unknown lays out what was written as the project's formatter does; ui add keeps a file that differs only in formatting"
+    )
+    expect(ran.some(([run]) => run.includes("prettier"))).toBe(false)
+  })
+
+  it("runs each formatter with the project's package manager", () => {
+    const of = (
+      manager: Project["manager"],
+      listed: Record<string, string>,
+      scripts?: Record<string, string>
+    ) =>
+      formatterOf({
+        root: "/",
+        manager,
+        listed,
+        packageJson: scripts === undefined ? {} : { scripts },
+      })?.command
+    expect(of("pnpm", {}, { format: "x" })).toBe("pnpm run format")
+    expect(of("deno", {}, { format: "x" })).toBe("deno task format")
+    // The formatter it lists comes before its script.
+    expect(of("npm", { prettier: "^3" }, { format: "x" })).toBe(
+      "npx prettier --write --ignore-unknown"
+    )
+    expect(of("bun", { "@biomejs/biome": "2", prettier: "^3" })).toBe(
+      "bunx biome format --write --no-errors-on-unmatched --files-ignore-unknown=true"
+    )
+    expect(of("yarn", { oxfmt: "1" })).toBe(
+      "yarn oxfmt --no-error-on-unmatched-pattern"
+    )
+    expect(of("pnpm", { "vite-plus": "1", oxfmt: "1" })).toBe(
+      "pnpm exec vp fmt --no-error-on-unmatched-pattern"
+    )
+    expect(of("deno", { prettier: "^3" })).toBe(
+      "deno run -A npm:prettier --write --ignore-unknown"
+    )
+    expect(of("npm", { react: "19" }, { lint: "x" })).toBeUndefined()
+  })
+})
 
 describe("KRN-DX-028 kirana-style ui add", () => {
   it("installs an item after the items it needs, at the project's aliases, and records them", async () => {

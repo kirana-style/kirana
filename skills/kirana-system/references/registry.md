@@ -296,7 +296,8 @@ a changed one.
 | `ui mcp`                               | the project's registries             | nothing: a Model Context Protocol server over stdio                                    |                                             |
 
 `init`, `add`, `update`, `preset` and `remove` take `--dry-run`; all but `remove` take
-`--overwrite` (replace files the project changed) and `--no-check`. `init` also takes `--registry
+`--overwrite` (replace files the project changed) and `--no-check`; `init` and `add` take
+`--no-format` (skip the project's formatter they run on what they wrote). `init` also takes `--registry
 @ns=<template>`, `--design`, `--framework`, `--base`, `--preset`, `--all-designs`, `--template`,
 `--workspace`, `--pointer` and `--rtl`. Each command's own help: `kirana-style ui <command> --help`.
 
