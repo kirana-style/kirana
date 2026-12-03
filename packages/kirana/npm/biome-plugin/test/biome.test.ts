@@ -86,7 +86,9 @@ function lint(root: string): Map<string, Report[]> {
   return reports
 }
 
-const only = { linter: { rules: { recommended: false } } }
+// Biome's own rules off, so only the plugin reports. `preset: "none"` replaces
+// `recommended: false`, which Biome 2.6.9 reports as deprecated.
+const only = { linter: { rules: { preset: "none" } } }
 
 describe("@kirana-style/biome-plugin", () => {
   it("reports what the ESLint rules report, rule for rule", () => {
