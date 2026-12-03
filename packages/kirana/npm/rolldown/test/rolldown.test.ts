@@ -532,7 +532,9 @@ describe("components and the stylesheet asset, hook by hook", () => {
       )
       const driver = await session()
       let reused = 0
-      driver.reuseTransforms = () => void reused++
+      driver.reuseTransforms = () => {
+        reused++
+      }
       await (plugin.buildStart as Hook).call(context)
       expect(reused).toBe(1)
     }
@@ -546,7 +548,9 @@ describe("components and the stylesheet asset, hook by hook", () => {
       )
       const driver = await session()
       let released = 0
-      driver.releaseMemory = () => void released++
+      driver.releaseMemory = () => {
+        released++
+      }
       await (plugin.buildEnd as Hook).call(context)
       expect(released).toBe(1)
     }
