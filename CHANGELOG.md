@@ -5,34 +5,34 @@
 
 ### Features
 
-* states for kirana ui 0.4.3 and react aria 1.23 ([#388](https://github.com/kirana-style/kirana/issues/388)) ([e15b370](https://github.com/kirana-style/kirana/commit/e15b3703db211961a3eeae5a13f34b44e9ca18aa))
-* states for kirana ui primitives 0.4.2 ([#375](https://github.com/kirana-style/kirana/issues/375)) ([57c963b](https://github.com/kirana-style/kirana/commit/57c963b73f4b565c6c725a3be317ac334b65c773))
-* states for reka ui 2.12 ([#384](https://github.com/kirana-style/kirana/issues/384)) ([e2fdbdf](https://github.com/kirana-style/kirana/commit/e2fdbdf84732dfdf1792c427e46c930f13f94ca0))
-* states for ui-sdk beta.19 ([#385](https://github.com/kirana-style/kirana/issues/385)) ([f0e7387](https://github.com/kirana-style/kirana/commit/f0e7387cdaad4c021a711fbd9348b63d02a9e8b8))
+* states for kirana ui 0.4.3 and react aria 1.23 ([#388](https://github.com/kirana-style/kirana/pull/388)) ([e15b370](https://github.com/kirana-style/kirana/commit/e15b3703db211961a3eeae5a13f34b44e9ca18aa))
+* states for kirana ui primitives 0.4.2 ([#375](https://github.com/kirana-style/kirana/pull/375)) ([57c963b](https://github.com/kirana-style/kirana/commit/57c963b73f4b565c6c725a3be317ac334b65c773))
+* states for reka ui 2.12 ([#384](https://github.com/kirana-style/kirana/pull/384)) ([e2fdbdf](https://github.com/kirana-style/kirana/commit/e2fdbdf84732dfdf1792c427e46c930f13f94ca0))
+* states for ui-sdk beta.19 ([#385](https://github.com/kirana-style/kirana/pull/385)) ([f0e7387](https://github.com/kirana-style/kirana/commit/f0e7387cdaad4c021a711fbd9348b63d02a9e8b8))
 
 
 ### Bug fixes
 
-* angular cli builders run under yarn plug'n'play ([#377](https://github.com/kirana-style/kirana/issues/377)) ([4364da4](https://github.com/kirana-style/kirana/commit/4364da4a16faacd64a7e0312b9e379b378331990))
-* imports resolve past a tsconfig that cannot be loaded ([#376](https://github.com/kirana-style/kirana/issues/376)) ([c72eb3f](https://github.com/kirana-style/kirana/commit/c72eb3fd3a9f5546d7e8f853aee96eceeed22ac0))
-* nuxt in a workspace lists the shared stylesheet from the app's root ([#380](https://github.com/kirana-style/kirana/issues/380)) ([9c660ea](https://github.com/kirana-style/kirana/commit/9c660eaf3af18b2e5dd902a884ae1fc9417f2a76))
+* angular cli builders run under yarn plug'n'play ([#377](https://github.com/kirana-style/kirana/pull/377)) ([4364da4](https://github.com/kirana-style/kirana/commit/4364da4a16faacd64a7e0312b9e379b378331990))
+* imports resolve past a tsconfig that cannot be loaded ([#376](https://github.com/kirana-style/kirana/pull/376)) ([c72eb3f](https://github.com/kirana-style/kirana/commit/c72eb3fd3a9f5546d7e8f853aee96eceeed22ac0))
+* nuxt in a workspace lists the shared stylesheet from the app's root ([#380](https://github.com/kirana-style/kirana/pull/380)) ([9c660ea](https://github.com/kirana-style/kirana/commit/9c660eaf3af18b2e5dd902a884ae1fc9417f2a76))
 
 
 ### Documentation
 
-* take the benchmarks of kirana 0.4.4 from kirana-lab ([#366](https://github.com/kirana-style/kirana/issues/366)) ([98c8f89](https://github.com/kirana-style/kirana/commit/98c8f899ee52ccb06598c480428e05191830b4c8))
-* what the docs say of kirana ui and its primitives ([#381](https://github.com/kirana-style/kirana/issues/381)) ([f259174](https://github.com/kirana-style/kirana/commit/f259174741987774f8f79857047ac14f3055bfb3))
+* take the benchmarks of kirana 0.4.4 from kirana-lab ([#366](https://github.com/kirana-style/kirana/pull/366)) ([98c8f89](https://github.com/kirana-style/kirana/commit/98c8f899ee52ccb06598c480428e05191830b4c8))
+* what the docs say of kirana ui and its primitives ([#381](https://github.com/kirana-style/kirana/pull/381)) ([f259174](https://github.com/kirana-style/kirana/commit/f259174741987774f8f79857047ac14f3055bfb3))
 
 
 ### Dependencies
 
-* bump @ui-sdk/core to beta.23 and pin-project-lite to 0.2.19 ([#387](https://github.com/kirana-style/kirana/issues/387)) ([b0940b6](https://github.com/kirana-style/kirana/commit/b0940b6aef5a24834017ab4cd78e49095bf46690))
-* bump napi from 3.16.2 to 3.16.3 in /packages/kirana in the minor-and-patch group across 1 directory ([#378](https://github.com/kirana-style/kirana/issues/378)) ([943effe](https://github.com/kirana-style/kirana/commit/943effea07cc233f6dcbb23b701c9bda8abfdd63))
-* bump the minor-and-patch group across 1 directory with 16 updates ([#386](https://github.com/kirana-style/kirana/issues/386)) ([f1fae2a](https://github.com/kirana-style/kirana/commit/f1fae2aff8ffbd56d0156277520d7c29f1eede1d))
-* bump the minor-and-patch group in /packages/kirana with 2 updates ([#371](https://github.com/kirana-style/kirana/issues/371)) ([1549bf1](https://github.com/kirana-style/kirana/commit/1549bf1604c8633d41fd1d05ac499cb98718c62f))
-* bump the napi group in /packages/kirana with 2 updates ([#370](https://github.com/kirana-style/kirana/issues/370)) ([f9649ea](https://github.com/kirana-style/kirana/commit/f9649eaea2c89be57bc1402bf492b5344db596f4))
-* bump vscode-languageclient from 11.0.0 to 12.0.0 ([#374](https://github.com/kirana-style/kirana/issues/374)) ([66b74e0](https://github.com/kirana-style/kirana/commit/66b74e0f57015e55b1497b3b53decc1de814ab9a))
-* oxc 0.160.0 ([#383](https://github.com/kirana-style/kirana/issues/383)) ([e707368](https://github.com/kirana-style/kirana/commit/e707368f01b943c8533933f65e47f24b9ae3341c))
+* bump @ui-sdk/core to beta.23 and pin-project-lite to 0.2.19 ([#387](https://github.com/kirana-style/kirana/pull/387)) ([b0940b6](https://github.com/kirana-style/kirana/commit/b0940b6aef5a24834017ab4cd78e49095bf46690))
+* bump napi from 3.16.2 to 3.16.3 in /packages/kirana in the minor-and-patch group across 1 directory ([#378](https://github.com/kirana-style/kirana/pull/378)) ([943effe](https://github.com/kirana-style/kirana/commit/943effea07cc233f6dcbb23b701c9bda8abfdd63))
+* bump the minor-and-patch group across 1 directory with 16 updates ([#386](https://github.com/kirana-style/kirana/pull/386)) ([f1fae2a](https://github.com/kirana-style/kirana/commit/f1fae2aff8ffbd56d0156277520d7c29f1eede1d))
+* bump the minor-and-patch group in /packages/kirana with 2 updates ([#371](https://github.com/kirana-style/kirana/pull/371)) ([1549bf1](https://github.com/kirana-style/kirana/commit/1549bf1604c8633d41fd1d05ac499cb98718c62f))
+* bump the napi group in /packages/kirana with 2 updates ([#370](https://github.com/kirana-style/kirana/pull/370)) ([f9649ea](https://github.com/kirana-style/kirana/commit/f9649eaea2c89be57bc1402bf492b5344db596f4))
+* bump vscode-languageclient from 11.0.0 to 12.0.0 ([#374](https://github.com/kirana-style/kirana/pull/374)) ([66b74e0](https://github.com/kirana-style/kirana/commit/66b74e0f57015e55b1497b3b53decc1de814ab9a))
+* oxc 0.160.0 ([#383](https://github.com/kirana-style/kirana/pull/383)) ([e707368](https://github.com/kirana-style/kirana/commit/e707368f01b943c8533933f65e47f24b9ae3341c))
 
 ## [0.4.4](https://github.com/kirana-style/kirana/compare/v0.4.3...v0.4.4) (2026-11-30)
 
