@@ -82,6 +82,9 @@ const FORMATTERS: [string, string, string][] = [
   ["prettier", "prettier", "--write --ignore-unknown"],
 ]
 
+/** The formatters' packages, in the order they are looked for. */
+export const FORMATTER_NAMES = FORMATTERS.map(([name]) => name)
+
 /** How each package manager runs a binary the project installed. */
 const EXEC: Record<PackageManager, string> = {
   npm: "npx ",

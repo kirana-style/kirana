@@ -287,6 +287,7 @@ describe("KRN-DX-029 kirana-style ui init", () => {
       'setup: index.html: <meta name="color-scheme" content="light dark" />, the scheme before <html> has its classes',
       "packages: npm install --save-exact @kirana-style/core@0.3.2",
       `packages: npm install --save-exact -D kirana-style@${release} @kirana-style/vite@${release} @kirana-style/registry@${release}`,
+      "format: the project's package.json lists no formatter (vite-plus, @biomejs/biome, oxfmt, prettier) and no format script: the files stay as they were written",
       "kirana-style.lock.json: 1 item(s) recorded",
       "",
     ])
@@ -1392,6 +1393,7 @@ describe("KF-107 ui init where the tsconfig compiles one folder, or the framewor
       "packages: npm install --save-exact @kirana-style/core@0.3.2",
       `packages: npm install --save-exact -D kirana-style@${await version()} @kirana-style/registry@${await version()}`,
       "packages: npm run postinstall",
+      "format: the project's package.json lists no formatter (vite-plus, @biomejs/biome, oxfmt, prettier) and no format script: the files stay as they were written",
       "kirana-style.lock.json: 1 item(s) recorded",
       "",
     ])
@@ -1944,6 +1946,7 @@ describe("KF-108 ui init in a workspace (D-129)", () => {
       "packages: npm install --save-exact @kirana-style/core@0.3.2",
       "packages: app: npm install --save-exact @kirana-style/core@0.3.2",
       `packages: app: npm install --save-exact -D kirana-style@${release} @kirana-style/vite@${release} @kirana-style/registry@${release}`,
+      "format: neither the package's, the app's nor the workspace's package.json lists a formatter (vite-plus, @biomejs/biome, oxfmt, prettier) or a format script: the files stay as they were written",
       "kirana-style.lock.json: 1 item(s) recorded",
       "",
     ])
