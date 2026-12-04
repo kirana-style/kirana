@@ -1278,6 +1278,10 @@ knowing:
   relied on.
 - **Ranges read as ranges.** For a value that applies only between two widths,
   write the range: `"@media (min-width: 40rem) and (max-width: 47.999rem)"`.
+- **One breakpoint is one condition, however it is spelt.** `(min-width: 40rem)`
+  is read as `(width >= 40rem)`, the way `breakpoint.sm` writes it, so a style
+  that widens a component at your own breakpoint replaces the component's value
+  there instead of tying with it.
 
 ```tsx
 css({

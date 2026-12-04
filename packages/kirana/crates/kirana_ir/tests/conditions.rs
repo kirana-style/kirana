@@ -20,21 +20,60 @@ fn parses_at_rules() {
     assert_eq!(parse("@supports (display: grid)"), [Condition::Supports("(display: grid)".into())]);
     assert_eq!(
         parse("@container card (min-width: 24rem)"),
-        [Condition::Container { name: Some("card".into()), query: "(min-width: 24rem)".into() }]
+        [Condition::Container { name: Some("card".into()), query: "(width >= 24rem)".into() }]
     );
     assert_eq!(
         parse("@container (min-width: 24rem)"),
-        [Condition::Container { name: None, query: "(min-width: 24rem)".into() }]
+        [Condition::Container { name: None, query: "(width >= 24rem)".into() }]
     );
     assert_eq!(
         parse("@container not (min-width: 24rem)"),
-        [Condition::Container { name: None, query: "not (min-width: 24rem)".into() }]
+        [Condition::Container { name: None, query: "not (width >= 24rem)".into() }]
     );
     assert_eq!(parse("@container style"), [Condition::Container { name: None, query: "style".into() }]);
     assert_eq!(fail("@media"), "empty @media query");
     assert_eq!(fail("@supports "), "empty @supports condition");
     assert_eq!(fail("@container"), "empty @container query");
     assert!(fail("@layer x").contains("only @media"));
+}
+
+#[test]
+fn one_query_spelt_two_ways_is_one_condition() {
+    // KF-175: a breakpoint as the preset spells it and as `min-width` merged as two entries and tied.
+    assert_eq!(parse("@media (min-width: 40rem)"), parse("@media (width >= 40rem)"));
+    assert_eq!(parse("@media (min-width:40rem)"), [Condition::Media("(width >= 40rem)".into())]);
+    assert_eq!(parse("@media (MAX-WIDTH: 48rem)"), [Condition::Media("(width <= 48rem)".into())]);
+    assert_eq!(parse("@media (width>=40rem)"), [Condition::Media("(width >= 40rem)".into())]);
+    assert_eq!(parse("@media screen and (hover:hover)"), [Condition::Media("screen and (hover: hover)".into())]);
+    // A range with its value first is turned round, each operator with it.
+    for (written, form) in [
+        ("(40rem <= width)", "(width >= 40rem)"),
+        ("(40rem < width)", "(width > 40rem)"),
+        ("(40rem >= width)", "(width <= 40rem)"),
+        ("(40rem > width)", "(width < 40rem)"),
+        ("(16/9 = aspect-ratio)", "(aspect-ratio = 16/9)"),
+    ] {
+        assert_eq!(query_form(written), form, "{written}");
+    }
+    // What has no other spelling keeps its own.
+    for kept in [
+        "(-webkit-min-device-pixel-ratio: 2)",
+        "(40rem < width < 60rem)",
+        "(width < height)",
+        "(1 < 2)",
+        "(monochrome)",
+        "(--flag: 1)",
+        "(width",
+    ] {
+        assert_eq!(query_form(kept), kept, "{kept}");
+    }
+    assert_eq!(query_form("(40rem<width<60rem)"), "(40rem < width < 60rem)");
+    assert_eq!(query_form("(-x: 1)"), "(-x: 1)");
+    assert_eq!(query_form("(-: 1)"), "(-: 1)");
+    assert_eq!(query_form("(: 1)"), "(: 1)");
+    // A group with a group inside is no feature; the inner one is read as one.
+    assert_eq!(query_form("(width >= calc(1rem + 2px))"), "(width >= calc(1rem + 2px))");
+    assert_eq!(query_form("not ((min-width: 1px) or (hover:none))"), "not ((width >= 1px) or (hover: none))");
 }
 
 #[test]

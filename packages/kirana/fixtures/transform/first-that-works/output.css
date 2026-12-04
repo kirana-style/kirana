@@ -50,8 +50,8 @@
     --gap: 16px;
     --gap: 1rem;
   }
-  @media (min-width: 40rem) {
-    .k8y-RekC_nv4P {
+  @media (width >= 40rem) {
+    .k8y-yJgH_nv4P {
       position: -webkit-sticky;
       position: sticky;
     }

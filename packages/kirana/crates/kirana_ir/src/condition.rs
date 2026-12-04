@@ -108,7 +108,7 @@ pub fn parse_condition_key(key: &str) -> Result<Vec<Condition>, ConditionError> 
     let error = |reason: &str| ConditionError { key: key.to_owned(), reason: reason.to_owned() };
     let trimmed = key.trim();
     if let Some(query) = trimmed.strip_prefix("@media") {
-        let query = collapse_whitespace(query);
+        let query = query_form(query);
         return if query.is_empty() { Err(error("empty @media query")) } else { Ok(vec![Condition::Media(query)]) };
     }
     if let Some(rest) = trimmed.strip_prefix("@supports") {
@@ -126,15 +126,114 @@ pub fn parse_condition_key(key: &str) -> Result<Vec<Condition>, ConditionError> 
         }
         return Ok(vec![match rest.split_once(' ') {
             Some((name, query)) if !name.starts_with('(') && !name.eq_ignore_ascii_case("not") => {
-                Condition::Container { name: Some(name.to_owned()), query: query.to_owned() }
+                Condition::Container { name: Some(name.to_owned()), query: query_form(query) }
             }
-            _ => Condition::Container { name: None, query: rest },
+            _ => Condition::Container { name: None, query: query_form(&rest) },
         }]);
     }
     if trimmed.starts_with('@') {
         return Err(error("only @media, @container and @supports conditions are supported"));
     }
     parse_simple_selectors(trimmed).map_err(|reason| ConditionError { key: key.to_owned(), reason })
+}
+
+/// A media or container query in one form, so that two spellings of one query are one condition and
+/// the later replaces the earlier, as a merge does, instead of tying with it on the ladder (KF-175):
+/// whitespace collapsed; `(min-width: 40rem)` and `(max-width: 40rem)` in range syntax,
+/// `(width >= 40rem)` and `(width <= 40rem)`, as `@kirana-style/preset-scales` spells its breakpoints
+/// and the minified output writes every one; a range with its value first turned round
+/// (`(40rem <= width)`); one space around a range's operator and after a feature's colon; feature
+/// names in lower case. A prefixed feature (`-webkit-min-device-pixel-ratio`) has no range form and
+/// keeps its own; a two-sided range only gets its spacing.
+pub fn query_form(query: &str) -> String {
+    let query = collapse_whitespace(query);
+    let mut out = String::with_capacity(query.len());
+    let mut rest = query.as_str();
+    while let Some(open) = rest.find('(') {
+        out.push_str(&rest[..=open]);
+        rest = &rest[open + 1..];
+        let close = rest.find(')');
+        let nested = rest.find('(');
+        match close {
+            // A feature: a group with no group inside it.
+            Some(close) if nested.is_none_or(|nested| close < nested) => {
+                out.push_str(&feature_form(&rest[..close]));
+                rest = &rest[close..];
+            }
+            _ => {}
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+/// One `(feature)`'s inside in [`query_form`]'s form.
+fn feature_form(feature: &str) -> String {
+    let feature = feature.trim();
+    if let Some((name, value)) = feature.split_once(':') {
+        let name = name.trim().to_ascii_lowercase();
+        let value = value.trim();
+        if !is_feature_name(&name) {
+            return feature.to_owned();
+        }
+        return match (name.strip_prefix("min-"), name.strip_prefix("max-")) {
+            (Some(name), _) => format!("{name} >= {value}"),
+            (_, Some(name)) => format!("{name} <= {value}"),
+            _ => format!("{name}: {value}"),
+        };
+    }
+    let parts = range_parts(feature);
+    match parts.as_slice() {
+        [left, operator, right] if is_feature_name(left) && !is_feature_name(right) => {
+            format!("{} {operator} {right}", left.to_ascii_lowercase())
+        }
+        [left, operator, right] if is_feature_name(right) && !is_feature_name(left) => {
+            let turned = match operator.as_str() {
+                "<" => ">",
+                "<=" => ">=",
+                ">" => "<",
+                ">=" => "<=",
+                other => other,
+            };
+            format!("{} {turned} {left}", right.to_ascii_lowercase())
+        }
+        [_, _, _, _, _] => parts.join(" "),
+        _ => feature.to_owned(),
+    }
+}
+
+/// A range feature split into its operands and operators (`<`, `<=`, `>`, `>=`, `=`), each trimmed.
+fn range_parts(feature: &str) -> Vec<String> {
+    let mut parts = Vec::new();
+    let mut operand = String::new();
+    let mut characters = feature.chars().peekable();
+    while let Some(character) = characters.next() {
+        if matches!(character, '<' | '>' | '=') {
+            parts.push(operand.trim().to_owned());
+            operand.clear();
+            let mut operator = character.to_string();
+            if character != '=' && characters.peek() == Some(&'=') {
+                operator.push('=');
+                characters.next();
+            }
+            parts.push(operator);
+        } else {
+            operand.push(character);
+        }
+    }
+    parts.push(operand.trim().to_owned());
+    parts
+}
+
+/// Whether `text` is a feature's name (`width`, `min-resolution`) rather than a value (`40rem`, `16/9`).
+fn is_feature_name(text: &str) -> bool {
+    let mut characters = text.chars();
+    let first = match characters.next() {
+        Some('-') => characters.next(),
+        first => first,
+    };
+    first.is_some_and(|first| first.is_ascii_alphabetic())
+        && text.chars().all(|character| character.is_ascii_alphanumeric() || character == '-')
 }
 
 /// The selector a condition key under a `select` target writes after `&` (`"&:hover"` → `":hover"`):

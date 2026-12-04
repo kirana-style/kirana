@@ -1,5 +1,6 @@
 ---
 source: crates/kirana_emit/tests/emit.rs
+assertion_line: 126
 expression: output.css
 ---
 @layer reset, base, kirana;
@@ -86,8 +87,8 @@ expression: output.css
   }
   @supports (display: grid) {
     @media (width >= 64rem) {
-      @container card (min-width: 20rem) {
-        .k4-FuNC_5QUl {
+      @container card (width >= 20rem) {
+        .k4-cP64_5QUl {
           padding-top: 2rem;
         }
       }

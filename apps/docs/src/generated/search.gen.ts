@@ -614,7 +614,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Conditions",
     "section": "writing",
     "heading": "Responsive design",
-    "text": "Breakpoints are conditions like any other, which has two consequences worth knowing: A state beats a breakpoint. wins over at every width, because attributes and pseudo-classes rank above at-rules. That is what people usually mean, and what the Tailwind components this compiler was built against relied on. Ranges read as ranges. For a value that applies only between two widths, write the range: ."
+    "text": "Breakpoints are conditions like any other, which has two consequences worth knowing: A state beats a breakpoint. wins over at every width, because attributes and pseudo-classes rank above at-rules. That is what people usually mean, and what the Tailwind components this compiler was built against relied on. Ranges read as ranges. For a value that applies only between two widths, write the range: . One breakpoint is one condition, however it is spelt. is read as , the way writes it, so a style that widens a component at your own breakpoint replaces the component's value there instead of tying with it."
   },
   {
     "id": "/docs/styling/conditions#container-queries",

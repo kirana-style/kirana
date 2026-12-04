@@ -138,7 +138,7 @@ fn traces_recipes_as_json_in_one_compile() {
     );
     assert_eq!(
         answers[1]["entries"][0]["conditions"],
-        serde_json::json!([{ "kind": "media", "text": "(min-width: 40rem)" }])
+        serde_json::json!([{ "kind": "media", "text": "(width >= 40rem)" }])
     );
     assert_eq!(answers[1]["entries"][1]["step"], serde_json::Value::Null);
     // Both branches of a runtime choice write the same class: it is one candidate.

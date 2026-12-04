@@ -1,0 +1,40 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.atoms {
+  .k7T_yp7g {
+    max-width: 100%;
+  }
+  @media (40rem < width < 60rem) {
+    .k5-czhg_GvB4 {
+      margin: 1px;
+    }
+  }
+  @media (width <= 48rem) {
+    .k50-UiYr_LB88 {
+      color: blue;
+    }
+  }
+  @media (width >= 40rem) {
+    .k4-yJgH_5QUl {
+      padding-top: 2rem;
+    }
+    .k7T-yJgH_N5lg {
+      max-width: 44rem;
+    }
+  }
+  @media (-webkit-min-device-pixel-ratio: 2) {
+    .k5-OpsM_wwfA {
+      margin: 0;
+    }
+  }
+  @media (hover: hover) and (resolution >= 2dppx) {
+    .k1-v16U_5QUl {
+      padding-bottom: 2rem;
+    }
+  }
+  @container card (inline-size >= 30rem) {
+    .kJ-hJDQ_v6Bq {
+      gap: 2rem;
+    }
+  }
+}
