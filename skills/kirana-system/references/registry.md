@@ -245,6 +245,9 @@ framework's markup on the base; a project on that framework takes it before the 
 - `{run}`, `{exec}`, `{dlx}` and `{manager}` in the root `README.md` (or the files
   `kirana-template.substitute` lists) become the installing package manager's words: `{run} dev` is
   `pnpm dev` under pnpm, `deno task dev` under Deno. One archive then serves every package manager.
+- `"kirana-template": { "items": ["button"] }` names the items the template's files import; `init`
+  adds them after the design system, a bare name from your registry, and refuses one your index does
+  not list for the framework and base before writing anything.
 - `runtime` needs `framework`. `init` refuses a template on another framework or runtime than the
   base the project gets, naming your closest template that fits.
 - `ui build` writes no template, and `ui validate` does not read this file.

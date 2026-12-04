@@ -1939,6 +1939,15 @@ the implementation tracker names its evidence.
   in the files `kirana-template.substitute` lists, from the manager that installs the template, as
   it fills `{packageManager}` in `package.json`. Only those files are read: a placeholder anywhere
   else stays as written, so code that happens to hold `{run}` is never touched.
+- **Amended (2026-12-04, KF-174):** a template's page could import only what `init` writes (the
+  design system's tokens and scales), never a component, since components came with a later `ui add`:
+  a registry's starter drew its buttons by hand where the registry has Button. `kirana-template.items`
+  names the items its files import, and `init` adds them in the same plan as the design system, so
+  they follow the chosen style and are formatted and recorded with it. A bare name is the template's
+  registry's, the registry it is published with. An item the index does not list for the framework
+  and base is refused before anything is written, as a template on the wrong runtime is (KF-134).
+  Trade-off: an item from another registry, or from a registry whose index cannot be read, is
+  checked only when the plan reads it, after the template is written.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md).
 
 ### D-112 — A relation may be read where its anchor is not installed

@@ -336,7 +336,13 @@ root by default) and is dropped. In the root `README.md`, or in the files `kiran
 lists (each one of the archive's, else exit 1), `{manager}`, `{run}`, `{exec}` and `{dlx}` MUST
 become the installing package manager's name and its own words for running a script, a binary the
 project installed, and a package it does not install (`pnpm`, `pnpm exec`, `pnpm dlx`; KF-153), and
-`{name}` the project's name, as its `package.json` gets it (KF-173). The template is installed at its root with the package manager its
+`{name}` the project's name, as its `package.json` gets it (KF-173). `kirana-template.items` lists
+the registry items the template's files import (each a name or `@namespace/name`, else exit 1); a
+bare name is the template's registry's, or for an archive the design system's. Before anything is
+written, an item of the design system's registry that its index does not list, or lists without code
+for the framework and base `init` goes on with, MUST stop it (exit 1), naming the item; `init` then
+adds the items after the design system, as `ui add` adds them, so they are placed, installed,
+formatted and recorded with it (KF-174). The template is installed at its root with the package manager its
 `packageManager` names, else the running one, and `init` then goes on in that folder as in any
 project, its `--preset`, `--pointer`, `--rtl` and `--registry` included (KF-108). A failed install
 MUST stop it (exit 1), naming the directory and the command line that goes on: the install again,

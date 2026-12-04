@@ -437,7 +437,15 @@ From there `init`:
    (after `pnpm approve-builds` where pnpm stopped at build scripts nobody
    approved);
 3. sets `apps/web` up as it sets up any project, with the design system from your
-   registry, a preset, and the pointer and right-to-left flags.
+   registry, a preset, and the pointer and right-to-left flags, and adds the items
+   the template asks for.
+
+A template whose page imports components names them in
+`"kirana-template": { "items": ["button", "badge", "dropdown-menu"] }`. `init`
+adds them after the design system, as `ui add` would, so they follow the chosen
+style and are formatted and recorded with it. A bare name is an item of your
+registry. An item your index does not list for the framework and base stops
+`init` before anything is written, naming it.
 
 An archive's URL works the same without an index:
 `--template https://acme.dev/r/templates/vite-react.tgz`. `kirana-style ui build`
