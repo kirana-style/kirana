@@ -39,6 +39,7 @@ import {
   onSolid2,
   readProject,
   formatterOf,
+  FORMATTER_NAMES,
 } from "./project.ts"
 import type { Project, ReadFile } from "./project.ts"
 import { parseReference, read, RegistryError, registryOf } from "./read.ts"
@@ -55,7 +56,7 @@ import type {
   Packages,
   RegistryFile,
 } from "./types.ts"
-import { workspaceLine } from "./workspace.ts"
+import { workspaceLine, workspaceRootOf } from "./workspace.ts"
 
 /** An item to install: where it came from, the markup chosen, and what it needs. */
 export type Planned = {
@@ -792,11 +793,36 @@ export function writeEdits(
 const FILES_PER_COMMAND = 50
 
 /**
+ * Where a formatter is looked for, first found first: the project and the app (the same project
+ * outside a workspace's package), then the root of the workspace the app is in, where a monorepo
+ * lists Vite+, Biome or Prettier and its `format` script (KF-176). Each is named for the line that
+ * says none was found.
+ */
+function formatterProjects(
+  projects: readonly Project[]
+): { project: Project; whose: string }[] {
+  const found: { project: Project; whose: string }[] = []
+  const add = (project: Project, whose: string) => {
+    if (!found.some((each) => each.project.root === project.root))
+      found.push({ project, whose })
+  }
+  projects.forEach((project, index) =>
+    add(project, index === 0 ? "the project's" : "the app's")
+  )
+  // Beside its app, the project is the workspace's package the items install into (D-129).
+  if (found.length > 1) found[0]!.whose = "the package's"
+  const top = workspaceRootOf(projects.at(-1)!.root)
+  if (top !== undefined) add(readProject(top), "the workspace's")
+  return found
+}
+
+/**
  * Lays out what `init` or `add` wrote as the project's formatter does (KF-165, D-108 amended): the
- * files written and those `edited` (each relative to its root), by the first of `projects` that names a formatter, from its
- * root. A file the formatter only re-laid out is recorded as the project has it (`current`), as
- * KF-136 records one the project reformatted. A formatter that fails leaves the files as written,
- * said; one that cannot run yet is named for the project to run.
+ * files written and those `edited` (each relative to its root), by the first of `projects`, or of
+ * the workspace's root above them (KF-176), that names a formatter, from its root. A file the
+ * formatter only re-laid out is recorded as the project has it (`current`), as KF-136 records one
+ * the project reformatted. A formatter that fails leaves the files as written, said; one that
+ * cannot run yet is named for the project to run; none found is said too.
  */
 export function formatWritten(
   placed: readonly Placed[],
@@ -812,8 +838,22 @@ export function formatWritten(
   for (const { root, files: changed } of edited)
     for (const file of changed) files.push(path.join(root, file))
   if (files.length === 0) return
-  const project = projects.find((each) => formatterOf(each) !== undefined)
-  if (project === undefined) return
+  const looked = formatterProjects(projects)
+  const project = looked.find(
+    (each) => formatterOf(each.project) !== undefined
+  )?.project
+  if (project === undefined) {
+    const whose = looked.map((each) => each.whose)
+    const formatters = FORMATTER_NAMES.join(", ")
+    write(
+      `format: ${
+        whose.length === 1
+          ? `${whose[0]} package.json lists no formatter (${formatters}) and no format script`
+          : `neither ${whose.slice(0, -1).join(", ")} nor ${whose.at(-1)} package.json lists a formatter (${formatters}) or a format script`
+      }: the files stay as they were written\n`
+    )
+    return
+  }
   const { command, files: takesFiles, installed } = formatterOf(project)!
   if (!installed) {
     write(

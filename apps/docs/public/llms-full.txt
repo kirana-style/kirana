@@ -12666,7 +12666,10 @@ new project passes its own format check and the files still read as installed:
 - with the formatter your project lists (Vite+, Biome, Oxfmt or Prettier), on
   those files alone;
 - else with your `format` script;
-- a formatter you list but have not installed is named for you to run instead;
+- looked for in the project, then in the app it installs from, then at your
+  workspace's root, where a monorepo usually lists it, and run from there;
+- a formatter you list but have not installed is named for you to run instead,
+  and when none of them lists one, it says so;
 - `--no-format` skips the step.
 
 A file whose code you changed is marked `!` and stops the command, as before:

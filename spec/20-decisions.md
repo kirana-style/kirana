@@ -1722,8 +1722,8 @@ the implementation tracker names its evidence.
 
 ### D-108 — Installed files name each other through the project's aliases
 
-- **Status:** Accepted (2026-10-25). For `kirana-style ui add`. Amended 2026-11-24 for KF-136, and
-  2026-12-03 for KF-165.
+- **Status:** Accepted (2026-10-25). For `kirana-style ui add`. Amended 2026-11-24 for KF-136,
+  2026-12-03 for KF-165, and 2026-12-04 for KF-176.
 - **Decision:** a registry file names another installed file as `@/registry/<type>/<path>`, its
   type and path exactly as the item lists that file. Installation rewrites the prefix to the
   project's alias for the type (`ui.aliases`, defaulting to shadcn/ui's `@/components/ui`, `@/lib`,
@@ -1740,7 +1740,9 @@ the implementation tracker names its evidence.
   written, `init` and `add` run the project's formatter on the files they wrote or edited: the one
   it lists (Vite+, Biome, Oxfmt, Prettier, the first found), installed under `node_modules`, run
   by its package manager on those files, else its `format` script; a formatter listed and not
-  installed is named instead, and `--no-format` skips it. A file the formatter only laid out
+  installed is named instead, and `--no-format` skips it. The formatter is looked for in the
+  project, the app it installs from, then the root of the workspace they are in, and run from where
+  it is found; none found is said (KF-176). A file the formatter only laid out
   otherwise is recorded as the project has it (KF-165).
 - **Rationale:** a registry cannot know a project's layout, and a project already says it once, in
   its `paths`; reading it there keeps one source and makes the written imports resolve as the
@@ -1758,7 +1760,10 @@ the implementation tracker names its evidence.
   new project otherwise fails its own `format:check`, and a reader told nothing concludes that the
   installed files must not be formatted. Running a binary already installed, on the files written
   alone, keeps it from fetching a package (`npx` would) or touching the rest of the project, and a
-  formatter that fails leaves the files as written, so it never stops an install. Printing the code with Oxc's codegen through
+  formatter that fails leaves the files as written, so it never stops an install. A monorepo lists
+  its formatter once, at the workspace's root, with the configuration it runs with, so looking
+  only in the package and the app skipped it in the common layout, and silently: a reader told
+  nothing again concluded the files were not to be formatted (KF-176). Printing the code with Oxc's codegen through
   the native engine would cover scripts only, add a dependency and a napi export, and change the
   recorded hashes with every Oxc release.
 - **Trade-off:** a project without `paths` for its aliases must add them (the message says which),

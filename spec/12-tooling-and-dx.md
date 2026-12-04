@@ -279,7 +279,9 @@ in the script that imports Kirana's stylesheet, after it; a project without one 
 MUST run the project's formatter on the files they wrote or edited, unless `--no-format`: the one
 it lists (Vite+, Biome, Oxfmt, Prettier, the first found), when it is installed under
 `node_modules`, run by its package manager on those files, else its `format` script; one listed and
-not installed MUST be named, not run. A formatter that fails MUST leave the files as written and not
+not installed MUST be named, not run. The formatter is looked for in the project, then the app it
+installs from, then the root of the workspace they are in, and run from where it was found
+(KF-176); none found MUST be said. A formatter that fails MUST leave the files as written and not
 stop the command, and a file it only laid out otherwise MUST be recorded as the project has it
 (KF-165, D-108). Then `kirana-style check` MUST run on the
 scripts written, from the project's root, an error in them exiting 1; `--no-check` skips it. Its

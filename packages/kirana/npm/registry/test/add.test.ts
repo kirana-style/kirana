@@ -297,6 +297,107 @@ describe("KF-165 the project's formatter, run on what was written", () => {
   })
 })
 
+describe("KF-176 the formatter the workspace's root lists", () => {
+  /** A workspace (`bun.lock` at its root) with these files and the registry in `into`, and `ui add @acme/button` run in `files.cwd`. */
+  async function inWorkspace(files: Record<string, string>, into: string) {
+    const top = mkdtempSync(path.join(root, "workspace-"))
+    const items = [KIT, SX, BUTTON].map((item): [string, string] => [
+      `${into}/acme/${item.name}.json`,
+      JSON.stringify(item),
+    ])
+    for (const [name, text] of Object.entries({
+      "bun.lock": "",
+      ...Object.fromEntries(items),
+      ...files,
+    })) {
+      mkdirSync(path.dirname(path.join(top, name)), { recursive: true })
+      writeFileSync(path.join(top, name), text)
+    }
+    return { top, ...(await add(path.join(top, files.cwd!), "@acme/button")) }
+  }
+  const PACKAGE = {
+    "packages/ui/package.json": JSON.stringify({
+      name: "@workspace/ui",
+      dependencies: { react: "^19.0.0", "@kirana-style/core": "0.3.2" },
+    }),
+    "packages/ui/tsconfig.json":
+      '{ "compilerOptions": { "paths": { "@workspace/ui/*": ["./src/*"] } } }',
+    "packages/ui/kirana.config.json": JSON.stringify({
+      ui: { registries: { "@acme": "acme/{name}.json" }, base: "base" },
+    }),
+  }
+
+  it("runs the root's formatter, from the root, when neither the package nor the app lists one", async () => {
+    const { top, code, text, ran } = await inWorkspace(
+      {
+        cwd: "apps/web",
+        "package.json": JSON.stringify({
+          workspaces: ["apps/*", "packages/*"],
+          devDependencies: { "vite-plus": "^0.1.0" },
+          scripts: { format: "vp fmt" },
+        }),
+        "node_modules/vite-plus/package.json": "{}",
+        "apps/web/package.json": JSON.stringify({
+          dependencies: { react: "^19.0.0" },
+        }),
+        "apps/web/kirana.config.json": JSON.stringify({
+          ui: { workspace: "../../packages/ui" },
+        }),
+        ...PACKAGE,
+      },
+      "packages/ui"
+    )
+    expect(code).toBe(0)
+    expect(text).toContain(
+      "\nformat: bunx vp fmt --no-error-on-unmatched-pattern on 5 file(s)\n"
+    )
+    expect(ran).toContainEqual([
+      'bunx vp fmt --no-error-on-unmatched-pattern "packages/ui/src/lib/kit/axes.ts" "packages/ui/app/globals.css" "packages/ui/src/lib/sx.ts" "packages/ui/src/components/button.styles.ts" "packages/ui/src/components/button.tsx"',
+      top,
+    ])
+  })
+
+  it("prefers the project's own formatter, and says when neither it nor the root lists one", async () => {
+    const workspace = {
+      cwd: "apps/web",
+      "package.json": JSON.stringify({ workspaces: ["apps/*"] }),
+      "apps/web/tsconfig.json":
+        '{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }',
+      "apps/web/kirana.config.json": JSON.stringify({
+        ui: { registries: { "@acme": "acme/{name}.json" }, base: "base" },
+      }),
+    }
+    const app = (manifest: object) =>
+      JSON.stringify({
+        dependencies: { react: "^19.0.0", "@kirana-style/core": "0.3.2" },
+        ...manifest,
+      })
+    const own = await inWorkspace(
+      {
+        ...workspace,
+        "package.json": JSON.stringify({
+          workspaces: ["apps/*"],
+          scripts: { format: "vp fmt" },
+        }),
+        "apps/web/package.json": app({ scripts: { format: "prettier ." } }),
+      },
+      "apps/web"
+    )
+    expect(own.ran).toContainEqual([
+      "bun run format",
+      path.join(own.top, "apps/web"),
+    ])
+    const none = await inWorkspace(
+      { ...workspace, "apps/web/package.json": app({}) },
+      "apps/web"
+    )
+    expect(none.code).toBe(0)
+    expect(none.text).toContain(
+      "\nformat: neither the project's nor the workspace's package.json lists a formatter (vite-plus, @biomejs/biome, oxfmt, prettier) or a format script: the files stay as they were written\n"
+    )
+  })
+})
+
 describe("KRN-DX-028 kirana-style ui add", () => {
   it("installs an item after the items it needs, at the project's aliases, and records them", async () => {
     const cwd = project()
@@ -312,6 +413,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
       "  + src/components/ui/button.styles.ts",
       "  + src/components/ui/button.tsx",
       "packages: npm install @base-ui/react@^1.9.0",
+      "format: the project's package.json lists no formatter (vite-plus, @biomejs/biome, oxfmt, prettier) and no format script: the files stay as they were written",
       "kirana-style.lock.json: 3 item(s) recorded",
       "check: kirana-style check on 4 file(s)",
       "0 diagnostic(s), 0 error(s)",
@@ -1335,6 +1437,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
       "font: src/main.tsx: imports @fontsource-variable/lora",
       "packages: npm install @base-ui/react@^1.9.0",
       "packages: app: npm install @fontsource-variable/lora@^5.2.0",
+      "format: neither the package's, the app's nor the workspace's package.json lists a formatter (vite-plus, @biomejs/biome, oxfmt, prettier) or a format script: the files stay as they were written",
       "kirana-style.lock.json: 4 item(s) recorded",
       "check: kirana-style check on 4 file(s)",
       "0 diagnostic(s), 0 error(s)",
