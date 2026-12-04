@@ -27,6 +27,10 @@ selector key may begin with `&` (`"&:hover"`), the same condition set (KRN-CAS-0
 not a CSS property, a recognised condition string, or a condition value is `unknown-condition`.
 Nesting conditions means **and**. A condition set is normalized — sorted and deduplicated — so
 `{ [md]: { ":hover": v } }` and `{ ":hover": { [md]: v } }` produce the same atom.
+A media or container query is first written in one form (D-133): `(min-width: 40rem)` as
+`(width >= 40rem)`, `(max-width: 48rem)` as `(width <= 48rem)`, `(40rem <= width)` turned round to
+`(width >= 40rem)`, with one space around an operator and after a feature's colon. Two spellings of one
+breakpoint are then one condition, and a later entry replaces an earlier one (KRN-CAS-004).
 
 **Specificity rule:** every compiled selector is exactly one class plus conditions wrapped in `:where()`,
 so all atoms have specificity (0,1,0). Precedence is decided only by the ladder below, never by

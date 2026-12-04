@@ -8,7 +8,7 @@ use kirana_diagnostics::Code;
 use kirana_ir::{
     Api, AtomValue, Condition, ConditionSet, Dynamic, EntryKey, Handle, Key, KeyframesDef, Method, Op, Property,
     Recipe, Registration, RelationValue, Target, ThemeDef, TokenDef, TokenRef, TokenValue, Value, collapse_whitespace,
-    parse_simple_selectors,
+    parse_simple_selectors, query_form,
 };
 use oxc_ast::ast::CallExpression;
 
@@ -81,11 +81,10 @@ impl<'a> Evaluator<'_, 'a, '_> {
             Api::DefineTheme => self.define_theme(&arguments, span),
             Api::Media | Api::Supports => match arguments.first() {
                 Some((Value::Str(query), _)) if !query.trim().is_empty() => {
-                    let query = collapse_whitespace(query);
                     Value::Conditions(Arc::new(vec![if api == Api::Media {
-                        Condition::Media(query)
+                        Condition::Media(query_form(query))
                     } else {
-                        Condition::Supports(query)
+                        Condition::Supports(collapse_whitespace(query))
                     }]))
                 }
                 _ => self.not_evaluable(span, "condition constructors take a query string"),
@@ -96,7 +95,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                         Some((Value::Str(name), _)) => Some(name.to_string()),
                         _ => None,
                     };
-                    Value::Conditions(Arc::new(vec![Condition::Container { name, query: collapse_whitespace(query) }]))
+                    Value::Conditions(Arc::new(vec![Condition::Container { name, query: query_form(query) }]))
                 }
                 _ => self.not_evaluable(span, "container() takes a query string and an optional name"),
             },

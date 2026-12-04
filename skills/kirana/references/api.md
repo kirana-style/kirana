@@ -46,7 +46,8 @@ object when the compiler cannot fold it (a body of more than one `return`, a str
 A conditional value is `{ base?, [condition]: value | nested conditional }`. Condition keys are
 pseudo-classes (`":hover"`), attribute selectors (`'[data-state="open"]'`), at-rule strings
 (`"@media (…)"`) or computed conditions (`[media(q)]`, `[container(q, name?)]`, `[supports(c)]`,
-relation reads). A headless part's states come typed from `@kirana-style/states`:
+relation reads). A media or container query is read in one form, so `(min-width: 40rem)` and
+`(width >= 40rem)` are one condition and a later entry replaces an earlier one. A headless part's states come typed from `@kirana-style/states`:
 `[Switch.Root.checked]` is `"[data-checked]"`, `[Select.Popup.side.bottom]` is
 `'[data-side="bottom"]'` (`import { Select, Switch } from "@kirana-style/states/base-ui"`); prefer
 them to hand-typed attributes for Base UI parts, and likewise `@kirana-style/states/ark-ui`

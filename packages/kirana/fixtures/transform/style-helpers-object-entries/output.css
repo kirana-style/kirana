@@ -134,8 +134,8 @@
   .kt_8Gds {
     border-left-style: dashed;
   }
-  @media (min-width: 40rem) {
-    .k50-RekC_LB88 {
+  @media (width >= 40rem) {
+    .k50-yJgH_LB88 {
       color: blue;
     }
   }
@@ -151,17 +151,17 @@
   .ke-246u_zsK3:where(:first-child) {
     border-bottom-left-radius: .5rem;
   }
-  @media (min-width: 40rem) {
-    .kb-qxdQ_HV2H:where(:first-child) {
+  @media (width >= 40rem) {
+    .kb-wDeH_HV2H:where(:first-child) {
       border-top-left-radius: 1rem;
     }
-    .kc-qxdQ_wwfA:where(:first-child) {
+    .kc-wDeH_wwfA:where(:first-child) {
       border-top-right-radius: 0;
     }
-    .kd-qxdQ_wwfA:where(:first-child) {
+    .kd-wDeH_wwfA:where(:first-child) {
       border-bottom-right-radius: 0;
     }
-    .ke-qxdQ_HV2H:where(:first-child) {
+    .ke-wDeH_HV2H:where(:first-child) {
       border-bottom-left-radius: 1rem;
     }
   }

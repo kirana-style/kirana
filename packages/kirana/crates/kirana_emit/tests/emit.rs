@@ -236,7 +236,7 @@ fn selectors_and_at_rules() {
     assert!(selector(&both).ends_with(":where(.krB:hover > *:focus):where(.krA *)"), "{}", selector(&both));
     assert_eq!(
         at_rules(&atoms[6]),
-        ["@supports (display: grid)", "@media (width >= 64rem)", "@container card (min-width: 20rem)"]
+        ["@supports (display: grid)", "@media (width >= 64rem)", "@container card (width >= 20rem)"]
     );
 }
 

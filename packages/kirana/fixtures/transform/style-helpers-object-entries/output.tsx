@@ -5,7 +5,7 @@ const __k = /* @__PURE__ */ __kirana_runtime("k", "className");
 const radius = ({"lg": "0.5rem", "md": "0.375rem"})
 const ctx = ({"gap": "var(--kvFN39)"})
 
-const wide = "@media (min-width: 40rem)"
+const wide = "@media (width >= 40rem)"
 
 // A value per style, built from one table of them (KF-053): every input is known at build time,
 // so the corners compile to atoms instead of runtime variables.
@@ -23,7 +23,7 @@ const wide = "@media (min-width: 40rem)"
 
 
 
-export const item = "ka-246u_ kb-246u_zsK3 kc-246u_wwfA kd-246u_wwfA ke-246u_zsK3 ka-STrL_ kb-STrL_BBZQ kc-STrL_wwfA kd-STrL_wwfA ke-STrL_BBZQ ka-qxdQ_ kb-qxdQ_HV2H kc-qxdQ_wwfA kd-qxdQ_wwfA ke-qxdQ_HV2H ku_FIQV kg_vqnf ks_5sOf kq_5sOf kt_8Gds k5_ k9_GvB4 k8_8bbU k6_GvB4 k7_8bbU k88_ufrO k50_D9ur k50-RekC_LB88 k5U-C9M_D9ur klJTi8_kbjD"
+export const item = "ka-246u_ kb-246u_zsK3 kc-246u_wwfA kd-246u_wwfA ke-246u_zsK3 ka-STrL_ kb-STrL_BBZQ kc-STrL_wwfA kd-STrL_wwfA ke-STrL_BBZQ ka-wDeH_ kb-wDeH_HV2H kc-wDeH_wwfA kd-wDeH_wwfA ke-wDeH_HV2H ku_FIQV kg_vqnf ks_5sOf kq_5sOf kt_8Gds k5_ k9_GvB4 k8_8bbU k6_GvB4 k7_8bbU k88_ufrO k50_D9ur k50-yJgH_LB88 k5U-C9M_D9ur klJTi8_kbjD"
 
 // What stays a runtime value: a map over a value that is not an array, an item that is not an
 // array where the callback takes it apart, a pair that is not one, an object that is not one, and

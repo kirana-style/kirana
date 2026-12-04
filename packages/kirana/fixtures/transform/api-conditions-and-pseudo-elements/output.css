@@ -18,18 +18,18 @@
       color: white;
     }
   }
-  @container sidebar (min-width: 10rem) {
-    .k50-J5tQ_W0yl {
+  @container sidebar (width >= 10rem) {
+    .k50-fA4g_W0yl {
       color: black;
     }
   }
-  @container card (min-width: 20rem) {
-    .kJ-UdBF_iExv {
+  @container card (width >= 20rem) {
+    .kJ-eKXM_iExv {
       gap: 1rem;
     }
   }
-  @container (min-width: 30rem) {
-    .kJ-U880_v6Bq {
+  @container (width >= 30rem) {
+    .kJ-Lws6_v6Bq {
       gap: 2rem;
     }
   }
