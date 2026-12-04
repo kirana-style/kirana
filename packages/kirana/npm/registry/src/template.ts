@@ -30,6 +30,7 @@ import {
 } from "./read.ts"
 import type { Io } from "./read.ts"
 import {
+  REFERENCE_PATTERN,
   TEMPLATE_MANAGERS,
   TEMPLATE_REFERENCE_PATTERN,
   TEMPLATES_SCHEMA,
@@ -360,7 +361,16 @@ export type Unpacked = {
   listed: Readonly<Record<string, string>>
   entry?: TemplateEntry
   index?: { namespace: string; templates: readonly TemplateEntry[] }
+  /** The items the template's files import, from `kirana-template.items` (KF-174). */
+  items?: readonly string[]
 }
+
+/**
+ * What `init --template` goes on with: the folder it goes on in, and the items the template asks
+ * for, which `init` adds with the design system (KF-174). A registry's template names its items in
+ * its registry's namespace; an archive's are left bare, for the design system's registry.
+ */
+export type Started = { directory: string; items: readonly string[] }
 
 /** Checks a template before it is written, stopping `init` with a `RegistryError` (KF-134). */
 export type Vet = (unpacked: Unpacked) => Promise<void>
@@ -433,9 +443,10 @@ async function locateTemplate(
  * unpacked into the new directory; its root `package.json` takes the directory's name, the package
  * manager running this where `packageManager` is `{packageManager}`, and loses `kirana-template`,
  * whose `project` names the folder `init` goes on in (the root by default, `apps/web` in a
- * workspace); then the template is installed with that package manager. `vet` reads each template
- * before anything is written (KF-134). A failed install says how to go on, with `again`, the flags
- * `init` passes on (KF-150).
+ * workspace), and `items` the registry's items its files import, which `init` adds with the design
+ * system (KF-174); then the template is installed with that package manager. `vet` reads each
+ * template before anything is written (KF-134). A failed install says how to go on, with `again`,
+ * the flags `init` passes on (KF-150).
  */
 export async function startTemplate(
   template: string,
@@ -446,7 +457,7 @@ export async function startTemplate(
   options: Options,
   vet: Vet,
   again: readonly string[] = []
-): Promise<string> {
+): Promise<Started> {
   if (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(template)) {
     const current = await release()
     const directory = path.resolve(start, named ?? template)
@@ -454,7 +465,7 @@ export async function startTemplate(
     await vet({ template, listed: listedIn(example.get("package.json")) })
     writeExample(example, directory, current)
     write(`template: Kirana ${current}'s ${template} in ${directory}\n`)
-    return directory
+    return { directory, items: [] }
   }
   const env = options.env ?? process.env
   const running = runningManager(env)
@@ -525,6 +536,26 @@ export async function startTemplate(
     throw new RegistryError(
       `${url.href}: kirana-template.substitute in its package.json is ${JSON.stringify(listed)}, not a list of its files`
     )
+  // The items its files import, added by `init` once the design system is planned (KF-174).
+  const asked = (manifest["kirana-template"] as { items?: unknown })?.items
+  if (
+    asked !== undefined &&
+    !(
+      Array.isArray(asked) &&
+      asked.every(
+        (name) => typeof name === "string" && REFERENCE_PATTERN.test(name)
+      )
+    )
+  )
+    throw new RegistryError(
+      `${url.href}: kirana-template.items in its package.json is ${JSON.stringify(asked)}, not a list of items`
+    )
+  const home = template.startsWith("@")
+    ? parseReference(template).namespace
+    : undefined
+  const items = ((asked as string[] | undefined) ?? []).map((name) =>
+    home === undefined || name.startsWith("@") ? name : `${home}/${name}`
+  )
   delete manifest["kirana-template"]
   manifest.name = path.basename(directory)
   if (manifest.packageManager === PACKAGE_MANAGER) {
@@ -543,6 +574,7 @@ export async function startTemplate(
         : files.get(path.posix.join(String(project), "package.json"))
     ),
     ...listing,
+    ...(items.length === 0 ? {} : { items }),
   })
   // The package manager the template names, else the one running this.
   const manager =
@@ -582,7 +614,7 @@ export async function startTemplate(
         again
       )}`
     )
-  if (project === undefined) return directory
+  if (project === undefined) return { directory, items }
   write(`template: init goes on in ${project}\n`)
-  return path.join(directory, String(project))
+  return { directory: path.join(directory, String(project)), items }
 }

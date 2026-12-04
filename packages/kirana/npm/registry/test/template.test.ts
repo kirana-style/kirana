@@ -1513,3 +1513,192 @@ describe("KF-134 ui init --template checks the runtime the base needs", () => {
     ).toBe(0)
   })
 })
+
+describe("KF-174 ui init --template adds the items a template's files import", () => {
+  /** A registry file's entry: its content and the hash the lockfile checks. */
+  const entry = (file: string, type: string, content: string) => ({
+    path: file,
+    type,
+    content,
+    hash: hashOf(content),
+  })
+
+  /**
+   * `runtimeRegistry` with a Button for Solid on Ark UI and ui-sdk, a `note` for any framework and a
+   * `react-only` item, and three templates that ask for `items`: a Solid app, an app whose framework
+   * nothing says, and the Solid app again as an archive beside the registry.
+   */
+  function itemsRegistry(items: unknown): string {
+    const registry = runtimeRegistry({
+      templates: [
+        { name: "vite-solid--items", framework: "solid", file: "items.tgz" },
+        { name: "bare--items", file: "bare-items.tgz" },
+      ],
+    })
+    const button = "export const Button = () => null\n"
+    const note = "export const note = 1\n"
+    writeFileSync(
+      path.join(registry, "button.json"),
+      JSON.stringify({
+        name: "button",
+        type: "component",
+        version: "1.0.0",
+        frameworks: {
+          solid: {
+            ark: { files: [entry("button.tsx", "ui", button)] },
+            uisdk: { files: [entry("button.tsx", "ui", button)] },
+          },
+        },
+      })
+    )
+    writeFileSync(
+      path.join(registry, "note.json"),
+      JSON.stringify({
+        name: "note",
+        type: "lib",
+        version: "1.0.0",
+        files: [entry("note.ts", "lib", note)],
+      })
+    )
+    const index = JSON.parse(
+      readFileSync(path.join(registry, "index.json"), "utf8")
+    )
+    index.items.push(
+      { name: "note", type: "lib", version: "1.0.0" },
+      {
+        name: "react-only",
+        type: "component",
+        version: "1.0.0",
+        frameworks: { react: ["base"] },
+      }
+    )
+    writeFileSync(path.join(registry, "index.json"), JSON.stringify(index))
+    const asking = (dependencies: Record<string, string>) =>
+      packed({
+        ...solidApp(false),
+        "package.json": JSON.stringify({
+          name: "app",
+          private: true,
+          dependencies,
+          "kirana-template": { items },
+        }),
+      })
+    writeFileSync(
+      path.join(registry, "templates/items.tgz"),
+      asking({ "solid-js": "^1.9.9" })
+    )
+    writeFileSync(path.join(registry, "templates/bare-items.tgz"), asking({}))
+    return registry
+  }
+
+  /** `init --template` from the registry, and what was written. */
+  const fromTemplate = async (registry: string, ...argv: string[]) => {
+    const result = await initIn(
+      [...argv, "--registry", `@acme=${registry}/{name}.json`, "--no-check"],
+      { env: PNPM }
+    )
+    return { ...result, written: readdirSync(result.cwd) }
+  }
+
+  it("installs them with the design system, a bare name the template's registry's, and records them", async () => {
+    const registry = itemsRegistry(["button", "@acme/note"])
+    const { code, text, cwd } = await fromTemplate(
+      registry,
+      "--template",
+      "@acme/vite-solid--items",
+      "app"
+    )
+    expect([code, text]).toEqual([0, expect.any(String)])
+    expect(text).toContain("@acme/kit 1.0.0\n")
+    expect(text).toContain("@acme/button 1.0.0 · solid/ark\n")
+    expect(text).toContain("@acme/note 1.0.0\n")
+    const lock = readFileSync(
+      path.join(cwd, "app/kirana-style.lock.json"),
+      "utf8"
+    )
+    expect(lock).toContain('"@acme/button"')
+    expect(lock).toContain('"@acme/note"')
+    // An archive's bare names are the design system's registry's.
+    const archive = await fromTemplate(
+      registry,
+      "--template",
+      path.join(registry, "templates/items.tgz"),
+      "--design",
+      "@acme/kit",
+      "app"
+    )
+    expect(archive.code).toBe(0)
+    expect(archive.text).toContain("@acme/button 1.0.0 · solid/ark\n")
+  })
+
+  it("refuses an item the registry does not list, or lists without code for the framework and base, before writing", async () => {
+    const refused = async (items: unknown, ...argv: string[]) => {
+      const { code, text, ran, written } = await fromTemplate(
+        itemsRegistry(items),
+        "--template",
+        "@acme/vite-solid--items",
+        ...argv
+      )
+      expect({ ran, written }).toEqual({ ran: [], written: [] })
+      return [code, text]
+    }
+    // Another registry's item is read by the plan; this one's is held to its index.
+    expect(await refused(["@other/x", "missing"])).toEqual([
+      1,
+      "@acme/vite-solid--items: kirana-template.items names @acme/missing, which @acme's index does not list: nothing written\n",
+    ])
+    expect(await refused(["react-only"])).toEqual([
+      1,
+      "@acme/vite-solid--items: kirana-template.items names @acme/react-only, which has no solid code: nothing written\n",
+    ])
+    expect(await refused(["button"], "--base", "base")).toEqual([
+      1,
+      "@acme/vite-solid--items: kirana-template.items names @acme/button, which has no solid/base code: nothing written\n",
+    ])
+    // A template whose framework nothing says is held to the one asked for, or only to the index.
+    const bare = async (items: unknown, ...argv: string[]) =>
+      (
+        await fromTemplate(
+          itemsRegistry(items),
+          "--template",
+          "@acme/bare--items",
+          ...argv
+        )
+      ).text
+    expect(await bare(["missing"])).toBe(
+      "@acme/bare--items: kirana-template.items names @acme/missing, which @acme's index does not list: nothing written\n"
+    )
+    expect(await bare(["react-only"], "--framework", "solid")).toBe(
+      "@acme/bare--items: kirana-template.items names @acme/react-only, which has no solid code: nothing written\n"
+    )
+    expect(await bare(["button"], "--framework", "solid")).not.toContain(
+      "kirana-template.items"
+    )
+    expect(await bare(["button"])).not.toContain("kirana-template.items")
+  })
+
+  it("leaves an item to the plan where the index cannot be read, and refuses items that are not a list of items", async () => {
+    const registry = itemsRegistry(["missing"])
+    rmSync(path.join(registry, "index.json"))
+    const unread = await fromTemplate(
+      registry,
+      "--template",
+      "@acme/vite-solid--items",
+      "--design",
+      "@acme/kit"
+    )
+    expect(unread.code).toBe(1)
+    expect(unread.text).toMatch(/missing\.json: ENOENT/)
+    for (const items of ["button", ["button", 3], ["not an item"]]) {
+      const { code, text, written } = await fromTemplate(
+        itemsRegistry(items),
+        "--template",
+        "@acme/vite-solid--items"
+      )
+      expect([code, written]).toEqual([1, []])
+      expect(text).toMatch(
+        `kirana-template.items in its package.json is ${JSON.stringify(items)}, not a list of items\n`
+      )
+    }
+  })
+})

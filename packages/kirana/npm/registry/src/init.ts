@@ -357,7 +357,8 @@ async function vetTemplate(
 ): Promise<void> {
   const own = templateFramework(unpacked.listed, unpacked.entry)
   const preset = values.get("--preset")?.at(-1)
-  if (own === undefined && preset === undefined) return
+  if (own === undefined && preset === undefined && unpacked.items === undefined)
+    return
   let home: string | undefined
   let index: Index | undefined
   let given: Partial<Pick<Settings, "framework" | "base">> = {}
@@ -381,7 +382,34 @@ async function vetTemplate(
   } catch (error) {
     if (error instanceof Disagreement) throw error
   }
-  if (own === undefined) return
+  // The template's items in the design system's registry, each with code for the framework and base
+  // `init` goes on with (KF-174); an index that cannot be read leaves them to the plan.
+  const items = (framework?: Framework, base?: string) => {
+    if (index === undefined) return
+    for (const item of unpacked.items ?? []) {
+      const reference = item.startsWith("@") ? item : `${home}/${item}`
+      const { namespace, name } = parseReference(reference)
+      if (namespace !== home) continue
+      const entry = index.items.find((listed) => listed.name === name)
+      const bases =
+        framework === undefined ? undefined : entry?.frameworks?.[framework]
+      const missing =
+        entry === undefined
+          ? `which ${home}'s index does not list`
+          : entry.frameworks !== undefined &&
+              framework !== undefined &&
+              (bases === undefined ||
+                (base !== undefined && !bases.includes(base)))
+            ? `which has no ${framework}${bases === undefined || base === undefined ? "" : `/${base}`} code`
+            : undefined
+      if (missing !== undefined)
+        throw new RegistryError(
+          `${unpacked.template}: kirana-template.items names ${reference}, ${missing}: nothing written`
+        )
+    }
+  }
+  if (own === undefined)
+    return items(given.framework ?? chosen.framework, given.base ?? chosen.base)
   const framework = given.framework ?? chosen.framework ?? own
   const base = given.base ?? chosen.base ?? index?.defaultBase?.[framework]
   const needed =
@@ -410,7 +438,7 @@ async function vetTemplate(
   }
   const runtime = templateRuntime(unpacked.listed, unpacked.entry)?.runtime
   if (needed === undefined || runtime === undefined || needed === runtime)
-    return
+    return items(framework, base)
   const fitting = fittingOn(needed)
   const label = runtimeLabel(framework, needed)
   throw new RegistryError(
@@ -1344,6 +1372,8 @@ export async function runInit(
   }
   // The project: where the command runs, or the template's new directory.
   let cwd = start
+  // The registry's items a template's files import, added with the design system (KF-174).
+  let templateItems: readonly string[] = []
   const template = parsed.values.get("--template")?.at(-1)
   if (parsed.rest.length > (template === undefined ? 0 : 1)) {
     write(
@@ -1359,7 +1389,7 @@ export async function runInit(
       return 2
     }
     try {
-      cwd = await startTemplate(
+      ;({ directory: cwd, items: templateItems } = await startTemplate(
         template,
         parsed.rest[0],
         cwd,
@@ -1377,7 +1407,7 @@ export async function runInit(
               values.flatMap((value) => [option, value])
             ),
         ]
-      )
+      ))
     } catch (error) {
       write(`${(error as Error).message}\n`)
       return error instanceof Disagreement ? 2 : 1
@@ -1569,7 +1599,17 @@ export async function runInit(
     }
     if (generator)
       generatorScript(appFiles, generator, appLines.report, appLines.manual)
-    planned = await plan([design, ...fonts], settings, project, options)
+    // A template's items after the design system, a bare name the design system's registry's.
+    const home = parseReference(design).namespace
+    const items = templateItems.map((item) =>
+      item.startsWith("@") ? item : `${home}/${item}`
+    )
+    planned = await plan(
+      [design, ...fonts, ...items],
+      settings,
+      project,
+      options
+    )
     placed = place(planned, settings, project, files.absolute)
     const system = planned.find((entry) => entry.key === design)!.item
     if (root !== app && !named) {
