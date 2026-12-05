@@ -34,6 +34,11 @@
     }
   }
 }
+@layer kirana.themes {
+  .kAar3e_KEPB {
+    --kvCDGB: var(--kveHnr, 1rem);
+  }
+}
 @layer kirana.atoms {
   .kV_AYXV {
     margin-inline: var(--kvieC4, 1rem);

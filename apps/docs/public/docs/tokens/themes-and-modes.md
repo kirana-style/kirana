@@ -71,10 +71,39 @@ export const brand = defineTheme(theme, {
 })
 ```
 
+### Tokens built from the ones you override
+
+A token often reads another, as an alpha scale does:
+
+```ts
+export const alpha = defineTokens(
+  "alpha",
+  { primary80: `color-mix(in oklab, ${theme.primary} 80%, transparent)` },
+  { variable: true }
+)
+```
+
+A custom property's `var()` is worked out on the element that declares it, and
+`alpha.primary80` is declared on `:root`. Left there, a theme on `primary` would
+change every button's resting colour and leave its hover the page's. So a theme
+declares such tokens again on its own element, mixed from its own values, through
+any number of steps:
+
+- `surface.control` reads `alpha.input30`, which reads `theme.input`: a theme on
+  `input` declares both again.
+- A token assigned as a key, `css({ [theme.primary]: "navy" })`, declares what
+  reads it again on its own element.
+
+A token the theme sets itself keeps the value you gave it, so
+`defineTheme(alpha, { primary80: "red" })` beside a theme on `primary` still
+reads red. Only tokens the stylesheet writes are declared again, so a theme on a
+token nothing reads costs nothing more.
+
 ## Where the values live
 
 - Token defaults go in the `kirana.tokens` layer, on `:root`.
-- Theme overrides go in `kirana.themes`, as a class.
+- Theme overrides go in `kirana.themes`, as a class, with the tokens built from
+  them declared again just before.
 
 Both sit below your component styles, so a component that sets a colour directly
 always wins over a theme that suggests one.

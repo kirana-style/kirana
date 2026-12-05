@@ -135,6 +135,10 @@ export const ocean = defineTheme(color, {
 // <section sx={ocean}> overrides `primary` for that subtree.
 ```
 
+A variable token built from one a theme overrides (`color-mix(in oklab, ${color.primary} 80%, transparent)`)
+is declared again on the theme's element, so it follows the theme; a token assigned as a key
+(`{ [color.primary]: "navy" }`) does the same. A token the theme sets itself keeps its value.
+
 A token value may also be `{ light, dark }` (a non-colour per mode), `{ value, variable }`, or
 `{ value, syntax, inherits? }` to register an animatable custom property (`@property`).
 `@kirana-style/preset-scales` provides Tailwind v4's scales as tokens (`space[4]`, `color.zinc[500]`,

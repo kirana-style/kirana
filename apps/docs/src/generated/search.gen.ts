@@ -1591,12 +1591,20 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "A theme can set both halves of a token:"
   },
   {
+    "id": "/docs/tokens/themes-and-modes#tokens-built-from-the-ones-you-override",
+    "href": "/docs/tokens/themes-and-modes#tokens-built-from-the-ones-you-override",
+    "page": "Themes and modes",
+    "section": "tokens",
+    "heading": "Tokens built from the ones you override",
+    "text": "A token often reads another, as an alpha scale does: A custom property's is worked out on the element that declares it, and is declared on . Left there, a theme on would change every button's resting colour and leave its hover the page's. So a theme declares such tokens again on its own element, mixed from its own values, through any number of steps: reads , which reads : a theme on declares both again. A token assigned as a key, , declares what reads it again on its own element. A token the theme sets itself keeps the value you gave it, so beside a theme on still reads red. Only tokens the stylesheet writes are declared again, so a theme on a token nothing reads costs nothing more."
+  },
+  {
     "id": "/docs/tokens/themes-and-modes#where-the-values-live",
     "href": "/docs/tokens/themes-and-modes#where-the-values-live",
     "page": "Themes and modes",
     "section": "tokens",
     "heading": "Where the values live",
-    "text": "Token defaults go in the layer, on . Theme overrides go in , as a class. Both sit below your component styles, so a component that sets a colour directly always wins over a theme that suggests one."
+    "text": "Token defaults go in the layer, on . Theme overrides go in , as a class, with the tokens built from them declared again just before. Both sit below your component styles, so a component that sets a colour directly always wins over a theme that suggests one."
   },
   {
     "id": "/docs/tokens/themes-and-modes#remembering-the-reader-s-choice",

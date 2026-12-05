@@ -1,6 +1,5 @@
 ---
 source: crates/kirana_emit/tests/emit.rs
-assertion_line: 126
 expression: output.css
 ---
 @layer reset, base, kirana;
@@ -28,6 +27,20 @@ expression: output.css
   }
 }
 @layer kirana.themes {
+  .ktPlain {
+    --kvBlend: darken;
+  }
+  @media (prefers-color-scheme: dark) {
+    .ktPlain {
+      --kvBlend: lighten;
+    }
+  }
+  :where(.km-light) .ktPlain, :where(.km-light).ktPlain {
+    --kvBlend: darken;
+  }
+  :where(.km-dark) .ktPlain, :where(.km-dark).ktPlain {
+    --kvBlend: lighten;
+  }
   .ktBrand {
     --kvRing: orange;
     --kvBlend: multiply;
