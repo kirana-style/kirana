@@ -335,7 +335,8 @@ the implementation tracker names its evidence.
 
 ### D-035 — The definition decides a token's representation
 
-- **Status:** Accepted; amended by D-086 (a variable token is declared only where something uses it).
+- **Status:** Accepted; amended by D-086 (a variable token is declared only where something uses it) and
+  D-134 (a theme or a keyed token declares again the tokens built from it).
 - **Decision:** A token's own definition decides how it compiles. A plain value is inlined. A
   `{ light, dark }` colour is inlined as `light-dark()`. A token declared `variable: true` (per token, or
   for the group with `defineTokens(namespace, values, { variable: true })`) and every non-colour mode
@@ -2571,19 +2572,43 @@ the implementation tracker names its evidence.
   that tie was the other way, and would have left the merge keeping both.
 - **Elaborated in:** [08-conditions-and-cascade](./08-conditions-and-cascade.md#condition-kinds).
 
+### D-134 — A theme declares again the tokens built from what it overrides
+
+- **Status:** Accepted (2026-12-05). Amends D-035 and KRN-TOK-006.
+- **Decision:** where a theme overrides a variable token, every written variable token whose value reads
+  it, through any number of steps, is declared again on the theme's element, with its value as
+  declared; a token assigned as a computed key does the same on its own box, under its own conditions.
+  A token the theme states itself keeps the stated value. These declarations sit in `kirana.themes`
+  before every theme's stated values, with mode markers inside `:where()`, so a value a theme on the
+  same element states, or a token the element assigns as a key in `kirana.atoms`, wins over one
+  derived there.
+- **Rationale:** a custom property whose value holds `var()` is resolved on the element that declares
+  it and inherited as a finished value. A token built from another (`alpha.primary80` from
+  `theme.primary`) is declared on `:root`, so a theme lower down that changed `primary` left it the
+  page's: in a consumer's cards, the button's hover turned the page's near white under a pale label
+  (KF-177). Writing each mix where it is read would fix one registry, not a project's own derived
+  tokens; the compiler holds every token's value and so the graph.
+- **Trade-off:** a theme costs one declaration more per token built from what it overrides (per mode
+  for a mode pair), and only for tokens the stylesheet writes; a theme on a token nothing reads costs
+  nothing more. An inner theme's derived value replaces one an outer theme stated, since the inner one
+  changed what it is built from. A token a library assigns at runtime still leaves what is built from it
+  the page's (KRN-TOK-004).
+- **Elaborated in:** [07-tokens-themes-presets](./07-tokens-themes-presets.md#modes-and-themes),
+  [13-output-and-performance](./13-output-and-performance.md).
+
 ## Index by document
 
 | Document                                                      | Decisions                                                                                                                                                                                                        |
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | the brand notes                                               | D-001                                                                                                                                                                                                            |
 | [06-authoring-api](./06-authoring-api.md)                     | D-003, D-004, D-006, D-019, D-020, D-035, D-038, D-041, D-043, D-047, D-057, D-058, D-060, D-061, D-074, D-075, D-076, D-088, D-091, D-094, D-096, D-098, D-101, D-112, D-115, D-117, D-120, D-121, D-122        |
-| [07-tokens-themes-presets](./07-tokens-themes-presets.md)     | D-005, D-007, D-008, D-009, D-010, D-035, D-047, D-057, D-058, D-059, D-086, D-099, D-115, D-117, D-132                                                                                                          |
+| [07-tokens-themes-presets](./07-tokens-themes-presets.md)     | D-005, D-007, D-008, D-009, D-010, D-035, D-047, D-057, D-058, D-059, D-086, D-099, D-115, D-117, D-132, D-134                                                                                                   |
 | [08-conditions-and-cascade](./08-conditions-and-cascade.md)   | D-011, D-012, D-013, D-014, D-015, D-016, D-036, D-038, D-042, D-061, D-062, D-089, D-090, D-092, D-096, D-098, D-099, D-101, D-104, D-105, D-112, D-114, D-117, D-119, D-131, D-133                             |
 | [09-dynamic-styles](./09-dynamic-styles.md)                   | D-017, D-018, D-037, D-043, D-083, D-084, D-095                                                                                                                                                                  |
 | [10-compiler-architecture](./10-compiler-architecture.md)     | D-006, D-021, D-022, D-023, D-024, D-025, D-037, D-039, D-041, D-044, D-045, D-084, D-085, D-113, D-116, D-118, D-123, D-131, D-132                                                                              |
 | [11-integrations](./11-integrations.md)                       | D-027, D-028, D-029, D-050, D-052, D-053, D-054, D-055, D-065, D-067, D-068, D-069, D-070, D-071, D-072, D-073, D-099, D-100, D-102, D-113, D-130                                                                |
 | [12-tooling-and-dx](./12-tooling-and-dx.md)                   | D-003, D-030, D-031, D-063, D-064, D-066, D-077, D-078, D-079, D-080, D-081, D-082, D-093, D-096, D-097, D-103, D-106, D-107, D-108, D-109, D-110, D-111, D-116, D-120, D-124, D-125, D-126, D-127, D-128, D-129 |
-| [13-output-and-performance](./13-output-and-performance.md)   | D-020, D-026, D-027, D-036, D-037, D-039, D-044, D-048, D-083, D-087, D-114, D-123                                                                                                                               |
+| [13-output-and-performance](./13-output-and-performance.md)   | D-020, D-026, D-027, D-036, D-037, D-039, D-044, D-048, D-083, D-087, D-114, D-123, D-134                                                                                                                        |
 | [14-benchmark-methodology](./14-benchmark-methodology.md)     | D-032                                                                                                                                                                                                            |
 | [15-testing-and-conformance](./15-testing-and-conformance.md) | D-032, D-046                                                                                                                                                                                                     |
 | the repository notes                                          | D-029, D-033, D-034, D-040, D-050, D-064                                                                                                                                                                         |

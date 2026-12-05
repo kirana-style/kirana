@@ -1129,6 +1129,18 @@
           "brotli": 439
         }
       },
+      "themes-derived-tokens": {
+        "css": {
+          "raw": 4950,
+          "gzip": 888,
+          "brotli": 797
+        },
+        "js": {
+          "raw": 1407,
+          "gzip": 664,
+          "brotli": 572
+        }
+      },
       "tokens-definitions": {
         "css": {
           "raw": 1108,
@@ -1155,9 +1167,9 @@
       },
       "tokens-fallback": {
         "css": {
-          "raw": 1279,
-          "gzip": 516,
-          "brotli": 451
+          "raw": 1360,
+          "gzip": 526,
+          "brotli": 483
         },
         "js": {
           "raw": 1275,

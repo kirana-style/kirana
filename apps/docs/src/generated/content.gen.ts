@@ -1288,6 +1288,11 @@ export const PAGES: readonly PageMeta[] = [
         "level": 3
       },
       {
+        "id": "tokens-built-from-the-ones-you-override",
+        "text": "Tokens built from the ones you override",
+        "level": 3
+      },
+      {
         "id": "where-the-values-live",
         "text": "Where the values live",
         "level": 2

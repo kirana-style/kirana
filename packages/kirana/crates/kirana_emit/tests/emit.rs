@@ -550,3 +550,72 @@ fn keyframes_only_code_names_need_the_bundle_to_name_them() {
     assert!(!finished.css.contains("kfGone"), "{}", finished.css);
     assert_eq!(finished.pruned, [("kfGone".to_owned(), "@keyframes kfGone".to_owned())]);
 }
+
+#[test]
+fn a_theme_or_a_keyed_token_declares_its_readers_again() {
+    // KF-177: `--kvMix` reads `--kvBase`, `--kvEdge` reads `--kvMix`; `--kvLone` reads no token.
+    let token = |variable: &str, value: TokenValue, deps: Vec<Dep>| {
+        Arc::new(TokenDef {
+            variable: variable.into(),
+            value,
+            identity: variable.into(),
+            deps,
+            registration: None,
+            runtime: false,
+        })
+    };
+    let base = token("--kvBase", TokenValue::Plain("black".into()), vec![]);
+    let mix = token(
+        "--kvMix",
+        TokenValue::Plain("color-mix(in oklab, var(--kvBase) 80%, transparent)".into()),
+        vec![Dep::Token(base.clone())],
+    );
+    let edge = token(
+        "--kvEdge",
+        TokenValue::Modes { light: "0 0 0 1px var(--kvMix)".into(), dark: "0 0 0 2px var(--kvMix)".into() },
+        vec![Dep::Token(mix.clone())],
+    );
+    // Reads a keyframes rule, not a token: no reader edge.
+    let spin = Arc::new(KeyframesDef { name: "kfLone".into(), frames: vec![], deps: vec![] });
+    let lone = token("--kvLone", TokenValue::Plain("kfLone 1s".into()), vec![Dep::Keyframes(spin)]);
+    let theme = |class: &str, declarations: Vec<(&str, &str)>| {
+        Dep::Theme(Arc::new(ThemeDef {
+            class: class.into(),
+            declarations: declarations
+                .into_iter()
+                .map(|(name, value)| (name.to_owned(), TokenValue::Plain(value.to_owned())))
+                .collect(),
+            deps: vec![],
+        }))
+    };
+    let atoms = vec![
+        atom(Target::Element, "box-shadow", vec![], "var(--kvEdge)", vec![Dep::Token(edge)]),
+        atom(Target::Element, "animation", vec![], "var(--kvLone)", vec![Dep::Token(lone)]),
+        atom(Target::Element, "--kvBase", cond("@media (width >= 40rem)"), "red", vec![]),
+        atom(Target::Element, "--kvLone", vec![], "none", vec![]),
+    ];
+    let markers = vec![
+        theme("ktA", vec![("--kvBase", "blue")]),
+        // States the reader as well: that value is kept, and only what reads it is derived.
+        theme("ktB", vec![("--kvBase", "blue"), ("--kvMix", "red")]),
+        theme("ktC", vec![("--kvLone", "3px")]),
+    ];
+    let css = emit(&atoms, &markers, &EmitOptions { minify: true, prefix: "k".into(), ..EmitOptions::default() }).css;
+    let themes =
+        &css[css.find("@layer kirana.themes{").expect("a themes layer")..css.find("@layer kirana.atoms").unwrap()];
+    let mix_again = "--kvMix:color-mix(in oklab,var(--kvBase) 80%,transparent)";
+    // The keyed atom's readers, on its own box under its own media query, first.
+    assert!(themes.starts_with("@layer kirana.themes{@media (width>=40rem){.k"), "{themes}");
+    assert!(themes.contains(&format!("--kvEdge:0 0 0 1px var(--kvMix);{mix_again}}}")), "{themes}");
+    assert!(themes.contains(":where(.km-dark) .k"), "the keyed rule's markers weigh nothing: {themes}");
+    // Two steps from the theme, the pair per mode.
+    assert!(themes.contains(&format!(".ktA{{--kvEdge:0 0 0 1px var(--kvMix);{mix_again}}}")), "{themes}");
+    assert!(themes.contains(":where(.km-dark) .ktA,:where(.km-dark).ktA{--kvEdge:0 0 0 2px var(--kvMix)}"), "{themes}");
+    // A stated reader is not derived, and every stated value comes after every derived one.
+    assert!(themes.contains(".ktB{--kvEdge:0 0 0 1px var(--kvMix)}"), "{themes}");
+    let last_derived = themes.rfind(&mix_again).unwrap();
+    assert!(themes.find(".ktB{--kvBase:blue;--kvMix:red}").unwrap() > last_derived, "{themes}");
+    // A token nothing reads, themed or keyed, adds nothing.
+    assert!(!themes.contains(".ktC{--kvEdge"), "{themes}");
+    assert_eq!(themes.matches("--kvLone").count(), 1, "{themes}");
+}

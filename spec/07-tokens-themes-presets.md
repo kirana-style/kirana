@@ -90,8 +90,11 @@ flowchart TD
 - **Variable tokens** emit one custom property on `:root` inside the `kirana.tokens` layer and
   `var(--…)` at use sites. The property name is `--{prefix}v` plus a hash of the token identity, the same
   in development and production ([13-output-and-performance](./13-output-and-performance.md#class-and-variable-names)).
-- A derived value built from mode tokens (a `color-mix` over `theme.primary`) stays unresolved inside the
-  CSS and follows the mode wherever it is used — no re-declaration per theme.
+- A derived value built from mode tokens (a `light-dark()` pair, or a `color-mix` over one) follows the
+  mode wherever it is used, with no declaration per mode: `light-dark()` inside a custom property is
+  resolved where a property reads it. A `var()` inside one is not: it is resolved on the element that
+  declares the token, so a token built from another is declared again where a theme overrides its
+  source (KRN-TOK-006).
 
 **KRN-TOK-004** — A variable token's default is resolved where it is declared (`:root`). A default that
 references a custom property only a descendant element sets (for example a variable a headless library
@@ -156,9 +159,15 @@ export const brandTheme = defineTheme(theme, {
 ```
 
 `defineTheme(tokens, overrides)` returns a handle that assigns the overridden custom properties on the
-element it is applied to, inside the `kirana.themes` layer. Only variable tokens can be overridden: an
-inlined token has no property to override, so overriding one is `token-not-variable` and the fix is to
-declare the token `variable: true` (D-035). Themes MAY be declared in any module (D-006).
+element it is applied to, inside the `kirana.themes` layer. A variable token whose value reads one the
+theme overrides, through any number of steps, MUST be declared again there with its value as declared:
+a custom property's `var()` is resolved on the element that declares it, so `alpha.primary80`, mixed
+from `theme.primary` on `:root`, would otherwise stay the page's colour inside a theme on `primary`. A
+token the theme states itself keeps the stated value, which wins over a derived one on the same
+element; only tokens the stylesheet writes are declared again. A variable token assigned as a computed
+key declares its readers again on its own box, under its own conditions, in the same way (D-134). Only
+variable tokens can be overridden: an inlined token has no property to override, so overriding one is
+`token-not-variable` and the fix is to declare the token `variable: true` (D-035). Themes MAY be declared in any module (D-006).
 
 ## DTCG import
 

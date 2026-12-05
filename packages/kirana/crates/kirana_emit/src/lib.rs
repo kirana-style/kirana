@@ -753,8 +753,49 @@ pub fn emit_with_body(
         writer.close();
     }
 
-    if !deps.themes.is_empty() {
+    // A token assigned as a key leaves its readers mixed from the root's value too (KF-177): each
+    // such atom declares them again on its own box, under its own conditions.
+    let readers = Readers::of(&deps.tokens);
+    let keyed: Vec<(&Atom, Vec<(String, &TokenValue)>)> = atoms
+        .iter()
+        .filter_map(|(_, atom)| {
+            let name = atom.key.property.name.as_ref();
+            let derived = readers.derived(&deps.tokens, &[name]);
+            (!derived.is_empty()).then_some((*atom, derived))
+        })
+        .collect();
+
+    if !deps.themes.is_empty() || !keyed.is_empty() {
         writer.open("@layer kirana.themes");
+        // KF-177: a custom property holding `var()` is resolved where it is declared, so a token
+        // built from one a theme overrides, or a style assigns as a key, is declared again on that
+        // box, as it was declared, to mix from the new value. These come first, and their mode
+        // markers weigh nothing, so a value a theme on the same element states is kept; and they sit
+        // below `kirana.atoms`, so is a token the element assigns as a key.
+        let derived_rule = |writer: &mut Writer, own: &str, declarations: &[(String, &TokenValue)]| {
+            write_modes(
+                writer,
+                |marker| match marker {
+                    None => own.to_owned(),
+                    Some(marker) => format!(":where(.{marker}) {own}{separator}:where(.{marker}){own}"),
+                },
+                declarations,
+                &options.prefix,
+            );
+        };
+        for (atom, declarations) in &keyed {
+            let preludes = at_rules(atom);
+            preludes.iter().for_each(|prelude| writer.open(prelude));
+            derived_rule(&mut writer, &selector(atom), declarations);
+            preludes.iter().for_each(|_| writer.close());
+        }
+        for theme in deps.themes.values() {
+            let overridden: Vec<&str> = theme.declarations.iter().map(|(name, _)| name.as_str()).collect();
+            let declarations = readers.derived(&deps.tokens, &overridden);
+            if !declarations.is_empty() {
+                derived_rule(&mut writer, &format!(".{}", theme.class), &declarations);
+            }
+        }
         for theme in deps.themes.values() {
             let declarations: Vec<(String, &TokenValue)> =
                 theme.declarations.iter().map(|(name, value)| (name.clone(), value)).collect();
@@ -781,6 +822,38 @@ pub fn emit_with_body(
         Some(targets) => lower(css, *targets, options.minify),
     };
     EmitOutput { pruned, written, ..output }
+}
+
+/// Which written tokens read each written token, directly (KF-177).
+struct Readers<'a>(FxHashMap<&'a str, Vec<&'a str>>);
+
+impl<'a> Readers<'a> {
+    fn of(tokens: &'a BTreeMap<String, TokenDef>) -> Self {
+        let mut readers: FxHashMap<&str, Vec<&str>> = FxHashMap::default();
+        for token in tokens.values() {
+            for dep in &token.deps {
+                if let Dep::Token(read) = dep {
+                    readers.entry(read.variable.as_str()).or_default().push(token.variable.as_str());
+                }
+            }
+        }
+        Self(readers)
+    }
+
+    /// Every written token that reads one of `overridden`, through any number of steps, with its
+    /// declared value, in variable order; none of `overridden` itself, whose value is stated.
+    fn derived(&self, tokens: &'a BTreeMap<String, TokenDef>, overridden: &[&'a str]) -> Vec<(String, &'a TokenValue)> {
+        let mut found: std::collections::BTreeSet<&str> = std::collections::BTreeSet::new();
+        let mut pending: Vec<&str> = overridden.to_vec();
+        while let Some(name) = pending.pop() {
+            for &reader in self.0.get(name).into_iter().flatten() {
+                if !overridden.contains(&reader) && found.insert(reader) {
+                    pending.push(reader);
+                }
+            }
+        }
+        found.into_iter().map(|name| (name.to_owned(), &tokens[name].value)).collect()
+    }
 }
 
 /// Ladder-ordered atoms of `kirana.atoms`, one sub-layer per tier (D-114): the order statement names
