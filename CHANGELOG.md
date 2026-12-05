@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.4.6](https://github.com/kirana-style/kirana/compare/v0.4.5...v0.4.6) (2026-12-05)
+
+
+### Features
+
+* init --template adds the items a template's files import ([#400](https://github.com/kirana-style/kirana/pull/400)) ([0c65e3f](https://github.com/kirana-style/kirana/commit/0c65e3f60b8a69c2f7a609f767e88b89d2e44055))
+* init --template sets up a cloned repository and fills in {name} ([#396](https://github.com/kirana-style/kirana/pull/396)) ([5f71502](https://github.com/kirana-style/kirana/commit/5f715023e8c83c519489f6bd2e7d85c111966225))
+* init and ui add run the project's formatter on what they write ([#394](https://github.com/kirana-style/kirana/pull/394)) ([8e90168](https://github.com/kirana-style/kirana/commit/8e901685f7f4b0ce49a059397af070147247bf05))
+
+
+### Bug fixes
+
+* a theme declares again the tokens built from what it overrides ([#402](https://github.com/kirana-style/kirana/pull/402)) ([c4b3518](https://github.com/kirana-style/kirana/commit/c4b3518fb9cf95bfd065d06f351340bb0281615d))
+* biome's no-conflicting-props reads only the element's own spread ([#392](https://github.com/kirana-style/kirana/pull/392)) ([27e12c5](https://github.com/kirana-style/kirana/commit/27e12c5d7774adcd07809c782fc09f0435ec12f6))
+* check with no path checks the project, or the workspace's packages ([#398](https://github.com/kirana-style/kirana/pull/398)) ([5078dae](https://github.com/kirana-style/kirana/commit/5078dae67b2fc54ea31ca85bafd219ddc80d269d))
+* init and add find the workspace root's formatter, and say when none ([#401](https://github.com/kirana-style/kirana/pull/401)) ([77cdb11](https://github.com/kirana-style/kirana/commit/77cdb11a6187e6779ad2bf52d193e4bb43e14ffe))
+* init and preset name the base's direction provider for --rtl ([#397](https://github.com/kirana-style/kirana/pull/397)) ([ad72bb2](https://github.com/kirana-style/kirana/commit/ad72bb23f87f03364ec1870013370629b50bd1b3))
+* one breakpoint spelt two ways is one condition ([#399](https://github.com/kirana-style/kirana/pull/399)) ([0173950](https://github.com/kirana-style/kirana/commit/0173950c505a4ebaabbe193cc03d100a71de53c0))
+* ui add's icons: phosphor names on vue and svelte, aria-hidden inline ([#391](https://github.com/kirana-style/kirana/pull/391)) ([8e5ba73](https://github.com/kirana-style/kirana/commit/8e5ba7318a59d78f4d98e0391328c5625c9f33e2))
+
+
+### Documentation
+
+* a states rule in the kirana skill, and the scheme a registry sets ([#393](https://github.com/kirana-style/kirana/pull/393)) ([88639c2](https://github.com/kirana-style/kirana/commit/88639c2b7116cc878edd497153481b30e3a1b213))
+
+
+### Dependencies
+
+* vite+ 1.9.0, with vite 8.4.0, vitest 5.1.2 and oxlint 1.96.0 ([#389](https://github.com/kirana-style/kirana/pull/389)) ([b2da0dc](https://github.com/kirana-style/kirana/commit/b2da0dc2e37b43a3343f48872383e29c2d7591f2))
+
 ## [0.4.5](https://github.com/kirana-style/kirana/compare/v0.4.4...v0.4.5) (2026-12-03)
 
 
