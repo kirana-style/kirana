@@ -524,6 +524,9 @@ export const LOCKFILE_SCHEMA: Schema = {
 /** A template's name: an item's, with the double hyphens that join its parts (`vite-react--turbo`). */
 const TEMPLATE_NAME = "[a-z0-9]+(-{1,2}[a-z0-9]+)*"
 
+/** A template option's name, as `init --template … --with <name>` asks for it (KF-180). */
+export const TEMPLATE_OPTION = new RegExp(`^${NAME}$`)
+
 /** The package managers a `package.json`'s `packageManager` names, a template's archive is for. */
 export const TEMPLATE_MANAGERS = ["npm", "pnpm", "yarn", "bun", "deno"] as const
 
@@ -575,6 +578,23 @@ export const TEMPLATES_SCHEMA: Schema = {
                 { type: "string", minLength: 1 },
               ])
             ),
+            additionalProperties: false,
+          },
+          options: {
+            type: "object",
+            description:
+              "The options its archive declares in `kirana-template.options`, which `init --template … --with <name>` writes (KF-180): listed here so a picker can offer them without reading the archive.",
+            patternProperties: {
+              [TEMPLATE_OPTION.source]: {
+                type: "object",
+                required: ["title"],
+                properties: {
+                  title: { type: "string", minLength: 1 },
+                  description: { type: "string" },
+                },
+                additionalProperties: false,
+              },
+            },
             additionalProperties: false,
           },
           meta: { type: "object" },

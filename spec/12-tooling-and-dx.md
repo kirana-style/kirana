@@ -347,7 +347,15 @@ bare name is the template's registry's, or for an archive the design system's. B
 written, an item of the design system's registry that its index does not list, or lists without code
 for the framework and base `init` goes on with, MUST stop it (exit 1), naming the item; `init` then
 adds the items after the design system, as `ui add` adds them, so they are placed, installed,
-formatted and recorded with it (KF-174). The template is installed at its root with the package manager its
+formatted and recorded with it (KF-174). `kirana-template.options` declares the template's options
+by name (lower case and hyphens), each with a `title`, perhaps a `description`, and the archive's
+`files` it writes, at least one (else exit 1). An option's files MUST be written only when
+`--with <name>` asks for it (comma-separated or repeated; a file two options list comes with
+either), with the README's placeholders filled; `--with` without `--template`, or a name that is no
+option's, exits 2, and an option the archive does not declare (a Kirana example declares none) MUST
+stop it before anything is written (exit 1), naming the options it has. An index entry's `options`
+list them, title and description, for a picker; the archive's declaration is the one followed
+(KF-180). The template is installed at its root with the package manager its
 `packageManager` names, else the running one, and `init` then goes on in that folder as in any
 project, its `--preset`, `--pointer`, `--rtl` and `--registry` included (KF-108). A failed install
 MUST stop it (exit 1), naming the directory and the command line that goes on: the install again,

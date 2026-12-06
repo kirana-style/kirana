@@ -16,6 +16,7 @@ import { afterAll, describe, expect, it, vi } from "vite-plus/test"
 
 import { hashOf } from "../src/check.ts"
 import { main } from "../src/index.ts"
+import { TEMPLATES_SCHEMA } from "../src/schema.ts"
 import {
   fetchExample,
   runningManager,
@@ -25,6 +26,7 @@ import {
   writeExample,
 } from "../src/template.ts"
 import type { Unpacked } from "../src/template.ts"
+import { validate } from "../src/validate.ts"
 import { version } from "../src/version.ts"
 
 const root = mkdtempSync(path.join(tmpdir(), "kirana-registry-template-"))
@@ -1700,5 +1702,187 @@ describe("KF-174 ui init --template adds the items a template's files import", (
         `kirana-template.items in its package.json is ${JSON.stringify(items)}, not a list of items\n`
       )
     }
+  })
+})
+
+describe("KF-180 ui init --template --with writes the files of a template's options", () => {
+  /** A single app whose archive declares a CI workflow and an editor's settings as options. */
+  const OPTIONAL = {
+    ...SINGLE,
+    "package.json": JSON.stringify({
+      name: "single",
+      private: true,
+      "kirana-template": {
+        options: {
+          ci: {
+            title: "CI",
+            description: "Runs the project's checks on every push",
+            files: [".github/workflows/ci.yml", ".editorconfig"],
+          },
+          zed: { title: "Zed", files: [".zed/settings.json", ".editorconfig"] },
+        },
+      },
+    }),
+    ".github/workflows/ci.yml":
+      "steps:\n  - run: {manager} install\n  - run: {run} check\n",
+    ".zed/settings.json": '{ "format_on_save": "on" }\n',
+    ".editorconfig": "root = true\n",
+  }
+
+  const archiveOf = (files: Record<string, string>) => {
+    const archive = path.join(
+      mkdtempSync(path.join(root, "archives-")),
+      "shop.tgz"
+    )
+    writeFileSync(archive, packed(files))
+    return archive
+  }
+
+  const start = async (
+    withs: string[],
+    files: Record<string, string> = OPTIONAL
+  ) => {
+    const archive = archiveOf(files)
+    const started = await initIn(["--template", archive, "app", ...withs], {
+      env: PNPM,
+      fails: true,
+    })
+    const at = (name: string) => path.join(started.cwd, "app", name)
+    return {
+      ...started,
+      archive,
+      has: (name: string) => existsSync(at(name)),
+      read: (name: string) => readFileSync(at(name), "utf8"),
+    }
+  }
+
+  it("leaves out every option's files unless --with names it", async () => {
+    const none = await start([])
+    expect(none.has("src/main.tsx")).toBe(true)
+    expect(none.has(".github")).toBe(false)
+    expect(none.has(".zed")).toBe(false)
+    expect(none.has(".editorconfig")).toBe(false)
+    expect(none.read("package.json")).not.toContain("kirana-template")
+    expect(none.text).not.toContain("template: with")
+  })
+
+  it("writes an option's files, its commands in the installing package manager's words", async () => {
+    const ci = await start(["--with", "ci"])
+    expect(ci.read(".github/workflows/ci.yml")).toBe(
+      "steps:\n  - run: pnpm install\n  - run: pnpm check\n"
+    )
+    // A file two options write comes with either.
+    expect(ci.read(".editorconfig")).toBe("root = true\n")
+    expect(ci.has(".zed")).toBe(false)
+    expect(ci.text).toContain(
+      "template: with ci, .github/workflows/ci.yml, .editorconfig\n"
+    )
+    // The line that goes on after a failed install runs init without the template, or its options.
+    expect(ci.text).toMatch(/to go on: .* init$/m)
+    expect(ci.text).not.toMatch(/to go on: .*--with/)
+  })
+
+  it("takes several options, by commas or repeated, once each", async () => {
+    for (const withs of [
+      ["--with", "ci,zed"],
+      ["--with", "ci", "--with", " zed ,ci"],
+    ]) {
+      const both = await start(withs)
+      expect(both.has(".github/workflows/ci.yml")).toBe(true)
+      expect(both.read(".zed/settings.json")).toBe(
+        '{ "format_on_save": "on" }\n'
+      )
+      expect(both.text.match(/template: with /g)).toHaveLength(2)
+    }
+  })
+
+  it("refuses an option the template does not declare, before anything is written", async () => {
+    const unknown = await start(["--with", "ci,vercel"])
+    expect(unknown.code).toBe(1)
+    expect(unknown.text).toBe(
+      `${pathToFileURL(unknown.archive).href}: has no option vercel: its options are ci, zed\n`
+    )
+    expect(unknown.has("")).toBe(false)
+    const none = await start(["--with", "ci"], SINGLE)
+    expect(none.code).toBe(1)
+    expect(none.text).toBe(
+      `${pathToFileURL(none.archive).href}: has no option ci: it declares none\n`
+    )
+  })
+
+  it("refuses options that are not options by name, each with a title and the template's files", async () => {
+    for (const options of [
+      ["ci"],
+      { CI: { title: "CI", files: ["src/main.tsx"] } },
+      { ci: { files: ["src/main.tsx"] } },
+      { ci: { title: "", files: ["src/main.tsx"] } },
+      { ci: { title: "CI", description: 1, files: ["src/main.tsx"] } },
+      { ci: { title: "CI", files: [] } },
+      { ci: { title: "CI", files: [".github/workflows/ci.yml"] } },
+      { ci: { title: "CI", files: ["src/main.tsx"], default: true } },
+      { ci: "CI" },
+    ]) {
+      const refused = await start([], {
+        ...SINGLE,
+        "package.json": JSON.stringify({ "kirana-template": { options } }),
+      })
+      expect(refused.code).toBe(1)
+      expect(refused.text).toBe(
+        `${pathToFileURL(refused.archive).href}: kirana-template.options in its package.json is ${JSON.stringify(options)}, not options by name, each with a title and the files of the template it writes\n`
+      )
+    }
+  })
+
+  it("needs --template, and takes only options' names", async () => {
+    const alone = await initIn(["--with", "ci"], {})
+    expect(alone.code).toBe(2)
+    expect(alone.text).toBe(
+      "kirana-style ui init: --with names a template's options, with --template\n"
+    )
+    const misnamed = await start(["--with", "ci,Zed Settings"])
+    expect(misnamed.code).toBe(2)
+    expect(misnamed.text).toBe(
+      "kirana-style ui init: --with takes the names of a template's options, as ci or ci,zed, not Zed Settings\n"
+    )
+    // Nothing to ask for: an empty --with is no option.
+    const empty = await start(["--with", ","])
+    expect(empty.has(".github")).toBe(false)
+  })
+
+  it("says Kirana's examples have no options, before fetching one", async () => {
+    const fetch = vi.fn()
+    const example = await initIn(["--template", "vite-react", "--with", "ci"], {
+      fetch: fetch as unknown as typeof globalThis.fetch,
+    })
+    expect(example.code).toBe(1)
+    expect(example.text).toBe(
+      "vite-react: Kirana's examples have no options, so nothing takes --with ci\n"
+    )
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it("lets a registry's index list a template's options for a picker", () => {
+    const index = (options: unknown) => ({
+      templates: [{ name: "vite-react", file: "vite-react.tgz", options }],
+    })
+    expect(
+      validate(
+        index({
+          ci: { title: "CI", description: "Runs the checks" },
+          zed: { title: "Zed" },
+        }),
+        TEMPLATES_SCHEMA
+      )
+    ).toEqual([])
+    expect(
+      validate(
+        index({ CI: { title: "CI" }, zed: { files: [] } }),
+        TEMPLATES_SCHEMA
+      ).map(({ pointer }) => pointer)
+    ).toEqual([
+      "/templates/0/options/CI",
+      "/templates/0/options/zed/title",
+      "/templates/0/options/zed/files",
+    ])
   })
 })

@@ -447,6 +447,45 @@ style and are formatted and recorded with it. A bare name is an item of your
 registry. An item your index does not list for the framework and base stops
 `init` before anything is written, naming it.
 
+### Options
+
+A file only some projects want, such as a CI workflow or an editor's settings,
+is an option of the template rather than another archive. The archive holds the
+file, and its root `package.json` declares the option:
+
+```json
+{
+  "kirana-template": {
+    "options": {
+      "ci": {
+        "title": "CI",
+        "description": "Runs the project's checks on every push",
+        "files": [".github/workflows/ci.yml"]
+      }
+    }
+  }
+}
+```
+
+`init` writes an option's files only when `--with` names the option, and leaves
+no trace of one it was not asked for:
+
+```bash
+npx @kirana-style/registry init --template @acme/vite-react my-app --with ci
+```
+
+- Several options are `--with ci,zed`, or `--with` given twice.
+- A file two options list is written when either is asked for.
+- An option's files take the same placeholders as the README, so a workflow can
+  run `{run} check` in the reader's package manager.
+- An option the archive does not declare stops `init` before anything is
+  written, naming the options it has.
+
+So a picker can offer the options without reading the archive, the index entry
+lists them too, with their title and description:
+`"options": { "ci": { "title": "CI", "description": "…" } }`. The archive's
+declaration is the one `init` follows.
+
 An archive's URL works the same without an index:
 `--template https://acme.dev/r/templates/vite-react.tgz`. `kirana-style ui build`
 writes no template: pack each with your own build, beside what `build` writes.
