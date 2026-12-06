@@ -5739,6 +5739,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "A registry can offer whole projects to start from: an app in the layout you support, its tooling, a workspace around it. List them in , beside the index (the document your URL template gives for ), valid against its schema : An entry can name the framework its app is on, and the runtime when it is not the framework's default, as the index's names it: A template's framework and runtime are its entry's, else what the packages its app lists say. A needs its . Before it writes anything, refuses: a template on another runtime than the base needs, naming your template of the same framework on that runtime whose name is closest: for ; a template of another framework than the preset gives, else , naming your template of that framework the same way: a Vue app with React's components is never what was asked for. Each archive: is a gzipped tar with the project's files under one top folder, as and read one, at a path relative to ; can be one per package manager: in place of , keyed by the package manager's name, and takes the one it runs under (Deno's too); is enough alone when its root asks for the package manager with , which fills with the one running it, at its version (a Turborepo needs t"
   },
   {
+    "id": "/docs/tooling/registries#options",
+    "href": "/docs/tooling/registries#options",
+    "page": "Publishing a registry",
+    "section": "tooling",
+    "heading": "Options",
+    "text": "A file only some projects want, such as a CI workflow or an editor's settings, is an option of the template rather than another archive. The archive holds the file, and its root declares the option: writes an option's files only when names the option, and leaves no trace of one it was not asked for: Several options are , or given twice. A file two options list is written when either is asked for. An option's files take the same placeholders as the README, so a workflow can run in the reader's package manager. An option the archive does not declare stops before anything is written, naming the options it has. So a picker can offer the options without reading the archive, the index entry lists them too, with their title and description: . The archive's declaration is the one follows. An archive's URL works the same without an index: . writes no template: pack each with your own build, beside what writes. The archive's README can tell the reader how to run the project with their own package manager. fills these placeholders in the root , or in the files lists ( ), with the package manager that installs the template: in the same files is the project's name, the one its gets from the fol"
+  },
+  {
     "id": "/docs/tooling/registries#building-it",
     "href": "/docs/tooling/registries#building-it",
     "page": "Publishing a registry",

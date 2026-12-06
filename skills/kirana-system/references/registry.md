@@ -248,6 +248,11 @@ framework's markup on the base; a project on that framework takes it before the 
 - `"kirana-template": { "items": ["button"] }` names the items the template's files import; `init`
   adds them after the design system, a bare name from your registry, and refuses one your index does
   not list for the framework and base before writing anything.
+- `"kirana-template": { "options": { "ci": { "title": "CI", "files": [".github/workflows/ci.yml"] } } }`
+  declares files written only with `init --template … --with ci` (`--with ci,zed` for several),
+  their placeholders filled as the README's; an option the archive does not declare stops `init`
+  before anything is written. The index entry's `options` (title and description) let a picker list
+  them.
 - `runtime` needs `framework`. `init` refuses a template on another framework or runtime than the
   base the project gets, naming your closest template that fits.
 - `ui build` writes no template, and `ui validate` does not read this file.

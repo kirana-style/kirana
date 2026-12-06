@@ -70,7 +70,12 @@ import {
 } from "./project.ts"
 import type { Generator } from "./project.ts"
 import { parseReference, read, RegistryError } from "./read.ts"
-import { FRAMEWORKS, NAMESPACE_PATTERN, REFERENCE_PATTERN } from "./schema.ts"
+import {
+  FRAMEWORKS,
+  NAMESPACE_PATTERN,
+  REFERENCE_PATTERN,
+  TEMPLATE_OPTION,
+} from "./schema.ts"
 import { loadSettings } from "./settings.ts"
 import type { Settings } from "./settings.ts"
 import {
@@ -1374,6 +1379,7 @@ export async function runInit(
       "--template",
       "--preset",
       "--workspace",
+      "--with",
     ]
   )
   const chosen =
@@ -1402,6 +1408,28 @@ export async function runInit(
     )
     return 2
   }
+  // A template's options: `--with ci,zed`, or `--with ci --with zed` (KF-180).
+  const withOptions = [
+    ...new Set(
+      (parsed.values.get("--with") ?? [])
+        .flatMap((value) => value.split(","))
+        .map((name) => name.trim())
+        .filter((name) => name !== "")
+    ),
+  ]
+  if (withOptions.length > 0 && template === undefined) {
+    write(
+      "kirana-style ui init: --with names a template's options, with --template\n"
+    )
+    return 2
+  }
+  const misnamed = withOptions.find((name) => !TEMPLATE_OPTION.test(name))
+  if (misnamed !== undefined) {
+    write(
+      `kirana-style ui init: --with takes the names of a template's options, as ci or ci,zed, not ${misnamed}\n`
+    )
+    return 2
+  }
   if (template !== undefined) {
     if (parsed.flags.has("--dry-run")) {
       write("kirana-style ui init: --dry-run cannot start from a template\n")
@@ -1421,11 +1449,14 @@ export async function runInit(
         [
           ...parsed.flags,
           ...[...parsed.values]
-            .filter(([option]) => option !== "--template")
+            .filter(
+              ([option]) => option !== "--template" && option !== "--with"
+            )
             .flatMap(([option, values]) =>
               values.flatMap((value) => [option, value])
             ),
-        ]
+        ],
+        withOptions
       ))
     } catch (error) {
       write(`${(error as Error).message}\n`)

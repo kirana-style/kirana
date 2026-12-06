@@ -139,6 +139,8 @@ export type TemplateEntry = {
   runtime?: string
   file?: string
   files?: Partial<Record<"npm" | "pnpm" | "yarn" | "bun" | "deno", string>>
+  /** The options its archive declares, by name, as a picker offers them (KF-180). */
+  options?: Record<string, { title: string; description?: string }>
   meta?: Record<string, unknown>
 }
 

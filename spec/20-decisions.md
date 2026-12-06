@@ -1954,6 +1954,15 @@ the implementation tracker names its evidence.
   and base is refused before anything is written, as a template on the wrong runtime is (KF-134).
   Trade-off: an item from another registry, or from a registry whose index cannot be read, is
   checked only when the plan reads it, after the template is written.
+- **Amended (2026-12-06, KF-180):** a file only some projects want (a CI workflow, an editor's
+  settings) needed an archive per combination, doubling a registry's archives with each one; kirana-ui
+  already serves 319. `kirana-template.options` declares options by name and the files each writes,
+  packed in the one archive, and `init --template … --with <name>` writes them; an option not asked
+  for leaves nothing. The archive declares the files, since it is what `init` unpacks; the index
+  entry lists only titles and descriptions, for a picker, so the two cannot disagree on files. An
+  option the archive does not declare is refused before anything is written. Trade-off: an option
+  adds files only. One that changes a file every project has (a script in `package.json`) is another
+  archive, or written by the option's own instructions.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md).
 
 ### D-112 — A relation may be read where its anchor is not installed

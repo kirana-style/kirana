@@ -32,6 +32,7 @@ import type { Io } from "./read.ts"
 import {
   REFERENCE_PATTERN,
   TEMPLATE_MANAGERS,
+  TEMPLATE_OPTION,
   TEMPLATE_REFERENCE_PATTERN,
   TEMPLATES_SCHEMA,
 } from "./schema.ts"
@@ -372,6 +373,40 @@ export type Unpacked = {
  */
 export type Started = { directory: string; items: readonly string[] }
 
+/** An option a template's archive declares: what it is called, and the files it writes (KF-180). */
+type TemplateOption = { title: string; description?: string; files: string[] }
+
+/**
+ * Whether `kirana-template.options` is what it must be: options by name, each with a title, perhaps
+ * a description, and the archive's files it writes, at least one.
+ */
+function isOptions(
+  declared: unknown,
+  files: ReadonlyMap<string, Uint8Array>
+): declared is Record<string, TemplateOption> {
+  const isObject = (value: unknown): value is Record<string, unknown> =>
+    typeof value === "object" && value !== null && !Array.isArray(value)
+  return (
+    isObject(declared) &&
+    Object.entries(declared).every(
+      ([name, option]) =>
+        TEMPLATE_OPTION.test(name) &&
+        isObject(option) &&
+        Object.keys(option).every((key) =>
+          ["title", "description", "files"].includes(key)
+        ) &&
+        typeof option.title === "string" &&
+        option.title !== "" &&
+        ["string", "undefined"].includes(typeof option.description) &&
+        Array.isArray(option.files) &&
+        option.files.length > 0 &&
+        option.files.every(
+          (file) => typeof file === "string" && files.has(file)
+        )
+    )
+  )
+}
+
 /** Checks a template before it is written, stopping `init` with a `RegistryError` (KF-134). */
 export type Vet = (unpacked: Unpacked) => Promise<void>
 
@@ -444,9 +479,10 @@ async function locateTemplate(
  * manager running this where `packageManager` is `{packageManager}`, and loses `kirana-template`,
  * whose `project` names the folder `init` goes on in (the root by default, `apps/web` in a
  * workspace), and `items` the registry's items its files import, which `init` adds with the design
- * system (KF-174); then the template is installed with that package manager. `vet` reads each
- * template before anything is written (KF-134). A failed install says how to go on, with `again`,
- * the flags `init` passes on (KF-150).
+ * system (KF-174), and `options` the files written only when `asked` (`--with`) names them (KF-180);
+ * then the template is installed with that package manager. `vet` reads each template before
+ * anything is written (KF-134). A failed install says how to go on, with `again`, the flags `init`
+ * passes on (KF-150).
  */
 export async function startTemplate(
   template: string,
@@ -456,9 +492,14 @@ export async function startTemplate(
   write: (text: string) => void,
   options: Options,
   vet: Vet,
-  again: readonly string[] = []
+  again: readonly string[] = [],
+  asked: readonly string[] = []
 ): Promise<Started> {
   if (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(template)) {
+    if (asked.length > 0)
+      throw new RegistryError(
+        `${template}: Kirana's examples have no options, so nothing takes --with ${asked.join(",")}`
+      )
     const current = await release()
     const directory = path.resolve(start, named ?? template)
     const example = await fetchExample(template, current, options)
@@ -537,23 +578,44 @@ export async function startTemplate(
       `${url.href}: kirana-template.substitute in its package.json is ${JSON.stringify(listed)}, not a list of its files`
     )
   // The items its files import, added by `init` once the design system is planned (KF-174).
-  const asked = (manifest["kirana-template"] as { items?: unknown })?.items
+  const itemized = (manifest["kirana-template"] as { items?: unknown })?.items
   if (
-    asked !== undefined &&
+    itemized !== undefined &&
     !(
-      Array.isArray(asked) &&
-      asked.every(
+      Array.isArray(itemized) &&
+      itemized.every(
         (name) => typeof name === "string" && REFERENCE_PATTERN.test(name)
       )
     )
   )
     throw new RegistryError(
-      `${url.href}: kirana-template.items in its package.json is ${JSON.stringify(asked)}, not a list of items`
+      `${url.href}: kirana-template.items in its package.json is ${JSON.stringify(itemized)}, not a list of items`
     )
+  // The files written only when `--with` asks for their option (KF-180).
+  const declared = (manifest["kirana-template"] as { options?: unknown })
+    ?.options
+  if (declared !== undefined && !isOptions(declared, files))
+    throw new RegistryError(
+      `${url.href}: kirana-template.options in its package.json is ${JSON.stringify(declared)}, not options by name, each with a title and the files of the template it writes`
+    )
+  const optional = declared ?? {}
+  const unknown = asked.filter((name) => !Object.hasOwn(optional, name))
+  if (unknown.length > 0)
+    throw new RegistryError(
+      `${url.href}: has no option ${unknown.join(", ")}: ${
+        Object.keys(optional).length === 0
+          ? "it declares none"
+          : `its options are ${Object.keys(optional).join(", ")}`
+      }`
+    )
+  const chosen = new Set(asked.flatMap((name) => optional[name]!.files))
+  for (const [name, option] of Object.entries(optional))
+    if (!asked.includes(name))
+      for (const file of option.files) if (!chosen.has(file)) files.delete(file)
   const home = template.startsWith("@")
     ? parseReference(template).namespace
     : undefined
-  const items = ((asked as string[] | undefined) ?? []).map((name) =>
+  const items = ((itemized as string[] | undefined) ?? []).map((name) =>
     home === undefined || name.startsWith("@") ? name : `${home}/${name}`
   )
   delete manifest["kirana-template"]
@@ -583,7 +645,11 @@ export async function startTemplate(
     ) ??
     running?.name ??
     "npm"
-  for (const name of (listed as string[] | undefined) ?? ["README.md"]) {
+  // An option's files name the package manager's commands as the README does (KF-180).
+  for (const name of new Set([
+    ...((listed as string[] | undefined) ?? ["README.md"]),
+    ...chosen,
+  ])) {
     const text = files.get(name)
     if (text !== undefined)
       files.set(
@@ -602,6 +668,8 @@ export async function startTemplate(
   write(
     `template: ${template === url.href ? "" : `${template} from `}${url.href} in ${directory}\n`
   )
+  for (const name of asked)
+    write(`template: with ${name}, ${optional[name]!.files.join(", ")}\n`)
   const install = `${manager} install`
   write(`packages: ${install}\n`)
   if (runOf(options)(install, directory) !== 0)
