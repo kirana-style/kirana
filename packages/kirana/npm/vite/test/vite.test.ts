@@ -374,6 +374,62 @@ describe("KRN-INT-002 production build", () => {
     expect(css).not.toMatch(/_[0-9A-Za-z]{4}\b/)
   })
 
+  it("warns when the server build compiles styles the client's stylesheet, written first, lacks (KF-178)", async () => {
+    const root = app()
+    writeFileSync(
+      path.join(root, "src/card.ts"),
+      'import { css } from "@kirana-style/core"\nexport const card = css({ display: "grid", padding: "1rem" })\n'
+    )
+    writeFileSync(
+      path.join(root, "src/main.ts"),
+      'import "@kirana-style/core/stylesheet.css"\nimport { card } from "./card"\ndocument.querySelector("#app")!.className = String(card)\n'
+    )
+    // Styles only the server compiles, as SolidStart's server entry renders `<html>`: one module
+    // whose styles the client's stylesheet already holds, and one whose it does not.
+    writeFileSync(
+      path.join(root, "src/same.ts"),
+      'import { css } from "@kirana-style/core"\nexport const same = css({ display: "grid" })\n'
+    )
+    writeFileSync(
+      path.join(root, "src/document.ts"),
+      'import { css } from "@kirana-style/core"\nexport const htmlStyles = css({ color: "rebeccapurple" })\n'
+    )
+    const builds = async (server: string) => {
+      const warnings: string[] = []
+      const options = {
+        root,
+        logLevel: "warn" as const,
+        configFile: false as const,
+        customLogger: {
+          info() {},
+          warn: (message: string) => void warnings.push(message),
+          warnOnce() {},
+          error() {},
+          clearScreen() {},
+          hasErrorLogged: () => false,
+          hasWarned: false,
+        },
+        plugins: kirana(),
+      }
+      writeFileSync(path.join(root, "src/server.ts"), server)
+      await build({ ...options, build: { write: false } })
+      await build({ ...options, build: { write: false, ssr: "src/server.ts" } })
+      return warnings.filter((warning) => warning.includes("kirana:"))
+    }
+    expect(
+      await builds(
+        'import { same } from "./same"\nexport const render = () => String(same)\n'
+      )
+    ).toEqual([])
+    const [warning, ...more] = await builds(
+      'import { same } from "./same"\nimport { htmlStyles } from "./document"\nexport const render = () => String([same, htmlStyles])\n'
+    )
+    expect(more).toEqual([])
+    expect(warning).toContain(
+      "kirana: the client build wrote its stylesheet before these modules compiled, and it lacks some of the styles they use, so pages render those classes without rules: src/document.ts, src/same.ts. Import the modules those styles come from in one the client build compiles too, such as the one that imports Kirana's stylesheet."
+    )
+  })
+
   it("fails the build on error diagnostics and warns on warnings", async () => {
     const root = app()
     writeFileSync(

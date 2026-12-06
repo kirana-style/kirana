@@ -123,7 +123,11 @@ filter anchored on the extension alone hands the browser the uncompiled source o
 ## Bundlers and build tools
 
 **KRN-INT-002** — Vite and Rolldown MUST be supported first (P0), including Vite's dev server, HMR, SSR
-builds and library mode.
+builds and library mode. One plugin serves every environment of a build, and a stylesheet holds what
+had compiled when its environment wrote it. When a later environment of a one-off build ends needing
+styles that a stylesheet written before it lacks, as SolidStart's server build does after the
+client's, the plugin MUST warn, naming the modules that compiled styles after it was written
+(KF-178).
 
 **KRN-INT-003** — Other hosts follow this matrix:
 

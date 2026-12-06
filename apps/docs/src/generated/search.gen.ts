@@ -2479,6 +2479,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "In the root component, which every route renders inside:"
   },
   {
+    "id": "/docs/frameworks/solid-start#styles-on-html",
+    "href": "/docs/frameworks/solid-start#styles-on-html",
+    "page": "SolidStart",
+    "section": "frameworks",
+    "heading": "Styles on  <html>",
+    "text": "SolidStart renders the document in , which only the server build compiles, and it builds the client first. A style used only there is compiled after the client's stylesheet is written, so the page links a stylesheet without it. Import the module the style comes from where the client builds it too: adds this import when it puts the design system's styles on , and the build warns, naming , when a style is missing this way."
+  },
+  {
     "id": "/docs/frameworks/solid-start#next",
     "href": "/docs/frameworks/solid-start#next",
     "page": "SolidStart",
@@ -3668,7 +3676,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vite",
     "section": "bundlers",
     "heading": "The stylesheet",
-    "text": "Import the entry once, in your entry; a framework that renders the document as a component imports it as a URL for its : In development the plugin serves the live stylesheet and pushes updates over Vite's hot channel, so a style change restyles the page without a reload. A page that is still loading its modules on a cold start cannot take an update yet; when the stylesheet runs, it tells the server which one it holds, and the server sends a newer one. With Vite delivers no update, so the server tells the page the stylesheet changed and the stylesheet fetches itself again ( Vitest below). In a build it replaces the placeholder rule with the real stylesheet and renames the asset to a content hash. returns two plugins, which Vite flattens, so it is still one entry in . The second, , runs after Vite's own: at the end of a build for a stylesheet asset a framework adds after the first has filled the others (Qwik does), and on a dev server to have the stylesheet report what it holds. , and behave the way they do for any other Vite asset."
+    "text": "Import the entry once, in your entry; a framework that renders the document as a component imports it as a URL for its : In development the plugin serves the live stylesheet and pushes updates over Vite's hot channel, so a style change restyles the page without a reload. A page that is still loading its modules on a cold start cannot take an update yet; when the stylesheet runs, it tells the server which one it holds, and the server sends a newer one. With Vite delivers no update, so the server tells the page the stylesheet changed and the stylesheet fetches itself again ( Vitest below). In a build it replaces the placeholder rule with the real stylesheet and renames the asset to a content hash. One plugin serves every environment, and the stylesheet holds what has compiled when its build writes it. A framework that builds the client before the server (SolidStart) writes it before the modules only the server compiles: when the server build then needs styles the stylesheet lacks, the plugin warns and names those modules. Import the modules their styles come from where the client builds them too. returns two plugins, which Vite flattens, so it is still one entry in . The second, , ru"
   },
   {
     "id": "/docs/integrations/vite#vitest",

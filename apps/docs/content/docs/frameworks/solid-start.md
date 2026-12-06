@@ -75,6 +75,23 @@ export default function Home() {
 }
 ```
 
+## Styles on `<html>`
+
+SolidStart renders the document in `src/entry-server.tsx`, which only the server
+build compiles, and it builds the client first. A style used only there is
+compiled after the client's stylesheet is written, so the page links a stylesheet
+without it. Import the module the style comes from where the client builds it
+too:
+
+```tsx file="src/app.tsx"
+import "@kirana-style/core/stylesheet.css"
+import "~/lib/kirana/document"
+```
+
+`kirana-style ui init` adds this import when it puts the design system's styles
+on `<html>`, and the build warns, naming `src/entry-server.tsx`, when a style is
+missing this way.
+
 ## Next
 
 - [Solid](/docs/frameworks/solid): `sx` in Solid components, and what it

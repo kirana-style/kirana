@@ -2135,6 +2135,11 @@ export const PAGES: readonly PageMeta[] = [
         "level": 2
       },
       {
+        "id": "styles-on-html",
+        "text": "Styles on <html>",
+        "level": 2
+      },
+      {
         "id": "next",
         "text": "Next",
         "level": 2

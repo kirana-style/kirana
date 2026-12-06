@@ -126,6 +126,19 @@ export function createKirana(
     return names
   }
   let pruned = new Map<string, string>()
+  /**
+   * The stylesheet a one-off build wrote and the environment that wrote it, and the modules a later
+   * environment compiled styles in (KF-178). SolidStart builds the client first and renders `<html>`
+   * in its server entry, which only the server build compiles: styles first compiled there are in no
+   * stylesheet a page links.
+   */
+  let written: { environment: string; css: string } | undefined
+  const lateModules = new Set<string>()
+  /** Notes a module that changed the stylesheet after another environment wrote it. */
+  const compiledLate = (context: unknown, file: string) => {
+    if (written !== undefined && written.environment !== environmentOf(context))
+      lateModules.add(file)
+  }
 
   const session = () => {
     driver ??= Driver.create({
@@ -213,7 +226,10 @@ export function createKirana(
             for (const dependency of result.dependencies)
               this.addWatchFile(dependency)
           reporter.module(this, id, source, result.diagnostics)
-          if (result.cssChanged) host.cssChanged?.()
+          if (result.cssChanged) {
+            host.cssChanged?.()
+            compiledLate(this, id)
+          }
           return result.code === undefined
             ? null
             : { code: result.code, map: result.map }
@@ -267,7 +283,10 @@ export function createKirana(
           for (const dependency of result.dependencies)
             this.addWatchFile(dependency)
         reporter.module(this, file, code, result.diagnostics)
-        if (result.cssChanged) host.cssChanged?.()
+        if (result.cssChanged) {
+          host.cssChanged?.()
+          compiledLate(this, file)
+        }
         return result.code === undefined
           ? null
           : { code: result.code, map: result.map }
@@ -326,6 +345,20 @@ export function createKirana(
   }
 
   /**
+   * What a build warns when it compiled styles that `wrote`'s stylesheet, written before, lacks
+   * (KF-178). It names every module that first compiled styles after it, the stylesheet holding
+   * some of them, perhaps all of one's. A module that uses another's style in `sx` (SolidStart's
+   * server entry, `<html sx={htmlStyles}>`) holds its classes and drops the import, so the reader is
+   * told to import the module the styles come from.
+   */
+  const lateStyles = (wrote: string) => {
+    const modules = [...lateModules]
+      .map((file) => path.relative(state.root, file).split(path.sep).join("/"))
+      .sort()
+    return `kirana: the ${wrote} build wrote its stylesheet before these modules compiled, and it lacks some of the styles they use, so pages render those classes without rules: ${modules.join(", ")}. Import the modules those styles come from in one the ${wrote} build compiles too, such as the one that imports Kirana's stylesheet.`
+  }
+
+  /**
    * Fills every stylesheet asset still holding the placeholder, renaming it by content unless the
    * host keeps names, and points the chunks and assets that named it at the new name. A second pass
    * finds nothing to do, so a host may run it again later in `generateBundle` for assets another
@@ -339,13 +372,26 @@ export function createKirana(
         fileName: string
         source: string
       }) => unknown
+      warn: (message: string) => void
+      meta?: { watchMode?: boolean }
     }
   ) => {
     const css = await finished(bundle, context)
+    const environment = environmentOf(context)
+    if (
+      written !== undefined &&
+      written.environment !== environment &&
+      lateModules.size > 0
+    ) {
+      if (css !== written.css) context.warn(lateStyles(written.environment))
+      lateModules.clear()
+    }
+    let wrote = false
     for (const [key, asset] of Object.entries(bundle)) {
       if (asset.type !== "asset") continue
       const source = fillStylesheet(String(asset.source), css)
       if (source === undefined) continue
+      wrote = true
       if (host.renames === false) {
         asset.source = source
         filled.add(asset.fileName)
@@ -357,6 +403,7 @@ export function createKirana(
       delete bundle[key]
       context.emitFile({ type: "asset", fileName: hashed, source })
     }
+    if (wrote && !watching(context)) written ??= { environment, css }
     // Every rename so far, not only this pass's: a server bundle names the client's asset.
     for (const [from, to] of renamed) {
       const oldBase = path.posix.basename(from)

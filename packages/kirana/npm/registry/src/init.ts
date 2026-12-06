@@ -1245,8 +1245,27 @@ function wire(
       manual.push(
         `give <html> the design system's styles: <html sx={${name}}>, with import { ${name} } from "${specifier}"`
       )
+    // SolidStart renders `<html>` in its server entry, which only the server build compiles, and it
+    // builds the client first: the client's stylesheet would be written without the document's
+    // styles. The stylesheet's entry, which the client builds, imports them too (KF-178).
+    if (
+      html !== undefined &&
+      SERVER_ENTRY.test(html) &&
+      entry !== undefined &&
+      entry !== html &&
+      files.read(html)!.includes(`sx={${name}}`) &&
+      !files.read(entry)!.includes(`"${specifier}"`)
+    ) {
+      files.write(entry, addImport(files.read(entry)!, `import "${specifier}"`))
+      report.push(
+        `${entry}: imports ${specifier}, so the client's stylesheet holds <html>'s styles`
+      )
+    }
   }
 }
+
+/** A server's entry, which renders the document and which only the server build compiles. */
+const SERVER_ENTRY = /(?:^|\/)entry-server\.[cm]?[jt]sx?$/
 
 /**
  * `wire` on the Angular CLI (KF-131): the design system's stylesheets listed in `angular.json`'s

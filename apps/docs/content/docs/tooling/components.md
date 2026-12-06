@@ -175,6 +175,9 @@ The design system's styles for `<html>` go:
 
 - on the same element as `sx`, or as `:sx` on Nuxt's `<Html>`, imported in the
   component's script;
+- on SolidStart, whose `<html>` is in `src/entry-server.tsx`, which only the
+  server build compiles, the same; and `src/app.tsx` imports the module they come
+  from, so the client's stylesheet, written before the server build, holds them;
 - on Vite, from the entry, before the app renders, since a static page cannot
   take `sx`;
 - on SvelteKit, whose `src/app.html` is static, from the server hook `init`

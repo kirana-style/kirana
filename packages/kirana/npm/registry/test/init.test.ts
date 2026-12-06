@@ -2761,3 +2761,77 @@ describe("KF-135 ui init on the Angular CLI imports the document first", () => {
     expect(read(cwd, "src/main.ts")).toBe(entry)
   })
 })
+
+/** SolidStart's starter: `<html>` in the server's entry, the stylesheet in `src/app.tsx`. */
+function solidStart(extra: Record<string, string | undefined> = {}) {
+  return project({
+    "package.json": JSON.stringify({
+      type: "module",
+      dependencies: {
+        "@solidjs/start": "^2.0.6",
+        "solid-js": "^1.9.0",
+        vite: "^8.0.0",
+      },
+    }),
+    "vite.config.ts":
+      'import { solidStart } from "@solidjs/start/config"\nimport { defineConfig } from "vite"\n\nexport default defineConfig({\n  plugins: [solidStart()],\n})\n',
+    "tsconfig.json":
+      '{\n  "compilerOptions": {\n    "jsx": "preserve",\n    "jsxImportSource": "solid-js",\n    "paths": { "~/*": ["./src/*"] }\n  }\n}\n',
+    "src/app.tsx":
+      'import "@kirana-style/core/stylesheet.css"\nimport { Router } from "@solidjs/router"\n\nexport default function App() {\n  return <Router />\n}\n',
+    "src/entry-server.tsx":
+      '// @refresh reload\nimport { StartServer, createHandler } from "@solidjs/start/server"\n\nexport default createHandler(() => (\n  <StartServer\n    document={({ assets, children, scripts }) => (\n      <html lang="en">\n        <head>{assets}</head>\n        <body>{children}{scripts}</body>\n      </html>\n    )}\n  />\n))\n',
+    "src/entry-client.tsx":
+      '// @refresh reload\nimport { mount, StartClient } from "@solidjs/start/client"\n\nmount(() => <StartClient />, document.getElementById("app")!)\n',
+    "acme/kit.json": JSON.stringify(kit()),
+    "acme/index.json": JSON.stringify(INDEX),
+    ...extra,
+  })
+}
+
+describe("KF-178 ui init on SolidStart, whose server entry renders <html>", () => {
+  it("imports the document's styles where the client builds them", async () => {
+    const cwd = solidStart()
+    const { code, text } = await init(cwd, "--registry", ACME)
+    expect(code).toBe(0)
+    expect(text).toContain(
+      "setup: src/entry-server.tsx: <html sx={htmlStyles}>\n"
+    )
+    expect(text).toContain(
+      "setup: src/app.tsx: imports ~/lib/kit/document, so the client's stylesheet holds <html>'s styles\n"
+    )
+    expect(read(cwd, "src/app.tsx")).toBe(
+      'import "@kirana-style/core/stylesheet.css"\nimport { Router } from "@solidjs/router"\nimport "~/components/ui/reset.css"\nimport "~/lib/kit/document"\n\nexport default function App() {\n  return <Router />\n}\n'
+    )
+    expect(read(cwd, "src/entry-server.tsx")).toContain(
+      '<html sx={htmlStyles} lang="en">'
+    )
+    // Run again: the import is there once.
+    const again = await init(cwd, "--registry", ACME)
+    expect(again.text).not.toContain("src/app.tsx: imports ~/lib/kit/document")
+    expect(
+      read(cwd, "src/app.tsx").match(/import "~\/lib\/kit\/document"/g)
+    ).toHaveLength(1)
+  })
+
+  it("leaves a document the stylesheet's own module renders as it was", async () => {
+    // React Router's root module renders `<html>` and imports the stylesheet: both builds compile it.
+    const cwd = reactRouter()
+    const { text } = await init(cwd, "--registry", ACME)
+    expect(text).not.toContain("so the client's stylesheet holds")
+    expect(read(cwd, "app/root.tsx")).not.toContain(
+      'import "@/lib/kit/document"'
+    )
+  })
+
+  it("adds nothing where <html> takes styles of its own", async () => {
+    // The server's `<html>` has another `sx`: init leaves it, and imports nothing.
+    const entry =
+      'import { StartServer, createHandler } from "@solidjs/start/server"\n\nexport default createHandler(() => <StartServer document={() => <html lang="en" sx={page}><body /></html>} />)\n'
+    const cwd = solidStart({ "src/entry-server.tsx": entry })
+    const { code, text } = await init(cwd, "--registry", ACME)
+    expect(code).toBe(0)
+    expect(text).not.toContain("so the client's stylesheet holds")
+    expect(read(cwd, "src/app.tsx")).not.toContain('"~/lib/kit/document"')
+  })
+})

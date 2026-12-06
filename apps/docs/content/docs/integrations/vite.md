@@ -121,7 +121,12 @@ import kiranaCss from "@kirana-style/core/stylesheet.css?url"
   update, so the server tells the page the stylesheet changed and the stylesheet
   fetches itself again ([Vitest](#vitest) below).
 - **In a build** it replaces the placeholder rule with the real stylesheet and
-  renames the asset to a content hash.
+  renames the asset to a content hash. One plugin serves every environment, and
+  the stylesheet holds what has compiled when its build writes it. A framework
+  that builds the client before the server (SolidStart) writes it before the
+  modules only the server compiles: when the server build then needs styles the
+  stylesheet lacks, the plugin warns and names those modules. Import the modules
+  their styles come from where the client builds them too.
 
 `kirana()` returns two plugins, which Vite flattens, so it is still one entry in
 `plugins`. The second, `kirana:late`, runs after Vite's own: at the end of a build
