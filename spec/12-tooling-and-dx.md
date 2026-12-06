@@ -308,7 +308,10 @@ before the script has run follow the reader's scheme (KF-138). In a
 Nuxt app they go on Nuxt's `<Html>` as `:sx`, and where no Vue component renders one a
 self-closing `<Html />` goes first in `app.vue`'s template (KF-112); in a SvelteKit app, whose
 `app.html` is static, a `src/hooks.server.ts` it writes sets them in `handle`'s
-`transformPageChunk`, and a server hook the project has already is a step by hand (KF-113). In an
+`transformPageChunk`, and a server hook the project has already is a step by hand (KF-113). In a
+SolidStart app, whose `<html>` is in `src/entry-server.*`, which only the server build compiles and
+after the client's, the stylesheet's entry also imports the `<html>` styles' module, so the client's
+stylesheet holds them (KF-178). In an
 Angular CLI app the stylesheets, and the font items' (`add`, `preset`), are listed in `angular.json`'s
 build `styles` after `.kirana/kirana.css` (the reset by its path, a font package as its `index.css`),
 the `<html>` styles are set in a `document.ts` beside the entry, which the entry imports before

@@ -5705,6 +5705,23 @@ export default function Home() {
 }
 ```
 
+## Styles on `<html>`
+
+SolidStart renders the document in `src/entry-server.tsx`, which only the server
+build compiles, and it builds the client first. A style used only there is
+compiled after the client's stylesheet is written, so the page links a stylesheet
+without it. Import the module the style comes from where the client builds it
+too:
+
+```tsx file="src/app.tsx"
+import "@kirana-style/core/stylesheet.css"
+import "~/lib/kirana/document"
+```
+
+`kirana-style ui init` adds this import when it puts the design system's styles
+on `<html>`, and the build warns, naming `src/entry-server.tsx`, when a style is
+missing this way.
+
 ## Next
 
 - [Solid](/docs/frameworks/solid): `sx` in Solid components, and what it
@@ -7956,7 +7973,12 @@ import kiranaCss from "@kirana-style/core/stylesheet.css?url"
   update, so the server tells the page the stylesheet changed and the stylesheet
   fetches itself again ([Vitest](#vitest) below).
 - **In a build** it replaces the placeholder rule with the real stylesheet and
-  renames the asset to a content hash.
+  renames the asset to a content hash. One plugin serves every environment, and
+  the stylesheet holds what has compiled when its build writes it. A framework
+  that builds the client before the server (SolidStart) writes it before the
+  modules only the server compiles: when the server build then needs styles the
+  stylesheet lacks, the plugin warns and names those modules. Import the modules
+  their styles come from where the client builds them too.
 
 `kirana()` returns two plugins, which Vite flattens, so it is still one entry in
 `plugins`. The second, `kirana:late`, runs after Vite's own: at the end of a build
@@ -12578,6 +12600,9 @@ The design system's styles for `<html>` go:
 
 - on the same element as `sx`, or as `:sx` on Nuxt's `<Html>`, imported in the
   component's script;
+- on SolidStart, whose `<html>` is in `src/entry-server.tsx`, which only the
+  server build compiles, the same; and `src/app.tsx` imports the module they come
+  from, so the client's stylesheet, written before the server build, holds them;
 - on Vite, from the entry, before the app renders, since a static page cannot
   take `sx`;
 - on SvelteKit, whose `src/app.html` is static, from the server hook `init`
