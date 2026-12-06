@@ -9,7 +9,8 @@ name: release
 # serves it (`bench`):
 #
 #   npm (23 packages + 9 engine packages: 8 native, 1 WASI) · RubyGems · Hex · VS Code Marketplace · Open VSX ·
-#   the kirana-php mirror and the kirana/kirana alias (Packagist reads their tags)
+#   the kirana-php mirror and the kirana/kirana alias (Packagist reads their tags) · Zed's extension
+#   registry (a pull request to zed-industries/extensions, which Zed merges)
 #
 # Publishing jobs run in the `release` environment, which requires an approval, so nothing reaches a
 # registry without a person saying so. npm, RubyGems and Open VSX authenticate with trusted publishing (OIDC);
@@ -22,7 +23,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: "Publish an existing release again, to these targets only (comma-separated: npm, rubygems, hex, editors, php). Empty: the normal release-please run."
+        description: "Publish an existing release again, to these targets only (comma-separated: npm, rubygems, hex, editors, php, zed). Empty: the normal release-please run."
         required: false
         default: ""
       tag:
@@ -398,6 +399,108 @@ jobs:
           cd "$RUNNER_TEMP/alias"
           git tag "$TAG"
           git push origin "$TAG"
+
+  # Zed's registry is a repository, zed-industries/extensions: each extension a submodule pinned to
+  # a commit, with its version in extensions.toml, changed by a pull request from a person's fork
+  # (Zed takes no fork an organization owns). This job points kirana-lsp at the release's tag and its
+  # version. While a pull request of the fork's for kirana-lsp is open (the first, which adds it, or
+  # an update Zed has not merged), it updates that pull request's branch; once the registry lists
+  # kirana-lsp, it opens an update. ZED_EXTENSIONS_TOKEN is that person's classic token with
+  # `public_repo` (a fine-grained token cannot open a pull request on another owner's repository),
+  # and the repository variable ZED_EXTENSIONS_FORK names the fork (`<account>/extensions`). Without
+  # either it says so and passes. Zed reviews and merges, so `verify` does not wait for it.
+  zed:
+    needs: [release-please, packages]
+    # A release, or a re-publish of this target (workflow_dispatch). `packages` may be skipped then.
+    if: >-
+      !failure() && !cancelled() &&
+      (needs.release-please.outputs.created == 'true' || contains(inputs.publish, 'zed'))
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: read
+
+    steps:
+      - name: Point Zed's registry at the release
+        env:
+          GH_TOKEN: ${{ secrets.ZED_EXTENSIONS_TOKEN }}
+          FORK: ${{ vars.ZED_EXTENSIONS_FORK }}
+          TAG: ${{ needs.release-please.outputs.tag || inputs.tag }}
+          ID: kirana-lsp
+          REGISTRY: zed-industries/extensions
+        run: |
+          if [ -z "$GH_TOKEN" ] || [ -z "$FORK" ]; then
+            echo "::notice::No ZED_EXTENSIONS_TOKEN or ZED_EXTENSIONS_FORK: point $REGISTRY at $TAG by hand (release.md in kirana-spec)."
+            exit 0
+          fi
+          version="${TAG#v}"
+          owner="${FORK%%/*}"
+
+          # Zed's CI refuses an entry whose version is not the one extension.toml carries at the commit.
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)
+          carried=$(gh api "repos/$GITHUB_REPOSITORY/contents/packages/kirana/editors/zed/extension.toml?ref=$TAG" \
+            --jq .content | base64 -d | sed -n 's/^version = "\(.*\)"$/\1/p')
+          if [ "$carried" != "$version" ]; then
+            echo "::error::extension.toml at $TAG says $carried, not $version"
+            exit 1
+          fi
+
+          # The fork, level with Zed's main, cloned without its blobs (extensions.toml is the one read).
+          gh api -X POST "repos/$FORK/merge-upstream" -f branch=main > /dev/null
+          git clone --filter=blob:none --no-checkout \
+            "https://x-access-token:${GH_TOKEN}@github.com/$FORK.git" "$RUNNER_TEMP/registry"
+          cd "$RUNNER_TEMP/registry"
+          git config user.name "Kirana"
+          git config user.email "dev@kirana.style"
+
+          # "Add kirana-lsp", "Update kirana-lsp to 0.4.6": the title names it as a word.
+          open=$(gh pr list --repo "$REGISTRY" --state open --author "$owner" --json number,headRefName,title |
+            jq -c --arg id "$ID" '[.[] | select(.title | split(" ") | index($id))][0] // empty')
+          if [ -n "$open" ]; then
+            number=$(jq -r .number <<< "$open")
+            branch=$(jq -r .headRefName <<< "$open")
+            git checkout -q "$branch"
+            # Level with Zed's main, so the pull request stays mergeable while it waits for review.
+            if ! git merge -q --no-edit origin/main; then
+              echo "::error::$REGISTRY#$number ($branch) conflicts with Zed's main: merge it by hand, then run this target again"
+              exit 1
+            fi
+          elif git show origin/main:extensions.toml | grep -qx "\[$ID\]"; then
+            number=""
+            branch="$ID-$version"
+            git checkout -q -b "$branch" origin/main
+          else
+            echo "::notice::$REGISTRY does not list $ID and $FORK has no open pull request for it: open the first by hand (release.md in kirana-spec)."
+            exit 0
+          fi
+
+          # The submodule's commit, written straight into the index: the monorepo is never cloned.
+          git update-index --cacheinfo "160000,$sha,extensions/$ID"
+          awk -v entry="[$ID]" -v version="$version" '
+            /^\[/ { inside = ($0 == entry) }
+            inside && /^version = / { $0 = "version = \"" version "\"" }
+            { print }
+          ' extensions.toml > extensions.toml.next
+          mv extensions.toml.next extensions.toml
+          git add extensions.toml
+          if git diff --cached --quiet; then
+            echo "$REGISTRY: $ID is already at $version"
+            exit 0
+          fi
+          git commit -q -m "Update $ID to $version"
+          git push -q origin "HEAD:refs/heads/$branch"
+
+          notes="https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
+          if [ -z "$number" ]; then
+            gh pr create --repo "$REGISTRY" --base main --head "$owner:$branch" \
+              --title "Update $ID to $version" --body "Release notes: $notes"
+          elif [[ "$(jq -r .title <<< "$open")" == Update* ]]; then
+            gh pr edit "$number" --repo "$REGISTRY" --title "Update $ID to $version"
+            echo "$REGISTRY#$number: now $version"
+          else
+            echo "$REGISTRY#$number: now $version"
+          fi
 
   # Every registry serves the version: a target that quietly did not publish (Packagist missing the
   # tag) shows as a failed job instead of being found later. Open VSX holding the upload for review

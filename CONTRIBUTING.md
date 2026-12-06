@@ -156,7 +156,8 @@ pull request that holds the next version and the changelog, written from the
 titles above. Merging it tags `vX.Y.Z`; the packages are then built for every
 platform, installed into the examples with every package manager, and published
 to npm, RubyGems, Hex, Packagist, the VS Code Marketplace and Open VSX after a
-maintainer approves. You never bump a version or edit `CHANGELOG.md` by hand.
+maintainer approves, and Zed's extension registry gets a pull request with the
+new version. You never bump a version or edit `CHANGELOG.md` by hand.
 
 ### Security
 
