@@ -168,7 +168,7 @@ const COMMANDS: readonly (readonly [string, readonly string[]])[] = [
     [
       "write what the registry changed since install, keep what the project changed;",
       "a file both changed stops it (--overwrite takes the registry's); --dry-run,",
-      "--no-check",
+      "--no-check, --no-format",
     ],
   ],
   [
@@ -184,7 +184,7 @@ const COMMANDS: readonly (readonly [string, readonly string[]])[] = [
       "change the project's design: the code read with its design system's layouts,",
       "ui.design and <html>'s attributes set, every item placed again for it;",
       "--pointer, --rtl, --no-pointer, --no-rtl as init's; --dry-run, --overwrite,",
-      "--no-check",
+      "--no-check, --no-format",
     ],
   ],
   [
@@ -231,9 +231,12 @@ const COMMANDS: readonly (readonly [string, readonly string[]])[] = [
 const NO_CHECK =
   "--no-check skips the kirana-style check a command runs on the scripts it wrote."
 
-/** What `init` and `add` take, which run the project's formatter on what they wrote (KF-165). */
+/**
+ * What `init`, `add`, `update` and `preset` take, which run the project's formatter on what they
+ * wrote (KF-165, KF-181).
+ */
 const NO_FORMAT =
-  "--no-format skips the project's formatter, which init and add run on what they wrote."
+  "--no-format skips the project's formatter, which init, add, update and preset run on what they wrote."
 
 const USAGE = `Usage: kirana-style ui <command>
        npx @kirana-style/registry <command>   (where no project has the package yet)

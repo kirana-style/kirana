@@ -12,6 +12,7 @@ import {
   appOf,
   checkWritten,
   chooseBase,
+  formatWritten,
   installBoth,
   MARKS,
   packageCommands,
@@ -391,6 +392,7 @@ export async function runPreset(
     "--dry-run",
     "--overwrite",
     "--no-check",
+    "--no-format",
     "--pointer",
     "--no-pointer",
     "--rtl",
@@ -620,6 +622,25 @@ export async function runPreset(
   writeEdits(app, imports.edits)
   for (const file of deletes) unlinkSync(file)
   if (!installBoth(commands, project, appProject, write, options)) return 1
+  // What it wrote laid out as the project's formatter does, as `add` lays it out (KF-181): the
+  // items' files, the settings it set and the app's files it edited, before the lockfile records them.
+  if (!parsed.flags.has("--no-format"))
+    formatWritten(
+      [...writes, ...fonts],
+      [
+        { root: path.dirname(configFile), files: [path.basename(configFile)] },
+        {
+          root: app,
+          files: [
+            ...(document ? [path.relative(app, document.file)] : []),
+            ...imports.edits.keys(),
+          ],
+        },
+      ],
+      [project, appProject],
+      write,
+      options
+    )
   recordStatuses(lockfile, statuses, writes)
   record(lockfile, added, fonts)
   writeLockfile(project.root, lockfile)

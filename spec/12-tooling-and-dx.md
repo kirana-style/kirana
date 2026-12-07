@@ -275,15 +275,17 @@ The npm packages the items and their icons need and the project does not list ar
 its package manager, and each item is recorded in the
 lockfile (KRN-DX-025) with the hashes of every file. A font item's `import` MUST be imported once
 in the script that imports Kirana's stylesheet, after it; a project without one (a PostCSS
-`@kirana;` directive) is told to import it by hand. Before the lockfile is written, `init` and `add`
-MUST run the project's formatter on the files they wrote or edited, unless `--no-format`: the one
+`@kirana;` directive) is told to import it by hand. Before the lockfile is written, `init`, `add`,
+`update` and `preset` MUST run the project's formatter on the files they wrote or edited, unless `--no-format`: the one
 it lists (Vite+, Biome, Oxfmt, Prettier, the first found), when it is installed under
 `node_modules`, run by its package manager on those files, else its `format` script; one listed and
 not installed MUST be named, not run. The formatter is looked for in the project, then the app it
 installs from, then the root of the workspace they are in, and run from where it was found
 (KF-176); none found MUST be said. A formatter that fails MUST leave the files as written and not
 stop the command, and a file it only laid out otherwise MUST be recorded as the project has it
-(KF-165, D-108). Then `kirana-style check` MUST run on the
+(KF-165, D-108). For `preset` the files are the items it placed again, the settings file it set and
+the app's files it edited (the document, a font's import); `remove` writes no file and runs none
+(KF-181). Then `kirana-style check` MUST run on the
 scripts written, from the project's root, an error in them exiting 1; `--no-check` skips it. Its
 errors and warnings are printed in full and its infos as one count with the `kirana-style check`
 command that shows them, since an info is a note to the files' author (KF-149); an info in a file
