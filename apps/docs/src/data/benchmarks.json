@@ -1,16 +1,16 @@
 {
   "source": {
-    "tag": "bench-0.4.4-20261130-32",
-    "release": "https://github.com/kirana-style/kirana-lab/releases/tag/bench-0.4.4-20261130-32",
-    "results": "https://github.com/kirana-style/kirana-lab/releases/download/bench-0.4.4-20261130-32/results.json",
-    "report": "https://github.com/kirana-style/kirana-lab/releases/download/bench-0.4.4-20261130-32/report.md"
+    "tag": "bench-0.4.6-20261207-35",
+    "release": "https://github.com/kirana-style/kirana-lab/releases/tag/bench-0.4.6-20261207-35",
+    "results": "https://github.com/kirana-style/kirana-lab/releases/download/bench-0.4.6-20261207-35/results.json",
+    "report": "https://github.com/kirana-style/kirana-lab/releases/download/bench-0.4.6-20261207-35/report.md"
   },
   "meta": {
-    "date": "2026-11-30T15:31:30.001Z",
-    "corpusCommit": "4a429fd229dcc017f532c5953fb793e031311be7",
-    "kirana": "0.4.4",
+    "date": "2026-12-07T13:17:19.698Z",
+    "corpusCommit": "46c6642905b77742ee2f0159ee3d84cdd80addf9",
+    "kirana": "0.4.6",
     "targets": {
-      "@kirana-style/vite": "0.4.4",
+      "@kirana-style/vite": "0.4.6",
       "@stylexjs/stylex": "0.19.2",
       "@stylexjs/unplugin": "0.19.2",
       "@stylexswc/unplugin": "0.20.1",
@@ -21,7 +21,7 @@
       "react": "19.3.1"
     },
     "hardware": {
-      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "cpu": "Intel(R) Xeon(R) 6973P-C",
       "cores": 4,
       "ramGb": 16,
       "os": "Linux 7.0.0-1020-azure"
@@ -29,10 +29,10 @@
     "runtime": {
       "node": "26.3.0",
       "bun": "1.4.3",
-      "chrome": "158.0.8127.88"
+      "chrome": "158.0.8127.107"
     },
-    "runner": "ubuntu26 20261122.9.1",
-    "run": "https://github.com/kirana-style/kirana-lab/actions/runs/46428901495",
+    "runner": "ubuntu26 20261129.15.1",
+    "run": "https://github.com/kirana-style/kirana-lab/actions/runs/47828196621",
     "rounds": {
       "build": 10,
       "runtime": 20,
@@ -52,16 +52,16 @@
     },
     "scaleCurve": {
       "hardware": {
-        "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+        "cpu": "AMD EPYC 9V45 96-Core Processor",
         "cores": 4,
         "ramGb": 16,
         "os": "Linux 7.0.0-1020-azure"
       },
-      "runner": "ubuntu26 20261122.9.1",
-      "run": "https://github.com/kirana-style/kirana-lab/actions/runs/46428901495"
+      "runner": "ubuntu26 20261129.15.1",
+      "run": "https://github.com/kirana-style/kirana-lab/actions/runs/47828196621"
     },
     "previous": {
-      "kirana": "0.4.3",
+      "kirana": "0.4.5",
       "machine": {
         "hardware": {
           "cpu": "AMD EPYC 9V74 80-Core Processor",
@@ -69,8 +69,8 @@
           "ramGb": 16,
           "os": "Linux 7.0.0-1020-azure"
         },
-        "runner": "ubuntu26 20261122.9.1",
-        "run": "https://github.com/kirana-style/kirana-lab/actions/runs/46428901495"
+        "runner": "ubuntu26 20261129.15.1",
+        "run": "https://github.com/kirana-style/kirana-lab/actions/runs/47828196621"
       }
     }
   },
@@ -83,11 +83,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 2239.3,
-      "p95": 2295.36,
-      "min": 2169.57,
-      "max": 2306.33,
-      "stdev": 40.1868
+      "median": 1753.35,
+      "p95": 1880.63,
+      "min": 1696.47,
+      "max": 1938.3,
+      "stdev": 68.0261
     },
     {
       "tier": "A",
@@ -97,11 +97,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 2187.65,
-      "p95": 2212.93,
-      "min": 2170.42,
-      "max": 2216.73,
-      "stdev": 18.4128
+      "median": 1738.81,
+      "p95": 1793.68,
+      "min": 1664.85,
+      "max": 1813.66,
+      "stdev": 41.8537
     },
     {
       "tier": "A",
@@ -111,11 +111,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 5602.62,
-      "p95": 5691.73,
-      "min": 5499.24,
-      "max": 5696.5,
-      "stdev": 70.8564
+      "median": 4307.82,
+      "p95": 4512.05,
+      "min": 4166.93,
+      "max": 4562.71,
+      "stdev": 141.742
     },
     {
       "tier": "A",
@@ -125,11 +125,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 3267.51,
-      "p95": 3298.65,
-      "min": 3189.68,
-      "max": 3300.49,
-      "stdev": 43.7296
+      "median": 2650.33,
+      "p95": 2780.93,
+      "min": 2533.85,
+      "max": 2822.35,
+      "stdev": 94.0831
     },
     {
       "tier": "A",
@@ -139,11 +139,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 2424.04,
-      "p95": 2472.6,
-      "min": 2414.1,
-      "max": 2493.11,
-      "stdev": 23.6859
+      "median": 1974.91,
+      "p95": 2044.54,
+      "min": 1876.54,
+      "max": 2044.79,
+      "stdev": 52.4381
     },
     {
       "tier": "A",
@@ -153,11 +153,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 3233.73,
-      "p95": 3295.77,
-      "min": 3183.4,
-      "max": 3296.45,
-      "stdev": 37.6963
+      "median": 2536.97,
+      "p95": 2638.46,
+      "min": 2466.01,
+      "max": 2670.45,
+      "stdev": 58.9588
     },
     {
       "tier": "A",
@@ -167,11 +167,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 3161.53,
-      "p95": 3188.02,
-      "min": 3093.43,
-      "max": 3194.73,
-      "stdev": 36.1407
+      "median": 2504.21,
+      "p95": 2610.81,
+      "min": 2441.08,
+      "max": 2625.59,
+      "stdev": 63.6645
     },
     {
       "tier": "A",
@@ -181,11 +181,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 13462.6,
-      "p95": 13634.3,
-      "min": 13247,
-      "max": 13646,
-      "stdev": 131.804
+      "median": 10331.9,
+      "p95": 10779.3,
+      "min": 9857.62,
+      "max": 10865,
+      "stdev": 278.333
     },
     {
       "tier": "A",
@@ -195,11 +195,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 5090.73,
-      "p95": 5148.79,
-      "min": 5037.84,
-      "max": 5173.34,
-      "stdev": 39.9944
+      "median": 4082.18,
+      "p95": 4260.78,
+      "min": 3917.5,
+      "max": 4274.77,
+      "stdev": 109.795
     },
     {
       "tier": "A",
@@ -209,11 +209,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 3358.69,
-      "p95": 3417.91,
-      "min": 3282.26,
-      "max": 3433.31,
-      "stdev": 40.6688
+      "median": 2690.97,
+      "p95": 2800.95,
+      "min": 2569.49,
+      "max": 2822.65,
+      "stdev": 79.3403
     },
     {
       "tier": "A",
@@ -223,11 +223,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 3134.59,
-      "p95": 3191.13,
-      "min": 3101.12,
-      "max": 3192.6,
-      "stdev": 30.1699
+      "median": 2480.29,
+      "p95": 2576.25,
+      "min": 2410.9,
+      "max": 2577.92,
+      "stdev": 58.7183
     },
     {
       "tier": "A",
@@ -237,11 +237,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 3096.16,
-      "p95": 3127.07,
-      "min": 3055.9,
-      "max": 3135.96,
-      "stdev": 23.6241
+      "median": 2384.82,
+      "p95": 2520.44,
+      "min": 2349.96,
+      "max": 2532.63,
+      "stdev": 70.1421
     },
     {
       "tier": "A",
@@ -251,11 +251,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 10347.1,
-      "p95": 10499,
-      "min": 10143.3,
-      "max": 10557.4,
-      "stdev": 137.969
+      "median": 7955.34,
+      "p95": 8283.44,
+      "min": 7674.2,
+      "max": 8351.49,
+      "stdev": 193.738
     },
     {
       "tier": "A",
@@ -265,11 +265,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 4857.2,
-      "p95": 4907.1,
-      "min": 4721.69,
-      "max": 4921.85,
-      "stdev": 53.188
+      "median": 3908.11,
+      "p95": 4029.59,
+      "min": 3715.96,
+      "max": 4074.88,
+      "stdev": 104.625
     },
     {
       "tier": "A",
@@ -279,11 +279,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 3305.08,
-      "p95": 3350,
-      "min": 3232.62,
-      "max": 3351.27,
-      "stdev": 35.9149
+      "median": 2614.74,
+      "p95": 2704.3,
+      "min": 2499.17,
+      "max": 2714.65,
+      "stdev": 65.4783
     },
     {
       "tier": "A",
@@ -293,11 +293,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 8605.32,
-      "p95": 8741.64,
-      "min": 8522.49,
-      "max": 8749.45,
-      "stdev": 78.7753
+      "median": 6792.17,
+      "p95": 6948.53,
+      "min": 6685.76,
+      "max": 6982.63,
+      "stdev": 100.317
     },
     {
       "tier": "A",
@@ -307,11 +307,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 8452.01,
-      "p95": 8484.13,
-      "min": 8356.55,
-      "max": 8484.39,
-      "stdev": 48.3897
+      "median": 6651.43,
+      "p95": 6922.22,
+      "min": 6481.65,
+      "max": 6944.8,
+      "stdev": 160.295
     },
     {
       "tier": "A",
@@ -321,11 +321,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 29339.8,
-      "p95": 29666.7,
-      "min": 28903.8,
-      "max": 29744.2,
-      "stdev": 227.018
+      "median": 22547,
+      "p95": 23444.3,
+      "min": 22164.6,
+      "max": 23666.7,
+      "stdev": 474.402
     },
     {
       "tier": "A",
@@ -335,11 +335,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 13188.1,
-      "p95": 13290.4,
-      "min": 13045.3,
-      "max": 13320.6,
-      "stdev": 72.4379
+      "median": 10515.7,
+      "p95": 10969.6,
+      "min": 10379.8,
+      "max": 11080,
+      "stdev": 218.664
     },
     {
       "tier": "A",
@@ -349,11 +349,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 9108.14,
-      "p95": 9180.11,
-      "min": 8986.42,
-      "max": 9187.49,
-      "stdev": 62.462
+      "median": 7274.82,
+      "p95": 7450.2,
+      "min": 7147.09,
+      "max": 7519.17,
+      "stdev": 114.119
     },
     {
       "tier": "B",
@@ -643,10 +643,10 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 14642,
-      "p95": 14642,
-      "min": 14642,
-      "max": 14642,
+      "median": 14645,
+      "p95": 14645,
+      "min": 14645,
+      "max": 14645,
       "stdev": 0
     },
     {
@@ -657,10 +657,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 17665,
-      "p95": 17665,
-      "min": 17665,
-      "max": 17665,
+      "median": 17670,
+      "p95": 17670,
+      "min": 17670,
+      "max": 17670,
       "stdev": 0
     },
     {
@@ -713,10 +713,10 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 17644,
-      "p95": 17644,
-      "min": 17644,
-      "max": 17644,
+      "median": 17646,
+      "p95": 17646,
+      "min": 17646,
+      "max": 17646,
       "stdev": 0
     },
     {
@@ -727,10 +727,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 21413,
-      "p95": 21413,
-      "min": 21413,
-      "max": 21413,
+      "median": 21417,
+      "p95": 21417,
+      "min": 21417,
+      "max": 21417,
       "stdev": 0
     },
     {
@@ -783,10 +783,10 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 18370,
-      "p95": 18370,
-      "min": 18370,
-      "max": 18370,
+      "median": 18373,
+      "p95": 18373,
+      "min": 18373,
+      "max": 18373,
       "stdev": 0
     },
     {
@@ -797,10 +797,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 22324,
-      "p95": 22324,
-      "min": 22324,
-      "max": 22324,
+      "median": 22328,
+      "p95": 22328,
+      "min": 22328,
+      "max": 22328,
       "stdev": 0
     },
     {
@@ -853,10 +853,10 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 50656,
-      "p95": 50656,
-      "min": 50656,
-      "max": 50656,
+      "median": 50664,
+      "p95": 50664,
+      "min": 50664,
+      "max": 50664,
       "stdev": 0
     },
     {
@@ -867,10 +867,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 61402,
-      "p95": 61402,
-      "min": 61402,
-      "max": 61402,
+      "median": 61415,
+      "p95": 61415,
+      "min": 61415,
+      "max": 61415,
       "stdev": 0
     },
     {
@@ -923,10 +923,10 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 12411,
-      "p95": 12411,
-      "min": 12411,
-      "max": 12411,
+      "median": 12410,
+      "p95": 12410,
+      "min": 12410,
+      "max": 12410,
       "stdev": 0
     },
     {
@@ -937,10 +937,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 15183,
-      "p95": 15183,
-      "min": 15183,
-      "max": 15183,
+      "median": 15173,
+      "p95": 15173,
+      "min": 15173,
+      "max": 15173,
       "stdev": 0
     },
     {
@@ -993,10 +993,10 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 14782,
-      "p95": 14782,
-      "min": 14782,
-      "max": 14782,
+      "median": 14770,
+      "p95": 14770,
+      "min": 14770,
+      "max": 14770,
       "stdev": 0
     },
     {
@@ -1007,10 +1007,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 18162,
-      "p95": 18162,
-      "min": 18162,
-      "max": 18162,
+      "median": 18160,
+      "p95": 18160,
+      "min": 18160,
+      "max": 18160,
       "stdev": 0
     },
     {
@@ -1063,10 +1063,10 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 15331,
-      "p95": 15331,
-      "min": 15331,
-      "max": 15331,
+      "median": 15359,
+      "p95": 15359,
+      "min": 15359,
+      "max": 15359,
       "stdev": 0
     },
     {
@@ -1077,10 +1077,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 18865,
-      "p95": 18865,
-      "min": 18865,
-      "max": 18865,
+      "median": 18882,
+      "p95": 18882,
+      "min": 18882,
+      "max": 18882,
       "stdev": 0
     },
     {
@@ -1133,10 +1133,10 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 42524,
-      "p95": 42524,
-      "min": 42524,
-      "max": 42524,
+      "median": 42539,
+      "p95": 42539,
+      "min": 42539,
+      "max": 42539,
       "stdev": 0
     },
     {
@@ -1147,10 +1147,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 52210,
-      "p95": 52210,
-      "min": 52210,
-      "max": 52210,
+      "median": 52215,
+      "p95": 52215,
+      "min": 52215,
+      "max": 52215,
       "stdev": 0
     },
     {
@@ -1483,10 +1483,10 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 273963,
-      "p95": 273963,
-      "min": 273963,
-      "max": 273963,
+      "median": 273964,
+      "p95": 273964,
+      "min": 273964,
+      "max": 273964,
       "stdev": 0
     },
     {
@@ -1567,10 +1567,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 661686,
-      "p95": 661686,
-      "min": 661686,
-      "max": 661686,
+      "median": 661713,
+      "p95": 661713,
+      "min": 661713,
+      "max": 661713,
       "stdev": 0
     },
     {
@@ -1637,10 +1637,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 653823,
-      "p95": 653823,
-      "min": 653823,
-      "max": 653823,
+      "median": 653762,
+      "p95": 653762,
+      "min": 653762,
+      "max": 653762,
       "stdev": 0
     },
     {
@@ -1693,10 +1693,10 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 1561691,
-      "p95": 1561691,
-      "min": 1561691,
-      "max": 1561691,
+      "median": 1561692,
+      "p95": 1561692,
+      "min": 1561692,
+      "max": 1561692,
       "stdev": 0
     },
     {
@@ -1707,10 +1707,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 1594372,
-      "p95": 1594372,
-      "min": 1594372,
-      "max": 1594372,
+      "median": 1594338,
+      "p95": 1594338,
+      "min": 1594338,
+      "max": 1594338,
       "stdev": 0
     },
     {
@@ -1763,10 +1763,10 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 288605,
-      "p95": 288605,
-      "min": 288605,
-      "max": 288605,
+      "median": 288609,
+      "p95": 288609,
+      "min": 288609,
+      "max": 288609,
       "stdev": 0
     },
     {
@@ -1777,10 +1777,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 296528,
-      "p95": 296528,
-      "min": 296528,
-      "max": 296528,
+      "median": 296533,
+      "p95": 296533,
+      "min": 296533,
+      "max": 296533,
       "stdev": 0
     },
     {
@@ -1833,10 +1833,10 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 663942,
-      "p95": 663942,
-      "min": 663942,
-      "max": 663942,
+      "median": 663944,
+      "p95": 663944,
+      "min": 663944,
+      "max": 663944,
       "stdev": 0
     },
     {
@@ -1847,10 +1847,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 683099,
-      "p95": 683099,
-      "min": 683099,
-      "max": 683099,
+      "median": 683130,
+      "p95": 683130,
+      "min": 683130,
+      "max": 683130,
       "stdev": 0
     },
     {
@@ -1903,10 +1903,10 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 659800,
-      "p95": 659800,
-      "min": 659800,
-      "max": 659800,
+      "median": 659803,
+      "p95": 659803,
+      "min": 659803,
+      "max": 659803,
       "stdev": 0
     },
     {
@@ -1917,10 +1917,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 676147,
-      "p95": 676147,
-      "min": 676147,
-      "max": 676147,
+      "median": 676090,
+      "p95": 676090,
+      "min": 676090,
+      "max": 676090,
       "stdev": 0
     },
     {
@@ -1973,10 +1973,10 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 1612347,
-      "p95": 1612347,
-      "min": 1612347,
-      "max": 1612347,
+      "median": 1612356,
+      "p95": 1612356,
+      "min": 1612356,
+      "max": 1612356,
       "stdev": 0
     },
     {
@@ -1987,10 +1987,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 1655774,
-      "p95": 1655774,
-      "min": 1655774,
-      "max": 1655774,
+      "median": 1655753,
+      "p95": 1655753,
+      "min": 1655753,
+      "max": 1655753,
       "stdev": 0
     },
     {
@@ -2603,11 +2603,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 1365.73,
-      "p95": 1476.2,
-      "min": 1299.67,
-      "max": 1741.42,
-      "stdev": 93.1291
+      "median": 990.049,
+      "p95": 1054.03,
+      "min": 891.248,
+      "max": 1063.43,
+      "stdev": 41.2863
     },
     {
       "tier": "C",
@@ -2617,11 +2617,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 1355.14,
-      "p95": 1468,
-      "min": 1319.35,
-      "max": 1629.21,
-      "stdev": 69.1139
+      "median": 988.074,
+      "p95": 1120.94,
+      "min": 908.761,
+      "max": 1192.76,
+      "stdev": 68.9656
     },
     {
       "tier": "C",
@@ -2631,11 +2631,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 1357.01,
-      "p95": 1412,
-      "min": 1303.84,
-      "max": 1416.59,
-      "stdev": 33.0195
+      "median": 975.502,
+      "p95": 1048.27,
+      "min": 872.108,
+      "max": 1107.88,
+      "stdev": 52.6931
     },
     {
       "tier": "C",
@@ -2645,11 +2645,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 1357.44,
-      "p95": 1409.17,
-      "min": 1291.62,
-      "max": 1452.97,
-      "stdev": 38.0351
+      "median": 1000.83,
+      "p95": 1057.21,
+      "min": 943.056,
+      "max": 1057.52,
+      "stdev": 38.8377
     },
     {
       "tier": "C",
@@ -2659,11 +2659,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 5075.93,
-      "p95": 5217.92,
-      "min": 4916.41,
-      "max": 5280.34,
-      "stdev": 92.018
+      "median": 4111.27,
+      "p95": 4240.42,
+      "min": 3807.18,
+      "max": 4240.87,
+      "stdev": 131.248
     },
     {
       "tier": "C",
@@ -2673,11 +2673,11 @@
       "unit": "count",
       "target": "kirana",
       "n": 20,
-      "median": 12,
-      "p95": 12,
+      "median": 10,
+      "p95": 10,
       "min": 10,
-      "max": 12,
-      "stdev": 0.923381
+      "max": 10,
+      "stdev": 0
     },
     {
       "tier": "C",
@@ -2687,11 +2687,11 @@
       "unit": "count",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 11.5,
-      "p95": 12,
+      "median": 10,
+      "p95": 10,
       "min": 10,
-      "max": 12,
-      "stdev": 0.967906
+      "max": 10,
+      "stdev": 0
     },
     {
       "tier": "C",
@@ -2701,11 +2701,11 @@
       "unit": "count",
       "target": "stylex",
       "n": 20,
-      "median": 11,
-      "p95": 12,
+      "median": 10,
+      "p95": 10,
       "min": 10,
-      "max": 12,
-      "stdev": 0.91191
+      "max": 10,
+      "stdev": 0
     },
     {
       "tier": "C",
@@ -2715,11 +2715,11 @@
       "unit": "count",
       "target": "stylex-swc",
       "n": 20,
-      "median": 11.5,
-      "p95": 12,
+      "median": 10,
+      "p95": 10,
       "min": 10,
-      "max": 12,
-      "stdev": 0.933302
+      "max": 10,
+      "stdev": 0
     },
     {
       "tier": "C",
@@ -2733,7 +2733,7 @@
       "p95": 13,
       "min": 11,
       "max": 13,
-      "stdev": 0.686333
+      "stdev": 0.825578
     },
     {
       "tier": "C",
@@ -2743,11 +2743,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 10.3745,
-      "p95": 13.3237,
-      "min": 8.475,
-      "max": 13.603,
-      "stdev": 1.4386
+      "median": 9.7215,
+      "p95": 13.1654,
+      "min": 3.466,
+      "max": 13.419,
+      "stdev": 3.24094
     },
     {
       "tier": "C",
@@ -2757,11 +2757,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 10.314,
-      "p95": 13.77,
-      "min": 6.111,
-      "max": 14.435,
-      "stdev": 2.09088
+      "median": 8.322,
+      "p95": 12.6921,
+      "min": 2.498,
+      "max": 13.17,
+      "stdev": 3.16433
     },
     {
       "tier": "C",
@@ -2771,11 +2771,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 10.7395,
-      "p95": 12.284,
-      "min": 9.37,
-      "max": 13.67,
-      "stdev": 1.03191
+      "median": 7.098,
+      "p95": 12.263,
+      "min": 3.558,
+      "max": 12.51,
+      "stdev": 3.12056
     },
     {
       "tier": "C",
@@ -2785,11 +2785,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 10.514,
-      "p95": 12.4847,
-      "min": 8.064,
-      "max": 12.689,
-      "stdev": 1.31709
+      "median": 8.583,
+      "p95": 12.9378,
+      "min": 2.692,
+      "max": 13.313,
+      "stdev": 3.48747
     },
     {
       "tier": "C",
@@ -2799,11 +2799,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 24.88,
-      "p95": 26.4164,
-      "min": 19.809,
-      "max": 26.518,
-      "stdev": 1.53298
+      "median": 26.3365,
+      "p95": 34.8525,
+      "min": 18.029,
+      "max": 37.845,
+      "stdev": 4.95592
     },
     {
       "tier": "C",
@@ -2869,11 +2869,11 @@
       "unit": "count",
       "target": "tailwind",
       "n": 20,
-      "median": 39,
-      "p95": 40.05,
+      "median": 41,
+      "p95": 41.05,
       "min": 39,
-      "max": 41,
-      "stdev": 0.587143
+      "max": 42,
+      "stdev": 0.933302
     },
     {
       "tier": "C",
@@ -2883,11 +2883,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 12.986,
-      "p95": 13.6473,
-      "min": 12.09,
-      "max": 13.691,
-      "stdev": 0.478395
+      "median": 11.101,
+      "p95": 12.0847,
+      "min": 8.551,
+      "max": 13.674,
+      "stdev": 1.1013
     },
     {
       "tier": "C",
@@ -2897,11 +2897,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 13.019,
-      "p95": 19.1723,
-      "min": 12.244,
-      "max": 19.273,
-      "stdev": 2.00734
+      "median": 11.117,
+      "p95": 12.8904,
+      "min": 9.213,
+      "max": 12.935,
+      "stdev": 1.01471
     },
     {
       "tier": "C",
@@ -2911,11 +2911,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 12.929,
-      "p95": 13.5229,
-      "min": 11.958,
-      "max": 13.863,
-      "stdev": 0.536675
+      "median": 10.9605,
+      "p95": 12.463,
+      "min": 8.521,
+      "max": 13.089,
+      "stdev": 1.01931
     },
     {
       "tier": "C",
@@ -2925,11 +2925,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 12.8375,
-      "p95": 13.2817,
-      "min": 11.636,
-      "max": 13.428,
-      "stdev": 0.47051
+      "median": 10.955,
+      "p95": 13.5205,
+      "min": 9.778,
+      "max": 13.929,
+      "stdev": 1.13777
     },
     {
       "tier": "C",
@@ -2939,11 +2939,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 13.5115,
-      "p95": 14.64,
-      "min": 13.149,
-      "max": 15.894,
-      "stdev": 0.630868
+      "median": 12.178,
+      "p95": 12.992,
+      "min": 10.692,
+      "max": 13.144,
+      "stdev": 0.6288
     },
     {
       "tier": "C",
@@ -2953,11 +2953,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 168.5,
-      "p95": 183.315,
-      "min": 154.9,
-      "max": 210.2,
-      "stdev": 12.1111
+      "median": 125.85,
+      "p95": 143.515,
+      "min": 112.1,
+      "max": 157.1,
+      "stdev": 10.4498
     },
     {
       "tier": "C",
@@ -2967,11 +2967,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 171.85,
-      "p95": 186.675,
-      "min": 152.5,
-      "max": 201.4,
-      "stdev": 11.7015
+      "median": 132.1,
+      "p95": 149.86,
+      "min": 117.7,
+      "max": 156.7,
+      "stdev": 10.2808
     },
     {
       "tier": "C",
@@ -2981,11 +2981,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 162.2,
-      "p95": 172.085,
-      "min": 154.7,
-      "max": 175.6,
-      "stdev": 5.30929
+      "median": 126.85,
+      "p95": 145.88,
+      "min": 113.8,
+      "max": 160.7,
+      "stdev": 11.6783
     },
     {
       "tier": "C",
@@ -2995,11 +2995,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 165,
-      "p95": 174.83,
-      "min": 150.1,
-      "max": 179.2,
-      "stdev": 7.74213
+      "median": 130.8,
+      "p95": 156.555,
+      "min": 113,
+      "max": 170.9,
+      "stdev": 13.4979
     },
     {
       "tier": "C",
@@ -3009,11 +3009,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 1206.9,
-      "p95": 1280.42,
-      "min": 1146.7,
-      "max": 1294.1,
-      "stdev": 38.5924
+      "median": 1022.1,
+      "p95": 1163.5,
+      "min": 967.2,
+      "max": 1188.3,
+      "stdev": 62.0264
     },
     {
       "tier": "C",
@@ -3023,11 +3023,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 2047.24,
-      "p95": 2124.42,
-      "min": 1984.57,
-      "max": 2125.8,
-      "stdev": 42.5755
+      "median": 1536.44,
+      "p95": 1598.2,
+      "min": 1429.31,
+      "max": 1677.52,
+      "stdev": 55.2015
     },
     {
       "tier": "C",
@@ -3037,11 +3037,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 2065.3,
-      "p95": 2133.35,
-      "min": 1999.73,
-      "max": 2140.42,
-      "stdev": 39.608
+      "median": 1553.54,
+      "p95": 1695.55,
+      "min": 1438.59,
+      "max": 1699.09,
+      "stdev": 73.9907
     },
     {
       "tier": "C",
@@ -3051,11 +3051,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 2053.53,
-      "p95": 2100.75,
-      "min": 1982.39,
-      "max": 2102.37,
-      "stdev": 35.4568
+      "median": 1520.14,
+      "p95": 1582.64,
+      "min": 1358.24,
+      "max": 1603.29,
+      "stdev": 60.333
     },
     {
       "tier": "C",
@@ -3065,11 +3065,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 2051.96,
-      "p95": 2168.28,
-      "min": 1983.98,
-      "max": 2175.17,
-      "stdev": 50.0174
+      "median": 1505.83,
+      "p95": 1676.13,
+      "min": 1344.4,
+      "max": 1749.6,
+      "stdev": 94.058
     },
     {
       "tier": "C",
@@ -3079,11 +3079,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 7613.15,
-      "p95": 7774.66,
-      "min": 7412.14,
-      "max": 7783.33,
-      "stdev": 102.388
+      "median": 6096.2,
+      "p95": 6458.71,
+      "min": 5808.08,
+      "max": 6499.43,
+      "stdev": 191.711
     },
     {
       "tier": "C",
@@ -3092,6 +3092,20 @@
       "metric": "schemeRecalcs",
       "unit": "count",
       "target": "kirana",
+      "n": 20,
+      "median": 11.5,
+      "p95": 12,
+      "min": 10,
+      "max": 12,
+      "stdev": 0.850696
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "schemeRecalcs",
+      "unit": "count",
+      "target": "kirana-hashed",
       "n": 20,
       "median": 11,
       "p95": 12,
@@ -3105,27 +3119,13 @@
       "scenario": "CPU throttled 6×, about 6199 elements",
       "metric": "schemeRecalcs",
       "unit": "count",
-      "target": "kirana-hashed",
-      "n": 20,
-      "median": 10.5,
-      "p95": 12,
-      "min": 10,
-      "max": 12,
-      "stdev": 0.850696
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "schemeRecalcs",
-      "unit": "count",
       "target": "stylex",
       "n": 20,
       "median": 11,
       "p95": 12,
       "min": 10,
       "max": 12,
-      "stdev": 0.587143
+      "stdev": 0.875094
     },
     {
       "tier": "C",
@@ -3149,11 +3149,11 @@
       "unit": "count",
       "target": "tailwind",
       "n": 20,
-      "median": 11,
-      "p95": 13,
+      "median": 12,
+      "p95": 12.05,
       "min": 11,
       "max": 13,
-      "stdev": 0.759155
+      "stdev": 0.571241
     },
     {
       "tier": "C",
@@ -3163,11 +3163,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 14.864,
-      "p95": 16.389,
-      "min": 8.703,
-      "max": 17.226,
-      "stdev": 2.21291
+      "median": 11.9215,
+      "p95": 17.1069,
+      "min": 5.283,
+      "max": 18.796,
+      "stdev": 3.5552
     },
     {
       "tier": "C",
@@ -3177,11 +3177,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 13.88,
-      "p95": 16.0914,
-      "min": 9.556,
-      "max": 16.479,
-      "stdev": 2.02289
+      "median": 10.998,
+      "p95": 18.0777,
+      "min": 4.807,
+      "max": 18.699,
+      "stdev": 3.65148
     },
     {
       "tier": "C",
@@ -3191,11 +3191,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 14.5185,
-      "p95": 18.2539,
-      "min": 8.705,
-      "max": 18.557,
-      "stdev": 2.57366
+      "median": 10.9685,
+      "p95": 18.0799,
+      "min": 2.221,
+      "max": 19.617,
+      "stdev": 4.76535
     },
     {
       "tier": "C",
@@ -3205,11 +3205,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 13.7675,
-      "p95": 17.2823,
-      "min": 9.096,
-      "max": 17.82,
-      "stdev": 2.37732
+      "median": 10.1,
+      "p95": 16.6132,
+      "min": 3.434,
+      "max": 19.429,
+      "stdev": 4.23965
     },
     {
       "tier": "C",
@@ -3219,11 +3219,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 33.994,
-      "p95": 43.387,
-      "min": 31.496,
-      "max": 46.787,
-      "stdev": 4.29987
+      "median": 36.0925,
+      "p95": 43.2264,
+      "min": 28.886,
+      "max": 43.442,
+      "stdev": 3.54331
     },
     {
       "tier": "C",
@@ -3289,11 +3289,11 @@
       "unit": "count",
       "target": "tailwind",
       "n": 20,
-      "median": 36,
-      "p95": 38,
-      "min": 36,
-      "max": 38,
-      "stdev": 0.759155
+      "median": 39,
+      "p95": 42.05,
+      "min": 39,
+      "max": 43,
+      "stdev": 1.22582
     },
     {
       "tier": "C",
@@ -3303,11 +3303,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 19.484,
-      "p95": 21.0542,
-      "min": 18.352,
-      "max": 21.133,
-      "stdev": 0.791692
+      "median": 16.911,
+      "p95": 18.5426,
+      "min": 14.878,
+      "max": 18.668,
+      "stdev": 1.01386
     },
     {
       "tier": "C",
@@ -3317,11 +3317,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 19.29,
-      "p95": 20.2407,
-      "min": 18.059,
-      "max": 20.445,
-      "stdev": 0.699125
+      "median": 16.3335,
+      "p95": 18.0552,
+      "min": 14.852,
+      "max": 18.629,
+      "stdev": 1.05309
     },
     {
       "tier": "C",
@@ -3331,11 +3331,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 19.026,
-      "p95": 19.9706,
-      "min": 17.751,
-      "max": 20.419,
-      "stdev": 0.734784
+      "median": 15.851,
+      "p95": 17.2912,
+      "min": 13.715,
+      "max": 17.809,
+      "stdev": 0.950258
     },
     {
       "tier": "C",
@@ -3345,11 +3345,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 18.929,
-      "p95": 19.793,
-      "min": 18.11,
-      "max": 20.438,
-      "stdev": 0.617457
+      "median": 15.8525,
+      "p95": 18.0708,
+      "min": 12.304,
+      "max": 19.226,
+      "stdev": 1.67845
     },
     {
       "tier": "C",
@@ -3359,11 +3359,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 20.19,
-      "p95": 22.1723,
-      "min": 19.304,
-      "max": 22.577,
-      "stdev": 1.00828
+      "median": 17.5325,
+      "p95": 19.3521,
+      "min": 16.149,
+      "max": 19.925,
+      "stdev": 1.0514
     },
     {
       "tier": "C",
@@ -3373,11 +3373,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 269.1,
-      "p95": 284.9,
-      "min": 256.1,
-      "max": 288.7,
-      "stdev": 9.66139
+      "median": 206.15,
+      "p95": 221.32,
+      "min": 186.3,
+      "max": 221.7,
+      "stdev": 10.1165
     },
     {
       "tier": "C",
@@ -3387,11 +3387,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 267.3,
-      "p95": 287.145,
-      "min": 258.2,
-      "max": 288,
-      "stdev": 9.15344
+      "median": 198.25,
+      "p95": 241.03,
+      "min": 180.5,
+      "max": 270.1,
+      "stdev": 22.6917
     },
     {
       "tier": "C",
@@ -3401,11 +3401,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 271.55,
-      "p95": 283.715,
-      "min": 255.2,
-      "max": 284,
-      "stdev": 7.90665
+      "median": 196.1,
+      "p95": 218.245,
+      "min": 166.9,
+      "max": 241.9,
+      "stdev": 15.6756
     },
     {
       "tier": "C",
@@ -3415,11 +3415,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 267.15,
-      "p95": 281.825,
-      "min": 251.7,
-      "max": 312.7,
-      "stdev": 13.1884
+      "median": 195.45,
+      "p95": 210.48,
+      "min": 168.4,
+      "max": 213.9,
+      "stdev": 11.8362
     },
     {
       "tier": "C",
@@ -3429,11 +3429,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 1835.6,
-      "p95": 2074.13,
-      "min": 1698.2,
-      "max": 2200,
-      "stdev": 130.256
+      "median": 1566.55,
+      "p95": 1805.95,
+      "min": 1403.9,
+      "max": 1848.7,
+      "stdev": 120.283
     },
     {
       "tier": "B",
@@ -3597,10 +3597,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 1,
-      "median": 7048,
-      "p95": 7048,
-      "min": 7048,
-      "max": 7048,
+      "median": 7046,
+      "p95": 7046,
+      "min": 7046,
+      "max": 7046,
       "stdev": 0
     },
     {
@@ -3737,10 +3737,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 1,
-      "median": 134534,
-      "p95": 134534,
-      "min": 134534,
-      "max": 134534,
+      "median": 134536,
+      "p95": 134536,
+      "min": 134536,
+      "max": 134536,
       "stdev": 0
     },
     {
@@ -3807,10 +3807,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 1,
-      "median": 142653,
-      "p95": 142653,
-      "min": 142653,
-      "max": 142653,
+      "median": 142655,
+      "p95": 142655,
+      "min": 142655,
+      "max": 142655,
       "stdev": 0
     },
     {
@@ -4143,11 +4143,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 282.45,
-      "p95": 299.145,
-      "min": 272.6,
-      "max": 360.8,
-      "stdev": 18.6671
+      "median": 270.1,
+      "p95": 297.625,
+      "min": 238.8,
+      "max": 353.2,
+      "stdev": 23.3261
     },
     {
       "tier": "C",
@@ -4157,11 +4157,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 278.3,
-      "p95": 295.53,
-      "min": 262.8,
-      "max": 301.8,
-      "stdev": 10.1251
+      "median": 263.05,
+      "p95": 309.245,
+      "min": 245,
+      "max": 376.6,
+      "stdev": 28.9755
     },
     {
       "tier": "C",
@@ -4171,11 +4171,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 283.65,
-      "p95": 302.415,
-      "min": 268.4,
-      "max": 306.5,
-      "stdev": 10.6997
+      "median": 267.45,
+      "p95": 313.605,
+      "min": 240.4,
+      "max": 317.5,
+      "stdev": 24.6766
     },
     {
       "tier": "C",
@@ -4185,11 +4185,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 284.65,
-      "p95": 311.47,
-      "min": 270.7,
-      "max": 314.7,
-      "stdev": 12.2361
+      "median": 259.95,
+      "p95": 293.475,
+      "min": 239.5,
+      "max": 310.1,
+      "stdev": 17.1993
     },
     {
       "tier": "C",
@@ -4199,11 +4199,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 267.35,
-      "p95": 285.755,
-      "min": 255.3,
-      "max": 288.7,
-      "stdev": 10.3093
+      "median": 246.95,
+      "p95": 274.1,
+      "min": 234.1,
+      "max": 277.9,
+      "stdev": 12.0699
     },
     {
       "tier": "C",
@@ -4213,11 +4213,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 1.8005,
-      "p95": 2.4106,
-      "min": 1.358,
-      "max": 2.517,
-      "stdev": 0.333821
+      "median": 1.7975,
+      "p95": 2.24945,
+      "min": 0.938,
+      "max": 2.277,
+      "stdev": 0.350981
     },
     {
       "tier": "C",
@@ -4227,11 +4227,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 1.5465,
-      "p95": 2.3572,
-      "min": 1.193,
-      "max": 2.532,
-      "stdev": 0.374287
+      "median": 1.8535,
+      "p95": 2.2351,
+      "min": 1.231,
+      "max": 2.997,
+      "stdev": 0.396137
     },
     {
       "tier": "C",
@@ -4241,11 +4241,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 1.821,
-      "p95": 2.42445,
-      "min": 1.213,
-      "max": 2.528,
-      "stdev": 0.337949
+      "median": 2.0225,
+      "p95": 2.9533,
+      "min": 1.314,
+      "max": 3.472,
+      "stdev": 0.53819
     },
     {
       "tier": "C",
@@ -4255,11 +4255,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 1.8025,
-      "p95": 2.36895,
-      "min": 1.225,
-      "max": 2.691,
-      "stdev": 0.364071
+      "median": 1.9815,
+      "p95": 2.5847,
+      "min": 1.303,
+      "max": 2.997,
+      "stdev": 0.428947
     },
     {
       "tier": "C",
@@ -4269,11 +4269,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 2.4105,
-      "p95": 3.0133,
-      "min": 1.914,
-      "max": 3.171,
-      "stdev": 0.319293
+      "median": 2.1995,
+      "p95": 3.01235,
+      "min": 1.72,
+      "max": 3.38,
+      "stdev": 0.435257
     },
     {
       "tier": "C",
@@ -4283,11 +4283,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 41.543,
-      "p95": 50.3705,
-      "min": 39.873,
-      "max": 84.845,
-      "stdev": 9.77874
+      "median": 39.5595,
+      "p95": 41.782,
+      "min": 37.121,
+      "max": 44.12,
+      "stdev": 1.74887
     },
     {
       "tier": "C",
@@ -4297,11 +4297,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 42.312,
-      "p95": 44.568,
-      "min": 39.253,
-      "max": 48.159,
-      "stdev": 1.99166
+      "median": 40.1635,
+      "p95": 48.9065,
+      "min": 36.906,
+      "max": 71.507,
+      "stdev": 7.36481
     },
     {
       "tier": "C",
@@ -4311,11 +4311,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 42.1605,
-      "p95": 46.6912,
-      "min": 40.374,
-      "max": 53.25,
-      "stdev": 2.91437
+      "median": 39.796,
+      "p95": 48.6584,
+      "min": 36.735,
+      "max": 49.862,
+      "stdev": 3.59155
     },
     {
       "tier": "C",
@@ -4325,11 +4325,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 42.8295,
-      "p95": 44.9323,
-      "min": 39.977,
-      "max": 45.014,
-      "stdev": 1.43311
+      "median": 38.9895,
+      "p95": 43.6358,
+      "min": 37.042,
+      "max": 44.373,
+      "stdev": 1.94729
     },
     {
       "tier": "C",
@@ -4339,11 +4339,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 41.446,
-      "p95": 46.3969,
-      "min": 39.268,
-      "max": 46.852,
-      "stdev": 2.02536
+      "median": 39.0395,
+      "p95": 43.8107,
+      "min": 36.79,
+      "max": 46.845,
+      "stdev": 2.34541
     },
     {
       "tier": "C",
@@ -4353,11 +4353,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 1558.2,
-      "p95": 1620.84,
-      "min": 1519.3,
-      "max": 1739.3,
-      "stdev": 45.6709
+      "median": 1324.8,
+      "p95": 1420.84,
+      "min": 1230.3,
+      "max": 1429.2,
+      "stdev": 55.8514
     },
     {
       "tier": "C",
@@ -4367,11 +4367,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 1552.35,
-      "p95": 1640.25,
-      "min": 1458.1,
-      "max": 1643.2,
-      "stdev": 43.091
+      "median": 1320.2,
+      "p95": 1394.19,
+      "min": 1216.3,
+      "max": 1458.7,
+      "stdev": 64.0953
     },
     {
       "tier": "C",
@@ -4381,11 +4381,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 1548.3,
-      "p95": 1627.09,
-      "min": 1470,
-      "max": 1742.7,
-      "stdev": 55.003
+      "median": 1347.8,
+      "p95": 1464.99,
+      "min": 1251.6,
+      "max": 1472.5,
+      "stdev": 66.9662
     },
     {
       "tier": "C",
@@ -4395,11 +4395,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 1554.15,
-      "p95": 1599,
-      "min": 1492.5,
-      "max": 1770,
-      "stdev": 56.585
+      "median": 1298.7,
+      "p95": 1411.61,
+      "min": 1230.5,
+      "max": 1426.9,
+      "stdev": 52.9051
     },
     {
       "tier": "C",
@@ -4409,11 +4409,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 1732.25,
-      "p95": 1782.23,
-      "min": 1655.4,
-      "max": 1786.6,
-      "stdev": 35.4153
+      "median": 1452.85,
+      "p95": 1584.05,
+      "min": 1325.5,
+      "max": 1615.3,
+      "stdev": 81.6146
     },
     {
       "tier": "C",
@@ -4423,11 +4423,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 361.57,
-      "p95": 438.357,
-      "min": 348.979,
-      "max": 465.294,
-      "stdev": 29.8308
+      "median": 281.632,
+      "p95": 344.214,
+      "min": 257.546,
+      "max": 347.486,
+      "stdev": 26.0043
     },
     {
       "tier": "C",
@@ -4437,11 +4437,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 359.836,
-      "p95": 381.379,
-      "min": 352.132,
-      "max": 385.208,
-      "stdev": 8.25412
+      "median": 274.537,
+      "p95": 291.215,
+      "min": 260.036,
+      "max": 321.714,
+      "stdev": 12.777
     },
     {
       "tier": "C",
@@ -4451,11 +4451,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 360.73,
-      "p95": 390.456,
-      "min": 348.684,
-      "max": 488.491,
-      "stdev": 29.6565
+      "median": 284.445,
+      "p95": 399.762,
+      "min": 270.841,
+      "max": 403.992,
+      "stdev": 37.835
     },
     {
       "tier": "C",
@@ -4465,11 +4465,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 364.85,
-      "p95": 392.033,
-      "min": 352.636,
-      "max": 461.539,
-      "stdev": 23.2747
+      "median": 277.426,
+      "p95": 352.599,
+      "min": 265.902,
+      "max": 401.386,
+      "stdev": 31.9521
     },
     {
       "tier": "C",
@@ -4479,11 +4479,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 586.176,
-      "p95": 620.485,
-      "min": 572.471,
-      "max": 709.416,
-      "stdev": 29.8261
+      "median": 444.875,
+      "p95": 571.864,
+      "min": 424.547,
+      "max": 604.765,
+      "stdev": 48.7256
     },
     {
       "tier": "C",
@@ -4493,11 +4493,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 426.868,
-      "p95": 435.569,
-      "min": 341.804,
-      "max": 469.006,
-      "stdev": 23.5565
+      "median": 378.307,
+      "p95": 405.97,
+      "min": 313.899,
+      "max": 472.533,
+      "stdev": 31.7454
     },
     {
       "tier": "C",
@@ -4507,11 +4507,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 428.271,
-      "p95": 467.852,
-      "min": 320.778,
-      "max": 472.257,
-      "stdev": 30.2269
+      "median": 384.5,
+      "p95": 432.993,
+      "min": 274.521,
+      "max": 441.714,
+      "stdev": 34.5025
     },
     {
       "tier": "C",
@@ -4521,11 +4521,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 436.959,
-      "p95": 456.154,
-      "min": 329.13,
-      "max": 460.362,
-      "stdev": 26.3818
+      "median": 390.789,
+      "p95": 416.763,
+      "min": 307.261,
+      "max": 418.878,
+      "stdev": 23.9343
     },
     {
       "tier": "C",
@@ -4535,11 +4535,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 424.419,
-      "p95": 443.026,
-      "min": 342.044,
-      "max": 448.025,
-      "stdev": 22.4293
+      "median": 376.979,
+      "p95": 400.116,
+      "min": 290.464,
+      "max": 402.815,
+      "stdev": 23.2742
     },
     {
       "tier": "C",
@@ -4549,11 +4549,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 425.108,
-      "p95": 441.289,
-      "min": 410.509,
-      "max": 478.076,
-      "stdev": 14.2464
+      "median": 379.242,
+      "p95": 403.533,
+      "min": 341.743,
+      "max": 414.4,
+      "stdev": 18.3006
     },
     {
       "tier": "C",
@@ -4563,11 +4563,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 100.75,
-      "p95": 109.905,
-      "min": 74.2,
-      "max": 115.7,
-      "stdev": 11.3194
+      "median": 87.1,
+      "p95": 110.465,
+      "min": 63.4,
+      "max": 111.7,
+      "stdev": 14.0985
     },
     {
       "tier": "C",
@@ -4577,11 +4577,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 95.3,
-      "p95": 110.63,
-      "min": 76.3,
-      "max": 115,
-      "stdev": 9.17867
+      "median": 84.35,
+      "p95": 99.52,
+      "min": 61.9,
+      "max": 99.9,
+      "stdev": 11.2724
     },
     {
       "tier": "C",
@@ -4591,11 +4591,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 99.25,
-      "p95": 112.95,
-      "min": 88.3,
-      "max": 119.6,
-      "stdev": 8.80219
+      "median": 82.4,
+      "p95": 103.46,
+      "min": 66,
+      "max": 110.3,
+      "stdev": 13.1942
     },
     {
       "tier": "C",
@@ -4605,11 +4605,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 100.6,
-      "p95": 113.945,
-      "min": 66.8,
-      "max": 116.7,
-      "stdev": 11.8341
+      "median": 86.15,
+      "p95": 94.47,
+      "min": 66.3,
+      "max": 109.1,
+      "stdev": 10.3071
     },
     {
       "tier": "C",
@@ -4619,11 +4619,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 102.55,
-      "p95": 113.37,
-      "min": 68.9,
-      "max": 118.5,
-      "stdev": 12.2029
+      "median": 89.2,
+      "p95": 114.83,
+      "min": 55.4,
+      "max": 117.3,
+      "stdev": 18.3443
     },
     {
       "tier": "C",
@@ -4633,11 +4633,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 0.2445,
-      "p95": 1.29865,
+      "median": 1.198,
+      "p95": 1.94345,
       "min": 0,
-      "max": 1.653,
-      "stdev": 0.544731
+      "max": 2.294,
+      "stdev": 0.690519
     },
     {
       "tier": "C",
@@ -4647,11 +4647,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 0.542,
-      "p95": 1.5975,
+      "median": 1.106,
+      "p95": 1.93225,
       "min": 0,
-      "max": 1.816,
-      "stdev": 0.585681
+      "max": 2.279,
+      "stdev": 0.639755
     },
     {
       "tier": "C",
@@ -4661,11 +4661,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 0.747,
-      "p95": 1.79565,
+      "median": 0.964,
+      "p95": 2.2083,
       "min": 0,
-      "max": 2.055,
-      "stdev": 0.584928
+      "max": 3.088,
+      "stdev": 0.723738
     },
     {
       "tier": "C",
@@ -4675,11 +4675,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 1.3155,
-      "p95": 1.81235,
-      "min": 0,
-      "max": 2.142,
-      "stdev": 0.59807
+      "median": 1.047,
+      "p95": 1.56895,
+      "min": 0.267,
+      "max": 1.796,
+      "stdev": 0.367883
     },
     {
       "tier": "C",
@@ -4689,11 +4689,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 2.128,
-      "p95": 3.5288,
+      "median": 2.206,
+      "p95": 2.88965,
       "min": 0,
-      "max": 4.361,
-      "stdev": 0.960907
+      "max": 3.016,
+      "stdev": 0.885266
     },
     {
       "tier": "C",
@@ -4703,11 +4703,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 21.1455,
-      "p95": 29.5869,
-      "min": 13.608,
-      "max": 29.7,
-      "stdev": 4.37256
+      "median": 18.739,
+      "p95": 31.6189,
+      "min": 13.103,
+      "max": 33.858,
+      "stdev": 6.43771
     },
     {
       "tier": "C",
@@ -4717,11 +4717,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 22.4095,
-      "p95": 27.4082,
-      "min": 15.343,
-      "max": 29.122,
-      "stdev": 3.64376
+      "median": 16.0305,
+      "p95": 32.9387,
+      "min": 11.827,
+      "max": 33.692,
+      "stdev": 6.63121
     },
     {
       "tier": "C",
@@ -4731,11 +4731,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 24.8455,
-      "p95": 32.6112,
-      "min": 17.581,
-      "max": 43.407,
-      "stdev": 5.5166
+      "median": 17.1825,
+      "p95": 29.3487,
+      "min": 13.43,
+      "max": 36.412,
+      "stdev": 6.28404
     },
     {
       "tier": "C",
@@ -4745,11 +4745,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 24.2055,
-      "p95": 31.8482,
-      "min": 17.868,
-      "max": 37.19,
-      "stdev": 4.37239
+      "median": 18.689,
+      "p95": 37.0038,
+      "min": 11.918,
+      "max": 38.539,
+      "stdev": 7.70847
     },
     {
       "tier": "C",
@@ -4759,11 +4759,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 25.317,
-      "p95": 35.2045,
-      "min": 18.425,
-      "max": 36.961,
-      "stdev": 5.52974
+      "median": 19.6145,
+      "p95": 35.5384,
+      "min": 16.607,
+      "max": 39.955,
+      "stdev": 6.10467
     },
     {
       "tier": "C",
@@ -4773,11 +4773,11 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 20,
-      "median": 16702122,
-      "p95": 16765400,
-      "min": 16509868,
-      "max": 16770472,
-      "stdev": 63692.3
+      "median": 16683130,
+      "p95": 16756380,
+      "min": 16504268,
+      "max": 16759572,
+      "stdev": 63071.2
     },
     {
       "tier": "C",
@@ -4787,11 +4787,11 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 16672578,
-      "p95": 16739900,
-      "min": 16505736,
-      "max": 16743768,
-      "stdev": 58236
+      "median": 16683654,
+      "p95": 16756218,
+      "min": 16506152,
+      "max": 16759904,
+      "stdev": 64978.8
     },
     {
       "tier": "C",
@@ -4801,11 +4801,11 @@
       "unit": "bytes",
       "target": "stylex",
       "n": 20,
-      "median": 17596022,
-      "p95": 17662000,
-      "min": 17444056,
-      "max": 17674804,
-      "stdev": 55582
+      "median": 17603894,
+      "p95": 17673300,
+      "min": 17438204,
+      "max": 17684192,
+      "stdev": 59156
     },
     {
       "tier": "C",
@@ -4815,11 +4815,11 @@
       "unit": "bytes",
       "target": "stylex-swc",
       "n": 20,
-      "median": 17582050,
-      "p95": 17655000,
-      "min": 17434288,
-      "max": 17669320,
-      "stdev": 57011.8
+      "median": 17602262,
+      "p95": 17664900,
+      "min": 17442864,
+      "max": 17678944,
+      "stdev": 54840.8
     },
     {
       "tier": "C",
@@ -4829,11 +4829,11 @@
       "unit": "bytes",
       "target": "tailwind",
       "n": 20,
-      "median": 16586202,
-      "p95": 16655000,
-      "min": 16433564,
-      "max": 16657064,
-      "stdev": 58316.4
+      "median": 16579088,
+      "p95": 16652100,
+      "min": 16429876,
+      "max": 16654852,
+      "stdev": 58657.7
     },
     {
       "tier": "B",
@@ -4983,11 +4983,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 1584.6,
-      "p95": 1630.98,
-      "min": 1371.1,
-      "max": 1632.6,
-      "stdev": 55.8983
+      "median": 1563.3,
+      "p95": 1670.62,
+      "min": 1259.4,
+      "max": 1680.5,
+      "stdev": 93.7151
     },
     {
       "tier": "C",
@@ -4997,11 +4997,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 1670.95,
-      "p95": 1724.86,
-      "min": 1603.4,
-      "max": 1731.7,
-      "stdev": 36.8169
+      "median": 1614.9,
+      "p95": 1763.88,
+      "min": 1521.9,
+      "max": 1788.2,
+      "stdev": 67.3155
     },
     {
       "tier": "C",
@@ -5011,11 +5011,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 1641.55,
-      "p95": 1701.27,
-      "min": 1541.9,
-      "max": 1731,
-      "stdev": 43.2123
+      "median": 1637.2,
+      "p95": 1708.83,
+      "min": 1503.3,
+      "max": 1730.3,
+      "stdev": 63.6189
     },
     {
       "tier": "C",
@@ -5025,11 +5025,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 1671.55,
-      "p95": 1732.83,
-      "min": 1515.8,
-      "max": 1742.8,
-      "stdev": 49.9491
+      "median": 1583.7,
+      "p95": 1674.33,
+      "min": 1437,
+      "max": 1709,
+      "stdev": 67.3149
     },
     {
       "tier": "C",
@@ -5039,11 +5039,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 1564.35,
-      "p95": 1618.53,
-      "min": 1473.5,
-      "max": 1620.9,
-      "stdev": 42.9868
+      "median": 1465.4,
+      "p95": 1565.1,
+      "min": 1375.6,
+      "max": 1595.6,
+      "stdev": 63.6456
     },
     {
       "tier": "C",
@@ -5053,11 +5053,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 2.511,
-      "p95": 3.80915,
-      "min": 1.246,
-      "max": 4.23,
-      "stdev": 0.665034
+      "median": 2.967,
+      "p95": 4.9002,
+      "min": 1.002,
+      "max": 6.633,
+      "stdev": 1.19424
     },
     {
       "tier": "C",
@@ -5067,11 +5067,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 6.428,
-      "p95": 12.1516,
-      "min": 2.206,
-      "max": 12.296,
-      "stdev": 3.33834
+      "median": 7.7665,
+      "p95": 11.7088,
+      "min": 0.883,
+      "max": 14.155,
+      "stdev": 3.94813
     },
     {
       "tier": "C",
@@ -5081,11 +5081,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 8.0835,
-      "p95": 11.5378,
-      "min": 0.748,
-      "max": 11.724,
-      "stdev": 3.61751
+      "median": 9.178,
+      "p95": 18.9707,
+      "min": 2.512,
+      "max": 21.301,
+      "stdev": 4.83399
     },
     {
       "tier": "C",
@@ -5095,11 +5095,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 8.328,
-      "p95": 11.3584,
-      "min": 0.858,
-      "max": 11.785,
-      "stdev": 3.47031
+      "median": 8.512,
+      "p95": 12.0499,
+      "min": 0.87,
+      "max": 15.011,
+      "stdev": 3.50755
     },
     {
       "tier": "C",
@@ -5109,11 +5109,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 3.372,
-      "p95": 5.66885,
-      "min": 1.158,
-      "max": 8.459,
-      "stdev": 1.492
+      "median": 7.49,
+      "p95": 10.7795,
+      "min": 1.074,
+      "max": 12.308,
+      "stdev": 3.1829
     },
     {
       "tier": "C",
@@ -5123,11 +5123,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 323.897,
-      "p95": 406.194,
-      "min": 248.832,
-      "max": 409.739,
-      "stdev": 36.8016
+      "median": 332.523,
+      "p95": 397.81,
+      "min": 245.314,
+      "max": 401.083,
+      "stdev": 43.4966
     },
     {
       "tier": "C",
@@ -5137,11 +5137,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 367.77,
-      "p95": 414.579,
-      "min": 266.242,
-      "max": 429.279,
-      "stdev": 38.7737
+      "median": 356.508,
+      "p95": 433.578,
+      "min": 257.872,
+      "max": 463.715,
+      "stdev": 46.5256
     },
     {
       "tier": "C",
@@ -5151,11 +5151,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 278.909,
-      "p95": 347.311,
-      "min": 232.912,
-      "max": 368.906,
-      "stdev": 35.5014
+      "median": 299.976,
+      "p95": 335.801,
+      "min": 239.552,
+      "max": 373.34,
+      "stdev": 32.6038
     },
     {
       "tier": "C",
@@ -5165,11 +5165,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 298.062,
-      "p95": 360.469,
-      "min": 223.744,
-      "max": 368.171,
-      "stdev": 35.8206
+      "median": 299.306,
+      "p95": 365.734,
+      "min": 213.899,
+      "max": 375.61,
+      "stdev": 45.5973
     },
     {
       "tier": "C",
@@ -5179,11 +5179,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 298.486,
-      "p95": 413.905,
-      "min": 216.358,
-      "max": 437.367,
-      "stdev": 55.9838
+      "median": 293.036,
+      "p95": 378.153,
+      "min": 201.229,
+      "max": 400.136,
+      "stdev": 62.6101
     },
     {
       "tier": "C",
@@ -5193,11 +5193,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 8266.6,
-      "p95": 8466.15,
-      "min": 7488,
-      "max": 8480.4,
-      "stdev": 258.239
+      "median": 7177.45,
+      "p95": 7655.38,
+      "min": 6480,
+      "max": 7687.3,
+      "stdev": 274.539
     },
     {
       "tier": "C",
@@ -5207,11 +5207,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 8542.7,
-      "p95": 8673.13,
-      "min": 7878.1,
-      "max": 8789.6,
-      "stdev": 225.153
+      "median": 7402.5,
+      "p95": 7769.27,
+      "min": 7003.3,
+      "max": 7915,
+      "stdev": 254.94
     },
     {
       "tier": "C",
@@ -5221,11 +5221,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 8099.85,
-      "p95": 8443.77,
-      "min": 7670.6,
-      "max": 8502,
-      "stdev": 254.556
+      "median": 7180.05,
+      "p95": 7470.05,
+      "min": 6617.4,
+      "max": 7529.9,
+      "stdev": 244.257
     },
     {
       "tier": "C",
@@ -5235,11 +5235,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 8070.65,
-      "p95": 8680.23,
-      "min": 7686.6,
-      "max": 8783.4,
-      "stdev": 316.739
+      "median": 7076.7,
+      "p95": 7560.67,
+      "min": 6641.7,
+      "max": 7573.4,
+      "stdev": 287.646
     },
     {
       "tier": "C",
@@ -5249,11 +5249,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 9279.65,
-      "p95": 9479.84,
-      "min": 8828.6,
-      "max": 9507.1,
-      "stdev": 176.442
+      "median": 8083.3,
+      "p95": 8241.39,
+      "min": 7545,
+      "max": 8628.9,
+      "stdev": 262.925
     },
     {
       "tier": "C",
@@ -5263,11 +5263,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 2247.35,
-      "p95": 2323.93,
-      "min": 1862.35,
-      "max": 2330.07,
-      "stdev": 124.322
+      "median": 1845.08,
+      "p95": 1936.25,
+      "min": 1467.68,
+      "max": 1991.95,
+      "stdev": 178.082
     },
     {
       "tier": "C",
@@ -5277,11 +5277,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 2499.95,
-      "p95": 2553.05,
-      "min": 1990,
-      "max": 2554.38,
-      "stdev": 119.76
+      "median": 1917.67,
+      "p95": 2102.29,
+      "min": 1798.91,
+      "max": 2151.19,
+      "stdev": 100.901
     },
     {
       "tier": "C",
@@ -5291,11 +5291,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 2009.15,
-      "p95": 2558.99,
-      "min": 1936.88,
-      "max": 2568.46,
-      "stdev": 236.903
+      "median": 1590.75,
+      "p95": 1989.82,
+      "min": 1482.24,
+      "max": 2067.79,
+      "stdev": 177.943
     },
     {
       "tier": "C",
@@ -5305,11 +5305,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 1965.08,
-      "p95": 2431.97,
-      "min": 1918.01,
-      "max": 2593.53,
-      "stdev": 191.814
+      "median": 1573.22,
+      "p95": 1998.83,
+      "min": 1475.37,
+      "max": 2065.02,
+      "stdev": 183.014
     },
     {
       "tier": "C",
@@ -5319,11 +5319,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 3510.92,
-      "p95": 3611.22,
-      "min": 3394.73,
-      "max": 3716.6,
-      "stdev": 64.8706
+      "median": 2756.33,
+      "p95": 2925.99,
+      "min": 2516.78,
+      "max": 3293.33,
+      "stdev": 148.161
     },
     {
       "tier": "C",
@@ -5333,11 +5333,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 1976.26,
-      "p95": 2233.9,
-      "min": 1915.39,
-      "max": 2377.59,
-      "stdev": 112
+      "median": 1773.31,
+      "p95": 2143.23,
+      "min": 1687.7,
+      "max": 2152.24,
+      "stdev": 165.787
     },
     {
       "tier": "C",
@@ -5347,11 +5347,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 2228.7,
-      "p95": 2286.64,
-      "min": 2144.17,
-      "max": 2323.36,
-      "stdev": 47.7764
+      "median": 2080.54,
+      "p95": 2138.34,
+      "min": 1888.11,
+      "max": 2175.62,
+      "stdev": 74.491
     },
     {
       "tier": "C",
@@ -5361,11 +5361,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 2275.71,
-      "p95": 2341.88,
-      "min": 1980.04,
-      "max": 2468.59,
-      "stdev": 119.166
+      "median": 2068.78,
+      "p95": 2176.94,
+      "min": 1901.96,
+      "max": 2255.39,
+      "stdev": 88.6276
     },
     {
       "tier": "C",
@@ -5375,11 +5375,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 2283.42,
-      "p95": 2397.04,
-      "min": 1987.82,
-      "max": 2513.07,
-      "stdev": 100.213
+      "median": 2083.18,
+      "p95": 2161.97,
+      "min": 1789.8,
+      "max": 2189.67,
+      "stdev": 105.044
     },
     {
       "tier": "C",
@@ -5389,11 +5389,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 2172.59,
-      "p95": 2241.53,
-      "min": 2099.08,
-      "max": 2381.91,
-      "stdev": 56.1507
+      "median": 1989.56,
+      "p95": 2168.37,
+      "min": 1804.23,
+      "max": 2178.72,
+      "stdev": 107.039
     },
     {
       "tier": "C",
@@ -5403,11 +5403,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 442.65,
-      "p95": 472.405,
-      "min": 359.7,
-      "max": 478.2,
-      "stdev": 24.8873
+      "median": 469.95,
+      "p95": 529.19,
+      "min": 373.9,
+      "max": 553.7,
+      "stdev": 41.2474
     },
     {
       "tier": "C",
@@ -5417,11 +5417,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 531.65,
-      "p95": 583.31,
-      "min": 349,
-      "max": 587.3,
-      "stdev": 53.639
+      "median": 618.25,
+      "p95": 718.205,
+      "min": 373.7,
+      "max": 746.8,
+      "stdev": 84.6689
     },
     {
       "tier": "C",
@@ -5431,11 +5431,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 473.2,
-      "p95": 523.75,
-      "min": 358.4,
-      "max": 551.3,
-      "stdev": 44.6211
+      "median": 512.7,
+      "p95": 580.07,
+      "min": 271.3,
+      "max": 644.1,
+      "stdev": 80.933
     },
     {
       "tier": "C",
@@ -5445,11 +5445,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 448.15,
-      "p95": 512.755,
-      "min": 335.4,
-      "max": 616.4,
-      "stdev": 51.1912
+      "median": 517.15,
+      "p95": 573.54,
+      "min": 366.4,
+      "max": 574.3,
+      "stdev": 60.4496
     },
     {
       "tier": "C",
@@ -5459,11 +5459,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 432.5,
-      "p95": 448.22,
-      "min": 364,
-      "max": 480.9,
-      "stdev": 21.772
+      "median": 475.6,
+      "p95": 532.98,
+      "min": 328.7,
+      "max": 547.8,
+      "stdev": 51.2676
     },
     {
       "tier": "C",
@@ -5473,11 +5473,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 0.0885,
-      "p95": 0.9514,
-      "min": 0,
-      "max": 1.016,
-      "stdev": 0.3249
+      "median": 0.1185,
+      "p95": 0.75115,
+      "min": 0.07,
+      "max": 0.811,
+      "stdev": 0.27403
     },
     {
       "tier": "C",
@@ -5487,25 +5487,25 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 0.079,
-      "p95": 0.8003,
+      "median": 0.215,
+      "p95": 0.93,
+      "min": 0.07,
+      "max": 0.968,
+      "stdev": 0.30849
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "scrollRecalc",
+      "unit": "ms",
+      "target": "stylex",
+      "n": 20,
+      "median": 0.0925,
+      "p95": 0.8155,
       "min": 0.067,
-      "max": 0.844,
-      "stdev": 0.284513
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "scrollRecalc",
-      "unit": "ms",
-      "target": "stylex",
-      "n": 20,
-      "median": 0.087,
-      "p95": 0.77005,
-      "min": 0.068,
-      "max": 0.809,
-      "stdev": 0.249838
+      "max": 0.882,
+      "stdev": 0.285232
     },
     {
       "tier": "C",
@@ -5515,11 +5515,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 0.2705,
-      "p95": 0.8432,
-      "min": 0.068,
-      "max": 0.885,
-      "stdev": 0.331597
+      "median": 0.217,
+      "p95": 0.72565,
+      "min": 0,
+      "max": 0.795,
+      "stdev": 0.243419
     },
     {
       "tier": "C",
@@ -5529,11 +5529,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 0.551,
-      "p95": 0.98585,
-      "min": 0.108,
-      "max": 1.002,
-      "stdev": 0.324369
+      "median": 0.6345,
+      "p95": 0.98915,
+      "min": 0.114,
+      "max": 1.03,
+      "stdev": 0.289599
     },
     {
       "tier": "C",
@@ -5543,11 +5543,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 90.361,
-      "p95": 94.6064,
-      "min": 59.501,
-      "max": 99.117,
-      "stdev": 8.60443
+      "median": 97.9785,
+      "p95": 119.625,
+      "min": 51.066,
+      "max": 128.336,
+      "stdev": 21.8436
     },
     {
       "tier": "C",
@@ -5557,11 +5557,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 90.131,
-      "p95": 98.3229,
-      "min": 67.284,
-      "max": 99.481,
-      "stdev": 8.01932
+      "median": 99.4675,
+      "p95": 112.916,
+      "min": 47.93,
+      "max": 112.93,
+      "stdev": 19.8738
     },
     {
       "tier": "C",
@@ -5571,11 +5571,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 91.5195,
-      "p95": 96.5439,
-      "min": 79.729,
-      "max": 98.404,
-      "stdev": 4.38159
+      "median": 98.3505,
+      "p95": 116.7,
+      "min": 45.906,
+      "max": 118.12,
+      "stdev": 18.5238
     },
     {
       "tier": "C",
@@ -5585,11 +5585,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 94.075,
-      "p95": 102.237,
-      "min": 71.733,
-      "max": 108.032,
-      "stdev": 8.38367
+      "median": 105.222,
+      "p95": 117.34,
+      "min": 40.795,
+      "max": 118.584,
+      "stdev": 23.3507
     },
     {
       "tier": "C",
@@ -5599,11 +5599,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 96.479,
-      "p95": 103.898,
-      "min": 80.989,
-      "max": 104.053,
-      "stdev": 6.11808
+      "median": 110.462,
+      "p95": 125.3,
+      "min": 59.054,
+      "max": 125.538,
+      "stdev": 23.4942
     },
     {
       "tier": "C",
@@ -5613,11 +5613,11 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 20,
-      "median": 66944864,
-      "p95": 66988200,
-      "min": 66665344,
-      "max": 66989480,
-      "stdev": 83884.7
+      "median": 66929316,
+      "p95": 66969021,
+      "min": 66661436,
+      "max": 66983632,
+      "stdev": 75895.4
     },
     {
       "tier": "C",
@@ -5627,11 +5627,11 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 66873604,
-      "p95": 66915200,
-      "min": 66694640,
-      "max": 66922768,
-      "stdev": 62004.7
+      "median": 66877060,
+      "p95": 66918700,
+      "min": 66697884,
+      "max": 66926048,
+      "stdev": 62363.7
     },
     {
       "tier": "C",
@@ -5641,11 +5641,11 @@
       "unit": "bytes",
       "target": "stylex",
       "n": 20,
-      "median": 71499762,
-      "p95": 71547300,
-      "min": 71311292,
-      "max": 71554340,
-      "stdev": 67556.5
+      "median": 71471232,
+      "p95": 71512100,
+      "min": 71285480,
+      "max": 71525596,
+      "stdev": 65112.2
     },
     {
       "tier": "C",
@@ -5655,11 +5655,11 @@
       "unit": "bytes",
       "target": "stylex-swc",
       "n": 20,
-      "median": 71494264,
-      "p95": 71532000,
-      "min": 71304076,
-      "max": 71547204,
-      "stdev": 67403.1
+      "median": 71503404,
+      "p95": 71535500,
+      "min": 71318544,
+      "max": 71559916,
+      "stdev": 68494.4
     },
     {
       "tier": "C",
@@ -5669,11 +5669,11 @@
       "unit": "bytes",
       "target": "tailwind",
       "n": 20,
-      "median": 65184876,
-      "p95": 65232398,
-      "min": 64975756,
-      "max": 65237528,
-      "stdev": 70277.7
+      "median": 65180316,
+      "p95": 65223600,
+      "min": 64973120,
+      "max": 65231224,
+      "stdev": 68382.1
     },
     {
       "tier": "D",
@@ -5683,11 +5683,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 204.6,
-      "p95": 212.817,
-      "min": 191.807,
-      "max": 217.148,
-      "stdev": 6.73595
+      "median": 160.855,
+      "p95": 173,
+      "min": 154.367,
+      "max": 181.227,
+      "stdev": 7.53173
     },
     {
       "tier": "D",
@@ -5697,11 +5697,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 0.171037,
-      "p95": 0.186524,
-      "min": 0.158217,
-      "max": 0.191999,
-      "stdev": 0.00932589
+      "median": 0.163456,
+      "p95": 0.177887,
+      "min": 0.144273,
+      "max": 0.179347,
+      "stdev": 0.01192
     },
     {
       "tier": "D",
@@ -5711,11 +5711,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 3.00191,
-      "p95": 3.13085,
-      "min": 2.90912,
-      "max": 3.14581,
-      "stdev": 0.0710169
+      "median": 2.3324,
+      "p95": 2.59781,
+      "min": 2.29629,
+      "max": 2.70285,
+      "stdev": 0.125408
     },
     {
       "tier": "D",
@@ -5725,11 +5725,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 64.1097,
-      "p95": 64.5002,
-      "min": 63.5413,
-      "max": 64.5347,
-      "stdev": 0.302435
+      "median": 62.2842,
+      "p95": 62.8584,
+      "min": 61.2785,
+      "max": 62.8916,
+      "stdev": 0.457956
     },
     {
       "tier": "D",
@@ -5739,11 +5739,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 67.4731,
-      "p95": 67.9036,
-      "min": 67.0765,
-      "max": 67.974,
-      "stdev": 0.31725
+      "median": 66.4596,
+      "p95": 67.257,
+      "min": 65.574,
+      "max": 67.4577,
+      "stdev": 0.629856
     },
     {
       "tier": "D",
@@ -5753,11 +5753,11 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 171173888,
-      "p95": 175884000,
-      "min": 166117376,
-      "max": 176304128,
-      "stdev": 3279750
+      "median": 170321920,
+      "p95": 172951000,
+      "min": 164155392,
+      "max": 173977600,
+      "stdev": 3306580
     },
     {
       "tier": "D",
@@ -5767,11 +5767,11 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 152553472,
-      "p95": 155908096,
-      "min": 150355968,
-      "max": 156626944,
-      "stdev": 1803180
+      "median": 151068672,
+      "p95": 156138000,
+      "min": 149258240,
+      "max": 157028352,
+      "stdev": 2417250
     },
     {
       "tier": "D",
@@ -5781,11 +5781,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 172.563,
-      "p95": 189.294,
-      "min": 165.2,
-      "max": 190.099,
-      "stdev": 8.5043
+      "median": 137.908,
+      "p95": 156.296,
+      "min": 129.472,
+      "max": 162.796,
+      "stdev": 9.66382
     },
     {
       "tier": "A",
@@ -5795,11 +5795,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 2048.06,
-      "p95": 2096.31,
-      "min": 2011.17,
-      "max": 2102.96,
-      "stdev": 30.2521
+      "median": 1228.07,
+      "p95": 1284.28,
+      "min": 1203.42,
+      "max": 1292.68,
+      "stdev": 27.7312
     },
     {
       "tier": "A",
@@ -5809,11 +5809,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 2051.3,
-      "p95": 2076.32,
-      "min": 1990.33,
-      "max": 2077.8,
-      "stdev": 32.2925
+      "median": 1229.74,
+      "p95": 1263.03,
+      "min": 1191.14,
+      "max": 1273.53,
+      "stdev": 22.1069
     },
     {
       "tier": "A",
@@ -5823,11 +5823,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 8858.31,
-      "p95": 8950.46,
-      "min": 8748.87,
-      "max": 8963.93,
-      "stdev": 64.3972
+      "median": 5065.38,
+      "p95": 5227.29,
+      "min": 5004.43,
+      "max": 5285.08,
+      "stdev": 83.7126
     },
     {
       "tier": "A",
@@ -5837,11 +5837,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 3174.35,
-      "p95": 3207.09,
-      "min": 3131.1,
-      "max": 3216.51,
-      "stdev": 28.6542
+      "median": 1871.85,
+      "p95": 1894.27,
+      "min": 1846.46,
+      "max": 1904.43,
+      "stdev": 16.3059
     },
     {
       "tier": "A",
@@ -5851,11 +5851,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 2359.16,
-      "p95": 2379.99,
-      "min": 2322.94,
-      "max": 2381.1,
-      "stdev": 21.0945
+      "median": 1414.82,
+      "p95": 1443.66,
+      "min": 1393.09,
+      "max": 1452.25,
+      "stdev": 16.5288
     },
     {
       "tier": "B",
@@ -6159,10 +6159,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 136096,
-      "p95": 136096,
-      "min": 136096,
-      "max": 136096,
+      "median": 136092,
+      "p95": 136092,
+      "min": 136092,
+      "max": 136092,
       "stdev": 0
     },
     {
@@ -6229,10 +6229,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 143970,
-      "p95": 143970,
-      "min": 143970,
-      "max": 143970,
+      "median": 143966,
+      "p95": 143966,
+      "min": 143966,
+      "max": 143966,
       "stdev": 0
     },
     {
@@ -6425,11 +6425,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 2866.87,
-      "p95": 2911.61,
-      "min": 2826.93,
-      "max": 2914.81,
-      "stdev": 31.2979
+      "median": 1744.57,
+      "p95": 1807.18,
+      "min": 1686.68,
+      "max": 1811.88,
+      "stdev": 38.1839
     },
     {
       "tier": "A",
@@ -6439,11 +6439,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 2836.11,
-      "p95": 2876.57,
-      "min": 2796.83,
-      "max": 2898.27,
-      "stdev": 30.4705
+      "median": 1747.83,
+      "p95": 1812.41,
+      "min": 1690.46,
+      "max": 1813.8,
+      "stdev": 45.3801
     },
     {
       "tier": "A",
@@ -6453,11 +6453,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 53899.9,
-      "p95": 54358.9,
-      "min": 53225.3,
-      "max": 54533.9,
-      "stdev": 342.486
+      "median": 31902.8,
+      "p95": 32808.7,
+      "min": 31193.3,
+      "max": 32903.1,
+      "stdev": 630.867
     },
     {
       "tier": "A",
@@ -6467,11 +6467,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 6810.01,
-      "p95": 6886.63,
-      "min": 6740.45,
-      "max": 6908.65,
-      "stdev": 53.3306
+      "median": 4232.07,
+      "p95": 4337.95,
+      "min": 4133.86,
+      "max": 4385.4,
+      "stdev": 81.1454
     },
     {
       "tier": "A",
@@ -6481,11 +6481,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 2968.37,
-      "p95": 3005.71,
-      "min": 2938.79,
-      "max": 3019.21,
-      "stdev": 22.3992
+      "median": 1834.06,
+      "p95": 1863.83,
+      "min": 1766.41,
+      "max": 1870.97,
+      "stdev": 31.4076
     },
     {
       "tier": "B",
@@ -6649,10 +6649,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 8328,
-      "p95": 8328,
-      "min": 8328,
-      "max": 8328,
+      "median": 8347,
+      "p95": 8347,
+      "min": 8347,
+      "max": 8347,
       "stdev": 0
     },
     {
@@ -6789,10 +6789,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 162882,
-      "p95": 162882,
-      "min": 162882,
-      "max": 162882,
+      "median": 162884,
+      "p95": 162884,
+      "min": 162884,
+      "max": 162884,
       "stdev": 0
     },
     {
@@ -6859,10 +6859,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 173071,
-      "p95": 173071,
-      "min": 173071,
-      "max": 173071,
+      "median": 173073,
+      "p95": 173073,
+      "min": 173073,
+      "max": 173073,
       "stdev": 0
     },
     {
@@ -7055,11 +7055,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 11377.7,
-      "p95": 11517,
-      "min": 11216.7,
-      "max": 11531.6,
-      "stdev": 104.024
+      "median": 6956.42,
+      "p95": 7201.11,
+      "min": 6804.88,
+      "max": 7277.28,
+      "stdev": 140.698
     },
     {
       "tier": "A",
@@ -7069,11 +7069,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 11125.1,
-      "p95": 11334.1,
-      "min": 10886.9,
-      "max": 11346.1,
-      "stdev": 158.459
+      "median": 6765.93,
+      "p95": 7043.16,
+      "min": 6651.52,
+      "max": 7156.37,
+      "stdev": 155.45
     },
     {
       "tier": "A",
@@ -7083,11 +7083,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 543004,
-      "p95": 551075,
-      "min": 531840,
-      "max": 552724,
-      "stdev": 6052.77
+      "median": 312791,
+      "p95": 329300,
+      "min": 306918,
+      "max": 331461,
+      "stdev": 8227.93
     },
     {
       "tier": "A",
@@ -7097,11 +7097,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 43889.3,
-      "p95": 44748.5,
-      "min": 43364.1,
-      "max": 44814.8,
-      "stdev": 488.082
+      "median": 28769.3,
+      "p95": 30019.4,
+      "min": 28173.3,
+      "max": 30138.9,
+      "stdev": 706.681
     },
     {
       "tier": "A",
@@ -7111,11 +7111,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 9626.9,
-      "p95": 9849.97,
-      "min": 9515.73,
-      "max": 9930.37,
-      "stdev": 129.524
+      "median": 6045.63,
+      "p95": 6326.53,
+      "min": 5943.59,
+      "max": 6414.84,
+      "stdev": 147.364
     },
     {
       "tier": "B",
@@ -7279,10 +7279,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 21254,
-      "p95": 21254,
-      "min": 21254,
-      "max": 21254,
+      "median": 21240,
+      "p95": 21240,
+      "min": 21240,
+      "max": 21240,
       "stdev": 0
     },
     {
@@ -7419,10 +7419,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 417507,
-      "p95": 417507,
-      "min": 417507,
-      "max": 417507,
+      "median": 417508,
+      "p95": 417508,
+      "min": 417508,
+      "max": 417508,
       "stdev": 0
     },
     {
@@ -7489,10 +7489,10 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 446946,
-      "p95": 446946,
-      "min": 446946,
-      "max": 446946,
+      "median": 446947,
+      "p95": 446947,
+      "min": 446947,
+      "max": 446947,
       "stdev": 0
     },
     {
@@ -7685,11 +7685,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 2004.96,
-      "p95": 2049.63,
-      "min": 1984.52,
-      "max": 2066.93,
-      "stdev": 23.3602
+      "median": 1934.93,
+      "p95": 1959.43,
+      "min": 1880.73,
+      "max": 1961.81,
+      "stdev": 24.3684
     },
     {
       "tier": "A",
@@ -7699,11 +7699,11 @@
       "unit": "ms",
       "target": "kirana-previous",
       "n": 10,
-      "median": 2018.31,
-      "p95": 2038.97,
-      "min": 2005.3,
-      "max": 2042.11,
-      "stdev": 12.7051
+      "median": 1948.51,
+      "p95": 1995.19,
+      "min": 1906.71,
+      "max": 2015.23,
+      "stdev": 34.4025
     },
     {
       "tier": "A",
@@ -7713,11 +7713,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 2877.65,
-      "p95": 2953.42,
-      "min": 2836.93,
-      "max": 2960.46,
-      "stdev": 41.153
+      "median": 2751.14,
+      "p95": 2788.17,
+      "min": 2719,
+      "max": 2792.03,
+      "stdev": 23.1985
     },
     {
       "tier": "A",
@@ -7727,11 +7727,11 @@
       "unit": "ms",
       "target": "kirana-previous",
       "n": 10,
-      "median": 2906.31,
-      "p95": 2943.27,
-      "min": 2856.15,
-      "max": 2950.5,
-      "stdev": 28.7481
+      "median": 2802.73,
+      "p95": 2848.46,
+      "min": 2756.27,
+      "max": 2865.66,
+      "stdev": 30.4623
     },
     {
       "tier": "A",
@@ -7741,11 +7741,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 2811.49,
-      "p95": 2834.86,
-      "min": 2778.1,
-      "max": 2841.47,
-      "stdev": 19.7461
+      "median": 2730.67,
+      "p95": 2767.95,
+      "min": 2629.11,
+      "max": 2772.64,
+      "stdev": 40.4246
     },
     {
       "tier": "A",
@@ -7755,11 +7755,11 @@
       "unit": "ms",
       "target": "kirana-previous",
       "n": 10,
-      "median": 2840.53,
-      "p95": 2888.88,
-      "min": 2817.66,
-      "max": 2889.22,
-      "stdev": 25.1214
+      "median": 2742.62,
+      "p95": 2808.2,
+      "min": 2687.4,
+      "max": 2813.63,
+      "stdev": 42.7618
     },
     {
       "tier": "A",
@@ -7769,11 +7769,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 7700.19,
-      "p95": 7795.5,
-      "min": 7641.11,
-      "max": 7800.09,
-      "stdev": 59.798
+      "median": 7398.27,
+      "p95": 7476.51,
+      "min": 7321.22,
+      "max": 7479.6,
+      "stdev": 54.0579
     },
     {
       "tier": "A",
@@ -7783,11 +7783,11 @@
       "unit": "ms",
       "target": "kirana-previous",
       "n": 10,
-      "median": 7770.4,
-      "p95": 7821.73,
-      "min": 7683.15,
-      "max": 7832.08,
-      "stdev": 43.3578
+      "median": 7494.58,
+      "p95": 7602.34,
+      "min": 7372.91,
+      "max": 7620.11,
+      "stdev": 78.2418
     },
     {
       "tier": "B",
@@ -7811,10 +7811,10 @@
       "unit": "bytes",
       "target": "kirana-previous",
       "n": 10,
-      "median": 65325,
-      "p95": 65325,
-      "min": 65325,
-      "max": 65325,
+      "median": 65115,
+      "p95": 65115,
+      "min": 65115,
+      "max": 65115,
       "stdev": 0
     },
     {
@@ -7839,10 +7839,10 @@
       "unit": "bytes",
       "target": "kirana-previous",
       "n": 10,
-      "median": 78380,
-      "p95": 78380,
-      "min": 78380,
-      "max": 78380,
+      "median": 78146,
+      "p95": 78146,
+      "min": 78146,
+      "max": 78146,
       "stdev": 0
     },
     {
@@ -7867,10 +7867,10 @@
       "unit": "bytes",
       "target": "kirana-previous",
       "n": 10,
-      "median": 81817,
-      "p95": 81817,
-      "min": 81817,
-      "max": 81817,
+      "median": 81580,
+      "p95": 81580,
+      "min": 81580,
+      "max": 81580,
       "stdev": 0
     },
     {
@@ -7895,10 +7895,10 @@
       "unit": "bytes",
       "target": "kirana-previous",
       "n": 10,
-      "median": 225522,
-      "p95": 225522,
-      "min": 225522,
-      "max": 225522,
+      "median": 224841,
+      "p95": 224841,
+      "min": 224841,
+      "max": 224841,
       "stdev": 0
     },
     {
@@ -7908,6 +7908,20 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "target": "kirana",
+      "n": 10,
+      "median": 14645,
+      "p95": 14645,
+      "min": 14645,
+      "max": 14645,
+      "stdev": 0
+    },
+    {
+      "tier": "B",
+      "corpus": "previous/web",
+      "scenario": "build",
+      "metric": "cssGzip",
+      "unit": "bytes",
+      "target": "kirana-previous",
       "n": 10,
       "median": 14642,
       "p95": 14642,
@@ -7917,16 +7931,16 @@
     },
     {
       "tier": "B",
-      "corpus": "previous/web",
+      "corpus": "previous/blocks",
       "scenario": "build",
       "metric": "cssGzip",
       "unit": "bytes",
-      "target": "kirana-previous",
+      "target": "kirana",
       "n": 10,
-      "median": 14709,
-      "p95": 14709,
-      "min": 14709,
-      "max": 14709,
+      "median": 17646,
+      "p95": 17646,
+      "min": 17646,
+      "max": 17646,
       "stdev": 0
     },
     {
@@ -7935,7 +7949,7 @@
       "scenario": "build",
       "metric": "cssGzip",
       "unit": "bytes",
-      "target": "kirana",
+      "target": "kirana-previous",
       "n": 10,
       "median": 17644,
       "p95": 17644,
@@ -7945,16 +7959,16 @@
     },
     {
       "tier": "B",
-      "corpus": "previous/blocks",
+      "corpus": "previous/examples",
       "scenario": "build",
       "metric": "cssGzip",
       "unit": "bytes",
-      "target": "kirana-previous",
+      "target": "kirana",
       "n": 10,
-      "median": 17735,
-      "p95": 17735,
-      "min": 17735,
-      "max": 17735,
+      "median": 18373,
+      "p95": 18373,
+      "min": 18373,
+      "max": 18373,
       "stdev": 0
     },
     {
@@ -7963,7 +7977,7 @@
       "scenario": "build",
       "metric": "cssGzip",
       "unit": "bytes",
-      "target": "kirana",
+      "target": "kirana-previous",
       "n": 10,
       "median": 18370,
       "p95": 18370,
@@ -7973,16 +7987,16 @@
     },
     {
       "tier": "B",
-      "corpus": "previous/examples",
+      "corpus": "previous/total",
       "scenario": "build",
       "metric": "cssGzip",
       "unit": "bytes",
-      "target": "kirana-previous",
+      "target": "kirana",
       "n": 10,
-      "median": 18457,
-      "p95": 18457,
-      "min": 18457,
-      "max": 18457,
+      "median": 50664,
+      "p95": 50664,
+      "min": 50664,
+      "max": 50664,
       "stdev": 0
     },
     {
@@ -7991,7 +8005,7 @@
       "scenario": "build",
       "metric": "cssGzip",
       "unit": "bytes",
-      "target": "kirana",
+      "target": "kirana-previous",
       "n": 10,
       "median": 50656,
       "p95": 50656,
@@ -8001,16 +8015,16 @@
     },
     {
       "tier": "B",
-      "corpus": "previous/total",
+      "corpus": "previous/web",
       "scenario": "build",
-      "metric": "cssGzip",
+      "metric": "cssBrotli",
       "unit": "bytes",
-      "target": "kirana-previous",
+      "target": "kirana",
       "n": 10,
-      "median": 50901,
-      "p95": 50901,
-      "min": 50901,
-      "max": 50901,
+      "median": 12410,
+      "p95": 12410,
+      "min": 12410,
+      "max": 12410,
       "stdev": 0
     },
     {
@@ -8019,7 +8033,7 @@
       "scenario": "build",
       "metric": "cssBrotli",
       "unit": "bytes",
-      "target": "kirana",
+      "target": "kirana-previous",
       "n": 10,
       "median": 12411,
       "p95": 12411,
@@ -8029,16 +8043,16 @@
     },
     {
       "tier": "B",
-      "corpus": "previous/web",
+      "corpus": "previous/blocks",
       "scenario": "build",
       "metric": "cssBrotli",
       "unit": "bytes",
-      "target": "kirana-previous",
+      "target": "kirana",
       "n": 10,
-      "median": 12486,
-      "p95": 12486,
-      "min": 12486,
-      "max": 12486,
+      "median": 14770,
+      "p95": 14770,
+      "min": 14770,
+      "max": 14770,
       "stdev": 0
     },
     {
@@ -8047,7 +8061,7 @@
       "scenario": "build",
       "metric": "cssBrotli",
       "unit": "bytes",
-      "target": "kirana",
+      "target": "kirana-previous",
       "n": 10,
       "median": 14782,
       "p95": 14782,
@@ -8057,16 +8071,16 @@
     },
     {
       "tier": "B",
-      "corpus": "previous/blocks",
+      "corpus": "previous/examples",
       "scenario": "build",
       "metric": "cssBrotli",
       "unit": "bytes",
-      "target": "kirana-previous",
+      "target": "kirana",
       "n": 10,
-      "median": 14832,
-      "p95": 14832,
-      "min": 14832,
-      "max": 14832,
+      "median": 15359,
+      "p95": 15359,
+      "min": 15359,
+      "max": 15359,
       "stdev": 0
     },
     {
@@ -8075,7 +8089,7 @@
       "scenario": "build",
       "metric": "cssBrotli",
       "unit": "bytes",
-      "target": "kirana",
+      "target": "kirana-previous",
       "n": 10,
       "median": 15331,
       "p95": 15331,
@@ -8085,30 +8099,16 @@
     },
     {
       "tier": "B",
-      "corpus": "previous/examples",
-      "scenario": "build",
-      "metric": "cssBrotli",
-      "unit": "bytes",
-      "target": "kirana-previous",
-      "n": 10,
-      "median": 15453,
-      "p95": 15453,
-      "min": 15453,
-      "max": 15453,
-      "stdev": 0
-    },
-    {
-      "tier": "B",
       "corpus": "previous/total",
       "scenario": "build",
       "metric": "cssBrotli",
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 42524,
-      "p95": 42524,
-      "min": 42524,
-      "max": 42524,
+      "median": 42539,
+      "p95": 42539,
+      "min": 42539,
+      "max": 42539,
       "stdev": 0
     },
     {
@@ -8119,10 +8119,10 @@
       "unit": "bytes",
       "target": "kirana-previous",
       "n": 10,
-      "median": 42771,
-      "p95": 42771,
-      "min": 42771,
-      "max": 42771,
+      "median": 42524,
+      "p95": 42524,
+      "min": 42524,
+      "max": 42524,
       "stdev": 0
     },
     {
@@ -8147,10 +8147,10 @@
       "unit": "bytes",
       "target": "kirana-previous",
       "n": 10,
-      "median": 852443,
-      "p95": 852443,
-      "min": 852443,
-      "max": 852443,
+      "median": 852150,
+      "p95": 852150,
+      "min": 852150,
+      "max": 852150,
       "stdev": 0
     },
     {
@@ -8175,10 +8175,10 @@
       "unit": "bytes",
       "target": "kirana-previous",
       "n": 10,
-      "median": 1934602,
-      "p95": 1934602,
-      "min": 1934602,
-      "max": 1934602,
+      "median": 1934466,
+      "p95": 1934466,
+      "min": 1934466,
+      "max": 1934466,
       "stdev": 0
     },
     {
@@ -8203,10 +8203,10 @@
       "unit": "bytes",
       "target": "kirana-previous",
       "n": 10,
-      "median": 2099673,
-      "p95": 2099673,
-      "min": 2099673,
-      "max": 2099673,
+      "median": 2098412,
+      "p95": 2098412,
+      "min": 2098412,
+      "max": 2098412,
       "stdev": 0
     },
     {
@@ -8231,10 +8231,10 @@
       "unit": "bytes",
       "target": "kirana-previous",
       "n": 10,
-      "median": 4886718,
-      "p95": 4886718,
-      "min": 4886718,
-      "max": 4886718,
+      "median": 4885028,
+      "p95": 4885028,
+      "min": 4885028,
+      "max": 4885028,
       "stdev": 0
     },
     {
@@ -8245,10 +8245,10 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 273963,
-      "p95": 273963,
-      "min": 273963,
-      "max": 273963,
+      "median": 273964,
+      "p95": 273964,
+      "min": 273964,
+      "max": 273964,
       "stdev": 0
     },
     {
@@ -8259,10 +8259,10 @@
       "unit": "bytes",
       "target": "kirana-previous",
       "n": 10,
-      "median": 274046,
-      "p95": 274046,
-      "min": 274046,
-      "max": 274046,
+      "median": 273963,
+      "p95": 273963,
+      "min": 273963,
+      "max": 273963,
       "stdev": 0
     },
     {
@@ -8287,10 +8287,10 @@
       "unit": "bytes",
       "target": "kirana-previous",
       "n": 10,
-      "median": 646364,
-      "p95": 646364,
-      "min": 646364,
-      "max": 646364,
+      "median": 646298,
+      "p95": 646298,
+      "min": 646298,
+      "max": 646298,
       "stdev": 0
     },
     {
@@ -8315,10 +8315,10 @@
       "unit": "bytes",
       "target": "kirana-previous",
       "n": 10,
-      "median": 641907,
-      "p95": 641907,
-      "min": 641907,
-      "max": 641907,
+      "median": 641430,
+      "p95": 641430,
+      "min": 641430,
+      "max": 641430,
       "stdev": 0
     },
     {
@@ -8328,6 +8328,20 @@
       "metric": "jsGzip",
       "unit": "bytes",
       "target": "kirana",
+      "n": 10,
+      "median": 1561692,
+      "p95": 1561692,
+      "min": 1561692,
+      "max": 1561692,
+      "stdev": 0
+    },
+    {
+      "tier": "B",
+      "corpus": "previous/total",
+      "scenario": "build",
+      "metric": "jsGzip",
+      "unit": "bytes",
+      "target": "kirana-previous",
       "n": 10,
       "median": 1561691,
       "p95": 1561691,
@@ -8337,16 +8351,16 @@
     },
     {
       "tier": "B",
-      "corpus": "previous/total",
+      "corpus": "previous/web",
       "scenario": "build",
-      "metric": "jsGzip",
+      "metric": "totalGzip",
       "unit": "bytes",
-      "target": "kirana-previous",
+      "target": "kirana",
       "n": 10,
-      "median": 1562317,
-      "p95": 1562317,
-      "min": 1562317,
-      "max": 1562317,
+      "median": 288609,
+      "p95": 288609,
+      "min": 288609,
+      "max": 288609,
       "stdev": 0
     },
     {
@@ -8355,7 +8369,7 @@
       "scenario": "build",
       "metric": "totalGzip",
       "unit": "bytes",
-      "target": "kirana",
+      "target": "kirana-previous",
       "n": 10,
       "median": 288605,
       "p95": 288605,
@@ -8365,16 +8379,16 @@
     },
     {
       "tier": "B",
-      "corpus": "previous/web",
+      "corpus": "previous/blocks",
       "scenario": "build",
       "metric": "totalGzip",
       "unit": "bytes",
-      "target": "kirana-previous",
+      "target": "kirana",
       "n": 10,
-      "median": 288755,
-      "p95": 288755,
-      "min": 288755,
-      "max": 288755,
+      "median": 663944,
+      "p95": 663944,
+      "min": 663944,
+      "max": 663944,
       "stdev": 0
     },
     {
@@ -8383,7 +8397,7 @@
       "scenario": "build",
       "metric": "totalGzip",
       "unit": "bytes",
-      "target": "kirana",
+      "target": "kirana-previous",
       "n": 10,
       "median": 663942,
       "p95": 663942,
@@ -8393,16 +8407,16 @@
     },
     {
       "tier": "B",
-      "corpus": "previous/blocks",
+      "corpus": "previous/examples",
       "scenario": "build",
       "metric": "totalGzip",
       "unit": "bytes",
-      "target": "kirana-previous",
+      "target": "kirana",
       "n": 10,
-      "median": 664099,
-      "p95": 664099,
-      "min": 664099,
-      "max": 664099,
+      "median": 659803,
+      "p95": 659803,
+      "min": 659803,
+      "max": 659803,
       "stdev": 0
     },
     {
@@ -8411,7 +8425,7 @@
       "scenario": "build",
       "metric": "totalGzip",
       "unit": "bytes",
-      "target": "kirana",
+      "target": "kirana-previous",
       "n": 10,
       "median": 659800,
       "p95": 659800,
@@ -8421,30 +8435,16 @@
     },
     {
       "tier": "B",
-      "corpus": "previous/examples",
-      "scenario": "build",
-      "metric": "totalGzip",
-      "unit": "bytes",
-      "target": "kirana-previous",
-      "n": 10,
-      "median": 660364,
-      "p95": 660364,
-      "min": 660364,
-      "max": 660364,
-      "stdev": 0
-    },
-    {
-      "tier": "B",
       "corpus": "previous/total",
       "scenario": "build",
       "metric": "totalGzip",
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 1612347,
-      "p95": 1612347,
-      "min": 1612347,
-      "max": 1612347,
+      "median": 1612356,
+      "p95": 1612356,
+      "min": 1612356,
+      "max": 1612356,
       "stdev": 0
     },
     {
@@ -8455,10 +8455,10 @@
       "unit": "bytes",
       "target": "kirana-previous",
       "n": 10,
-      "median": 1613218,
-      "p95": 1613218,
-      "min": 1613218,
-      "max": 1613218,
+      "median": 1612347,
+      "p95": 1612347,
+      "min": 1612347,
+      "max": 1612347,
       "stdev": 0
     },
     {
@@ -8694,10 +8694,10 @@
       "metric": "build",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.02361,
-      "low": 1.0038,
-      "high": 1.03969,
-      "verdict": "higher"
+      "ratio": 1.00836,
+      "low": 0.990166,
+      "high": 1.04004,
+      "verdict": "no clear difference"
     },
     {
       "tier": "A",
@@ -8706,9 +8706,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.399689,
-      "low": 0.392865,
-      "high": 0.407368,
+      "ratio": 0.407015,
+      "low": 0.394651,
+      "high": 0.427567,
       "verdict": "lower"
     },
     {
@@ -8718,9 +8718,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.685324,
-      "low": 0.673947,
-      "high": 0.701075,
+      "ratio": 0.66156,
+      "low": 0.646323,
+      "high": 0.696519,
       "verdict": "lower"
     },
     {
@@ -8730,9 +8730,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.923791,
-      "low": 0.908021,
-      "high": 0.934327,
+      "ratio": 0.887813,
+      "low": 0.861285,
+      "high": 0.916568,
       "verdict": "lower"
     },
     {
@@ -8742,10 +8742,10 @@
       "metric": "build",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.02284,
-      "low": 1.01152,
-      "high": 1.03856,
-      "verdict": "higher"
+      "ratio": 1.01308,
+      "low": 0.989886,
+      "high": 1.03833,
+      "verdict": "no clear difference"
     },
     {
       "tier": "A",
@@ -8754,9 +8754,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.240201,
-      "low": 0.237421,
-      "high": 0.243221,
+      "ratio": 0.245548,
+      "low": 0.240176,
+      "high": 0.249843,
       "verdict": "lower"
     },
     {
@@ -8766,9 +8766,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.635219,
-      "low": 0.628926,
-      "high": 0.642214,
+      "ratio": 0.621474,
+      "low": 0.607544,
+      "high": 0.635193,
       "verdict": "lower"
     },
     {
@@ -8778,9 +8778,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.962795,
-      "low": 0.952239,
-      "high": 0.972619,
+      "ratio": 0.942769,
+      "low": 0.919299,
+      "high": 0.970546,
       "verdict": "lower"
     },
     {
@@ -8790,10 +8790,10 @@
       "metric": "build",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.01241,
-      "low": 1.00574,
-      "high": 1.02259,
-      "verdict": "higher"
+      "ratio": 1.04003,
+      "low": 0.987454,
+      "high": 1.05961,
+      "verdict": "no clear difference"
     },
     {
       "tier": "A",
@@ -8802,9 +8802,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.302944,
-      "low": 0.301075,
-      "high": 0.30877,
+      "ratio": 0.311777,
+      "low": 0.303892,
+      "high": 0.318785,
       "verdict": "lower"
     },
     {
@@ -8814,9 +8814,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.645349,
-      "low": 0.641462,
-      "high": 0.651463,
+      "ratio": 0.634652,
+      "low": 0.62002,
+      "high": 0.653339,
       "verdict": "lower"
     },
     {
@@ -8826,9 +8826,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.948415,
-      "low": 0.938717,
-      "high": 0.957729,
+      "ratio": 0.948581,
+      "low": 0.921032,
+      "high": 0.970836,
       "verdict": "lower"
     },
     {
@@ -8838,10 +8838,10 @@
       "metric": "build",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.01814,
-      "low": 1.01038,
-      "high": 1.02786,
-      "verdict": "higher"
+      "ratio": 1.02116,
+      "low": 0.996158,
+      "high": 1.0461,
+      "verdict": "no clear difference"
     },
     {
       "tier": "A",
@@ -8850,9 +8850,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.293298,
-      "low": 0.290677,
-      "high": 0.295367,
+      "ratio": 0.301245,
+      "low": 0.295031,
+      "high": 0.306798,
       "verdict": "lower"
     },
     {
@@ -8862,9 +8862,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.652508,
-      "low": 0.647393,
-      "high": 0.657478,
+      "ratio": 0.645909,
+      "low": 0.627551,
+      "high": 0.654408,
       "verdict": "lower"
     },
     {
@@ -8874,9 +8874,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.944795,
-      "low": 0.936724,
-      "high": 0.953004,
+      "ratio": 0.933654,
+      "low": 0.914831,
+      "high": 0.950963,
       "verdict": "lower"
     },
     {
@@ -9078,9 +9078,9 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.828871,
-      "low": 0.828871,
-      "high": 0.828871,
+      "ratio": 0.828806,
+      "low": 0.828806,
+      "high": 0.828806,
       "verdict": "lower"
     },
     {
@@ -9090,9 +9090,9 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.825832,
-      "low": 0.825832,
-      "high": 0.825832,
+      "ratio": 0.826001,
+      "low": 0.826001,
+      "high": 0.826001,
       "verdict": "lower"
     },
     {
@@ -9102,9 +9102,9 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.819775,
-      "low": 0.819775,
-      "high": 0.819775,
+      "ratio": 0.819943,
+      "low": 0.819943,
+      "high": 0.819943,
       "verdict": "lower"
     },
     {
@@ -9114,9 +9114,9 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 0.547877,
-      "low": 0.547877,
-      "high": 0.547877,
+      "ratio": 0.547989,
+      "low": 0.547989,
+      "high": 0.547989,
       "verdict": "lower"
     },
     {
@@ -9126,9 +9126,9 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.823985,
-      "low": 0.823985,
-      "high": 0.823985,
+      "ratio": 0.823925,
+      "low": 0.823925,
+      "high": 0.823925,
       "verdict": "lower"
     },
     {
@@ -9138,9 +9138,9 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.803022,
-      "low": 0.803022,
-      "high": 0.803022,
+      "ratio": 0.803113,
+      "low": 0.803113,
+      "high": 0.803113,
       "verdict": "lower"
     },
     {
@@ -9150,9 +9150,9 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.793988,
-      "low": 0.793988,
-      "high": 0.793988,
+      "ratio": 0.794078,
+      "low": 0.794078,
+      "high": 0.794078,
       "verdict": "lower"
     },
     {
@@ -9162,9 +9162,9 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 0.58389,
-      "low": 0.58389,
-      "high": 0.58389,
+      "ratio": 0.583957,
+      "low": 0.583957,
+      "high": 0.583957,
       "verdict": "lower"
     },
     {
@@ -9174,9 +9174,9 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.822881,
-      "low": 0.822881,
-      "high": 0.822881,
+      "ratio": 0.822868,
+      "low": 0.822868,
+      "high": 0.822868,
       "verdict": "lower"
     },
     {
@@ -9186,9 +9186,9 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.80893,
-      "low": 0.80893,
-      "high": 0.80893,
+      "ratio": 0.809062,
+      "low": 0.809062,
+      "high": 0.809062,
       "verdict": "lower"
     },
     {
@@ -9198,9 +9198,9 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.804291,
-      "low": 0.804291,
-      "high": 0.804291,
+      "ratio": 0.804422,
+      "low": 0.804422,
+      "high": 0.804422,
       "verdict": "lower"
     },
     {
@@ -9210,9 +9210,9 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 0.620461,
-      "low": 0.620461,
-      "high": 0.620461,
+      "ratio": 0.620563,
+      "low": 0.620563,
+      "high": 0.620563,
       "verdict": "lower"
     },
     {
@@ -9222,9 +9222,9 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.824989,
-      "low": 0.824989,
-      "high": 0.824989,
+      "ratio": 0.824945,
+      "low": 0.824945,
+      "high": 0.824945,
       "verdict": "lower"
     },
     {
@@ -9234,9 +9234,9 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.811652,
-      "low": 0.811652,
-      "high": 0.811652,
+      "ratio": 0.81178,
+      "low": 0.81178,
+      "high": 0.81178,
       "verdict": "lower"
     },
     {
@@ -9246,9 +9246,9 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.805047,
-      "low": 0.805047,
-      "high": 0.805047,
+      "ratio": 0.805175,
+      "low": 0.805175,
+      "high": 0.805175,
       "verdict": "lower"
     },
     {
@@ -9258,9 +9258,9 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 0.58528,
-      "low": 0.58528,
-      "high": 0.58528,
+      "ratio": 0.585373,
+      "low": 0.585373,
+      "high": 0.585373,
       "verdict": "lower"
     },
     {
@@ -9270,9 +9270,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.817427,
-      "low": 0.817427,
-      "high": 0.817427,
+      "ratio": 0.8179,
+      "low": 0.8179,
+      "high": 0.8179,
       "verdict": "lower"
     },
     {
@@ -9282,9 +9282,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.784761,
-      "low": 0.784761,
-      "high": 0.784761,
+      "ratio": 0.784698,
+      "low": 0.784698,
+      "high": 0.784698,
       "verdict": "lower"
     },
     {
@@ -9294,9 +9294,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.779634,
-      "low": 0.779634,
-      "high": 0.779634,
+      "ratio": 0.779572,
+      "low": 0.779572,
+      "high": 0.779572,
       "verdict": "lower"
     },
     {
@@ -9306,9 +9306,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 0.578682,
-      "low": 0.578682,
-      "high": 0.578682,
+      "ratio": 0.578636,
+      "low": 0.578636,
+      "high": 0.578636,
       "verdict": "lower"
     },
     {
@@ -9318,9 +9318,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.813897,
-      "low": 0.813897,
-      "high": 0.813897,
+      "ratio": 0.813326,
+      "low": 0.813326,
+      "high": 0.813326,
       "verdict": "lower"
     },
     {
@@ -9330,9 +9330,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.762824,
-      "low": 0.762824,
-      "high": 0.762824,
+      "ratio": 0.762205,
+      "low": 0.762205,
+      "high": 0.762205,
       "verdict": "lower"
     },
     {
@@ -9342,9 +9342,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.756383,
-      "low": 0.756383,
-      "high": 0.756383,
+      "ratio": 0.755769,
+      "low": 0.755769,
+      "high": 0.755769,
       "verdict": "lower"
     },
     {
@@ -9354,9 +9354,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 0.619453,
-      "low": 0.619453,
-      "high": 0.619453,
+      "ratio": 0.61895,
+      "low": 0.61895,
+      "high": 0.61895,
       "verdict": "lower"
     },
     {
@@ -9366,9 +9366,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.812669,
-      "low": 0.812669,
-      "high": 0.812669,
+      "ratio": 0.81342,
+      "low": 0.81342,
+      "high": 0.81342,
       "verdict": "lower"
     },
     {
@@ -9378,9 +9378,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.76655,
-      "low": 0.76655,
-      "high": 0.76655,
+      "ratio": 0.76795,
+      "low": 0.76795,
+      "high": 0.76795,
       "verdict": "lower"
     },
     {
@@ -9390,9 +9390,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.762736,
-      "low": 0.762736,
-      "high": 0.762736,
+      "ratio": 0.764129,
+      "low": 0.764129,
+      "high": 0.764129,
       "verdict": "lower"
     },
     {
@@ -9402,9 +9402,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 0.652466,
-      "low": 0.652466,
-      "high": 0.652466,
+      "ratio": 0.653658,
+      "low": 0.653658,
+      "high": 0.653658,
       "verdict": "lower"
     },
     {
@@ -9414,9 +9414,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.81448,
-      "low": 0.81448,
-      "high": 0.81448,
+      "ratio": 0.814689,
+      "low": 0.814689,
+      "high": 0.814689,
       "verdict": "lower"
     },
     {
@@ -9426,9 +9426,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.77046,
-      "low": 0.77046,
-      "high": 0.77046,
+      "ratio": 0.770732,
+      "low": 0.770732,
+      "high": 0.770732,
       "verdict": "lower"
     },
     {
@@ -9438,9 +9438,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.765343,
-      "low": 0.765343,
-      "high": 0.765343,
+      "ratio": 0.765613,
+      "low": 0.765613,
+      "high": 0.765613,
       "verdict": "lower"
     },
     {
@@ -9450,9 +9450,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 0.618019,
-      "low": 0.618019,
-      "high": 0.618019,
+      "ratio": 0.618237,
+      "low": 0.618237,
+      "high": 0.618237,
       "verdict": "lower"
     },
     {
@@ -9654,9 +9654,9 @@
       "metric": "jsGzip",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.982429,
-      "low": 0.982429,
-      "high": 0.982429,
+      "ratio": 0.982432,
+      "low": 0.982432,
+      "high": 0.982432,
       "verdict": "lower"
     },
     {
@@ -9666,9 +9666,9 @@
       "metric": "jsGzip",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.961773,
-      "low": 0.961773,
-      "high": 0.961773,
+      "ratio": 0.961777,
+      "low": 0.961777,
+      "high": 0.961777,
       "verdict": "lower"
     },
     {
@@ -9678,9 +9678,9 @@
       "metric": "jsGzip",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.962642,
-      "low": 0.962642,
-      "high": 0.962642,
+      "ratio": 0.962645,
+      "low": 0.962645,
+      "high": 0.962645,
       "verdict": "lower"
     },
     {
@@ -9690,9 +9690,9 @@
       "metric": "jsGzip",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 0.970285,
-      "low": 0.970285,
-      "high": 0.970285,
+      "ratio": 0.970289,
+      "low": 0.970289,
+      "high": 0.970289,
       "verdict": "lower"
     },
     {
@@ -9702,9 +9702,9 @@
       "metric": "jsGzip",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.976744,
-      "low": 0.976744,
-      "high": 0.976744,
+      "ratio": 0.976704,
+      "low": 0.976704,
+      "high": 0.976704,
       "verdict": "lower"
     },
     {
@@ -9750,9 +9750,9 @@
       "metric": "jsGzip",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.981045,
-      "low": 0.981045,
-      "high": 0.981045,
+      "ratio": 0.981137,
+      "low": 0.981137,
+      "high": 0.981137,
       "verdict": "lower"
     },
     {
@@ -9798,9 +9798,9 @@
       "metric": "jsGzip",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.979502,
-      "low": 0.979502,
-      "high": 0.979502,
+      "ratio": 0.979524,
+      "low": 0.979524,
+      "high": 0.979524,
       "verdict": "lower"
     },
     {
@@ -9810,9 +9810,9 @@
       "metric": "jsGzip",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.950843,
-      "low": 0.950843,
-      "high": 0.950843,
+      "ratio": 0.950844,
+      "low": 0.950844,
+      "high": 0.950844,
       "verdict": "lower"
     },
     {
@@ -9822,9 +9822,9 @@
       "metric": "jsGzip",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.962855,
-      "low": 0.962855,
-      "high": 0.962855,
+      "ratio": 0.962856,
+      "low": 0.962856,
+      "high": 0.962856,
       "verdict": "lower"
     },
     {
@@ -9846,9 +9846,9 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.973281,
-      "low": 0.973281,
-      "high": 0.973281,
+      "ratio": 0.973278,
+      "low": 0.973278,
+      "high": 0.973278,
       "verdict": "lower"
     },
     {
@@ -9858,9 +9858,9 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.953808,
-      "low": 0.953808,
-      "high": 0.953808,
+      "ratio": 0.953821,
+      "low": 0.953821,
+      "high": 0.953821,
       "verdict": "lower"
     },
     {
@@ -9870,9 +9870,9 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.954205,
-      "low": 0.954205,
-      "high": 0.954205,
+      "ratio": 0.954218,
+      "low": 0.954218,
+      "high": 0.954218,
       "verdict": "lower"
     },
     {
@@ -9882,9 +9882,9 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 0.933761,
-      "low": 0.933761,
-      "high": 0.933761,
+      "ratio": 0.933774,
+      "low": 0.933774,
+      "high": 0.933774,
       "verdict": "lower"
     },
     {
@@ -9894,9 +9894,9 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.971956,
-      "low": 0.971956,
-      "high": 0.971956,
+      "ratio": 0.971915,
+      "low": 0.971915,
+      "high": 0.971915,
       "verdict": "lower"
     },
     {
@@ -9906,9 +9906,9 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.94267,
-      "low": 0.94267,
-      "high": 0.94267,
+      "ratio": 0.942672,
+      "low": 0.942672,
+      "high": 0.942672,
       "verdict": "lower"
     },
     {
@@ -9918,9 +9918,9 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.953729,
-      "low": 0.953729,
-      "high": 0.953729,
+      "ratio": 0.953732,
+      "low": 0.953732,
+      "high": 0.953732,
       "verdict": "lower"
     },
     {
@@ -9930,9 +9930,9 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 0.944844,
-      "low": 0.944844,
-      "high": 0.944844,
+      "ratio": 0.944847,
+      "low": 0.944847,
+      "high": 0.944847,
       "verdict": "lower"
     },
     {
@@ -9942,9 +9942,9 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.975823,
-      "low": 0.975823,
-      "high": 0.975823,
+      "ratio": 0.97591,
+      "low": 0.97591,
+      "high": 0.97591,
       "verdict": "lower"
     },
     {
@@ -9954,9 +9954,9 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.94536,
-      "low": 0.94536,
-      "high": 0.94536,
+      "ratio": 0.945365,
+      "low": 0.945365,
+      "high": 0.945365,
       "verdict": "lower"
     },
     {
@@ -9966,9 +9966,9 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.961456,
-      "low": 0.961456,
-      "high": 0.961456,
+      "ratio": 0.96146,
+      "low": 0.96146,
+      "high": 0.96146,
       "verdict": "lower"
     },
     {
@@ -9978,9 +9978,9 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 0.967637,
-      "low": 0.967637,
-      "high": 0.967637,
+      "ratio": 0.967642,
+      "low": 0.967642,
+      "high": 0.967642,
       "verdict": "lower"
     },
     {
@@ -9990,9 +9990,9 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.973772,
-      "low": 0.973772,
-      "high": 0.973772,
+      "ratio": 0.97379,
+      "low": 0.97379,
+      "high": 0.97379,
       "verdict": "lower"
     },
     {
@@ -10002,9 +10002,9 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.945748,
-      "low": 0.945748,
-      "high": 0.945748,
+      "ratio": 0.945753,
+      "low": 0.945753,
+      "high": 0.945753,
       "verdict": "lower"
     },
     {
@@ -10014,9 +10014,9 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.956961,
-      "low": 0.956961,
-      "high": 0.956961,
+      "ratio": 0.956967,
+      "low": 0.956967,
+      "high": 0.956967,
       "verdict": "lower"
     },
     {
@@ -10026,9 +10026,9 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 0.951998,
-      "low": 0.951998,
-      "high": 0.951998,
+      "ratio": 0.952004,
+      "low": 0.952004,
+      "high": 0.952004,
       "verdict": "lower"
     },
     {
@@ -10422,9 +10422,9 @@
       "metric": "scheme",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.00781,
-      "low": 0.96893,
-      "high": 1.02638,
+      "ratio": 1.002,
+      "low": 0.983545,
+      "high": 1.03288,
       "verdict": "no clear difference"
     },
     {
@@ -10434,9 +10434,9 @@
       "metric": "scheme",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.00643,
-      "low": 0.987391,
-      "high": 1.02984,
+      "ratio": 1.01491,
+      "low": 0.983831,
+      "high": 1.04038,
       "verdict": "no clear difference"
     },
     {
@@ -10446,9 +10446,9 @@
       "metric": "scheme",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 1.00611,
-      "low": 0.986772,
-      "high": 1.03095,
+      "ratio": 0.989229,
+      "low": 0.957592,
+      "high": 1.01477,
       "verdict": "no clear difference"
     },
     {
@@ -10458,9 +10458,9 @@
       "metric": "scheme",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.26906,
-      "low": 0.262926,
-      "high": 0.274064,
+      "ratio": 0.240813,
+      "low": 0.237898,
+      "high": 0.248573,
       "verdict": "lower"
     },
     {
@@ -10470,9 +10470,9 @@
       "metric": "schemeRecalcs",
       "unit": "count",
       "against": "kirana-hashed",
-      "ratio": 1.04348,
-      "low": 0.913043,
-      "high": 1.2,
+      "ratio": 1,
+      "low": 1,
+      "high": 1,
       "verdict": "no clear difference"
     },
     {
@@ -10482,87 +10482,375 @@
       "metric": "schemeRecalcs",
       "unit": "count",
       "against": "stylex",
-      "ratio": 1.09091,
+      "ratio": 1,
+      "low": 1,
+      "high": 1,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 4×, about 6199 elements",
+      "metric": "schemeRecalcs",
+      "unit": "count",
+      "against": "stylex-swc",
+      "ratio": 1,
+      "low": 1,
+      "high": 1,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 4×, about 6199 elements",
+      "metric": "schemeRecalcs",
+      "unit": "count",
+      "against": "tailwind",
+      "ratio": 0.909091,
+      "low": 0.909091,
+      "high": 0.909091,
+      "verdict": "lower"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 4×, about 6199 elements",
+      "metric": "hover",
+      "unit": "ms",
+      "against": "kirana-hashed",
+      "ratio": 1.16817,
+      "low": 0.633366,
+      "high": 1.73316,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 4×, about 6199 elements",
+      "metric": "hover",
+      "unit": "ms",
+      "against": "stylex",
+      "ratio": 1.36961,
+      "low": 0.680266,
+      "high": 1.88259,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 4×, about 6199 elements",
+      "metric": "hover",
+      "unit": "ms",
+      "against": "stylex-swc",
+      "ratio": 1.13265,
+      "low": 0.605594,
+      "high": 1.80597,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 4×, about 6199 elements",
+      "metric": "hover",
+      "unit": "ms",
+      "against": "tailwind",
+      "ratio": 0.369126,
+      "low": 0.207785,
+      "high": 0.438036,
+      "verdict": "lower"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 4×, about 6199 elements",
+      "metric": "hoverRecalcs",
+      "unit": "count",
+      "against": "kirana-hashed",
+      "ratio": 1,
+      "low": 1,
+      "high": 1,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 4×, about 6199 elements",
+      "metric": "hoverRecalcs",
+      "unit": "count",
+      "against": "stylex",
+      "ratio": 1,
+      "low": 1,
+      "high": 1,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 4×, about 6199 elements",
+      "metric": "hoverRecalcs",
+      "unit": "count",
+      "against": "stylex-swc",
+      "ratio": 1,
+      "low": 1,
+      "high": 1,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 4×, about 6199 elements",
+      "metric": "hoverRecalcs",
+      "unit": "count",
+      "against": "tailwind",
+      "ratio": 0.463415,
+      "low": 0.463415,
+      "high": 0.475,
+      "verdict": "lower"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 4×, about 6199 elements",
+      "metric": "layout",
+      "unit": "ms",
+      "against": "kirana-hashed",
+      "ratio": 0.998561,
+      "low": 0.909755,
+      "high": 1.06059,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 4×, about 6199 elements",
+      "metric": "layout",
+      "unit": "ms",
+      "against": "stylex",
+      "ratio": 1.01282,
+      "low": 0.934769,
+      "high": 1.05516,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 4×, about 6199 elements",
+      "metric": "layout",
+      "unit": "ms",
+      "against": "stylex-swc",
+      "ratio": 1.01333,
+      "low": 0.926607,
+      "high": 1.07112,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 4×, about 6199 elements",
+      "metric": "layout",
+      "unit": "ms",
+      "against": "tailwind",
+      "ratio": 0.911562,
+      "low": 0.844206,
+      "high": 0.94564,
+      "verdict": "lower"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 4×, about 6199 elements",
+      "metric": "framesP95",
+      "unit": "ms",
+      "against": "kirana-hashed",
+      "ratio": 0.952687,
+      "low": 0.913431,
+      "high": 1.01097,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 4×, about 6199 elements",
+      "metric": "framesP95",
+      "unit": "ms",
+      "against": "stylex",
+      "ratio": 0.992117,
+      "low": 0.928413,
+      "high": 1.06078,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 4×, about 6199 elements",
+      "metric": "framesP95",
+      "unit": "ms",
+      "against": "stylex-swc",
+      "ratio": 0.962156,
+      "low": 0.934823,
+      "high": 1.04556,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 4×, about 6199 elements",
+      "metric": "framesP95",
+      "unit": "ms",
+      "against": "tailwind",
+      "ratio": 0.123129,
+      "low": 0.119562,
+      "high": 0.130611,
+      "verdict": "lower"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "scheme",
+      "unit": "ms",
+      "against": "kirana-hashed",
+      "ratio": 0.988992,
+      "low": 0.962297,
+      "high": 1.02674,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "scheme",
+      "unit": "ms",
+      "against": "stylex",
+      "ratio": 1.01072,
+      "low": 0.990207,
+      "high": 1.03864,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "scheme",
+      "unit": "ms",
+      "against": "stylex-swc",
+      "ratio": 1.02033,
+      "low": 0.982392,
+      "high": 1.05882,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "scheme",
+      "unit": "ms",
+      "against": "tailwind",
+      "ratio": 0.252033,
+      "low": 0.247789,
+      "high": 0.260857,
+      "verdict": "lower"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "schemeRecalcs",
+      "unit": "count",
+      "against": "kirana-hashed",
+      "ratio": 1.04545,
+      "low": 1,
+      "high": 1.2,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "schemeRecalcs",
+      "unit": "count",
+      "against": "stylex",
+      "ratio": 1.04545,
       "low": 0.916667,
-      "high": 1.2,
+      "high": 1.1,
       "verdict": "no clear difference"
     },
     {
       "tier": "C",
       "corpus": "three-way/web",
-      "scenario": "CPU throttled 4×, about 6199 elements",
+      "scenario": "CPU throttled 6×, about 6199 elements",
       "metric": "schemeRecalcs",
       "unit": "count",
       "against": "stylex-swc",
-      "ratio": 1.04348,
-      "low": 0.912945,
-      "high": 1.2,
+      "ratio": 1.04545,
+      "low": 0.916667,
+      "high": 1.1,
       "verdict": "no clear difference"
     },
     {
       "tier": "C",
       "corpus": "three-way/web",
-      "scenario": "CPU throttled 4×, about 6199 elements",
+      "scenario": "CPU throttled 6×, about 6199 elements",
       "metric": "schemeRecalcs",
       "unit": "count",
       "against": "tailwind",
-      "ratio": 1.09091,
-      "low": 0.954545,
-      "high": 1.09091,
+      "ratio": 0.958333,
+      "low": 0.916667,
+      "high": 1.04545,
       "verdict": "no clear difference"
     },
     {
       "tier": "C",
       "corpus": "three-way/web",
-      "scenario": "CPU throttled 4×, about 6199 elements",
+      "scenario": "CPU throttled 6×, about 6199 elements",
       "metric": "hover",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.00587,
-      "low": 0.835567,
-      "high": 1.12662,
+      "ratio": 1.08397,
+      "low": 0.828365,
+      "high": 1.29226,
       "verdict": "no clear difference"
     },
     {
       "tier": "C",
       "corpus": "three-way/web",
-      "scenario": "CPU throttled 4×, about 6199 elements",
+      "scenario": "CPU throttled 6×, about 6199 elements",
       "metric": "hover",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.966013,
-      "low": 0.897878,
-      "high": 1.08729,
+      "ratio": 1.08689,
+      "low": 0.810725,
+      "high": 1.46198,
       "verdict": "no clear difference"
     },
     {
       "tier": "C",
       "corpus": "three-way/web",
-      "scenario": "CPU throttled 4×, about 6199 elements",
+      "scenario": "CPU throttled 6×, about 6199 elements",
       "metric": "hover",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.986732,
-      "low": 0.916956,
-      "high": 1.13321,
+      "ratio": 1.18035,
+      "low": 0.835811,
+      "high": 1.62237,
       "verdict": "no clear difference"
     },
     {
       "tier": "C",
       "corpus": "three-way/web",
-      "scenario": "CPU throttled 4×, about 6199 elements",
+      "scenario": "CPU throttled 6×, about 6199 elements",
       "metric": "hover",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.416982,
-      "low": 0.396715,
-      "high": 0.469012,
+      "ratio": 0.330304,
+      "low": 0.267984,
+      "high": 0.376393,
       "verdict": "lower"
     },
     {
       "tier": "C",
       "corpus": "three-way/web",
-      "scenario": "CPU throttled 4×, about 6199 elements",
+      "scenario": "CPU throttled 6×, about 6199 elements",
       "metric": "hoverRecalcs",
       "unit": "count",
       "against": "kirana-hashed",
@@ -10574,7 +10862,7 @@
     {
       "tier": "C",
       "corpus": "three-way/web",
-      "scenario": "CPU throttled 4×, about 6199 elements",
+      "scenario": "CPU throttled 6×, about 6199 elements",
       "metric": "hoverRecalcs",
       "unit": "count",
       "against": "stylex",
@@ -10586,7 +10874,7 @@
     {
       "tier": "C",
       "corpus": "three-way/web",
-      "scenario": "CPU throttled 4×, about 6199 elements",
+      "scenario": "CPU throttled 6×, about 6199 elements",
       "metric": "hoverRecalcs",
       "unit": "count",
       "against": "stylex-swc",
@@ -10598,7 +10886,7 @@
     {
       "tier": "C",
       "corpus": "three-way/web",
-      "scenario": "CPU throttled 4×, about 6199 elements",
+      "scenario": "CPU throttled 6×, about 6199 elements",
       "metric": "hoverRecalcs",
       "unit": "count",
       "against": "tailwind",
@@ -10610,301 +10898,13 @@
     {
       "tier": "C",
       "corpus": "three-way/web",
-      "scenario": "CPU throttled 4×, about 6199 elements",
-      "metric": "layout",
-      "unit": "ms",
-      "against": "kirana-hashed",
-      "ratio": 0.997465,
-      "low": 0.959851,
-      "high": 1.04329,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 4×, about 6199 elements",
-      "metric": "layout",
-      "unit": "ms",
-      "against": "stylex",
-      "ratio": 1.00441,
-      "low": 0.970758,
-      "high": 1.0382,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 4×, about 6199 elements",
-      "metric": "layout",
-      "unit": "ms",
-      "against": "stylex-swc",
-      "ratio": 1.01157,
-      "low": 0.977019,
-      "high": 1.04293,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 4×, about 6199 elements",
-      "metric": "layout",
-      "unit": "ms",
-      "against": "tailwind",
-      "ratio": 0.961107,
-      "low": 0.930843,
-      "high": 0.983756,
-      "verdict": "lower"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 4×, about 6199 elements",
-      "metric": "framesP95",
-      "unit": "ms",
-      "against": "kirana-hashed",
-      "ratio": 0.980506,
-      "low": 0.948629,
-      "high": 1.04296,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 4×, about 6199 elements",
-      "metric": "framesP95",
-      "unit": "ms",
-      "against": "stylex",
-      "ratio": 1.03884,
-      "low": 1.00523,
-      "high": 1.06217,
-      "verdict": "higher"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 4×, about 6199 elements",
-      "metric": "framesP95",
-      "unit": "ms",
-      "against": "stylex-swc",
-      "ratio": 1.02121,
-      "low": 0.981443,
-      "high": 1.05629,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 4×, about 6199 elements",
-      "metric": "framesP95",
-      "unit": "ms",
-      "against": "tailwind",
-      "ratio": 0.139614,
-      "low": 0.133889,
-      "high": 0.143263,
-      "verdict": "lower"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "scheme",
-      "unit": "ms",
-      "against": "kirana-hashed",
-      "ratio": 0.991255,
-      "low": 0.980971,
-      "high": 1.012,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "scheme",
-      "unit": "ms",
-      "against": "stylex",
-      "ratio": 0.996939,
-      "low": 0.988649,
-      "high": 1.01883,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "scheme",
-      "unit": "ms",
-      "against": "stylex-swc",
-      "ratio": 0.997699,
-      "low": 0.987269,
-      "high": 1.01767,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "scheme",
-      "unit": "ms",
-      "against": "tailwind",
-      "ratio": 0.268909,
-      "low": 0.266154,
-      "high": 0.272974,
-      "verdict": "lower"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "schemeRecalcs",
-      "unit": "count",
-      "against": "kirana-hashed",
-      "ratio": 1.04762,
-      "low": 1,
-      "high": 1.2,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "schemeRecalcs",
-      "unit": "count",
-      "against": "stylex",
-      "ratio": 1,
-      "low": 0.956522,
-      "high": 1.09091,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "schemeRecalcs",
-      "unit": "count",
-      "against": "stylex-swc",
-      "ratio": 1,
-      "low": 0.916667,
-      "high": 1.09524,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "schemeRecalcs",
-      "unit": "count",
-      "against": "tailwind",
-      "ratio": 1,
-      "low": 0.954545,
-      "high": 1.09091,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "hover",
-      "unit": "ms",
-      "against": "kirana-hashed",
-      "ratio": 1.07089,
-      "low": 0.919713,
-      "high": 1.25572,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "hover",
-      "unit": "ms",
-      "against": "stylex",
-      "ratio": 1.0238,
-      "low": 0.905244,
-      "high": 1.15593,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "hover",
-      "unit": "ms",
-      "against": "stylex-swc",
-      "ratio": 1.07964,
-      "low": 0.924702,
-      "high": 1.21279,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "hover",
-      "unit": "ms",
-      "against": "tailwind",
-      "ratio": 0.437254,
-      "low": 0.384764,
-      "high": 0.466061,
-      "verdict": "lower"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "hoverRecalcs",
-      "unit": "count",
-      "against": "kirana-hashed",
-      "ratio": 1,
-      "low": 1,
-      "high": 1,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "hoverRecalcs",
-      "unit": "count",
-      "against": "stylex",
-      "ratio": 1,
-      "low": 1,
-      "high": 1,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "hoverRecalcs",
-      "unit": "count",
-      "against": "stylex-swc",
-      "ratio": 1,
-      "low": 1,
-      "high": 1,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "hoverRecalcs",
-      "unit": "count",
-      "against": "tailwind",
-      "ratio": 0.527778,
-      "low": 0.520548,
-      "high": 0.527778,
-      "verdict": "lower"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
       "scenario": "CPU throttled 6×, about 6199 elements",
       "metric": "layout",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.01006,
-      "low": 0.98674,
-      "high": 1.04924,
+      "ratio": 1.03536,
+      "low": 0.982449,
+      "high": 1.08357,
       "verdict": "no clear difference"
     },
     {
@@ -10914,9 +10914,9 @@
       "metric": "layout",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.02407,
-      "low": 1.00191,
-      "high": 1.06397,
+      "ratio": 1.06687,
+      "low": 1.01512,
+      "high": 1.11311,
       "verdict": "higher"
     },
     {
@@ -10926,10 +10926,10 @@
       "metric": "layout",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 1.02932,
-      "low": 0.993404,
-      "high": 1.06547,
-      "verdict": "no clear difference"
+      "ratio": 1.06677,
+      "low": 1.00974,
+      "high": 1.12373,
+      "verdict": "higher"
     },
     {
       "tier": "C",
@@ -10938,9 +10938,9 @@
       "metric": "layout",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.965032,
-      "low": 0.935029,
-      "high": 1.00653,
+      "ratio": 0.964552,
+      "low": 0.913298,
+      "high": 1.01109,
       "verdict": "no clear difference"
     },
     {
@@ -10950,9 +10950,9 @@
       "metric": "framesP95",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.00673,
-      "low": 0.965524,
-      "high": 1.03316,
+      "ratio": 1.03985,
+      "low": 0.965321,
+      "high": 1.09664,
       "verdict": "no clear difference"
     },
     {
@@ -10962,10 +10962,10 @@
       "metric": "framesP95",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.990978,
-      "low": 0.970297,
-      "high": 1.0165,
-      "verdict": "no clear difference"
+      "ratio": 1.05125,
+      "low": 1.00376,
+      "high": 1.09782,
+      "verdict": "higher"
     },
     {
       "tier": "C",
@@ -10974,9 +10974,9 @@
       "metric": "framesP95",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 1.0073,
-      "low": 0.980119,
-      "high": 1.04067,
+      "ratio": 1.05475,
+      "low": 0.998505,
+      "high": 1.1047,
       "verdict": "no clear difference"
     },
     {
@@ -10986,9 +10986,9 @@
       "metric": "framesP95",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.146601,
-      "low": 0.140116,
-      "high": 0.151294,
+      "ratio": 0.131595,
+      "low": 0.123465,
+      "high": 0.13715,
       "verdict": "lower"
     },
     {
@@ -11094,9 +11094,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.811152,
-      "low": 0.811152,
-      "high": 0.811152,
+      "ratio": 0.811382,
+      "low": 0.811382,
+      "high": 0.811382,
       "verdict": "lower"
     },
     {
@@ -11190,9 +11190,9 @@
       "metric": "jsGzip",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.991563,
-      "low": 0.991563,
-      "high": 0.991563,
+      "ratio": 0.991549,
+      "low": 0.991549,
+      "high": 0.991549,
       "verdict": "lower"
     },
     {
@@ -11238,9 +11238,9 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.98251,
-      "low": 0.98251,
-      "high": 0.98251,
+      "ratio": 0.982496,
+      "low": 0.982496,
+      "high": 0.982496,
       "verdict": "lower"
     },
     {
@@ -11478,9 +11478,9 @@
       "metric": "filter",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.01491,
-      "low": 0.987127,
-      "high": 1.03102,
+      "ratio": 1.0268,
+      "low": 0.9751,
+      "high": 1.05434,
       "verdict": "no clear difference"
     },
     {
@@ -11490,9 +11490,9 @@
       "metric": "filter",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.995769,
-      "low": 0.971875,
-      "high": 1.01601,
+      "ratio": 1.00991,
+      "low": 0.945186,
+      "high": 1.06389,
       "verdict": "no clear difference"
     },
     {
@@ -11502,9 +11502,9 @@
       "metric": "filter",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.992271,
-      "low": 0.962431,
-      "high": 1.01674,
+      "ratio": 1.03905,
+      "low": 0.979935,
+      "high": 1.06275,
       "verdict": "no clear difference"
     },
     {
@@ -11514,9 +11514,9 @@
       "metric": "filter",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 1.05648,
-      "low": 1.02523,
-      "high": 1.08274,
+      "ratio": 1.09374,
+      "low": 1.03867,
+      "high": 1.12356,
       "verdict": "higher"
     },
     {
@@ -11526,9 +11526,9 @@
       "metric": "filterRecalc",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.16424,
-      "low": 0.908275,
-      "high": 1.27384,
+      "ratio": 0.969787,
+      "low": 0.830861,
+      "high": 1.17543,
       "verdict": "no clear difference"
     },
     {
@@ -11538,9 +11538,9 @@
       "metric": "filterRecalc",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.988742,
-      "low": 0.883625,
-      "high": 1.14828,
+      "ratio": 0.888752,
+      "low": 0.802918,
+      "high": 1.11449,
       "verdict": "no clear difference"
     },
     {
@@ -11550,9 +11550,9 @@
       "metric": "filterRecalc",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.99889,
-      "low": 0.842793,
-      "high": 1.06811,
+      "ratio": 0.907141,
+      "low": 0.812516,
+      "high": 1.0887,
       "verdict": "no clear difference"
     },
     {
@@ -11562,9 +11562,9 @@
       "metric": "filterRecalc",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.74694,
-      "low": 0.670707,
-      "high": 0.804513,
+      "ratio": 0.817231,
+      "low": 0.699384,
+      "high": 0.938542,
       "verdict": "lower"
     },
     {
@@ -11574,9 +11574,9 @@
       "metric": "filterLayout",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.981825,
-      "low": 0.950432,
-      "high": 1.01662,
+      "ratio": 0.984961,
+      "low": 0.948785,
+      "high": 1.00823,
       "verdict": "no clear difference"
     },
     {
@@ -11586,9 +11586,9 @@
       "metric": "filterLayout",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.985354,
-      "low": 0.966443,
-      "high": 1.01252,
+      "ratio": 0.994057,
+      "low": 0.954533,
+      "high": 1.02384,
       "verdict": "no clear difference"
     },
     {
@@ -11598,9 +11598,9 @@
       "metric": "filterLayout",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.969962,
-      "low": 0.946165,
-      "high": 1.0084,
+      "ratio": 1.01462,
+      "low": 0.981526,
+      "high": 1.04376,
       "verdict": "no clear difference"
     },
     {
@@ -11610,9 +11610,9 @@
       "metric": "filterLayout",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 1.00234,
-      "low": 0.979804,
-      "high": 1.03644,
+      "ratio": 1.01332,
+      "low": 0.973958,
+      "high": 1.04161,
       "verdict": "no clear difference"
     },
     {
@@ -11622,9 +11622,9 @@
       "metric": "restore",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.00377,
-      "low": 0.986982,
-      "high": 1.01274,
+      "ratio": 1.00348,
+      "low": 0.965252,
+      "high": 1.034,
       "verdict": "no clear difference"
     },
     {
@@ -11634,9 +11634,9 @@
       "metric": "restore",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.00639,
-      "low": 0.999099,
-      "high": 1.017,
+      "ratio": 0.982935,
+      "low": 0.954479,
+      "high": 1.02166,
       "verdict": "no clear difference"
     },
     {
@@ -11646,9 +11646,9 @@
       "metric": "restore",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 1.00261,
-      "low": 0.989836,
-      "high": 1.01517,
+      "ratio": 1.0201,
+      "low": 0.982226,
+      "high": 1.04994,
       "verdict": "no clear difference"
     },
     {
@@ -11658,9 +11658,9 @@
       "metric": "restore",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.899524,
-      "low": 0.890514,
-      "high": 0.913293,
+      "ratio": 0.911863,
+      "low": 0.884324,
+      "high": 0.940936,
       "verdict": "lower"
     },
     {
@@ -11670,9 +11670,9 @@
       "metric": "restoreRecalc",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.00482,
-      "low": 0.989583,
-      "high": 1.04196,
+      "ratio": 1.02584,
+      "low": 0.991635,
+      "high": 1.06392,
       "verdict": "no clear difference"
     },
     {
@@ -11682,9 +11682,9 @@
       "metric": "restoreRecalc",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.00233,
-      "low": 0.986894,
-      "high": 1.04312,
+      "ratio": 0.990112,
+      "low": 0.933242,
+      "high": 1.02704,
       "verdict": "no clear difference"
     },
     {
@@ -11694,9 +11694,9 @@
       "metric": "restoreRecalc",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.991011,
-      "low": 0.97449,
-      "high": 1.03032,
+      "ratio": 1.01516,
+      "low": 0.982158,
+      "high": 1.05334,
       "verdict": "no clear difference"
     },
     {
@@ -11706,9 +11706,9 @@
       "metric": "restoreRecalc",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.616829,
-      "low": 0.606156,
-      "high": 0.640188,
+      "ratio": 0.633059,
+      "low": 0.612205,
+      "high": 0.656185,
       "verdict": "lower"
     },
     {
@@ -11718,9 +11718,9 @@
       "metric": "restoreLayout",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.996724,
-      "low": 0.978143,
-      "high": 1.01376,
+      "ratio": 0.983896,
+      "low": 0.93282,
+      "high": 1.01617,
       "verdict": "no clear difference"
     },
     {
@@ -11730,10 +11730,10 @@
       "metric": "restoreLayout",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.976905,
-      "low": 0.956932,
-      "high": 0.990975,
-      "verdict": "lower"
+      "ratio": 0.96806,
+      "low": 0.922614,
+      "high": 1.00082,
+      "verdict": "no clear difference"
     },
     {
       "tier": "C",
@@ -11742,9 +11742,9 @@
       "metric": "restoreLayout",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 1.00577,
-      "low": 0.971129,
-      "high": 1.0141,
+      "ratio": 1.00353,
+      "low": 0.955723,
+      "high": 1.03077,
       "verdict": "no clear difference"
     },
     {
@@ -11754,9 +11754,9 @@
       "metric": "restoreLayout",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 1.00414,
-      "low": 0.985339,
-      "high": 1.0154,
+      "ratio": 0.997536,
+      "low": 0.958437,
+      "high": 1.03204,
       "verdict": "no clear difference"
     },
     {
@@ -11766,9 +11766,9 @@
       "metric": "scrollP95",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.05719,
-      "low": 0.922569,
-      "high": 1.11733,
+      "ratio": 1.0326,
+      "low": 0.917629,
+      "high": 1.16834,
       "verdict": "no clear difference"
     },
     {
@@ -11778,9 +11778,9 @@
       "metric": "scrollP95",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.01511,
-      "low": 0.904002,
-      "high": 1.07828,
+      "ratio": 1.05704,
+      "low": 0.891849,
+      "high": 1.20111,
       "verdict": "no clear difference"
     },
     {
@@ -11790,9 +11790,9 @@
       "metric": "scrollP95",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 1.00149,
-      "low": 0.894036,
-      "high": 1.05614,
+      "ratio": 1.01103,
+      "low": 0.913892,
+      "high": 1.14176,
       "verdict": "no clear difference"
     },
     {
@@ -11802,9 +11802,21 @@
       "metric": "scrollP95",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.982448,
-      "low": 0.883236,
-      "high": 1.09818,
+      "ratio": 0.976457,
+      "low": 0.857741,
+      "high": 1.2337,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/1000",
+      "scenario": "CPU throttled 4×, about 22552 elements",
+      "metric": "scrollRecalc",
+      "unit": "ms",
+      "against": "kirana-hashed",
+      "ratio": 1.08318,
+      "low": 0.742254,
+      "high": 1.5807,
       "verdict": "no clear difference"
     },
     {
@@ -11814,9 +11826,9 @@
       "metric": "scrollRecalc",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.327309,
-      "low": 0,
-      "high": 1.4384,
+      "ratio": 1.24274,
+      "low": 0.797235,
+      "high": 1.95461,
       "verdict": "no clear difference"
     },
     {
@@ -11826,10 +11838,10 @@
       "metric": "scrollRecalc",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.185861,
-      "low": 0,
-      "high": 0.772433,
-      "verdict": "lower"
+      "ratio": 1.14422,
+      "low": 0.867686,
+      "high": 1.53494,
+      "verdict": "no clear difference"
     },
     {
       "tier": "C",
@@ -11838,9 +11850,9 @@
       "metric": "scrollRecalc",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.114897,
-      "low": 0,
-      "high": 0.437749,
+      "ratio": 0.543064,
+      "low": 0.396215,
+      "high": 0.720061,
       "verdict": "lower"
     },
     {
@@ -11850,9 +11862,9 @@
       "metric": "hoverRecalc",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.943595,
-      "low": 0.840022,
-      "high": 1.14144,
+      "ratio": 1.16896,
+      "low": 0.867933,
+      "high": 1.44506,
       "verdict": "no clear difference"
     },
     {
@@ -11862,9 +11874,9 @@
       "metric": "hoverRecalc",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.85108,
-      "low": 0.75667,
-      "high": 1.00723,
+      "ratio": 1.09059,
+      "low": 0.737342,
+      "high": 1.3272,
       "verdict": "no clear difference"
     },
     {
@@ -11874,9 +11886,9 @@
       "metric": "hoverRecalc",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.873582,
-      "low": 0.792964,
-      "high": 1.02801,
+      "ratio": 1.00268,
+      "low": 0.774342,
+      "high": 1.30171,
       "verdict": "no clear difference"
     },
     {
@@ -11886,10 +11898,10 @@
       "metric": "hoverRecalc",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.835229,
-      "low": 0.727662,
-      "high": 0.998725,
-      "verdict": "lower"
+      "ratio": 0.955365,
+      "low": 0.74068,
+      "high": 1.1645,
+      "verdict": "no clear difference"
     },
     {
       "tier": "C",
@@ -11898,9 +11910,9 @@
       "metric": "heap",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 1.00177,
-      "low": 0.998589,
-      "high": 1.00404,
+      "ratio": 0.999969,
+      "low": 0.996403,
+      "high": 1.00306,
       "verdict": "no clear difference"
     },
     {
@@ -11910,9 +11922,9 @@
       "metric": "heap",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.949199,
-      "low": 0.946064,
-      "high": 0.951196,
+      "ratio": 0.947695,
+      "low": 0.945023,
+      "high": 0.950236,
       "verdict": "lower"
     },
     {
@@ -11922,9 +11934,9 @@
       "metric": "heap",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.949953,
-      "low": 0.946522,
-      "high": 0.951651,
+      "ratio": 0.947783,
+      "low": 0.945287,
+      "high": 0.950381,
       "verdict": "lower"
     },
     {
@@ -11934,9 +11946,9 @@
       "metric": "heap",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 1.00699,
-      "low": 1.004,
-      "high": 1.00981,
+      "ratio": 1.00628,
+      "low": 1.0037,
+      "high": 1.00947,
       "verdict": "higher"
     },
     {
@@ -12042,9 +12054,9 @@
       "metric": "filter",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.948323,
-      "low": 0.933576,
-      "high": 0.960554,
+      "ratio": 0.968048,
+      "low": 0.944386,
+      "high": 0.987598,
       "verdict": "lower"
     },
     {
@@ -12054,9 +12066,9 @@
       "metric": "filter",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.965307,
-      "low": 0.947913,
-      "high": 0.973386,
+      "ratio": 0.954862,
+      "low": 0.937812,
+      "high": 0.993862,
       "verdict": "lower"
     },
     {
@@ -12066,10 +12078,10 @@
       "metric": "filter",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.947982,
-      "low": 0.93471,
-      "high": 0.965582,
-      "verdict": "lower"
+      "ratio": 0.987119,
+      "low": 0.950014,
+      "high": 1.00928,
+      "verdict": "no clear difference"
     },
     {
       "tier": "C",
@@ -12078,10 +12090,10 @@
       "metric": "filter",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 1.01294,
-      "low": 0.998733,
-      "high": 1.03548,
-      "verdict": "no clear difference"
+      "ratio": 1.06681,
+      "low": 1.02927,
+      "high": 1.09098,
+      "verdict": "higher"
     },
     {
       "tier": "C",
@@ -12090,9 +12102,9 @@
       "metric": "filterRecalc",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.390635,
-      "low": 0.274012,
-      "high": 0.586985,
+      "ratio": 0.382025,
+      "low": 0.280255,
+      "high": 0.691657,
       "verdict": "lower"
     },
     {
@@ -12102,9 +12114,9 @@
       "metric": "filterRecalc",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.310633,
-      "low": 0.254656,
-      "high": 0.51159,
+      "ratio": 0.323273,
+      "low": 0.274477,
+      "high": 0.410542,
       "verdict": "lower"
     },
     {
@@ -12114,9 +12126,9 @@
       "metric": "filterRecalc",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.301513,
-      "low": 0.261495,
-      "high": 0.575737,
+      "ratio": 0.348567,
+      "low": 0.283336,
+      "high": 0.524713,
       "verdict": "lower"
     },
     {
@@ -12126,9 +12138,9 @@
       "metric": "filterRecalc",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.744662,
-      "low": 0.670864,
-      "high": 0.844857,
+      "ratio": 0.396128,
+      "low": 0.297935,
+      "high": 0.505999,
       "verdict": "lower"
     },
     {
@@ -12138,10 +12150,10 @@
       "metric": "filterLayout",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.880705,
-      "low": 0.823406,
-      "high": 0.964958,
-      "verdict": "lower"
+      "ratio": 0.93272,
+      "low": 0.848614,
+      "high": 1.028,
+      "verdict": "no clear difference"
     },
     {
       "tier": "C",
@@ -12150,9 +12162,9 @@
       "metric": "filterLayout",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.1613,
-      "low": 1.00915,
-      "high": 1.22644,
+      "ratio": 1.1085,
+      "low": 1.03146,
+      "high": 1.27282,
       "verdict": "higher"
     },
     {
@@ -12162,9 +12174,9 @@
       "metric": "filterLayout",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 1.08668,
-      "low": 1.00748,
-      "high": 1.16919,
+      "ratio": 1.11098,
+      "low": 1.00934,
+      "high": 1.31456,
       "verdict": "higher"
     },
     {
@@ -12174,9 +12186,9 @@
       "metric": "filterLayout",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 1.08513,
-      "low": 0.998474,
-      "high": 1.14262,
+      "ratio": 1.13475,
+      "low": 0.979289,
+      "high": 1.45931,
       "verdict": "no clear difference"
     },
     {
@@ -12186,9 +12198,9 @@
       "metric": "restore",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.96768,
-      "low": 0.953957,
-      "high": 0.988401,
+      "ratio": 0.969598,
+      "low": 0.946481,
+      "high": 0.998264,
       "verdict": "lower"
     },
     {
@@ -12198,9 +12210,9 @@
       "metric": "restore",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.02059,
-      "low": 0.993781,
-      "high": 1.04281,
+      "ratio": 0.999638,
+      "low": 0.983286,
+      "high": 1.0347,
       "verdict": "no clear difference"
     },
     {
@@ -12210,9 +12222,9 @@
       "metric": "restore",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 1.02428,
-      "low": 0.997169,
-      "high": 1.05016,
+      "ratio": 1.01424,
+      "low": 0.984345,
+      "high": 1.04905,
       "verdict": "no clear difference"
     },
     {
@@ -12222,9 +12234,9 @@
       "metric": "restore",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.890831,
-      "low": 0.876848,
-      "high": 0.90804,
+      "ratio": 0.887936,
+      "low": 0.878218,
+      "high": 0.923045,
       "verdict": "lower"
     },
     {
@@ -12234,9 +12246,9 @@
       "metric": "restoreRecalc",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.898958,
-      "low": 0.887828,
-      "high": 0.912223,
+      "ratio": 0.962146,
+      "low": 0.818773,
+      "high": 0.987556,
       "verdict": "lower"
     },
     {
@@ -12246,9 +12258,9 @@
       "metric": "restoreRecalc",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.11856,
-      "low": 0.976715,
-      "high": 1.1486,
+      "ratio": 1.15988,
+      "low": 0.986849,
+      "high": 1.20222,
       "verdict": "no clear difference"
     },
     {
@@ -12258,273 +12270,273 @@
       "metric": "restoreRecalc",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 1.14364,
-      "low": 1.12771,
-      "high": 1.16132,
+      "ratio": 1.1728,
+      "low": 0.998797,
+      "high": 1.20902,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "restoreRecalc",
+      "unit": "ms",
+      "against": "tailwind",
+      "ratio": 0.669397,
+      "low": 0.57122,
+      "high": 0.690251,
+      "verdict": "lower"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "restoreLayout",
+      "unit": "ms",
+      "against": "kirana-hashed",
+      "ratio": 0.852331,
+      "low": 0.835357,
+      "high": 0.926187,
+      "verdict": "lower"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "restoreLayout",
+      "unit": "ms",
+      "against": "stylex",
+      "ratio": 0.857175,
+      "low": 0.829546,
+      "high": 0.927433,
+      "verdict": "lower"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "restoreLayout",
+      "unit": "ms",
+      "against": "stylex-swc",
+      "ratio": 0.851249,
+      "low": 0.834989,
+      "high": 0.920156,
+      "verdict": "lower"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "restoreLayout",
+      "unit": "ms",
+      "against": "tailwind",
+      "ratio": 0.891307,
+      "low": 0.872278,
+      "high": 0.963238,
+      "verdict": "lower"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "scrollP95",
+      "unit": "ms",
+      "against": "kirana-hashed",
+      "ratio": 0.760129,
+      "low": 0.706976,
+      "high": 0.840999,
+      "verdict": "lower"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "scrollP95",
+      "unit": "ms",
+      "against": "stylex",
+      "ratio": 0.916618,
+      "low": 0.853257,
+      "high": 0.982481,
+      "verdict": "lower"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "scrollP95",
+      "unit": "ms",
+      "against": "stylex-swc",
+      "ratio": 0.908731,
+      "low": 0.853508,
+      "high": 0.998571,
+      "verdict": "lower"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "scrollP95",
+      "unit": "ms",
+      "against": "tailwind",
+      "ratio": 0.98812,
+      "low": 0.931733,
+      "high": 1.06142,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "scrollRecalc",
+      "unit": "ms",
+      "against": "kirana-hashed",
+      "ratio": 0.551163,
+      "low": 0.210744,
+      "high": 4.14286,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "scrollRecalc",
+      "unit": "ms",
+      "against": "stylex",
+      "ratio": 1.28108,
+      "low": 0.401152,
+      "high": 5.4375,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "scrollRecalc",
+      "unit": "ms",
+      "against": "stylex-swc",
+      "ratio": 0.546083,
+      "low": 0.230942,
+      "high": 4.36082,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "scrollRecalc",
+      "unit": "ms",
+      "against": "tailwind",
+      "ratio": 0.186761,
+      "low": 0.121481,
+      "high": 0.928495,
+      "verdict": "lower"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "hoverRecalc",
+      "unit": "ms",
+      "against": "kirana-hashed",
+      "ratio": 0.98503,
+      "low": 0.811603,
+      "high": 1.29759,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "hoverRecalc",
+      "unit": "ms",
+      "against": "stylex",
+      "ratio": 0.996218,
+      "low": 0.798323,
+      "high": 1.17713,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "hoverRecalc",
+      "unit": "ms",
+      "against": "stylex-swc",
+      "ratio": 0.93116,
+      "low": 0.763179,
+      "high": 1.11141,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "hoverRecalc",
+      "unit": "ms",
+      "against": "tailwind",
+      "ratio": 0.886992,
+      "low": 0.729559,
+      "high": 1.14891,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "heap",
+      "unit": "bytes",
+      "against": "kirana-hashed",
+      "ratio": 1.00078,
+      "low": 0.999865,
+      "high": 1.00141,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "heap",
+      "unit": "bytes",
+      "against": "stylex",
+      "ratio": 0.936451,
+      "low": 0.935628,
+      "high": 0.937139,
+      "verdict": "lower"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "heap",
+      "unit": "bytes",
+      "against": "stylex-swc",
+      "ratio": 0.93603,
+      "low": 0.935231,
+      "high": 0.936905,
+      "verdict": "lower"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "heap",
+      "unit": "bytes",
+      "against": "tailwind",
+      "ratio": 1.02683,
+      "low": 1.02588,
+      "high": 1.02746,
       "verdict": "higher"
     },
     {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "restoreRecalc",
-      "unit": "ms",
-      "against": "tailwind",
-      "ratio": 0.640104,
-      "low": 0.633135,
-      "high": 0.648316,
-      "verdict": "lower"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "restoreLayout",
-      "unit": "ms",
-      "against": "kirana-hashed",
-      "ratio": 0.886729,
-      "low": 0.86806,
-      "high": 0.902908,
-      "verdict": "lower"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "restoreLayout",
-      "unit": "ms",
-      "against": "stylex",
-      "ratio": 0.868414,
-      "low": 0.851829,
-      "high": 0.885604,
-      "verdict": "lower"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "restoreLayout",
-      "unit": "ms",
-      "against": "stylex-swc",
-      "ratio": 0.865479,
-      "low": 0.846655,
-      "high": 0.87496,
-      "verdict": "lower"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "restoreLayout",
-      "unit": "ms",
-      "against": "tailwind",
-      "ratio": 0.90963,
-      "low": 0.892792,
-      "high": 0.919657,
-      "verdict": "lower"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "scrollP95",
-      "unit": "ms",
-      "against": "kirana-hashed",
-      "ratio": 0.832597,
-      "low": 0.797638,
-      "high": 0.86343,
-      "verdict": "lower"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "scrollP95",
-      "unit": "ms",
-      "against": "stylex",
-      "ratio": 0.93544,
-      "low": 0.876851,
-      "high": 0.992435,
-      "verdict": "lower"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "scrollP95",
-      "unit": "ms",
-      "against": "stylex-swc",
-      "ratio": 0.987727,
-      "low": 0.940566,
-      "high": 1.02011,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "scrollP95",
-      "unit": "ms",
-      "against": "tailwind",
-      "ratio": 1.02347,
-      "low": 0.988116,
-      "high": 1.05928,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "scrollRecalc",
-      "unit": "ms",
-      "against": "kirana-hashed",
-      "ratio": 1.12025,
-      "low": 0.293158,
-      "high": 4.7018,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "scrollRecalc",
-      "unit": "ms",
-      "against": "stylex",
-      "ratio": 1.01724,
-      "low": 0.366249,
-      "high": 4.38571,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "scrollRecalc",
-      "unit": "ms",
-      "against": "stylex-swc",
-      "ratio": 0.327172,
-      "low": 0.127706,
-      "high": 3.44944,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "scrollRecalc",
-      "unit": "ms",
-      "against": "tailwind",
-      "ratio": 0.160617,
-      "low": 0.100573,
-      "high": 0.707031,
-      "verdict": "lower"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "hoverRecalc",
-      "unit": "ms",
-      "against": "kirana-hashed",
-      "ratio": 1.00255,
-      "low": 0.949199,
-      "high": 1.053,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "hoverRecalc",
-      "unit": "ms",
-      "against": "stylex",
-      "ratio": 0.987341,
-      "low": 0.935224,
-      "high": 1.0163,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "hoverRecalc",
-      "unit": "ms",
-      "against": "stylex-swc",
-      "ratio": 0.960521,
-      "low": 0.912684,
-      "high": 1.01576,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "hoverRecalc",
-      "unit": "ms",
-      "against": "tailwind",
-      "ratio": 0.936587,
-      "low": 0.889905,
-      "high": 0.983445,
-      "verdict": "lower"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "heap",
-      "unit": "bytes",
-      "against": "kirana-hashed",
-      "ratio": 1.00107,
-      "low": 1.00053,
-      "high": 1.00183,
-      "verdict": "higher"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "heap",
-      "unit": "bytes",
-      "against": "stylex",
-      "ratio": 0.936295,
-      "low": 0.93579,
-      "high": 0.937043,
-      "verdict": "lower"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "heap",
-      "unit": "bytes",
-      "against": "stylex-swc",
-      "ratio": 0.936367,
-      "low": 0.935941,
-      "high": 0.937182,
-      "verdict": "lower"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "heap",
-      "unit": "bytes",
-      "against": "tailwind",
-      "ratio": 1.027,
-      "low": 1.02637,
-      "high": 1.0278,
-      "verdict": "higher"
-    },
-    {
       "tier": "A",
       "corpus": "scale-curve/100",
       "scenario": "build",
       "metric": "build",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.998422,
-      "low": 0.98415,
-      "high": 1.02254,
+      "ratio": 0.998649,
+      "low": 0.984426,
+      "high": 1.02341,
       "verdict": "no clear difference"
     },
     {
@@ -12534,9 +12546,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.231202,
-      "low": 0.228043,
-      "high": 0.23365,
+      "ratio": 0.242445,
+      "low": 0.238472,
+      "high": 0.248471,
       "verdict": "lower"
     },
     {
@@ -12546,9 +12558,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.64519,
-      "low": 0.636948,
-      "high": 0.655576,
+      "ratio": 0.656074,
+      "low": 0.650942,
+      "high": 0.672453,
       "verdict": "lower"
     },
     {
@@ -12558,9 +12570,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.868131,
-      "low": 0.855876,
-      "high": 0.880983,
+      "ratio": 0.868005,
+      "low": 0.857124,
+      "high": 0.889185,
       "verdict": "lower"
     },
     {
@@ -12762,9 +12774,9 @@
       "metric": "jsGzip",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.991337,
-      "low": 0.991337,
-      "high": 0.991337,
+      "ratio": 0.991366,
+      "low": 0.991366,
+      "high": 0.991366,
       "verdict": "lower"
     },
     {
@@ -12810,9 +12822,9 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.982635,
-      "low": 0.982635,
-      "high": 0.982635,
+      "ratio": 0.982663,
+      "low": 0.982663,
+      "high": 0.982663,
       "verdict": "lower"
     },
     {
@@ -12954,10 +12966,10 @@
       "metric": "build",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.01085,
-      "low": 1.00132,
-      "high": 1.02774,
-      "verdict": "higher"
+      "ratio": 0.998134,
+      "low": 0.971418,
+      "high": 1.03492,
+      "verdict": "no clear difference"
     },
     {
       "tier": "A",
@@ -12966,9 +12978,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.0531887,
-      "low": 0.0526526,
-      "high": 0.0538199,
+      "ratio": 0.0546837,
+      "low": 0.0533419,
+      "high": 0.0564362,
       "verdict": "lower"
     },
     {
@@ -12978,9 +12990,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.420978,
-      "low": 0.416235,
-      "high": 0.426919,
+      "ratio": 0.412226,
+      "low": 0.405819,
+      "high": 0.427272,
       "verdict": "lower"
     },
     {
@@ -12990,9 +13002,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.965804,
-      "low": 0.955673,
-      "high": 0.978302,
+      "ratio": 0.951204,
+      "low": 0.940456,
+      "high": 0.977282,
       "verdict": "lower"
     },
     {
@@ -13098,9 +13110,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.780139,
-      "low": 0.780139,
-      "high": 0.780139,
+      "ratio": 0.778363,
+      "low": 0.778363,
+      "high": 0.778363,
       "verdict": "lower"
     },
     {
@@ -13194,9 +13206,9 @@
       "metric": "jsGzip",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.984958,
-      "low": 0.984958,
-      "high": 0.984958,
+      "ratio": 0.984946,
+      "low": 0.984946,
+      "high": 0.984946,
       "verdict": "lower"
     },
     {
@@ -13242,9 +13254,9 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.975709,
-      "low": 0.975709,
-      "high": 0.975709,
+      "ratio": 0.975698,
+      "low": 0.975698,
+      "high": 0.975698,
       "verdict": "lower"
     },
     {
@@ -13386,9 +13398,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.02271,
-      "low": 1.00455,
-      "high": 1.03468,
+      "ratio": 1.02815,
+      "low": 1.00086,
+      "high": 1.04226,
       "verdict": "higher"
     },
     {
@@ -13398,9 +13410,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.0209533,
-      "low": 0.0207445,
-      "high": 0.0211776,
+      "ratio": 0.0222399,
+      "low": 0.0215529,
+      "high": 0.0225166,
       "verdict": "lower"
     },
     {
@@ -13410,9 +13422,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.259237,
-      "low": 0.256054,
-      "high": 0.261808,
+      "ratio": 0.2418,
+      "low": 0.232187,
+      "high": 0.244209,
       "verdict": "lower"
     },
     {
@@ -13422,9 +13434,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 1.18187,
-      "low": 1.17091,
-      "high": 1.1987,
+      "ratio": 1.15065,
+      "low": 1.11359,
+      "high": 1.16422,
       "verdict": "higher"
     },
     {
@@ -13530,9 +13542,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.687635,
-      "low": 0.687635,
-      "high": 0.687635,
+      "ratio": 0.688089,
+      "low": 0.688089,
+      "high": 0.688089,
       "verdict": "lower"
     },
     {
@@ -13626,9 +13638,9 @@
       "metric": "jsGzip",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.965363,
-      "low": 0.965363,
-      "high": 0.965363,
+      "ratio": 0.965361,
+      "low": 0.965361,
+      "high": 0.965361,
       "verdict": "lower"
     },
     {
@@ -13674,9 +13686,9 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.954963,
-      "low": 0.954963,
-      "high": 0.954963,
+      "ratio": 0.954961,
+      "low": 0.954961,
+      "high": 0.954961,
       "verdict": "lower"
     },
     {
@@ -13818,9 +13830,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "kirana-previous",
-      "ratio": 0.993384,
-      "low": 0.984727,
-      "high": 1.00144,
+      "ratio": 0.993026,
+      "low": 0.976391,
+      "high": 1.01292,
       "verdict": "no clear difference"
     },
     {
@@ -13830,34 +13842,34 @@
       "metric": "build",
       "unit": "ms",
       "against": "kirana-previous",
-      "ratio": 0.990141,
-      "low": 0.981416,
-      "high": 1.00715,
+      "ratio": 0.981593,
+      "low": 0.974636,
+      "high": 0.993125,
+      "verdict": "lower"
+    },
+    {
+      "tier": "A",
+      "corpus": "previous/examples",
+      "scenario": "build",
+      "metric": "build",
+      "unit": "ms",
+      "against": "kirana-previous",
+      "ratio": 0.995642,
+      "low": 0.976069,
+      "high": 1.00827,
       "verdict": "no clear difference"
     },
     {
       "tier": "A",
-      "corpus": "previous/examples",
-      "scenario": "build",
-      "metric": "build",
-      "unit": "ms",
-      "against": "kirana-previous",
-      "ratio": 0.989777,
-      "low": 0.980049,
-      "high": 0.996107,
-      "verdict": "lower"
-    },
-    {
-      "tier": "A",
       "corpus": "previous/total",
       "scenario": "build",
       "metric": "build",
       "unit": "ms",
       "against": "kirana-previous",
-      "ratio": 0.990964,
-      "low": 0.98245,
-      "high": 0.999987,
-      "verdict": "lower"
+      "ratio": 0.987149,
+      "low": 0.976034,
+      "high": 1.001,
+      "verdict": "no clear difference"
     },
     {
       "tier": "B",
@@ -13866,10 +13878,10 @@
       "metric": "cssRaw",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.996785,
-      "low": 0.996785,
-      "high": 0.996785,
-      "verdict": "lower"
+      "ratio": 1,
+      "low": 1,
+      "high": 1,
+      "verdict": "no clear difference"
     },
     {
       "tier": "B",
@@ -13878,10 +13890,10 @@
       "metric": "cssRaw",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.997015,
-      "low": 0.997015,
-      "high": 0.997015,
-      "verdict": "lower"
+      "ratio": 1,
+      "low": 1,
+      "high": 1,
+      "verdict": "no clear difference"
     },
     {
       "tier": "B",
@@ -13890,10 +13902,10 @@
       "metric": "cssRaw",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.997103,
-      "low": 0.997103,
-      "high": 0.997103,
-      "verdict": "lower"
+      "ratio": 1,
+      "low": 1,
+      "high": 1,
+      "verdict": "no clear difference"
     },
     {
       "tier": "B",
@@ -13902,10 +13914,10 @@
       "metric": "cssRaw",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.99698,
-      "low": 0.99698,
-      "high": 0.99698,
-      "verdict": "lower"
+      "ratio": 1,
+      "low": 1,
+      "high": 1,
+      "verdict": "no clear difference"
     },
     {
       "tier": "B",
@@ -13914,10 +13926,10 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.995445,
-      "low": 0.995445,
-      "high": 0.995445,
-      "verdict": "lower"
+      "ratio": 1.0002,
+      "low": 1.0002,
+      "high": 1.0002,
+      "verdict": "higher"
     },
     {
       "tier": "B",
@@ -13926,10 +13938,10 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.994869,
-      "low": 0.994869,
-      "high": 0.994869,
-      "verdict": "lower"
+      "ratio": 1.00011,
+      "low": 1.00011,
+      "high": 1.00011,
+      "verdict": "higher"
     },
     {
       "tier": "B",
@@ -13938,10 +13950,10 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.995286,
-      "low": 0.995286,
-      "high": 0.995286,
-      "verdict": "lower"
+      "ratio": 1.00016,
+      "low": 1.00016,
+      "high": 1.00016,
+      "verdict": "higher"
     },
     {
       "tier": "B",
@@ -13950,10 +13962,10 @@
       "metric": "cssGzip",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.995187,
-      "low": 0.995187,
-      "high": 0.995187,
-      "verdict": "lower"
+      "ratio": 1.00016,
+      "low": 1.00016,
+      "high": 1.00016,
+      "verdict": "higher"
     },
     {
       "tier": "B",
@@ -13962,9 +13974,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.993993,
-      "low": 0.993993,
-      "high": 0.993993,
+      "ratio": 0.999919,
+      "low": 0.999919,
+      "high": 0.999919,
       "verdict": "lower"
     },
     {
@@ -13974,9 +13986,9 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.996629,
-      "low": 0.996629,
-      "high": 0.996629,
+      "ratio": 0.999188,
+      "low": 0.999188,
+      "high": 0.999188,
       "verdict": "lower"
     },
     {
@@ -13986,10 +13998,10 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.992105,
-      "low": 0.992105,
-      "high": 0.992105,
-      "verdict": "lower"
+      "ratio": 1.00183,
+      "low": 1.00183,
+      "high": 1.00183,
+      "verdict": "higher"
     },
     {
       "tier": "B",
@@ -13998,10 +14010,10 @@
       "metric": "cssBrotli",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.994225,
-      "low": 0.994225,
-      "high": 0.994225,
-      "verdict": "lower"
+      "ratio": 1.00035,
+      "low": 1.00035,
+      "high": 1.00035,
+      "verdict": "higher"
     },
     {
       "tier": "B",
@@ -14010,10 +14022,10 @@
       "metric": "jsRaw",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.999656,
-      "low": 0.999656,
-      "high": 0.999656,
-      "verdict": "lower"
+      "ratio": 1,
+      "low": 1,
+      "high": 1,
+      "verdict": "no clear difference"
     },
     {
       "tier": "B",
@@ -14022,10 +14034,10 @@
       "metric": "jsRaw",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.99993,
-      "low": 0.99993,
-      "high": 0.99993,
-      "verdict": "lower"
+      "ratio": 1,
+      "low": 1,
+      "high": 1,
+      "verdict": "no clear difference"
     },
     {
       "tier": "B",
@@ -14034,10 +14046,10 @@
       "metric": "jsRaw",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.999399,
-      "low": 0.999399,
-      "high": 0.999399,
-      "verdict": "lower"
+      "ratio": 1,
+      "low": 1,
+      "high": 1,
+      "verdict": "no clear difference"
     },
     {
       "tier": "B",
@@ -14046,10 +14058,10 @@
       "metric": "jsRaw",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.999654,
-      "low": 0.999654,
-      "high": 0.999654,
-      "verdict": "lower"
+      "ratio": 1,
+      "low": 1,
+      "high": 1,
+      "verdict": "no clear difference"
     },
     {
       "tier": "B",
@@ -14058,10 +14070,10 @@
       "metric": "jsGzip",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.999697,
-      "low": 0.999697,
-      "high": 0.999697,
-      "verdict": "lower"
+      "ratio": 1,
+      "low": 1,
+      "high": 1,
+      "verdict": "higher"
     },
     {
       "tier": "B",
@@ -14070,10 +14082,10 @@
       "metric": "jsGzip",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.999898,
-      "low": 0.999898,
-      "high": 0.999898,
-      "verdict": "lower"
+      "ratio": 1,
+      "low": 1,
+      "high": 1,
+      "verdict": "no clear difference"
     },
     {
       "tier": "B",
@@ -14082,10 +14094,10 @@
       "metric": "jsGzip",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.999257,
-      "low": 0.999257,
-      "high": 0.999257,
-      "verdict": "lower"
+      "ratio": 1,
+      "low": 1,
+      "high": 1,
+      "verdict": "no clear difference"
     },
     {
       "tier": "B",
@@ -14094,10 +14106,10 @@
       "metric": "jsGzip",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.999599,
-      "low": 0.999599,
-      "high": 0.999599,
-      "verdict": "lower"
+      "ratio": 1,
+      "low": 1,
+      "high": 1,
+      "verdict": "higher"
     },
     {
       "tier": "B",
@@ -14106,10 +14118,10 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.999481,
-      "low": 0.999481,
-      "high": 0.999481,
-      "verdict": "lower"
+      "ratio": 1.00001,
+      "low": 1.00001,
+      "high": 1.00001,
+      "verdict": "higher"
     },
     {
       "tier": "B",
@@ -14118,10 +14130,10 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.999764,
-      "low": 0.999764,
-      "high": 0.999764,
-      "verdict": "lower"
+      "ratio": 1,
+      "low": 1,
+      "high": 1,
+      "verdict": "higher"
     },
     {
       "tier": "B",
@@ -14130,10 +14142,10 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.999146,
-      "low": 0.999146,
-      "high": 0.999146,
-      "verdict": "lower"
+      "ratio": 1,
+      "low": 1,
+      "high": 1,
+      "verdict": "higher"
     },
     {
       "tier": "B",
@@ -14142,10 +14154,10 @@
       "metric": "totalGzip",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.99946,
-      "low": 0.99946,
-      "high": 0.99946,
-      "verdict": "lower"
+      "ratio": 1.00001,
+      "low": 1.00001,
+      "high": 1.00001,
+      "verdict": "higher"
     },
     {
       "tier": "B",
