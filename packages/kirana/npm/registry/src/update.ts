@@ -12,6 +12,7 @@ import path from "node:path"
 import {
   appOf,
   checkWritten,
+  formatWritten,
   installBoth,
   lockedFile,
   packageCommands,
@@ -47,6 +48,7 @@ export async function runUpdate(
     "--dry-run",
     "--overwrite",
     "--no-check",
+    "--no-format",
   ])
   if (typeof parsed === "string") {
     write(`${parsed}\n`)
@@ -144,6 +146,9 @@ export async function runUpdate(
   // Each was found as installed, so it is there.
   for (const file of deletes) unlinkSync(file)
   if (!installBoth(commands, project, app, write, options)) return 1
+  // Laid out as the project's formatter does, as `add` lays it out, before it is recorded (KF-181).
+  if (!parsed.flags.has("--no-format"))
+    formatWritten(writes, [], [project, app], write, options)
   recordStatuses(lockfile, outdated, writes)
   for (const newcomer of newcomers) {
     const files: Locked["files"] = {}

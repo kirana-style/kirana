@@ -165,7 +165,7 @@ npx kirana-style ui add dialog --dry-run   # what it would write; then without -
 `ui add` installs every item the component needs, points its imports at the project's aliases, and
 runs `kirana-style check` on what it wrote. The installed files are the project's own, so edit them:
 `ui diff` shows what changed since, and `ui update` brings the registry's changes in while keeping
-yours. `init` and `ui add` run the project's formatter on what they wrote, and formatting the files
+yours. `init`, `ui add`, `ui update` and `ui preset` run the project's formatter on what they wrote, and formatting the files
 later is fine too: a file the project's formatter only reformatted is kept and read as installed
 (`~`), so never pass `--overwrite` for it, which replaces real edits (`!`). The commands come from `@kirana-style/registry`, a development dependency; a project
 started from nothing uses `npx @kirana-style/registry init --template <name> <directory>`, the name

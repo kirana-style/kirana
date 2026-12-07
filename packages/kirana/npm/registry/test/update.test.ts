@@ -101,6 +101,7 @@ describe("KRN-DX-031 kirana-style ui update", () => {
         "  + src/lib/util/a.ts",
         "  + src/lib/util/c.ts",
         "  - src/lib/util/b.ts",
+        "format: the project's package.json lists no formatter (vite-plus, @biomejs/biome, oxfmt, prettier) and no format script: the files stay as they were written",
         "kirana-style.lock.json: 1 item(s) recorded",
         "check: kirana-style check on 2 file(s)",
         "0 diagnostic(s), 0 error(s)",
@@ -460,6 +461,7 @@ describe("KF-136 update and remove on files the project only reformatted", () =>
         "@acme/util 1.0.0 → 2.0.0",
         "  + src/lib/util/a.ts: reformatted only, so the registry's is written",
         "  - src/lib/util/b.ts",
+        "format: the project's package.json lists no formatter (vite-plus, @biomejs/biome, oxfmt, prettier) and no format script: the files stay as they were written",
         "kirana-style.lock.json: 1 item(s) recorded",
         "",
       ].join("\n")
@@ -496,5 +498,73 @@ describe("KF-136 update and remove on files the project only reformatted", () =>
     expect(text).toContain("  - src/lib/util/a.ts\n")
     expect(text).toContain("  ~ src/lib/util/b.ts: yours, kept\n")
     expect(exists(cwd, "src/lib/util/a.ts")).toBe(false)
+  })
+})
+
+describe("KF-181 kirana-style ui update runs the project's formatter on what it wrote", () => {
+  /** `ui update` whose Prettier rewrites single quotes in the files it is given as double ones. */
+  async function formatting(cwd: string, ...argv: string[]) {
+    let text = ""
+    const ran: string[] = []
+    const exit = await main(
+      ["update", ...argv],
+      cwd,
+      (chunk) => void (text += chunk),
+      {
+        run: (command, where) => {
+          ran.push(command)
+          if (command.includes("prettier"))
+            for (const [, name] of command.matchAll(/"([^"]+)"/g)) {
+              const at = path.join(where, name!)
+              writeFileSync(at, readFileSync(at, "utf8").replaceAll("'", '"'))
+            }
+          return 0
+        },
+      }
+    )
+    return { code: exit, text, ran }
+  }
+  const quoted = util("2.0.0", [
+    file("util/a.ts", "export const a = 'two'\n"),
+    file("util/c.ts", "export const c = 'one'\n"),
+  ])
+  async function withPrettier() {
+    const project = await installed()
+    project.write(
+      "package.json",
+      JSON.stringify({
+        dependencies: { react: "19" },
+        devDependencies: { prettier: "^3" },
+      })
+    )
+    project.write("node_modules/prettier/package.json", "{}")
+    project.publish(quoted)
+    return project
+  }
+
+  it("formats the files it wrote, before the lockfile records them", async () => {
+    const { cwd } = await withPrettier()
+    const { code, text, ran } = await formatting(cwd, "--no-check")
+    expect(code).toBe(0)
+    expect(ran).toContain(
+      'npx prettier --write --ignore-unknown "src/lib/util/a.ts" "src/lib/util/c.ts"'
+    )
+    expect(text).toContain(
+      "format: npx prettier --write --ignore-unknown on 2 file(s)\nkirana-style.lock.json: 1 item(s) recorded\n"
+    )
+    expect(read(cwd, "src/lib/util/a.ts")).toBe('export const a = "two"\n')
+    expect(
+      readLockfile(cwd).items["@acme/util"]!.files["src/lib/util/a.ts"]!.written
+    ).toBe(hashOf('export const a = "two"\n'))
+    // Laid out as the project has it, the files read as installed: nothing left to update.
+    expect((await run(cwd, "outdated")).code).toBe(0)
+  })
+
+  it("runs no formatter with --no-format", async () => {
+    const { cwd } = await withPrettier()
+    const { code, ran } = await formatting(cwd, "--no-check", "--no-format")
+    expect(code).toBe(0)
+    expect(ran.some((command) => command.includes("prettier"))).toBe(false)
+    expect(read(cwd, "src/lib/util/a.ts")).toBe("export const a = 'two'\n")
   })
 })

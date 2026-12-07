@@ -1738,7 +1738,9 @@ the implementation tracker names its evidence.
   order), for scripts, JSON, CSS and the markup of Vue, Svelte, Astro and Angular components; any
   other file byte for byte. The lockfile records the hash of that form beside the other two
   (`code`), so `update`, `diff` and `remove` read a reformatted file as installed. Once they have
-  written, `init` and `add` run the project's formatter on the files they wrote or edited: the one
+  written, `init`, `add`, `update` and `preset` run the project's formatter on the files they
+  wrote or edited (`update` and `preset` since KF-181, which found a project failing its
+  `format:check` after `ui preset`): the one
   it lists (Vite+, Biome, Oxfmt, Prettier, the first found), installed under `node_modules`, run
   by its package manager on those files, else its `format` script; a formatter listed and not
   installed is named instead, and `--no-format` skips it. The formatter is looked for in the

@@ -1341,3 +1341,92 @@ describe("KRN-DX-032 kirana-style ui preset", () => {
     )
   })
 })
+
+describe("KF-181 kirana-style ui preset runs the project's formatter on what it wrote", () => {
+  /** `ui preset` whose Prettier rewrites single quotes in the files it is given as double ones. */
+  async function formatting(cwd: string, ...argv: string[]) {
+    let text = ""
+    const ran: string[] = []
+    const exit = await main(
+      ["preset", ...argv],
+      cwd,
+      (chunk) => void (text += chunk),
+      {
+        run: (command, where) => {
+          ran.push(command)
+          if (command.includes("prettier"))
+            for (const [, name] of command.matchAll(/"([^"]+)"/g)) {
+              const at = path.join(where, name!)
+              writeFileSync(at, readFileSync(at, "utf8").replaceAll("'", '"'))
+            }
+          return 0
+        },
+      }
+    )
+    return { code: exit, text, ran }
+  }
+  const PRETTIER = {
+    "package.json": JSON.stringify({
+      dependencies: { react: "19", "lucide-react": "1" },
+      devDependencies: { prettier: "^3" },
+    }),
+    "node_modules/prettier/package.json": "{}",
+  }
+  /** The button built with single quotes, as a registry's installer may lay a file out. */
+  const QUOTED: Item = {
+    ...BUTTON,
+    flattened: {
+      axis: "style",
+      builds: {
+        nova: {
+          base: [file("button.styles.ts", "export const button = 'nova'\n")],
+        },
+        vega: {
+          base: [file("button.styles.ts", "export const button = 'vega'\n")],
+        },
+      },
+    },
+  }
+
+  it("formats the files, the settings and the document it wrote, before the lockfile records them", async () => {
+    const cwd = await installed(
+      { base: "base" },
+      { ...PRETTIER, "acme/button.json": JSON.stringify(QUOTED) }
+    )
+    const { code: exit, text, ran } = await formatting(cwd, code(1, 1))
+    expect(exit).toBe(0)
+    const prettier = ran.find((command) => command.includes("prettier"))!
+    expect(prettier).toContain('"src/components/ui/button.styles.ts"')
+    expect(prettier).toContain('"kirana.config.json"')
+    expect(prettier).toContain('"index.html"')
+    expect(text).toMatch(
+      /\nformat: npx prettier --write --ignore-unknown on \d+ file\(s\)\nkirana-style\.lock\.json/
+    )
+    const styles = read(cwd, "src/components/ui/button.styles.ts")
+    expect(styles).toBe('export const button = "vega"\n')
+    // Recorded as the formatter left it, so the next preset or update reads it as installed.
+    expect(
+      readLockfile(cwd).items["@acme/button"]!.files[
+        "src/components/ui/button.styles.ts"
+      ]!.written
+    ).toBe(hashOf(styles))
+  })
+
+  it("runs no formatter with --no-format", async () => {
+    const cwd = await installed(
+      { base: "base" },
+      { ...PRETTIER, "acme/button.json": JSON.stringify(QUOTED) }
+    )
+    const {
+      code: exit,
+      text,
+      ran,
+    } = await formatting(cwd, code(1, 1), "--no-format")
+    expect(exit).toBe(0)
+    expect(ran.some((command) => command.includes("prettier"))).toBe(false)
+    expect(text).not.toContain("format:")
+    expect(read(cwd, "src/components/ui/button.styles.ts")).toBe(
+      "export const button = 'vega'\n"
+    )
+  })
+})

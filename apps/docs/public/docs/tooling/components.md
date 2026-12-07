@@ -284,8 +284,9 @@ format: npx prettier --write --ignore-unknown on 1 file(s)
 kirana-style.lock.json: 2 item(s) recorded
 ```
 
-`init` and `ui add` also format what they write, once the packages are in, so a
-new project passes its own format check and the files still read as installed:
+Every command that writes components also formats what it wrote, once the
+packages are in, so the project passes its own format check and the files still
+read as installed. A preset's settings and document are formatted too:
 
 - with the formatter your project lists (Vite+, Biome, Oxfmt or Prettier), on
   those files alone;
