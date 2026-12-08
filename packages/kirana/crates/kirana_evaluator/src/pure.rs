@@ -111,6 +111,8 @@ impl<'a> Evaluator<'_, 'a, '_> {
                 ObjectPropertyKind::ObjectProperty(property) => {
                     self.pure_key(&property.key, applied) && self.pure(&property.value, applied)
                 }
+                // A method is a function, as pure to create as a function expression (oxc 0.161).
+                ObjectPropertyKind::MethodProperty(method) => self.pure_key(&method.key, applied),
                 ObjectPropertyKind::SpreadProperty(spread) => self.pure(&spread.argument, applied),
             }),
             Expression::UnaryExpression(unary) => {

@@ -410,11 +410,21 @@ impl Project {
             // A tsconfig that cannot be loaded fails every import of the files it governs, relative
             // ones too: they resolve without it, its `paths` unread, and why is kept for the import
             // that still fails (KF-162).
-            Err(error) => resolve::unread_tsconfig(&error, &self.tsconfig_of(from)).and_then(|reason| {
-                let reason = reason.replace(&format!("{}/", self.root.display()), "");
-                self.unread_tsconfigs.write().expect("not poisoned").insert(ModulePath::new(from), reason);
-                self.untyped.resolve_file(from, specifier).ok().map(|resolution| resolution.full_path())
-            }),
+            // Since oxc_resolver 11.25 a tsconfig whose `extends` cannot be found no longer fails the
+            // resolution: it loads without that base and keeps why as a diagnostic, read here.
+            Err(error) => resolve::unread_tsconfig(&error, &self.tsconfig_of(from))
+                .or_else(|| {
+                    let tsconfig = self.resolver.find_tsconfig(from).ok().flatten()?;
+                    tsconfig
+                        .diagnostics()
+                        .iter()
+                        .find_map(|diagnostic| resolve::unread_tsconfig(&diagnostic.error, &self.tsconfig_of(from)))
+                })
+                .and_then(|reason| {
+                    let reason = reason.replace(&format!("{}/", self.root.display()), "");
+                    self.unread_tsconfigs.write().expect("not poisoned").insert(ModulePath::new(from), reason);
+                    self.untyped.resolve_file(from, specifier).ok().map(|resolution| resolution.full_path())
+                }),
         };
         self.resolutions
             .write()

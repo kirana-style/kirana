@@ -29,6 +29,9 @@ updates:
       - dependency-name: "vite"
       - dependency-name: "vitest"
       - dependency-name: "@vitest/coverage-v8"
+      # The plugins' types meet the rolldown Vite+ bundles: a newer rolldown's output types no longer
+      # match it (rolldown 1.4 added `immutable`), so it too moves with `vite-plus`.
+      - dependency-name: "rolldown"
       # The parity test runs Oxlint itself; it stays at the version Vite+ bundles.
       - dependency-name: "oxlint"
       # The WASI engine (KRN-INT-006) is linked against emnapi and loaded by @napi-rs/wasm-runtime,

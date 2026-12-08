@@ -802,7 +802,7 @@ impl<'s> Walker<'s> {
                 .iter()
                 .filter_map(|pair| match pair {
                     ObjectPropertyKind::ObjectProperty(pair) => Some(&**pair),
-                    ObjectPropertyKind::SpreadProperty(_) => None,
+                    ObjectPropertyKind::MethodProperty(_) | ObjectPropertyKind::SpreadProperty(_) => None,
                 })
                 .collect();
             if pairs.len() != 2 || value.properties.len() != 2 {
