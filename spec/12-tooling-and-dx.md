@@ -487,7 +487,11 @@ export it, read once per install (KF-148). Where the library has no package, for
 Phosphor and Remix Icon in Angular markup, and for a Lucide icon `@lucide/angular` lacks or one
 outside a component's decorator, the element MUST become an inline `<svg>` drawn as the library's
 package draws it, its other attributes kept, from the library's own published data at the version
-the release pins, read once per install over the network; the directive and its entry in the
+the release pins, read once per install over the network: at most eight requests at once, each
+answer and its body within one deadline (30 seconds by default), and a request that met a network
+error, a timeout, a 429 or a 5xx made again up to three times in all with a growing wait (half a
+second, then a second), never after a 404; one that still fails stops the command, naming its
+address and the attempts (KF-184); the directive and its entry in the
 component's `imports` are dropped where no placeholder is kept, and the file MUST carry the library's
 notice (its name, home, licence and copyright) in a comment. An Angular part drawn on its host names
 the placeholder in its decorator's `host` (`host: { iconPlaceholder: "", lucide: "…", … }`): it MUST

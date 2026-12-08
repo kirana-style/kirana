@@ -249,7 +249,9 @@ $ npx kirana-style ui add @acme/dialog
 
 Elsewhere it is written into the file as an inline `<svg>`, read at install from
 the library's own published data at the version your Kirana release names, and
-the file keeps the library's licence notice in a comment. An Angular component
+the file keeps the library's licence notice in a comment. The icons are read
+eight at a time, and one that fails to arrive is tried up to three times before
+the install stops and names its address. An Angular component
 gets the `<svg>` in its template in place of the placeholder directive, which is
 dropped from its imports.
 

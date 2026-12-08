@@ -2418,6 +2418,15 @@ the implementation tracker names its evidence.
   install; it is left to the placeholder directive only in an item that keeps it. Inline icons are
   bytes in the project's source, not a shared package. A project on an older `@lucide/angular` than
   the pinned one can lack an icon the check found.
+- **Amendment (2026-12-08, KF-184):** a page of icons was one request per icon, all at once, and one
+  dropped request would fail the install. Requests now run eight at a time, each answer and its body
+  within one deadline, and a request that met a network error, a timeout, a 429 or a 5xx is made
+  again, three attempts in all with a growing wait; a 404 is an answer and is not. The body is raced
+  against the deadline as well, so a body that stops arriving fails whatever the `fetch` does with
+  its signal. Trade-off: an install whose network is down now fails after the retries, a second and
+  a half later than before. KF-184's stall itself (an install idle for minutes after `check:
+  kirana-style check on 156 file(s)`, with connections to jsDelivr open) was not reproduced: idle
+  pooled connections do not keep Bun or Node running, and a stalled body was already aborted.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md#component-registry).
 
 ### D-127 — `ui build` builds a registry from a source that names its files

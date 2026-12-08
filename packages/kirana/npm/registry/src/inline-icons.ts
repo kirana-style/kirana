@@ -163,6 +163,80 @@ export function dataUrl(
 }
 
 /** A text over the network, or why it could not be read; `undefined` when it is not there (404). */
+/** How many times an icon's request is made before the install fails (KF-184). */
+export const ATTEMPTS = 3
+
+/** How many icon requests run at once (KF-184): a page of icons is not 35 connections at a time. */
+export const AT_ONCE = 8
+
+/** The first wait before a failed request is made again, doubled after each (KF-184). */
+const RETRY_DELAY = 500
+
+/**
+ * A request that failed, and whether making it again could answer otherwise. Not a `RegistryError`
+ * subclass: this module is reached through an import cycle back to `read.ts`, where a class that
+ * extends one at load time finds it undefined; `text` turns it into one. Its fields are written out:
+ * Node's type stripping runs this file as it is, without parameter properties.
+ */
+class Failed {
+  readonly message: string
+  readonly retry: boolean
+  constructor(message: string, retry: boolean) {
+    this.message = message
+    this.retry = retry
+  }
+}
+
+/** What a settled promise nothing waits on is handed. */
+const ignore = () => {}
+
+/** Rejects when `signal` aborts, with its reason. */
+const aborted = (signal: AbortSignal) =>
+  new Promise<never>((_, reject) =>
+    signal.addEventListener("abort", () => reject(signal.reason as Error), {
+      once: true,
+    })
+  )
+
+/**
+ * One request for `url`, its answer and its body within one deadline (KF-184): the body is raced
+ * against it too, so a body that stops arriving fails as a request that never answers does, whatever
+ * the `fetch` does with its signal once the headers are in.
+ */
+async function once(
+  url: string,
+  io: Io,
+  missing?: "optional"
+): Promise<string | undefined> {
+  const signal = AbortSignal.timeout(io.timeout ?? DEFAULT_TIMEOUT)
+  try {
+    const response = await (io.fetch ?? fetch)(url, { signal })
+    if (response.status === 404 && missing === "optional") return undefined
+    if (!response.ok)
+      throw new Failed(
+        `${url}: answered ${response.status}`,
+        response.status === 429 || response.status >= 500
+      )
+    // Whichever loses is settled later with nothing waiting on it: neither may go unhandled.
+    const body = response.text()
+    const deadline = aborted(signal)
+    body.catch(ignore)
+    deadline.catch(ignore)
+    return await Promise.race([body, deadline])
+  } catch (error) {
+    if (error instanceof Failed) throw error
+    throw new Failed(
+      `${url}: could not be fetched: ${(error as Error).message}`,
+      true
+    )
+  }
+}
+
+/**
+ * The text at `url`, made again after a network error, a timeout, a 429 or a 5xx, up to `ATTEMPTS`
+ * times with a growing wait (KF-184): one dropped request among a page of icons failed a whole
+ * install. A 404 is an answer, never made again.
+ */
 async function text(url: string, io: Io): Promise<string>
 async function text(
   url: string,
@@ -170,20 +244,33 @@ async function text(
   missing: "optional"
 ): Promise<string | undefined>
 async function text(url: string, io: Io, missing?: "optional") {
-  let response: Response
-  try {
-    response = await (io.fetch ?? fetch)(url, {
-      signal: AbortSignal.timeout(io.timeout ?? DEFAULT_TIMEOUT),
-    })
-  } catch (error) {
-    throw new RegistryError(
-      `${url}: could not be fetched: ${(error as Error).message}`
-    )
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await once(url, io, missing)
+    } catch (error) {
+      const failed = error as Failed
+      if (!failed.retry) throw new RegistryError(failed.message)
+      if (attempt === ATTEMPTS)
+        throw new RegistryError(`${failed.message} (${ATTEMPTS} attempts)`)
+      await new Promise((resolve) =>
+        setTimeout(resolve, (io.retryDelay ?? RETRY_DELAY) * 2 ** (attempt - 1))
+      )
+    }
   }
-  if (response.status === 404 && missing === "optional") return undefined
-  if (!response.ok)
-    throw new RegistryError(`${url}: answered ${response.status}`)
-  return response.text()
+}
+
+/** Runs `task` on every one of `items`, at most `AT_ONCE` at a time (KF-184). */
+async function atMost<T>(
+  items: readonly T[],
+  task: (item: T) => Promise<void>
+): Promise<void> {
+  let next = 0
+  const worker = async () => {
+    while (next < items.length) await task(items[next++]!)
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(AT_ONCE, items.length) }, worker)
+  )
 }
 
 /**
@@ -281,19 +368,16 @@ export async function fetchInlineIcons(
       )
     return text(dataUrl("hugeicons", module), io)
   }
-  await Promise.all(
-    names.map(async (name) => {
-      const data =
-        library === "hugeicons"
-          ? await hugeicon(name)
-          : await text(dataUrl(library, name), io)
-      const icon =
-        library === "hugeicons" ? parseHugeicon(data) : parseSvg(data)
-      // Phosphor's files leave the size to the page; its packages draw `1em`.
-      if (library === "phosphor")
-        icon.attributes.splice(1, 0, ["width", "1em"], ["height", "1em"])
-      icons.set(name, icon)
-    })
-  )
+  await atMost(names, async (name) => {
+    const data =
+      library === "hugeicons"
+        ? await hugeicon(name)
+        : await text(dataUrl(library, name), io)
+    const icon = library === "hugeicons" ? parseHugeicon(data) : parseSvg(data)
+    // Phosphor's files leave the size to the page; its packages draw `1em`.
+    if (library === "phosphor")
+      icon.attributes.splice(1, 0, ["width", "1em"], ["height", "1em"])
+    icons.set(name, icon)
+  })
   return icons
 }

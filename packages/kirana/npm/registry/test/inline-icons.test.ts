@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import {
+  AT_ONCE,
+  ATTEMPTS,
   ICON_DATA,
   LUCIDE_ANGULAR,
   dataUrl,
@@ -234,6 +236,7 @@ describe("KRN-DX-033 icons drawn inline from their library's data", () => {
         fetch: (async () => {
           throw new Error("offline")
         }) as typeof fetch,
+        retryDelay: 0,
       })
     ).rejects.toThrow(
       `${dataUrl("lucide", "XIcon")}: could not be fetched: offline`
@@ -241,6 +244,7 @@ describe("KRN-DX-033 icons drawn inline from their library's data", () => {
     await expect(
       fetchInlineIcons("tabler", ["IconX"], {
         fetch: (async () => new Response("", { status: 500 })) as typeof fetch,
+        retryDelay: 0,
       })
     ).rejects.toThrow(`${dataUrl("tabler", "IconX")}: answered 500`)
     await expect(
@@ -301,5 +305,124 @@ describe("KF-148 the icons @lucide/angular draws", () => {
     await expect(
       fetchPackagedIcons(["SearchIcon"], { fetch: served({}) })
     ).rejects.toThrow(`${url}: answered 404`)
+  })
+})
+
+describe("KF-184 inlined icons read a few at a time, again after a failure, within a deadline", () => {
+  const X = dataUrl("lucide", "XIcon")
+  /** The message a promise rejects with; one that resolves fails the test. */
+  const messageOf = (promise: Promise<unknown>) =>
+    promise.then(
+      () => expect.fail("resolved"),
+      (error: Error) => error.message
+    )
+
+  it("makes a request again after a network error, a 429 or a 5xx, then answers", async () => {
+    for (const failure of [
+      () => Promise.reject(new Error("reset")),
+      () => Promise.resolve(new Response("", { status: 429 })),
+      () => Promise.resolve(new Response("", { status: 503 })),
+    ]) {
+      let calls = 0
+      const fetch = (async () =>
+        ++calls < ATTEMPTS
+          ? failure()
+          : new Response(LUCIDE_X, { status: 200 })) as typeof globalThis.fetch
+      const icons = await fetchInlineIcons("lucide", ["XIcon"], {
+        fetch,
+        retryDelay: 0,
+      })
+      expect(icons.get("XIcon")!.inner).toContain("M18 6 6 18")
+      expect(calls).toBe(ATTEMPTS)
+    }
+  })
+
+  it("stops after its attempts, saying how many, and never asks again after a 404", async () => {
+    const seen: string[] = []
+    await expect(
+      fetchInlineIcons("lucide", ["XIcon"], {
+        fetch: (async (input: string | URL | Request) => {
+          seen.push(String(input))
+          return new Response("", { status: 502 })
+        }) as typeof fetch,
+        retryDelay: 0,
+      })
+    ).rejects.toThrow(`${X}: answered 502 (${ATTEMPTS} attempts)`)
+    expect(seen).toHaveLength(ATTEMPTS)
+    const missing: string[] = []
+    // The message compared as text, not as a pattern built from the address.
+    expect(
+      await messageOf(
+        fetchInlineIcons("lucide", ["XIcon"], {
+          fetch: served({}, missing),
+          retryDelay: 0,
+        })
+      )
+    ).toBe(`${X}: answered 404`)
+    expect(missing).toHaveLength(1)
+  })
+
+  it("waits longer before each new attempt, half a second at first", async () => {
+    vi.useFakeTimers()
+    try {
+      let calls = 0
+      const fetch = (async () =>
+        ++calls < ATTEMPTS
+          ? new Response("", { status: 500 })
+          : new Response(LUCIDE_X, { status: 200 })) as typeof globalThis.fetch
+      const icons = fetchInlineIcons("lucide", ["XIcon"], { fetch })
+      await vi.advanceTimersByTimeAsync(499)
+      expect(calls).toBe(1)
+      await vi.advanceTimersByTimeAsync(1)
+      expect(calls).toBe(2)
+      // Doubled: a second more before the third.
+      await vi.advanceTimersByTimeAsync(999)
+      expect(calls).toBe(2)
+      await vi.advanceTimersByTimeAsync(1)
+      expect((await icons).size).toBe(1)
+      expect(calls).toBe(3)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("holds a body that stops arriving to the same deadline, naming the address", async () => {
+    // A fetch that ignores its signal once the headers are in, as a body that never ends.
+    const stalled = (async () =>
+      new Response(
+        new ReadableStream({
+          start: (controller) =>
+            controller.enqueue(new TextEncoder().encode("<svg")),
+        }),
+        { status: 200 }
+      )) as typeof fetch
+    const message = await messageOf(
+      fetchInlineIcons("lucide", ["XIcon"], {
+        fetch: stalled,
+        timeout: 20,
+        retryDelay: 0,
+      })
+    )
+    expect(message.startsWith(`${X}: could not be fetched: `)).toBe(true)
+    expect(message.endsWith(` (${ATTEMPTS} attempts)`)).toBe(true)
+  })
+
+  it(`runs at most ${AT_ONCE} requests at once, and reads every icon`, async () => {
+    const names = Array.from(
+      { length: AT_ONCE * 3 },
+      (_, index) => `Icon${index}`
+    )
+    let running = 0
+    let most = 0
+    const fetch = (async () => {
+      running++
+      most = Math.max(most, running)
+      await new Promise((resolve) => setTimeout(resolve, 2))
+      running--
+      return new Response(LUCIDE_X, { status: 200 })
+    }) as typeof globalThis.fetch
+    const icons = await fetchInlineIcons("tabler", names, { fetch })
+    expect(icons.size).toBe(names.length)
+    expect(most).toBe(AT_ONCE)
   })
 })
