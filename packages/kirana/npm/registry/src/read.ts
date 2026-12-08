@@ -17,6 +17,8 @@ export type Io = {
   env?: Readonly<Record<string, string | undefined>>
   /** Milliseconds a request may take; 30 seconds by default. */
   timeout?: number
+  /** Milliseconds before a failed icon request is tried again, doubled each time (KF-184). */
+  retryDelay?: number
 }
 
 /** A document that could not be read, or that is not what was asked for: what, and why. */
