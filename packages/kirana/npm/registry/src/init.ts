@@ -30,6 +30,7 @@ import {
   formatWritten,
   indexReader,
   installPackages,
+  markUntouched,
   MARKS,
   place,
   placeOf,
@@ -67,6 +68,7 @@ import {
   readProject,
   svelteKitMajor,
   TEMPLATE_FILE,
+  viteRoot,
 } from "./project.ts"
 import type { Generator } from "./project.ts"
 import { parseReference, read, RegistryError } from "./read.ts"
@@ -89,6 +91,8 @@ import {
   optionAttributes,
   rendersHtml,
   settingsOf,
+  SWITCH_FLAGS,
+  switchBase,
   withAttributes,
 } from "./preset.ts"
 import {
@@ -206,6 +210,14 @@ class Files {
       rendersHtml(this.read(file)!, file, htmlTag(file, nuxt))
     )
   }
+}
+
+/** Whether a settings file has `ui` already: a JSON one's key, a script's `ui:`. */
+function hasUi(file: string): boolean {
+  const text = readFileSync(file, "utf8")
+  return file.endsWith(".json")
+    ? (JSON.parse(text) as { ui?: unknown }).ui !== undefined
+    : /\bui\s*:/.test(text)
 }
 
 /** The `ui` settings written into the configuration: what the flags say. */
@@ -834,7 +846,8 @@ function setAttributes(
   const document = findDocument(
     files.scripts(),
     (file) => files.read(file),
-    files.nuxt
+    files.nuxt,
+    viteRoot(files.root)
   )
   const listed = attributeList(attributes)
   if (document === undefined) {
@@ -908,7 +921,8 @@ function schemeMeta(files: Files, report: string[], manual: string[]): void {
   const page = findDocument(
     files.scripts(),
     (file) => files.read(file),
-    files.nuxt
+    files.nuxt,
+    viteRoot(files.root)
   )
   const text = page === undefined ? "" : files.read(page)!
   if (/<meta\b[^>]*\bname=["']?color-scheme\b/i.test(text)) return
@@ -1464,11 +1478,35 @@ export async function runInit(
     }
   }
   let settings: Settings
+  let loaded: Settings
   try {
-    settings = withChosen(await loadSettings(cwd, options.load), chosen)
+    loaded = await loadSettings(cwd, options.load)
+    settings = withChosen(loaded, chosen)
   } catch (error) {
     write(`${(error as Error).message}\n`)
     return 2
+  }
+  // Another base asked of a project set up already, with items installed: switched, every item
+  // placed again for it, rather than left to an edit by hand that `ui add` then refuses (KF-182).
+  if (
+    template === undefined &&
+    chosen.base !== undefined &&
+    chosen.base !== loaded.base &&
+    loaded.file !== undefined &&
+    hasUi(loaded.file) &&
+    Object.keys(readLockfile(loaded.root).items).length > 0
+  ) {
+    const others = [
+      ...[...parsed.flags].filter((flag) => !SWITCH_FLAGS.includes(flag)),
+      ...[...parsed.values.keys()].filter((option) => option !== "--base"),
+    ]
+    if (others.length > 0) {
+      write(
+        `kirana-style ui init --base switches the base of a project set up already, with ${SWITCH_FLAGS.join(", ")} only: not ${others.join(", ")}\n`
+      )
+      return 2
+    }
+    return switchBase(chosen.base, parsed.flags, loaded, write, options)
   }
   const configFile = findConfigAbove(cwd)
   const app = configFile === undefined ? cwd : path.dirname(configFile)
@@ -1693,6 +1731,7 @@ export async function runInit(
       setAttributes(appFiles, attributes, appLines.report, appLines.manual)
     if (asked.dir === "rtl") manual.push(direction(settings.base))
     lockfile = readLockfile(root)
+    markUntouched(placed, lockfile)
   } catch (error) {
     write(`${(error as Error).message}\n`)
     return error instanceof Disagreement ? 2 : 1

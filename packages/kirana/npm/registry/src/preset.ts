@@ -29,8 +29,8 @@ import type { Placed, Planned } from "./add.ts"
 import { failureLine, parseArgs } from "./command.ts"
 import type { Options } from "./command.ts"
 import { allAxisItems, axisItems, importFonts } from "./font.ts"
-import { writeLockfile } from "./lockfile.ts"
-import { frameworkOf, readProject, TEMPLATE_FILE } from "./project.ts"
+import { readLockfile, writeLockfile } from "./lockfile.ts"
+import { frameworkOf, readProject, TEMPLATE_FILE, viteRoot } from "./project.ts"
 import { read } from "./read.ts"
 import { FRAMEWORKS, ICON_LIBRARIES } from "./schema.ts"
 import type { Settings } from "./settings.ts"
@@ -289,18 +289,22 @@ const PAGES = [
 /**
  * The root document, relative to the project: the one script or component that renders `<html>` (a
  * layout; in a Nuxt app, the Vue component that renders `<Html>`, KF-112), else the first of
- * `PAGES` the project has; undefined when there is neither, or several layouts.
+ * `PAGES` the project has, in `folder` when Vite's `root` names one (KF-182); undefined when there
+ * is neither, or several layouts.
  */
 export function findDocument(
   scripts: readonly string[],
   textOf: (file: string) => string | undefined,
-  nuxt = false
+  nuxt = false,
+  folder = ""
 ): string | undefined {
   const layouts = scripts.filter((file) =>
     rendersHtml(textOf(file)!, file, htmlTag(file, nuxt))
   )
   if (layouts.length > 0) return layouts.length === 1 ? layouts[0] : undefined
-  return PAGES.find((page) => textOf(page) !== undefined)
+  return PAGES.map((page) => path.posix.join(folder, page)).find(
+    (page) => textOf(page) !== undefined
+  )
 }
 
 /** `findDocument` on the files on disk, as an absolute path, and the tag that opens it there. */
@@ -314,7 +318,8 @@ export function documentOf(
       const absolute = path.join(root, file)
       return existsSync(absolute) ? readFileSync(absolute, "utf8") : undefined
     },
-    nuxt
+    nuxt,
+    viteRoot(root)
   )
   return found === undefined
     ? undefined
@@ -380,6 +385,140 @@ export const attributesOf = (
       value,
     ])
   )
+
+/**
+ * The settings file `file` with `values` set in its `ui`: a JSON one rewritten, a script's `ui: { … }`
+ * edited in place (`setUi`); undefined for a script with no `ui` object.
+ */
+function withUi(
+  file: string,
+  values: Readonly<Record<string, unknown>>
+): string | undefined {
+  const text = readFileSync(file, "utf8")
+  if (!file.endsWith(".json")) return setUi(text, values)
+  const json = JSON.parse(text) as { ui?: Record<string, unknown> }
+  return `${JSON.stringify({ ...json, ui: { ...json.ui, ...values } }, null, 2)}\n`
+}
+
+/** What `init --base` takes beside the base when it switches a project's (KF-182). */
+export const SWITCH_FLAGS = [
+  "--dry-run",
+  "--overwrite",
+  "--no-check",
+  "--no-format",
+]
+
+/**
+ * `init --base <base>` in a project set up already, with items installed (KF-182): `ui.base` set and
+ * every installed item placed again for the base, as `preset` places them. A file the project left
+ * as written (or only reformatted) takes the base's; one it changed stops it, nothing written,
+ * unless `flags` has `--overwrite`. The base's packages are installed and the lockfile records each
+ * item's base; the packages only the old base needed are named for the project to remove.
+ */
+export async function switchBase(
+  base: string,
+  flags: ReadonlySet<string>,
+  settings: Settings,
+  write: (text: string) => void,
+  options: Options
+): Promise<number> {
+  const project = readProject(settings.root)
+  const lockfile = readLockfile(project.root)
+  const next: Settings = { ...settings, base }
+  write(`base: ${base}, every installed item placed again for it\n`)
+  const { statuses, failures } = await statusOf(
+    [],
+    next,
+    project,
+    lockfile,
+    options,
+    (key, item, locked) =>
+      item.frameworks
+        ? chooseBase(key, item, settings.framework ?? locked.framework, base)
+        : {}
+  )
+  for (const failure of failures) write(failureLine(failure))
+  if (failures.length > 0) return 1
+  const { writes, deletes, conflicts } = reconcile(
+    statuses.filter((status) =>
+      status.files.some((file) => file.registry !== "same" || file.restyled)
+    ),
+    project.root,
+    flags.has("--overwrite"),
+    (status) =>
+      write(
+        `${status.key}${status.planned.framework ? ` · ${status.planned.framework}/${status.planned.base}` : ""}\n`
+      ),
+    write
+  )
+  // The settings file exists: `init` switches only a project whose settings have `ui`.
+  const configFile = settings.file!
+  const config = withUi(configFile, { base })
+  if (config === undefined) {
+    write(
+      `${configFile}: no ui: { … } to set the base in; set ui.base by hand\n`
+    )
+    return 1
+  }
+  write(
+    `settings: ${path.relative(project.root, configFile)}: ui ${JSON.stringify({ base })}\n`
+  )
+  // The packages the old base needed and no item on the new one does.
+  const needed = new Set(
+    statuses.flatMap((status) => Object.keys(status.planned.packages))
+  )
+  const unused = [
+    ...new Set(
+      statuses.flatMap(({ item, locked }) =>
+        Object.keys(
+          (locked.framework === undefined
+            ? undefined
+            : item.frameworks?.[locked.framework]?.[locked.base!]
+                ?.dependencies) ?? {}
+        ).filter((name) => !needed.has(name) && name in project.listed)
+      )
+    ),
+  ].sort()
+  if (unused.length > 0)
+    write(
+      `unused: ${unused.join(", ")}, which no item on the ${base} base needs: remove with the project's package manager\n`
+    )
+  const appProject = appOf(settings, project)
+  const commands = packageCommands(
+    statuses.map((status) => status.planned),
+    project,
+    writes,
+    appProject
+  )
+  writeCommands(commands, write)
+  if (conflicts.length > 0) {
+    write(
+      `${conflicts.length} file(s) you changed would change: nothing written; --overwrite replaces them\n`
+    )
+    return 1
+  }
+  if (flags.has("--dry-run")) {
+    write("dry run: nothing written\n")
+    return 0
+  }
+  writeFileSync(configFile, config)
+  writePlaced(writes)
+  for (const file of deletes) unlinkSync(file)
+  if (!installBoth(commands, project, appProject, write, options)) return 1
+  if (!flags.has("--no-format"))
+    formatWritten(
+      writes,
+      [{ root: path.dirname(configFile), files: [path.basename(configFile)] }],
+      [project, appProject],
+      write,
+      options
+    )
+  recordStatuses(lockfile, statuses, writes)
+  writeLockfile(project.root, lockfile)
+  write(`kirana-style.lock.json: ${statuses.length} item(s) recorded\n`)
+  if (flags.has("--no-check")) return 0
+  return (await checkWritten(writes, project.root, write)) ? 0 : 1
+}
 
 /** `preset <code>`. */
 export async function runPreset(
@@ -562,12 +701,7 @@ export async function runPreset(
       ? {}
       : { iconLibrary: chosen.iconLibrary }),
   }
-  const configText = readFileSync(configFile, "utf8")
-  let config: string | undefined
-  if (configFile.endsWith(".json")) {
-    const json = JSON.parse(configText) as { ui?: Record<string, unknown> }
-    config = `${JSON.stringify({ ...json, ui: { ...json.ui, ...ui } }, null, 2)}\n`
-  } else config = setUi(configText, ui)
+  const config = withUi(configFile, ui)
   if (config === undefined) {
     write(
       `${configFile}: no ui: { … } to set the design in; set ui.design by hand\n`

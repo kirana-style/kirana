@@ -14,6 +14,7 @@ import { afterAll, describe, expect, it } from "vite-plus/test"
 import { hashOf } from "../src/check.ts"
 import { main } from "../src/index.ts"
 import { readLockfile } from "../src/lockfile.ts"
+import { documentSources, viteRoot } from "../src/project.ts"
 import {
   attributeList,
   decodePreset,
@@ -1428,5 +1429,298 @@ describe("KF-181 kirana-style ui preset runs the project's formatter on what it 
     expect(read(cwd, "src/components/ui/button.styles.ts")).toBe(
       "export const button = 'vega'\n"
     )
+  })
+})
+
+/** The button on each base at one path, with packages of its own and one both need. */
+const SWITCHED: Item = {
+  ...BUTTON,
+  frameworks: {
+    react: {
+      base: {
+        files: [file("button.tsx", "export const Button = 'base'\n")],
+        dependencies: {
+          "@base-ui/react": "^1.0.0",
+          shared: "^1.0.0",
+          "never-listed": "^1.0.0",
+        },
+      },
+      aria: {
+        files: [file("button.tsx", "export const Button = 'aria'\n")],
+        dependencies: { "react-aria-components": "^1.0.0", shared: "^1.0.0" },
+      },
+    },
+  },
+}
+
+/** `ui init <argv…>` in `cwd`, its install commands answering `install`. */
+async function init(cwd: string, argv: string[], install = 0) {
+  let text = ""
+  const commands: string[] = []
+  const exit = await main(
+    ["init", ...argv],
+    cwd,
+    (chunk) => void (text += chunk),
+    {
+      run: (command) => (commands.push(command), install),
+      load: (url) => import(url),
+    }
+  )
+  return { code: exit, text, commands }
+}
+
+describe("KF-182 kirana-style ui init --base switches the base of a project set up already", () => {
+  const BUTTON_FILE = "src/components/ui/button.tsx"
+  const switched = (ui: Record<string, unknown> = { base: "base" }) =>
+    installed(ui, { "acme/button.json": JSON.stringify(SWITCHED) })
+
+  it("sets ui.base and places every item again for it, the files left as written replaced", async () => {
+    const cwd = await installed()
+    const { code: exit, text } = await init(cwd, [
+      "--base",
+      "aria",
+      "--no-check",
+    ])
+    expect(exit).toBe(0)
+    expect(text).toContain(
+      "base: aria, every installed item placed again for it\n"
+    )
+    expect(text).toContain("@acme/button · react/aria\n")
+    expect(text).toContain("  + src/components/ui/button-aria.tsx\n")
+    expect(text).toContain("  - src/components/ui/button.tsx\n")
+    expect(text).toContain('settings: kirana.config.json: ui {"base":"aria"}\n')
+    expect(existsSync(path.join(cwd, BUTTON_FILE))).toBe(false)
+    expect(JSON.parse(read(cwd, "kirana.config.json")).ui.base).toBe("aria")
+    expect(readLockfile(cwd).items["@acme/button"]).toMatchObject({
+      base: "aria",
+    })
+    // The same base again is init as before, not a switch.
+    expect(
+      (await init(cwd, ["--base", "aria", "--no-check"])).text
+    ).not.toContain("every installed item placed again")
+  })
+
+  it("installs the new base's packages and names those only the old one needed", async () => {
+    const cwd = await installed(
+      { base: "base", framework: "react" },
+      {
+        "acme/button.json": JSON.stringify(SWITCHED),
+        "package.json": JSON.stringify({
+          dependencies: {
+            react: "19",
+            "lucide-react": "1",
+            "@base-ui/react": "1",
+            shared: "1",
+          },
+        }),
+      }
+    )
+    const { code: exit, text, commands } = await init(cwd, ["--base", "aria"])
+    expect(exit).toBe(0)
+    expect(text).toContain(`  + ${BUTTON_FILE}\n`)
+    expect(read(cwd, BUTTON_FILE)).toBe("export const Button = 'aria'\n")
+    expect(text).toContain(
+      "unused: @base-ui/react, which no item on the aria base needs: remove with the project's package manager\n"
+    )
+    expect(
+      commands.some((command) =>
+        command.includes("react-aria-components@^1.0.0")
+      )
+    ).toBe(true)
+    expect(text).toContain("check: kirana-style check on")
+  })
+
+  it("stops at a file the project changed, unless --overwrite, and writes nothing with --dry-run", async () => {
+    const cwd = await switched()
+    writeFileSync(path.join(cwd, BUTTON_FILE), "mine\n")
+    const stopped = await init(cwd, ["--base", "aria"])
+    expect(stopped.code).toBe(1)
+    expect(stopped.text).toContain(
+      `  ! ${BUTTON_FILE}: you and the registry both changed it\n`
+    )
+    expect(stopped.text).toMatch(
+      /1 file\(s\) you changed would change: nothing written; --overwrite replaces them\n$/
+    )
+    expect(JSON.parse(read(cwd, "kirana.config.json")).ui.base).toBe("base")
+    const dry = await init(cwd, ["--base", "aria", "--overwrite", "--dry-run"])
+    expect(dry.code).toBe(0)
+    expect(dry.text).toMatch(/dry run: nothing written\n$/)
+    expect(read(cwd, BUTTON_FILE)).toBe("mine\n")
+    const forced = await init(cwd, [
+      "--base",
+      "aria",
+      "--overwrite",
+      "--no-check",
+      "--no-format",
+    ])
+    expect(forced.code).toBe(0)
+    expect(forced.text).not.toContain("format:")
+    expect(read(cwd, BUTTON_FILE)).toBe("export const Button = 'aria'\n")
+  })
+
+  it("stops when the packages cannot be installed, and when the check finds an error", async () => {
+    const cwd = await switched()
+    const failed = await init(cwd, ["--base", "aria"], 1)
+    expect(failed.code).toBe(1)
+    expect(readLockfile(cwd).items["@acme/button"]!.base).toBe("base")
+    const wrong: Item = {
+      ...SWITCHED,
+      frameworks: {
+        react: {
+          base: SWITCHED.frameworks!.react!.base!,
+          aria: {
+            files: [
+              file(
+                "button.tsx",
+                'import { css } from "@kirana-style/core"\nexport const button = css({ colour: "red" })\n'
+              ),
+            ],
+          },
+        },
+      },
+    }
+    const checked = await installed(
+      { base: "base" },
+      { "acme/button.json": JSON.stringify(wrong) }
+    )
+    const { code: exit, text } = await init(checked, ["--base", "aria"])
+    expect(exit).toBe(1)
+    expect(text).toContain("unknown-property")
+  })
+
+  it("says an item it cannot read, and a ui it cannot set the base in", async () => {
+    const cwd = await installed()
+    rmSync(path.join(cwd, "acme/shared.json"))
+    const unread = await init(cwd, ["--base", "aria"])
+    expect(unread.code).toBe(1)
+    expect(unread.text).toContain("@acme/shared")
+    const shared = await installed()
+    rmSync(path.join(shared, "kirana.config.json"))
+    writeFileSync(
+      path.join(shared, "kirana.config.ts"),
+      'const shared = { base: "base", registries: { "@acme": "acme/{name}.json" } }\nexport default { ui: shared }\n'
+    )
+    const { code: exit, text } = await init(shared, ["--base", "aria"])
+    expect(exit).toBe(1)
+    expect(text).toContain(
+      "no ui: { … } to set the base in; set ui.base by hand\n"
+    )
+  })
+
+  it("places again an item without frameworks whose files are built for each base", async () => {
+    const perBase: Item = {
+      ...SHARED,
+      flattened: {
+        axis: "style",
+        builds: {
+          nova: {
+            base: [file("shared.styles.ts", "nova base\n")],
+            aria: [file("shared.styles.ts", "nova aria\n")],
+          },
+        },
+      },
+    }
+    const cwd = await installed(
+      { base: "base", design: { style: "nova", color: "neutral" } },
+      { "acme/shared.json": JSON.stringify(perBase) }
+    )
+    const { code: exit, text } = await init(cwd, [
+      "--base",
+      "aria",
+      "--no-check",
+    ])
+    expect(exit).toBe(0)
+    expect(text).toContain(
+      "\n@acme/shared\n  + src/components/ui/shared.styles.ts\n"
+    )
+  })
+
+  it("takes only the flags a switch reads", async () => {
+    const cwd = await installed()
+    expect(
+      await init(cwd, ["--base", "aria", "--pointer", "--preset", "x"])
+    ).toMatchObject({
+      code: 2,
+      text: "kirana-style ui init --base switches the base of a project set up already, with --dry-run, --overwrite, --no-check, --no-format only: not --pointer, --preset\n",
+    })
+  })
+})
+
+describe("KF-182 kirana-style ui add replaces a file the project left as installed", () => {
+  it("writes the registry's over a file as written, and stops at one the project changed", async () => {
+    const cwd = await installed(
+      { base: "base" },
+      { "acme/button.json": JSON.stringify(SWITCHED) }
+    )
+    const config = path.join(cwd, "kirana.config.json")
+    const setBase = (base: string) => {
+      const json = JSON.parse(readFileSync(config, "utf8"))
+      json.ui.base = base
+      writeFileSync(config, JSON.stringify(json))
+    }
+    // The base set by hand, as the project in KF-182 did.
+    setBase("aria")
+    const replaced = await run(cwd, "add", "@acme/button", "--no-check")
+    expect(replaced.code).toBe(0)
+    expect(replaced.text).toContain("  + src/components/ui/button.tsx\n")
+    expect(read(cwd, "src/components/ui/button.tsx")).toBe(
+      "export const Button = 'aria'\n"
+    )
+    setBase("base")
+    writeFileSync(path.join(cwd, "src/components/ui/button.tsx"), "mine\n")
+    const stopped = await run(cwd, "add", "@acme/button", "--no-check")
+    expect(stopped.code).toBe(1)
+    expect(stopped.text).toContain("  ! src/components/ui/button.tsx\n")
+  })
+})
+
+describe("KF-182 the document and the stylesheet's entry under Vite's root", () => {
+  /** A repository with a Vite app in `viewer` and a Remotion composition beside it. */
+  const repository = (config: string | undefined) => {
+    const cwd = mkdtempSync(path.join(root, "vite-root-"))
+    const files: Record<string, string> = {
+      "package.json": "{}",
+      "viewer/index.html":
+        '<!doctype html>\n<html lang="en"><body></body></html>\n',
+      "viewer/src/main.tsx": 'import "@kirana-style/core/kirana.css"\n',
+      "video/src/root.tsx":
+        'import "@kirana-style/core/kirana.css"\nexport const Root = () => <html><body /></html>\n',
+      ...(config === undefined ? {} : { "vite.config.ts": config }),
+    }
+    for (const [name, text] of Object.entries(files)) {
+      mkdirSync(path.dirname(path.join(cwd, name)), { recursive: true })
+      writeFileSync(path.join(cwd, name), text)
+    }
+    return cwd
+  }
+
+  it("reads the folder Vite's root names", () => {
+    expect(viteRoot(repository(undefined))).toBeUndefined()
+    expect(viteRoot(repository('export default { root: "./viewer/" }\n'))).toBe(
+      "viewer"
+    )
+    for (const config of [
+      "export default { root: viewer }\n",
+      'export default { root: "." }\n',
+      'export default { root: "missing" }\n',
+      "export default {}\n",
+    ])
+      expect(viteRoot(repository(config))).toBeUndefined()
+  })
+
+  it("looks for the document and the entry in that folder alone", () => {
+    const cwd = repository('export default defineConfig({ root: "viewer" })\n')
+    expect(
+      documentSources(cwd)
+        .map((found) => path.relative(cwd, found).split(path.sep).join("/"))
+        .sort()
+    ).toEqual(["viewer/src/main.tsx"])
+    expect(documentOf(cwd)).toEqual({
+      file: path.join(cwd, "viewer/index.html"),
+      tag: "<html",
+    })
+    // Without the root, the composition's <html> passes for the document.
+    const plain = repository(undefined)
+    expect(documentOf(plain)?.file).toBe(path.join(plain, "video/src/root.tsx"))
   })
 })

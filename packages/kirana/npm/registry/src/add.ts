@@ -18,7 +18,7 @@ import {
 import type { Diagnostic } from "@kirana-style/compiler"
 
 import { hashOf } from "./check.ts"
-import { codeHash, sameCode } from "./code.ts"
+import { againstInstalled, codeHash, sameCode } from "./code.ts"
 import { parseArgs } from "./command.ts"
 import type { Options, Run } from "./command.ts"
 import { importFonts } from "./font.ts"
@@ -88,9 +88,10 @@ export type Placed = {
   content: string
   /**
    * `reformatted`: the project's file is `content` with other formatting (KF-136), and is kept;
-   * `differs`: it is other code.
+   * `differs`: it is other code; `untouched`: it is other code, but the project left it as the
+   * lockfile says it was written, so it is replaced without `--overwrite` (KF-182).
    */
-  state: "new" | "same" | "reformatted" | "differs"
+  state: "new" | "same" | "reformatted" | "differs" | "untouched"
   /** The project's file, when it is reformatted. */
   current?: string
   /** Packages its icons need (`lucide-react`), added at their latest version. */
@@ -103,7 +104,33 @@ export const MARKS = {
   same: "=",
   reformatted: "~",
   differs: "!",
+  untouched: "+",
 } as const
+
+/**
+ * The files `place` found other than the registry's that the project never changed (KF-182): an
+ * installed item's file whose text is what its lockfile entry says was written, or that code laid
+ * out otherwise (KF-136), is `untouched`, and is written as `update` writes the registry's change.
+ * Only a file the project changed is `differs`, which stops the command without `--overwrite`.
+ */
+export function markUntouched(
+  placed: readonly Placed[],
+  lockfile: Lockfile
+): void {
+  for (const file of placed) {
+    const was = lockfile.items[file.item]?.files[file.relative]
+    if (
+      file.state === "differs" &&
+      was !== undefined &&
+      againstInstalled(
+        file.relative,
+        readFileSync(file.destination, "utf8"),
+        was
+      ) !== "changed"
+    )
+      file.state = "untouched"
+  }
+}
 
 const IMPORT = /(["'])@\/registry\/([a-z]+)\/([^"']+)\1/g
 
@@ -628,6 +655,7 @@ export async function runAdd(
     planned = await plan(parsed.rest, settings, project, options)
     placed = place(planned, settings, project)
     lockfile = readLockfile(project.root)
+    markUntouched(placed, lockfile)
   } catch (error) {
     write(`${(error as Error).message}\n`)
     return 1
@@ -832,7 +860,10 @@ export function formatWritten(
   options: Options
 ): void {
   const written = placed.filter(
-    (file) => file.state === "new" || file.state === "differs"
+    (file) =>
+      file.state === "new" ||
+      file.state === "differs" ||
+      file.state === "untouched"
   )
   const files = written.map((file) => file.destination)
   for (const { root, files: changed } of edited)

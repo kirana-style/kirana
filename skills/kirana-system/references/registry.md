@@ -304,8 +304,9 @@ a changed one.
 | `ui mcp`                               | the project's registries             | nothing: a Model Context Protocol server over stdio                                    |                                             |
 
 `init`, `add`, `update`, `preset` and `remove` take `--dry-run`; all but `remove` take
-`--overwrite` (replace files the project changed), `--no-check` and `--no-format` (skip the
-project's formatter they run on what they wrote). `init` also takes `--registry
+`--overwrite` (replace files the project changed; one left as installed is replaced without it),
+`--no-check` and `--no-format` (skip the project's formatter they run on what they wrote). In a
+project set up already, `init --base <base>` switches its base, every installed item placed again. `init` also takes `--registry
 @ns=<template>`, `--design`, `--framework`, `--base`, `--preset`, `--all-designs`, `--template`,
 `--workspace`, `--pointer` and `--rtl`. Each command's own help: `kirana-style ui <command> --help`.
 

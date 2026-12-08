@@ -1724,14 +1724,17 @@ the implementation tracker names its evidence.
 ### D-108 — Installed files name each other through the project's aliases
 
 - **Status:** Accepted (2026-10-25). For `kirana-style ui add`. Amended 2026-11-24 for KF-136,
-  2026-12-03 for KF-165, and 2026-12-04 for KF-176.
+  2026-12-03 for KF-165, 2026-12-04 for KF-176, and 2026-12-08 for KF-182.
 - **Decision:** a registry file names another installed file as `@/registry/<type>/<path>`, its
   type and path exactly as the item lists that file. Installation rewrites the prefix to the
   project's alias for the type (`ui.aliases`, defaulting to shadcn/ui's `@/components/ui`, `@/lib`,
   `@/components`, `@/hooks`), and writes each file in the directory the project's `tsconfig.json`
   maps that alias to. Two files installed in one directory may import each other relatively. A
   command that would change a file the project already has, with other code, changes nothing
-  unless told to overwrite. A file whose code is the same with other formatting is kept as the
+  unless told to overwrite. A file the project has not changed is not one: a file of an installed
+  item whose text is what the lockfile says was written, or that code laid out otherwise, is
+  replaced (`+`) as `update` replaces it, so placing an item again for another base asks for no
+  `--overwrite` (KF-182, where a project that had changed nothing saw 23 files marked `!`). A file whose code is the same with other formatting is kept as the
   project has it and said apart (`~`, not `!`): Kirana compares a canonical form of the code, its
   tokens without whitespace and comments and with what formatters choose freely written one way
   (quotes, semicolons, trailing commas, optional parentheses, JSX text as React reads it, import

@@ -138,12 +138,44 @@ export function formatterOf(
  */
 export const TEMPLATE_FILE = /\.(?:astro|svelte|vue)$/
 
+/** The files a Vite configuration is read from, first found first. */
+const VITE_CONFIGS = [
+  "vite.config.ts",
+  "vite.config.mts",
+  "vite.config.js",
+  "vite.config.mjs",
+]
+
+/**
+ * The folder the project's Vite configuration names as its `root` (`root: "viewer"`), where the app's
+ * `index.html` and the scripts it loads are (KF-182), relative to the project with forward slashes;
+ * undefined without a configuration, a `root` written as a string, or a folder of that name.
+ */
+export function viteRoot(root: string): string | undefined {
+  const config = VITE_CONFIGS.map((name) => path.join(root, name)).find(
+    (file) => existsSync(file)
+  )
+  if (config === undefined) return undefined
+  const named = /\broot\s*:\s*(["'`])([^"'`]+)\1/.exec(
+    readFileSync(config, "utf8")
+  )?.[2]
+  if (named === undefined) return undefined
+  const folder = path.posix.normalize(named).replace(/\/$/, "")
+  return folder !== "." && existsSync(path.join(root, folder))
+    ? folder
+    : undefined
+}
+
 /**
  * The files a root document or the stylesheet's entry can be among: the project's scripts, and its
- * `TEMPLATE_FILE`s, outside installed packages, build output and hidden folders.
+ * `TEMPLATE_FILE`s, outside installed packages, build output and hidden folders. Where Vite's `root`
+ * is another folder, only that folder's: a script elsewhere in the project (a Remotion composition)
+ * is not the app's (KF-182).
  */
 export function documentSources(root: string): string[] {
-  const found = sources(root)
+  const vite = viteRoot(root)
+  const from = vite === undefined ? root : path.join(root, vite)
+  const found = sources(from)
   const walk = (directory: string) => {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       if (entry.name.startsWith(".") || SKIPPED.has(entry.name)) continue
@@ -152,7 +184,7 @@ export function documentSources(root: string): string[] {
       else if (TEMPLATE_FILE.test(entry.name)) found.push(file)
     }
   }
-  walk(root)
+  walk(from)
   return found
 }
 
