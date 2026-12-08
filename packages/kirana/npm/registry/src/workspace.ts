@@ -122,6 +122,9 @@ const NUXT_CONFIGS = [
  * entry written into `.nuxt` is gone at the next `nuxt prepare`. An alias of that name already there
  * (a template's) is left as it is; false where the app is not Nuxt's.
  */
+/** `text` as a regular expression matches it: every character a pattern reads, backslash included. */
+const literal = (text: string) => text.replace(/[\\^$.*+?()[\]{}|/-]/g, "\\$&")
+
 function nuxtAlias(
   files: PlannedFiles,
   name: string,
@@ -132,8 +135,7 @@ function nuxtAlias(
   const config = NUXT_CONFIGS.find((file) => files.read(file) !== undefined)
   if (config === undefined) return false
   const text = files.read(config)!
-  if (new RegExp(`["']${name.replace(/[/.]/g, "\\$&")}["']\\s*:`).test(text))
-    return true
+  if (new RegExp(`["']${literal(name)}["']\\s*:`).test(text)) return true
   const entry = `"${name}": fileURLToPath(new URL("${source}", import.meta.url))`
   const alias = /\balias\s*:\s*\{/
   const nuxt = /defineNuxtConfig\(\s*\{/
