@@ -90,8 +90,8 @@ So the trade is no longer readability for types. You keep what made object
 styles worth it (a misspelt property, condition or token is a compile error, a token is a typed import, a style is
 a value you pass and delete with its component), and the output is still atomic:
 one rule per distinct declaration, shared by every element that uses it. On the
-same three applications built three ways, Kirana 0.4.4's cold
-builds are 6 % faster than Tailwind and 1.5× faster than StyleX (SWC), and its
+same three applications built three ways, Kirana 0.4.6's cold
+builds are 7 % faster than Tailwind and 1.5× faster than StyleX (SWC), and its
 CSS and JavaScript, gzipped, are 4 % smaller than StyleX (SWC) and
 5 % smaller than Tailwind. Every measure, with its confidence interval, is on the
 [benchmarks page](/docs/project/benchmarks).
