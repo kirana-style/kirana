@@ -270,8 +270,10 @@ are drawn inline. A part that is itself the icon, such as a spinner on the
 caller's `<svg>`, is drawn inline in every library: it becomes a component whose
 template is the icon.
 
-`add` never changes a file you already have unless you pass `--overwrite`.
-`--dry-run` shows what it would do.
+`add` never changes a file you changed unless you pass `--overwrite`. A
+component's file you left as it was installed is not yours to keep: adding the
+component again writes the registry's over it, marked `+`. `--dry-run` shows what
+it would do.
 
 ### Your formatter's changes
 
@@ -413,6 +415,18 @@ again: a registry that flattened its style modules for the new design gives you
 that build, with only the new style's values in it. So do its colours, fonts and
 radius, where the registry built them for each value. A file you changed stops it
 until you look, or pass `--overwrite`.
+
+To move to another base, such as from Base UI to Kirana's own primitives, run
+`init` again with it:
+
+```bash
+npx kirana-style ui init --base kirana
+```
+
+In a project set up already, that switches the base: `ui.base` is set, every
+installed component is placed again on the new base, its packages are installed,
+and the packages only the old base needed are named for you to remove. A file you
+changed stops it, as `preset` does.
 
 To keep every design installed instead, for a theme switcher of your own, start
 with `--all-designs`:

@@ -137,7 +137,9 @@ const COMMANDS: readonly (readonly [string, readonly string[]])[] = [
       'pointer cursor) and --rtl (dir="rtl" on <html>), --no-pointer and --no-rtl',
       "take them off; --workspace <package> (from the workspace's root, as",
       "packages/ui) makes that package the project ui installs into, named in",
-      "the app's ui.workspace; --dry-run, --overwrite, --no-check, --no-format",
+      "the app's ui.workspace; --dry-run, --overwrite, --no-check, --no-format;",
+      "in a project set up already, --base <base> switches its base, every",
+      "installed item placed again for it",
     ],
   ],
   [

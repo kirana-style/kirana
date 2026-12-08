@@ -251,7 +251,10 @@ project's `tsconfig.json` (its `extends` and `references` followed) maps its typ
 its `target` for a `file`; its `@/registry/<type>/<path>` imports become the alias (D-108). A file
 the project already has with other code MUST stop the command before anything is written, unless
 `--overwrite`; one whose code is the same with other formatting (KF-136) MUST be kept as the project
-has it, marked `~` and said apart from a changed one (`!`), with or without `--overwrite`. Code is
+has it, marked `~` and said apart from a changed one (`!`), with or without `--overwrite`. A file of
+an installed item that the project left as its lockfile entry says it was written, or only
+reformatted, is not a change of the project's: it MUST be replaced, marked `+`, without
+`--overwrite` (KF-182). Code is
 compared as tokens without whitespace or comments, a string by its value, a number by its value, no
 semicolons or trailing commas, no parentheses a formatter adds or drops (around JSX, around a whole
 `return` value, arrow body, assigned value, spread or ternary branch, around an arrow's one
@@ -479,6 +482,14 @@ replaced in place (bare, quoted or a JSX expression), never doubled; without the
 what it has (KF-077). What was written is checked as `add` checks it, unless `--no-check`.
 `--dry-run` writes nothing. Exit 1 for a code no layout reads or a project without a design system
 installed, 2 for an unknown option, settings it cannot use or a code for another framework.
+`init --base <base>` in a project whose settings have `ui` and whose lockfile records an item, with a
+base other than `ui.base`, MUST switch the project's base rather than leave it to an edit by hand:
+`ui.base` set, every installed item placed again for the base as `preset` places it, the base's
+packages installed, those only the old base needed named for the project to remove, and the
+lockfile recording each item's base; it takes `--dry-run`, `--overwrite`, `--no-check` and
+`--no-format`, and any other flag exits 2 (KF-182). The root document, and the script that imports
+Kirana's stylesheet, are looked for in the folder a Vite configuration names as its `root` (a string
+`root: "viewer"`) when it names one, not elsewhere in the project (KF-182).
 
 **KRN-DX-033** — `ui add` and every command that places an item MUST draw each icon placeholder
 in React, Vue, Svelte, Solid and Angular markup with the project's icon library (D-126). In React,
