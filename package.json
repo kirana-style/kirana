@@ -76,7 +76,7 @@
       "@biomejs/biome": "2.6.9",
       "@vitest/coverage-v8": "5.1.2",
       "@napi-rs/cli": "^3.10.9",
-      "motion": "^14.14.0",
+      "motion": "^15.0.1",
       "playwright": "1.65.1",
       "vite-plus": "1.9.0",
       "oxlint": "1.96.0"
