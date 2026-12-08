@@ -2597,6 +2597,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "Nuxt writes itself, from the a page, a layout or renders. It takes like any element, so a design system's styles and attributes go there: writes this: on the component that renders ; where none does, on a it adds first in 's template, beside the page, since renders nothing; the reset and the fonts in 's , after Kirana's stylesheet. In a workspace whose shared package holds the reset, the entry names it from the app's root ( ): Nuxt resolves its itself, without the package's alias, and a relative entry does not reach."
   },
   {
+    "id": "/docs/frameworks/nuxt#in-a-workspace",
+    "href": "/docs/frameworks/nuxt#in-a-workspace",
+    "page": "Nuxt",
+    "section": "frameworks",
+    "heading": "In a workspace",
+    "text": "With the components in a package of the workspace ( ), the app imports them by the package's name. maps that name in : Nuxt writes every alias into the tsconfigs it generates in , and gives it to Vite. An entry written into those tsconfigs themselves would be gone the next time Nuxt prepares the project, so never edits a file there. An alias of the package's name already in the configuration is left as it is."
+  },
+  {
     "id": "/docs/frameworks/nuxt#next",
     "href": "/docs/frameworks/nuxt#next",
     "page": "Nuxt",
@@ -5625,7 +5633,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installing components",
     "section": "tooling",
     "heading": "In a monorepo",
-    "text": "In a Turborepo or any other workspace, the components can live in a package that every app imports, as shadcn/ui's monorepo template has them. Run in the app, with the package's folder from the workspace's root: The package needs a with its name. Its aliases start with that name, so the app imports . makes the package a Kirana project and wires the app to it: Every later command run in the app reads and works on the package: the button lands in , and its packages are installed in the package; the package's lockfile records it, and the package's configuration checks it; a font, and the attributes sets, still go into the app, which loads the stylesheets and renders . The app's holds alone. The other settings are the package's, a registry given as a path among them. The app's build compiles the package's files with the app's configuration, which is why both spread the design system's. Run from the workspace's root, reads each folder's own, as the lint plugin does when is left unset."
+    "text": "In a Turborepo or any other workspace, the components can live in a package that every app imports, as shadcn/ui's monorepo template has them. Run in the app, with the package's folder from the workspace's root: The package needs a with its name. Its aliases start with that name, so the app imports . makes the package a Kirana project and wires the app to it: A tsconfig a framework generates is never edited: a Nuxt app gets the package as an alias in its Nuxt configuration instead, which Nuxt writes into the tsconfigs it generates and gives Vite ( Nuxt ). Every later command run in the app reads and works on the package: the button lands in , and its packages are installed in the package; the package's lockfile records it, and the package's configuration checks it; a font, and the attributes sets, still go into the app, which loads the stylesheets and renders . The app's holds alone. The other settings are the package's, a registry given as a path among them. The app's build compiles the package's files with the app's configuration, which is why both spread the design system's. Run from the workspace's root, reads each folder's own, as the lint plugin does when is left unset."
   },
   {
     "id": "/docs/tooling/components#the-lockfile",

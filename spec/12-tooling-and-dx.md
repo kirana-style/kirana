@@ -416,7 +416,13 @@ lockfile, the core its files import, and the check; the app gets Kirana's own se
 packages, `ui.workspace` and the configuration spread in its `kirana.config.*`, the same `paths`
 to the package's source in its tsconfig with Vite
 told to read them, and the stylesheets, the fonts with their packages, and the `<html>` styles and
-attributes. A stylesheet listed in a configuration the framework resolves itself (Nuxt's `css`) is
+attributes. A tsconfig a framework writes again (under `.nuxt`,
+`.svelte-kit`, `.astro`, `.output` or `node_modules`) MUST NOT be edited, for the entry is gone at
+the next `nuxt prepare` or `svelte-kit sync`: a Nuxt app MUST get the package as `alias` in its
+`nuxt.config.*` instead (`"<name>": fileURLToPath(new URL("<path>/src", import.meta.url))`, with the
+import), which Nuxt writes into `.nuxt`'s tsconfigs and gives Vite, an alias of that name already
+there left as it is; elsewhere the step MUST be reported by hand, naming the generated file
+(KF-183). A stylesheet listed in a configuration the framework resolves itself (Nuxt's `css`) is
 named from the app's root, `~~/` and the path to the package's file, not by the alias: Nuxt resolves
 the list without it, and imports each entry from `.nuxt/`, where a relative path does not reach
 (KF-158). Where either tsconfig's `include` takes scripts only, the framework's `.svelte` or

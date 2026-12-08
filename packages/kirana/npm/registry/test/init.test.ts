@@ -2835,3 +2835,108 @@ describe("KF-178 ui init on SolidStart, whose server entry renders <html>", () =
     expect(read(cwd, "src/app.tsx")).not.toContain('"~/lib/kit/document"')
   })
 })
+
+describe("KF-183 ui init --workspace maps the package where the framework writes its tsconfigs", () => {
+  const NUXT_CONFIG =
+    'import kirana from "@kirana-style/vite"\n\nexport default defineNuxtConfig({\n  css: ["@kirana-style/core/stylesheet.css"],\n  vite: { plugins: [kirana()] },\n})\n'
+  /** What `nuxt prepare` writes into `.nuxt`, before the package is mapped. */
+  const PREPARED = JSON.stringify({
+    compilerOptions: { paths: { "~/*": ["../app/*"], "@/*": ["../app/*"] } },
+  })
+  /** A Nuxt app in the workspace, `.nuxt` written by its install; `config` its nuxt.config.ts. */
+  function nuxtApp(config = NUXT_CONFIG) {
+    const none = Object.fromEntries(
+      Object.keys(viteFiles()).map((name) => [name, undefined])
+    )
+    return turborepo({
+      ...none,
+      "package.json": JSON.stringify({
+        type: "module",
+        dependencies: { nuxt: "^4.5.0", vue: "^3.5.0" },
+        devDependencies: { "@kirana-style/vite": "0.4.0" },
+      }),
+      "nuxt.config.ts": config,
+      "tsconfig.json": NUXT_REFERENCES,
+      ".nuxt/tsconfig.app.json": PREPARED,
+      "app/app.vue": "<template><p>Styled by Kirana.</p></template>\n",
+    }).app
+  }
+  const run = (app: string) =>
+    init(app, "--workspace", "packages/ui", "--registry", ACME)
+
+  it("writes Nuxt's alias, which nuxt prepare puts in .nuxt's tsconfigs, and leaves .nuxt as it is", async () => {
+    const app = nuxtApp()
+    const { code, text } = await run(app)
+    expect(code).toBe(0)
+    expect(text).toContain(
+      'setup: app: nuxt.config.ts: alias "@workspace/ui": ../../packages/ui/src, which nuxt prepare writes into .nuxt\'s tsconfigs\n'
+    )
+    expect(text).not.toContain(".nuxt/tsconfig.app.json: paths")
+    expect(text).not.toContain("by hand")
+    const config = read(app, "nuxt.config.ts")
+    expect(config).toContain(
+      'import kirana from "@kirana-style/vite"\nimport { fileURLToPath } from "node:url"\n'
+    )
+    expect(config).toContain(
+      'export default defineNuxtConfig({\n  alias: { "@workspace/ui": fileURLToPath(new URL("../../packages/ui/src", import.meta.url)) },\n'
+    )
+    expect(read(app, ".nuxt/tsconfig.app.json")).toBe(PREPARED)
+  })
+
+  it("leaves an alias of the package's name as the template wrote it, and joins one Nuxt has", async () => {
+    const mapped = NUXT_CONFIG.replace(
+      "defineNuxtConfig({\n",
+      'defineNuxtConfig({\n  alias: {\n    "@workspace/ui": new URL("../../packages/ui/src", import.meta.url).pathname,\n  },\n'
+    )
+    const kept = nuxtApp(mapped)
+    expect((await run(kept)).text).not.toContain("nuxt.config.ts: alias")
+    expect(read(kept, "nuxt.config.ts")).toContain(
+      'new URL("../../packages/ui/src", import.meta.url).pathname'
+    )
+    expect(read(kept, "nuxt.config.ts")).not.toContain("fileURLToPath")
+    const other = nuxtApp(
+      `import { fileURLToPath } from "node:url"\n${NUXT_CONFIG.replace(
+        "defineNuxtConfig({\n",
+        'defineNuxtConfig({\n  alias: { "#shared": "./shared" },\n'
+      )}`
+    )
+    expect((await run(other)).code).toBe(0)
+    const joined = read(other, "nuxt.config.ts")
+    expect(joined).toContain(
+      'alias: { "@workspace/ui": fileURLToPath(new URL("../../packages/ui/src", import.meta.url)), "#shared": "./shared" },'
+    )
+    expect(joined.match(/import \{ fileURLToPath \}/g)).toHaveLength(1)
+  })
+
+  it("says where to write the alias in a configuration it cannot edit", async () => {
+    const app = nuxtApp(
+      "const config = { css: [] }\n\nexport default defineNuxtConfig(config)\n"
+    )
+    const { text } = await run(app)
+    expect(text).toContain(
+      'by hand: app: nuxt.config.ts: add alias: { "@workspace/ui": fileURLToPath(new URL("../../packages/ui/src", import.meta.url)) }, with import { fileURLToPath } from "node:url", so Nuxt maps the package in the tsconfigs it writes\n'
+    )
+    expect(read(app, ".nuxt/tsconfig.app.json")).toBe(PREPARED)
+  })
+
+  it("never writes into a tsconfig a framework generates, and says where the mapping goes", async () => {
+    // SvelteKit 2: the root tsconfig extends what svelte-kit sync writes, $lib's paths in it.
+    const generated = JSON.stringify({
+      compilerOptions: {
+        paths: { $lib: ["../src/lib"], "$lib/*": ["../src/lib/*"] },
+      },
+    })
+    const { app } = turborepo({
+      "tsconfig.json": JSON.stringify({
+        extends: "./.svelte-kit/tsconfig.json",
+        compilerOptions: { strict: true },
+      }),
+      ".svelte-kit/tsconfig.json": generated,
+    })
+    const { text } = await run(app)
+    expect(text).toContain(
+      'by hand: app: .svelte-kit/tsconfig.json: its framework writes it again, so map "@workspace/ui/*": ["../../packages/ui/src/*"] where the framework reads aliases (SvelteKit: kit.alias in svelte.config.js), not in it\n'
+    )
+    expect(read(app, ".svelte-kit/tsconfig.json")).toBe(generated)
+  })
+})

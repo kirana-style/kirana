@@ -30,7 +30,10 @@ updates:
       - dependency-name: "vitest"
       - dependency-name: "@vitest/coverage-v8"
       # The plugins' types meet the rolldown Vite+ bundles: a newer rolldown's output types no longer
-      # match it (rolldown 1.4 added `immutable`), so it too moves with `vite-plus`.
+      # match it (rolldown 1.4 added `immutable`; Vite+ 1.9 bundles 1.3.4), so it too moves with
+      # `vite-plus`. With each Vite+ upgrade, set the root catalog's `rolldown` to the version that
+      # release bundles, `npm view @voidzero-dev/vite-plus-core@<version> bundledVersions.rolldown`
+      # (the `vite` alias names that version), then `vp check`. Never ahead of it.
       - dependency-name: "rolldown"
       # The parity test runs Oxlint itself; it stays at the version Vite+ bundles.
       - dependency-name: "oxlint"

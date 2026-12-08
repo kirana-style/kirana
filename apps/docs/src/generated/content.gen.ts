@@ -2252,6 +2252,11 @@ export const PAGES: readonly PageMeta[] = [
         "level": 2
       },
       {
+        "id": "in-a-workspace",
+        "text": "In a workspace",
+        "level": 2
+      },
+      {
         "id": "next",
         "text": "Next",
         "level": 2
