@@ -310,6 +310,12 @@ describe("KF-148 the icons @lucide/angular draws", () => {
 
 describe("KF-184 inlined icons read a few at a time, again after a failure, within a deadline", () => {
   const X = dataUrl("lucide", "XIcon")
+  /** The message a promise rejects with; one that resolves fails the test. */
+  const messageOf = (promise: Promise<unknown>) =>
+    promise.then(
+      () => expect.fail("resolved"),
+      (error: Error) => error.message
+    )
 
   it("makes a request again after a network error, a 429 or a 5xx, then answers", async () => {
     for (const failure of [
@@ -344,12 +350,15 @@ describe("KF-184 inlined icons read a few at a time, again after a failure, with
     ).rejects.toThrow(`${X}: answered 502 (${ATTEMPTS} attempts)`)
     expect(seen).toHaveLength(ATTEMPTS)
     const missing: string[] = []
-    await expect(
-      fetchInlineIcons("lucide", ["XIcon"], {
-        fetch: served({}, missing),
-        retryDelay: 0,
-      })
-    ).rejects.toThrow(new RegExp(`${X}: answered 404$`))
+    // The message compared as text, not as a pattern built from the address.
+    expect(
+      await messageOf(
+        fetchInlineIcons("lucide", ["XIcon"], {
+          fetch: served({}, missing),
+          retryDelay: 0,
+        })
+      )
+    ).toBe(`${X}: answered 404`)
     expect(missing).toHaveLength(1)
   })
 
@@ -387,17 +396,15 @@ describe("KF-184 inlined icons read a few at a time, again after a failure, with
         }),
         { status: 200 }
       )) as typeof fetch
-    await expect(
+    const message = await messageOf(
       fetchInlineIcons("lucide", ["XIcon"], {
         fetch: stalled,
         timeout: 20,
         retryDelay: 0,
       })
-    ).rejects.toThrow(
-      new RegExp(
-        `^${X.replaceAll(".", "\\.")}: could not be fetched: .+ \\(${ATTEMPTS} attempts\\)$`
-      )
     )
+    expect(message.startsWith(`${X}: could not be fetched: `)).toBe(true)
+    expect(message.endsWith(` (${ATTEMPTS} attempts)`)).toBe(true)
   })
 
   it(`runs at most ${AT_ONCE} requests at once, and reads every icon`, async () => {
