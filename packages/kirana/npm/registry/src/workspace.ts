@@ -10,7 +10,7 @@
 import { existsSync } from "node:fs"
 import path from "node:path"
 
-import { readPackage, readTsconfig } from "@kirana-style/compiler"
+import { addImport, readPackage, readTsconfig } from "@kirana-style/compiler"
 
 import { aliasDirectory, pathsOf } from "./project.ts"
 import type { ReadFile } from "./project.ts"
@@ -72,21 +72,92 @@ const relative = (from: string, to: string) =>
   path.relative(from, to).split(path.sep).join("/")
 
 /**
+ * Where a framework writes its tsconfigs again (`nuxt prepare`, `svelte-kit sync`, `astro sync`),
+ * and installed packages: an entry written into a tsconfig there is gone at the next run (KF-183).
+ */
+const GENERATED = /(^|\/)(\.nuxt|\.svelte-kit|\.astro|\.output|node_modules)\//
+
+/** The generated tsconfig the project's `paths` are in, which `init` must not edit (KF-183). */
+function generatedPaths(files: PlannedFiles): string | undefined {
+  const found = pathsOf(path.join(files.root, "tsconfig.json"), files.absolute)
+  const file = found && relative(files.root, found.file)
+  return file !== undefined && GENERATED.test(file) ? file : undefined
+}
+
+/**
  * The tsconfig that takes a new `paths` entry: the one holding the project's `paths`, else the first
- * of `tsconfig.json` and the files it references that has compiler options.
+ * of `tsconfig.json` and the files it references that has compiler options; never one a framework
+ * generates (KF-183).
  */
 export function tsconfigOf(files: PlannedFiles): string | undefined {
   const found = pathsOf(path.join(files.root, "tsconfig.json"), files.absolute)
-  if (found) return relative(files.root, found.file)
+  if (found) {
+    const file = relative(files.root, found.file)
+    return GENERATED.test(file) ? undefined : file
+  }
   const references = [
     ...(files.read("tsconfig.json") ?? "").matchAll(/"path"\s*:\s*"([^"]+)"/g),
   ].map((match) => {
     const target = path.posix.normalize(match[1]!)
     return target.endsWith(".json") ? target : `${target}/tsconfig.json`
   })
-  return ["tsconfig.json", ...references].find((file) =>
-    /"compilerOptions"\s*:\s*\{/.test(files.read(file) ?? "")
+  return ["tsconfig.json", ...references].find(
+    (file) =>
+      !GENERATED.test(file) &&
+      /"compilerOptions"\s*:\s*\{/.test(files.read(file) ?? "")
   )
+}
+
+/** Nuxt's configuration, where an app's aliases go: Nuxt writes them into `.nuxt`'s tsconfigs. */
+const NUXT_CONFIGS = [
+  "nuxt.config.ts",
+  "nuxt.config.mts",
+  "nuxt.config.js",
+  "nuxt.config.mjs",
+]
+
+/**
+ * `alias` maps the package to its source in a Nuxt app's configuration (KF-183): `nuxt prepare` puts
+ * every alias in the tsconfigs it writes into `.nuxt`, and Nuxt gives them to Vite, where a `paths`
+ * entry written into `.nuxt` is gone at the next `nuxt prepare`. An alias of that name already there
+ * (a template's) is left as it is; false where the app is not Nuxt's.
+ */
+/** `text` as a regular expression matches it: every character a pattern reads, backslash included. */
+const literal = (text: string) => text.replace(/[\\^$.*+?()[\]{}|/-]/g, "\\$&")
+
+function nuxtAlias(
+  files: PlannedFiles,
+  name: string,
+  source: string,
+  report: string[],
+  manual: string[]
+): boolean {
+  const config = NUXT_CONFIGS.find((file) => files.read(file) !== undefined)
+  if (config === undefined) return false
+  const text = files.read(config)!
+  if (new RegExp(`["']${literal(name)}["']\\s*:`).test(text)) return true
+  const entry = `"${name}": fileURLToPath(new URL("${source}", import.meta.url))`
+  const alias = /\balias\s*:\s*\{/
+  const nuxt = /defineNuxtConfig\(\s*\{/
+  if (!alias.test(text) && !nuxt.test(text)) {
+    manual.push(
+      `${config}: add alias: { ${entry} }, with import { fileURLToPath } from "node:url", so Nuxt maps the package in the tsconfigs it writes`
+    )
+    return true
+  }
+  const edited = alias.test(text)
+    ? text.replace(alias, (open) => `${open} ${entry},`)
+    : text.replace(nuxt, (open) => `${open}\n  alias: { ${entry} },`)
+  files.write(
+    config,
+    /\bfileURLToPath\b[^;\n]*from\s*["']node:url["']/.test(edited)
+      ? edited
+      : addImport(edited, 'import { fileURLToPath } from "node:url"')
+  )
+  report.push(
+    `${config}: alias "${name}": ${source}, which nuxt prepare writes into .nuxt's tsconfigs`
+  )
+  return true
 }
 
 /**
@@ -111,6 +182,17 @@ function mapAlias(
     // Not mapped: below.
   }
   const entry = `"${pattern}": ["${target}"]`
+  // Where the framework writes its tsconfigs itself (KF-183): Nuxt's alias, else a step by hand.
+  const name = pattern.slice(0, -"/*".length)
+  if (nuxtAlias(files, name, target.slice(0, -"/*".length), report, manual))
+    return false
+  const generated = generatedPaths(files)
+  if (generated !== undefined) {
+    manual.push(
+      `${generated}: its framework writes it again, so map ${entry} where the framework reads aliases (SvelteKit: kit.alias in svelte.config.js), not in it`
+    )
+    return false
+  }
   const file = tsconfigOf(files)
   if (file === undefined) {
     if (app === undefined) {

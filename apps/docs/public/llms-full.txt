@@ -5942,6 +5942,29 @@ import { htmlStyles } from "@/lib/kirana/document"
   app's root (`~~/../../packages/ui/src/components/reset.css`): Nuxt resolves its
   `css` itself, without the package's alias, and a relative entry does not reach.
 
+## In a workspace
+
+With the components in a package of the workspace
+(`kirana-style ui init --workspace packages/ui`), the app imports them by the
+package's name. `init` maps that name in `nuxt.config.ts`:
+
+```ts file="apps/web/nuxt.config.ts"
+import { fileURLToPath } from "node:url"
+
+export default defineNuxtConfig({
+  alias: {
+    "@workspace/ui": fileURLToPath(
+      new URL("../../packages/ui/src", import.meta.url)
+    ),
+  },
+})
+```
+
+Nuxt writes every alias into the tsconfigs it generates in `.nuxt`, and gives it
+to Vite. An entry written into those tsconfigs themselves would be gone the next
+time Nuxt prepares the project, so `init` never edits a file there. An alias of
+the package's name already in the configuration is left as it is.
+
 ## Next
 
 - [Your first component](/docs/start/first-component): a button with a hover state
@@ -12771,6 +12794,10 @@ package a Kirana project and wires the app to it:
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/ui` | `kirana.config.ts` with the `ui` settings and the design system's configuration; `"@workspace/ui/*": ["./src/*"]` in its tsconfig, or a tsconfig with the app's JSX options; the components, their packages and the lockfile |
 | `apps/web`    | Kirana's own setup; `ui.workspace` and the same configuration in its `kirana.config.ts`; `"@workspace/ui/*": ["../../packages/ui/src/*"]` in its tsconfig, read by Vite; the reset and the `<html>` styles in its entry      |
+
+A tsconfig a framework generates is never edited: a Nuxt app gets the package as
+an alias in its Nuxt configuration instead, which Nuxt writes into the tsconfigs
+it generates and gives Vite ([Nuxt](/docs/frameworks/nuxt#in-a-workspace)).
 
 ```ts file="apps/web/kirana.config.ts"
 import { defineConfig } from "@kirana-style/core/config"

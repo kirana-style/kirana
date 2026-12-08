@@ -349,6 +349,10 @@ package a Kirana project and wires the app to it:
 | `packages/ui` | `kirana.config.ts` with the `ui` settings and the design system's configuration; `"@workspace/ui/*": ["./src/*"]` in its tsconfig, or a tsconfig with the app's JSX options; the components, their packages and the lockfile |
 | `apps/web`    | Kirana's own setup; `ui.workspace` and the same configuration in its `kirana.config.ts`; `"@workspace/ui/*": ["../../packages/ui/src/*"]` in its tsconfig, read by Vite; the reset and the `<html>` styles in its entry      |
 
+A tsconfig a framework generates is never edited: a Nuxt app gets the package as
+an alias in its Nuxt configuration instead, which Nuxt writes into the tsconfigs
+it generates and gives Vite ([Nuxt](/docs/frameworks/nuxt#in-a-workspace)).
+
 ```ts file="apps/web/kirana.config.ts"
 import { defineConfig } from "@kirana-style/core/config"
 import { installConfig } from "../../packages/ui/src/lib/kirana/kirana.ts"

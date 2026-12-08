@@ -2497,6 +2497,14 @@ the implementation tracker names its evidence.
   there and one package can serve several apps. The app's build still compiles the package's files
   with the app's configuration, one per build; spreading the same design-system configuration in
   both keeps the two readings equal without a configuration per file.
+- **Amended (2026-12-08, KF-183):** the app's `paths` went into the first tsconfig with compiler
+  options, which in a Nuxt app is `.nuxt/tsconfig.app.json`: `nuxt prepare` writes it again without
+  the entry, and `nuxt typecheck` then failed on every import of the package. `init` never edits a
+  tsconfig under a folder a framework generates (`.nuxt`, `.svelte-kit`, `.astro`, `.output`,
+  `node_modules`). A Nuxt app gets the package as `alias` in `nuxt.config.*`, which Nuxt puts into
+  every tsconfig it writes and gives Vite; elsewhere the step is reported by hand. Trade-off: until
+  `nuxt prepare` runs again (the app's `postinstall`, `dev`, `build`), TypeScript and Kirana do not
+  resolve the alias.
 - **Trade-off:** the package must exist with a name before `init`; the app's `ui` holds `workspace`
   alone, and a package never names another. A configuration option the app sets beyond the design
   system's (a class prefix, `libraries`) applies to the package's files in the app's build and not in

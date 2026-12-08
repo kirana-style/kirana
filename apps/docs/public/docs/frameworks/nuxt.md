@@ -83,6 +83,29 @@ import { htmlStyles } from "@/lib/kirana/document"
   app's root (`~~/../../packages/ui/src/components/reset.css`): Nuxt resolves its
   `css` itself, without the package's alias, and a relative entry does not reach.
 
+## In a workspace
+
+With the components in a package of the workspace
+(`kirana-style ui init --workspace packages/ui`), the app imports them by the
+package's name. `init` maps that name in `nuxt.config.ts`:
+
+```ts file="apps/web/nuxt.config.ts"
+import { fileURLToPath } from "node:url"
+
+export default defineNuxtConfig({
+  alias: {
+    "@workspace/ui": fileURLToPath(
+      new URL("../../packages/ui/src", import.meta.url)
+    ),
+  },
+})
+```
+
+Nuxt writes every alias into the tsconfigs it generates in `.nuxt`, and gives it
+to Vite. An entry written into those tsconfigs themselves would be gone the next
+time Nuxt prepares the project, so `init` never edits a file there. An alias of
+the package's name already in the configuration is left as it is.
+
 ## Next
 
 - [Your first component](/docs/start/first-component): a button with a hover state
