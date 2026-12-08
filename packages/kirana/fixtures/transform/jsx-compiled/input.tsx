@@ -22,6 +22,7 @@ export function Elements(props) {
       _jsx("div", { sx: empty, id: "empty" }),
       _jsx("div", { className: "a", sx: root, style: { color: "red" } }),
       _jsx("div", { className: props.className, sx: root, style: props.style, "data-x": "1" }),
+      _jsx("div", { className: "m", sx: root, onClick() {} }),
       _jsx("div", { ...props, sx: root, className: "late" }),
       _jsx("svg", { sx: css({ fill: "red" }) }),
       jsxDEV("p", { sx: root, children: "dev" }, undefined, false, {}, this),

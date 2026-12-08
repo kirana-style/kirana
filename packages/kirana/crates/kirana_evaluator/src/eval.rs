@@ -12,9 +12,9 @@ use kirana_ir::{
 use kirana_shared::FxHashMap;
 use oxc_ast::AstKind;
 use oxc_ast::ast::{
-    Argument, ArrayExpressionElement, ArrowFunctionBody, ArrowFunctionExpression, BindingPattern, ChainElement,
-    Expression, Function, FunctionBody, IdentifierReference, ModuleExportName, ObjectExpression, ObjectPropertyKind,
-    PropertyKey, PropertyKind, ReturnStatement, Statement, StringLiteral, TemplateElement,
+    Argument, ArrayExpressionElement, ArrayPatternElement, ArrowFunctionBody, ArrowFunctionExpression, BindingPattern,
+    ChainElement, Expression, Function, FunctionBody, IdentifierReference, ModuleExportName, ObjectExpression,
+    ObjectPropertyKind, PropertyKey, ReturnStatement, Statement, StringLiteral, TemplateElement,
 };
 use oxc_ast_visit::Visit;
 use oxc_semantic::SymbolId;
@@ -47,20 +47,19 @@ fn written_out<'e, 'a>(expression: &'e Expression<'a>, roots: &mut Vec<&'e Ident
             bound_read(&member.object, roots) && written_out(&member.expression, roots)
         }
         Expression::ObjectExpression(object) => object.properties.iter().all(|property| match property {
+            // oxc 0.161 gives methods, getters and setters a variant of their own.
             ObjectPropertyKind::ObjectProperty(property) => {
-                property.kind == PropertyKind::Init
-                    && !property.method
-                    && match &property.key {
-                        PropertyKey::StaticIdentifier(_)
-                        | PropertyKey::StaticStringLiteral(_)
-                        | PropertyKey::StaticNumericLiteral(_)
-                        | PropertyKey::StringLiteral(_)
-                        | PropertyKey::NumericLiteral(_) => true,
-                        key => key.as_expression().is_some_and(|key| written_out(key, roots)),
-                    }
-                    && written_out(&property.value, roots)
+                let key = match &property.key {
+                    PropertyKey::StaticIdentifier(_)
+                    | PropertyKey::StaticStringLiteral(_)
+                    | PropertyKey::StaticNumericLiteral(_)
+                    | PropertyKey::StringLiteral(_)
+                    | PropertyKey::NumericLiteral(_) => true,
+                    key => key.as_expression().is_some_and(|key| written_out(key, roots)),
+                };
+                key && written_out(&property.value, roots)
             }
-            ObjectPropertyKind::SpreadProperty(_) => false,
+            ObjectPropertyKind::MethodProperty(_) | ObjectPropertyKind::SpreadProperty(_) => false,
         }),
         _ => false,
     }
@@ -616,10 +615,10 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                                 });
                             }
                         },
+                        ObjectPropertyKind::MethodProperty(_) => {
+                            return Value::unknown("object with methods or accessors");
+                        }
                         ObjectPropertyKind::ObjectProperty(property) => {
-                            if property.kind != PropertyKind::Init || property.method {
-                                return Value::unknown("object with methods or accessors");
-                            }
                             let key = match &property.key {
                                 PropertyKey::StaticIdentifier(name) => Key::Str(Arc::from(name.name.as_str())),
                                 PropertyKey::StaticStringLiteral(literal) => match literal.value.as_str() {
@@ -1056,7 +1055,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                     Value::Array(items) => items.get(index).cloned().unwrap_or(Value::Undefined),
                     _ => Value::unknown("pattern"),
                 };
-                element.as_ref().and_then(|element| self.destructure(element, inner, symbol))
+                element.as_binding_pattern().and_then(|element| self.destructure(element, inner, symbol))
             }),
         }
     }
@@ -1428,10 +1427,8 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                         ObjectPropertyKind::SpreadProperty(spread) => {
                             Some((ExprKey::Spread, self.lower(&spread.argument, params)?))
                         }
+                        ObjectPropertyKind::MethodProperty(_) => None,
                         ObjectPropertyKind::ObjectProperty(property) => {
-                            if property.kind != PropertyKind::Init || property.method {
-                                return None;
-                            }
                             let key = match &property.key {
                                 PropertyKey::StaticIdentifier(name) => {
                                     let name: Arc<str> = Arc::from(name.name.as_str());
@@ -1539,12 +1536,12 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                 (BindingPattern::ArrayPattern(pattern), 0) if pattern.rest.is_none() => {
                     for (index, element) in pattern.elements.iter().enumerate() {
                         match element {
-                            None => {}
-                            Some(BindingPattern::BindingIdentifier(identifier)) => {
+                            ArrayPatternElement::Elision(_) => {}
+                            ArrayPatternElement::BindingIdentifier(identifier) => {
                                 scope.push(identifier.symbol_id.get());
                                 slots.push(Slot::ItemAt(index));
                             }
-                            Some(_) => return None,
+                            _ => return None,
                         }
                     }
                 }

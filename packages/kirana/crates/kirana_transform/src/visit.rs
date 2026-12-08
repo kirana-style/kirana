@@ -334,6 +334,8 @@ impl<'e, 'p, 'a, 'c> Rewriter<'e, 'p, 'a, 'c> {
                         Piece::Text(")?.style".into()),
                     ]);
                 }
+                // A method, getter or setter (its own variant since oxc 0.161) is kept as written.
+                ObjectPropertyKind::MethodProperty(method) => kept.push(sp(method.span)),
                 ObjectPropertyKind::ObjectProperty(property) => match property_name(&property.key) {
                     Some("sx") => {}
                     Some(name) if !property.key.is_computed() && carries(name, class) => {
