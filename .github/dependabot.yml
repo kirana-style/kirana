@@ -46,8 +46,9 @@ updates:
       - dependency-name: "emnapi"
       - dependency-name: "@emnapi/*"
       - dependency-name: "@napi-rs/wasm-runtime"
-      # 3.10.12 compiles C with its cross toolchain's gcc 4.8 on a native linux-x64-gnu build, which
-      # rejects mimalloc's `-Wno-error=date-time`; 3.10.9 left C to the system compiler.
+      # The CLI writes the WASI loaders, so it moves with them. Since 3.10.12 it also names its
+      # cross toolchain's gcc 4.8 for a native linux gnu build, which rejects mimalloc's
+      # `-Wno-error=date-time`; `npm/compiler/scripts/build-native.ts` sets the runner's `cc` instead.
       - dependency-name: "@napi-rs/cli"
       # The Ark UI states vocabulary is generated from it, at the Zag version Ark UI depends on
       # (npm/states/README.md): it moves by hand with `@ark-ui/react`, and `gen:states` with it.
