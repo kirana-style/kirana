@@ -2163,13 +2163,13 @@ Decisions adopted while building M0 and M1.
 
 ### D-118 — Imports the compiler folded away are removed
 
-- **Status:** Accepted (2026-11-02).
+- **Status:** Accepted (2026-11-02). Amended 2026-11-29 and 2026-12-09.
 - **Decision:** the rewrite removes an import when every read of its bindings is inside code the
   compiler replaced and wrote none of back, and the module it names can go unloaded along with
   everything that module loads:
   - loading each does nothing but declare values: every top-level statement is an import or
-    re-export, a declaration whose initializers call nothing but Kirana's API, a function, a type or
-    an empty statement. A cycle, an installed package Kirana does not evaluate and a module that does
+    re-export, a declaration whose initializers call nothing but Kirana's API and what their author
+    marked `/* @__PURE__ */`, a function, a type or an empty statement. A cycle, an installed package Kirana does not evaluate and a module that does
     not resolve count as acting;
   - compiling each adds nothing to the build: no diagnostic, rule, variable declaration, relation,
     anchor or class. Kirana compiles it for the answer without recording it, once a session and again
@@ -2208,6 +2208,16 @@ Decisions adopted while building M0 and M1.
   it named in kirana-ui's site (70 KB in a chunk every page loads) after its styles had become class
   strings. A declaration holding a compiled style stays: it is a class string a bundler drops, and its
   handle is what puts the style in the build.
+- **Amended (2026-12-09):** a call or `new` its author marked `/* @__PURE__ */` (or `#__PURE__`)
+  only builds its value, as a bundler reads the mark, when its callee and arguments do not act
+  either, so a module whose calls are all so marked can go unloaded. Before, any call but Kirana's
+  made a module act. kirana-ui's states module re-exports a separator's states from its
+  configuration, which walks the vocabularies in one call marked pure for the bundler; every style
+  module reading a state kept its import, and with it every vocabulary, on every page of its site:
+  a page reading one state from one style module shipped 75,270 bytes of them minified, 88 without.
+  The mark is the author's promise, which a bundler already keeps by dropping the call unread; a
+  marked call that does act goes with its module. A function marked `/* @__NO_SIDE_EFFECTS__ */` is
+  not read: each of its calls needs the mark.
 - **Elaborated in:** [10-compiler-architecture](./10-compiler-architecture.md#source-rewrite).
 
 ### D-119 — A component's physical side that beats a caller's logical one is reported
