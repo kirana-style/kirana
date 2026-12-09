@@ -3,6 +3,10 @@
     // Linting and formatting (oxlint + oxfmt)
     "oxc.oxc-vscode",
 
+    // Kirana: hovers, inlay summaries, diagnostics and `trace` in the editor; settings.json points
+    // it at this workspace's engine (`kirana.server.path`)
+    "kirana-style.kirana",
+
     // TypeScript 7 language client, served by tsrs (see settings.json)
     "TypeScriptTeam.native-preview"
 
@@ -15,9 +19,9 @@
     "esbenp.prettier-vscode",
     "dbaeumer.vscode-eslint",
 
-    // Styling is StyleX now. The Tailwind extension would report every style
-    // object as an unknown class and offer completions for a framework that is
-    // no longer installed.
+    // Styling is Kirana. The Tailwind extension would report every style object
+    // as an unknown class and offer completions for a framework that is not
+    // installed.
     "bradlc.vscode-tailwindcss"
   ]
 }

@@ -30,11 +30,6 @@
   "javascript.preferences.quoteStyle": "double",
   "typescript.preferences.importModuleSpecifier": "non-relative",
 
-  // ─── StyleX ───────────────────────────────────────────────────────────────────
-  // There is no editor extension to configure: styles are ordinary typed objects,
-  // so token autocomplete and "go to definition" come from TypeScript itself.
-  // Variable definitions live in `.stylex.ts` files, which are plain TypeScript.
-
   // ─── Read-only generated files ────────────────────────────────────────────────
   "files.readonlyInclude": {
     "**/routeTree.gen.ts": true,
