@@ -9,18 +9,17 @@ import {
 
 import { accent, tint } from "@workspace/docs-ui/accent.ts"
 import { Button } from "@workspace/ui/components/button"
-import { theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   lineHeight,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
-import { framed } from "@/components/site/framed-card"
+import { Vista } from "@/components/bloom/vista"
 import { EditorScene } from "@/components/home/editor"
 import { Choices } from "@/components/home/flexible"
 import { Faq } from "@/components/site/faq"
@@ -87,12 +86,13 @@ const styles = {
     display: "grid",
     gridTemplateRows: "16rem auto",
     margin: 0,
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: theme.border,
-    backgroundColor: theme.card,
   }),
-  panelCopy: css({ display: "grid", gap: spacing[1], padding: spacing[5] }),
+  panelCopy: css({
+    display: "grid",
+    gap: spacing[1],
+    paddingBlock: spacing[4],
+    paddingInline: spacing[1],
+  }),
   panelTitle: css({
     fontSize: fontSize.lg,
     lineHeight: lineHeight.lg,
@@ -228,32 +228,21 @@ function WhyPage() {
         title="A compiler moves the work to the build"
         lede="The same style objects, read at build time instead of while rendering."
       >
-        <div sx={styles.figure}>
-          <figure sx={[framed.inset, styles.panel]}>
-            <div sx={framed.picture}>
-              <RuntimeArt />
-            </div>
-            <figcaption sx={styles.panelCopy}>
-              <span sx={styles.panelTitle}>While rendering</span>
-              <span sx={styles.panelText}>
-                Each component turns its styles into a rule and inserts it, in
-                every browser, on every render that needs one.
-              </span>
-            </figcaption>
-          </figure>
-          <figure sx={[framed.inset, styles.panel]}>
-            <div sx={framed.picture}>
-              <BuildArt />
-            </div>
-            <figcaption sx={styles.panelCopy}>
-              <span sx={styles.panelTitle}>At build time</span>
-              <span sx={styles.panelText}>
-                The compiler reads every module once and writes one stylesheet;
-                the browser only applies class names.
-              </span>
-            </figcaption>
-          </figure>
-        </div>
+        <Vista
+          time="ember"
+          items={[
+            {
+              art: <RuntimeArt />,
+              title: "While rendering",
+              text: "Each component turns its styles into a rule and inserts it, in every browser, on every render that needs one.",
+            },
+            {
+              art: <BuildArt />,
+              title: "At build time",
+              text: "The compiler reads every module once and writes one stylesheet; the browser only applies class names.",
+            },
+          ]}
+        />
         <div sx={styles.prose}>
           <p>
             Nothing about styling happens in the browser except applying class

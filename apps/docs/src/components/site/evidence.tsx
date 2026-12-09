@@ -7,10 +7,9 @@ import { css } from "@kirana-style/core"
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
 
 import { accent } from "@workspace/docs-ui/accent.ts"
-import { Icon } from "@workspace/ui/primitives/icon"
-import { radius, theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import { radius, theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -19,7 +18,7 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import { THEN_AND_NOW } from "@/data/claims"
 import { familyIcon } from "@/data/diagnostic-families"
@@ -79,13 +78,8 @@ const styles = {
   // The diagnostics, one cell per family, split by 1px gutters.
   families: css({
     display: "grid",
-    gap: "1px",
-    overflow: "hidden",
-    borderRadius: radius.xl,
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: theme.border,
-    backgroundColor: theme.border,
+    // Quiet tiles with air between them: no frame and no rules.
+    gap: spacing["1.5"],
     gridTemplateColumns: {
       base: "repeat(2, minmax(0, 1fr))",
       [breakpoint.md]: "repeat(5, minmax(0, 1fr))",
@@ -98,6 +92,7 @@ const styles = {
     columnGap: spacing[3],
     rowGap: spacing[1],
     padding: spacing[4],
+    borderRadius: "0.75rem",
     backgroundColor: theme.card,
   }),
   familyIcon: css({
@@ -113,11 +108,12 @@ const styles = {
     gridColumn: "2",
     gridRow: "1",
     justifySelf: "end",
-    fontFamily: fontFamily.numeric,
+    fontFamily: fontFamily.sans,
     fontSize: fontSize["2xl"],
     lineHeight: lineHeight["2xl"],
-    fontWeight: fontWeight.semibold,
-    color: accent.base,
+    fontWeight: fontWeight.light,
+    letterSpacing: "-0.03em",
+    color: theme.foreground,
   }),
   familyName: css({
     gridColumn: "1 / -1",

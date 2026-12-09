@@ -1373,26 +1373,26 @@
     "libraries": {
       "ui": {
         "css": {
-          "raw": 48652,
-          "gzip": 12470,
-          "brotli": 10889
+          "raw": 78807,
+          "gzip": 17255,
+          "brotli": 14957
         },
         "js": {
-          "raw": 192246,
-          "gzip": 43492,
-          "brotli": 35304
+          "raw": 199544,
+          "gzip": 39932,
+          "brotli": 31838
         }
       },
       "docs-ui": {
         "css": {
-          "raw": 16878,
-          "gzip": 5173,
-          "brotli": 4497
+          "raw": 42201,
+          "gzip": 10629,
+          "brotli": 9220
         },
         "js": {
-          "raw": 97223,
-          "gzip": 26752,
-          "brotli": 22552
+          "raw": 287569,
+          "gzip": 77065,
+          "brotli": 62480
         }
       }
     },

@@ -196,6 +196,9 @@ describe("plainInstall", () => {
         "```",
       ].join("\n")
     )
+    expect(plainInstall('<!-- ::install script="lint" -->')).toContain(
+      "# npm\nnpm run lint\n# pnpm\npnpm lint"
+    )
     expect(plainInstall('<!-- ::install exec="tool check" -->')).toContain(
       "# pnpm\npnpm exec tool check\n# yarn\nyarn tool check\n# bun\nbunx tool check\n# vp\nvp exec tool check"
     )
@@ -203,6 +206,27 @@ describe("plainInstall", () => {
 })
 
 describe("installLines", () => {
+  it("installs the lockfile, scaffolds with create, and runs several commands and scripts", () => {
+    expect(
+      installLines("pnpm", {
+        install: true,
+        create: "vite-plus my-app",
+        run: "a init; b check",
+        script: "lint build",
+      })
+    ).toEqual([
+      "pnpm install",
+      "pnpm create vite-plus my-app",
+      "pnpm dlx a init",
+      "pnpm dlx b check",
+      "pnpm lint",
+      "pnpm build",
+    ])
+    expect(installLines("npm", { create: "vite-plus my-app" })).toEqual([
+      "npm create vite-plus@latest -- my-app",
+    ])
+  })
+
   it("gives Deno each package as an npm: specifier", () => {
     expect(installLines("deno", { packages: "x y", dev: "z" })).toEqual([
       "deno add npm:x npm:y",

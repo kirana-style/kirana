@@ -21,15 +21,12 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@workspace/ui/components/accordion"
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@workspace/ui/components/toggle-group"
-import { Icon } from "@workspace/ui/primitives/icon"
-import { VisuallyHidden } from "@workspace/ui/primitives/visually-hidden"
-import { alpha, theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { Tabs } from "@workspace/ui/components/tabs"
+import { SwitchList, SwitchTab } from "@workspace/docs-ui/kit/switch.tsx"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import { VisuallyHidden } from "@workspace/docs-ui/kit/visually-hidden"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -38,9 +35,9 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
-import { KiranaMark } from "@/brand/kirana-mark-svg"
+import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
 import { DocsLink } from "@/components/docs-link"
 import { More } from "@/components/page-section"
 import { Accent, Page, PageHero, PageSection } from "@/components/site/page"
@@ -70,6 +67,31 @@ const COLUMNS = {
 }
 
 const styles = {
+  // Above the table: how to read a cell, and on a narrow screen the tool beside Kirana.
+  above: css({
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    columnGap: spacing[8],
+    rowGap: spacing[4],
+  }),
+  key: css({
+    display: "flex",
+    flexWrap: "wrap",
+    columnGap: spacing[6],
+    rowGap: spacing[2],
+    margin: 0,
+    padding: 0,
+    listStyleType: "none",
+    fontSize: fontSize.sm,
+    lineHeight: "1.5",
+  }),
+  keyItem: css({
+    display: "inline-flex",
+    alignItems: "center",
+    gap: spacing[2],
+  }),
   picker: css({
     display: { base: "flex", [breakpoint.lg]: "none" },
     flexWrap: "wrap",
@@ -133,15 +155,27 @@ const styles = {
     color: theme.mutedForeground,
   }),
   // A group of questions: its name across the table, with room above it.
+  // A group's name sits in the question's column, so Kirana's band runs through it unbroken.
   group: css({
-    gridColumn: "1 / -1",
+    display: "flex",
+    alignItems: "baseline",
+    gap: spacing[3],
     paddingBlockStart: spacing[10],
     paddingBlockEnd: spacing[3],
     fontFamily: fontFamily.heading,
     fontSize: fontSize["2xl"],
     lineHeight: lineHeight["2xl"],
-    letterSpacing: "-0.01em",
+    fontWeight: fontWeight.medium,
+    letterSpacing: "-0.02em",
     color: theme.foreground,
+    whiteSpace: { base: "normal", [breakpoint.lg]: "nowrap" },
+  }),
+  groupCount: css({
+    fontFamily: fontFamily.mono,
+    fontSize: "0.6875rem",
+    fontWeight: fontWeight.normal,
+    letterSpacing: 0,
+    color: theme.mutedForeground,
   }),
   question: css({
     display: "grid",
@@ -173,8 +207,18 @@ const styles = {
     fontSize: fontSize.sm,
     lineHeight: "1.5",
   }),
-  // Kirana's column: a quiet band down the table.
-  ours: css({ backgroundColor: alpha.muted50 }),
+  // Kirana's column: a quiet band down the table, closed at both ends like a tile.
+  ours: css({ backgroundColor: theme.muted }),
+  oursTop: css({
+    borderStartStartRadius: "0.875rem",
+    borderStartEndRadius: "0.875rem",
+  }),
+  oursEnd: css({
+    borderEndStartRadius: "0.875rem",
+    borderEndEndRadius: "0.875rem",
+  }),
+  // The last row of the table has no line under it: the band's rounded end closes it.
+  lastRow: css({ borderBlockEndWidth: 0 }),
   // A column the narrow table leaves out; every column shows from `lg` up.
   wideOnly: css({ display: { base: "none", [breakpoint.lg]: "grid" } }),
   verdict: css({
@@ -204,7 +248,7 @@ const styles = {
     },
   }),
   detailsLabel: css({
-    paddingBlockStart: spacing[3],
+    paddingBlockStart: { base: 0, [breakpoint.lg]: spacing[3] },
     fontFamily: fontFamily.mono,
     fontSize: textSize.label,
     lineHeight: textLeading.label,
@@ -239,14 +283,23 @@ const styles = {
     color: theme.mutedForeground,
     textDecorationLine: { base: "none", ":hover": "underline" },
   }),
+  // The two notes under the sources, side by side under one hairline.
   legend: css({
     display: "grid",
-    gap: spacing[2],
-    maxWidth: "48rem",
+    gap: { base: spacing[5], [breakpoint.lg]: spacing[10] },
+    gridTemplateColumns: {
+      base: "minmax(0, 1fr)",
+      [breakpoint.lg]: "14rem minmax(0, 1fr) minmax(0, 1fr)",
+    },
+    paddingBlockStart: spacing[6],
+    borderBlockStartWidth: "1px",
+    borderBlockStartStyle: "solid",
+    borderBlockStartColor: theme.border,
     fontSize: fontSize.sm,
     lineHeight: "1.65",
     color: theme.mutedForeground,
   }),
+  legendNote: css({ display: "grid", gap: spacing[3], alignContent: "start" }),
 }
 
 /** A tool's logo: Kirana's mark or its brand logo; nothing for a column with no logo. */
@@ -257,7 +310,7 @@ function ToolLogo({ tool }: { tool: (typeof TOOLS)[number] }) {
       {tool.logo ? (
         <BrandIcon icon={SVGL[tool.logo]} size="1.5rem" />
       ) : (
-        <KiranaMark title={null} sx={styles.mark} />
+        <KiranaMark variant="blue" title={null} sx={styles.mark} />
       )}
     </span>
   )
@@ -329,6 +382,9 @@ function Details({ row }: { row: Row }) {
   )
 }
 
+/** The table's last row, where Kirana's band ends. */
+const LAST = GROUPED.at(-1)!.rows.at(-1)!
+
 function ComparePage() {
   // On a narrow screen: Kirana, and the one tool picked here.
   const [other, setOther] = useState<Tool>("stylex")
@@ -354,24 +410,37 @@ function ComparePage() {
         title="Five tools, the same questions"
         lede="Checked against each tool's own documentation. These are design choices, not scores."
       >
-        <div sx={styles.picker}>
-          <span>Kirana next to</span>
-          <ToggleGroup
-            variant="outline"
-            size="sm"
-            value={[other]}
-            onValueChange={(value) => {
-              const next = value[0] as Tool | undefined
-              if (next) setOther(next)
-            }}
-            aria-label="The tool to compare with"
-          >
-            {others.map((tool) => (
-              <ToggleGroupItem key={tool.id} value={tool.id}>
-                {tool.name.replace(" CSS", "")}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+        <div sx={styles.above}>
+          <ul sx={styles.key} aria-label="How to read a cell">
+            <li sx={[styles.keyItem, styles.good]}>
+              <Icon icon={Tick02Icon} size="0.875rem" />
+              Helps you
+            </li>
+            <li sx={[styles.keyItem, styles.bad]}>
+              <Icon icon={Cancel01Icon} size="0.875rem" />
+              Costs you
+            </li>
+            <li sx={[styles.keyItem, styles.neutral]}>
+              Plain words: a design choice
+            </li>
+            <li sx={[styles.keyItem, styles.none]}>Not compared</li>
+          </ul>
+          <div sx={styles.picker}>
+            <span>Kirana next to</span>
+            <Tabs
+              value={other}
+              onValueChange={(value) => setOther(value as Tool)}
+              aria-label="The tool to compare with"
+            >
+              <SwitchList>
+                {others.map((tool) => (
+                  <SwitchTab key={tool.id} value={tool.id}>
+                    {tool.name.replace(" CSS", "")}
+                  </SwitchTab>
+                ))}
+              </SwitchList>
+            </Tabs>
+          </div>
         </div>
 
         <div
@@ -391,7 +460,7 @@ function ComparePage() {
                 key={tool.id}
                 sx={[
                   styles.headCell,
-                  tool.id === "kirana" ? styles.ours : null,
+                  tool.id === "kirana" ? [styles.ours, styles.oursTop] : null,
                   shown(tool.id),
                 ]}
                 role="columnheader"
@@ -407,10 +476,16 @@ function ComparePage() {
               <div sx={styles.row} role="row">
                 <span sx={styles.group} role="rowheader">
                   {group.title}
+                  <span sx={styles.groupCount}>{group.rows.length}</span>
                 </span>
+                <span sx={styles.ours} aria-hidden="true" />
               </div>
               {group.rows.map((row) => (
-                <div key={row.topic} sx={styles.row} role="row">
+                <div
+                  key={row.topic}
+                  sx={[styles.row, row === LAST ? styles.lastRow : null]}
+                  role="row"
+                >
                   <span sx={styles.question} role="rowheader">
                     <span sx={styles.questionName}>{row.topic}</span>
                     <span sx={styles.questionHelp}>{row.help}</span>
@@ -421,6 +496,9 @@ function ComparePage() {
                       sx={[
                         styles.cell,
                         tool.id === "kirana" ? styles.ours : null,
+                        tool.id === "kirana" && row === LAST
+                          ? styles.oursEnd
+                          : null,
                         shown(tool.id),
                       ]}
                       role="cell"
@@ -455,21 +533,24 @@ function ComparePage() {
           </Accordion>
         </div>
         <div sx={styles.legend}>
+          <span sx={styles.detailsLabel}>Notes</span>
           <p>
             Checked against each tool's documentation; the dates are in the data
             file beside each group of rows. Tools change: if a cell is out of
             date, its source is the place to check, and a correction is welcome.
           </p>
-          <p>
-            On the shadcn/ui port&apos;s applications Kirana&apos;s cold builds
-            are {CLAIMS.buildTailwind} and {CLAIMS.buildStylex}, and its CSS,
-            gzipped, is {CLAIMS.cssStylex} and {CLAIMS.cssTailwind}. Every
-            measure, with its confidence interval and where Kirana is behind, is
-            on the benchmarks page.
-          </p>
-          <DocsLink href="/docs/project/benchmarks">
-            <More>The measured numbers</More>
-          </DocsLink>
+          <div sx={styles.legendNote}>
+            <p>
+              On the shadcn/ui port&apos;s applications Kirana&apos;s cold
+              builds are {CLAIMS.buildTailwind} and {CLAIMS.buildStylex}, and
+              its CSS, gzipped, is {CLAIMS.cssStylex} and {CLAIMS.cssTailwind}.
+              Every measure, with its confidence interval and where Kirana is
+              behind, is on the benchmarks page.
+            </p>
+            <DocsLink href="/docs/project/benchmarks">
+              <More>The measured numbers</More>
+            </DocsLink>
+          </div>
         </div>
       </PageSection>
     </Page>

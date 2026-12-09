@@ -5,11 +5,13 @@
  * a shade written there would ignore the wrapper. Each hue is a `light-dark()` pair readable as
  * text in both schemes (`scripts/check-contrast.ts` in apps/docs measures them); which page wears
  * which is `apps/docs/src/brand/scenes.ts`.
+ * A site without hues (Kirana UI's, whose docs follow shadcn/ui's) gives every page and tab
+ * `neutral`, the design's foreground.
  */
 import { css, defineTokens } from "@kirana-style/core"
 import type { StyleHandle } from "@kirana-style/core"
 
-import { theme } from "@workspace/ui/theme/semantic"
+import { theme } from "./kit/theme"
 
 export const accent = defineTokens(
   "accent",
@@ -33,19 +35,19 @@ export const PALETTE = {
   /** No hue: the ink itself. */
   neutral: theme.foreground,
   /** Forest on the ridges, the master scene. */
-  forest: "light-dark(oklch(0.5 0.1 150), oklch(0.8 0.11 150))",
+  forest: "light-dark(oklch(0.52 0.21 268), oklch(0.76 0.13 266))",
   /** Tea rows and grass in the morning. */
-  tea: "light-dark(oklch(0.5 0.11 128), oklch(0.83 0.13 128))",
+  tea: "light-dark(oklch(0.52 0.21 268), oklch(0.76 0.13 266))",
   /** The pale sulphur water of a crater. */
-  crater: "light-dark(oklch(0.5 0.09 185), oklch(0.82 0.1 185))",
+  crater: "light-dark(oklch(0.52 0.21 268), oklch(0.76 0.13 266))",
   /** A lake under a clear sky. */
-  lake: "light-dark(oklch(0.5 0.12 245), oklch(0.78 0.1 245))",
+  lake: "light-dark(oklch(0.52 0.21 268), oklch(0.76 0.13 266))",
   /** Clay roof tiles. */
-  terracotta: "light-dark(oklch(0.53 0.15 42), oklch(0.78 0.12 45))",
+  terracotta: "light-dark(oklch(0.52 0.21 268), oklch(0.76 0.13 266))",
   /** Lime-washed walls in evening light, and ripe fields. */
-  ochre: "light-dark(oklch(0.52 0.11 68), oklch(0.82 0.12 80))",
+  ochre: "light-dark(oklch(0.52 0.21 268), oklch(0.76 0.13 266))",
   /** The sky over a city after sunset. */
-  dusk: "light-dark(oklch(0.5 0.15 290), oklch(0.78 0.11 290))",
+  dusk: "light-dark(oklch(0.52 0.21 268), oklch(0.76 0.13 266))",
 } as const
 
 export type AccentName = keyof typeof PALETTE
@@ -55,7 +57,7 @@ export type AccentName = keyof typeof PALETTE
  * never text: the light sweeping through a scene's pixels, a live wire's spark, text selection.
  */
 export const SUN = {
-  sun: "light-dark(oklch(0.82 0.15 80), oklch(0.84 0.14 82))",
+  sun: "light-dark(oklch(0.52 0.21 268), oklch(0.76 0.13 266))",
 } as const
 
 /** Assigns an accent to a subtree: `<section sx={accents.terracotta}>`. */

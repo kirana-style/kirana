@@ -27,19 +27,18 @@ import {
 } from "@hugeicons/core-free-icons"
 import { SVGL } from "@/generated/svgl-icons.gen"
 
-import { PALETTE, accent, accents } from "@workspace/docs-ui/accent.ts"
+import { PALETTE, accents } from "@workspace/docs-ui/accent.ts"
 import type { AccentName } from "@workspace/docs-ui/accent.ts"
-import { alpha, radius, theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
-import { duration } from "@workspace/ui/tokens/motion"
+import { PANE } from "@workspace/docs-ui/kit/bloom.ts"
+import { alpha, radius, theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing, duration } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   textLeading,
   textSize,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import {
   At,
@@ -73,6 +72,19 @@ const styles = {
     backgroundColor: theme.background,
   }),
   tall: css({ height: "18rem" }),
+  // Under the pointer a panel's drawing comes a little nearer while its field moves on (the
+  // field's own answer to `data-card`): the figure is answered, as every card on the site is.
+  near: css({
+    width: "100%",
+    height: "100%",
+    scale: { base: "1", ":is([data-card]:hover *)": "1.04" },
+    transitionProperty: "scale",
+    transitionDuration: {
+      base: "600ms",
+      "@media (prefers-reduced-motion: reduce)": "0s",
+    },
+    transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
+  }),
   stackScene: css({ translate: "0 28%" }),
   // A sheet: a translucent plate, its name along the near edge.
   sheet: css({
@@ -88,9 +100,12 @@ const styles = {
     boxShadow:
       "0 1px 2px rgb(0 0 0 / 0.08), 0 12px 24px -16px rgb(0 0 0 / 0.35)",
   }),
+  // The sheet in question stands out by its rim of glass and a deeper fall, as a pane does: a
+  // line in the accent would be one colour against whichever field the figure stands on.
   sheetLive: css({
-    borderColor: accent.base,
-    boxShadow: `0 0 0 1px ${accent.base}, 0 16px 30px -14px ${accent.base}`,
+    borderColor: PANE.edge,
+    opacity: 1,
+    boxShadow: `0 0 0 4px ${PANE.glass}, 0 16px 30px -14px ${PANE.fall}`,
   }),
   sheetLabel: css({
     position: "absolute",
@@ -136,13 +151,14 @@ function Figure({
       {panels.map((panel, i) => (
         <div
           key={i}
+          data-card=""
           sx={[
             styles.panel,
             tall ? styles.tall : null,
             i > 0 ? styles.second : null,
           ]}
         >
-          {panel}
+          <div sx={styles.near}>{panel}</div>
         </div>
       ))}
       <figcaption sx={styles.caption}>{caption}</figcaption>
@@ -767,8 +783,8 @@ const scope = {
   }),
   inner: css({
     borderStyle: "solid",
-    borderColor: accent.base,
-    boxShadow: `0 12px 28px -16px ${accent.base}`,
+    borderColor: PANE.edge,
+    boxShadow: `0 0 0 3px ${PANE.glass}, 0 12px 28px -16px ${PANE.fall}`,
   }),
   label: css({ color: theme.mutedForeground }),
   token: css({ display: "flex", alignItems: "center", gap: "6px" }),
@@ -1181,6 +1197,9 @@ export function ClassNameFigure() {
 
 /* ── Mental model: the five ideas as thumbnails ──────────────────────── */
 
+/** A colourway a cell, so five small drawings in a row are told apart before they are read. */
+const THUMB_WAYS = ["ember", "azure", "orchid", "lagoon", "citrus"] as const
+
 const thumbs = {
   // Five cells split by 1px gutters; on a phone each is a row, the drawing beside its name.
   grid: css({
@@ -1416,10 +1435,15 @@ const HABITS: {
 export function HabitsFigure() {
   return (
     <nav aria-label="The habits, by group" sx={thumbs.grid}>
-      {HABITS.map((group) => (
-        <a key={group.id} href={`#${group.id}`} sx={thumbs.cell}>
+      {HABITS.map((group, index) => (
+        <a key={group.id} href={`#${group.id}`} sx={thumbs.cell} data-card="">
           <span sx={thumbs.art}>
-            <Stage sx={thumbs.stage}>{group.art}</Stage>
+            <Stage
+              way={THUMB_WAYS[index % THUMB_WAYS.length]}
+              sx={thumbs.stage}
+            >
+              {group.art}
+            </Stage>
           </span>
           <span sx={thumbs.name}>
             <span sx={thumbs.number}>{group.range}</span>
@@ -1436,9 +1460,11 @@ export function MentalModelFigure() {
   return (
     <nav aria-label="The five ideas" sx={thumbs.grid}>
       {IDEAS.map((idea, i) => (
-        <a key={idea.id} href={`#${idea.id}`} sx={thumbs.cell}>
+        <a key={idea.id} href={`#${idea.id}`} sx={thumbs.cell} data-card="">
           <span sx={thumbs.art}>
-            <Stage sx={thumbs.stage}>{idea.art}</Stage>
+            <Stage way={THUMB_WAYS[i % THUMB_WAYS.length]} sx={thumbs.stage}>
+              {idea.art}
+            </Stage>
           </span>
           <span sx={thumbs.name}>
             <span sx={thumbs.number}>{String(i + 1).padStart(2, "0")}</span>

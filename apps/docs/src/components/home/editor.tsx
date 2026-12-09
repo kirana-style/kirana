@@ -17,19 +17,18 @@ import {
   VisualStudioCodeIcon,
 } from "@hugeicons/core-free-icons"
 
-import { accent } from "@workspace/docs-ui/accent.ts"
-import { Icon } from "@workspace/ui/primitives/icon"
-import type { IconProps } from "@workspace/ui/primitives/icon"
-import { theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { pane } from "@workspace/docs-ui/kit/bloom.ts"
+import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import type { IconProps } from "@workspace/docs-ui/kit/icon"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   letterSpacing,
-  lineHeight,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { Backdrop } from "@/components/site/backdrop"
@@ -127,12 +126,8 @@ const page = (body: string, kind: "hover" | "view") =>
 const styles = {
   layout: css({
     display: "grid",
-    gap: { base: spacing[8], [breakpoint.lg]: spacing[12] },
-    gridTemplateColumns: {
-      base: "minmax(0, 1fr)",
-      [breakpoint.lg]: "minmax(0, 0.8fr) minmax(0, 1.2fr)",
-    },
-    alignItems: "center",
+    gridTemplateColumns: "minmax(0, 1fr)",
+    alignItems: "start",
   }),
 
   // In a docs column: one column, the features as a row of chips above the scene.
@@ -161,28 +156,46 @@ const styles = {
     borderRadius: "999px",
   }),
 
-  // The feature list beside the scene: quiet rows, the chosen one lifted onto a card; chips until
-  // `lg`. A separate style from the chips, so neither inherits the other's `lg` entries.
-  options: css({
-    display: { base: "flex", [breakpoint.lg]: "grid" },
+  // On the homepage the features are a dock: a pane that sits across the field's lower edge,
+  // half on the field and half on the page, with the chosen feature on an ink plate.
+  dock: css({
+    position: "relative",
+    zIndex: 1,
+    justifySelf: "center",
+    display: "flex",
     flexWrap: "wrap",
-    justifyContent: { base: "center", [breakpoint.lg]: "normal" },
-    gap: spacing["1.5"],
-    alignContent: "start",
+    justifyContent: "center",
+    gap: "2px",
+    maxWidth: "calc(100% - 2rem)",
+    marginInline: "auto",
+    // On a phone a hover is drawn under the code and the window's height follows the feature, so
+    // the dock stands above the field there: what is under the thumb stays where it is.
+    order: { base: -1, [breakpoint.md]: 0 },
+    marginBlockStart: {
+      base: 0,
+      [breakpoint.md]: "-2rem",
+      [breakpoint.lg]: "-1.75rem",
+    },
+    marginBlockEnd: { base: spacing[3], [breakpoint.md]: 0 },
+    padding: "0.375rem",
+    borderRadius: "1rem",
+    width: "fit-content",
   }),
-  optionRow: css({
-    display: { base: "flex", [breakpoint.lg]: "grid" },
-    alignItems: { base: "center", [breakpoint.lg]: "normal" },
-    gridTemplateColumns: "auto minmax(0, 1fr)",
-    gap: { base: spacing[2], [breakpoint.lg]: spacing[4] },
-    paddingInline: { base: spacing[3], [breakpoint.lg]: spacing[5] },
-    paddingBlock: { base: spacing["1.5"], [breakpoint.lg]: spacing[4] },
-    borderRadius: { base: "999px", [breakpoint.lg]: "1.125rem" },
+  dockChip: css({
+    borderRadius: "0.625rem",
+    paddingBlock: spacing[2],
+    color: { base: theme.mutedForeground, ":hover": theme.foreground },
+  }),
+  dockOn: css({
+    backgroundColor: theme.foreground,
+    color: { base: theme.background, ":hover": theme.background },
+  }),
+  // Room under the window for the dock to sit across the field's edge.
+  docked: css({
+    paddingBlockEnd: { base: spacing[4], [breakpoint.md]: "9%" },
   }),
   option: css({
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: { base: "transparent", ":hover": theme.border },
+    borderStyle: "none",
     backgroundColor: "transparent",
     textAlign: "start",
     color: theme.mutedForeground,
@@ -191,33 +204,41 @@ const styles = {
     transitionDuration: "200ms",
   }),
   optionOn: css({
-    borderColor: { base: theme.border, ":hover": theme.border },
-    backgroundColor: theme.card,
-    boxShadow:
-      "0 1px 2px rgb(0 0 0 / 0.04), 0 12px 28px -18px rgb(0 0 0 / 0.25)",
+    // The chosen feature is the one in ink; as a chip on a narrow screen it rests on a plate.
+    backgroundColor: { base: theme.muted, [breakpoint.lg]: "transparent" },
+    color: theme.foreground,
   }),
-  optionIcon: css({
-    marginBlockStart: { base: "0", [breakpoint.lg]: "2px" },
-    color: theme.mutedForeground,
-  }),
-  optionIconOn: css({ color: accent.base }),
-  optionText: css({ display: "grid", gap: spacing[1] }),
+  optionIcon: css({ display: "grid", color: "inherit" }),
+  optionIconOn: css({ color: "inherit" }),
   optionLabel: css({
     fontSize: "0.6875rem",
     fontWeight: fontWeight.semibold,
     letterSpacing: letterSpacing.wider,
     textTransform: "uppercase",
   }),
-  optionTitle: css({
-    display: { base: "none", [breakpoint.lg]: "block" },
-    fontSize: fontSize.base,
-    lineHeight: lineHeight.base,
-    fontWeight: fontWeight.semibold,
-    color: theme.foreground,
-  }),
 
-  figure: css({ margin: 0, minWidth: 0, containerType: "inline-size" }),
+  figure: css({
+    display: "flex",
+    flexDirection: "column",
+    margin: 0,
+    minWidth: 0,
+    containerType: "inline-size",
+  }),
+  // What stands on the field keeps one height from `md`, whichever feature is open: the dock under
+  // it is where the reader's cursor is, and it must not move as they choose.
+  // The editors are no window: their cells take the whole of the room a window has, so the pane
+  // is as tall as the one it replaces and no band of field is left above and below it.
+  fill: css({
+    minHeight: { [breakpoint.md]: "31.75rem" },
+    gridAutoRows: "1fr",
+  }),
+  fit: css({
+    display: "grid",
+    alignContent: "center",
+    minHeight: { [breakpoint.md]: "31.75rem" },
+  }),
   caption: css({
+    order: -2,
     marginBlockEnd: spacing[3],
     textAlign: "center",
     fontSize: fontSize.xs,
@@ -229,7 +250,9 @@ const styles = {
   body: css({
     display: "flex",
     flexWrap: { base: "wrap", [breakpoint.md]: "nowrap" },
-    minHeight: { base: "auto", [breakpoint.md]: "24rem" },
+    // Tall enough for the longest file a feature shows (the diagnostic adds a line), so the
+    // window is one height whichever feature is open.
+    minHeight: { base: "auto", [breakpoint.md]: "29.375rem" },
   }),
   codeArea: css({ position: "relative", flex: 1, minWidth: 0 }),
   code: css({
@@ -434,9 +457,42 @@ const below = {
     animationDuration: "260ms",
     animationTimingFunction: "ease-out",
   }),
+  // Under a docked scene: what the feature is, and the way to its page at the row's end.
+  row: css({
+    gridTemplateColumns: {
+      base: "minmax(0, 1fr)",
+      [breakpoint.md]: "minmax(0, 1fr) auto",
+    },
+    alignItems: "center",
+    columnGap: spacing[8],
+    rowGap: spacing[3],
+    marginBlockStart: spacing[6],
+    justifyItems: "start",
+  }),
+  copy: css({ display: "grid", gap: spacing[1], maxWidth: "44rem" }),
+  closer: css({
+    display: "inline-flex",
+    alignItems: "center",
+    gap: spacing[2],
+    height: "2.5rem",
+    paddingInline: spacing[4],
+    borderRadius: "0.625rem",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: theme.border,
+    backgroundColor: { base: theme.background, ":hover": theme.muted },
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
+    color: theme.foreground,
+    textDecorationLine: "none",
+    whiteSpace: "nowrap",
+    transitionProperty: "background-color",
+    transitionDuration: "150ms",
+  }),
   title: css({
-    fontSize: fontSize.base,
-    fontWeight: fontWeight.semibold,
+    fontSize: "1.125rem",
+    fontWeight: fontWeight.medium,
+    letterSpacing: "-0.015em",
     color: theme.foreground,
   }),
   text: css({
@@ -444,6 +500,11 @@ const below = {
     lineHeight: "1.65",
     color: theme.mutedForeground,
     textWrap: "pretty",
+  }),
+  // Under the dock the longest description's lines are kept for every feature, so the page under
+  // the chapter does not step as the reader chooses.
+  textKept: css({
+    minHeight: { [breakpoint.md]: "3lh", [breakpoint.lg]: "2lh" },
   }),
 }
 
@@ -779,8 +840,33 @@ export function EditorDesk({ feature = "card" }: { feature?: FeatureId }) {
 }
 
 /** The framed desktop: the editor on a landscape, and a link to the details. */
-export function EditorScene({ feature = "card" }: { feature?: FeatureId }) {
-  const chosen = FEATURES.find((entry) => entry.id === feature)!
+/** A colourway a feature, in the features' order: the field changes with what is shown. */
+const FEATURE_WAYS: readonly Colourway[] = [
+  "orchid",
+  "azure",
+  "lagoon",
+  "ember",
+  "citrus",
+  "garnet",
+  "iris",
+]
+
+export function EditorScene({
+  feature = "card",
+  dock,
+}: {
+  feature?: FeatureId
+  /** The features as a dock on the field's lower edge, where the page has room for one. */
+  dock?: React.ReactNode
+}) {
+  const index = FEATURES.findIndex((entry) => entry.id === feature)
+  const chosen = FEATURES[index]!
+  const closer = (
+    <DocsLink href={chosen.href} sx={dock ? below.closer : styles.closer}>
+      Take a closer look
+      <Icon icon={ArrowUpRight01Icon} size="0.875rem" />
+    </DocsLink>
+  )
   return (
     <figure sx={styles.figure}>
       <figcaption sx={styles.caption}>
@@ -789,23 +875,28 @@ export function EditorScene({ feature = "card" }: { feature?: FeatureId }) {
       </figcaption>
       <Backdrop
         label={`An editor with Kirana. ${chosen.label}: ${chosen.text}`}
-        after={
-          <DocsLink href={chosen.href} sx={styles.closer}>
-            Take a closer look
-            <Icon icon={ArrowUpRight01Icon} size="0.875rem" />
-          </DocsLink>
-        }
+        way={FEATURE_WAYS[index % FEATURE_WAYS.length]}
+        sx={dock ? styles.docked : undefined}
+        after={dock ? undefined : closer}
       >
         {/* The editors it runs in are no editor's UI: a grid of them, not a window. */}
-        {feature === "editors" ? (
-          <EditorsGrid />
-        ) : (
-          <EditorDesk feature={feature} />
-        )}
+        <div sx={dock ? styles.fit : undefined}>
+          {feature === "editors" ? (
+            <EditorsGrid sx={dock ? styles.fill : undefined} />
+          ) : (
+            <EditorDesk feature={feature} />
+          )}
+        </div>
       </Backdrop>
-      <div key={chosen.id} sx={below.description}>
-        <span sx={below.title}>{chosen.title}</span>
-        <span sx={below.text}>{chosen.text}</span>
+      {dock}
+      <div key={chosen.id} sx={[below.description, dock ? below.row : null]}>
+        <span sx={below.copy}>
+          <span sx={below.title}>{chosen.title}</span>
+          <span sx={[below.text, dock ? below.textKept : null]}>
+            {chosen.text}
+          </span>
+        </span>
+        {dock ? closer : null}
       </div>
     </figure>
   )
@@ -814,44 +905,48 @@ export function EditorScene({ feature = "card" }: { feature?: FeatureId }) {
 /** The feature list and the scene it drives. */
 export function EditorShowcase({ compact = false }: { compact?: boolean }) {
   const [feature, setFeature] = useState<FeatureId>("summary")
-  return (
-    <div sx={[styles.layout, compact ? styles.layoutCompact : null]}>
-      <div
-        sx={compact ? styles.optionsChips : styles.options}
-        role="group"
-        aria-label="Editor features"
+  const options = FEATURES.map((entry) => {
+    const on = entry.id === feature
+    return (
+      <button
+        key={entry.id}
+        type="button"
+        aria-pressed={on}
+        sx={[
+          styles.option,
+          styles.optionChip,
+          compact ? null : styles.dockChip,
+          on ? (compact ? styles.optionOn : styles.dockOn) : null,
+        ]}
+        onMouseEnter={() => setFeature(entry.id)}
+        onFocus={() => setFeature(entry.id)}
+        onClick={() => setFeature(entry.id)}
       >
-        {FEATURES.map((entry) => {
-          const on = entry.id === feature
-          return (
-            <button
-              key={entry.id}
-              type="button"
-              aria-pressed={on}
-              sx={[
-                styles.option,
-                compact ? styles.optionChip : styles.optionRow,
-                on ? styles.optionOn : null,
-              ]}
-              onMouseEnter={() => setFeature(entry.id)}
-              onFocus={() => setFeature(entry.id)}
-              onClick={() => setFeature(entry.id)}
-            >
-              <span sx={[styles.optionIcon, on ? styles.optionIconOn : null]}>
-                <Icon icon={entry.icon} size="1.25rem" />
-              </span>
-              <span sx={styles.optionText}>
-                <span sx={styles.optionLabel}>{entry.label}</span>
-                {compact ? null : (
-                  <span sx={styles.optionTitle}>{entry.title}</span>
-                )}
-              </span>
-            </button>
-          )
-        })}
+        <span sx={[styles.optionIcon, on ? styles.optionIconOn : null]}>
+          <Icon icon={entry.icon} size="1.125rem" />
+        </span>
+        <span sx={styles.optionLabel}>{entry.label}</span>
+      </button>
+    )
+  })
+  if (compact)
+    return (
+      <div sx={[styles.layout, styles.layoutCompact]}>
+        <div sx={styles.optionsChips} role="group" aria-label="Editor features">
+          {options}
+        </div>
+        <EditorScene feature={feature} />
       </div>
-      <EditorScene feature={feature} />
-    </div>
+    )
+  return (
+    <EditorScene
+      feature={feature}
+      dock={
+        <div sx={[pane, styles.dock]} role="group" aria-label="Editor features">
+          {options}
+        </div>
+      }
+    />
   )
 }
 

@@ -5,7 +5,6 @@
  */
 import { css } from "@kirana-style/core"
 import { ComputerIcon, Moon02Icon, Sun03Icon } from "@hugeicons/core-free-icons"
-
 import { Button } from "@workspace/ui/components/button"
 import {
   DropdownMenu,
@@ -15,15 +14,14 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
-import { Icon } from "@workspace/ui/primitives/icon"
-import type { IconProps } from "@workspace/ui/primitives/icon"
-import { touchTarget } from "@workspace/ui/recipes/touch"
-import { useTheme } from "@workspace/ui/theme/theme-provider"
-import type { ThemeMode } from "@workspace/ui/theme/themes"
-import { spacing } from "@workspace/ui/tokens/spacing"
-
-import { schemeMarker } from "./scheme.ts"
-import { useThemeHotkey } from "./theme-toggle.tsx"
+import { Icon } from "./kit/icon"
+import type { IconProps } from "./kit/icon"
+import { touchTarget } from "./kit/recipes"
+import { useTheme } from "./kit/theme-provider"
+import type { ThemeMode } from "./kit/theme-provider"
+import { spacing } from "./kit/tokens"
+import { schemeMarker } from "./scheme"
+import { useThemeHotkey } from "./theme-toggle"
 
 const prefersDark = "@media (prefers-color-scheme: dark)"
 const dark = '[data-mode="dark"]'

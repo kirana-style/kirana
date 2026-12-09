@@ -5,20 +5,22 @@
  */
 import { css } from "@kirana-style/core"
 
-import { accent, accents } from "@workspace/docs-ui/accent.ts"
-import type { Sx } from "@workspace/ui/lib/sx"
-import { theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { accents } from "@workspace/docs-ui/accent.ts"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontWeight,
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
+
+import { field } from "@workspace/docs-ui/kit/bloom.ts"
 
 import { SCENES } from "@/brand/scenes"
+import { wayFor } from "@/components/bloom/field"
 import type { SceneId } from "@/brand/scenes"
 import { SiteFooter, SiteHeader } from "@/components/site-chrome"
 
@@ -31,16 +33,16 @@ const styles = {
   hero: css({
     position: "relative",
     overflow: "hidden",
-    borderBlockEndWidth: "1px",
-    borderBlockEndStyle: "solid",
-    borderBlockEndColor: theme.border,
   }),
   heroRail: css({
     display: "grid",
     gridTemplateColumns: "minmax(0, 1fr)",
   }),
   // Beside the words from `lg` up, dissolving left into them; a band under them on a phone.
+  // A page's headline stands on the white page alone: an empty window says nothing, so the sky
+  // is kept for where a pane of glass stands in front of it.
   scene: css({
+    display: { "*": null, base: "none" },
     position: { base: "relative", [breakpoint.lg]: "absolute" },
     order: { base: 2, [breakpoint.lg]: 0 },
     insetBlock: { [breakpoint.lg]: 0 },
@@ -58,15 +60,11 @@ const styles = {
     display: "grid",
     gap: spacing[6],
     justifyItems: "start",
-    // The words keep to the half the scene leaves them, so no pixel lands among them on a
-    // tablet, where 37rem would reach past the middle.
-    maxWidth: {
-      [breakpoint.lg]: "min(37rem, 50%)",
-      [breakpoint.xl]: "min(37rem, 46%)",
-    },
+    // The headline has the page's width to itself; what it means is set narrower under it.
+    maxWidth: "58rem",
     paddingInline: { base: spacing[5], [breakpoint.md]: spacing[10] },
-    paddingBlockStart: { base: spacing[14], [breakpoint.md]: spacing[24] },
-    paddingBlockEnd: { base: spacing[8], [breakpoint.lg]: spacing[24] },
+    paddingBlockStart: { base: spacing[12], [breakpoint.md]: spacing[20] },
+    paddingBlockEnd: { base: spacing[6], [breakpoint.lg]: spacing[8] },
   }),
   label: css({
     display: "inline-flex",
@@ -77,23 +75,24 @@ const styles = {
     lineHeight: textLeading.label,
     letterSpacing: textTracking.label,
     textTransform: "uppercase",
-    color: theme.foreground,
+    color: theme.mutedForeground,
   }),
   // One pixel of the page's hue: the scene's colour, in the motif's unit.
   pixel: css({
-    width: "0.5rem",
-    height: "0.5rem",
-    backgroundColor: accent.base,
+    width: "0.75rem",
+    height: "0.75rem",
+    borderRadius: "0.25rem",
   }),
   title: css({
     fontFamily: fontFamily.heading,
     fontSize: textSize.display2,
     lineHeight: textLeading.display2,
     letterSpacing: textTracking.display2,
-    fontWeight: fontWeight.normal,
+    fontWeight: fontWeight.medium,
     textWrap: "balance",
   }),
-  accentWord: css({ fontStyle: "italic", color: accent.base }),
+  // The second thought of a headline, in grey.
+  accentWord: css({ fontStyle: "normal", color: theme.mutedForeground }),
   lede: css({
     fontSize: textSize.lede,
     lineHeight: textLeading.lede,
@@ -104,9 +103,6 @@ const styles = {
   section: css({
     // Clears the sticky site header when a link lands on a section.
     scrollMarginBlockStart: "4rem",
-    borderBlockEndWidth: "1px",
-    borderBlockEndStyle: "solid",
-    borderBlockEndColor: theme.border,
   }),
   sectionInner: css({
     display: "grid",
@@ -169,7 +165,10 @@ export function PageHero({
         />
         <div sx={styles.inner}>
           <p sx={styles.label}>
-            <span sx={styles.pixel} aria-hidden="true" />
+            <span
+              sx={[field.base, wayFor(scene), styles.pixel]}
+              aria-hidden="true"
+            />
             {label}
           </p>
           <h1 sx={styles.title}>{title}</h1>

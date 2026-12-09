@@ -3,7 +3,7 @@
  * sponsor pays for the work and is listed by tier (`/sponsors`); a partner is listed by what it
  * provides, with no tiers, since a service is not an amount.
  */
-import type { IconProps } from "@workspace/ui/primitives/icon"
+import type { IconProps } from "@workspace/docs-ui/kit/icon"
 import {
   AiBrain01Icon,
   CloudServerIcon,

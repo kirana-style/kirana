@@ -19,18 +19,13 @@ import {
   ToggleOnIcon,
 } from "@hugeicons/core-free-icons"
 
-import { SUN, accent } from "@workspace/docs-ui/accent.ts"
-import { TrafficLights } from "@workspace/docs-ui/markdown/code-block.tsx"
-import { Icon } from "@workspace/ui/primitives/icon"
-import type { IconProps } from "@workspace/ui/primitives/icon"
-import { radius } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
-import {
-  fontFamily,
-  fontSize,
-  fontWeight,
-} from "@workspace/ui/tokens/typography"
+import { accent } from "@workspace/docs-ui/accent.ts"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import type { IconProps } from "@workspace/docs-ui/kit/icon"
+import { radius, theme } from "@workspace/docs-ui/kit/theme"
+import { field } from "@workspace/docs-ui/kit/bloom.ts"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { fontFamily, fontWeight } from "@workspace/docs-ui/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { ExamplePreview } from "@/components/markdown/example"
@@ -192,94 +187,120 @@ const AREA = {
  * either scheme; the page's hue is for the paper around it.
  */
 const sunlit = css({
-  [accent.base]: SUN.sun,
-  [accent.on]: "oklch(0.2 0.012 70)",
+  [accent.base]: "oklch(0.84 0.09 268)",
+  [accent.on]: "oklch(0.17 0.008 270)",
 })
 
 const styles = {
   // One window, dark in both schemes: a title bar with the lights and the examples as browser
   // tabs, then the caption and the panes. `color-scheme` takes every token inside to its dark side.
   shell: css({
+    // A window at dusk, the same in both schemes: the panes are dark pane in front of it.
     colorScheme: "dark",
     overflow: "hidden",
-    borderRadius: radius.xl,
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: "rgb(255 255 255 / 0.1)",
-    backgroundColor: EDITOR.sidebar,
+    borderRadius: { base: "1.25rem", [breakpoint.md]: "1.75rem" },
+    padding: { base: spacing[2], [breakpoint.md]: spacing[8] },
     color: EDITOR.text,
-    boxShadow:
-      "0 0 0 1px rgb(0 0 0 / 0.2), 0 2px 6px rgb(0 0 0 / 0.1), 0 28px 60px -24px rgb(0 0 0 / 0.5)",
   }),
-  titleBar: css({
-    display: "flex",
-    alignItems: "flex-end",
-    gap: spacing[2],
-    paddingInlineStart: spacing[4],
-    paddingInlineEnd: spacing[2],
-    paddingBlockStart: spacing[2],
-    backgroundColor: EDITOR.deep,
+  // The jobs are chosen on the page, above the window: a quiet track of words, the open one on a
+  // plate of the page's white.
+  control: css({
+    display: "grid",
+    gap: spacing[4],
   }),
-  lights: css({
-    alignSelf: "center",
-    paddingInlineEnd: spacing[2],
-    paddingBlockEnd: spacing[2],
-  }),
-  tabList: css({
-    display: "flex",
-    gap: "2px",
-    minWidth: 0,
+  tabScroll: css({
     overflowX: "auto",
     scrollbarWidth: "none",
+    borderRadius: "0.75rem",
+    backgroundColor: theme.muted,
   }),
-  // A browser tab: the open one takes the window's colour and joins the body below it.
+  tabList: css({
+    position: "relative",
+    display: "grid",
+    // As wide as its track, or as its jobs at their narrowest when the track is narrower: the
+    // columns stay equal either way, so the plate's share of the width is always one job.
+    width: `max(100%, calc(${TABS.length} * 6.75rem + 6px))`,
+    gridTemplateColumns: `repeat(${TABS.length}, minmax(0, 1fr))`,
+    padding: "3px",
+  }),
+  // The plate slides to the open job: the choice moves, it does not blink.
+  plate: css({
+    position: "absolute",
+    insetBlock: "3px",
+    insetInlineStart: "3px",
+    width: `calc((100% - 6px) / ${TABS.length})`,
+    borderRadius: "0.5625rem",
+    backgroundColor: theme.background,
+    transitionProperty: "translate",
+    transitionDuration: { base: "300ms", [REDUCED]: "0s" },
+    transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
+  }),
   tab: css({
     display: "inline-flex",
     alignItems: "center",
-    gap: spacing["1.5"],
-    flexShrink: 0,
-    paddingInline: spacing["3.5"],
-    paddingBlock: spacing[2],
-    borderStartStartRadius: "0.5rem",
-    borderStartEndRadius: "0.5rem",
-    backgroundColor: {
-      base: "transparent",
-      ":hover": "rgb(255 255 255 / 0.04)",
+    justifyContent: "center",
+    height: "2.25rem",
+    borderStyle: "none",
+    borderRadius: "0.5625rem",
+    position: "relative",
+    backgroundColor: "transparent",
+    color: {
+      base: theme.mutedForeground,
+      ":hover": theme.foreground,
+      '[aria-selected="true"]': theme.foreground,
     },
-    color: { base: EDITOR.muted, ":hover": EDITOR.text },
     fontSize: "0.8125rem",
     fontWeight: fontWeight.medium,
+    whiteSpace: "nowrap",
     cursor: "pointer",
     outlineStyle: { base: "none", ":focus-visible": "solid" },
     outlineWidth: "2px",
     outlineOffset: "-2px",
-    outlineColor: accent.base,
+    outlineColor: theme.ring,
     transitionProperty: "background-color, color",
     transitionDuration: "150ms",
   }),
-  tabOn: css({
-    backgroundColor: { base: EDITOR.sidebar, ":hover": EDITOR.sidebar },
-    color: { base: EDITOR.text, ":hover": EDITOR.text },
-  }),
-  tabIcon: css({ color: accent.base }),
-  // One quiet line under the tabs: what the window shows, and where to read more.
-  caption: css({
-    paddingInline: { base: spacing[4], [breakpoint.md]: spacing[5] },
-    paddingBlockStart: spacing[3],
-    paddingBlockEnd: spacing[1],
-    fontSize: fontSize.sm,
+  // On a page of its own the scene carries its caption inside the window, on a pane of the
+  // window's own dark: words set straight on the field cannot be read on every colourway.
+  sceneCaption: css({
+    margin: 0,
+    marginBlockEnd: spacing[2],
+    paddingInline: spacing[4],
+    paddingBlock: spacing[3],
+    borderRadius: "0.875rem",
+    backgroundColor: EDITOR.background,
+    boxShadow: `inset 0 0 0 1px ${EDITOR.border}`,
+    fontSize: "0.875rem",
     lineHeight: "1.6",
-    color: EDITOR.muted,
+    color: EDITOR.text,
+  }),
+  // What the window shows, and where to read more.
+  captionRow: css({
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    gap: `${spacing[2]} ${spacing[8]}`,
+    minHeight: { [breakpoint.lg]: "3.25rem" },
+  }),
+  caption: css({
+    flex: "1 1 24rem",
+    maxWidth: "50rem",
+    margin: 0,
+    fontSize: "0.9375rem",
+    lineHeight: "1.6",
+    color: theme.mutedForeground,
     textWrap: "pretty",
   }),
   readHow: css({
     display: "inline-flex",
     alignItems: "center",
-    gap: spacing["0.5"],
-    marginInlineStart: spacing[2],
+    gap: spacing[1],
+    flexShrink: 0,
     whiteSpace: "nowrap",
+    fontSize: "0.875rem",
     fontWeight: fontWeight.medium,
-    color: accent.base,
+    color: theme.foreground,
     textDecorationLine: { base: "none", ":hover": "underline" },
     textUnderlineOffset: "3px",
   }),
@@ -289,8 +310,6 @@ const styles = {
     display: "grid",
     gap: "6px",
     height: { base: "auto", [breakpoint.lg]: "34rem" },
-    padding: "6px",
-    backgroundColor: EDITOR.sidebar,
     color: EDITOR.text,
   }),
   pane: css({
@@ -299,11 +318,10 @@ const styles = {
     minWidth: 0,
     minHeight: 0,
     overflow: "hidden",
-    borderRadius: "8px",
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: EDITOR.border,
+    borderRadius: "0.875rem",
     backgroundColor: EDITOR.background,
+    backdropFilter: "blur(22px) saturate(1.4)",
+    boxShadow: `inset 0 0 0 1px ${EDITOR.border}`,
   }),
   paneBar: css({
     display: "flex",
@@ -382,7 +400,6 @@ const styles = {
     placeItems: "center",
     minHeight: "8.5rem",
     padding: spacing[5],
-    backgroundColor: EDITOR.deep,
     color: EDITOR.text,
   }),
   terminal: css({
@@ -682,6 +699,23 @@ function MigrateWindow() {
   )
 }
 
+/** Each job has a field of its own behind its window: the colour changes with the tab. */
+const SHOW_WAYS = [
+  field.azure,
+  field.orchid,
+  field.iris,
+  field.garnet,
+  field.lagoon,
+  field.ember,
+  field.night,
+  field.citrus,
+] as const
+
+function wayOf(id: Tab["id"]) {
+  const index = TABS.findIndex((item) => item.id === id)
+  return SHOW_WAYS[Math.max(index, 0) % SHOW_WAYS.length]
+}
+
 export function Showcase() {
   const [value, setValue] = useState(TABS[0]!.id)
   const tab = TABS.find((item) => item.id === value) ?? TABS[0]!
@@ -712,17 +746,21 @@ export function Showcase() {
       title="Every panel is the compiler's own output"
       lede="Each tab is a file in this site and what the compiler in this repository made of it, generated at build time and never written by hand."
     >
-      <div sx={[styles.shell, sunlit]}>
-        <div sx={styles.titleBar}>
-          <span sx={styles.lights}>
-            <TrafficLights />
-          </span>
+      <div sx={styles.control}>
+        <div sx={styles.tabScroll}>
           <div
             role="tablist"
             aria-label="What the compiler does"
             sx={styles.tabList}
             onKeyDown={onKeyDown}
           >
+            <span
+              aria-hidden="true"
+              sx={styles.plate}
+              style={{
+                translate: `${TABS.findIndex((item) => item.id === tab.id) * 100}% 0`,
+              }}
+            />
             {TABS.map((item) => {
               const on = item.id === value
               return (
@@ -734,31 +772,31 @@ export function Showcase() {
                   aria-selected={on}
                   aria-controls="showcase-panel"
                   tabIndex={on ? 0 : -1}
-                  sx={[styles.tab, sunlit, on ? styles.tabOn : null]}
+                  sx={styles.tab}
                   onClick={() => setValue(item.id)}
                 >
-                  <Icon icon={item.icon} size="0.875rem" sx={styles.tabIcon} />
                   {item.label}
                 </button>
               )
             })}
           </div>
         </div>
-        <div
-          id="showcase-panel"
-          role="tabpanel"
-          aria-labelledby={`showcase-tab-${tab.id}`}
-        >
-          <p sx={styles.caption}>
-            {tab.caption}
-            <DocsLink href={tab.href} sx={styles.readHow}>
-              Read how
-              <Icon icon={ArrowRight01Icon} size="0.75rem" />
-            </DocsLink>
-          </p>
-          {/* Keyed by the open tab, so the terminal types again whenever it is shown. */}
-          <TabWindow key={tab.id} id={tab.id} />
+        <div sx={styles.captionRow}>
+          <p sx={styles.caption}>{tab.caption}</p>
+          <DocsLink href={tab.href} sx={styles.readHow}>
+            Read how
+            <Icon icon={ArrowRight01Icon} size="0.75rem" />
+          </DocsLink>
         </div>
+      </div>
+      <div
+        id="showcase-panel"
+        role="tabpanel"
+        aria-labelledby={`showcase-tab-${tab.id}`}
+        sx={[field.base, wayOf(tab.id), styles.shell, sunlit]}
+      >
+        {/* Keyed by the open tab, so the terminal types again whenever it is shown. */}
+        <TabWindow key={tab.id} id={tab.id} />
       </div>
     </HomeSection>
   )
@@ -771,19 +809,11 @@ export function Showcase() {
 export function ShowcaseScene({ id }: { id: Tab["id"] }) {
   const tab = TABS.find((item) => item.id === id)!
   return (
-    <div sx={[styles.shell, sunlit]} data-slot="showcase-scene">
-      <div sx={styles.titleBar}>
-        <span sx={styles.lights}>
-          <TrafficLights />
-        </span>
-        <span sx={styles.tabList}>
-          <span sx={[styles.tab, styles.tabOn]}>
-            <Icon icon={tab.icon} size="0.875rem" sx={styles.tabIcon} />
-            {tab.label}
-          </span>
-        </span>
-      </div>
-      <p sx={styles.caption}>{tab.caption}</p>
+    <div
+      sx={[field.base, wayOf(id), styles.shell, sunlit]}
+      data-slot="showcase-scene"
+    >
+      <p sx={styles.sceneCaption}>{tab.caption}</p>
       <TabWindow id={id} />
     </div>
   )

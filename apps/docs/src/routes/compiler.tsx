@@ -8,10 +8,10 @@ import {
 } from "@hugeicons/core-free-icons"
 
 import { Button } from "@workspace/ui/components/button"
-import { radius, theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
-import { fontSize } from "@workspace/ui/tokens/typography"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { fontFamily, fontSize } from "@workspace/docs-ui/kit/typography"
+import { tone } from "@workspace/docs-ui/kit/bloom.ts"
 
 import { DocsLink } from "@/components/docs-link"
 import { QuickStart, SecondaryCta } from "@/components/site/cta"
@@ -24,7 +24,7 @@ import { Tools } from "@/components/site/tools"
 import { PLAYGROUND } from "@/data/links"
 import { DIAGNOSTICS } from "@/generated/diagnostics.gen"
 import { FrameworkGrid } from "@/components/site/framework-grid"
-import { Card, CardGrid, Figures, Steps } from "@/components/site/cards"
+import { Card, CardGrid, Figures } from "@/components/site/cards"
 import { Accent, Page, PageHero, PageSection } from "@/components/site/page"
 import { PipelineArt } from "@/components/art/compiler-art"
 import { InlineCode } from "@/components/site/code-tokens"
@@ -72,23 +72,72 @@ const PIPELINE = [
 ]
 
 const styles = {
-  flow: css({
-    height: "14rem",
-    overflowX: "auto",
-    overflowY: "hidden",
-    borderRadius: radius.xl,
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: theme.border,
-    backgroundColor: theme.background,
-  }),
-  split: css({
+  // The drawing and its six steps are one card: the field above, and under it the steps three
+  // to a row, each a number and a name on one line with what it does beneath the name. The order
+  // reads along the rows, as the drawing above them reads.
+  pipeline: css({
     display: "grid",
-    gap: spacing[10],
+    padding: spacing[2],
+    borderRadius: { base: "1.5rem", [breakpoint.md]: "2rem" },
+    backgroundColor: tone.mist,
+  }),
+  sixths: css({
+    display: "grid",
+    gap: { base: spacing[5], [breakpoint.md]: `${spacing[7]} ${spacing[8]}` },
+    margin: 0,
+    paddingInline: { base: spacing[4], [breakpoint.md]: spacing[6] },
+    paddingBlockStart: { base: spacing[5], [breakpoint.md]: spacing[7] },
+    paddingBlockEnd: { base: spacing[4], [breakpoint.md]: spacing[6] },
+    listStyleType: "none",
     gridTemplateColumns: {
       base: "minmax(0, 1fr)",
-      [breakpoint.lg]: "minmax(0, 1fr) minmax(0, 1fr)",
+      [breakpoint.sm]: "repeat(2, minmax(0, 1fr))",
+      [breakpoint.lg]: "repeat(3, minmax(0, 1fr))",
     },
+  }),
+  sixth: css({
+    display: "grid",
+    gridTemplateColumns: "auto minmax(0, 1fr)",
+    // Packed to the top: a step shorter than its neighbours keeps its name on their line.
+    alignContent: "start",
+    alignItems: "center",
+    columnGap: spacing[3],
+    rowGap: spacing[1],
+  }),
+  sixthNumber: css({
+    display: "grid",
+    placeItems: "center",
+    width: "1.5rem",
+    height: "1.5rem",
+    borderRadius: "0.4375rem",
+    backgroundColor: tone.paper,
+    boxShadow: `inset 0 0 0 1px ${tone.line}`,
+    fontFamily: fontFamily.mono,
+    fontSize: "0.6875rem",
+    lineHeight: "1",
+    color: tone.quiet,
+  }),
+  sixthTitle: css({
+    fontSize: "1rem",
+    lineHeight: "1.5",
+    fontWeight: 500,
+    letterSpacing: "-0.01em",
+    color: theme.foreground,
+  }),
+  sixthText: css({
+    gridColumn: "2",
+    fontSize: "0.875rem",
+    lineHeight: "1.6",
+    color: theme.mutedForeground,
+    textWrap: "pretty",
+  }),
+  flow: css({
+    // The pipeline's field. On a phone the whole drawing is drawn smaller so it is seen at once,
+    // where scrolling it sideways would show a part of it.
+    zoom: { base: 0.5, [breakpoint.sm]: 0.8, [breakpoint.md]: 1 },
+    height: { base: "22rem", [breakpoint.md]: "19rem" },
+    overflow: "hidden",
+    borderRadius: { base: "2.5rem", [breakpoint.md]: "1.5rem" },
   }),
   note: css({
     fontSize: fontSize.sm,
@@ -124,12 +173,19 @@ function CompilerPage() {
         title="Six steps, all at build time"
         lede="Between the file you write and the stylesheet the browser loads."
       >
-        <div sx={styles.flow}>
-          <PipelineArt />
-        </div>
-        <div sx={styles.split}>
-          <Steps items={PIPELINE.slice(0, 3)} />
-          <Steps items={PIPELINE.slice(3)} start={4} />
+        <div sx={styles.pipeline} data-card="">
+          <div sx={styles.flow}>
+            <PipelineArt />
+          </div>
+          <ol sx={styles.sixths}>
+            {PIPELINE.map((step, index) => (
+              <li key={index} sx={styles.sixth}>
+                <span sx={styles.sixthNumber}>{index + 1}</span>
+                <span sx={styles.sixthTitle}>{step.title}</span>
+                <span sx={styles.sixthText}>{step.text}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       </PageSection>
 

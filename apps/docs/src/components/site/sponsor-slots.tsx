@@ -8,19 +8,22 @@ import { css } from "@kirana-style/core"
 import { ArrowRight01Icon, FavouriteIcon } from "@hugeicons/core-free-icons"
 
 import { accent, accents, tint } from "@workspace/docs-ui/accent.ts"
-import { Icon } from "@workspace/ui/primitives/icon"
-import { alpha, radius, theme } from "@workspace/ui/theme/semantic"
-import { duration } from "@workspace/ui/tokens/motion"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import { alpha, radius, theme } from "@workspace/docs-ui/kit/theme"
+import { duration, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontSize,
   fontWeight,
   lineHeight,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { SPONSORS } from "@/components/sponsors/data"
-import { LIFT, REST } from "@workspace/ui/recipes/lift"
+import { PANE, RIM } from "@workspace/docs-ui/kit/bloom.ts"
+import { LIFT, REST } from "@workspace/docs-ui/kit/recipes"
+
+/** Inside a field (`data-on-field`), where a place is a pane. */
+const ON_FIELD = ":is([data-on-field] *)"
 
 const styles = {
   rail: css({ display: "grid", gap: spacing[3] }),
@@ -39,10 +42,11 @@ const styles = {
     aspectRatio: "3 / 1",
     borderRadius: radius.lg,
     borderWidth: "1px",
-    borderStyle: "dashed",
+    borderStyle: { base: "dashed", [ON_FIELD]: "none" },
     borderColor: theme.border,
-    boxShadow: { base: REST, ":hover": LIFT },
-    backgroundColor: "transparent",
+    boxShadow: { base: REST, ":hover": LIFT, [ON_FIELD]: RIM },
+    // On a field a vacancy is a pane like any other; on the page it is an empty frame.
+    backgroundColor: { base: "transparent", [ON_FIELD]: PANE.fill },
     fontSize: fontSize.xs,
     lineHeight: lineHeight.xs,
     fontWeight: fontWeight.medium,

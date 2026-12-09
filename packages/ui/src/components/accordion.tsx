@@ -1,118 +1,29 @@
-import { css, keyframes, props as styleProps } from "@kirana-style/core"
-import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion"
+"use client"
+
+import type * as React from "react"
+
+import { Accordion as AccordionPrimitive } from "@kirana-ui/react/accordion"
+import { props as styleProps } from "@kirana-style/core"
+
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { accordion } from "./accordion.styles"
+import { HugeiconsIcon } from "@hugeicons/react"
 import { ArrowDown01Icon, ArrowUp01Icon } from "@hugeicons/core-free-icons"
 
-import type { Sx } from "../lib/sx"
-import { Icon } from "../primitives/icon"
-import { accordionItemMarker } from "../theme/markers"
-import { alpha, radius, theme } from "../theme/semantic"
-import { duration, easing } from "../tokens/motion"
-import { ring } from "../tokens/ring"
-import { spacing } from "../tokens/spacing"
-import { fontSize, fontWeight, lineHeight } from "../tokens/typography"
-
-/**
- * The open/close motion, as keyframes rather than a transition: Base UI puts
- * `data-starting-style` on the panel, not on the inner box that carries
- * `--accordion-panel-height`, so a transition has nothing to move between.
- */
-const accordionDown = keyframes({
-  from: { height: 0 },
-  to: { height: "var(--accordion-panel-height, auto)" },
-})
-
-const accordionUp = keyframes({
-  from: { height: "var(--accordion-panel-height, auto)" },
-  to: { height: 0 },
-})
-
-const styles = {
-  root: css({ display: "flex", width: "100%", flexDirection: "column" }),
-
-  item: css({
-    // Every row but the last draws a divider. Written as a condition, not as
-    // "1px except the last", so a caller's `borderBottomWidth` reaches the last row too.
-    borderBottomWidth: { ":not(:last-child)": "1px" },
-    borderBottomStyle: "solid",
-    borderBottomColor: theme.border,
-  }),
-
-  header: css({ display: "flex" }),
-  trigger: css({
-    position: "relative",
-    display: "flex",
-    flex: 1,
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    borderRadius: radius.lg,
-    borderWidth: "1px",
-    borderStyle: "solid",
-    paddingBlock: spacing["2.5"],
-    textAlign: "left",
-    fontSize: fontSize.sm,
-    lineHeight: lineHeight.sm,
-    fontWeight: fontWeight.medium,
-    outlineStyle: "none",
-    transitionProperty: "color, border-color, box-shadow",
-    transitionDuration: duration[150],
-    transitionTimingFunction: easing.inOut,
-    textDecorationLine: { base: "none", ":hover": "underline" },
-    borderColor: { base: "transparent", ":focus-visible": theme.ring },
-    boxShadow: {
-      ":focus-visible": `0 0 0 ${ring.width} ${alpha.ring50}`,
-    },
-    pointerEvents: { '[aria-disabled="true"]': "none" },
-    opacity: { '[aria-disabled="true"]': 0.5 },
-  }),
-  /** Two chevrons, one shown per state, each reading the trigger's relation. */
-  chevron: css({
-    marginInlineStart: "auto",
-    flexShrink: 0,
-    pointerEvents: "none",
-    color: theme.mutedForeground,
-  }),
-  chevronCollapsed: css({
-    display: {
-      base: "inline",
-      [accordionItemMarker.within('[aria-expanded="true"]')]: "none",
-    },
-  }),
-  chevronExpanded: css({
-    display: {
-      base: "none",
-      [accordionItemMarker.within('[aria-expanded="true"]')]: "inline",
-    },
-  }),
-
-  panel: css({
-    // Read by the link rule in globals.css.
-    "--inline-link-hover": theme.foreground,
-    overflow: "hidden",
-    fontSize: fontSize.sm,
-    animationName: {
-      "[data-open]": accordionDown,
-      "[data-closed]": accordionUp,
-    },
-    animationDuration: duration[200],
-    animationTimingFunction: easing.cssOut,
-  }),
-  /** The inner box holds the measured height the keyframes animate towards. */
-  panelInner: css({
-    height: "var(--accordion-panel-height)",
-    paddingTop: 0,
-    paddingBottom: spacing["2.5"],
-  }),
-}
-
-function Accordion({
+function Accordion<Value = unknown>({
   sx,
   ...props
-}: Omit<AccordionPrimitive.Root.Props, "className"> & { sx?: Sx }) {
+}: Omit<
+  React.ComponentProps<typeof AccordionPrimitive.Root<Value>>,
+  "className"
+> & {
+  sx?: Sx
+}) {
   return (
-    <AccordionPrimitive.Root
+    <AccordionPrimitive.Root<Value>
       data-slot="accordion"
       {...props}
-      {...styleProps(styles.root, sx)}
+      {...styleProps(accordion.root, sx)}
     />
   )
 }
@@ -120,12 +31,14 @@ function Accordion({
 function AccordionItem({
   sx,
   ...props
-}: Omit<AccordionPrimitive.Item.Props, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<typeof AccordionPrimitive.Item>, "className"> & {
+  sx?: Sx
+}) {
   return (
     <AccordionPrimitive.Item
       data-slot="accordion-item"
       {...props}
-      {...styleProps(styles.item, sx)}
+      {...styleProps(accordion.item, sx)}
     />
   )
 }
@@ -134,24 +47,31 @@ function AccordionTrigger({
   sx,
   children,
   ...props
-}: Omit<AccordionPrimitive.Trigger.Props, "className"> & { sx?: Sx }) {
+}: Omit<
+  React.ComponentProps<typeof AccordionPrimitive.Trigger>,
+  "className"
+> & {
+  sx?: Sx
+}) {
   return (
-    <AccordionPrimitive.Header {...styleProps(styles.header)}>
+    <AccordionPrimitive.Header {...styleProps(accordion.header)}>
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         {...props}
-        {...styleProps(accordionItemMarker.anchor, styles.trigger, sx)}
+        {...styleProps(accordion.trigger, sx)}
       >
         {children}
-        <Icon
+        <HugeiconsIcon
           icon={ArrowDown01Icon}
+          strokeWidth={2}
           data-slot="accordion-trigger-icon"
-          sx={[styles.chevron, styles.chevronCollapsed]}
+          {...styleProps(accordion.iconClosed)}
         />
-        <Icon
+        <HugeiconsIcon
           icon={ArrowUp01Icon}
+          strokeWidth={2}
           data-slot="accordion-trigger-icon"
-          sx={[styles.chevron, styles.chevronExpanded]}
+          {...styleProps(accordion.iconOpen)}
         />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
@@ -162,14 +82,18 @@ function AccordionContent({
   sx,
   children,
   ...props
-}: Omit<AccordionPrimitive.Panel.Props, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<typeof AccordionPrimitive.Panel>, "className"> & {
+  sx?: Sx
+}) {
   return (
     <AccordionPrimitive.Panel
       data-slot="accordion-content"
       {...props}
-      {...styleProps(styles.panel)}
+      {...styleProps(accordion.content, accordion.contentBase)}
     >
-      <div sx={[styles.panelInner, sx]}>{children}</div>
+      <div sx={[accordion.contentInner, accordion.contentInnerBase, sx]}>
+        {children}
+      </div>
     </AccordionPrimitive.Panel>
   )
 }

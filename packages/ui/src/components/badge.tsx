@@ -1,25 +1,31 @@
+import { mergeProps, useRender } from "@kirana-ui/react/use-render"
+import type { PartComponentProps } from "@kirana-ui/react/runtime"
 import { props as styleProps } from "@kirana-style/core"
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
 
-import type { Sx } from "../lib/sx"
-import type { VariantProps } from "../recipes/recipe"
-import { badge, badgeRing } from "../recipes/badge"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { badge } from "./badge.styles"
 
-type BadgeProps = Omit<useRender.ComponentProps<"span">, "className"> &
-  VariantProps<typeof badge> & { sx?: Sx }
+type BadgeVariants = NonNullable<Parameters<typeof badge>[0]>
 
-function Badge({ sx, variant, render, ...props }: BadgeProps) {
+function Badge({
+  sx,
+  variant = "default",
+  render,
+  ...props
+}: Omit<
+  PartComponentProps<
+    "span",
+    { slot: string; variant: BadgeVariants["variant"] }
+  >,
+  "className"
+> &
+  BadgeVariants & { sx?: Sx }) {
   return useRender({
     defaultTagName: "span",
-    props: mergeProps<"span">(
-      styleProps(badgeRing, ...badge({ variant }), sx),
-      props
-    ),
+    props: mergeProps(styleProps(badge({ variant }), sx), props),
     render,
     state: { slot: "badge", variant },
   })
 }
 
 export { Badge, badge as badgeVariants }
-export type { BadgeProps }

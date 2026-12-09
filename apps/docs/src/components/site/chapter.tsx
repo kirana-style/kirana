@@ -1,62 +1,77 @@
 /**
- * A chapter's heading, how every section of a page opens: a label row (the number in the page's
- * hue, the name in small mono capitals, a hairline, an optional link), the title in the serif at
- * its regular weight, and a lede. The label says what the chapter is about in two or three words,
- * so the title is free to say something. In a chapter title an `<em>` is italic in ink.
+ * A chapter's heading, how every section of a page opens: the chapter's name in the margin (a
+ * small field of colour, its number, its name in mono capitals, an optional link), and beside it
+ * the title, with a second sentence in grey on its own line, and a lede.
  */
 import { css, props as styleProps } from "@kirana-style/core"
 
-import { accent } from "@workspace/docs-ui/accent.ts"
-import type { Sx } from "@workspace/ui/lib/sx"
-import { theme } from "@workspace/ui/theme/semantic"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { field, tone } from "@workspace/docs-ui/kit/bloom.ts"
 import {
   fontFamily,
   fontWeight,
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 export const chapter = {
-  head: css({ display: "grid", gap: spacing[4] }),
+  // From `lg`, three columns: the chapter's name in the margin, its title and lede, and a link at
+  // the row's end. Chapters are set apart by air alone.
+  head: css({
+    display: "grid",
+    alignItems: "start",
+    columnGap: spacing[8],
+    rowGap: spacing[4],
+    gridTemplateColumns: {
+      base: "minmax(0, 1fr)",
+      [breakpoint.lg]: "13rem minmax(0, 1fr)",
+    },
+  }),
+  body: css({ display: "grid", gap: spacing[4], minWidth: 0 }),
   labelRow: css({
     display: "flex",
+    flexWrap: "wrap",
     alignItems: "center",
-    gap: spacing[3],
+    columnGap: spacing["2.5"],
+    rowGap: spacing[2],
     minWidth: 0,
+    margin: 0,
+    paddingBlockStart: { [breakpoint.lg]: "0.875rem" },
     fontFamily: fontFamily.mono,
     fontSize: textSize.label,
     lineHeight: textLeading.label,
-    letterSpacing: textTracking.label,
+    letterSpacing: "0.08em",
     textTransform: "uppercase",
   }),
-  number: css({ color: accent.base, fontWeight: fontWeight.medium }),
-  name: css({ color: theme.foreground, whiteSpace: "nowrap" }),
-  rule: css({
-    flex: "1 1 auto",
-    minWidth: spacing[6],
-    height: "1px",
-    backgroundColor: theme.border,
-  }),
+  // The mark beside a chapter's name: a small field of colour, the page's one ornament.
+  bud: css({ width: "0.75rem", height: "0.75rem", borderRadius: "0.25rem" }),
+  number: css({ color: theme.mutedForeground }),
+  name: css({ color: theme.foreground }),
+  rule: css({ display: "none" }),
   aside: css({
-    flexShrink: 0,
+    flexBasis: { [breakpoint.lg]: "100%" },
+    paddingBlockStart: { [breakpoint.lg]: spacing[2] },
     color: { base: theme.mutedForeground, ":hover": theme.foreground },
     textDecorationLine: "none",
     whiteSpace: "nowrap",
   }),
   title: css({
-    maxWidth: "48rem",
+    margin: 0,
+    maxWidth: "46rem",
     fontFamily: fontFamily.heading,
     fontSize: textSize.title,
     lineHeight: textLeading.title,
     letterSpacing: textTracking.title,
-    fontWeight: fontWeight.normal,
+    fontWeight: fontWeight.medium,
     color: theme.foreground,
     textWrap: "balance",
   }),
   lede: css({
-    maxWidth: "42rem",
+    margin: 0,
+    maxWidth: "40rem",
     fontSize: textSize.lede,
     lineHeight: textLeading.lede,
     color: theme.mutedForeground,
@@ -78,11 +93,29 @@ export function ChapterLabel({
 }) {
   return (
     <p sx={[chapter.labelRow, sx]}>
+      <span sx={[field.base, field.dawn, chapter.bud]} aria-hidden="true" />
       {number ? <span sx={chapter.number}>{number}</span> : null}
       <span sx={chapter.name}>{children}</span>
       <span sx={chapter.rule} aria-hidden="true" />
       {aside}
     </p>
+  )
+}
+
+const quiet = css({ display: "block", color: tone.faint })
+
+/**
+ * A title of two sentences is set as the site sets its headlines: the first in ink, the second
+ * thought in grey. A title of one sentence, or one that is not plain text, is left as it is.
+ */
+function twoTone(title: React.ReactNode) {
+  if (typeof title !== "string") return title
+  const cut = title.indexOf(". ")
+  if (cut < 0) return title
+  return (
+    <>
+      {title.slice(0, cut + 1)} <span sx={quiet}>{title.slice(cut + 2)}</span>
+    </>
   )
 }
 
@@ -109,9 +142,11 @@ export function Chapter({
       <ChapterLabel number={number} aside={aside}>
         {label}
       </ChapterLabel>
-      {/* A dynamic tag is not a host element the compiler can see: spread the styles. */}
-      <Heading {...styleProps(chapter.title)}>{title}</Heading>
-      {lede ? <p sx={chapter.lede}>{lede}</p> : null}
+      <div sx={chapter.body}>
+        {/* A dynamic tag is not a host element the compiler can see: spread the styles. */}
+        <Heading {...styleProps(chapter.title)}>{twoTone(title)}</Heading>
+        {lede ? <p sx={chapter.lede}>{lede}</p> : null}
+      </div>
     </div>
   )
 }

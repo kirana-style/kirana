@@ -9,21 +9,18 @@ import { ArrowRight01Icon, PackageIcon } from "@hugeicons/core-free-icons"
 import { accent, tint } from "@workspace/docs-ui/accent.ts"
 import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"
 import type { SvglIcon } from "@workspace/docs-ui/brand-icon.tsx"
-import { Icon } from "@workspace/ui/primitives/icon"
-import type { IconProps } from "@workspace/ui/primitives/icon"
-import { radius, theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { duration } from "@workspace/ui/tokens/motion"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import type { IconProps } from "@workspace/docs-ui/kit/icon"
+import { radius, theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, duration, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontSize,
   fontWeight,
   lineHeight,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { LogoIcon } from "@/components/site/brands"
-import { LIFT, REST } from "@workspace/ui/recipes/lift"
 import type { Logo } from "@/components/site/brands"
 
 const styles = {
@@ -41,17 +38,20 @@ const styles = {
     display: "flex",
     alignItems: "center",
     gap: spacing[3],
-    borderRadius: radius.xl,
+    // A quiet tile with no frame; under the pointer it deepens a step.
+    borderRadius: "0.875rem",
     borderWidth: "1px",
     borderStyle: "solid",
-    borderColor: theme.border,
-    boxShadow: { base: REST, ":hover": LIFT },
-    backgroundColor: theme.card,
+    borderColor: "transparent",
+    backgroundColor: {
+      base: theme.card,
+      ":hover": `color-mix(in oklab, ${theme.foreground} 6%, ${theme.card})`,
+    },
     paddingInline: spacing[3],
     paddingBlock: spacing[3],
     textDecorationLine: "none",
     color: theme.foreground,
-    transitionProperty: "box-shadow, border-color, background-color",
+    transitionProperty: "border-color, background-color",
     transitionDuration: duration[150],
   }),
   wide: css({ gridColumn: { base: "auto", [breakpoint.sm]: "1 / -1" } }),
@@ -85,9 +85,6 @@ const styles = {
     width: spacing[10],
     height: spacing[10],
     borderRadius: radius.lg,
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: theme.border,
     backgroundColor: theme.background,
   }),
   text: css({ display: "grid", gap: "1px", minWidth: 0, flex: 1 }),

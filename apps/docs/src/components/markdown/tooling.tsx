@@ -7,22 +7,20 @@ import { CommandLineIcon } from "@hugeicons/core-free-icons"
 
 import { accent, accents, tint } from "@workspace/docs-ui/accent.ts"
 import type { SvglIcon } from "@workspace/docs-ui/brand-icon.tsx"
-import { radius, theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { duration } from "@workspace/ui/tokens/motion"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { radius, theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, duration, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   lineHeight,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { EDITORS, LINTERS, LINT_RULES } from "@/data/tooling"
 import type { ToolChoice } from "@/data/tooling"
 import { SVGL } from "@/generated/svgl-icons.gen"
-import { LIFT, REST } from "@workspace/ui/recipes/lift"
+import { LIFT, REST } from "@workspace/docs-ui/kit/recipes"
 
 import { ChoiceGrid } from "./choice-grid"
 

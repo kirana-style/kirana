@@ -9,11 +9,11 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table"
-import { theme } from "@workspace/ui/theme/semantic"
-import { spacing } from "@workspace/ui/tokens/spacing"
-import { fontFamily, fontSize } from "@workspace/ui/tokens/typography"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { spacing } from "@workspace/docs-ui/kit/tokens"
+import { fontFamily, fontSize } from "@workspace/docs-ui/kit/typography"
 
-import { Icon } from "@workspace/ui/primitives/icon"
+import { Icon } from "@workspace/docs-ui/kit/icon"
 import { familyIcon } from "@/data/diagnostic-families"
 import { DIAGNOSTICS } from "@/generated/diagnostics.gen"
 

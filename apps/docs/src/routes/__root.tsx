@@ -11,17 +11,24 @@ import {
   ThemeProvider,
   themeStyles,
   useTheme,
-} from "@workspace/ui/theme/theme-provider"
-import { theme } from "@workspace/ui/theme/semantic"
-import { THEME_MODES } from "@workspace/ui/theme/themes"
-import type { ThemeMode } from "@workspace/ui/theme/themes"
-import { fontFamily } from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/theme-provider"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { bloom } from "@workspace/docs-ui/kit/bloom.ts"
+import type { ThemeMode } from "@workspace/docs-ui/kit/theme-provider"
+import { fontFamily } from "@workspace/docs-ui/kit/typography"
+import { htmlStyles } from "@workspace/ui/lib/kirana/document"
+import { font } from "@workspace/ui/lib/kirana/tokens"
 
 import { schemeMarker } from "@workspace/docs-ui/scheme.ts"
 
 import { SiteDocsProvider } from "@/components/docs-config"
 import { NotFound } from "@/components/not-found"
-import { THEME_COOKIE, readThemeMode } from "@/lib/theme-mode"
+import {
+  THEME_COOKIE,
+  ThemeColorMeta,
+  modeScript,
+  readThemeMode,
+} from "@workspace/docs-ui/kit/theme-document.tsx"
 
 // The font lab is a development tool: under `vite build` this branch is dead, so production bundles
 // leave the lab out entirely.
@@ -34,6 +41,12 @@ const FontLab = import.meta.env.DEV
   : null
 
 const styles = {
+  // The site's faces in the design system's font tokens, so every installed component sets its text
+  // in them rather than in the preset's.
+  faces: css({
+    [font.sans]: fontFamily.sans,
+    [font.heading]: fontFamily.heading,
+  }),
   body: css({
     backgroundColor: theme.background,
     color: theme.foreground,
@@ -81,46 +94,21 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** `<html>`'s classes in a mode: its theme, and the anchor an image per scheme reads. */
+/**
+ * `<html>`'s classes in a mode: the design system's document styles (the colour scheme, the root
+ * tokens and the axes' anchor), the site's faces, its theme, and the anchor an image per scheme reads.
+ */
 function documentProps(mode: ThemeMode) {
-  return styleProps(themeStyles(mode), schemeMarker.anchor)
-}
-
-/**
- * Puts the saved mode on `<html>` before the first paint. A prerendered page is written in the
- * system mode, and the provider applies the saved one only once the page's scripts run, so without
- * this a reader who chose dark would see the light page first on a slow connection. It writes the
- * classes the document renders for that mode, so React finds them as it renders them.
- */
-const MODE_SCRIPT = `(() => {
-  const classes = ${JSON.stringify(Object.fromEntries(THEME_MODES.map((mode) => [mode, documentProps(mode).className ?? ""])))}
-  const saved = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith("${THEME_COOKIE}="))?.slice(${THEME_COOKIE.length + 1})
-  if (!saved || !(saved in classes)) return
-  document.documentElement.className = classes[saved]
-  document.documentElement.dataset.mode = saved
-})()`
-
-/**
- * The paper and the night ground, for the browser's own chrome. Written in `<head>` directly:
- * TanStack Router keeps one `meta` per `name`, so through `head()` a pair that differs only in
- * `media` loses its light half and a light-mode reader gets dark browser chrome.
- */
-function ThemeColorMeta() {
-  return (
-    <>
-      <meta
-        name="theme-color"
-        content="#fcfbf8"
-        media="(prefers-color-scheme: light)"
-      />
-      <meta
-        name="theme-color"
-        content="#110e0b"
-        media="(prefers-color-scheme: dark)"
-      />
-    </>
+  return styleProps(
+    htmlStyles,
+    styles.faces,
+    themeStyles(mode),
+    schemeMarker.anchor
   )
 }
+
+/** Puts the saved mode on `<html>` before the first paint, in the classes the document renders. */
+const MODE_SCRIPT = modeScript((mode) => documentProps(mode).className ?? "")
 
 function ThemedDocument({ children }: { children: React.ReactNode }) {
   const { mode } = useTheme()
@@ -133,16 +121,28 @@ function ThemedDocument({ children }: { children: React.ReactNode }) {
     // MODE_SCRIPT has set the saved one: React keeps the attributes it finds rather than warning.
     <html
       lang="en"
+      dir="ltr"
       data-mode={mode}
+      // The design the registry's components were installed for (preset k1Bq3ITpSM).
+      data-pointer
+      data-style="nova"
+      data-theme="neutral"
+      data-base-color="neutral"
+      data-radius="default"
+      data-font="inter"
+      data-font-heading="eb-garamond"
+      data-chart-color="neutral"
+      data-menu-accent="subtle"
+      data-menu-color="default-translucent"
       {...documentProps(mode)}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
         <HeadContent />
-        <ThemeColorMeta />
+        <ThemeColorMeta light="#fcfdfe" dark="#0d1220" />
       </head>
-      <body sx={styles.body}>
+      <body sx={[bloom, styles.body]}>
         <TooltipProvider>
           <SiteDocsProvider>{children}</SiteDocsProvider>
           {FontLab ? (

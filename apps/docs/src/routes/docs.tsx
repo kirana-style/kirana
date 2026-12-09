@@ -7,15 +7,14 @@ import {
 import { css, props as styleProps } from "@kirana-style/core"
 
 import { DocsLayout } from "@workspace/docs-ui/docs-layout.tsx"
-import { theme } from "@workspace/ui/theme/semantic"
-import { pointer } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { pointer, spacing } from "@workspace/docs-ui/kit/tokens"
 import { ThemeMenu } from "@workspace/docs-ui/theme-menu.tsx"
 
-import { KiranaMark } from "@/brand/kirana-mark-svg"
+import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
 import { QuickStart } from "@/components/site/cta"
 import { HeaderLinks } from "@/components/site/header"
-import { Wordmark } from "@/components/site/wordmark"
+import { Wordmark } from "@workspace/docs-ui/wordmark.tsx"
 import { StatusBanner } from "@/components/status-banner"
 import { UI_SITE } from "@/data/links"
 
@@ -56,7 +55,7 @@ function Docs() {
           aria-label="kirana style, home"
           {...styleProps(styles.brand)}
         >
-          <KiranaMark variant="solid" title={null} sx={styles.logo} />
+          <KiranaMark variant="blue" title={null} sx={styles.logo} />
           <Wordmark />
         </Link>
       }

@@ -16,15 +16,16 @@ import {
   ChartTooltipContent,
   chartTheme,
   chartTooltip,
-} from "@workspace/ui/components/chart"
-import { Icon } from "@workspace/ui/primitives/icon"
-import { theme } from "@workspace/ui/theme/semantic"
-import { spacing } from "@workspace/ui/tokens/spacing"
+} from "@workspace/docs-ui/kit/chart"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { field, pane } from "@workspace/docs-ui/kit/bloom.ts"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontSize,
   fontWeight,
   lineHeight,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import {
   distinctConfig,
@@ -36,7 +37,19 @@ import type { Corpus, Tool } from "@/data/benchmarks"
 
 const styles = {
   charts: css({ display: "grid", gap: spacing[6], marginBlock: spacing[4] }),
-  figure: css({ display: "grid", gap: spacing[2] }),
+  // Each chart on a pane in front of a field of colour of its own, as the site's other charts.
+  figure: css({
+    display: "grid",
+    margin: 0,
+    padding: { base: spacing[3], [breakpoint.md]: spacing[6] },
+    borderRadius: "1.25rem",
+  }),
+  sheet: css({
+    display: "grid",
+    gap: spacing[3],
+    padding: { base: spacing[4], [breakpoint.md]: spacing[5] },
+    borderRadius: "0.875rem",
+  }),
   chart: css({ fontSize: fontSize.xs }),
   // The chart's title, and which way is better: every curve is a cost, so lower wins.
   head: css({
@@ -160,57 +173,65 @@ function curve(entry: (typeof CURVES)[number]) {
 
 const DEFINITIONS = CURVES.map((entry) => ({ entry, definition: curve(entry) }))
 
+/** A colourway a chart. */
+const WAYS = ["azure", "orchid", "lagoon", "ember"] as const
+
 export function ScaleCurveCharts() {
   if (SCALE_CURVE.length === 0) return null
   return (
     <div sx={styles.charts}>
-      {DEFINITIONS.map(({ entry, definition }) => (
-        <figure key={entry.metric} sx={styles.figure}>
-          <figcaption sx={styles.head}>
-            <span sx={styles.title}>
-              {entry.title}, in {entry.unit}
-            </span>
-            <span sx={styles.better}>
-              <Icon icon={ArrowDown02Icon} size="0.875rem" />
-              Lower is better
-            </span>
-          </figcaption>
-          <ChartContainer
-            config={distinctConfig}
-            definition={definition}
-            ariaLabel={`${entry.title}, by number of components, a line per tool`}
-            initialWidth={720}
-            height={260}
-            tooltip={
-              <ChartTooltipContent
-                nameKey="series"
-                labelFormatter={(size) =>
-                  `${size} components, ${entry.title.toLowerCase()}`
-                }
-                formatter={(_, point) => {
-                  const { text, times, tool } = point.datum as {
-                    text: string
-                    times: number
-                    tool: Tool
+      {DEFINITIONS.map(({ entry, definition }, index) => (
+        <figure
+          key={entry.metric}
+          sx={[field.base, field[WAYS[index % WAYS.length]!], styles.figure]}
+        >
+          <div sx={[pane, styles.sheet]}>
+            <figcaption sx={styles.head}>
+              <span sx={styles.title}>
+                {entry.title}, in {entry.unit}
+              </span>
+              <span sx={styles.better}>
+                <Icon icon={ArrowDown02Icon} size="0.875rem" />
+                Lower is better
+              </span>
+            </figcaption>
+            <ChartContainer
+              config={distinctConfig}
+              definition={definition}
+              ariaLabel={`${entry.title}, by number of components, a line per tool`}
+              initialWidth={720}
+              height={260}
+              tooltip={
+                <ChartTooltipContent
+                  nameKey="series"
+                  labelFormatter={(size) =>
+                    `${size} components, ${entry.title.toLowerCase()}`
                   }
-                  return (
-                    <>
-                      {text}
-                      <span sx={styles.ratio}>
-                        {tool === "Kirana"
-                          ? null
-                          : `${times.toLocaleString("en", {
-                              maximumFractionDigits: times < 10 ? 2 : 1,
-                            })}× Kirana`}
-                      </span>
-                    </>
-                  )
-                }}
-              />
-            }
-            legend={<ChartLegendContent />}
-            sx={styles.chart}
-          />
+                  formatter={(_, point) => {
+                    const { text, times, tool } = point.datum as {
+                      text: string
+                      times: number
+                      tool: Tool
+                    }
+                    return (
+                      <>
+                        {text}
+                        <span sx={styles.ratio}>
+                          {tool === "Kirana"
+                            ? null
+                            : `${times.toLocaleString("en", {
+                                maximumFractionDigits: times < 10 ? 2 : 1,
+                              })}× Kirana`}
+                        </span>
+                      </>
+                    )
+                  }}
+                />
+              }
+              legend={<ChartLegendContent />}
+              sx={styles.chart}
+            />
+          </div>
         </figure>
       ))}
     </div>

@@ -13,9 +13,9 @@ import {
 } from "@hugeicons/core-free-icons"
 
 import { Button } from "@workspace/ui/components/button"
-import { radius, theme } from "@workspace/ui/theme/semantic"
-import { spacing } from "@workspace/ui/tokens/spacing"
-import { fontFamily, fontSize } from "@workspace/ui/tokens/typography"
+import { radius, theme } from "@workspace/docs-ui/kit/theme"
+import { spacing } from "@workspace/docs-ui/kit/tokens"
+import { fontFamily, fontSize } from "@workspace/docs-ui/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { Card, CardGrid } from "@/components/site/cards"

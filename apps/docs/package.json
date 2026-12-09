@@ -26,6 +26,12 @@
     "check:contrast": "bun scripts/check-contrast.ts"
   },
   "dependencies": {
+    "@fontsource-variable/crimson-pro": "^5.3.0",
+    "@fontsource-variable/eb-garamond": "^5.3.0",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/oxanium": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "@hugeicons/core-free-icons": "catalog:",
     "@kirana-style/core": "workspace:*",
     "@tanstack/charts": "catalog:",
@@ -35,7 +41,6 @@
     "@tanstack/react-start": "catalog:",
     "@workspace/docs-core": "workspace:*",
     "@workspace/docs-ui": "workspace:*",
-    "@workspace/shell": "workspace:*",
     "@workspace/ui": "workspace:*",
     "d3-scale": "4.0.3",
     "d3-shape": "3.2.1",
@@ -51,7 +56,7 @@
     "@workspace/vite-config": "workspace:*",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "wrangler": "^4.171.0",
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "wrangler": "^4.171.0"
   }
 }

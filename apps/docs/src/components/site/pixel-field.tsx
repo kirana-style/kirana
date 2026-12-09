@@ -8,9 +8,14 @@
 import { useEffect, useRef } from "react"
 import { css } from "@kirana-style/core"
 
-import type { Sx } from "@workspace/ui/lib/sx"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
 
-import { GRADIENTS, MARK, PAINT_ORDER, PARTS } from "@/brand/kirana-mark"
+import {
+  GRADIENTS,
+  MARK,
+  PAINT_ORDER,
+  PARTS,
+} from "@workspace/docs-ui/brand/kirana-mark.ts"
 
 /** The vertex shader every pixel canvas shares: one triangle covering the viewport. */
 export const VERTEX = `

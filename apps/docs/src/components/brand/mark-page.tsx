@@ -2,43 +2,41 @@
  * The petal K, evaluated: how it is built (grid, widths, Fibonacci circles, tangent joins), the
  * formula to redraw it, its balance, how close it stays to the reference drawing, and how it looks
  * in colour, in one colour, small, as an app icon and in the header. Every drawing on this page is
- * made from the construction data in `@/brand/kirana-mark`; nothing is drawn by hand.
+ * made from the construction data in `@workspace/docs-ui/brand/kirana-mark.ts`; nothing is drawn by hand.
  */
 import { css } from "@kirana-style/core"
 
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
-import { theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   letterSpacing,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import {
   ONE_COLOUR,
   PALETTES,
-  SCENERY,
   SOLIDS,
   VISIBLE,
   CIRCLES,
   FIDELITY,
   RULES,
   WIDTHS,
-} from "@/brand/kirana-mark"
-import type { Part } from "@/brand/kirana-mark"
-import { KiranaMark } from "@/brand/kirana-mark-svg"
-import type { MarkVariant } from "@/brand/kirana-mark-svg"
+} from "@workspace/docs-ui/brand/kirana-mark.ts"
+import type { Part } from "@workspace/docs-ui/brand/kirana-mark.ts"
+import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
+import type { MarkVariant } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
 import { DocsLink } from "@/components/docs-link"
 import {
   Section,
   SectionHeader,
   sectionStyles,
 } from "@/components/page-section"
-import { Wordmark } from "@/components/site/wordmark"
+import { Wordmark } from "@workspace/docs-ui/wordmark.tsx"
 
 import { PART_TINT, Plan, REFERENCE_RED } from "@/components/brand/mark-plan"
 import type { Layers } from "@/components/brand/mark-plan"
@@ -326,8 +324,8 @@ const SURFACES: {
   background: string
   color: string
 }[] = [
-  { label: "Brand, on paper", variant: "brand", background: PAPER, color: INK },
-  { label: "Brand, on ink", variant: "brand", background: INK, color: PAPER },
+  { label: "Brand, on paper", variant: "blue", background: PAPER, color: INK },
+  { label: "Brand, on ink", variant: "blue", background: INK, color: PAPER },
   { label: "One colour", variant: "solid", background: PAPER, color: INK },
   { label: "Reversed", variant: "solid", background: INK, color: PAPER },
   { label: "Mono", variant: "mono", background: "#e6e4dc", color: "#1c1b19" },
@@ -346,8 +344,8 @@ export function MarkPage() {
               and Fibonacci circles so it can be redrawn with a compass and a
               rule, never traced. Every part is the same width and shows the
               same area, every curve meets the next edge tangent to it, and the
-              brand colours are Highland morning: the sun, the forest and the
-              far ridges of the master scene.
+              brand colours are Ocean: cyan, blue and indigo, a light end on
+              every part.
             </p>
             <div sx={styles.facts}>
               <Badge variant="outline">16 × 21.5u</Badge>
@@ -526,10 +524,9 @@ export function MarkPage() {
 
       <Section>
         <SectionHeader eyebrow="Colour" title="Brand, one colour and mono">
-          The brand version is Highland morning: a sun-gold stem, a forest-green
-          arm and a ridge-blue leg, each from a deep end to a light one. The
-          others take any colour: one colour fills every part, mono gives each
-          part its own share of it.
+          The brand version is Ocean: a cyan stem, a blue arm and an indigo leg,
+          each from a deep end to a light one. The others take any colour: one
+          colour fills every part, mono gives each part its own share of it.
         </SectionHeader>
         <div sx={styles.surfaces}>
           {SURFACES.map((s) => (
@@ -562,17 +559,6 @@ export function MarkPage() {
         <Palettes sets={PALETTES} chosen="ocean" />
       </Section>
 
-      <Section id="scenery">
-        <SectionHeader eyebrow="Scenery" title="Gradients from the landscapes">
-          One set for each of the brand's landscapes, its colours taken from the
-          picture: the light, the land and the sky. Each is made for the mark on
-          its own landscape, and is judged here on the same four grounds. Copy
-          or download any set as the mark alone, with no ground, to place it on
-          a photo.
-        </SectionHeader>
-        <Palettes sets={SCENERY} />
-      </Section>
-
       <Section tinted id="solids">
         <SectionHeader eyebrow="Solid colours" title="One flat colour per part">
           For print, embroidery, small sizes and anywhere a gradient cannot go:
@@ -599,13 +585,13 @@ export function MarkPage() {
         <div sx={[sectionStyles.bordered, styles.sizes]}>
           {[16, 24, 32, 48, 64, 128].map((px) => (
             <div key={px} sx={styles.size}>
-              <KiranaMark title={null} height={px} />
+              <KiranaMark variant="blue" title={null} height={px} />
               <span sx={styles.sizeLabel}>{px}px</span>
             </div>
           ))}
           <div sx={styles.size}>
             <div sx={styles.icon} style={{ backgroundColor: INK }}>
-              <KiranaMark sx={styles.iconMark} title={null} />
+              <KiranaMark variant="blue" sx={styles.iconMark} title={null} />
             </div>
             <span sx={styles.sizeLabel}>icon · ink</span>
           </div>
@@ -617,7 +603,7 @@ export function MarkPage() {
                 boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.08)",
               }}
             >
-              <KiranaMark sx={styles.iconMark} title={null} />
+              <KiranaMark variant="blue" sx={styles.iconMark} title={null} />
             </div>
             <span sx={styles.sizeLabel}>icon · paper</span>
           </div>
@@ -632,7 +618,7 @@ export function MarkPage() {
         <div sx={styles.bars2}>
           {[styles.headerLight, styles.headerDark].map((surface, index) => (
             <div key={index} sx={[styles.header, surface]}>
-              <KiranaMark sx={styles.headerMark} title={null} />
+              <KiranaMark variant="blue" sx={styles.headerMark} title={null} />
               <Wordmark />
               <span sx={styles.headerNav}>
                 <span>Docs</span>

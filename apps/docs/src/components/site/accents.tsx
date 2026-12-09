@@ -5,11 +5,10 @@
 import { css } from "@kirana-style/core"
 
 import { accent } from "@workspace/docs-ui/accent.ts"
-import type { Sx } from "@workspace/ui/lib/sx"
-import type { IconProps } from "@workspace/ui/primitives/icon"
-import { theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { field, pane } from "@workspace/docs-ui/kit/bloom.ts"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -17,9 +16,13 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
-import { IconTile } from "./icon-tile"
+import { wayFor } from "@/components/bloom/field"
+
+import { useScene } from "./scene-context"
+
+export { Keycap } from "@workspace/docs-ui/bloom/keycap.tsx"
 
 const styles = {
   eyebrow: css({
@@ -40,6 +43,13 @@ const styles = {
     backgroundColor: accent.base,
   }),
 
+  // The strip a page ends on: a field in the page's colourway, and the last word on a pane.
+  bandField: css({
+    padding: { base: spacing[3], [breakpoint.md]: spacing[10] },
+    borderRadius: { base: "1.25rem", [breakpoint.md]: "1.75rem" },
+    marginInline: { base: spacing[5], [breakpoint.md]: spacing[10] },
+    marginBlock: { base: spacing[10], [breakpoint.md]: spacing[16] },
+  }),
   band: css({
     display: "grid",
     gap: spacing[6],
@@ -48,8 +58,8 @@ const styles = {
       base: "minmax(0, 1fr)",
       [breakpoint.md]: "minmax(0, 1fr) auto",
     },
-    paddingInline: { base: spacing[5], [breakpoint.md]: spacing[10] },
-    paddingBlock: { base: spacing[12], [breakpoint.md]: spacing[16] },
+    padding: { base: spacing[6], [breakpoint.md]: spacing[10] },
+    borderRadius: "1rem",
   }),
   bandCopy: css({ display: "grid", gap: spacing[3] }),
   bandTitle: css({
@@ -57,7 +67,7 @@ const styles = {
     fontSize: textSize.heading,
     lineHeight: textLeading.heading,
     letterSpacing: textTracking.heading,
-    fontWeight: fontWeight.normal,
+    fontWeight: fontWeight.medium,
     textWrap: "balance",
   }),
   bandText: css({
@@ -67,11 +77,6 @@ const styles = {
     color: theme.mutedForeground,
   }),
   bandActions: css({ display: "flex", flexWrap: "wrap", gap: spacing[3] }),
-}
-
-/** A glyph in a framed tile, filled with the subtree's hue. */
-export function Keycap({ icon }: { icon: IconProps["icon"] }) {
-  return <IconTile icon={icon} tone="solid" />
 }
 
 /**
@@ -105,13 +110,16 @@ export function NextStep({
   actions?: React.ReactNode
   sx?: Sx
 }) {
+  const scene = useScene()
   return (
-    <div sx={[styles.band, sx]}>
-      <div sx={styles.bandCopy}>
-        <h2 sx={styles.bandTitle}>{title}</h2>
-        {children ? <p sx={styles.bandText}>{children}</p> : null}
+    <div sx={[field.base, wayFor(scene), styles.bandField, sx]} data-card="">
+      <div sx={[pane, styles.band]}>
+        <div sx={styles.bandCopy}>
+          <h2 sx={styles.bandTitle}>{title}</h2>
+          {children ? <p sx={styles.bandText}>{children}</p> : null}
+        </div>
+        {actions ? <div sx={styles.bandActions}>{actions}</div> : null}
       </div>
-      {actions ? <div sx={styles.bandActions}>{actions}</div> : null}
     </div>
   )
 }

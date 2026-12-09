@@ -7,8 +7,7 @@ import { css } from "@kirana-style/core"
 import { Layout01Icon } from "@hugeicons/core-free-icons"
 
 import type { SvglIcon } from "@workspace/docs-ui/brand-icon.tsx"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 
 import { SCENES } from "@/brand/scenes"
 import { IllustratedCard } from "@/components/site/illustrated-card"
@@ -64,6 +63,7 @@ export function FamilyCards() {
     <div sx={family.grid}>
       <IllustratedCard
         tone={ui}
+        way="citrus"
         art={<AddArt />}
         title="Kirana UI"
         note="the components"
@@ -76,6 +76,7 @@ export function FamilyCards() {
       />
       <IllustratedCard
         tone={ui}
+        way="orchid"
         art={<PrimitivesArt />}
         title="Kirana UI Primitives"
         note="headless"

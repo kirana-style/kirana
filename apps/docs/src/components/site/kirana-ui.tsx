@@ -18,10 +18,9 @@ import {
 
 import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"
 import type { SvglIcon } from "@workspace/docs-ui/brand-icon.tsx"
-import { theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
-import { fontSize, fontWeight } from "@workspace/ui/tokens/typography"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { fontSize, fontWeight } from "@workspace/docs-ui/kit/typography"
 
 import { At, Card, Caret, Row, Scene, T, Tile } from "@/components/site/visuals"
 import { UI_FRAMEWORKS } from "@/data/kirana-ui"
@@ -30,11 +29,8 @@ import { SVGL } from "@/generated/svgl-icons.gen"
 const styles = {
   frameworks: css({
     display: "grid",
-    gap: "1px",
-    backgroundColor: theme.border,
-    borderBlockWidth: "1px",
-    borderBlockStyle: "solid",
-    borderBlockColor: theme.border,
+    // Each framework under a hairline, with air between: no grid of rules.
+    gap: { base: spacing[6], [breakpoint.md]: spacing[8] },
     gridTemplateColumns: {
       base: "repeat(2, minmax(0, 1fr))",
       [breakpoint.md]: "repeat(5, minmax(0, 1fr))",
@@ -45,8 +41,10 @@ const styles = {
     gap: spacing[2],
     justifyItems: "start",
     alignContent: "start",
-    padding: { base: spacing[4], [breakpoint.md]: spacing[5] },
-    backgroundColor: theme.background,
+    paddingBlockStart: spacing[5],
+    borderBlockStartWidth: "1px",
+    borderBlockStartStyle: "solid",
+    borderBlockStartColor: theme.border,
     // Two columns on a phone: an odd last framework takes the row, so no empty cell shows the gutter.
     gridColumn: {
       ":nth-child(odd):last-child": { base: "1 / -1", [breakpoint.md]: "auto" },

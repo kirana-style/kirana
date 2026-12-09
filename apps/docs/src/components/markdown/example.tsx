@@ -1,20 +1,17 @@
 import { lazy, Suspense } from "react"
 import { css } from "@kirana-style/core"
 
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@workspace/ui/components/tabs"
+import { Tabs, TabsContent } from "@workspace/ui/components/tabs"
+import { SwitchList, SwitchTab } from "@workspace/docs-ui/kit/switch.tsx"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import { alpha, radius, theme } from "@workspace/ui/theme/semantic"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { field, pane, wayOf } from "@workspace/docs-ui/kit/bloom.ts"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
   lineHeight,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import { EXAMPLES } from "@/generated/examples.gen"
 
@@ -31,34 +28,31 @@ const styles = {
   // panel inside it for whatever the chosen tab shows.
   root: css({
     marginBlockEnd: spacing[6],
-    borderRadius: "1.125rem",
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: theme.border,
-    backgroundColor: alpha.muted50,
-    padding: "3px",
   }),
-  tabs: css({ gap: 0 }),
-  bar: css({
-    overflowX: "auto",
-    paddingInline: spacing[2],
-    paddingBlock: spacing[1],
-    scrollbarWidth: "none",
-  }),
+  tabs: css({ gap: spacing[2] }),
+  // The switch, then what it shows on a quiet tile under it.
+  bar: css({ overflowX: "auto", scrollbarWidth: "none" }),
   panel: css({
     overflow: "hidden",
     borderRadius: "0.875rem",
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: theme.border,
-    backgroundColor: theme.background,
+    backgroundColor: theme.muted,
+  }),
+  // The live piece stands on a pane in front of a field of colour, as every figure on the site.
+  previewField: css({
+    display: "grid",
+    placeItems: "center",
+    minHeight: "12rem",
+    padding: { base: spacing[5], [breakpoint.md]: spacing[10] },
+    borderRadius: "0.875rem",
   }),
   preview: css({
     display: "flex",
-    minHeight: "9rem",
+    minWidth: 0,
+    maxWidth: "100%",
     alignItems: "center",
     justifyContent: "center",
-    padding: spacing[8],
+    padding: { base: spacing[5], [breakpoint.md]: spacing[8] },
+    borderRadius: "0.875rem",
   }),
   pane: css({ overflow: "auto", maxHeight: "26rem", scrollbarWidth: "thin" }),
   code: css({
@@ -80,10 +74,8 @@ const styles = {
     lineHeight: lineHeight.xs,
   }),
   className: css({
-    borderRadius: radius.sm,
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: theme.border,
+    borderRadius: "0.375rem",
+    backgroundColor: theme.background,
     paddingInline: spacing[2],
     paddingBlock: "0.125rem",
     color: theme.mutedForeground,
@@ -126,18 +118,18 @@ export function Example({ name }: { name: string }) {
     <div sx={styles.root} data-slot="example">
       <Tabs defaultValue="preview" sx={styles.tabs}>
         <div sx={styles.bar}>
-          <TabsList variant="line">
-            <TabsTrigger value="preview">Preview</TabsTrigger>
-            <TabsTrigger value="source">Source</TabsTrigger>
-            <TabsTrigger value="css">CSS</TabsTrigger>
-            <TabsTrigger value="classes">
+          <SwitchList>
+            <SwitchTab value="preview">Preview</SwitchTab>
+            <SwitchTab value="source">Source</SwitchTab>
+            <SwitchTab value="css">CSS</SwitchTab>
+            <SwitchTab value="classes">
               Classes ({example.classNames.length})
-            </TabsTrigger>
-          </TabsList>
+            </SwitchTab>
+          </SwitchList>
         </div>
         <TabsContent value="preview">
-          <div sx={styles.panel}>
-            <div sx={styles.preview}>
+          <div sx={[field.base, wayOf(name), styles.previewField]}>
+            <div sx={[pane, styles.preview]}>
               <ExamplePreview name={name} />
             </div>
           </div>

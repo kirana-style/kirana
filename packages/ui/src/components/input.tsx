@@ -1,37 +1,9 @@
-import { css, props as styleProps } from "@kirana-style/core"
-import { Input as InputPrimitive } from "@base-ui/react/input"
+import * as React from "react"
+import { Input as InputPrimitive } from "@kirana-ui/react/input"
+import { props as styleProps } from "@kirana-style/core"
 
-import type { Sx } from "../lib/sx"
-import { groupedFill, groupedItem } from "../recipes/button-group"
-import { controlStyles } from "../recipes/control"
-import { theme } from "../theme/semantic"
-import { breakpoint } from "../tokens/breakpoints"
-import { spacing } from "../tokens/spacing"
-import { fontSize, fontWeight, lineHeight } from "../tokens/typography"
-
-const styles = {
-  root: css({
-    height: spacing[8],
-    paddingInline: spacing["2.5"],
-    paddingBlock: spacing[1],
-    // Larger below `md`, to stop iOS zooming the page on focus.
-    fontSize: { base: fontSize.base, [breakpoint.md]: fontSize.sm },
-    lineHeight: { base: lineHeight.base, [breakpoint.md]: lineHeight.sm },
-    pointerEvents: { ":disabled": "none" },
-  }),
-  file: css({
-    "::file-selector-button": {
-      display: "inline-flex",
-      height: spacing[6],
-      borderWidth: 0,
-      backgroundColor: "transparent",
-      fontSize: fontSize.sm,
-      lineHeight: lineHeight.sm,
-      fontWeight: fontWeight.medium,
-      color: theme.foreground,
-    },
-  }),
-}
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { input } from "./input.styles"
 
 function Input({
   sx,
@@ -43,15 +15,7 @@ function Input({
       type={type}
       data-slot="input"
       {...props}
-      {...styleProps(
-        controlStyles.field,
-        controlStyles.placeholder,
-        styles.root,
-        styles.file,
-        groupedItem,
-        groupedFill,
-        sx
-      )}
+      {...styleProps(input, sx)}
     />
   )
 }

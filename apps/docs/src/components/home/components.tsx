@@ -6,8 +6,7 @@
  */
 import { css } from "@kirana-style/core"
 
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 
 import { FamilyCards } from "@/components/site/family"
 import { UiFrameworks } from "@/components/site/kirana-ui"

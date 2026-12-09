@@ -19,23 +19,30 @@ import {
 
 import { accent } from "@workspace/docs-ui/accent.ts"
 import type { AccentName } from "@workspace/docs-ui/accent.ts"
-import { Icon } from "@workspace/ui/primitives/icon"
-import type { IconProps } from "@workspace/ui/primitives/icon"
-import { alpha, radius, theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { duration } from "@workspace/ui/tokens/motion"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import type { IconProps } from "@workspace/docs-ui/kit/icon"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, duration, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   lineHeight,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
-import { Keycap } from "@/components/site/accents"
-import { IllustratedCard, pill } from "@/components/site/illustrated-card"
-import { At, Card, Row, Scene, T, Tag, Tile } from "@/components/site/visuals"
+import { BloomCard, WAYS } from "@/components/bloom/card"
+import { pill } from "@/components/site/illustrated-card"
+import {
+  At,
+  Card,
+  Row,
+  Scene,
+  Stage,
+  T,
+  Tag,
+  Tile,
+} from "@/components/site/visuals"
 import { SVGL } from "@/generated/svgl-icons.gen"
 import { PACKAGES, SKILLS } from "@/generated/packages.gen"
 
@@ -139,14 +146,54 @@ const GROUPS: {
 
 const styles = {
   // Three groups to a row from `lg`; the adapters' card is wide.
+  // The groups one under another, ruled: what the group is and its packages on the page, its
+  // drawing beside them on a field, a colourway a group.
   groups: css({
     display: "grid",
-    gap: spacing[4],
+    borderBlockStartWidth: "1px",
+    borderBlockStartStyle: "solid",
+    borderBlockStartColor: theme.border,
+  }),
+  group: css({
+    display: "grid",
+    alignItems: "center",
+    gap: { base: spacing[5], [breakpoint.lg]: spacing[12] },
+    paddingBlock: { base: spacing[6], [breakpoint.md]: spacing[8] },
+    borderBlockEndWidth: "1px",
+    borderBlockEndStyle: "solid",
+    borderBlockEndColor: theme.border,
     gridTemplateColumns: {
       base: "minmax(0, 1fr)",
-      [breakpoint.sm]: "repeat(2, minmax(0, 1fr))",
-      [breakpoint.lg]: "repeat(3, minmax(0, 1fr))",
+      [breakpoint.lg]: "minmax(0, 1fr) minmax(0, 26rem)",
     },
+  }),
+  groupCopy: css({ display: "grid", gap: spacing[2], alignContent: "start" }),
+  groupHead: css({ display: "flex", alignItems: "baseline", gap: spacing[3] }),
+  groupTitle: css({
+    fontSize: "1.25rem",
+    lineHeight: "1.75rem",
+    fontWeight: 500,
+    letterSpacing: "-0.02em",
+    color: theme.foreground,
+    textDecorationLine: "none",
+  }),
+  groupCount: css({
+    fontFamily: fontFamily.mono,
+    fontSize: "0.75rem",
+    color: theme.mutedForeground,
+  }),
+  groupText: css({
+    margin: 0,
+    maxWidth: "36rem",
+    fontSize: "0.9375rem",
+    lineHeight: "1.6",
+    color: theme.mutedForeground,
+    textWrap: "pretty",
+  }),
+  groupArt: css({
+    height: "12rem",
+    overflow: "hidden",
+    borderRadius: "1rem",
   }),
   window: css({ width: "min(15rem, 100%)" }),
   swatch: css({
@@ -168,39 +215,28 @@ const styles = {
 
   pillars: css({
     display: "grid",
-    gap: "1px",
-    overflow: "hidden",
-    borderRadius: radius.xl,
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: theme.border,
-    backgroundColor: theme.border,
+    // Quiet tiles with air between them: no frame and no rules.
+    gap: spacing["1.5"],
     gridTemplateColumns: {
       base: "minmax(0, 1fr)",
       [breakpoint.md]: "repeat(3, minmax(0, 1fr))",
     },
   }),
-  pillar: css({
-    display: "grid",
+  pillarTitle: css({
+    display: "flex",
+    alignItems: "center",
     gap: spacing[2],
-    alignContent: "start",
-    padding: spacing[6],
-    backgroundColor: { base: theme.card, ":hover": theme.background },
-    textDecorationLine: "none",
+    fontSize: "1.25rem",
+    lineHeight: "1.3",
+    fontWeight: fontWeight.medium,
+    letterSpacing: "-0.02em",
     color: theme.foreground,
-    transitionProperty: "background-color",
-    transitionDuration: duration[150],
   }),
   // The features in cells split by 1px gutters.
   features: css({
     display: "grid",
-    gap: "1px",
-    overflow: "hidden",
-    borderRadius: radius.xl,
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: theme.border,
-    backgroundColor: theme.border,
+    // Quiet tiles with air between them: no frame and no rules.
+    gap: spacing["1.5"],
     gridTemplateColumns: {
       base: "minmax(0, 1fr)",
       [breakpoint.sm]: "repeat(2, minmax(0, 1fr))",
@@ -211,7 +247,11 @@ const styles = {
     display: "grid",
     gap: spacing[2],
     alignContent: "start",
-    backgroundColor: { base: theme.card, ":hover": alpha.muted50 },
+    borderRadius: "0.875rem",
+    backgroundColor: {
+      base: theme.card,
+      ":hover": `color-mix(in oklab, ${theme.foreground} 6%, ${theme.card})`,
+    },
     padding: spacing[5],
     textDecorationLine: "none",
     color: theme.foreground,
@@ -433,7 +473,7 @@ export function PackageGroups() {
   return (
     <>
       <div sx={styles.groups}>
-        {GROUPS.map((group) => {
+        {GROUPS.map((group, index) => {
           const entries = group.packages.flatMap(
             (name) => BY_NAME.get(name) ?? []
           )
@@ -445,33 +485,41 @@ export function PackageGroups() {
               ? "1 package"
               : `${entries.length} packages`
           return (
-            <IllustratedCard
-              key={group.title}
-              wide={group.wide}
-              art={<ArtFor />}
-              title={group.title}
-              note={count}
-              href={group.href}
-              text={single ? entries[0]!.description : group.text}
-            >
-              <ul sx={styles.packages}>
-                {entries.map((entry) => (
-                  <li key={entry.name}>
-                    <DocsLink href={group.href} sx={[pill, styles.pkg]}>
-                      {entry.name}
-                      <span sx={styles.version}>{entry.version}</span>
-                    </DocsLink>
-                  </li>
-                ))}
-                {group.tools?.names.map((name) => (
-                  <li key={name}>
-                    <DocsLink href={group.href} sx={[pill, styles.pkg]}>
-                      {name}
-                    </DocsLink>
-                  </li>
-                ))}
-              </ul>
-            </IllustratedCard>
+            <section key={group.title} sx={styles.group} data-card="">
+              <div sx={styles.groupCopy}>
+                <span sx={styles.groupHead}>
+                  <DocsLink href={group.href} sx={styles.groupTitle}>
+                    {group.title}
+                  </DocsLink>
+                  <span sx={styles.groupCount}>{count}</span>
+                </span>
+                <p sx={styles.groupText}>
+                  {single ? entries[0]!.description : group.text}
+                </p>
+                <ul sx={styles.packages}>
+                  {entries.map((entry) => (
+                    <li key={entry.name}>
+                      <DocsLink href={group.href} sx={[pill, styles.pkg]}>
+                        {entry.name}
+                        <span sx={styles.version}>{entry.version}</span>
+                      </DocsLink>
+                    </li>
+                  ))}
+                  {group.tools?.names.map((name) => (
+                    <li key={name}>
+                      <DocsLink href={group.href} sx={[pill, styles.pkg]}>
+                        {name}
+                      </DocsLink>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div sx={styles.groupArt}>
+                <Stage way={WAYS[index % WAYS.length]}>
+                  <ArtFor />
+                </Stage>
+              </div>
+            </section>
           )
         })}
       </div>
@@ -480,16 +528,26 @@ export function PackageGroups() {
 }
 
 /** The three promises and the features that keep them: a chapter of `/why`. */
+/** A colourway a promise. */
+const PILLAR_WAYS = ["azure", "orchid", "lagoon"] as const
+
 export function Principles() {
   return (
     <>
       <div sx={styles.pillars}>
-        {PILLARS.map((pillar) => (
-          <DocsLink key={pillar.title} href={pillar.href} sx={styles.pillar}>
-            <Keycap icon={pillar.icon} />
-            <span sx={frame.cardTitle}>{pillar.title}</span>
+        {PILLARS.map((pillar, index) => (
+          <BloomCard
+            key={pillar.title}
+            way={PILLAR_WAYS[index % PILLAR_WAYS.length]!}
+            href={pillar.href}
+            tall
+          >
+            <span sx={styles.pillarTitle}>
+              <Icon icon={pillar.icon} size="1.125rem" />
+              {pillar.title}
+            </span>
             <span sx={frame.cardText}>{pillar.text}</span>
-          </DocsLink>
+          </BloomCard>
         ))}
       </div>
       <div sx={styles.features}>

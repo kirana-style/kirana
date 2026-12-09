@@ -1,16 +1,17 @@
 /**
- * One of Kirana's landscapes with a pane of frosted glass on it: the stage a desktop scene sits
+ * One of Kirana's landscapes with a pane of frosted pane on it: the stage a desktop scene sits
  * on. The picture is the page's scene (`src/brand/scenes.ts`) or the one given, the same in both
  * colour schemes: it is a scene, not a surface.
  */
 import { css } from "@kirana-style/core"
 
-import type { Sx } from "@workspace/ui/lib/sx"
-import { theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 
-import { SCENES, sceneImage, sceneSrcSet } from "@/brand/scenes"
+import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
+
+import { Field } from "@/components/bloom/field"
 import type { SceneId } from "@/brand/scenes"
 
 import { useScene } from "./scene-context"
@@ -35,7 +36,7 @@ const styles = {
     height: "100%",
     objectFit: "cover",
   }),
-  // The same frame as the header menu's: 6 px of glass, and corners the window's radius (0.75rem)
+  // The same frame as the header menu's: 6 px of pane, and corners the window's radius (0.75rem)
   // plus that frame, so the rim runs parallel to the window inside it.
   glass: css({
     position: "relative",
@@ -54,6 +55,7 @@ const styles = {
 export function Backdrop({
   label,
   scene: given,
+  way,
   sx,
   glassSx,
   children,
@@ -64,6 +66,8 @@ export function Backdrop({
   label: string
   /** The landscape; the page's scene when not given. */
   scene?: SceneId
+  /** The field's colourway, where it is not the scene's own. */
+  way?: Colourway
   sx?: Sx
   glassSx?: Sx
   /** The pane's content. */
@@ -77,16 +81,7 @@ export function Backdrop({
   const scene = given ?? fromPage
   return (
     <div sx={[styles.stage, sx]} role="img" aria-label={label}>
-      <img
-        sx={styles.picture}
-        src={sceneImage(scene, 800)}
-        srcSet={sceneSrcSet(scene)}
-        style={{ objectPosition: SCENES[scene].position }}
-        sizes="(min-width: 64rem) 60vw, 100vw"
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
+      <Field of={scene} time={way} sx={styles.picture} />
       {before}
       <div sx={[styles.glass, glassSx]}>{children}</div>
       {after}

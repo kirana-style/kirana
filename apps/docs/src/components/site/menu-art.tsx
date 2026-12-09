@@ -14,15 +14,15 @@ import { At, Card, Caret, Pill, Row, Scene, T, Tag, Tile } from "./visuals"
 
 function Compile() {
   return (
-    <Scene width={210} height={96} live={["M 50 44 H 84", "M 126 44 H 160"]}>
+    <Scene width={210} height={96} live={["M 46 44 H 88", "M 122 44 H 164"]}>
       <At x={14} y={46}>
-        <Tile icon={FileCodeIcon} size={40} caption="card.tsx" />
+        <Tile icon={FileCodeIcon} size={30} caption="card.tsx" />
       </At>
       <At x={50} y={46}>
-        <Tile mark size={44} variant="accent" caption="kirana" />
+        <Tile mark size={34} variant="accent" caption="kirana" />
       </At>
       <At x={86} y={46}>
-        <Tile icon={FileScriptIcon} size={40} caption="app.css" />
+        <Tile icon={FileScriptIcon} size={30} caption="app.css" />
       </At>
     </Scene>
   )

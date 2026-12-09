@@ -11,10 +11,10 @@ import {
 } from "@hugeicons/core-free-icons"
 
 import { accents } from "@workspace/docs-ui/accent.ts"
-import { Icon } from "@workspace/ui/primitives/icon"
-import { radius, theme } from "@workspace/ui/theme/semantic"
-import { spacing } from "@workspace/ui/tokens/spacing"
-import { fontSize } from "@workspace/ui/tokens/typography"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import { radius, theme } from "@workspace/docs-ui/kit/theme"
+import { spacing } from "@workspace/docs-ui/kit/tokens"
+import { fontSize } from "@workspace/docs-ui/kit/typography"
 
 import {
   At,

@@ -6,9 +6,9 @@
  */
 import { css } from "@kirana-style/core"
 
-import { theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { field, pane } from "@workspace/docs-ui/kit/bloom.ts"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -16,7 +16,7 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { BenchChart } from "@/components/site/bench-chart"
@@ -27,13 +27,13 @@ import { GITHUB } from "@/data/links"
 import { HomeSection } from "./frame"
 
 const styles = {
-  grid: css({
+  // The chart leads the section. Under it the other figures, small: one wide field, and on it a
+  // pane a figure, six of them in rows of three.
+  board: css({
     display: "grid",
-    gap: "1px",
-    backgroundColor: theme.border,
-    borderBlockWidth: "1px",
-    borderBlockStyle: "solid",
-    borderBlockColor: theme.border,
+    gap: { base: spacing[4], [breakpoint.md]: spacing[5] },
+    padding: { base: spacing[4], [breakpoint.md]: spacing[6] },
+    borderRadius: { base: "1.25rem", [breakpoint.md]: "1.75rem" },
     gridTemplateColumns: {
       base: "minmax(0, 1fr)",
       [breakpoint.sm]: "repeat(2, minmax(0, 1fr))",
@@ -42,24 +42,26 @@ const styles = {
   }),
   cell: css({
     display: "grid",
-    gap: spacing[2],
     alignContent: "start",
-    paddingBlock: { base: spacing[6], [breakpoint.md]: spacing[8] },
-    paddingInline: { base: 0, [breakpoint.sm]: spacing[6] },
-    backgroundColor: theme.background,
+    gap: spacing["1.5"],
+    paddingInline: spacing[4],
+    paddingBlock: spacing["3.5"],
+    borderRadius: "0.75rem",
   }),
   value: css({
-    fontFamily: fontFamily.numeric,
-    fontSize: { base: fontSize["3xl"], [breakpoint.md]: fontSize["4xl"] },
-    lineHeight: "1",
+    // A figure is a line of its pane, not a poster: the chart above is the one drawn large.
+    fontFamily: fontFamily.sans,
+    fontSize: { base: "1.375rem", [breakpoint.md]: "1.625rem" },
+    lineHeight: "1.15",
     fontWeight: fontWeight.medium,
-    letterSpacing: "-0.02em",
+    letterSpacing: "-0.03em",
+    fontVariantNumeric: "tabular-nums",
     color: theme.foreground,
   }),
   label: css({
     maxWidth: "22rem",
-    fontSize: fontSize.sm,
-    lineHeight: "1.55",
+    fontSize: "0.8125rem",
+    lineHeight: "1.5",
     color: theme.mutedForeground,
     textWrap: "pretty",
   }),
@@ -94,9 +96,9 @@ export function Proof() {
       }
     >
       <BenchChart />
-      <div sx={styles.grid}>
+      <div sx={[field.base, field.azure, styles.board]} data-card="">
         {HEADLINES.map((headline) => (
-          <div key={headline.id} sx={styles.cell}>
+          <div key={headline.id} sx={[pane, styles.cell]}>
             <span sx={styles.value}>{headline.value}</span>
             <span sx={styles.label}>{headline.label}</span>
             <a

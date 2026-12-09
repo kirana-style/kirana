@@ -1,6 +1,22 @@
-import { css, props as styleProps } from "@kirana-style/core"
-import { Select as SelectPrimitive } from "@base-ui/react/select"
-import * as State from "@kirana-style/states/base-ui"
+"use client"
+
+import * as React from "react"
+import { Select as SelectPrimitive } from "@kirana-ui/react/select"
+import { props as styleProps } from "@kirana-style/core"
+
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import {
+  menuCheckableRowPadding,
+  menuIndicator,
+  menuLabel,
+  menuPositioner,
+  menuRowBase,
+  menuSeparator,
+  menuSurface,
+} from "./menu.styles"
+import { popupMotion } from "./overlay.styles"
+import { select } from "./select.styles"
+import { HugeiconsIcon } from "@hugeicons/react"
 import {
   ArrowDown01Icon,
   ArrowUp01Icon,
@@ -8,148 +24,161 @@ import {
   UnfoldMoreIcon,
 } from "@hugeicons/core-free-icons"
 
-import type { Sx } from "../lib/sx"
-import { groupedItem } from "../recipes/button-group"
-import { menuItem, menuStyles } from "../recipes/menu"
-import { overlayStyles } from "../recipes/overlay"
-import { Icon } from "../primitives/icon"
-import { ctx, menuCtx } from "../theme/context"
-import { alpha, radius, surface, theme } from "../theme/semantic"
-import { duration, easing } from "../tokens/motion"
-import { ring } from "../tokens/ring"
-import { spacing } from "../tokens/spacing"
-import { fontSize, lineHeight } from "../tokens/typography"
+type RootProps<Value> = React.ComponentProps<typeof SelectPrimitive.Root<Value>>
+type ChangeDetails = Parameters<
+  NonNullable<RootProps<unknown>["onValueChange"]>
+>[1]
 
-const CLAMPED_MD_10 = `min(${radius.md}, 10px)`
-
-const styles = {
-  group: css({ scrollMarginBlock: spacing[1], padding: spacing[1] }),
-  value: css({
-    display: "flex",
-    flex: 1,
-    alignItems: "center",
-    gap: spacing["1.5"],
-    textAlign: "start",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-  }),
-
-  trigger: css({
-    display: "flex",
-    width: "fit-content",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: spacing["1.5"],
-    borderWidth: "1px",
-    borderStyle: "solid",
-    paddingBlock: spacing[2],
-    paddingInlineStart: spacing["2.5"],
-    paddingInlineEnd: spacing[2],
-    fontSize: fontSize.sm,
-    lineHeight: lineHeight.sm,
-    whiteSpace: "nowrap",
-    outlineStyle: "none",
-    userSelect: "none",
-    transitionProperty: "color, background-color, border-color, box-shadow",
-    transitionDuration: duration[150],
-    transitionTimingFunction: easing.inOut,
-    [ctx.iconSize]: "1rem",
-
-    height: { base: spacing[8], '[data-size="sm"]': spacing[7] },
-    borderRadius: { base: radius.lg, '[data-size="sm"]': CLAMPED_MD_10 },
-    backgroundColor: {
-      base: surface.control,
-      ":hover": surface.controlHover,
-    },
-    borderColor: {
-      base: theme.input,
-      ":focus-visible": theme.ring,
-      '[aria-invalid="true"]': surface.borderInvalid,
-    },
-    boxShadow: {
-      ":focus-visible": `0 0 0 ${ring.width} ${alpha.ring50}`,
-      '[aria-invalid="true"]': `0 0 0 ${ring.width} ${surface.ringInvalid}`,
-    },
-    color: { [State.Select.Trigger.placeholder]: theme.mutedForeground },
-    cursor: { ":disabled": "not-allowed" },
-    opacity: { ":disabled": 0.5 },
-  }),
-  triggerIcon: css({ pointerEvents: "none", color: theme.mutedForeground }),
-
-  content: css({ minWidth: spacing[36], padding: 0 }),
-  label: css({
-    paddingInline: spacing["1.5"],
-    paddingBlock: spacing[1],
-    fontSize: fontSize.xs,
-    lineHeight: lineHeight.xs,
-    color: theme.mutedForeground,
-  }),
-  item: css({ width: "100%" }),
-  itemText: css({
-    display: "flex",
-    flex: 1,
-    flexShrink: 0,
-    gap: spacing[2],
-    whiteSpace: "nowrap",
-  }),
-  indicator: css({
-    pointerEvents: "none",
-    position: "absolute",
-    insetInlineEnd: spacing[2],
-    display: "flex",
-    width: spacing[4],
-    height: spacing[4],
-    alignItems: "center",
-    justifyContent: "center",
-  }),
-  separator: css({
-    pointerEvents: "none",
-    marginInline: `calc(${spacing[1]} * -1)`,
-    marginBlock: spacing[1],
-    height: "1px",
-    backgroundColor: menuCtx.separator,
-  }),
-  scrollArrow: css({
-    zIndex: 10,
-    display: "flex",
-    width: "100%",
-    cursor: "default",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: theme.popover,
-    paddingBlock: spacing[1],
-    [ctx.iconSize]: "1rem",
-  }),
-  scrollUp: css({ top: 0 }),
-  scrollDown: css({ bottom: 0 }),
+function textOf(node: React.ReactNode): string {
+  if (node === null || node === undefined || typeof node === "boolean")
+    return ""
+  if (typeof node === "string" || typeof node === "number") return String(node)
+  if (Array.isArray(node)) return node.map(textOf).join("")
+  if (React.isValidElement<{ children?: React.ReactNode }>(node))
+    return textOf(node.props.children)
+  return ""
 }
 
-const Select = SelectPrimitive.Root
+function labelOf(value: unknown): string {
+  return typeof value === "object" && value !== null && "label" in value
+    ? textOf((value as { label: React.ReactNode }).label)
+    : String(value)
+}
+
+const Labels = React.createContext<{
+  byValue: Map<unknown, React.ReactNode> | null
+  placeholder: React.ReactNode
+}>({ byValue: null, placeholder: undefined })
+
+type BaseItems =
+  | readonly { label: React.ReactNode; value: unknown }[]
+  | Record<string, React.ReactNode>
+
+function Select<Value, Multiple extends boolean | undefined = false>({
+  items,
+  multiple,
+  value,
+  defaultValue,
+  onValueChange,
+  itemToStringValue,
+  itemToStringLabel,
+  ...props
+}: Omit<
+  RootProps<Value>,
+  | "items"
+  | "value"
+  | "defaultValue"
+  | "onValueChange"
+  | "multiple"
+  | "values"
+  | "defaultValues"
+  | "onValuesChange"
+  | "itemToStringValue"
+  | "itemToStringLabel"
+> & {
+  items?: BaseItems
+  multiple?: Multiple
+  value?: Multiple extends true ? Value[] : Value | null
+  defaultValue?: Multiple extends true ? Value[] : Value | null
+  onValueChange?: (
+    value: Multiple extends true ? Value[] : Value,
+    details: ChangeDetails
+  ) => void
+  itemToStringValue?: (item: Value) => string
+  itemToStringLabel?: (item: Value) => string
+}) {
+  const list = items
+    ? Array.isArray(items)
+      ? (items as { label: React.ReactNode; value: unknown }[])
+      : Object.entries(items as Record<string, React.ReactNode>).map(
+          ([key, label]) => ({ value: key, label })
+        )
+    : undefined
+  const empty = list?.find((item) => item.value === null)
+  const rich = list?.some((item) => typeof item.label === "object")
+  const labels = React.useMemo(
+    () => ({
+      byValue: rich
+        ? new Map(list!.map((item) => [item.value, item.label]))
+        : null,
+      placeholder: empty?.label,
+    }),
+    [list, rich, empty]
+  )
+  const change = onValueChange as
+    | ((value: unknown, details: ChangeDetails) => void)
+    | undefined
+  return (
+    <Labels value={labels}>
+      <SelectPrimitive.Root<Value, boolean>
+        multiple={multiple}
+        value={value as Value | Value[] | null | undefined}
+        defaultValue={defaultValue as Value | Value[] | null | undefined}
+        onValueChange={change}
+        itemToStringValue={itemToStringValue}
+        items={list
+          ?.filter((item) => item.value !== null)
+          .map((item) => ({
+            value: item.value as Value,
+            label: itemToStringLabel
+              ? itemToStringLabel(item.value as Value)
+              : textOf(item.label),
+          }))}
+        {...props}
+      />
+    </Labels>
+  )
+}
 
 function SelectGroup({
   sx,
   ...props
-}: Omit<SelectPrimitive.Group.Props, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<typeof SelectPrimitive.Group>, "className"> & {
+  sx?: Sx
+}) {
   return (
     <SelectPrimitive.Group
       data-slot="select-group"
       {...props}
-      {...styleProps(styles.group, sx)}
+      {...styleProps(select.group, sx)}
     />
   )
 }
 
 function SelectValue({
   sx,
+  children,
+  placeholder,
   ...props
-}: Omit<SelectPrimitive.Value.Props, "className"> & { sx?: Sx }) {
+}: Omit<
+  React.ComponentProps<typeof SelectPrimitive.Value>,
+  "className" | "children" | "placeholder"
+> & {
+  placeholder?: React.ReactNode
+  sx?: Sx
+  children?: React.ReactNode | ((value: never) => React.ReactNode)
+}) {
+  const labels = React.use(Labels)
+  const empty = placeholder ?? labels.placeholder
+  const shown =
+    children !== undefined
+      ? children
+      : (value: unknown, label: string | readonly string[] | undefined) =>
+          value === null || value === undefined
+            ? empty
+            : Array.isArray(value)
+              ? (label as readonly string[]).join(", ")
+              : (labels.byValue?.get(value) ??
+                (typeof value === "object" ? labelOf(value) : label))
   return (
     <SelectPrimitive.Value
       data-slot="select-value"
+      placeholder={empty}
       {...props}
-      {...styleProps(styles.value, sx)}
-    />
+      {...styleProps(select.value, sx)}
+    >
+      {shown as React.ComponentProps<typeof SelectPrimitive.Value>["children"]}
+    </SelectPrimitive.Value>
   )
 }
 
@@ -158,7 +187,7 @@ function SelectTrigger({
   size = "default",
   children,
   ...props
-}: Omit<SelectPrimitive.Trigger.Props, "className"> & {
+}: Omit<React.ComponentProps<typeof SelectPrimitive.Trigger>, "className"> & {
   size?: "sm" | "default"
   sx?: Sx
 }) {
@@ -167,13 +196,14 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       {...props}
-      {...styleProps(styles.trigger, groupedItem, sx)}
+      {...styleProps(select.trigger, sx)}
     >
       {children}
-      <SelectPrimitive.Icon
-        render={
-          <Icon icon={UnfoldMoreIcon} strokeWidth={2} sx={styles.triggerIcon} />
-        }
+      <HugeiconsIcon
+        icon={UnfoldMoreIcon}
+        strokeWidth={2}
+        aria-hidden
+        {...styleProps(select.triggerIcon)}
       />
     </SelectPrimitive.Trigger>
   )
@@ -188,11 +218,14 @@ function SelectContent({
   alignOffset = 0,
   alignItemWithTrigger = true,
   ...props
-}: Omit<SelectPrimitive.Popup.Props, "className"> &
+}: Omit<React.ComponentProps<typeof SelectPrimitive.Popup>, "className"> &
   Pick<
-    SelectPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger"
-  > & { sx?: Sx }) {
+    React.ComponentProps<typeof SelectPrimitive.Positioner>,
+    "align" | "alignOffset" | "sideOffset" | "alignItemWithTrigger"
+  > &
+  Pick<React.ComponentProps<typeof SelectPrimitive.Positioner>, "side"> & {
+    sx?: Sx
+  }) {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
@@ -201,23 +234,27 @@ function SelectContent({
         align={align}
         alignOffset={alignOffset}
         alignItemWithTrigger={alignItemWithTrigger}
-        {...styleProps(menuStyles.positioner)}
+        {...styleProps(menuPositioner)}
       >
         <SelectPrimitive.Popup
           data-slot="select-content"
           data-align-trigger={alignItemWithTrigger}
           {...props}
           {...styleProps(
-            alignItemWithTrigger ? overlayStyles.modal : overlayStyles.popup,
-            menuStyles.content,
-            menuStyles.glass,
-            menuStyles.anchored,
-            styles.content,
+            popupMotion,
+            menuSurface,
+            select.content,
+            select.popover,
             sx
           )}
         >
           <SelectScrollUpButton />
-          <SelectPrimitive.List>{children}</SelectPrimitive.List>
+          {/* The list scrolls, as Kirana Primitives scrolls it, and the popup holds still: a
+              translucent popup's glass is a layer the size of the popup, which scrolled away with
+              the rows and left the bottom of a long list unblurred (design-system's UF-017). */}
+          <SelectPrimitive.List {...styleProps(select.list)}>
+            {children}
+          </SelectPrimitive.List>
           <SelectScrollDownButton />
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
@@ -228,12 +265,17 @@ function SelectContent({
 function SelectLabel({
   sx,
   ...props
-}: Omit<SelectPrimitive.GroupLabel.Props, "className"> & { sx?: Sx }) {
+}: Omit<
+  React.ComponentProps<typeof SelectPrimitive.GroupLabel>,
+  "className"
+> & {
+  sx?: Sx
+}) {
   return (
     <SelectPrimitive.GroupLabel
       data-slot="select-label"
       {...props}
-      {...styleProps(styles.label, sx)}
+      {...styleProps(menuLabel, select.label, sx)}
     />
   )
 }
@@ -242,23 +284,22 @@ function SelectItem({
   sx,
   children,
   ...props
-}: Omit<SelectPrimitive.Item.Props, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<typeof SelectPrimitive.Item>, "className"> & {
+  sx?: Sx
+}) {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
       {...props}
-      {...styleProps(
-        ...menuItem({ variant: "default" }),
-        menuStyles.itemCheckable,
-        styles.item,
-        sx
-      )}
+      {...styleProps(menuRowBase, menuCheckableRowPadding, select.item, sx)}
     >
-      <SelectPrimitive.ItemText {...styleProps(styles.itemText)}>
+      <SelectPrimitive.ItemText {...styleProps(select.itemText)}>
         {children}
       </SelectPrimitive.ItemText>
-      <SelectPrimitive.ItemIndicator render={<span sx={styles.indicator} />}>
-        <Icon icon={Tick02Icon} strokeWidth={2} />
+      <SelectPrimitive.ItemIndicator
+        render={<span sx={[menuIndicator, select.indicator]} />}
+      >
+        <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   )
@@ -267,12 +308,14 @@ function SelectItem({
 function SelectSeparator({
   sx,
   ...props
-}: Omit<SelectPrimitive.Separator.Props, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<typeof SelectPrimitive.Separator>, "className"> & {
+  sx?: Sx
+}) {
   return (
     <SelectPrimitive.Separator
       data-slot="select-separator"
       {...props}
-      {...styleProps(styles.separator, sx)}
+      {...styleProps([menuSeparator, select.separator], sx)}
     />
   )
 }
@@ -283,14 +326,16 @@ function SelectScrollUpButton({
 }: Omit<
   React.ComponentProps<typeof SelectPrimitive.ScrollUpArrow>,
   "className"
-> & { sx?: Sx }) {
+> & {
+  sx?: Sx
+}) {
   return (
     <SelectPrimitive.ScrollUpArrow
       data-slot="select-scroll-up-button"
       {...props}
-      {...styleProps(styles.scrollArrow, styles.scrollUp, sx)}
+      {...styleProps(select.scrollButton, select.scrollUp, sx)}
     >
-      <Icon icon={ArrowUp01Icon} strokeWidth={2} />
+      <HugeiconsIcon icon={ArrowUp01Icon} strokeWidth={2} />
     </SelectPrimitive.ScrollUpArrow>
   )
 }
@@ -301,14 +346,16 @@ function SelectScrollDownButton({
 }: Omit<
   React.ComponentProps<typeof SelectPrimitive.ScrollDownArrow>,
   "className"
-> & { sx?: Sx }) {
+> & {
+  sx?: Sx
+}) {
   return (
     <SelectPrimitive.ScrollDownArrow
       data-slot="select-scroll-down-button"
       {...props}
-      {...styleProps(styles.scrollArrow, styles.scrollDown, sx)}
+      {...styleProps(select.scrollButton, select.scrollDown, sx)}
     >
-      <Icon icon={ArrowDown01Icon} strokeWidth={2} />
+      <HugeiconsIcon icon={ArrowDown01Icon} strokeWidth={2} />
     </SelectPrimitive.ScrollDownArrow>
   )
 }

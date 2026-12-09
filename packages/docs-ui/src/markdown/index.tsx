@@ -1,7 +1,6 @@
-import { Children, createContext, use } from "react"
+import { Children, Suspense, createContext, lazy, use } from "react"
 import { css } from "@kirana-style/core"
 import type { MarkdownComponents } from "@tanstack/markdown/react"
-
 import {
   Table,
   TableBody,
@@ -11,8 +10,8 @@ import {
   TableRow,
 } from "@workspace/ui/components/table"
 import { Separator } from "@workspace/ui/components/separator"
-import { alpha, radius, theme } from "@workspace/ui/theme/semantic"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { alpha, radius, theme } from "../kit/theme"
+import { spacing, breakpoint } from "../kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -21,30 +20,56 @@ import {
   lineHeight,
   textLeading,
   textSize,
-} from "@workspace/ui/tokens/typography"
-
+} from "../kit/typography"
 import { accent, tint } from "../accent.ts"
 import { DOCS_CHROME } from "../chrome.ts"
 import { PageContext } from "../page-context.ts"
 import { useDocs } from "../provider.tsx"
-import { Callout } from "./callout.tsx"
+import { Anatomy } from "./anatomy.tsx"
+import { Callout, InCallout } from "./callout.tsx"
+import { PrimitiveDemo } from "./primitive-demo.tsx"
+import { MarkdownRuntime } from "./runtime.tsx"
+import { PropsTable } from "./props-table.tsx"
+import { ComponentsList } from "./components-list.tsx"
+import { SectionCards } from "./section-cards.tsx"
+import { MarkdownFigure } from "./figure.tsx"
 import { CodeBlock } from "./code-block.tsx"
 import type { CodeBlockProps } from "./code-block.tsx"
 import { createCommentComponent } from "./comment-component.tsx"
 import type { CommentRegistry } from "./comment-component.tsx"
 import { InstallTabs } from "./install-tabs.tsx"
-import { MarkdownTabPanel, MarkdownTabs } from "./tabs.tsx"
+import { ComponentCode } from "./component-code.tsx"
+import { DemoSource } from "./demo-source.tsx"
+import { Installation } from "./installation.tsx"
+import { MarkdownFrameworks } from "./frameworks.tsx"
+import { MarkdownPreview } from "./preview.tsx"
+import { MarkdownPicker, MarkdownTabPanel, MarkdownTabs } from "./tabs.tsx"
+
+// The components' table loads with the one page that draws it, so the others do not carry it.
+const LazyComponentsMatrix = lazy(() =>
+  import("./components-matrix.tsx").then((module) => ({
+    default: module.ComponentsMatrix,
+  }))
+)
+function ComponentsMatrix(props: { section?: string }) {
+  return (
+    <Suspense>
+      <LazyComponentsMatrix {...props} />
+    </Suspense>
+  )
+}
 
 /** Where a linked heading lands: under the docs chrome (or the site header), with room above it. */
 const ANCHOR = `calc(${DOCS_CHROME} + ${spacing[4]})`
 
 const styles = {
+  // shadcn/ui's docs title: `text-3xl font-semibold tracking-tight xl:text-4xl`.
   h1: css({
     fontFamily: fontFamily.heading,
-    fontSize: fontSize["4xl"],
-    lineHeight: lineHeight["4xl"],
-    fontWeight: fontWeight.normal,
-    letterSpacing: letterSpacing.tight,
+    fontSize: { base: fontSize["3xl"], [breakpoint.xl]: fontSize["4xl"] },
+    lineHeight: { base: lineHeight["3xl"], [breakpoint.xl]: lineHeight["4xl"] },
+    fontWeight: fontWeight.medium,
+    letterSpacing: "-0.03em",
     marginBlockEnd: spacing[4],
     scrollMarginBlockStart: ANCHOR,
   }),
@@ -55,11 +80,12 @@ const styles = {
     color: theme.mutedForeground,
     textWrap: "pretty",
   }),
+  // shadcn/ui's docs section heading: `text-xl font-medium tracking-tight`.
   h2: css({
     fontFamily: fontFamily.heading,
-    fontSize: fontSize["2xl"],
-    lineHeight: lineHeight["2xl"],
-    fontWeight: fontWeight.normal,
+    fontSize: fontSize.xl,
+    lineHeight: lineHeight.xl,
+    fontWeight: fontWeight.medium,
     letterSpacing: letterSpacing.tight,
     marginBlockStart: spacing[12],
     marginBlockEnd: spacing[3],
@@ -80,10 +106,55 @@ const styles = {
     lineHeight: "1",
     fontWeight: fontWeight.semibold,
   }),
+  // shadcn/ui's `<Steps>` as its guides set it (`className="mb-0 pt-2"`): `[counter-reset:step]
+  // md:ml-4 md:border-l md:pl-8`, each h3 in it a step whose number sits in a disc on the line.
+  steps: css({
+    counterReset: "step",
+    paddingBlockStart: spacing[2],
+    marginInlineStart: { base: 0, [breakpoint.md]: spacing[4] },
+    paddingInlineStart: { base: 0, [breakpoint.md]: spacing[8] },
+    borderInlineStartWidth: { base: 0, [breakpoint.md]: "1px" },
+    borderInlineStartStyle: "solid",
+    borderInlineStartColor: theme.border,
+  }),
+  stepHeading: css({ position: "relative", counterIncrement: "step" }),
+  // `.step:before`: `absolute size-9 rounded-full border-4 border-background bg-muted font-mono
+  // text-base font-medium ml-[-50px] mt-[-4px]`, with the step's number.
+  stepDisc: css({
+    position: "absolute",
+    insetInlineStart: "-50px",
+    marginBlockStart: "-4px",
+    display: { base: "none", [breakpoint.md]: "inline-flex" },
+    alignItems: "center",
+    justifyContent: "center",
+    width: spacing[9],
+    height: spacing[9],
+    borderRadius: radius.full,
+    borderWidth: "4px",
+    borderStyle: "solid",
+    borderColor: theme.background,
+    backgroundColor: theme.muted,
+    fontFamily: fontFamily.mono,
+    fontSize: fontSize.base,
+    lineHeight: "1",
+    fontWeight: fontWeight.medium,
+    "::before": { content: "counter(step)" },
+  }),
+  // shadcn/ui's heading anchor: the heading links to itself, underlined on hover with a `#` after it.
+  anchor: css({ color: "inherit", textDecorationLine: "none" }),
+  anchorText: css({
+    textDecorationLine: { base: "none", ":is(a:hover > *)": "underline" },
+    textUnderlineOffset: "4px",
+  }),
+  anchorMark: css({
+    marginInlineStart: spacing[2],
+    color: theme.mutedForeground,
+    opacity: { base: 0, ":is(a:hover > *)": 1 },
+  }),
   h3: css({
     fontSize: fontSize.lg,
     lineHeight: lineHeight.lg,
-    fontWeight: fontWeight.semibold,
+    fontWeight: fontWeight.medium,
     marginBlockStart: spacing[8],
     marginBlockEnd: spacing[2],
     scrollMarginBlockStart: ANCHOR,
@@ -102,14 +173,21 @@ const styles = {
     lineHeight: "1.75",
     color: theme.foreground,
   }),
+  // In a callout, the alert's `text-sm` and `[&_p]:leading-relaxed`, in its colour.
+  pCallout: css({
+    marginBlockEnd: { "*": null, base: spacing[2], ":last-child": "0" },
+    fontSize: { "*": null, base: "inherit" },
+    lineHeight: { "*": null, base: "1.625" },
+    color: { "*": null, base: "inherit" },
+  }),
   // Dashed underline in the text colour; the section's accent on hover.
   a: css({
     fontWeight: fontWeight.medium,
     color: { base: theme.foreground, ":hover": accent.base },
     textDecorationLine: "underline",
-    textDecorationStyle: "dashed",
+    textDecorationThickness: "1px",
     textUnderlineOffset: "4px",
-    textDecorationColor: { base: alpha.foreground10, ":hover": accent.base },
+    textDecorationColor: { base: theme.border, ":hover": accent.base },
     transitionProperty: "color, text-decoration-color",
     transitionDuration: "150ms",
   }),
@@ -185,6 +263,25 @@ function H1(props: React.ComponentProps<"h1">) {
     </>
   )
 }
+/** A heading's text as a link to itself, as shadcn/ui's `HeadingAnchor`; plain without an id. */
+function HeadingAnchor({
+  id,
+  children,
+}: {
+  id?: string
+  children: React.ReactNode
+}) {
+  if (!id) return children
+  return (
+    <a href={`#${id}`} sx={styles.anchor}>
+      <span sx={styles.anchorText}>{children}</span>
+      <span aria-hidden="true" sx={styles.anchorMark}>
+        #
+      </span>
+    </a>
+  )
+}
+
 /** A numbered heading ("2. Add the plugin") is a step. */
 const STEP = /^(\d+)\.\s+/
 
@@ -200,24 +297,46 @@ function H2({ children, ...props }: React.ComponentProps<"h2">) {
   if (!step)
     return (
       <h2 {...props} sx={styles.h2}>
-        {children}
+        <HeadingAnchor id={props.id}>{children}</HeadingAnchor>
       </h2>
     )
   return (
     <h2 {...props} sx={[styles.h2, styles.step]}>
       <span sx={styles.stepNumber}>{step[1]}</span>
-      <span>
+      <HeadingAnchor id={props.id}>
         {(first as string).slice(step[0].length)}
         {parts.slice(1)}
-      </span>
+      </HeadingAnchor>
     </h2>
   )
 }
-const H3 = (props: React.ComponentProps<"h3">) => (
-  <h3 {...props} sx={styles.h3} />
-)
-const H4 = (props: React.ComponentProps<"h4">) => (
-  <h4 {...props} sx={styles.h4} />
+/** Set inside `<!-- ::start:steps -->`, where every h3 is a numbered step. */
+const InSteps = createContext(false)
+
+/** `<!-- ::start:steps -->` … `<!-- ::end:steps -->`: shadcn/ui's `<Steps>`. */
+function MarkdownSteps({ children }: { children?: React.ReactNode }) {
+  return (
+    <InSteps value>
+      <div sx={styles.steps} data-slot="steps">
+        {children}
+      </div>
+    </InSteps>
+  )
+}
+
+function H3({ children, ...props }: React.ComponentProps<"h3">) {
+  const step = use(InSteps)
+  return (
+    <h3 {...props} sx={[styles.h3, step ? styles.stepHeading : null]}>
+      {step ? <span aria-hidden="true" sx={styles.stepDisc} /> : null}
+      <HeadingAnchor id={props.id}>{children}</HeadingAnchor>
+    </h3>
+  )
+}
+const H4 = ({ children, ...props }: React.ComponentProps<"h4">) => (
+  <h4 {...props} sx={styles.h4}>
+    <HeadingAnchor id={props.id}>{children}</HeadingAnchor>
+  </h4>
 )
 
 /** Set inside table cells, where a link to a page with a logo shows it. */
@@ -268,7 +387,23 @@ export function createMarkdownComponents(
     ...(code ? { "md-code": code } : {}),
     "md-comment-component": createCommentComponent({
       install: InstallTabs as CommentRegistry[string],
+      preview: MarkdownPreview as CommentRegistry[string],
+      frameworks: MarkdownFrameworks as CommentRegistry[string],
+      "component-code": ComponentCode as CommentRegistry[string],
+      "demo-source": DemoSource as CommentRegistry[string],
+      installation: Installation as CommentRegistry[string],
       tabs: MarkdownTabs as unknown as CommentRegistry[string],
+      picker: MarkdownPicker as unknown as CommentRegistry[string],
+      steps: MarkdownSteps as unknown as CommentRegistry[string],
+      figure: MarkdownFigure as CommentRegistry[string],
+      "components-list": ComponentsList as CommentRegistry[string],
+      "components-matrix":
+        ComponentsMatrix as unknown as CommentRegistry[string],
+      "section-cards": SectionCards as CommentRegistry[string],
+      anatomy: Anatomy as CommentRegistry[string],
+      props: PropsTable as CommentRegistry[string],
+      "primitive-demo": PrimitiveDemo as unknown as CommentRegistry[string],
+      runtime: MarkdownRuntime as unknown as CommentRegistry[string],
       ...components,
     }),
   }
@@ -276,7 +411,9 @@ export function createMarkdownComponents(
 
 /** A markdown paragraph, for an embed that writes prose the way the page's own prose does. */
 export function MarkdownParagraph(props: React.ComponentProps<"p">) {
-  return <p {...props} sx={styles.p} />
+  return (
+    <p {...props} sx={[styles.p, use(InCallout) ? styles.pCallout : null]} />
+  )
 }
 
 const base: MarkdownComponents = {
@@ -310,22 +447,25 @@ const base: MarkdownComponents = {
   ),
   "md-code": CodeBlock,
   // A callout's title is plain text from the `> [!NOTE] Title` line; its `code` spans are set
-  // as the body's are.
+  // as the body's are. A line that names no title gets its kind's name from the parser, which
+  // shadcn/ui's callouts do not show.
   "md-callout": ({ title, ...props }: React.ComponentProps<typeof Callout>) => (
     <Callout
       {...props}
       title={
-        typeof title === "string"
-          ? title.split("`").map((part, index) =>
-              index % 2 === 1 ? (
-                <code key={index} sx={styles.code}>
-                  {part}
-                </code>
-              ) : (
-                part
+        typeof title === "string" && title.toLowerCase() === props.kind
+          ? undefined
+          : typeof title === "string"
+            ? title.split("`").map((part, index) =>
+                index % 2 === 1 ? (
+                  <code key={index} sx={styles.code}>
+                    {part}
+                  </code>
+                ) : (
+                  part
+                )
               )
-            )
-          : title
+            : title
       }
     />
   ),

@@ -14,12 +14,11 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@workspace/ui/components/accordion"
-import { Icon } from "@workspace/ui/primitives/icon"
-import type { IconProps } from "@workspace/ui/primitives/icon"
-import { theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
-import { fontSize, fontWeight } from "@workspace/ui/tokens/typography"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import type { IconProps } from "@workspace/docs-ui/kit/icon"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { fontSize, fontWeight } from "@workspace/docs-ui/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { FAQ } from "@/data/faq"

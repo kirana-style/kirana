@@ -19,16 +19,15 @@ import {
   SelectTrigger,
 } from "@workspace/ui/components/select"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import { radius, theme } from "@workspace/ui/theme/semantic"
-import { duration } from "@workspace/ui/tokens/motion"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { radius, theme } from "@workspace/docs-ui/kit/theme"
+import { duration, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   letterSpacing,
   lineHeight,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { LogoIcon, PAGE_LOGOS } from "@/components/site/brands"

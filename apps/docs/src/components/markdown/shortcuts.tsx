@@ -17,12 +17,12 @@ import {
 } from "@hugeicons/core-free-icons"
 import { SVGL } from "@/generated/svgl-icons.gen"
 
-import { accent, tint } from "@workspace/docs-ui/accent.ts"
-import { Icon } from "@workspace/ui/primitives/icon"
-import { theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
-import { fontFamily } from "@workspace/ui/tokens/typography"
+import { PANE } from "@workspace/docs-ui/kit/bloom.ts"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { fontFamily } from "@workspace/docs-ui/kit/typography"
+
+import { wayOfTab } from "@workspace/docs-ui/provider.tsx"
 
 import { TABS } from "@/components/docs-config"
 import { IllustratedCard } from "@/components/site/illustrated-card"
@@ -45,9 +45,10 @@ const styles = {
     borderRadius: "16px",
     borderWidth: "1px",
     borderStyle: "solid",
-    borderColor: tint(35),
-    backgroundColor: tint(7),
-    boxShadow: `0 18px 30px -20px ${accent.base}`,
+    // A plate of glass on the field: no colour of its own, so it sits on any colourway.
+    borderColor: PANE.edge,
+    backgroundColor: PANE.glass,
+    boxShadow: `0 18px 30px -20px ${PANE.fall}`,
   }),
   sheet: css({
     position: "relative",
@@ -56,14 +57,13 @@ const styles = {
     borderRadius: "14px",
     borderWidth: "1px",
     borderStyle: "solid",
-    borderColor: theme.border,
-    backgroundColor: theme.card,
-    boxShadow:
-      "0 1px 2px rgb(0 0 0 / 0.08), 0 12px 24px -16px rgb(0 0 0 / 0.35)",
+    borderColor: "transparent",
+    backgroundColor: PANE.fill,
+    boxShadow: `0 1px 2px ${PANE.fall}, 0 12px 24px -16px ${PANE.fall}`,
   }),
+  // The sheet in front: the pane's rim of glass, and no line of another colour.
   sheetLive: css({
-    borderColor: accent.base,
-    boxShadow: `0 0 0 1px ${accent.base}, 0 16px 30px -14px ${accent.base}`,
+    boxShadow: `0 0 0 4px ${PANE.glass}, 0 16px 30px -14px ${PANE.fall}`,
   }),
   sheetLabel: css({
     position: "absolute",
@@ -85,13 +85,13 @@ export function CompileScene() {
       iso
       live={["M 58 60 H 90", "M 140 60 H 172"]}
     >
-      <At x={16} y={50}>
+      <At x={16} y={50} up={10}>
         <Tile icon={FileCodeIcon} size={42} caption="card.tsx" />
       </At>
-      <At x={50} y={50}>
+      <At x={50} y={50} up={30} after={90}>
         <Tile icon={CpuIcon} size={50} variant="accent" caption="compile" />
       </At>
-      <At x={84} y={50}>
+      <At x={84} y={50} up={10} after={220}>
         <Tile icon={FileScriptIcon} size={42} caption="kirana.css" />
       </At>
     </Scene>
@@ -119,6 +119,8 @@ export function FrameworksScene() {
           x={22 + (i % 3) * 28}
           y={34 + Math.floor(i / 3) * 32}
           z={10}
+          up={34}
+          after={i * 55}
         >
           <Tile brand={brand} size={36} />
         </At>
@@ -136,7 +138,14 @@ export function MigrateScene() {
   return (
     <Scene width={170} height={170} iso sx={css({ translate: "0 8%" })}>
       {sheets.map((sheet, i) => (
-        <At key={sheet.label} x={50} y={50} z={i * 30}>
+        <At
+          key={sheet.label}
+          x={50}
+          y={50}
+          z={i * 22}
+          up={i * 40 - 10}
+          after={(2 - i) * 40}
+        >
           <div sx={[styles.sheet, sheet.live ? styles.sheetLive : null]}>
             <span sx={styles.sheetLabel}>
               <T tone={sheet.live ? "prompt" : "muted"}>{sheet.label}</T>
@@ -151,7 +160,7 @@ export function MigrateScene() {
 export function ReferenceScene() {
   return (
     <Scene width={200} height={150} iso>
-      <At x={50} y={50}>
+      <At x={50} y={50} up={26}>
         <Card title="@kirana-style/core" width={176}>
           <Row>
             <Tag tone="accent">fn</Tag>
@@ -181,7 +190,7 @@ export function ProjectScene() {
       live={["M 58 65 H 102"]}
       dashed
     >
-      <At x={16} y={50}>
+      <At x={16} y={50} up={12}>
         <Tile
           icon={Flag01Icon}
           size={42}
@@ -192,7 +201,7 @@ export function ProjectScene() {
           caption="status"
         />
       </At>
-      <At x={50} y={50}>
+      <At x={50} y={50} up={26} after={110}>
         <Tile
           icon={FileEditIcon}
           size={48}
@@ -200,7 +209,7 @@ export function ProjectScene() {
           caption="roadmap"
         />
       </At>
-      <At x={84} y={50}>
+      <At x={84} y={50} up={12} after={220}>
         <Tile icon={UserGroupIcon} size={42} caption="contribute" />
       </At>
     </Scene>
@@ -225,6 +234,7 @@ export function DocsShortcuts() {
           <IllustratedCard
             key={group.tab}
             tone={tab.accent}
+            way={wayOfTab(TABS, tab)}
             wide={index === 0}
             art={<SceneFor />}
             title={tab.label}

@@ -1,33 +1,38 @@
 /**
- * A `md-code` node: markup highlighted at build time (docs-core) and the source to copy, as a
- * card with a header (language or file name, copy); blocks over three lines get line numbers.
- * `terminal` blocks are a terminal window whose copy takes only the commands; a rule's two sides
- * (`do`, `dont`) get a tick or a cross, and a `pair` sets them side by side, the right way first.
+ * A `md-code` node: markup highlighted at build time (docs-core), plus the
+ * source to copy. A card with a header (language or file name, copy) and the
+ * code in an inset panel; blocks longer than three lines get line numbers.
+ *
+ * Shell blocks and terminal sessions (`variant: "terminal"`) render as a
+ * terminal window instead: traffic lights, a prompt before each command, and
+ * output coloured the way a terminal colours it. Copying one copies only its
+ * commands.
+ *
+ * A long file shown in full (`collapsible`, the files an install writes) starts folded to sixteen
+ * lines' height, as shadcn/ui's component source does: Expand in its header, and a fade at its foot
+ * that opens it.
+ *
+ * A rule's two sides (```tsx do` and ```tsx dont`) render with a tick or a cross in
+ * their header; a pair of them (`variant: "pair"`) side by side, the right way first.
  */
 import { useState } from "react"
 import { css } from "@kirana-style/core"
 import {
   Cancel01Icon,
   CommandLineIcon,
-  Copy01Icon,
   File01Icon,
   SourceCodeIcon,
   Tick02Icon,
 } from "@hugeicons/core-free-icons"
 
+import { CopyMark, useCopied } from "../kit/copy-mark.tsx"
+
 import { PALETTE } from "../accent.ts"
-import type { Sx } from "@workspace/ui/lib/sx"
-import { Icon } from "@workspace/ui/primitives/icon"
-import { alpha, radius, theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { duration } from "@workspace/ui/tokens/motion"
-import { spacing } from "@workspace/ui/tokens/spacing"
-import {
-  fontFamily,
-  fontSize,
-  fontWeight,
-  lineHeight,
-} from "@workspace/ui/tokens/typography"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { Icon } from "../kit/icon"
+import { alpha, radius, theme } from "../kit/theme"
+import { breakpoint, duration, spacing } from "../kit/tokens"
+import { fontFamily, fontSize, fontWeight, lineHeight } from "../kit/typography"
 
 const SHELL = new Set(["sh", "shell", "bash", "zsh", "console"])
 
@@ -35,12 +40,9 @@ const styles = {
   root: css({
     position: "relative",
     marginBlockEnd: spacing[5],
-    borderRadius: "1.125rem",
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: theme.border,
-    backgroundColor: alpha.muted50,
-    padding: "3px",
+    // A quiet tile on the page: the file's name over its code, with no frame.
+    borderRadius: "0.875rem",
+    backgroundColor: theme.muted,
   }),
   header: css({
     display: "flex",
@@ -76,11 +78,6 @@ const styles = {
   }),
   panel: css({
     overflowX: "auto",
-    borderRadius: "0.875rem",
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: theme.border,
-    backgroundColor: theme.background,
     scrollbarWidth: "thin",
   }),
   // A terminal window: the site's card, a title bar with traffic lights.
@@ -89,12 +86,7 @@ const styles = {
     marginBlockEnd: spacing[5],
     overflow: "hidden",
     borderRadius: "0.875rem",
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: theme.border,
-    backgroundColor: theme.card,
-    boxShadow:
-      "0 1px 2px rgb(0 0 0 / 0.05), 0 16px 32px -20px rgb(0 0 0 / 0.28)",
+    backgroundColor: theme.muted,
   }),
   terminalBar: css({
     display: "flex",
@@ -106,7 +98,6 @@ const styles = {
     borderBlockEndWidth: "1px",
     borderBlockEndStyle: "solid",
     borderBlockEndColor: theme.border,
-    backgroundColor: alpha.muted50,
     color: theme.mutedForeground,
   }),
   lights: css({ display: "flex", gap: "6px", marginInlineEnd: spacing[1] }),
@@ -146,6 +137,45 @@ const styles = {
   // The kit's own success green, not the page's accent: on an orange page "Do" must not read as a warning.
   do: css({ color: PALETTE.forest }),
   dont: css({ color: theme.destructive }),
+  // `collapsible`: the header's toggle, with a rule between it and the copy button.
+  toggle: css({
+    marginInlineStart: "auto",
+    height: spacing[7],
+    paddingInline: spacing[2],
+    borderRadius: radius.md,
+    fontFamily: fontFamily.sans,
+    fontSize: fontSize.xs,
+    lineHeight: lineHeight.xs,
+    color: { base: theme.mutedForeground, ":hover": theme.foreground },
+    backgroundColor: { base: "transparent", ":hover": alpha.muted50 },
+    cursor: "pointer",
+  }),
+  rule: css({
+    width: "1px",
+    height: spacing[4],
+    backgroundColor: theme.border,
+  }),
+  copyAfterToggle: css({ marginInlineStart: 0 }),
+  fold: css({ position: "relative" }),
+  folded: css({ maxHeight: "16rem", overflow: "hidden" }),
+  // The fade over a folded file's foot, which opens it.
+  fade: css({
+    position: "absolute",
+    insetInline: 0,
+    insetBlockEnd: 0,
+    display: "flex",
+    height: spacing[20],
+    alignItems: "center",
+    justifyContent: "center",
+    borderEndStartRadius: "0.875rem",
+    borderEndEndRadius: "0.875rem",
+    backgroundImage: `linear-gradient(to bottom, color-mix(in oklab, ${theme.background} 70%, transparent), ${theme.background})`,
+    fontFamily: fontFamily.sans,
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    color: { base: theme.mutedForeground, ":hover": theme.foreground },
+    cursor: "pointer",
+  }),
   pre: css({
     margin: 0,
     paddingInline: spacing[4],
@@ -158,11 +188,11 @@ const styles = {
 }
 
 /** The three window controls, in macOS's colours. */
-const LIGHTS = [
-  css({ backgroundColor: "#ff5f57" }),
-  css({ backgroundColor: "#febc2e" }),
-  css({ backgroundColor: "#28c840" }),
-]
+// A window's three dots, uncoloured: colour on this site is the sky's.
+const DOT = css({
+  backgroundColor: "color-mix(in oklab, currentColor 28%, transparent)",
+})
+const LIGHTS = [DOT, DOT, DOT]
 
 export function TrafficLights() {
   return (
@@ -191,7 +221,12 @@ export type CodeBlockProps = {
   lang: string
   file?: string
   title?: string
+  /** Folded to sixteen lines' height until the reader expands it, when it is longer. */
+  collapsible?: boolean
 }
+
+/** The lines a folded file shows before it needs expanding. */
+const FOLD_LINES = 16
 
 export function CodeBlock({
   html,
@@ -202,7 +237,9 @@ export function CodeBlock({
   variant,
   pairHtml,
   pairSource,
+  collapsible,
 }: CodeBlockProps) {
+  const [open, setOpen] = useState(false)
   if (variant === "pair")
     return (
       <div
@@ -239,16 +276,47 @@ export function CodeBlock({
     : SHELL.has(lang)
       ? CommandLineIcon
       : SourceCodeIcon
-  const numbered = source.trimEnd().split("\n").length > 3
+  const lines = source.trimEnd().split("\n").length
+  const numbered = lines > 3
+  const folds = Boolean(collapsible) && lines > FOLD_LINES
+  const toggle = () => setOpen((value) => !value)
 
   return (
     <figure sx={styles.root} data-slot="code-block">
       <figcaption sx={styles.header}>
         <Icon icon={icon} size="0.875rem" />
         <span sx={styles.label}>{label}</span>
-        <CopyButton source={source} />
+        {folds ? (
+          <>
+            <button
+              type="button"
+              sx={styles.toggle}
+              aria-expanded={open}
+              onClick={toggle}
+            >
+              {open ? "Collapse" : "Expand"}
+            </button>
+            <span sx={styles.rule} aria-hidden="true" />
+          </>
+        ) : null}
+        <CopyButton
+          source={source}
+          sx={folds ? styles.copyAfterToggle : undefined}
+        />
       </figcaption>
-      <div sx={styles.panel}>
+      <div
+        sx={[styles.panel, styles.fold, folds && !open ? styles.folded : null]}
+      >
+        {folds && !open ? (
+          <button
+            type="button"
+            sx={styles.fade}
+            aria-expanded={false}
+            onClick={toggle}
+          >
+            Expand
+          </button>
+        ) : null}
         <pre
           sx={styles.pre}
           data-slot="code-block-source"
@@ -259,6 +327,33 @@ export function CodeBlock({
         </pre>
       </div>
     </figure>
+  )
+}
+
+/**
+ * A file's highlighted source alone, for a card that draws its own header and holds several
+ * files (the primitives' demo block).
+ */
+export function CodeSource({
+  html,
+  lang,
+  source,
+}: {
+  html: string
+  lang: string
+  source: string
+}) {
+  return (
+    <pre
+      sx={styles.pre}
+      data-slot="code-block-source"
+      data-lang={lang}
+      data-line-numbers={
+        source.trimEnd().split("\n").length > 3 ? "" : undefined
+      }
+    >
+      <code dangerouslySetInnerHTML={{ __html: html }} />
+    </pre>
   )
 }
 
@@ -348,20 +443,15 @@ function TerminalBlock({
 }
 
 export function CopyButton({ source, sx }: { source: string; sx?: Sx }) {
-  const [copied, setCopied] = useState(false)
+  const [copied, copy] = useCopied(1500)
   return (
     <button
       type="button"
       aria-label={copied ? "Copied" : "Copy code"}
       sx={[styles.copy, sx]}
-      onClick={() => {
-        void navigator.clipboard.writeText(source).then(() => {
-          setCopied(true)
-          setTimeout(() => setCopied(false), 1500)
-        })
-      }}
+      onClick={() => copy(source)}
     >
-      <Icon icon={copied ? Tick02Icon : Copy01Icon} size="0.875rem" />
+      <CopyMark copied={copied} />
     </button>
   )
 }

@@ -5,37 +5,43 @@ import { Cancel01Icon } from "@hugeicons/core-free-icons"
 import { DocsLink } from "@/components/docs-link"
 import { VERSION } from "@/data/release"
 
-import { Icon } from "@workspace/ui/primitives/icon"
-import { alpha, radius, theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { duration } from "@workspace/ui/tokens/motion"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import { PANE, field } from "@workspace/docs-ui/kit/bloom.ts"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, duration, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontSize,
   fontWeight,
   lineHeight,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 const styles = {
+  // A strip of field across the top of the docs, with the news on a pane in front of it.
   root: css({
-    position: "relative",
     display: "flex",
-    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "center",
     gap: spacing[2],
-    borderBottomWidth: "1px",
-    borderBottomStyle: "solid",
-    borderBottomColor: theme.border,
-    backgroundColor: alpha.primary10,
-    paddingInlineStart: spacing[4],
+    paddingInlineStart: spacing[3],
     paddingInlineEnd: spacing[12],
-    paddingBlock: spacing[2],
+    paddingBlock: spacing["1.5"],
+  }),
+  news: css({
+    display: "inline-flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "center",
+    columnGap: spacing[2],
+    paddingInline: spacing[4],
+    paddingBlock: spacing[1],
+    borderRadius: "999px",
+    backgroundColor: PANE.fill,
+    boxShadow: `0 0 0 3px ${PANE.glass}, 0 8px 16px -10px ${PANE.fall}`,
     fontSize: fontSize.sm,
     lineHeight: lineHeight.sm,
     color: theme.foreground,
   }),
-  label: css({ fontWeight: fontWeight.semibold }),
+  label: css({ fontWeight: fontWeight.medium }),
   // Hidden on a phone, where the second sentence would wrap to a line of its own; the release is
   // the news.
   detail: css({ display: { base: "none", [breakpoint.sm]: "inline" } }),
@@ -53,11 +59,15 @@ const styles = {
     placeItems: "center",
     width: spacing[7],
     height: spacing[7],
-    borderRadius: radius.md,
-    color: { base: theme.mutedForeground, ":hover": theme.foreground },
-    backgroundColor: { base: "transparent", ":hover": alpha.primary20 },
+    borderStyle: "none",
+    borderRadius: "999px",
+    color: theme.foreground,
+    backgroundColor: {
+      base: `color-mix(in oklab, ${PANE.fill} 70%, transparent)`,
+      ":hover": PANE.fill,
+    },
     cursor: "pointer",
-    transitionProperty: "color, background-color",
+    transitionProperty: "background-color",
     transitionDuration: duration[150],
   }),
 }
@@ -103,18 +113,20 @@ export function StatusBanner() {
   if (hidden) return null
   return (
     <div
-      sx={styles.root}
+      sx={[field.base, field.orchid, styles.root]}
       data-slot="status-banner"
       role="region"
       aria-label="Status"
     >
-      <span sx={styles.label}>Kirana {VERSION} is on npm.</span>
-      <span sx={styles.detail}>
-        One command sets a project up.{" "}
-        <DocsLink href={NOTES} sx={styles.link}>
-          Read the release notes
-        </DocsLink>
-        .
+      <span sx={styles.news}>
+        <span sx={styles.label}>Kirana {VERSION} is on npm.</span>
+        <span sx={styles.detail}>
+          One command sets a project up.{" "}
+          <DocsLink href={NOTES} sx={styles.link}>
+            Read the release notes
+          </DocsLink>
+          .
+        </span>
       </span>
       <button
         type="button"

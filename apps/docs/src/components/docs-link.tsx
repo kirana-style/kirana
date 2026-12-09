@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { props as styleProps } from "@kirana-style/core"
-import type { Sx } from "@workspace/ui/lib/sx"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
 
 /**
  * A link to any page: a docs page, another route of the site, or an outside URL, opened in a new

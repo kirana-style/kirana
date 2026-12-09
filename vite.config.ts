@@ -11,6 +11,8 @@ const RUST = [
   "packages/kirana/rustfmt.toml",
   "packages/kirana/deny.toml",
   "packages/kirana/scripts/rust.ts",
+  // The language server builds the editors' icon and colours in (`kirana_lsp/src/brand.rs`).
+  "packages/kirana/editors/brand/*.json",
 ]
 
 /**
@@ -409,6 +411,15 @@ export default defineConfig({
         files: ["packages/kirana/editors/vscode/test/e2e/*.cjs"],
         rules: {
           "import/no-commonjs": "off",
+        },
+      },
+      {
+        // Kirana UI's components as `ui add` wrote them (packages/ui/kirana-style.lock.json): kept
+        // as the registry has them, so `ui update` finds them unchanged. Its Popover marks a prop
+        // it drops with `void`.
+        files: ["packages/ui/src/components/**"],
+        rules: {
+          "typescript/no-meaningless-void-operator": "off",
         },
       },
     ],

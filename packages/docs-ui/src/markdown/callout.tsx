@@ -1,8 +1,9 @@
 /**
- * A callout, as `> [!NOTE] Title` writes it. Each kind has its own hue and icon: note in lake, tip
- * in forest, important in dusk, warning in ochre, caution in the destructive red. The hue tints
- * the whole surface and its hairline all round, never a stripe down one side.
+ * A callout, as `> [!NOTE] Title` writes it: a card of the page's white with a rim of colour all
+ * round. Each kind has its own icon and its own colourway: note in azure, tip in lagoon,
+ * important in orchid, warning in citrus, caution in garnet. Never a stripe down one side.
  */
+import { createContext } from "react"
 import { css } from "@kirana-style/core"
 import type { StyleHandle } from "@kirana-style/core"
 import {
@@ -15,57 +16,56 @@ import {
 import {
   Alert,
   AlertDescription,
-  AlertIcon,
   AlertTitle,
 } from "@workspace/ui/components/alert"
-import { theme } from "@workspace/ui/theme/semantic"
-import { spacing } from "@workspace/ui/tokens/spacing"
-import {
-  fontSize,
-  fontWeight,
-  lineHeight,
-} from "@workspace/ui/tokens/typography"
-
-import { accent, accents, tint } from "../accent.ts"
-
-/** Caution is the one kind that is not a scene hue: it is the theme's destructive colour. */
-const caution = css({
-  [accent.base]: theme.destructive,
-  [accent.on]: theme.background,
-})
+import { Icon } from "../kit/icon"
+import { field } from "../kit/bloom.ts"
+import { theme } from "../kit/theme"
+import { spacing } from "../kit/tokens"
+import { fontSize, fontWeight, lineHeight } from "../kit/typography"
 
 const KINDS: Record<
   string,
-  { icon: typeof InformationCircleIcon; tone: StyleHandle }
+  { icon: typeof InformationCircleIcon; way: StyleHandle }
 > = {
-  note: { icon: InformationCircleIcon, tone: accents.lake },
-  tip: { icon: Idea01Icon, tone: accents.forest },
-  important: { icon: CheckmarkCircle02Icon, tone: accents.dusk },
-  warning: { icon: Alert02Icon, tone: accents.ochre },
-  caution: { icon: Alert02Icon, tone: caution },
+  note: { icon: InformationCircleIcon, way: field.azure },
+  tip: { icon: Idea01Icon, way: field.lagoon },
+  important: { icon: CheckmarkCircle02Icon, way: field.orchid },
+  warning: { icon: Alert02Icon, way: field.citrus },
+  caution: { icon: Alert02Icon, way: field.garnet },
 }
 
 const styles = {
-  callout: css({
-    borderColor: tint(28),
-    backgroundColor: tint(6),
-    paddingInline: spacing[4],
-    paddingBlock: spacing[3],
+  // A note on the page: a card of the page's white with a rim of colour, the colourway its kind.
+  rim: css({
+    padding: "3px",
+    borderRadius: "1rem",
     marginBlockEnd: spacing[5],
   }),
-  icon: css({ color: accent.base }),
+  callout: css({
+    borderColor: "transparent",
+    borderRadius: "0.8125rem",
+    backgroundColor: theme.background,
+    paddingInline: spacing[4],
+    paddingBlock: spacing[3],
+    "::after": { display: "none" },
+  }),
+  icon: css({ color: theme.foreground }),
   // The body's size, so it reads as the heading of what follows.
   title: css({
     fontSize: fontSize.base,
     lineHeight: lineHeight.base,
-    fontWeight: fontWeight.semibold,
+    fontWeight: fontWeight.medium,
     color: theme.foreground,
   }),
-  // The body is prose, read at full contrast on the tint.
+  // The body is prose, read at full contrast.
   body: css({ color: theme.foreground }),
 }
 
 /** A `md-callout` node. */
+/** Whether a paragraph is inside a callout, which spaces it tighter (`markdown/index.tsx`). */
+export const InCallout = createContext(false)
+
 export function Callout({
   kind,
   title,
@@ -75,14 +75,18 @@ export function Callout({
   title?: React.ReactNode
   children?: React.ReactNode
 }) {
-  const { icon, tone } = KINDS[kind] ?? KINDS.note!
+  const { icon, way } = KINDS[kind] ?? KINDS.note!
 
   return (
-    // A note on the page, not an announcement: `role="note"`, where the alert's own is "alert".
-    <Alert role="note" sx={[tone, styles.callout]}>
-      <AlertIcon icon={icon} sx={styles.icon} />
-      {title ? <AlertTitle sx={styles.title}>{title}</AlertTitle> : null}
-      <AlertDescription sx={styles.body}>{children}</AlertDescription>
-    </Alert>
+    <div sx={[field.base, way, styles.rim]}>
+      {/* A note on the page, not an announcement: `role="note"`, where the alert's own is "alert". */}
+      <Alert role="note" sx={styles.callout}>
+        <Icon icon={icon} sx={styles.icon} />
+        {title ? <AlertTitle sx={styles.title}>{title}</AlertTitle> : null}
+        <AlertDescription sx={styles.body}>
+          <InCallout value>{children}</InCallout>
+        </AlertDescription>
+      </Alert>
+    </div>
   )
 }

@@ -1,34 +1,28 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { css } from "@kirana-style/core"
-import {
-  ArrowRight01Icon,
-  BookOpen01Icon,
-  DashboardSquare01Icon,
-  GridViewIcon,
-  Layers01Icon,
-} from "@hugeicons/core-free-icons"
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
 
-import { accent, accents } from "@workspace/docs-ui/accent.ts"
-import type { AccentName } from "@workspace/docs-ui/accent.ts"
 import { Button } from "@workspace/ui/components/button"
-import { Icon } from "@workspace/ui/primitives/icon"
-import type { IconProps } from "@workspace/ui/primitives/icon"
-import { theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
+  fontFamily,
   fontSize,
   fontWeight,
-  lineHeight,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { NextStep } from "@/components/site/accents"
 import { framed } from "@/components/site/framed-card"
-import { IconTile } from "@/components/site/icon-tile"
 import { Page, PageHero, PageSection } from "@/components/site/page"
-import { SCENES, sceneImage } from "@/brand/scenes"
-import type { SceneId } from "@/brand/scenes"
+import {
+  ApplicationArt,
+  BlocksArt,
+  DocsSiteArt,
+  StatesArt,
+} from "@/components/art/showcase-art"
+import { Stage } from "@/components/site/visuals"
 
 export const Route = createFileRoute("/showcase")({
   component: Showcase,
@@ -45,80 +39,92 @@ export const Route = createFileRoute("/showcase")({
 })
 
 const styles = {
-  grid: css({
+  list: css({
     display: "grid",
-    gap: spacing[5],
+    gap: { base: spacing[4], [breakpoint.md]: spacing[5] },
+  }),
+  // One application a row: its model in a window, what it is and what it put through the
+  // compiler beside it on the page.
+  entry: css({
+    gridTemplateRows: { [breakpoint.md]: "none" },
+    columnGap: { [breakpoint.md]: spacing[6] },
     gridTemplateColumns: {
       base: "minmax(0, 1fr)",
-      [breakpoint.md]: "repeat(2, minmax(0, 1fr))",
+      [breakpoint.md]: "minmax(0, 1.1fr) minmax(0, 1fr)",
     },
   }),
-  // Until each entry has a screenshot: a landscape crop with the entry's glyph on it, marked as
-  // a picture of the place, not of the application.
-  thumbnail: css({
-    position: "relative",
-    isolation: "isolate",
-    display: "grid",
-    placeItems: "center",
-    aspectRatio: "16 / 7",
-    backgroundColor: theme.muted,
-  }),
-  photo: css({
-    position: "absolute",
-    inset: 0,
-    zIndex: -1,
-    width: "100%",
-    height: "100%",
-    objectFit: "cover",
+  picture: css({
+    height: { base: "13rem", [breakpoint.md]: "100%" },
+    minHeight: { [breakpoint.md]: "19rem" },
   }),
   body: css({
     display: "grid",
-    alignContent: "start",
+    alignContent: "center",
     gap: spacing[3],
-    padding: spacing[5],
+    padding: { base: spacing[5], [breakpoint.md]: spacing[10] },
   }),
   category: css({
-    fontSize: fontSize.xs,
-    fontWeight: fontWeight.semibold,
+    display: "flex",
+    gap: spacing[3],
+    fontFamily: fontFamily.mono,
+    fontSize: "0.6875rem",
     letterSpacing: "0.06em",
     textTransform: "uppercase",
-    color: accent.base,
-  }),
-  name: css({
-    fontSize: fontSize.xl,
-    lineHeight: lineHeight.xl,
-    fontWeight: fontWeight.semibold,
-  }),
-  description: css({
-    fontSize: fontSize.sm,
-    lineHeight: "1.65",
     color: theme.mutedForeground,
   }),
+  name: css({
+    fontSize: { base: fontSize.xl, [breakpoint.md]: fontSize["2xl"] },
+    lineHeight: "1.2",
+    fontWeight: fontWeight.medium,
+    letterSpacing: "-0.025em",
+  }),
+  description: css({
+    maxWidth: "34rem",
+    fontSize: fontSize.base,
+    lineHeight: "1.6",
+    color: theme.mutedForeground,
+    textWrap: "pretty",
+  }),
+  // What it exercises: a line each, ruled like a parts list.
   facts: css({
     display: "grid",
-    gap: spacing["1.5"],
-    paddingInlineStart: spacing[5],
-    listStyleType: "disc",
+    marginBlockStart: spacing[2],
+    padding: 0,
+    listStyleType: "none",
     fontSize: fontSize.sm,
-    lineHeight: "1.6",
+    lineHeight: "1.5",
+  }),
+  fact: css({
+    display: "grid",
+    gridTemplateColumns: "1.75rem minmax(0, 1fr)",
+    alignItems: "baseline",
+    paddingBlock: spacing["2.5"],
+    borderBlockStartWidth: "1px",
+    borderBlockStartStyle: "solid",
+    borderBlockStartColor: theme.border,
+  }),
+  factNumber: css({
+    fontFamily: fontFamily.mono,
+    fontSize: "0.6875rem",
+    color: theme.mutedForeground,
   }),
   link: css({
+    justifySelf: "start",
     display: "inline-flex",
     alignItems: "center",
     gap: spacing[1],
     marginBlockStart: spacing[2],
     fontSize: fontSize.sm,
     fontWeight: fontWeight.medium,
-    color: { base: theme.foreground, ":hover": accent.base },
-    textDecorationLine: "none",
+    color: theme.foreground,
+    textDecorationLine: { base: "none", ":hover": "underline" },
+    textUnderlineOffset: "3px",
   }),
 }
 
 type Entry = {
-  accent: AccentName
-  icon: IconProps["icon"]
-  /** The landscape behind its glyph, until there is a screenshot. */
-  scene: SceneId
+  /** A model of the application, drawn from the layers it has. */
+  art: () => React.ReactNode
   name: string
   category: string
   description: string
@@ -133,9 +139,7 @@ type Entry = {
  */
 const ENTRIES: Entry[] = [
   {
-    accent: "dusk",
-    icon: DashboardSquare01Icon,
-    scene: "highlands",
+    art: ApplicationArt,
     name: "The demo application",
     category: "Application",
     description:
@@ -149,9 +153,7 @@ const ENTRIES: Entry[] = [
     hrefLabel: "How it is verified",
   },
   {
-    accent: "dusk",
-    icon: GridViewIcon,
-    scene: "misty-hills",
+    art: BlocksArt,
     name: "The shadcn blocks",
     category: "Blocks",
     description:
@@ -165,9 +167,7 @@ const ENTRIES: Entry[] = [
     hrefLabel: "Merging and removal",
   },
   {
-    accent: "dusk",
-    icon: Layers01Icon,
-    scene: "rock-garden",
+    art: StatesArt,
     name: "Component examples",
     category: "Reference",
     description:
@@ -181,9 +181,7 @@ const ENTRIES: Entry[] = [
     hrefLabel: "Relations",
   },
   {
-    accent: "dusk",
-    icon: BookOpen01Icon,
-    scene: "city-dusk",
+    art: DocsSiteArt,
     name: "This documentation site",
     category: "Documentation",
     description:
@@ -207,27 +205,31 @@ function Showcase() {
         lede="Kirana is new, so this page is short and honest: these are the four applications built on it today, all of them in the repository, all of them verified against independent builds of the same markup."
       />
       <PageSection>
-        <div sx={styles.grid}>
-          {ENTRIES.map((entry) => (
-            <article key={entry.name} sx={[accents[entry.accent], framed.card]}>
-              <div sx={[framed.picture, styles.thumbnail]} aria-hidden="true">
-                <img
-                  src={sceneImage(entry.scene, 800)}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  style={{ objectPosition: SCENES[entry.scene].position }}
-                  sx={styles.photo}
-                />
-                <IconTile icon={entry.icon} size="lg" tone="muted" />
+        <div sx={styles.list}>
+          {ENTRIES.map((entry, index) => (
+            <article
+              key={entry.name}
+              data-card=""
+              sx={[framed.card, styles.entry]}
+            >
+              <div sx={[framed.picture, styles.picture]}>
+                <Stage>
+                  <entry.art />
+                </Stage>
               </div>
               <div sx={styles.body}>
-                <span sx={styles.category}>{entry.category}</span>
+                <span sx={styles.category}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  {entry.category}
+                </span>
                 <h2 sx={styles.name}>{entry.name}</h2>
                 <p sx={styles.description}>{entry.description}</p>
                 <ul sx={styles.facts}>
-                  {entry.facts.map((fact) => (
-                    <li key={fact}>{fact}</li>
+                  {entry.facts.map((fact, at) => (
+                    <li key={fact} sx={styles.fact}>
+                      <span sx={styles.factNumber}>{at + 1}</span>
+                      {fact}
+                    </li>
                   ))}
                 </ul>
                 <DocsLink href={entry.href} sx={styles.link}>

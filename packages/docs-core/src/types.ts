@@ -22,7 +22,30 @@ export type PageMeta = {
    * `api`, `config`, `cli`, `diagnostics`; free text, shown as written.
    */
   readonly kind?: string
+  /** Recently added (`new: true`): the sidebar marks it. */
+  readonly new?: boolean
+  /**
+   * The variant this page documents, when its source is published once per variant (a component
+   * per framework and base): which one, the neutral URL every variant shares, and its siblings.
+   * The docs frame reads it; this site's generator publishes no variants, so it is never set here.
+   */
+  readonly variant?: PageVariant
   readonly headings: readonly PageHeading[]
+}
+
+export type PageVariant = {
+  readonly id: string
+  readonly label: string
+  readonly name: string
+  /** The URL the variants share; it redirects to the default. */
+  readonly of: string
+  /** The first variant the source lists: the one the nav and search stand for. */
+  readonly default: boolean
+  readonly siblings: readonly {
+    readonly id: string
+    readonly label: string
+    readonly href: string
+  }[]
 }
 
 export type PageHeading = {
@@ -37,6 +60,7 @@ export type NavItem = {
   readonly description?: string
   readonly keywords?: readonly string[]
   readonly kind?: string
+  readonly new?: boolean
 }
 
 /** A collapsible sub-group of pages inside a section. */

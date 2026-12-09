@@ -4,19 +4,24 @@
  * in the header's size (`sm`, 32 px) and a hero's (`lg`, 40 px), and 44 px on a touch screen. The
  * chip sits as far from the pill's end as from its top and bottom, so it is centred in the round end.
  */
-import type { ReactElement, ReactNode } from "react"
+import type { ComponentProps, ReactNode } from "react"
 import { css } from "@kirana-style/core"
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
 
 import { accent, accents } from "@workspace/docs-ui/accent.ts"
 import { Button } from "@workspace/ui/components/button"
-import type { Sx } from "@workspace/ui/lib/sx"
-import { Icon } from "@workspace/ui/primitives/icon"
-import { alpha, radius, theme } from "@workspace/ui/theme/semantic"
-import { breakpoint, pointer } from "@workspace/ui/tokens/breakpoints"
-import { duration, easing, motion } from "@workspace/ui/tokens/motion"
-import { spacing } from "@workspace/ui/tokens/spacing"
-import { fontSize, fontWeight } from "@workspace/ui/tokens/typography"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import {
+  breakpoint,
+  pointer,
+  duration,
+  easing,
+  motion,
+  spacing,
+} from "@workspace/docs-ui/kit/tokens"
+import { fontSize, fontWeight } from "@workspace/docs-ui/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { SCENES } from "@/brand/scenes"
@@ -31,9 +36,12 @@ const styles = {
     alignItems: "center",
     minHeight: "auto",
     gap: spacing["2.5"],
-    borderRadius: radius.full,
+    // A key with a modest corner: nothing on the page is a pill.
+    borderRadius: "0.625rem",
     lineHeight: 1,
     fontWeight: fontWeight.medium,
+    // A key answers the hand.
+    scale: { base: "1", ":active": "0.97" },
   }),
   sm: css({
     height: { base: spacing[8], [pointer.coarse]: spacing[11] },
@@ -59,14 +67,11 @@ const styles = {
   primary: css({
     backgroundColor: {
       "*": null,
-      base: `light-dark(${theme.card}, color-mix(in oklab, ${theme.foreground} 12%, ${theme.background}))`,
-      ":hover": `light-dark(color-mix(in oklab, ${theme.foreground} 4%, ${theme.card}), color-mix(in oklab, ${theme.foreground} 17%, ${theme.background}))`,
+      base: theme.foreground,
+      ":hover": `color-mix(in oklab, ${theme.foreground} 86%, ${accent.base})`,
     },
-    borderColor: {
-      base: `light-dark(color-mix(in oklab, ${theme.foreground} 16%, transparent), ${alpha.foreground10})`,
-      ":hover": `color-mix(in oklab, ${theme.foreground} 26%, transparent)`,
-    },
-    color: theme.foreground,
+    borderColor: { base: "transparent", ":hover": "transparent" },
+    color: theme.background,
     boxShadow: "none",
     transitionProperty: "background-color, border-color",
     transitionDuration: duration[200],
@@ -74,18 +79,19 @@ const styles = {
   secondary: css({
     backgroundColor: {
       "*": null,
-      base: `color-mix(in oklab, ${theme.background} 60%, transparent)`,
-      ":hover": alpha.muted50,
+      base: theme.muted,
+      ":hover": `color-mix(in oklab, ${theme.foreground} 8%, ${theme.muted})`,
     },
+    borderColor: { "*": null, base: "transparent" },
     boxShadow: "none",
   }),
   chip: css({
     display: "inline-grid",
     placeItems: "center",
     flexShrink: 0,
-    borderRadius: radius.full,
-    backgroundColor: accent.base,
-    color: accent.on,
+    borderRadius: "0.375rem",
+    backgroundColor: `color-mix(in oklab, ${theme.background} 16%, transparent)`,
+    color: theme.background,
   }),
   chipSm: css({
     width: { base: "1.375rem", [pointer.coarse]: spacing[8] },
@@ -172,7 +178,7 @@ export function SecondaryCta({
   sx,
 }: {
   size?: Size
-  render: ReactElement
+  render: ComponentProps<typeof Button>["render"]
   children: ReactNode
   sx?: Sx
 }) {

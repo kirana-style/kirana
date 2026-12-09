@@ -6,10 +6,10 @@
  */
 import { css } from "@kirana-style/core"
 
-import type { Sx } from "@workspace/ui/lib/sx"
-import { alpha, radius, theme } from "@workspace/ui/theme/semantic"
-import { spacing } from "@workspace/ui/tokens/spacing"
-import { fontFamily } from "@workspace/ui/tokens/typography"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { alpha, radius, theme } from "@workspace/docs-ui/kit/theme"
+import { spacing } from "@workspace/docs-ui/kit/tokens"
+import { fontFamily } from "@workspace/docs-ui/kit/typography"
 
 const styles = {
   root: css({ fontFamily: fontFamily.mono, overflowWrap: "anywhere" }),

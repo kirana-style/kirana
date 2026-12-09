@@ -1,9 +1,13 @@
-import { css, props as styleProps } from "@kirana-style/core"
-import { Command as CommandPrimitive } from "cmdk"
-import { SearchIcon, Tick02Icon } from "@hugeicons/core-free-icons"
+"use client"
 
-import type { Sx } from "../lib/sx"
-import { mergeSx } from "../lib/sx"
+import * as React from "react"
+
+import { Command as CommandPrimitive } from "@kirana-ui/react/command"
+import { props as styleProps } from "@kirana-style/core"
+
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { command } from "./command.styles"
+import { visuallyHidden } from "./visually-hidden.styles"
 import {
   Dialog,
   DialogContent,
@@ -12,183 +16,67 @@ import {
   DialogTitle,
 } from "./dialog"
 import { InputGroup, InputGroupAddon } from "./input-group"
-import { Icon } from "../primitives/icon"
-import { visuallyHidden } from "../primitives/visually-hidden"
-import { ctx } from "../theme/context"
-import {
-  commandItemMarker,
-  commandShortcutMarker,
-  dialogContentMarker,
-} from "../theme/markers"
-import { alpha, radius, theme } from "../theme/semantic"
-import { spacing } from "../tokens/spacing"
-import {
-  fontSize,
-  fontWeight,
-  letterSpacing,
-  lineHeight,
-} from "../tokens/typography"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { SearchIcon, Tick02Icon } from "@hugeicons/core-free-icons"
 
-const styles = {
-  root: css({
-    display: "flex",
-    width: "100%",
-    height: "100%",
-    flexDirection: "column",
-    overflow: "hidden",
-    borderRadius: radius.xl,
-    backgroundColor: theme.popover,
-    padding: spacing[1],
-    color: theme.popoverForeground,
-  }),
-  /** The palette sits a third of the way down rather than dead centre. */
-  dialog: css({
-    top: "calc(100% / 3)",
-    translate: "-50% 0",
-    overflow: "hidden",
-    borderRadius: radius.xl,
-    padding: 0,
-  }),
+type Props<P> = Omit<P, "className"> & { sx?: Sx }
 
-  inputWrapper: css({ padding: spacing[1], paddingBottom: 0 }),
-  inputGroup: css({
-    height: spacing[8],
-    borderRadius: radius.lg,
-    borderColor: alpha.input30,
-    backgroundColor: alpha.input30,
-    boxShadow: "none",
-  }),
-  input: css({
-    width: "100%",
-    fontSize: fontSize.sm,
-    lineHeight: lineHeight.sm,
-    outlineStyle: "none",
-    /**
-     * Not an `input-group-control`, so it does not read the group's context
-     * padding. The search addon here is always inline-start, so the value is
-     * constant.
-     */
-    paddingInlineStart: spacing["1.5"],
-    cursor: { ":disabled": "not-allowed" },
-    opacity: { ":disabled": 0.5 },
-  }),
-  searchIcon: css({ flexShrink: 0, opacity: 0.5 }),
-
-  list: css({
-    maxHeight: spacing[72],
-    scrollPaddingBlock: spacing[1],
-    overflowX: "hidden",
-    overflowY: "auto",
-    outlineStyle: "none",
-    scrollbarWidth: "none",
-    "::-webkit-scrollbar": { display: "none" },
-  }),
-  empty: css({
-    paddingBlock: spacing[6],
-    textAlign: "center",
-    fontSize: fontSize.sm,
-    lineHeight: lineHeight.sm,
-  }),
-
-  group: css({
-    overflow: "hidden",
-    padding: spacing[1],
-    color: theme.foreground,
-  }),
-  /**
-   * cmdk renders its group heading itself, so the heading is reached by its own
-   * `[cmdk-group-heading]` attribute rather than by a descendant selector. This
-   * is the one place a raw attribute key has to match an element we do not own.
-   */
-  groupHeading: css({
-    // Block, not the span's default inline: vertical padding on an inline box
-    // does not grow the line, so the heading would lose 8px of height.
-    display: "block",
-    paddingInline: spacing[2],
-    paddingBlock: spacing["1.5"],
-    fontSize: fontSize.xs,
-    lineHeight: lineHeight.xs,
-    fontWeight: fontWeight.medium,
-    color: theme.mutedForeground,
-  }),
-
-  separator: css({
-    marginInline: `calc(${spacing[1]} * -1)`,
-    height: "1px",
-    backgroundColor: theme.border,
-  }),
-
-  item: css({
-    position: "relative",
-    display: "flex",
-    cursor: "default",
-    alignItems: "center",
-    gap: spacing[2],
-    // Rows round off more inside the command palette than they do in an
-    // inline command list.
-    borderRadius: {
-      base: radius.sm,
-      [dialogContentMarker.within('[data-slot="dialog-content"]')]: radius.lg,
-    },
-    paddingInline: spacing[2],
-    paddingBlock: spacing["1.5"],
-    fontSize: fontSize.sm,
-    lineHeight: lineHeight.sm,
-    outlineStyle: "none",
-    userSelect: "none",
-    [ctx.iconSize]: "1rem",
-    /**
-     * `[data-selected="true"]`, never bare `[data-selected]`. cmdk writes the
-     * attribute on every row as `"true"` or `"false"`, so a presence selector
-     * highlights the whole list. Base UI adds and removes its attributes, so
-     * presence selectors are right there.
-     */
-    backgroundColor: { '[data-selected="true"]': theme.muted },
-    color: { '[data-selected="true"]': theme.foreground },
-    pointerEvents: { '[data-disabled="true"]': "none" },
-    opacity: { '[data-disabled="true"]': 0.5 },
-  }),
-  itemCheck: css({
-    marginInlineStart: "auto",
-    opacity: {
-      base: 0,
-      [commandItemMarker.within('[data-checked="true"]')]: 1,
-    },
-    /**
-     * Hidden when the row shows a shortcut. Asked from the icon, which is always
-     * rendered last, that is "does a shortcut come before me": a sibling query.
-     * A visible check would share `margin-inline-start: auto` with the shortcut
-     * and pull it mid-row.
-     */
-    display: {
-      [commandShortcutMarker.after('[data-slot="command-shortcut"]')]: "none",
-    },
-  }),
-
-  shortcut: css({
-    marginInlineStart: "auto",
-    fontSize: fontSize.xs,
-    lineHeight: lineHeight.xs,
-    letterSpacing: letterSpacing.widest,
-    color: {
-      base: theme.mutedForeground,
-      [commandItemMarker.within('[data-selected="true"]')]: theme.foreground,
-    },
-  }),
+type CommandContextValue = {
+  setInputValue: (value: string | undefined) => void
+  setInputChange: (change: ((search: string) => void) | undefined) => void
 }
 
+const CommandContext = React.createContext<CommandContextValue | null>(null)
+
 function Command({
+  shouldFilter = true,
+  filter,
+  label,
+  inputValue,
+  onInputValueChange,
   sx,
   ...props
-}: Omit<React.ComponentProps<typeof CommandPrimitive>, "className"> & {
-  sx?: Sx
+}: Props<Omit<React.ComponentProps<typeof CommandPrimitive.Root>, "filter">> & {
+  shouldFilter?: boolean
+  filter?: (value: string, search: string, keywords?: string[]) => number
+  label?: string
 }) {
+  const inputChange = React.useRef<((search: string) => void) | undefined>(
+    undefined
+  )
+  const [ownInputValue, setInputValue] = React.useState<string>()
+  const context = React.useMemo<CommandContextValue>(
+    () => ({
+      setInputValue,
+      setInputChange(change) {
+        inputChange.current = change
+      },
+    }),
+    []
+  )
   return (
-    <CommandPrimitive
-      data-slot="command"
-      {...props}
-      {...styleProps(styles.root, sx)}
-    />
+    <CommandContext.Provider value={context}>
+      <CommandPrimitive.Root
+        data-slot="command"
+        cmdk-root=""
+        aria-label={label}
+        filter={
+          !shouldFilter
+            ? null
+            : filter
+              ? (text, query, keywords) =>
+                  filter(text, query, [...keywords]) > 0
+              : undefined
+        }
+        inputValue={ownInputValue ?? inputValue}
+        onInputValueChange={(value, details) => {
+          onInputValueChange?.(value, details)
+          inputChange.current?.(value)
+        }}
+        {...props}
+        {...styleProps(command.root, sx)}
+      />
+    </CommandContext.Provider>
   )
 }
 
@@ -202,9 +90,9 @@ function CommandDialog({
 }: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
   title?: string
   description?: string
+  sx?: Sx
   showCloseButton?: boolean
   children: React.ReactNode
-  sx?: Sx
 }) {
   return (
     <Dialog {...props}>
@@ -213,8 +101,8 @@ function CommandDialog({
         <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
       <DialogContent
+        sx={[command.dialog, sx]}
         showCloseButton={showCloseButton}
-        sx={mergeSx(styles.dialog, sx)}
       >
         {children}
       </DialogContent>
@@ -223,21 +111,44 @@ function CommandDialog({
 }
 
 function CommandInput({
+  value,
+  onValueChange,
   sx,
   ...props
-}: Omit<React.ComponentProps<typeof CommandPrimitive.Input>, "className"> & {
-  sx?: Sx
+}: Props<
+  Omit<
+    React.ComponentProps<typeof CommandPrimitive.Input>,
+    "value" | "onChange" | "type"
+  >
+> & {
+  value?: string
+  onValueChange?: (search: string) => void
 }) {
+  const context = React.useContext(CommandContext)
+  React.useLayoutEffect(() => {
+    context?.setInputValue(value)
+  }, [context, value])
+  React.useLayoutEffect(() => {
+    context?.setInputChange(onValueChange)
+  })
   return (
-    <div data-slot="command-input-wrapper" sx={styles.inputWrapper}>
-      <InputGroup sx={styles.inputGroup}>
+    <div data-slot="command-input-wrapper" sx={command.inputWrapper}>
+      <InputGroup sx={command.inputGroup}>
         <CommandPrimitive.Input
           data-slot="command-input"
+          cmdk-input=""
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
           {...props}
-          {...styleProps(styles.input, sx)}
+          {...styleProps(command.input, sx)}
         />
         <InputGroupAddon>
-          <Icon icon={SearchIcon} strokeWidth={2} sx={styles.searchIcon} />
+          <HugeiconsIcon
+            icon={SearchIcon}
+            strokeWidth={2}
+            {...styleProps(command.inputIcon)}
+          />
         </InputGroupAddon>
       </InputGroup>
     </div>
@@ -245,89 +156,110 @@ function CommandInput({
 }
 
 function CommandList({
+  label = "Suggestions",
   sx,
+  children,
   ...props
-}: Omit<React.ComponentProps<typeof CommandPrimitive.List>, "className"> & {
-  sx?: Sx
+}: Props<React.ComponentProps<typeof CommandPrimitive.List>> & {
+  label?: string
 }) {
   return (
     <CommandPrimitive.List
       data-slot="command-list"
+      cmdk-list=""
+      aria-label={label}
       {...props}
-      {...styleProps(styles.list, sx)}
-    />
+      {...styleProps(command.list, sx)}
+    >
+      <div cmdk-list-sizer="">{children}</div>
+    </CommandPrimitive.List>
   )
 }
 
 function CommandEmpty({
   sx,
   ...props
-}: Omit<React.ComponentProps<typeof CommandPrimitive.Empty>, "className"> & {
-  sx?: Sx
-}) {
+}: Props<React.ComponentProps<typeof CommandPrimitive.Empty>>) {
   return (
     <CommandPrimitive.Empty
       data-slot="command-empty"
+      cmdk-empty=""
       {...props}
-      {...styleProps(styles.empty, sx)}
+      {...styleProps(command.empty, sx)}
     />
   )
 }
 
 function CommandGroup({
-  sx,
   heading,
+  sx,
+  children,
   ...props
-}: Omit<React.ComponentProps<typeof CommandPrimitive.Group>, "className"> & {
-  sx?: Sx
+}: Props<React.ComponentProps<typeof CommandPrimitive.Group>> & {
+  heading?: React.ReactNode
 }) {
   return (
     <CommandPrimitive.Group
       data-slot="command-group"
-      heading={
-        heading != null ? (
-          <span sx={styles.groupHeading}>{heading}</span>
-        ) : undefined
-      }
+      cmdk-group=""
       {...props}
-      {...styleProps(styles.group, sx)}
-    />
+      {...styleProps(command.group, sx)}
+    >
+      {heading ? (
+        <CommandPrimitive.GroupHeading cmdk-group-heading="">
+          {heading}
+        </CommandPrimitive.GroupHeading>
+      ) : null}
+      <div cmdk-group-items="">{children}</div>
+    </CommandPrimitive.Group>
   )
 }
 
 function CommandSeparator({
   sx,
   ...props
-}: Omit<
-  React.ComponentProps<typeof CommandPrimitive.Separator>,
-  "className"
-> & {
-  sx?: Sx
-}) {
+}: Props<React.ComponentProps<typeof CommandPrimitive.Separator>>) {
   return (
     <CommandPrimitive.Separator
       data-slot="command-separator"
+      cmdk-separator=""
       {...props}
-      {...styleProps(styles.separator, sx)}
+      {...styleProps(command.separator, sx)}
     />
   )
 }
 
 function CommandItem({
+  value,
+  onSelect,
   sx,
   children,
   ...props
-}: Omit<React.ComponentProps<typeof CommandPrimitive.Item>, "className"> & {
-  sx?: Sx
+}: Props<
+  Omit<
+    React.ComponentProps<typeof CommandPrimitive.Item>,
+    "value" | "label" | "onSelect"
+  >
+> & {
+  value?: string
+  onSelect?: (value: string) => void
 }) {
   return (
     <CommandPrimitive.Item
       data-slot="command-item"
+      cmdk-item=""
+      value={value}
+      label={value}
+      onSelect={onSelect ? (chosen) => onSelect(chosen) : undefined}
       {...props}
-      {...styleProps(commandItemMarker.anchor, styles.item, sx)}
+      {...styleProps(command.item, sx)}
     >
       {children}
-      <Icon icon={Tick02Icon} strokeWidth={2} sx={styles.itemCheck} />
+      <HugeiconsIcon
+        icon={Tick02Icon}
+        strokeWidth={2}
+        {...styleProps(command.itemIndicator)}
+      />
     </CommandPrimitive.Item>
   )
 }
@@ -337,11 +269,7 @@ function CommandShortcut({
   ...props
 }: Omit<React.ComponentProps<"span">, "className"> & { sx?: Sx }) {
   return (
-    <span
-      data-slot="command-shortcut"
-      {...props}
-      sx={[commandShortcutMarker.anchor, styles.shortcut, sx]}
-    />
+    <span data-slot="command-shortcut" {...props} sx={[command.shortcut, sx]} />
   )
 }
 

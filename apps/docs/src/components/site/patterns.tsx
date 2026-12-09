@@ -5,10 +5,9 @@
  */
 import { css, props as styleProps } from "@kirana-style/core"
 
-import type { Sx } from "@workspace/ui/lib/sx"
-import { alpha, theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { alpha } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 
 export const patterns = {
   /** Diagonal hatching in the text colour: set `color` to choose its strength. */
@@ -23,18 +22,11 @@ const styles = {
   rail: css({
     position: "relative",
     width: "100%",
-    maxWidth: "80rem",
+    maxWidth: "76rem",
     marginInline: "auto",
-    borderInlineWidth: { base: "0", [breakpoint.md]: "1px" },
-    borderInlineStyle: "solid",
-    borderInlineColor: theme.border,
   }),
   band: css({ height: { base: spacing[8], [breakpoint.sm]: spacing[9] } }),
-  bandOuter: css({
-    borderBlockWidth: "1px",
-    borderBlockStyle: "solid",
-    borderBlockColor: theme.border,
-  }),
+  bandOuter: css({ display: "none" }),
 }
 
 /** The page's frame: a centred column with vertical rules either side. */

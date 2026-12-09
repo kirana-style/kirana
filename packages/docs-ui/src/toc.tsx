@@ -5,21 +5,14 @@
  */
 import { useEffect, useState } from "react"
 import { css, props as styleProps } from "@kirana-style/core"
-import { TextAlignLeftIcon } from "@hugeicons/core-free-icons"
 import { motion, useReducedMotion } from "motion/react"
 
 import type { PageHeading } from "@workspace/docs-core/types.ts"
-import { Icon } from "@workspace/ui/primitives/icon"
-import { theme } from "@workspace/ui/theme/semantic"
-import { duration } from "@workspace/ui/tokens/motion"
-import { spacing } from "@workspace/ui/tokens/spacing"
-import {
-  fontSize,
-  fontWeight,
-  lineHeight,
-} from "@workspace/ui/tokens/typography"
-
-import { accent } from "./accent.ts"
+import { field } from "./kit/bloom.ts"
+import type { Colourway } from "./kit/bloom.ts"
+import { theme } from "./kit/theme"
+import { duration, spacing } from "./kit/tokens"
+import { fontSize, fontWeight, lineHeight } from "./kit/typography"
 
 const styles = {
   nav: css({ display: "grid", gap: spacing[3] }),
@@ -30,32 +23,26 @@ const styles = {
     fontSize: fontSize.xs,
     lineHeight: lineHeight.xs,
     fontWeight: fontWeight.medium,
-    letterSpacing: "0.04em",
-    textTransform: "uppercase",
     color: theme.mutedForeground,
   }),
-  list: css({
-    display: "grid",
-    borderInlineStartWidth: "1px",
-    borderInlineStartStyle: "solid",
-    borderInlineStartColor: theme.border,
-  }),
+  // A plain list; a small field slides to the heading you are reading.
+  list: css({ display: "grid" }),
   item: css({ position: "relative" }),
+  // The mark that slides to the heading you are reading: a small field, the site's one ornament.
   marker: css({
     position: "absolute",
-    insetBlock: "2px",
-    insetInlineStart: "-1px",
-    width: "2px",
-    borderRadius: "2px",
-    backgroundColor: accent.base,
+    insetBlockStart: "calc(50% - 0.25rem)",
+    insetInlineStart: 0,
+    width: "0.5rem",
+    height: "0.5rem",
+    borderRadius: "0.1875rem",
   }),
   link: css({
     display: "block",
     paddingBlock: "0.3rem",
-    paddingInlineStart: spacing[3],
+    paddingInlineStart: spacing[4],
     fontSize: "0.8125rem",
     lineHeight: "1.25rem",
-    fontWeight: fontWeight.medium,
     textDecorationLine: "none",
     color: {
       base: theme.mutedForeground,
@@ -65,13 +52,16 @@ const styles = {
     transitionProperty: "color",
     transitionDuration: duration[150],
   }),
-  nested: css({ paddingInlineStart: spacing[6] }),
+  nested: css({ paddingInlineStart: spacing[7] }),
 }
 
 export function TableOfContents({
   headings,
+  way = "dawn",
 }: {
   headings: readonly PageHeading[]
+  /** The colourway of the mark: in the docs, the page's section's. */
+  way?: Colourway
 }) {
   const [active, setActive] = useState<string>()
   const reduce = useReducedMotion()
@@ -99,10 +89,7 @@ export function TableOfContents({
 
   return (
     <nav sx={styles.nav} aria-label="On this page">
-      <p sx={styles.label}>
-        <Icon icon={TextAlignLeftIcon} size="0.875rem" />
-        On this page
-      </p>
+      <p sx={styles.label}>On this page</p>
       <div sx={styles.list}>
         {headings.map((heading) => (
           <div key={heading.id} sx={styles.item}>
@@ -114,7 +101,7 @@ export function TableOfContents({
                     ? { duration: 0 }
                     : { type: "spring", stiffness: 350, damping: 30 }
                 }
-                {...styleProps(styles.marker)}
+                {...styleProps(field.base, field[way], styles.marker)}
               />
             ) : null}
             <a
