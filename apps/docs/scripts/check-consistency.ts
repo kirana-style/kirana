@@ -885,6 +885,35 @@ for (const path of [
     )
 }
 
+/**
+ * The Node.js floor a page states is the one every package declares in `engines` (`NODE` in
+ * `scripts/pack.ts`): "Node.js ≥ 22.18", or "`node` (22.18 or later)".
+ */
+const packer = await readFile(
+  join(repository, "packages/kirana/scripts/pack.ts"),
+  "utf8"
+)
+const floor = packer.match(/export const NODE = ">=(\d+\.\d+)\.\d+"/)?.[1]
+if (!floor)
+  report("packages/kirana/scripts/pack.ts", 1, "no `NODE` floor to compare")
+for (const path of [
+  ...(await files(join(app, "content"), /\.md$/)),
+  ...DOCUMENTS,
+]) {
+  const text = await readFile(path, "utf8")
+  for (const match of text.matchAll(
+    /Node(?:\.js)?\s+≥\s+(\d+\.\d+)|`node`\s+\((\d+\.\d+) or later\)/g
+  )) {
+    const stated = match[1] ?? match[2]
+    if (floor && stated !== floor)
+      report(
+        relativePath(path),
+        lineOf(text, match.index ?? 0),
+        `Node.js ${stated}: the packages declare ${floor} (\`NODE\` in scripts/pack.ts)`
+      )
+  }
+}
+
 /** The scales preset nests colours by hue: `color.zinc[500]`, never `color.zinc500`. */
 for (const path of [
   ...(await files(join(app, "content"), /\.md$/)),
