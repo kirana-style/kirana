@@ -19,7 +19,10 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs"
+import { createRequire } from "node:module"
 import path from "node:path"
+
+import { isMusl, platformTriple } from "../npm/compiler/src/native.ts"
 
 const root = path.resolve(import.meta.dirname, "..")
 const repository = path.resolve(root, "../..")
@@ -365,6 +368,35 @@ async function packOne(name: string): Promise<string> {
   ).trim()
 }
 
+/** The triple of the engine this machine can load. */
+const HOST = platformTriple(
+  process.platform,
+  process.arch,
+  process.platform === "linux" &&
+    isMusl(
+      process.report?.getReport() as {
+        header?: { glibcVersionRuntime?: string }
+      }
+    )
+)
+
+/**
+ * Refuses an engine whose version is not the packages': a `kirana.<triple>.node` left from an earlier
+ * build would otherwise ship under the release's number. Only the engine built for this machine can
+ * be loaded and asked; CI builds the others from the same commit as the packages.
+ */
+export function checkEngineVersion(file: string, version: string): void {
+  const engine = createRequire(import.meta.url)(file) as {
+    runCli: (args: string[], colour?: boolean) => [number, string]
+  }
+  const [, answer] = engine.runCli(["kirana-style", "--version"], false)
+  const built = answer.trim().split(" ").pop()
+  if (built !== version)
+    throw new Error(
+      `${path.basename(file)} is ${built}, the packages are ${version}: rebuild it with \`vp run engine\``
+    )
+}
+
 /** One package per native build found: `@kirana-style/compiler-<triple>` holding `kirana.<triple>.node`. */
 function packNatives(directory: string, version: string): string[] {
   const tarballs: string[] = []
@@ -374,6 +406,7 @@ function packNatives(directory: string, version: string): string[] {
     const triple = match[1]!
     const target = TARGETS[triple]
     if (!target) throw new Error(`${file} is not one of the supported targets`)
+    if (triple === HOST) checkEngineVersion(path.join(directory, file), version)
     const stage = path.join(out, "stage", `compiler-${triple}`)
     rmSync(stage, { recursive: true, force: true })
     mkdirSync(stage, { recursive: true })
