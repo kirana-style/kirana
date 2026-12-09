@@ -1109,8 +1109,9 @@ Decisions adopted while building M0 and M1.
 ### D-084 — Dense names: production renames the hashes after the build
 
 - **Status:** Accepted (2026-10-19); the default of a production build since 2026-11-03,
-  with `names: "hashed"` to keep the structured names. Amends D-037: development and production share the
-  cascade order and the names' structure, and a dense build differs only in the two hash segments.
+  with `names: "hashed"` to keep the structured names. Definitions amended 2026-11-03 and
+  2026-12-09. Amends D-037: development and production share the cascade order and the names'
+  structure, and a dense build differs only in the two hash segments.
 - **Decision:** A production build on the Vite or Rolldown host renames every class name the compiler
   wrote, and the stylesheet, unless the host is given `names: "hashed"` or the project has a class map
   (which `names: "dense"` refuses).
@@ -1132,13 +1133,26 @@ Decisions adopted while building M0 and M1.
   - A segment past the 3,906 codes keeps its hash.
   - The runtime's condition test accepts any condition segment but a 3-character one.
   - Not available with a class map (D-069).
-  - **Definitions (amended 2026-11-03).** When the stylesheet is finished, its variable tokens
-    (`--kv`), position-try fallbacks (`--kp`), keyframes (`kf`) and counter styles (`kc`) get
-    codes of 1–2 characters after the kind letter, one numbering per kind, in the same order of use.
-    A definition the bundle's chunks or other assets name (what D-086 already collects) keeps its
-    name, so nothing written before the stylesheet changes. A chunk rendered later renames the
-    definitions that have a code, and codes never change in the session. Relation markers, theme
-    classes and view-transition classes keep their names.
+  - **Definitions (amended 2026-11-03, 2026-12-09).** Variable tokens (`--kv`), position-try
+    fallbacks (`--kp`), keyframes (`kf`) and counter styles (`kc`) get codes of 1–2 characters
+    after the kind letter, one numbering per kind, in the same order of use. They are given with
+    the class codes, before any chunk is renamed, to the definitions the stylesheet names and those
+    the modules' code names: transforms mark a definition name they write into code (a token
+    object's values, a keyframes name), as they mark class names. A chunk renames every definition
+    that has a code wherever it names it, and the finished stylesheet does too, giving codes to
+    any definition only it holds unless the bundle names it (what D-086 already collects).
+    Another file of the bundle that names a coded definition in full is renamed with it: one named
+    by its content, if a stylesheet, takes a name of its new content, as Kirana's stylesheet does,
+    and if not, fails the build; one whose plugin chose its name keeps it. A token declared
+    `runtime: true` keeps its name, since code the compiler never sees reads it, and so does a
+    definition once a chunk or a finished stylesheet has written it in full, so nothing written
+    earlier changes. Codes never change in the session, so the client and SSR builds agree.
+    Relation markers, theme classes and view-transition classes keep their names.
+    - Until 2026-12-09 a definition any chunk named kept its name, which on the docs site was
+      nearly every token, since its theme object is read at runtime. Giving codes before the
+      chunks are renamed takes the docs site's stylesheet from 122,031 to 120,793 bytes (24,089 to
+      23,667 in gzip, −1.8 %; 19,441 to 18,987 in brotli, −2.3 %) and its client JavaScript 323
+      bytes smaller in gzip; computed styles are unchanged on six routes in both schemes.
 - **Rationale:**
   - **Size.** The hash segments are most of what a structured name costs; class-names.md measured
     sequential names at about a quarter off the CSS gzip. Renaming after the build avoids what ruled
@@ -1156,6 +1170,10 @@ Decisions adopted while building M0 and M1.
     chunks that did not change may get new content hashes. A names manifest that keeps codes across
     builds is the remedy if that shows up in practice.
   - **Runtime size.** 12 bytes of runtime (1,087 of 1,100).
+  - **Definitions everywhere they are named.** A coded definition is renamed wherever a chunk names
+    it, even in text that only quotes it, such as this build's own token names in a documentation
+    page's example; a file named by its content that is not a stylesheet and names one stops the
+    build, which `runtime: true` or `names: "hashed"` resolves.
   - **Opt-in at first, then the default.** kirana-lab's 0.3.7 run measured it across the corpora,
     with conformance comparing both builds: CSS gzip 0.88× on the three apps, CSS and JavaScript 0.98×
     (0.96× at 10,000 components), the HTML of the 1,000-row table 0.83× and its `class` attributes

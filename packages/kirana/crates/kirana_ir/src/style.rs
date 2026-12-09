@@ -479,6 +479,16 @@ impl Names {
         out
     }
 
+    /// A value the compiler writes into code that can name definitions (a token's value, a
+    /// keyframes name): in a dense build each definition in it gets [`crate::dense::MARK`], so that
+    /// the build knows what the modules name before it renames them (D-084).
+    pub fn written_definitions(&self, text: &str) -> String {
+        if !self.mark {
+            return text.to_owned();
+        }
+        crate::dense::mark_definitions(&self.prefix, text)
+    }
+
     /// `{prefix}{key}_{value}` for a set entry; `{prefix}{key}_` (a tombstone) for a removal;
     /// `{prefix}{property segment}*_` for a property removal;
     /// `{prefix}{shorthand code}/{kept codes joined by .}{target}{-conditions | *}_` for an unfold.

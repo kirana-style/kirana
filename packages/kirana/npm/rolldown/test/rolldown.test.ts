@@ -206,55 +206,100 @@ describe("KRN-INT-002 Rolldown on its own", () => {
     const runtime = await build(
       'import "@kirana-style/core/stylesheet.css"\nimport { size } from "./tokens.ts"\ndocument.body.style.gap = size.unused\n'
     )
-    expect(runtime.js).toMatch(/--kv[0-9A-Za-z]{4}/)
+    const named = runtime.js.match(/--kv[0-9A-Za-z]{1,4}/g)
+    expect(named).not.toBeNull()
+    for (const name of named!) expect(declared(runtime.css)).toContain(name)
     expect(declared(runtime.css)).toHaveLength(3)
   })
 
-  it("keeps a token another file of the bundle names (D-086)", async () => {
+  it("keeps a token another file of the bundle names, which follows its code (D-086, D-084)", async () => {
     const root = app()
     writeFileSync(
       path.join(root, "src/tokens.ts"),
       'import { defineTokens } from "@kirana-style/core"\nexport const size = defineTokens("size", { other: "6px" }, { variable: true })\n'
     )
-    // The token's name, from a build that reads it at runtime.
+    // The token's full name, from a build that keeps hashed names and reads it at runtime.
     writeFileSync(
       path.join(root, "src/main.ts"),
       'import "@kirana-style/core/stylesheet.css"\nimport { size } from "./tokens.ts"\ndocument.body.style.gap = size.other\n'
     )
-    const [variable] = (await bundle(root))
+    const [variable] = (await bundle(root, undefined, "hashed"))
       .filter((file) => file.type === "chunk")
       .flatMap(
         (chunk) =>
           (chunk as OutputChunk).code.match(/--kv[0-9A-Za-z]{4}/g) ?? []
       )
     expect(variable).toBeDefined()
-    // Now no chunk reads it, but a stylesheet another plugin adds to the bundle does.
+    // Now no chunk reads it, but files other plugins add to the bundle name it in full: one under a
+    // name its plugin chose, one under a name of its content.
     writeFileSync(
       path.join(root, "src/main.ts"),
       'import "@kirana-style/core/stylesheet.css"\nimport "./tokens.ts"\n'
     )
-    const other = {
-      name: "other-stylesheet",
+    const other = (files: object[]) => ({
+      name: "other-stylesheets",
       renderStart(this: { emitFile: (file: object) => string }) {
-        this.emitFile({
-          type: "asset",
-          fileName: "other.css",
-          source: `.x{gap:var(${variable})}`,
-        })
+        for (const file of files) this.emitFile({ type: "asset", ...file })
       },
-    }
-    const built = await rolldown({
-      input: path.join(root, "src/main.ts"),
-      cwd: root,
-      logLevel: "silent",
-      plugins: [kirana({ root }), other],
     })
-    const { output } = await built.generate({ dir: "dist" })
-    const css = String(
-      (output.find((file) => file.fileName === "kirana.css") as OutputAsset)
-        .source
-    )
-    expect(css).toContain(`${variable}:6px`)
+    const build = async (files: object[]) => {
+      const built = await rolldown({
+        input: path.join(root, "src/main.ts"),
+        cwd: root,
+        logLevel: "silent",
+        plugins: [kirana({ root }), other(files)],
+      })
+      return (await built.generate({ dir: "dist" })).output
+    }
+    const output = await build([
+      { fileName: "other.css", source: `.x{gap:var(${variable})}` },
+      { name: "hashed.css", source: `.y{gap:var(${variable})}` },
+      { name: "plain.css", source: ".z{gap:0}" },
+      { name: "image.png", source: new Uint8Array([137, 80, 78, 71]) },
+    ])
+    const source = (name: string | RegExp) =>
+      String(
+        (
+          output.find((file) =>
+            typeof name === "string"
+              ? file.fileName === name
+              : name.test(file.fileName)
+          ) as OutputAsset
+        ).source
+      )
+    const css = source("kirana.css")
+    const [, code] = /\.x\{gap:var\((--kv[0-9A-Za-z]{1,2})\)\}/.exec(
+      source("other.css")
+    )!
+    expect(css).toContain(`${code}:6px`)
+    expect(css).not.toContain(variable)
+    // The one named by its content takes the name of what it now holds; the one naming no
+    // definition is left as it was.
+    const hashed = output.find((file) =>
+      /^assets\/hashed-[\w-]{8}\.css$/.test(file.fileName)
+    ) as OutputAsset
+    expect(String(hashed.source)).toBe(`.y{gap:var(${code})}`)
+    expect(
+      output.filter((file) => file.fileName.includes("hashed"))
+    ).toHaveLength(1)
+    expect(source(/^assets\/plain-/)).toBe(".z{gap:0}")
+    expect(
+      output.some((file) => file.fileName.startsWith("assets/image-"))
+    ).toBe(true)
+    // Any other file named by its content cannot follow: the build says how to keep the name.
+    await expect(
+      build([{ name: "sizes.json", source: `["${variable}"]` }])
+    ).rejects.toThrow(/sizes-[\w-]{8}\.json names definitions.*runtime: true/)
+    // One under a name its plugin chose follows in place.
+    const json = await build([
+      { fileName: "sizes.json", source: `["${variable}"]` },
+    ])
+    expect(
+      String(
+        (json.find((file) => file.fileName === "sizes.json") as OutputAsset)
+          .source
+      )
+    ).toMatch(/^\["--kv[0-9A-Za-z]{1,2}"\]$/)
   })
 
   it("forgets a token a rebuild no longer names (D-086)", async () => {
@@ -279,7 +324,7 @@ describe("KRN-INT-002 Rolldown on its own", () => {
           .source
       )
     }
-    const declared = (css: string) => css.match(/--kv[0-9A-Za-z]{4}:6px/g)
+    const declared = (css: string) => css.match(/--kv[0-9A-Za-z]{1,4}:6px/g)
     const reads =
       'import "@kirana-style/core/stylesheet.css"\nimport { size } from "./tokens.ts"\ndocument.body.style.gap = size.other\n'
     expect(declared(await run(reads))).toHaveLength(1)
@@ -662,30 +707,33 @@ describe("components and the stylesheet asset, hook by hook", () => {
       await (plugin.generateBundle.handler as Hook).call(client, {}, {})
       return emitted.at(-1)
     }
-    // The server's bundle names the token; the client's stylesheet, written after it, keeps it.
+    // The server's bundle names the token, by the code it now has (D-084); the client's
+    // stylesheet, written after it, keeps it under that code.
     await (plugin.buildStart as Hook).call(ssr)
-    await (plugin.renderChunk as Hook).call(
+    const chunk = (await (plugin.renderChunk as Hook).call(
       ssr,
       `gap("${variable}")`,
       { fileName: "server.js" },
       {}
-    )
+    )) as { code: string }
+    const [, code] = /^gap\("(--kv[0-9A-Za-z]{1,2})"\)$/.exec(chunk.code)!
     await (plugin.buildStart as Hook).call(client)
-    expect(await stylesheet()).toContain(`${variable}:6px`)
+    expect(await stylesheet()).toContain(`${code}:6px`)
     // The server builds again and names it no more.
     await (plugin.buildStart as Hook).call(ssr)
-    expect(await stylesheet()).not.toContain(`${variable}:6px`)
+    expect(await stylesheet()).not.toContain(":6px")
   })
 
-  it("gives a definition only the stylesheet names a code, which a chunk written later uses too (D-084)", async () => {
+  it("gives definitions their codes before any chunk is renamed, the same in every environment (D-084)", async () => {
     const root = app()
     const motion = path.join(root, "src/motion.ts")
     const source = [
       'import { counterStyle, css, defineTokens, keyframes } from "@kirana-style/core"',
       'export const size = defineTokens("size", { read: "2px", held: "3px" }, { variable: true })',
+      'export const glow = defineTokens("glow", { soft: "5px" }, { runtime: true })',
       "export const fade = keyframes({ to: { opacity: 0 } })",
       'export const ticks = counterStyle({ system: "cyclic", symbols: \'"*"\', suffix: \'" "\' })',
-      "export const box = css({ gap: size.read, paddingTop: size.held, animationName: fade, listStyleType: ticks })",
+      "export const box = css({ gap: size.read, marginTop: size.read, paddingTop: size.held, animationName: fade, listStyleType: ticks })",
       "",
     ].join("\n")
     writeFileSync(motion, source)
@@ -703,39 +751,51 @@ describe("components and the stylesheet asset, hook by hook", () => {
       source,
       motion
     )) as { code: string }
-    const [read, held] = [
+    const [read, held, soft] = [
       ...new Set(compiled.code.match(/--kv[0-9A-Za-z]{4}/g)),
     ].sort((a, b) => compiled.code.indexOf(a) - compiled.code.indexOf(b))
-    // A chunk written before the stylesheet names one token: it keeps its name everywhere.
-    const early = (await (plugin.renderChunk as Hook).call(
+    // A chunk rendered before the stylesheet is finished already names the definitions by their
+    // codes, the token code outside the build reads in full.
+    const chunk = (await (plugin.renderChunk as Hook).call(
       client,
-      `gap("${held}")`,
-      { fileName: "early.js" },
+      compiled.code,
+      { fileName: "motion.js" },
       {}
-    )) as { code: string } | null
-    expect(early).toBeNull()
+    )) as { code: string }
+    for (const name of [
+      '"var(--kv0)"',
+      '"var(--kv1)"',
+      `"var(${soft})"`,
+      '"kf0"',
+      '"kc0"',
+    ])
+      expect(chunk.code).toContain(name)
     await (plugin.generateBundle.handler as Hook).call(client, {}, {})
     const css = emitted.at(-1)!
-    expect(css).toContain(`padding-top:var(${held})`)
-    expect(css).toContain(`${held}:3px`)
-    // The others are named by the stylesheet alone, and get a code of their kind.
-    expect(css).toContain("gap:var(--kv0)")
-    expect(css).toContain("--kv0:2px")
+    for (const text of [
+      "gap:var(--kv0)",
+      "--kv0:2px",
+      "padding-top:var(--kv1)",
+      "--kv1:3px",
+      `${soft}:5px`,
+      "animation-name:kf0",
+      "list-style-type:kc0",
+    ])
+      expect(css).toContain(text)
     expect(css).not.toContain(read!)
+    expect(css).not.toContain(held!)
     expect(css).toMatch(/@keyframes kf0\{/)
-    expect(css).toContain("animation-name:kf0")
     expect(css).toMatch(/@counter-style kc0\{/)
-    expect(css).toContain("list-style-type:kc0")
-    // A chunk another environment writes later names a definition by the code it now has, with
-    // or without a source map.
+    // A chunk another environment writes later names them by the same codes, with or without a
+    // source map.
     for (const sourcemap of [false, true]) {
       const late = (await (plugin.renderChunk as Hook).call(
         ssr,
-        `gap("${read}", "${held}")`,
+        `gap("${read}", "${held}", "${soft}")`,
         { fileName: "late.js" },
         { sourcemap }
       )) as { code: string }
-      expect(late.code).toBe(`gap("--kv0", "${held}")`)
+      expect(late.code).toBe(`gap("--kv0", "--kv1", "${soft}")`)
     }
   })
 

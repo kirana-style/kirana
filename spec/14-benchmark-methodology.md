@@ -206,7 +206,8 @@ deterministic, so it is recorded exactly, not sampled:
 - **Sizes:** raw, gzip (level 9) and brotli (quality 11) bytes, in Node's zlib, of:
   - each golden fixture's committed output;
   - `packages/ui` and `packages/docs-ui` compiled module by module in one session (the minified
-    stylesheet and the compiled modules);
+    stylesheet and the compiled modules), and again as a production build ships them: every module
+    renamed as a chunk and the finished stylesheet, in dense names (D-084);
   - the private runtime (KRN-DYN-005 keeps its hard limit).
 - **Types:** the types and instantiations `tsc --extendedDiagnostics` reports for each project in
   `budgets/types/`, less the `empty` project's. Each `sx` project also expects an error for a

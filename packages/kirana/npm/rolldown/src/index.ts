@@ -316,6 +316,7 @@ export function createKirana(
       async handler(_output, bundle) {
         if (!host.bundlesCss) {
           const css = await finished(bundle, this)
+          await write(bundle, this, css)
           this.emitFile({ type: "asset", fileName, source: css })
           return
         }
@@ -364,18 +365,7 @@ export function createKirana(
    * finds nothing to do, so a host may run it again later in `generateBundle` for assets another
    * plugin added after the first pass (Qwik's).
    */
-  const fill = async (
-    bundle: OutputBundle,
-    context: {
-      emitFile: (file: {
-        type: "asset"
-        fileName: string
-        source: string
-      }) => unknown
-      warn: (message: string) => void
-      meta?: { watchMode?: boolean }
-    }
-  ) => {
+  const fill = async (bundle: OutputBundle, context: AssetContext) => {
     const css = await finished(bundle, context)
     const environment = environmentOf(context)
     if (
@@ -386,12 +376,49 @@ export function createKirana(
       if (css !== written.css) context.warn(lateStyles(written.environment))
       lateModules.clear()
     }
+    const wrote = await write(bundle, context, css)
+    if (wrote && !watching(context)) written ??= { environment, css }
+  }
+
+  /**
+   * Writes `css` into every asset holding the placeholder, and has the bundle's other files follow
+   * the dense codes (D-084): a definition gets its code before they are seen, so another plugin's
+   * stylesheet that names one in full is renamed with it. An asset that changes keeps a name its
+   * plugin chose; a stylesheet named by its content takes a name of its new content, as the
+   * stylesheet does, unless the host renames stylesheets itself; any other file named by its
+   * content fails the build, since nothing here can rename it. Then points the chunks and assets
+   * that named a renamed asset at its new name. Returns whether `css` was written anywhere.
+   */
+  const write = async (
+    bundle: OutputBundle,
+    context: AssetContext,
+    css: string
+  ) => {
+    const compiler = await session()
     let wrote = false
     for (const [key, asset] of Object.entries(bundle)) {
       if (asset.type !== "asset") continue
-      const source = fillStylesheet(String(asset.source), css)
+      const stylesheet = fillStylesheet(String(asset.source), css)
+      const text =
+        stylesheet ??
+        (typeof asset.source === "string" ? asset.source : undefined)
+      const followed =
+        text !== undefined && dense() ? compiler.denseAsset(text) : undefined
+      const source = followed ?? stylesheet
       if (source === undefined) continue
-      wrote = true
+      if (stylesheet === undefined) {
+        // A name the asset's plugin chose holds no hash of its content, so it stays.
+        if (asset.names.length === 0) {
+          asset.source = source
+          continue
+        }
+        if (!asset.fileName.endsWith(".css")) {
+          context.error(
+            `kirana: ${asset.fileName} names definitions by their full names, which this dense build shortened (D-084), and only a stylesheet's name can follow its content here. Declare a token it reads \`runtime: true\` in defineTokens to keep its name, or build with \`names: "hashed"\`.`
+          )
+        }
+      }
+      wrote ||= stylesheet !== undefined
       if (host.renames === false) {
         asset.source = source
         filled.add(asset.fileName)
@@ -403,7 +430,6 @@ export function createKirana(
       delete bundle[key]
       context.emitFile({ type: "asset", fileName: hashed, source })
     }
-    if (wrote && !watching(context)) written ??= { environment, css }
     // Every rename so far, not only this pass's: a server bundle names the client's asset.
     for (const [from, to] of renamed) {
       const oldBase = path.posix.basename(from)
@@ -420,9 +446,22 @@ export function createKirana(
         }
       }
     }
+    return wrote
   }
 
   return { plugin, session, state, filled, fill }
+}
+
+/** What writing the stylesheet into a bundle's assets asks of a plugin context. */
+type AssetContext = {
+  emitFile: (file: {
+    type: "asset"
+    fileName: string
+    source: string
+  }) => unknown
+  warn: (message: string) => void
+  error: (message: string) => never
+  meta?: { watchMode?: boolean }
 }
 
 export default function kirana(options: KiranaRolldownOptions = {}): Plugin {

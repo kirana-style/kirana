@@ -45,7 +45,9 @@ keeps the structured names.
 - **The development server keeps the hashed names.** So do the language
   server and `kirana-style trace`.
 - **Only names the compiler wrote are renamed.** A string that merely looks like
-  a class name, such as an example on a documentation page, is left alone.
+  a class name, such as an example on a documentation page, is left alone. A
+  token or keyframes name with a code is renamed wherever the bundle names it,
+  as its declaration is.
 - **The client and server bundles agree.** Both are renamed from one map, and
   the stylesheet with them.
 

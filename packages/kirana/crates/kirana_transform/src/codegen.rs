@@ -143,13 +143,14 @@ impl Code {
                 }
                 self.text("}");
             }
-            Value::Token(token) => self.string(&token.css),
-            Value::Keyframes(frames) => self.string(&frames.name),
-            Value::PositionTry(fallback) => self.string(&fallback.name),
-            Value::CounterStyle(style) => self.string(&style.name),
+            Value::Token(token) => self.string(&names.written_definitions(&token.css)),
+            Value::Keyframes(frames) => self.string(&names.written_definitions(&frames.name)),
+            Value::PositionTry(fallback) => self.string(&names.written_definitions(&fallback.name)),
+            Value::CounterStyle(style) => self.string(&names.written_definitions(&style.name)),
             // Outside a style, a run is its preferred value: what a browser that knows it keeps.
             Value::Fallbacks(members) => {
-                self.string(&kirana_evaluator::ops::to_string(&members[0]).expect("members are css-bearing"));
+                let preferred = kirana_evaluator::ops::to_string(&members[0]).expect("members are css-bearing");
+                self.string(&names.written_definitions(&preferred));
             }
             Value::Conditions(conditions) => {
                 let text = conditions.iter().map(kirana_ir::Condition::canonical).collect::<Vec<_>>().join(" & ");

@@ -94,12 +94,16 @@ for the rest of the build, so a chunk renamed early stays valid while later modu
 compile. The stylesheet keeps its rules in the same order; only the names in it
 change.
 
-Variable tokens, keyframes, position-try fallbacks and counter styles that only
-the stylesheet names are numbered the same way when it is finished: `--kvD9ur`
-becomes `--kv0` and `kfA2b9` becomes `kf0`. A definition the bundle's
-JavaScript or another stylesheet in it names, such as a token read at runtime,
-keeps its name everywhere. Relation markers and theme classes, which elements
-carry, keep theirs too.
+Variable tokens, keyframes, position-try fallbacks and counter styles are
+numbered the same way: `--kvD9ur` becomes `--kv0` and `kfA2b9` becomes `kf0`.
+
+- **They are numbered before any chunk is renamed**, so the stylesheet and the
+  JavaScript that names them agree, such as a theme object read at runtime.
+  Another stylesheet in the bundle that names one by its full name is renamed
+  with it.
+- **A token declared [`runtime: true`](/docs/tokens/overview#tokens-nothing-uses)
+  keeps its name**, since code the compiler never sees reads it.
+- **Relation markers and theme classes keep theirs too.** Elements carry them.
 
 The engine in a web page writes the same names, for a playground that shows
 what a site ships: a project's `production()` gives its modules and stylesheet

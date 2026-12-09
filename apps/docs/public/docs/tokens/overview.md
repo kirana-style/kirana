@@ -133,7 +133,9 @@ export const brand = defineTokens(
 )
 ```
 
-`runtime: true` implies `variable: true`. If code rendered after the stylesheet
+`runtime: true` implies `variable: true`, and in a production build the token
+keeps its full name, which that code reads, where others get
+[a short code](/docs/building/output#dense-names). If code rendered after the stylesheet
 names a token it left out, as a server-only component can, the build stops and
 names the token, so a missing declaration never reaches a page.
 

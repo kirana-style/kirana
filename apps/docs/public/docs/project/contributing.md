@@ -87,8 +87,9 @@ $ node packages/kirana/npm/cli/bin/kirana-style.ts trace packages/ui/src/compone
   lines, functions and regions, and of TypeScript statements, branches, functions
   and lines. `vp run coverage` checks it. A change that lowers it fails CI.
 - **The budgets record, when the output or the types change.** It records:
-  - what the compiler's output weighs: each golden fixture, `packages/ui`,
-    `packages/docs-ui` and the runtime, raw, gzip and brotli;
+  - what the compiler's output weighs: each golden fixture, `packages/ui` and
+    `packages/docs-ui` (also as a production build ships them, in dense names) and
+    the runtime, raw, gzip and brotli;
   - how many types and instantiations checking the API costs.
 
   A change to either fails `vp run budgets` until `bun run budgets --update` in

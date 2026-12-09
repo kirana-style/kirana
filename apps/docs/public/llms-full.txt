@@ -3427,7 +3427,9 @@ export const brand = defineTokens(
 )
 ```
 
-`runtime: true` implies `variable: true`. If code rendered after the stylesheet
+`runtime: true` implies `variable: true`, and in a production build the token
+keeps its full name, which that code reads, where others get
+[a short code](/docs/building/output#dense-names). If code rendered after the stylesheet
 names a token it left out, as a server-only component can, the build stops and
 names the token, so a missing declaration never reaches a page.
 
@@ -7930,7 +7932,9 @@ keeps the structured names.
 - **The development server keeps the hashed names.** So do the language
   server and `kirana-style trace`.
 - **Only names the compiler wrote are renamed.** A string that merely looks like
-  a class name, such as an example on a documentation page, is left alone.
+  a class name, such as an example on a documentation page, is left alone. A
+  token or keyframes name with a code is renamed wherever the bundle names it,
+  as its declaration is.
 - **The client and server bundles agree.** Both are renamed from one map, and
   the stylesheet with them.
 
@@ -9936,12 +9940,16 @@ for the rest of the build, so a chunk renamed early stays valid while later modu
 compile. The stylesheet keeps its rules in the same order; only the names in it
 change.
 
-Variable tokens, keyframes, position-try fallbacks and counter styles that only
-the stylesheet names are numbered the same way when it is finished: `--kvD9ur`
-becomes `--kv0` and `kfA2b9` becomes `kf0`. A definition the bundle's
-JavaScript or another stylesheet in it names, such as a token read at runtime,
-keeps its name everywhere. Relation markers and theme classes, which elements
-carry, keep theirs too.
+Variable tokens, keyframes, position-try fallbacks and counter styles are
+numbered the same way: `--kvD9ur` becomes `--kv0` and `kfA2b9` becomes `kf0`.
+
+- **They are numbered before any chunk is renamed**, so the stylesheet and the
+  JavaScript that names them agree, such as a theme object read at runtime.
+  Another stylesheet in the bundle that names one by its full name is renamed
+  with it.
+- **A token declared [`runtime: true`](/docs/tokens/overview#tokens-nothing-uses)
+  keeps its name**, since code the compiler never sees reads it.
+- **Relation markers and theme classes keep theirs too.** Elements carry them.
 
 The engine in a web page writes the same names, for a playground that shows
 what a site ships: a project's `production()` gives its modules and stylesheet
@@ -14425,8 +14433,9 @@ $ node packages/kirana/npm/cli/bin/kirana-style.ts trace packages/ui/src/compone
   lines, functions and regions, and of TypeScript statements, branches, functions
   and lines. `vp run coverage` checks it. A change that lowers it fails CI.
 - **The budgets record, when the output or the types change.** It records:
-  - what the compiler's output weighs: each golden fixture, `packages/ui`,
-    `packages/docs-ui` and the runtime, raw, gzip and brotli;
+  - what the compiler's output weighs: each golden fixture, `packages/ui` and
+    `packages/docs-ui` (also as a production build ships them, in dense names) and
+    the runtime, raw, gzip and brotli;
   - how many types and instantiations checking the API costs.
 
   A change to either fails `vp run budgets` until `bun run budgets --update` in

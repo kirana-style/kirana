@@ -479,8 +479,8 @@ export class Driver {
    * The stylesheet of a finished bundle (D-086): a variable token that only code names, and no rule
    * reads, is written when `named` holds it (every token the bundle's chunks and other stylesheets
    * still name) or it is declared `runtime: true`. Also returns the tokens left out, which a later
-   * chunk must not name. With `dense`, in dense names (D-084), definitions `named` does not hold
-   * included.
+   * chunk must not name. With `dense`, in dense names (D-084), definitions included: one without a
+   * code yet gets one unless `named` holds it.
    */
   finishedStylesheet(
     named: Iterable<string>,
@@ -525,6 +525,15 @@ export class Driver {
         includeContent: true,
       }),
     }
+  }
+
+  /**
+   * `text`, another stylesheet of a finished bundle, with every definition that has a dense code
+   * renamed (D-084), or `undefined` when it names none. Codes are given before the bundle's other
+   * files are seen, so a stylesheet another plugin adds follows them.
+   */
+  denseAsset(text: string): string | undefined {
+    return this.#compiler.denseDefinitions(text) ?? undefined
   }
 
   /**
