@@ -1440,32 +1440,32 @@
   },
   "types": {
     "css": {
-      "types": 2058,
+      "types": 2060,
       "instantiations": 261
     },
     "recipe": {
-      "types": 2393,
-      "instantiations": 1336
+      "types": 2395,
+      "instantiations": 1338
     },
     "states": {
-      "types": 4517,
-      "instantiations": 162
+      "types": 3422,
+      "instantiations": 120
     },
     "sx-react": {
-      "types": 2123,
-      "instantiations": 1108
+      "types": 2132,
+      "instantiations": 1208
     },
     "sx-svelte": {
-      "types": 282,
-      "instantiations": 80
+      "types": 1317,
+      "instantiations": 120
     },
     "sx-vue": {
       "types": 1308,
       "instantiations": 68
     },
     "tokens": {
-      "types": 1767,
-      "instantiations": 416
+      "types": 1748,
+      "instantiations": 420
     }
   }
 }

@@ -11,7 +11,7 @@ describe("budgets", () => {
     expect(repeated.brotli).toBeLessThan(repeated.gzip)
   })
 
-  it("reads types and instantiations from tsc's extended diagnostics", () => {
+  it("reads types and instantiations from the extended diagnostics", () => {
     expect(
       counts("Symbols: 9\nTypes:  1599\nInstantiations:    166\n")
     ).toEqual({

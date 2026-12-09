@@ -1,10 +1,10 @@
 {
   "recommendations": [
     // Linting and formatting (oxlint + oxfmt)
-    "oxc.oxc-vscode"
+    "oxc.oxc-vscode",
 
-    // TypeScript / React
-    // "ms-vscode.vscode-typescript-next",
+    // TypeScript 7 language client, served by tsrs (see settings.json)
+    "TypeScriptTeam.native-preview"
 
     // Bun runtime support
     // "oven.bun-vscode"

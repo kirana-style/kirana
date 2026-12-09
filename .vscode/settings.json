@@ -20,9 +20,11 @@
   "oxc.lint.run": "onType",
 
   // ─── TypeScript ───────────────────────────────────────────────────────────────
-  // Use the workspace TypeScript version instead of VS Code's bundled one.
-  "typescript.tsdk": "node_modules/typescript/lib",
-  "typescript.enablePromptUseWorkspaceTsdk": true,
+  // tsrs (the Rust port of TypeScript 7) as the language server, the same compiler `vp check`
+  // type-checks with. Needs the "TypeScript (Native Preview)" extension, which starts
+  // `<tsdk>/tsgo --lsp --stdio`; tsrs ships that shim in `tsdk/`.
+  "js/ts.experimental.useTsgo": true,
+  "js/ts.tsdk.path": "./node_modules/tsrs/tsdk",
   // Align quote style with vite.config.ts → fmt (double quotes, no semi)
   "typescript.preferences.quoteStyle": "double",
   "javascript.preferences.quoteStyle": "double",

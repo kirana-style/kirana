@@ -209,7 +209,7 @@ deterministic, so it is recorded exactly, not sampled:
     stylesheet and the compiled modules), and again as a production build ships them: every module
     renamed as a chunk and the finished stylesheet, in dense names (D-084);
   - the private runtime (KRN-DYN-005 keeps its hard limit).
-- **Types:** the types and instantiations `tsc --extendedDiagnostics` reports for each project in
+- **Types:** the types and instantiations `tsrs --extendedDiagnostics` reports for each project in
   `budgets/types/`, less the `empty` project's. Each `sx` project also expects an error for a
   wrong value, so it cannot pass with its augmentation missing.
 - **The gate:** CI regenerates the record and fails when it differs. The author rewrites it, and the
