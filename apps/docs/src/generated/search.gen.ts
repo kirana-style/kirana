@@ -5909,7 +5909,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Roadmap",
     "section": "project",
     "heading": "M5: Utility surface",
-    "text": "Done. Utility strings in , from a grammar a preset declares as data. ships Tailwind v4's names, including composed utilities (rings, shadows, translations, filters) and pseudo-elements. A property test compiles all 7,391 utilities the grammar generates and checks each gives the same atoms as its object. is built on the same lowering. Run over the Tailwind original of our shadcn/ui port, then 38 hand fixes, conformance finds zero computed-style differences on all 189 routes of the three applications, at three widths, in both colour schemes, at rest and with overlays and menus open. The migration guide has the numbers and every pitfall the hand fixes resolved."
+    "text": "Done. Utility strings in , from a grammar a preset declares as data. ships Tailwind v4's names, including composed utilities (rings, shadows, translations, filters) and pseudo-elements. A property test compiles every utility the grammar generates and checks that each gives the same atoms as its object. is built on the same lowering. Run over the Tailwind original of our shadcn/ui port, then 38 hand fixes, conformance finds zero computed-style differences on all 189 routes of the three applications, at three widths, in both colour schemes, at rest and with overlays and menus open. The migration guide has the numbers and every pitfall the hand fixes resolved."
   },
   {
     "id": "/docs/project/roadmap#m6-1-0",
@@ -6066,7 +6066,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/project/ecosystem",
     "page": "Ecosystem and status",
     "section": "project",
-    "text": "What works today, what is planned, and which milestone each thing belongs to. "
+    "text": "What exists today, by package, bundler, framework, tool and runtime, and the page that tells you more about each. "
   },
   {
     "id": "/docs/project/ecosystem#ecosystem-and-status",

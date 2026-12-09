@@ -97,13 +97,13 @@ importer that did pass the prefilter needs their exports evaluated (KRN-CMP-004)
 parse; a false negative is impossible because every site that must be rewritten contains `sx`, an import
 of `@kirana-style/*`, or a relation's read. The read is the one case of an imported value a module must
 not leave as written: a relation compiles to its name and anchor, without the methods, so a module that
-reads one imported from another style module is compiled to the condition's text (KF-051). A module that
+reads one imported from another style module is compiled to the condition's text. A module that
 names a relation's anchor applies it, which R1 and R2 count project-wide, so it is compiled too: a
 component's script block that names Kirana only in its template is compiled with the template's anchors
-appended and nothing else (KRN-CAS-005), and the anchor it applies was lost (KF-114).
+appended and nothing else (KRN-CAS-005), and the anchor it applies was lost.
 
 **HYPOTHESIS:** on the shadcn/ui port's apps, most modules (dependencies, routes without styles, utilities)
-are rejected by stage 1, making transform cost proportional to styled modules. Tested by E-02.
+are rejected by stage 1, making transform cost proportional to styled modules. Tested by the build-scaling experiment.
 
 ## Restricted evaluator
 
@@ -121,24 +121,24 @@ are rejected by stage 1, making transform cost proportional to styled modules. T
 | **Pure-function descriptors:** arrow or function declarations with simple parameters and an expression or single `return` body, applied with folded arguments |                                                                             |
 
 A parameter may have a default, evaluated in the function's scope (earlier parameters included) when
-its argument is absent or `undefined` (KF-040). A key an object lacks reads as `undefined`, whatever
+its argument is absent or `undefined`. A key an object lacks reads as `undefined`, whatever
 the object holds; `unknown-token` is reported only for a token group, an object whose every token
 sits under its own name (`space[7]` on `space`), at the expression or, inside a descriptor, at the
-call (KF-039). A token in `===`, `==`, `!=`, `!==` and `typeof` is the string the compiled code holds
+call. A token in `===`, `==`, `!=`, `!==` and `typeof` is the string the compiled code holds
 in its place, its CSS text: a variable token never equals a keyword such as `"none"`.
 
 Inside a descriptor, the global `Object`'s `entries`, `keys`, `values` and `fromEntries` run on folded
 values, and `array.map(callback)` runs a callback written in place as an arrow or function expression
 with an expression or single `return` body, whose parameters are the item (a name, or an array pattern
 of names) and the index; the callback reads the enclosing function's parameters too. A key reads back
-as it was written, so a condition key stays a condition (KF-053). Anything else in their place (a
+as it was written, so a condition key stays a condition. Anything else in their place (a
 callback passed by name, a default, a third parameter, a value that is not an object or an array)
 leaves the call a runtime value. Outside a descriptor these globals are not folded: `Object.fromEntries()`
 there still builds a plain object at runtime, which `not-evaluable` reports.
 
 A function whose every `return` is an object literal builds a plain object whatever it is given. When
 the evaluator cannot fold a call of it, the call is not taken for a handle: `not-evaluable` reports it
-where a handle is expected (D-095), saying where folding stopped (KF-085): a body of more than one
+where a handle is expected (D-095), saying where folding stopped: a body of more than one
 `return`, a parameter that is a pattern or a rest, a default, an argument known only at runtime or
 with no parameter, or the first property whose value does not fold, with the member it could not read
 (`.split` on a string: string and array methods other than `.map()` are not run).
@@ -159,7 +159,7 @@ out, its numbering kept.
 default and re-export forms and barrels (D-006). A tsconfig that cannot be loaded (what it `extends`
 cannot be found, it is not JSON, it extends or references itself) MUST NOT fail the imports of the
 files it governs: they resolve without it, and an import that still fails MUST say why the tsconfig
-was not read, naming it (KF-162). Each resolved module keeps an export entry cache:
+was not read, naming it. Each resolved module keeps an export entry cache:
 
 ```text
 module path → (content hash,
@@ -174,12 +174,12 @@ libraries are never parsed. Any other installed module is a runtime value. Under
 which writes no `node_modules`, the resolver looks each bare import up in the `.pnp.cjs` nearest at or
 above the project root, as Yarn's runtime does, and the engine reads the module from the zip archive (or
 the `__virtual__` path standing for one) it resolves into; such paths still hold the package as
-`node_modules/<name>/`. Without a `.pnp.cjs` the lookup is off (KF-157). An import that does not resolve
+`node_modules/<name>/`. Without a `.pnp.cjs` the lookup is off. An import that does not resolve
 at all makes every value depending on it a runtime value and produces the `unresolved-import` warning, once
 per import per module, where a style first reads it: that is almost always missing dependencies or an
 alias the engine's resolver does not know. A value no style reads (a prop, a callee, a component's name,
 a Vite virtual module's string) is a runtime value anyway and is not reported, nor is an import cycle
-behind it (KF-045).
+behind it.
 
 An entry is reused only when its content hash and every provenance hash still match. Descriptors are
 lowered while the module's AST is alive and stored as owned data, so cached modules do not pin arenas.
@@ -188,7 +188,7 @@ no value and are never followed. A value import that closes a cycle (the module 
 being evaluated, further up) reads as a runtime value: `import-cycle` (a warning) where a style reads
 it, naming the chain. A module's exports computed while a cycle cut one of its imports short through a
 module further up are not cached: they depend on where the evaluation started, and a cached copy would
-give another importer, or another thread, a different answer (KF-038).
+give another importer, or another thread, a different answer.
 
 ## Style IR
 
@@ -269,7 +269,7 @@ prefix `k`, development and production use the same names:
 - Tombstones and unfold tokens travel inside class strings so a later runtime merge can apply removals
   and shorthand atoms exactly; the host element's `class` attribute never receives them. A Vue, Svelte or
   Astro template's `sx` on a component keeps them in the class it passes, which the component's own
-  merge of its caller's `sx` applies (KF-089); a component that lets Vue fall the class through renders
+  merge of its caller's `sx` applies; a component that lets Vue fall the class through renders
   them on its root, where no rule matches them.
 - Readable names come from `kirana-style trace` and the language server, not from a second naming scheme.
 - **Dense names (D-084).** A production build (`names: "dense"`, the default) renames the condition and value
@@ -302,7 +302,7 @@ every other module it MUST return "unchanged" so the host keeps the original byt
    whose consumers all resolved at build time. A value written as an object literal (a static
    `props()` call, fixed tokens, a relation, `mode`) is in parentheses, so it stays an expression where
    `{` would open a block, after `=>` or at the start of a statement; at the start of a statement in a
-   list it also opens with `;`, so the parenthesis does not call the statement before (KF-128);
+   list it also opens with `;`, so the parenthesis does not call the statement before;
 3. removes Kirana authoring imports whose uses were all erased, and adds `@kirana-style/core/internal`
    imports only for runtime functions the module still uses. It also removes an import every read of
    whose bindings it folded away, when the module it names can go unloaded (D-118): loading it and
@@ -314,7 +314,7 @@ every other module it MUST return "unchanged" so the host keeps the original byt
    `const` declaration that is not exported, holds no style it compiled, and whose every binding is
    read only inside code it folded away or inside another declaration it removes, when each
    initializer only builds its value: the syntax a module that can go unloaded may declare, or a call
-   of a project function it applied at build time (D-118, KF-146). A read of such a declaration no
+   of a project function it applied at build time (D-118). A read of such a declaration no
    longer keeps an import; a component's script block keeps every declaration;
 4. applies all edits in one pass with span-based string editing (`string_wizard`, from the Rolldown
    ecosystem) and emits a source map (`oxc_sourcemap`) whose `sources` entry is the module id the host
@@ -412,14 +412,14 @@ stale CSS. The in-memory incremental graph, which is what the dev server uses, i
 **Within one session (D-085).** A bundler session reuses a module's transform when its source and
 every file its evaluation read are unchanged, so the SSR build does not compile again what the client
 build compiled, and a dev server or a watch build answers a module it is sent again unchanged from
-memory (KF-063). A module whose last compile missed an import is compiled each time, as the file it
+memory. A module whose last compile missed an import is compiled each time, as the file it
 names may be created later. It is in memory, for the session only, and off in the language server.
 The engine says of each transform whether it was the reused one and whether it would be reused, and
 the Node.js `Driver` answers a module sent again with the same source from its own copy of a reusable
 transform, until a compile, an invalidation, a removal or a dense mark may have changed what it read:
 asking the engine copies the module across Node-API and back for an answer it already holds.
 
-**A style written out in full (KF-059, KF-082).** A `css()` or `recipe()` call whose arguments are
+**A style written out in full.** A `css()` or `recipe()` call whose arguments are
 only strings, numbers, `null` and objects of them, under plain keys or computed keys written the same
 way, compiles once a session: a later call of the same source is answered by that source and the names
 it is compiled with, in any module. The arguments may read bindings, and members of them with keys
@@ -460,8 +460,8 @@ properties typed one keystroke at a time would grow), start over past their boun
 - **KRN-CMP-012 — WASM:** the same crates MUST build for `wasm32-wasip1` (a fallback package for
   environments where native addons cannot load, such as WebContainers). In a browser (the
   playground) the same build runs with an in-memory filesystem, as `@kirana-style/compiler-browser`
-  (D-113), with the language server on the same files (`project.language`, KF-065) and a production
-  build's dense names (`project.production()`, KF-145); no
+  (D-113), with the language server on the same files (`project.language`) and a production
+  build's dense names (`project.production()`); no
   `wasm32-unknown-unknown` build is needed.
 
 ## Diagnostics

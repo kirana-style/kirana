@@ -6,10 +6,10 @@ KRN-API-012 reserves string values of `sx` for a utility surface, and M5 builds 
 <button sx="inline-flex items-center gap-1.5 px-3 hover:bg-blue-600/90 md:px-4" />
 ```
 
-This note settles open question Q-04, where the vocabulary lives, how a utility compiles, and what
+This note settles where the vocabulary lives, how a utility compiles, and what
 proves it right. It is M5 phase 1.
 
-## Q-04: strings only
+## Strings only
 
 `sx` takes utility strings wherever it takes a style: `sx="px-3"`, `sx={["px-3", open && "bg-muted"]}`,
 and a template literal without substitutions. **No template tags** (`` tw`px-3` ``):
@@ -82,7 +82,7 @@ line height whichever comes first, as Tailwind's `--tw-leading` does, and `text-
 with the `lineHeight` scale's `relaxed` (both engine and codemod settle pairs through `settle_pairs`).
 The pair goes only where the direct value applies: `text-base hover:leading-6` keeps the size's line
 height at rest and `leading-6`'s on hover, where `line-height: var(--tw-leading, …)` falls back in
-Tailwind (KF-076). A direct value under conditions the pair does not have all of (`md:text-sm
+Tailwind. A direct value under conditions the pair does not have all of (`md:text-sm
 hover:leading-6`) leaves both, and the ladder decides where both apply.
 
 An application extends it in its own configuration — `utilities: { scales: { color: [{ module:

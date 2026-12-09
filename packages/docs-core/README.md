@@ -1,6 +1,6 @@
 # @workspace/docs-core
 
-The content engine of the Kirana docs framework — the part that would be `fumadocs-core`. It turns a
+The content engine of the Kirana docs framework, the part that would be `fumadocs-core`. It turns a
 folder of markdown into everything a docs site and a language model need, at build time, so no parser
 or grammar ships to the browser.
 
@@ -11,13 +11,13 @@ Built on [`@tanstack/markdown`](https://tanstack.com) (parsing, the docs extensi
 
 From `content/docs/**.md` (plus `sections.json`) and `content/blog/*.md`:
 
-| Output                                    | For                                                       |
-| ----------------------------------------- | --------------------------------------------------------- |
-| `src/generated/content.gen.ts`            | `PAGES`, `NAV`, `ORDER`, `SEARCH`, `POSTS` — the manifest |
-| `src/generated/pages/**.json`             | one parsed document per page, loaded lazily               |
-| `src/generated/highlight.css`             | code colours as `--th-*` light-dark pairs                 |
-| `public/llms.txt`, `public/llms-full.txt` | the docs for language models                              |
-| `public/docs/<slug>.md`                   | a markdown twin of every page                             |
+| Output                                    | For                                                      |
+| ----------------------------------------- | -------------------------------------------------------- |
+| `src/generated/content.gen.ts`            | the manifest: `PAGES`, `NAV`, `ORDER`, `SEARCH`, `POSTS` |
+| `src/generated/pages/**.json`             | one parsed document per page, loaded lazily              |
+| `src/generated/highlight.css`             | code colours as `--th-*` light-dark pairs                |
+| `public/llms.txt`, `public/llms-full.txt` | the docs for language models                             |
+| `public/docs/<slug>.md`                   | a markdown twin of every page                            |
 
 It fails the build on unknown sections or groups, missing frontmatter, and `sx=` in prose (markdown is not
 compiled by Kirana, so it would be silently unstyled).
@@ -66,7 +66,7 @@ sidebar), `keywords`. Blog posts: `title`, `summary`, `date`, `author`, `tags`, 
 
 - `<!-- ::name attr="…" -->` is a comment component; the app registers what each renders. `install`
   (`packages`, `dev`) is built in, and the markdown twins expand it into `npm install` lines.
-- Any other HTML comment on a line of its own is a note for tools and is dropped before parsing —
+- Any other HTML comment on a line of its own is a note for tools and is dropped before parsing:
   `<!-- prettier-ignore -->` above a code block keeps the formatter from inserting ASI semicolons.
 
 `bun run test` runs the unit tests with a coverage floor at today's level.

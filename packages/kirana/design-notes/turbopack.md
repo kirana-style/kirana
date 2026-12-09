@@ -8,11 +8,11 @@ rewrites styles into class names, and `@kirana-style/postcss` compiles the whole
 stylesheet that holds the `@kirana;` directive. The two run in separate sessions and agree because a
 class name is a hash of what it styles, never of build order (D-037).
 
-## Context <!-- requirements and decisions implemented: KRN-INT-010, D-065, R-09 -->
+## Context <!-- requirements and decisions implemented: KRN-INT-010, D-065 -->
 
 Next.js 16 builds with Turbopack by default (`next build`, `next dev`). Until this change Kirana
 supported Next.js only through `next build --webpack` (KRN-INT-003), and doc 11 listed Turbopack as
-deferred (R-09) because the webpack adapter's stylesheet step — writing the finished stylesheet into
+deferred because the webpack adapter's stylesheet step — writing the finished stylesheet into
 the emitted asset at `processAssets` — has no Turbopack equivalent.
 
 ## Design

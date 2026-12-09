@@ -1,11 +1,11 @@
 # Kirana
 
-[![npm](https://img.shields.io/npm/v/%40kirana-style%2Fcore?label=npm&color=3f7d4f)](https://www.npmjs.com/package/@kirana-style/core)
-[![Downloads](https://img.shields.io/npm/dm/%40kirana-style%2Fcore?color=3f7d4f)](https://www.npmjs.com/package/@kirana-style/core)
+[![npm](https://img.shields.io/npm/v/%40kirana-style%2Fcore?label=npm&color=3b82f6)](https://www.npmjs.com/package/@kirana-style/core)
+[![Downloads](https://img.shields.io/npm/dm/%40kirana-style%2Fcore?color=3b82f6)](https://www.npmjs.com/package/@kirana-style/core)
 [![CI](https://img.shields.io/github/actions/workflow/status/kirana-style/kirana/ci.yml?branch=main&label=ci)](https://github.com/kirana-style/kirana/actions/workflows/ci.yml)
-[![Editor extension](https://img.shields.io/open-vsx/v/kirana-style/kirana?label=extension&color=3f7d4f)](https://marketplace.visualstudio.com/items?itemName=kirana-style.kirana)
-[![License: MIT](https://img.shields.io/github/license/kirana-style/kirana?color=3f7d4f)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/kirana-style/kirana?style=flat&color=3f7d4f)](https://github.com/kirana-style/kirana/stargazers)
+[![Editor extension](https://img.shields.io/open-vsx/v/kirana-style/kirana?label=extension&color=3b82f6)](https://marketplace.visualstudio.com/items?itemName=kirana-style.kirana)
+[![License: MIT](https://img.shields.io/github/license/kirana-style/kirana?color=3b82f6)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/kirana-style/kirana?style=flat&color=3b82f6)](https://github.com/kirana-style/kirana/stargazers)
 
 **Write objects. Read classes. Ship CSS.**
 
@@ -191,6 +191,9 @@ what must be installed.
 | `vp run verify`           | the docs' generated files match their sources                                                                                                  | Rust                            |
 | `vp run rust`             | `cargo fmt`, Clippy, `cargo deny` (`vp run rust:lint` alone), then the Rust tests                                                              | cargo-nextest, cargo-deny       |
 | `vp run test`             | Vitest: the Kirana packages against the engine, and docs-core                                                                                  | Rust                            |
+| `vp run test:kirana`      | Vitest over the Kirana packages alone, against the engine                                                                                      | Rust                            |
+| `vp run test:docs`        | Vitest over docs-core alone                                                                                                                    | `vp install`                    |
+| `vp run zed`              | the Zed extension's checks (`cargo fmt`, Clippy, its tests), without its WebAssembly build                                                     | Rust                            |
 | `vp run coverage`         | Rust and TypeScript tests with coverage; fails below 100 % (Rust regions too)                                                                  | cargo-nextest, cargo-llvm-cov   |
 | `vp run licenses`         | every installed JavaScript dependency's licence against `scripts/check-licenses.ts`                                                            | `vp install`                    |
 | `vp run budgets`          | output size and type cost against `packages/kirana/budgets/budgets.json` (`bun run budgets --update` there rewrites it)                        | `vp run engine`                 |

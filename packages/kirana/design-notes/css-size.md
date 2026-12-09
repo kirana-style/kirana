@@ -2,7 +2,7 @@
 
 > **Outcome (2026-09-21):** a second round — rule merging, selector folding and shorter definition
 > names — is measured in [Round two](#round-two-2026-09-21) at the end of this note, together with
-> the cost of the wider value segment that E-04 settled.
+> the cost of the wider value segment that the longhand-cost experiment settled.
 >
 > **Outcome (2026-09-15):** option 1 is implemented as shorthand atoms (D-045, [shorthand-atoms.md](shorthand-atoms.md))
 > together with option 2. The stylesheet is now 15.36 kB gzip and the client JavaScript 274.38 kB; see
@@ -16,7 +16,7 @@ port's atoms. Nearly all of the raw gap and most of the gzip gap is **longhand e
 mostly four-side box properties. Kirana's class names, which look longer, are a gzip _advantage_. Counting
 JavaScript, the Kirana build already ships 2.6 kB gzip less than the StyleX build.
 
-## Context <!-- requirements and decisions implemented: KRN-PERF-003, KRN-CAS-001, D-011, D-037, D-042, D-044; experiment E-04 -->
+## Context <!-- requirements and decisions implemented: KRN-PERF-003, KRN-CAS-001, D-011, D-037, D-042, D-044 -->
 
 KRN-PERF-003 asks for CSS no larger (gzip) than the StyleX port's. The advisory benchmark reported
 19.9 kB against 17.8 kB. This note measures where the bytes go, compares the design with StyleX
@@ -82,7 +82,7 @@ With minification and folding the stylesheet would be 66.1 kB raw and 15.7 kB gz
 - **Separate globals file.** An application choice: StyleX's plugin injects its CSS into `globals.css`;
   Kirana serves its own stylesheet asset.
 
-## Design options for E-04
+## Design options
 
 1. **Shorthand atoms (recommended).** Keep a single-component box shorthand (`padding`, `margin`, `inset`,
    `gap`, `border-radius`, `border-width|style|color`, `scroll-margin`, `scroll-padding` and their
@@ -109,7 +109,7 @@ With minification and folding the stylesheet would be 66.1 kB raw and 15.7 kB gz
 
 ## Consequences
 
-Option 1 changes D-011's output packaging, not its merge semantics — exactly the room D-011 left for E-04 —
+Option 1 changes D-011's output packaging, not its merge semantics — exactly the room D-011 left for the longhand-cost experiment —
 and needs a decision, fixtures for every covered family, and merge-vector coverage. Options 2 and 3 are
 implementation-only.
 

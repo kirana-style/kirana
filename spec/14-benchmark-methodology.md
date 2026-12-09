@@ -219,7 +219,7 @@ deterministic, so it is recorded exactly, not sampled:
 
 ## Reproducing the baseline
 
-The first benchmark task (part of E-02, milestone M1) re-measures the baseline of
+The first benchmark task (part of the build-scaling experiment, milestone M1) re-measures the baseline of
 the measured baseline under these rules: individual `vite build` per app,
 identical module and package counts between the Tailwind twin and the StyleX port, one lockfile, 10
 interleaved rounds, both CSS outputs minified, and tier B counts added. Until that run exists, the baseline

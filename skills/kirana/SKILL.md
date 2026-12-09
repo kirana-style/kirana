@@ -168,7 +168,7 @@ runs `kirana-style check` on what it wrote. The installed files are the project'
 yours. `init`, `ui add`, `ui update` and `ui preset` run the project's formatter on what they wrote, and formatting the files
 later is fine too: a file the project's formatter only reformatted is kept and read as installed
 (`~`), so never pass `--overwrite` for it, which replaces real edits (`!`). To move a project to
-another base, run `init --base <base>` again: it places every installed component on the new base. The commands come from `@kirana-style/registry`, a development dependency; a project
+another base, run `kirana-style ui init --base <base>` again: it places every installed component on the new base. The commands come from `@kirana-style/registry`, a development dependency; a project
 started from nothing uses `npx @kirana-style/registry init --template <name> <directory>`, the name
 one of Kirana's examples, a registry's template (`@acme/vite-react--turbo`) or an archive's URL.
 In a monorepo whose app's `kirana.config` has `ui: { workspace: "../../packages/ui" }`, run the

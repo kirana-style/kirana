@@ -178,17 +178,20 @@ counterStyle(descriptors): CounterStyle          // an @counter-style rule's nam
 `ConditionalValue<V>`, `Condition`, `SelectTarget`, `Token`, `Keyframes`, `PositionTry`,
 `Fallbacks<V>`, `ViewTransition`, `CounterStyle`.
 
-| Import                               | Gives                                                       |
-| ------------------------------------ | ----------------------------------------------------------- |
-| `@kirana-style/core`                 | the API above                                               |
-| `@kirana-style/core/config`          | `defineConfig` for `kirana.config.ts`                       |
-| `@kirana-style/core/react`           | the `sx` prop's types                                       |
-| `@kirana-style/core/stylesheet.css`  | the stylesheet entry, imported once by the app              |
-| `@kirana-style/states/base-ui`       | Base UI parts' states as condition keys                     |
-| `@kirana-style/states/ark-ui`        | Ark UI (Zag) parts' states as condition keys                |
-| `@kirana-style/states/react-aria`    | React Aria components' states as condition keys             |
-| `@kirana-style/states/reka-ui`       | Reka UI (Vue) parts' states as condition keys               |
-| `@kirana-style/states/bits-ui`       | Bits UI (Svelte) parts' states as condition keys            |
-| `@kirana-style/states/ng-primitives` | Angular Primitives' states as condition keys                |
-| `@kirana-style/states/ui-sdk`        | ui-sdk parts' states as condition keys                      |
-| `@kirana-style/states/kirana-ui`     | Kirana UI Primitives' states, from its published vocabulary |
+| Import                                                   | Gives                                                       |
+| -------------------------------------------------------- | ----------------------------------------------------------- |
+| `@kirana-style/core`                                     | the API above                                               |
+| `@kirana-style/core/config`                              | `defineConfig` for `kirana.config.ts`                       |
+| `@kirana-style/core/react`                               | the `sx` prop's types                                       |
+| `@kirana-style/core/preact`, `/solid`, `/qwik`, `/remix` | the `sx` prop's JSX types in that framework                 |
+| `@kirana-style/core/vue`, `/svelte`, `/astro`            | the `sx` prop's template types; in Vue, `useSx()` too       |
+| `@kirana-style/core/class-map`                           | `classMap()`, the class map server templates read           |
+| `@kirana-style/core/stylesheet.css`                      | the stylesheet entry, imported once by the app              |
+| `@kirana-style/states/base-ui`                           | Base UI parts' states as condition keys                     |
+| `@kirana-style/states/ark-ui`                            | Ark UI (Zag) parts' states as condition keys                |
+| `@kirana-style/states/react-aria`                        | React Aria components' states as condition keys             |
+| `@kirana-style/states/reka-ui`                           | Reka UI (Vue) parts' states as condition keys               |
+| `@kirana-style/states/bits-ui`                           | Bits UI (Svelte) parts' states as condition keys            |
+| `@kirana-style/states/ng-primitives`                     | Angular Primitives' states as condition keys                |
+| `@kirana-style/states/ui-sdk`                            | ui-sdk parts' states as condition keys                      |
+| `@kirana-style/states/kirana-ui`                         | Kirana UI Primitives' states, from its published vocabulary |

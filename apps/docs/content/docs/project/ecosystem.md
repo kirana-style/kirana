@@ -1,6 +1,6 @@
 ---
 title: Ecosystem and status
-description: What works today, what is planned, and which milestone each thing belongs to.
+description: What exists today, by package, bundler, framework, tool and runtime, and the page that tells you more about each.
 section: project
 order: 4
 keywords: [ecosystem, status, support, bundlers, frameworks, editors, roadmap]
@@ -58,6 +58,7 @@ Every framework has a guide and a tested example; the
 | `kirana-style build`, `check`, `analyze`, `export`, `trace`                             | [the CLI](/docs/tooling/cli)                                               |
 | `kirana-style init`, `doctor`, `doctor --report`, `dev`                                 | [the CLI](/docs/tooling/cli)                                               |
 | `kirana-style ui`, components installed from a registry                                 | [the CLI](/docs/tooling/cli#kirana-style-ui)                               |
+| `kirana-style ui mcp`, the registries for AI assistants                                 | [registries for AI assistants](/docs/tooling/mcp)                          |
 | `kirana-style migrate stylex`                                                           | [migration from StyleX](/docs/migration/from-stylex)                       |
 | `kirana-style migrate tailwind`, with a report of what it leaves                        | [migration from Tailwind](/docs/migration/from-tailwind#the-codemod)       |
 | `kirana-style migrate styled-components`, for styled-components and Emotion             | [migration from styled-components](/docs/migration/from-styled-components) |
@@ -72,7 +73,7 @@ Every framework has a guide and a tested example; the
 | What runs it                                     | Detail                                                                                                                                                                |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Node.js ≥ 22.18, Bun, Deno                       | Any of them runs the compiler and the command line                                                                                                                    |
-| Native engine (Node-API)                         | A prebuilt package per platform on npm, eight in all, install-tested in CI                                                                                            |
+| Native engine (Node-API)                         | A prebuilt package per platform on npm, {{fact:native-targets-word}} in all, install-tested in CI                                                                     |
 | WASI fallback (WebContainers, no native addon)   | `@kirana-style/compiler-wasm32-wasi`, with byte-identical output                                                                                                      |
 | A browser page (playgrounds, editors on the web) | `@kirana-style/compiler-browser`: the WASI engine with an in-memory project and its language server, byte-identical in Chromium, and a production build's dense names |
 

@@ -5411,7 +5411,7 @@ export const PAGES: readonly PageMeta[] = [
     "href": "/docs/project/ecosystem",
     "file": "content/docs/project/ecosystem.md",
     "title": "Ecosystem and status",
-    "description": "What works today, what is planned, and which milestone each thing belongs to.",
+    "description": "What exists today, by package, bundler, framework, tool and runtime, and the page that tells you more about each.",
     "section": "project",
     "order": 4,
     "keywords": [
@@ -7160,7 +7160,7 @@ export const NAV: readonly NavGroup[] = [
       {
         "title": "Ecosystem and status",
         "href": "/docs/project/ecosystem",
-        "description": "What works today, what is planned, and which milestone each thing belongs to.",
+        "description": "What exists today, by package, bundler, framework, tool and runtime, and the page that tells you more about each.",
         "keywords": [
           "ecosystem",
           "status",

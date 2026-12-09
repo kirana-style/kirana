@@ -109,7 +109,7 @@ preset declares as data.
 
 - `@kirana-style/preset-scales` ships Tailwind v4's names, including composed
   utilities (rings, shadows, translations, filters) and pseudo-elements. A
-  property test compiles all 7,391 utilities the grammar generates and checks
+  property test compiles every utility the grammar generates and checks that
   each gives the same atoms as its object.
 - `kirana-style migrate tailwind` is built on the same lowering. Run over the
   Tailwind original of our shadcn/ui port, then 38 hand fixes, conformance finds

@@ -1,7 +1,7 @@
 /**
  * Fails when the site says something about Kirana that its source of truth does not
- * (CONSISTENCY.md). It reads the pages, the site's components and the packages' READMEs, and checks
- * them against `src/data/facts.ts` and the generated data behind it:
+ * (CONSISTENCY.md). It reads the pages, the site's components, the READMEs, the agent skills, the
+ * specification and the design notes, and checks them against `src/data/facts.ts` and the generated data behind it:
  *
  *   counts        a number of diagnostics, lint rules, packages or examples written by hand
  *   lists         a sentence naming most frameworks, bundlers or linters, but not all of them
@@ -21,7 +21,11 @@
  *   command name  the command written as `kirana <command>`, or run as `npx kirana`, `bunx
  *                 kirana` and the like: it is `kirana-style` (D-082), since npm does not give out
  *                 the name `kirana`, and a runner would fetch whatever has it
- *   links         a `/docs/<page>#<heading>` link to a page or heading that does not exist
+ *   links         a `/docs/<page>#<heading>` link to a page or heading that does not exist, in a
+ *                 page, a component or a document (README, skill, spec, design note); a document's
+ *                 relative link to a file or heading that does not exist
+ *   private ids   a consumer-feedback, tracker, experiment, risk or open-question id in a page or
+ *                 a document: they resolve to nothing in this repository
  *   colours       a scales colour written flat (`color.zinc500`)
  *   entry points  an export of `@kirana-style/core` missing from the API page's table or the
  *                 core README's subpaths
@@ -742,6 +746,143 @@ for (const path of [
           : `/docs/${match[1]}: no such page`
       )
   }
+}
+
+/**
+ * The documents outside the site: the READMEs, the contributor's guide, the agent skills, the
+ * specification and the design notes. Read on GitHub and npm, or by an agent, never built.
+ */
+async function documents(): Promise<string[]> {
+  const out = [
+    join(repository, "README.md"),
+    join(repository, "CONTRIBUTING.md"),
+  ]
+  for (const parent of [
+    "packages",
+    "packages/kirana/npm",
+    "packages/kirana/editors",
+    "packages/kirana/helpers",
+  ])
+    for (const entry of await readdir(join(repository, parent), {
+      withFileTypes: true,
+    })) {
+      const readme = join(repository, parent, entry.name, "README.md")
+      if (entry.isDirectory() && (await readFile(readme).catch(() => false)))
+        out.push(readme)
+    }
+  out.push(
+    ...(await files(join(repository, "skills"), /\.md$/)),
+    ...(await files(join(repository, "spec"), /\.md$/)),
+    ...(await files(join(repository, "packages/kirana/design-notes"), /\.md$/))
+  )
+  return out
+}
+const DOCUMENTS = await documents()
+// Every README keeps the em-dash rule, not only the packages' on npm (read above with the pages).
+for (const path of DOCUMENTS)
+  if (
+    path.endsWith("/README.md") &&
+    path !== join(repository, "README.md") &&
+    !path.startsWith(join(repository, "packages/kirana/npm/")) &&
+    !path.startsWith(join(repository, "spec/"))
+  )
+    checkStyle(relativePath(path), await readFile(path, "utf8"))
+
+/**
+ * A page link with no heading still names a page, in a document or a docs page (`/docs/index` is
+ * the docs' home). In a component a `/docs/` path may be another site's, so only markdown is read.
+ */
+for (const path of [
+  ...(await files(join(app, "content"), /\.md$/)),
+  ...DOCUMENTS,
+]) {
+  const text = await readFile(path, "utf8")
+  for (const match of text.matchAll(
+    /(?<![\w.<-])\/docs\/([a-z0-9][a-z0-9/-]*[a-z0-9])(?:\.md)?(?=[)\s`"'.,:;]|$)/gm
+  ))
+    if (match[1] !== "index" && !headings.has(match[1]!))
+      report(
+        relativePath(path),
+        lineOf(text, match.index ?? 0),
+        `/docs/${match[1]}: no such page`
+      )
+  // A document's links to the site carry the domain.
+  if (!path.startsWith(join(app, "content")))
+    for (const match of text.matchAll(
+      /https:\/\/kirana\.style\/docs\/([a-z0-9/-]+?)#([\w-]+)/g
+    )) {
+      const ids = headings.get(match[1]!)
+      if (!ids || !ids.has(match[2]!))
+        report(
+          relativePath(path),
+          lineOf(text, match.index ?? 0),
+          ids
+            ? `/docs/${match[1]}#${match[2]}: the page has no such heading`
+            : `/docs/${match[1]}: no such page`
+        )
+    }
+}
+
+/**
+ * A heading's anchor as GitHub writes it: lower case, punctuation dropped, spaces as hyphens. A
+ * trailing comment (`## Context <!-- … -->`) is not part of it.
+ */
+const githubSlug = (heading: string) =>
+  heading
+    .split("<!--")[0]!
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}_\- ]/gu, "")
+    .replace(/ /g, "-")
+
+/**
+ * A document's relative link names a file that exists, and a heading that file has: a moved note
+ * or a renamed heading breaks the link on GitHub, with no build to say so.
+ */
+for (const path of DOCUMENTS) {
+  const text = await readFile(path, "utf8")
+  for (const match of text.matchAll(
+    /\]\((\.{0,2}\/?[^)\s:#]+\.md)(?:#([\w-]+))?\)/g
+  )) {
+    const body = await readFile(join(path, "..", match[1]!), "utf8").catch(
+      () => undefined
+    )
+    const line = lineOf(text, match.index ?? 0)
+    if (body === undefined)
+      report(relativePath(path), line, `${match[1]}: no such file`)
+    else if (
+      match[2] &&
+      ![...body.matchAll(/^#{1,6} (.+)$/gm)].some(
+        (heading) => githubSlug(heading[1]!) === match[2]
+      )
+    )
+      report(
+        relativePath(path),
+        line,
+        `${match[1]}#${match[2]}: no such heading`
+      )
+  }
+}
+
+/**
+ * No private id in a public document: consumer feedback (`KF-`, `UF-` or `PF-` and a number), a
+ * tracker item (a sprint's code, its area and a number), or an experiment, risk or open question
+ * (`E-`, `R-` or `Q-` and two digits). They resolve to nothing in this repository a reader can
+ * open: say what was decided, and "after consumer feedback" where the provenance matters.
+ * Decisions (`D-…`) and requirements (`KRN-…`) are public, in `spec/`.
+ */
+const PRIVATE_ID = /\b(?:[KUP]F-\d{3}|[RS]\d+-[A-Z]+-\d+|[EQR]-\d{2})\b/g
+for (const path of [
+  ...(await files(join(app, "content"), /\.md$/)),
+  ...DOCUMENTS,
+]) {
+  const text = await readFile(path, "utf8")
+  for (const match of text.matchAll(PRIVATE_ID))
+    report(
+      relativePath(path),
+      lineOf(text, match.index ?? 0),
+      `${match[0]} is a private id: say what was decided, without it`
+    )
 }
 
 /** The scales preset nests colours by hue: `color.zinc[500]`, never `color.zinc500`. */

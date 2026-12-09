@@ -39,8 +39,8 @@ conditional handles). The merge must not ship per-handle metadata and must agree
 
 ## Alternatives considered
 
-- **A precomputed variant table** (the original D-020): faster lookups, but exponential output; E-05
-  may bring it back where it measures faster.
+- **A precomputed variant table** (the original D-020): faster lookups, but exponential output; the dynamic-model
+  experiment may bring it back where it measures faster.
 - **Shipping conflict metadata per handle**: larger, and a second source of truth.
 
 ## Consequences

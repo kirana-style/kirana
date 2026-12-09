@@ -55,7 +55,7 @@ An adapter MUST NOT interpret styles, decide rewrites, or merge classes (D-028).
 
 `kirana.config.ts` (or `.mts`, `.js`, `.mjs`, `.json`) at the project root. A host root with none, inside
 a package whose root has one (Vite's `root` set to a folder of the package), reads the package root's,
-which becomes the project root (D-097, KF-069). The Driver loads it — a
+which becomes the project root (D-097). The Driver loads it — a
 TypeScript config is imported natively (Node.js type stripping, Bun, Deno) once per session — and hands
 the engine resolved data (KRN-CMP-013). Options passed to a host adapter override the file key by key.
 A `.ts` configuration, and each `.ts` file it imports, loads as an ES module when it holds `import` or
@@ -73,7 +73,7 @@ export default defineConfig({
   jsx: "react", // "react" | "preact" | "solid": which attribute sx compiles to
   dynamic: { branchBudget: 16 }, // (09)
   names: { prefix: "k" }, // 1–4 lowercase letters (10)
-  libraries: ["@acme/design-system"], // published Kirana libraries to consume by manifest
+  libraries: ["@acme/design-system"], // published Kirana libraries the app compiles
   diagnostics: { "relation-unused": "off" }, // warnings and infos only
   conditions: { exclusive: [["[data-starting-style]", "[data-ending-style]"]] }, // (08)
 })
@@ -126,8 +126,7 @@ filter anchored on the extension alone hands the browser the uncompiled source o
 builds and library mode. One plugin serves every environment of a build, and a stylesheet holds what
 had compiled when its environment wrote it. When a later environment of a one-off build ends needing
 styles that a stylesheet written before it lacks, as SolidStart's server build does after the
-client's, the plugin MUST warn, naming the modules that compiled styles after it was written
-(KF-178).
+client's, the plugin MUST warn, naming the modules that compiled styles after it was written.
 
 **KRN-INT-003** — Other hosts follow this matrix:
 
@@ -140,11 +139,11 @@ client's, the plugin MUST warn, naming the modules that compiled styles after it
 | Bun bundler                                     | P1       | `@kirana-style/bun`: `onLoad` + `onEnd` rewriting the emitted CSS                                           | Built (`examples/bun-react`).                                                                                                                                                                                                                                                                                                                                                                        |
 | esbuild                                         | P2       | `@kirana-style/esbuild`: `onLoad` + `onEnd` filling the bundled CSS                                         | Built (`examples/esbuild-react`); watch and serve reload the stylesheet from a live file.                                                                                                                                                                                                                                                                                                            |
 | Next.js with Turbopack                          | P1       | `@kirana-style/next`: a loader in `turbopack.rules`; `@kirana-style/postcss` fills `@kirana;` (KRN-INT-010) | Built (`examples/next-turbopack`); the same `withKirana` configures `next build --webpack` too.                                                                                                                                                                                                                                                                                                      |
-| Angular CLI                                     | P2       | `@kirana-style/angular:application`, `:dev-server`: Angular's builders given a compiled mirror (D-068)      | Built (`examples/angular-cli`, installed with `ui init` and `ui add` too, KF-131); Analog runs on the Vite adapter (`examples/analog-angular`).                                                                                                                                                                                                                                                      |
+| Angular CLI                                     | P2       | `@kirana-style/angular:application`, `:dev-server`: Angular's builders given a compiled mirror (D-068)      | Built (`examples/angular-cli`, installed with `ui init` and `ui add` too); Analog runs on the Vite adapter (`examples/analog-angular`).                                                                                                                                                                                                                                                              |
 | React Router, Gatsby, Meteor, Docusaurus        | P2       | `className` + `style` object                                                                                | Vite; webpack through `@kirana-style/gatsby` (D-071); Rspack (D-073); Docusaurus through a local plugin's `configureWebpack`, its aliases as `externals`. Built                                                                                                                                                                                                                                      |
 | Remix 3                                         | P2       | `className` in compiled JSX calls (`jsx("p", { sx })`)                                                      | `@kirana-style/remix`: a Node `load` hook after `node-tsx`, `kiranaLoader` for the asset server, the stylesheet as middleware. Built (`remix`)                                                                                                                                                                                                                                                       |
-| Ember (`.gjs`, `.gts`)                          | P2       | Handles in scope, merged by the `sx` helper                                                                 | The Vite adapter after Embroider (D-072); the template tag's `.anchor` chains, read from the source, are appended to the module (KF-090). Built (`ember`)                                                                                                                                                                                                                                            |
-| Server templates (Blade, Twig, ERB, HEEx, Edge) | P2       | A class map and a helper per language (D-069)                                                               | `kirana-style build`/`dev` with `classes`. Built (`laravel`, `symfony`, `rails`, `phoenix`, `adonisjs`). An app whose pages Inertia renders is its front end's, on the Vite adapter, and `kirana-style init` sets it up so (`laravel-inertia`, KF-109)                                                                                                                                               |
+| Ember (`.gjs`, `.gts`)                          | P2       | Handles in scope, merged by the `sx` helper                                                                 | The Vite adapter after Embroider (D-072); the template tag's `.anchor` chains, read from the source, are appended to the module. Built (`ember`)                                                                                                                                                                                                                                                     |
+| Server templates (Blade, Twig, ERB, HEEx, Edge) | P2       | A class map and a helper per language (D-069)                                                               | `kirana-style build`/`dev` with `classes`. Built (`laravel`, `symfony`, `rails`, `phoenix`, `adonisjs`). An app whose pages Inertia renders is its front end's, on the Vite adapter, and `kirana-style init` sets it up so (`laravel-inertia`)                                                                                                                                                       |
 | Desktop and mobile shells (webviews)            | P2       | The frontend's own build: electron-vite's renderer, or Vite for Tauri, Electrobun and Capacitor             | Built (`electron`, `tauri`, `electrobun`, `capacitor`): each frontend built and checked in Chromium. The shells themselves are not built in CI.                                                                                                                                                                                                                                                      |
 | Parcel                                          | P2       | `@kirana-style/parcel-transformer` for scripts; `@kirana-style/postcss` fills `@kirana;` (D-070)            | Built (`examples/parcel`).                                                                                                                                                                                                                                                                                                                                                                           |
 | Jest                                            | P2       | `@kirana-style/jest`: a transformer that compiles, then hands off to `babel-jest` (or another)              | Built (`examples/jest-react`). Vitest is covered by the Vite plugin.                                                                                                                                                                                                                                                                                                                                 |
@@ -173,14 +172,14 @@ Vite discards that stale result rather than caching it, and sends the update aga
 analysed the module. Vite's client drops an update for a module the page has not run yet, and on a
 cold start with many modules every update can arrive before the stylesheet runs; so the stylesheet
 module, once it runs, sends the revision it holds (`kirana:stylesheet`), and the server sends the update
-again to a page behind it (KF-071). A server with HMR off (`server.hmr: false`, which Vitest sets for its
+again to a page behind it. A server with HMR off (`server.hmr: false`, which Vitest sets for its
 browser mode) never reloads the stylesheet module, and the CSS update swaps only `<link>` elements, so
 nothing reaches the `<style>` a JavaScript-imported stylesheet writes. There the plugin invalidates every module of
 the stylesheet, so no request is answered from a transform cached before the change, and sends the
 pages the current revision (`kirana:stylesheet-revision`). The stylesheet module, told of a revision
 newer than its own, fetches its own URL as CSS (`?direct`) and replaces its `<style>`'s text only when
 the text changed, so an update that adds nothing does not restyle the page and end a running
-transition; a response a later one overtook is dropped (KF-124). CI starts the
+transition; a response a later one overtook is dropped. CI starts the
 dev server of every Vite-based example and requires a style edit to reach the page, in place without
 a reload where the framework updates components that way (Vue, Nuxt, Svelte, SvelteKit). (The watch-build-only
 limitation recorded earlier is resolved.)
@@ -206,20 +205,20 @@ tarballs, builds and checks in Chromium (the compatibility matrix).
 
 The `jsx` key selects the attribute (`className` for React, `class` for Preact, Solid and Qwik); left
 out, the Driver reads `compilerOptions.jsxImportSource` from the project's `tsconfig.json` (`preact`,
-`solid-js`, Solid 2's `@solidjs/web` and `@solidjs/h` (KF-127), `@qwik.dev/core`, `@builder.io/qwik`) and otherwise
+`solid-js`, Solid 2's `@solidjs/web` and `@solidjs/h`, `@qwik.dev/core`, `@builder.io/qwik`) and otherwise
 uses React. It reads the tsconfig as TypeScript does, following `extends` (a path with or without
 `.json`, a package from `node_modules`, or an array of them, a later one over an earlier and the file's
-own options over all; KF-132); `references` are not followed. `kirana-style doctor` warns when a
+own options over all); `references` are not followed. `kirana-style doctor` warns when a
 Solid project's `sx` still compiles to `className`, naming the tsconfig files it read.
 `kirana-style init` writes `jsx: "solid"` into the configuration of a Solid project whose
-`tsconfig.json` does not name Solid's JSX, as Vite's starter keeps it in `tsconfig.app.json` (KF-129). Under a `class` mode a `className` already on the element is
+`tsconfig.json` does not name Solid's JSX, as Vite's starter keeps it in `tsconfig.app.json`. Under a `class` mode a `className` already on the element is
 merged into the one `class` the element gets, since Preact users still write it. The private runtime
 is created with the attribute (`runtime(prefix, attribute)`), so dynamic `sx` and `props()` return
 the same key the static path writes; passing it from the compiler rather than defaulting it in the
 runtime keeps the runtime at 997 bytes gzip, 2 fewer than before the modes existed (KRN-DYN-005).
 `@kirana-style/core/preact`, `@kirana-style/core/solid` and `@kirana-style/core/qwik` add `sx` to each framework's JSX
 types, as `@kirana-style/core/react` does for React. `@kirana-style/core/solid` augments both Solids:
-Solid 1's JSX in `solid-js` and Solid 2's in `@solidjs/web/jsx-runtime` (KF-127). An app has one of
+Solid 1's JSX in `solid-js` and Solid 2's in `@solidjs/web/jsx-runtime`. An app has one of
 the two, and TypeScript skips an augmentation, in a declaration file, of a module it cannot resolve,
 with or without `skipLibCheck`, so one entry serves both.
 
@@ -230,15 +229,15 @@ the other fallthrough attributes, for a component that turns `inheritAttrs` off 
 `v-bind` object into the compiled binding with Vue's `mergeProps`, since an element takes one); a Svelte or Astro
 component takes its `class` prop the same way, with no helper and no cast: its root writes
 `class={className} sx={own}`, and the compiled binding merges the root's own handles first and its
-given classes after them, so the caller's merges last (D-100, D-122, KF-098). On a component (Vue's, Svelte's or Astro's,
+given classes after them, so the caller's merges last (D-100, D-122). On a component (Vue's, Svelte's or Astro's,
 as each parser marks one), the compiled binding keeps the caller's removals in that class, so
-`"*": null` or `prop: null` reaches the component's merge as it does in JSX (D-100, KF-089). A
+`"*": null` or `prop: null` reaches the component's merge as it does in JSX (D-100). A
 template's `sx` compiles at runtime, so the adapter compiles the block the template sees with the
 `.anchor` chains its bindings name appended, in a function never called, and cuts them from the output:
-an anchor applied only in the template counts for R1 and R2 (KRN-CAS-005, KF-088). The engine
+an anchor applied only in the template counts for R1 and R2 (KRN-CAS-005). The engine
 compiles the block's own `props()` and `cx()` calls and drops their import, so when the template
 calls one under the name the block imports it as, the adapter defines that name in the block from
-the runtime: `props` as its merge into the configured class attribute, `cx` as its merge (KF-096). The adapter compiles components in `load`
+the runtime: `props` as its merge into the configured class attribute, `cx` as its merge. The adapter compiles components in `load`
 and names each one to the watcher, as Vite does for a file outside the root it reads itself, so a
 component from a workspace package hot-reloads (D-100).
 
@@ -253,7 +252,7 @@ still holding the placeholder; on every other host it finds nothing to do.
 `sx` there cannot be compiled away: `@kirana-style/angular` exports `SxDirective` (selector `[sx]`, input
 `Sx`), which merges the handles with the private runtime through `Renderer2` and adds and removes
 only the classes and properties it set, adding back after each view check a class a component on the
-same element dropped by binding its whole `class` attribute (`@lucide/angular`'s icons, KF-148). A part, an attribute directive that takes `sx` and merges it
+same element dropped by binding its whole `class` attribute (`@lucide/angular`'s icons). A part, an attribute directive that takes `sx` and merges it
 with its own styles (D-100), does so with `partSx(own, sx)`, the same runtime merge, typed `SxInput`
 (`Sx` or the class strings of the compiled copy the CLI builders type-check), and lists
 `provideSxPart()` in its `providers`: `SxDirective` on that element then applies nothing, so a template
@@ -271,19 +270,18 @@ transform a source before it:
   `styles` lists it already. `kirana-style ui init` lists it there, then the design system's
   stylesheets and the fonts after it, since Angular bundles a stylesheet a script imports as code,
   without a loader for its fonts. It sets `<html>`'s classes in a `document.ts` beside the entry,
-  which the entry imports before its own modules (KF-135): an entry is not compiled, and
-  `index.html` is static, so classes written there at install would go stale with the design
-  (KF-131). In watch mode
+  which the entry imports before its own modules: an entry is not compiled, and
+  `index.html` is static, so classes written there at install would go stale with the design. In watch mode
   each change is mirrored again with the modules that read from it. The builders' schemas are copies
   of `@angular/build`'s, kept equal as JSON by a test, because Architect resolves a schema only inside the
   builder's package. They load Architect through `@angular/build`, which depends on it, and ask for it
   as no peer: an Angular CLI project declares `@angular/build`, never `@angular-devkit/architect`, and
-  under Yarn's Plug'n'Play a package reaches only what it or the project declares (KF-163).
+  under Yarn's Plug'n'Play a package reaches only what it or the project declares.
 
 On both, `Driver.transform` compiles a component's module with the `.anchor` chains its template's
 `[sx]` bindings name appended, inline or from its `templateUrl` (read from the source on disk when the
 module is Angular's output), and cuts them, as for a Vue template: an anchor applied only in the template
-counts for R1 and R2 (KRN-CAS-005, KF-090). The chains are read in the module's scope, so a member
+counts for R1 and R2 (KRN-CAS-005). The chains are read in the module's scope, so a member
 holding a relation has the relation's name, as the handles do.
 
 **Components** (D-053, `design-notes/sfc-masking.md`). Vue, Svelte and Astro components are
@@ -293,7 +291,7 @@ compiled by the Vite adapter's `load` hook, before any framework plugin: each sc
 `class` attribute — Vue `:sx` → `v-bind`, Svelte and Astro `sx={…}` → `{...…}` with the element's own
 `class` and `style` folded in, and the `class` and `style` of each spread written before the `sx`
 (`{...props()}`, as Ark UI's `asChild` hands them), in the order written, so a later one wins as it
-would without Kirana (KF-098). The spread stays where it is, so every other attribute keeps its
+would without Kirana. The spread stays where it is, so every other attribute keeps its
 precedence over it, and its `class` and `style` are read again at the `sx`, so its expression runs
 twice: Svelte evaluates each spread in a derived of its own, which a component's props read lazily,
 so a value kept from the first run could be stale. Astro writes a spread's attributes where it stands
@@ -338,7 +336,7 @@ Plug'n'Play) and Bun (D-029):
   `linux-arm64-gnu`, `linux-arm64-musl`, `win32-x64-msvc`, `win32-arm64-msvc`, plus
   `@kirana-style/compiler-wasm32-wasi` as the fallback.
 - Under Yarn's Plug'n'Play the engine resolves packages through the project's `.pnp.cjs` and reads them
-  from Yarn's zip archives itself (KRN-CMP-004, KF-157); the configuration file and the adapters rely on
+  from Yarn's zip archives itself (KRN-CMP-004); the configuration file and the adapters rely on
   Yarn's runtime, which `yarn <command>` loads into Node.js.
 - No Kirana package runs `preinstall`, `install` or `postinstall` scripts, so no allow-list
   (`trustedDependencies`, `onlyBuiltDependencies`) is required.
@@ -349,11 +347,11 @@ Plug'n'Play) and Bun (D-029):
   a package that is installed but fails to load is an error, never a reason to try another binary.
   `KIRANA_NATIVE_PATH` names a binary explicitly. Linux gnu binaries link against glibc 2.17 and
   compile their C against its headers; the build checks their symbols and `packages.yml` installs
-  them on Debian 12 (D-050, KF-104). Every Linux binary keeps its thread-locals out of static TLS,
-  so two engines load in one process, and the build fails one marked `STATIC_TLS` (D-123, KF-118).
+  them on Debian 12 (D-050). Every Linux binary keeps its thread-locals out of static TLS,
+  so two engines load in one process, and the build fails one marked `STATIC_TLS` (D-123).
 - Packages are compiled at pack time, one ESM file and declaration per source file (D-050).
 
-**Installation is tested, not assumed** (E-08, D-051). `bun run kirana:pack` writes every package and
+**Installation is tested, not assumed** (D-051). `bun run kirana:pack` writes every package and
 platform package as the tarball it would be published as; `bun run kirana:example <example> --pm <pm>`
 copies an example out of the repository, points its `@kirana-style/*` dependencies at those tarballs through
 the package manager's own overrides (npm and Bun `overrides`, pnpm's workspace `overrides`, Yarn
@@ -370,21 +368,21 @@ tarball set); npm, pnpm and Bun skip the ones that do not match.
 (D-088). `@kirana-style/states` ships one vocabulary per library, generated from the library's published
 declarations and checked against its exports:
 
-| Subpath           | Library                                                                                                      | Source                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ----------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `./base-ui`       | Base UI (`@base-ui/react`)                                                                                   | each part's `*DataAttributes` module, named by `index.parts`, and the open states its mapping writes that the module leaves out (KF-072)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `./ark-ui`        | Ark UI, on React, Vue, Solid and Svelte                                                                      | `@zag-js/docs` at the Zag version Ark UI depends on, kept to what `@ark-ui/react` exports; an attribute its reference describes in prose whose values a Zag type fixes (`data-orientation`, `Orientation` in `@zag-js/types`) takes that type's values (KF-041)                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `./react-aria`    | React Aria Components                                                                                        | each `<Name>RenderProps` interface's `@selector`, inheritance resolved, kept to exported components                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `./reka-ui`       | Reka UI (Vue)                                                                                                | each exported part's template in the shipped `src/`, through the library components it renders its element with (and the one inside an `as-child`), less the attributes it sets on them, and the `data-*` keys of an object a tag binds whole (a helper's, as `v-bind="triggerAttrs()"`, a composable's method, as `roving.attrs()`, or a Carousel surface's state, a key each, positions left out); values from the literals the bindings or their helpers return; a `data-state` with none followed to the helper, variable or context member it reads, by its declared type, and the generator stops when it cannot be read; values ending alike share a key (`Tooltip.Content.state.open`) (KF-115) |
-| `./bits-ui`       | Bits UI (Svelte)                                                                                             | each exported part's state class and those of the library components it renders, at any depth (a floating content's floating layer, KF-117; not below a static content's `isStatic`), by the literal types of their `props`, `readonly` or not; a part's own name attribute, and a `""` marker naming another component, left out                                                                                                                                                                                                                                                                                                                                                                       |
-| `./ng-primitives` | Angular Primitives                                                                                           | each exported directive's `dataBinding` and `attrBinding` calls of a `data-*` attribute, `ngpInteractions` flags and `host` bindings (KF-099), in its class and in every primitive, `ngp…` function or host directive it composes, at any depth (KF-102); a binding's values from the literals it returns or the type it reads, `NgpOrientation` or a string enum (KF-100), with `any` for its presence when it also writes the attribute empty; the `setAttribute` presences a function writes on the element of the unit calling it (a dialog's `NgpExitAnimation`), and those the portal writes on the overlay content and toasts it renders (`data-enter`, `data-exit`, `data-instant`) (D-102)     |
-| `./ui-sdk`        | ui-sdk (`@ui-sdk/core`), on React, Vue, Svelte, Solid and as web components                                  | each `definePrimitive` slot's `attrs`, what its `bind` writes on its element and on parts it looks up, and `live` reads, through the helpers and other slots' `attrs` each reaches, read from the shipped code; a value from the string literals written or the string-literal union its `.d.ts` types; ids, indexes, value echoes and ui-sdk's tooling markers left out with their reasons; a component with one part flattened, as Base UI's Button (KF-125, D-102)                                                                                                                                                                                                                                   |
-| `./kirana-ui`     | Kirana UI Primitives (`@kirana-ui/vocabulary`), on React, Vue, Svelte, Solid, Angular and as custom elements | the published `vocabulary.json` (format `version: 1`), copied: its states, its `exclusive` groups by state name with each valued state's values as a group, `sharesNamesWith`, and each part's custom properties as `variables`; held equal to the package's own `keys` module, a value's name camelCased as in every vocabulary (KF-119, D-130)                                                                                                                                                                                                                                                                                                                                                        |
+| Subpath           | Library                                                                                                      | Source                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `./base-ui`       | Base UI (`@base-ui/react`)                                                                                   | each part's `*DataAttributes` module, named by `index.parts`, and the open states its mapping writes that the module leaves out                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `./ark-ui`        | Ark UI, on React, Vue, Solid and Svelte                                                                      | `@zag-js/docs` at the Zag version Ark UI depends on, kept to what `@ark-ui/react` exports; an attribute its reference describes in prose whose values a Zag type fixes (`data-orientation`, `Orientation` in `@zag-js/types`) takes that type's values                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `./react-aria`    | React Aria Components                                                                                        | each `<Name>RenderProps` interface's `@selector`, inheritance resolved, kept to exported components                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `./reka-ui`       | Reka UI (Vue)                                                                                                | each exported part's template in the shipped `src/`, through the library components it renders its element with (and the one inside an `as-child`), less the attributes it sets on them, and the `data-*` keys of an object a tag binds whole (a helper's, as `v-bind="triggerAttrs()"`, a composable's method, as `roving.attrs()`, or a Carousel surface's state, a key each, positions left out); values from the literals the bindings or their helpers return; a `data-state` with none followed to the helper, variable or context member it reads, by its declared type, and the generator stops when it cannot be read; values ending alike share a key (`Tooltip.Content.state.open`) |
+| `./bits-ui`       | Bits UI (Svelte)                                                                                             | each exported part's state class and those of the library components it renders, at any depth (a floating content's floating layer; not below a static content's `isStatic`), by the literal types of their `props`, `readonly` or not; a part's own name attribute, and a `""` marker naming another component, left out                                                                                                                                                                                                                                                                                                                                                                      |
+| `./ng-primitives` | Angular Primitives                                                                                           | each exported directive's `dataBinding` and `attrBinding` calls of a `data-*` attribute, `ngpInteractions` flags and `host` bindings, in its class and in every primitive, `ngp…` function or host directive it composes, at any depth; a binding's values from the literals it returns or the type it reads, `NgpOrientation` or a string enum, with `any` for its presence when it also writes the attribute empty; the `setAttribute` presences a function writes on the element of the unit calling it (a dialog's `NgpExitAnimation`), and those the portal writes on the overlay content and toasts it renders (`data-enter`, `data-exit`, `data-instant`) (D-102)                       |
+| `./ui-sdk`        | ui-sdk (`@ui-sdk/core`), on React, Vue, Svelte, Solid and as web components                                  | each `definePrimitive` slot's `attrs`, what its `bind` writes on its element and on parts it looks up, and `live` reads, through the helpers and other slots' `attrs` each reaches, read from the shipped code; a value from the string literals written or the string-literal union its `.d.ts` types; ids, indexes, value echoes and ui-sdk's tooling markers left out with their reasons; a component with one part flattened, as Base UI's Button (D-102)                                                                                                                                                                                                                                  |
+| `./kirana-ui`     | Kirana UI Primitives (`@kirana-ui/vocabulary`), on React, Vue, Svelte, Solid, Angular and as custom elements | the published `vocabulary.json` (format `version: 1`), copied: its states, its `exclusive` groups by state name with each valued state's values as a group, `sharesNamesWith`, and each part's custom properties as `variables`; held equal to the package's own `keys` module, a value's name camelCased as in every vocabulary (D-130)                                                                                                                                                                                                                                                                                                                                                       |
 
 The Ark UI vocabulary adds to the reference what each exported part's `get<Part>Props` in the machine's
 `connect` sets that the reference leaves out, through the helpers and consts the getter spreads, with ids,
 indexes, item values and constants left out; a component the reference does not name takes the machine its
-hook imports (Segment Group runs Radio Group's) (KF-087).
+hook imports (Segment Group runs Radio Group's).
 
 A part whose module (named by its component's module, `export { MenuCheckboxItem as CheckboxItem }`) merges
 other getters onto its element (`mergeProps(menu.getOptionItemProps(…), …)`) adds, after its own, each one's
@@ -393,7 +391,7 @@ cell's getter by view). The getters read are those of `connect`, of the package'
 (Drawer's `connectStack`) and of Ark UI's `usePresence`, through what a getter merges
 (`mergeProps(getItemProps(…), childApi.getTriggerProps())`), with or without `Props` in the name (Splitter's
 `getResizeTriggerIndicator`). A getter the module merges that none of them returns stops the generator.
-`RootProvider` has no entry: it renders `Root`'s element, which `Root`'s keys style (R3-FIX-27).
+`RootProvider` has no entry: it renders `Root`'s element, which `Root`'s keys style.
 
 A vocabulary is plain data (an `as const` object of attribute selectors), so a library without one, or a
 project's own components, needs a module of a few lines and nothing from the compiler.
@@ -404,7 +402,7 @@ project opts in, and the compiler needs nothing new. `exclusiveAcross(...vocabul
 root, returns each vocabulary's state selectors for `conditions.exclusiveAcross`, for a design system that
 writes one look for several libraries (D-099). `conditionsOf(...vocabularies)` returns both conditions
 from the vocabularies, each `exclusive` group once and, from two up, `exclusiveAcross`, so a configuration
-lists vocabularies rather than pairs (KF-121, D-130). Both read a vocabulary's capitalised exports as its
+lists vocabularies rather than pairs (D-130). Both read a vocabulary's capitalised exports as its
 components, so a library's own keys module in that shape is one.
 
 ## Monorepos and published libraries

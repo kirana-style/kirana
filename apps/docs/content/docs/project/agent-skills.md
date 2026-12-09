@@ -60,7 +60,7 @@ to the compiler without a line saying what to do about it fails the build.
    for the tokens, themes, recipes and relations that exist, by their real names,
    then `kirana-style doctor`.
 2. **Write the style**, with the rules: conditions inside the value, entries
-   merge per condition, `sx` forwarded last, `styleProps` for installed
+   merge per condition, `sx` forwarded last, `props()` for installed
    components, a headless part's state by its typed key, colours as
    `light-dark()` pairs.
 3. **`kirana-style check --format json`**, and fix every error by its code: each

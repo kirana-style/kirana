@@ -35,8 +35,7 @@ that only exists late cannot be referenced from chunks emitted early.
 
 - An app without the adapter still resolves the import and gets the placeholder rule, which styles
   nothing.
-- A server-only module that adds atoms after the client asset is renamed is not reflected in it;
-  carried in the implementation tracker.
+- A server-only module that adds atoms after the client asset is renamed is not reflected in it.
 
 ## Related
 

@@ -46,8 +46,8 @@ on:
 - **the runtime's size written by hand** ("under 1 kB") instead of `{{fact:runtime-size}}`;
 - **"not on npm" anywhere** once `PUBLISHED` is true, so publishing cannot leave a stale notice
   behind (the note's own source, `npm-status.ts`, is exempt: no page shows it then);
-- **an em dash** in a page, a blog post, the site's copy, a README or the contributor's guide (code
-  is exempt): a comma, a colon, brackets or a full stop says it better;
+- **an em dash** in a page, a blog post, the site's copy, any README or the contributor's guide
+  (code is exempt): a comma, a colon, brackets or a full stop says it better;
 - **a paragraph or list item with more than four inline code spans** in the docs: make it a list, a
   table or a code block;
 - **a description written as metadata** ("X - y"): it is the page's lede, shown under its title;
@@ -66,7 +66,15 @@ on:
 - **a product's name beside a generic icon** in a heading, where its logo belongs;
 - **a lint rule missing** from the lint page, the rule cards, spec 12 or a plugin README;
 - **a command missing** from the CLI page, its description or spec 12.
-- **a `/docs/<page>#<heading>` link** to a page or a heading that does not exist;
+- **a `/docs/<page>#<heading>` link** to a page or a heading that does not exist, in a page, a
+  component or a document (a README, a skill, the spec, a design note, written there with the
+  domain); in markdown, a `/docs/<page>` link with no heading to a page that does not exist;
+- **a document's relative link** (`[decisions](./20-decisions.md#d-054)`) to a file or a heading
+  that does not exist;
+- **a private id** in a page or a document: consumer feedback, a tracker item, or an experiment,
+  risk or open question. They resolve to nothing in this repository, so the sentence says what was
+  decided, and "after consumer feedback" where the provenance
+  matters. Decisions (`D-…`) and requirements (`KRN-…`) are public, in `spec/`;
 - **a scales colour written flat** (`color.zinc500`) where the preset nests it by hue (`color.zinc[500]`).
 - **an entry point of `@kirana-style/core`** (its `exports`) missing from the API page's table, or
   from the core README's subpaths;
@@ -212,3 +220,31 @@ and against the code.
 The causes are the ones before: a status list written when a base was in progress and not revisited
 (58, 70), a feature's own page updated but not the guide that summarises it (59, 60, 69), a README
 left behind by its package (62), and lists typed where the data had them (63, 64, 67).
+
+## What was found, 2026-12-09: private ids, the Bloom design, and what shipped after 0.4.6
+
+The sweep read the docs, the spec, the design notes, the skills and every README against the code,
+after the base switch, the Nuxt workspace alias, the icon retries, the formatter runs, `--with`,
+the states for Bits UI 2.23 and ui-sdk beta.24, and the site's move to the Bloom design.
+
+| #   | Where                                                             | What it said                                                                                                                                                                    | What was true                                                                                                                                        |
+| --- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 71  | Spec 06 to 20, the design notes, the browser compiler's README    | 337 private ids (310 in the spec): consumer feedback, tracker items, experiments, risks and questions, and pointers to notes and scripts outside this repository                | the rule or the date alone, "after consumer feedback" where it mattered; nothing a reader cannot open                                                |
+| 72  | docs-ui's README and design note                                  | a bar over a tab row; seven scene hues and a gold sun; simple-icons logos in their colour; callouts in lake, forest, dusk, ochre, red; `accents.blue`; search a field from `lg` | Bloom: one bar holding the tabs; every scene's name the one blue; logo files from svgl.app and LogoForge; callout colourways; no `blue` accent; `xl` |
+| 73  | docs-ui's design note, `DocsConfig`                               | the required fields and `pageIcon`                                                                                                                                              | the optional fields a component site sets too (`tabGroups`, `loadSearch`, `combinations` …)                                                          |
+| 74  | Roadmap, M5                                                       | "all 7,391 utilities", typed                                                                                                                                                    | the test asserts no count (as 55 found on the preset's page)                                                                                         |
+| 75  | `docs/project/ecosystem`                                          | "eight" native targets, typed; the tooling table without `ui mcp`                                                                                                               | `{{fact:native-targets-word}}`; the MCP server has its page                                                                                          |
+| 76  | Agent skills page                                                 | `styleProps` for installed components, as if an export                                                                                                                          | `props()` (which the skills import as `styleProps`)                                                                                                  |
+| 77  | Root README, Scripts                                              | no `test:kirana`, `test:docs` or `zed`; badges in the old green                                                                                                                 | every task in `run.tasks`; the mark's blue                                                                                                           |
+| 78  | The `kirana` skill                                                | entry points without the framework type entries or `class-map`; "`init --base`"                                                                                                 | all of them; `kirana-style ui init --base`, since `kirana-style init` has no `--base`                                                                |
+| 79  | The states README                                                 | generated from three libraries; Zag 1.45.0 and Ark UI 5.39.3                                                                                                                    | nine libraries at the versions `packages/kirana/package.json` pins; Zag 1.49.0, Ark UI 5.40.1                                                        |
+| 80  | Spec 12's `build` row, spec 13's artefacts, spec 11's `libraries` | `build [--library]` writing `kirana.manifest.json`, a library consumed "by manifest"                                                                                            | withdrawn by D-054: `build [paths] --out <file> [--minify]`, a library compiled by the app, the class map the only extra artefact                    |
+| 81  | Spec 12's `export` and `trace` rows                               | no `--config`                                                                                                                                                                   | both take it                                                                                                                                         |
+| 82  | Design note on benchmark results                                  | a link to `README.md`                                                                                                                                                           | the harness's README is in another repository                                                                                                        |
+| 83  | docs-core's README                                                | three em dashes, in a README the em-dash rule did not read                                                                                                                      | the rule reads every README now                                                                                                                      |
+| 84  | `docs/project/ecosystem`, its description                         | "what is planned, and which milestone each thing belongs to"                                                                                                                    | the page lists what exists and sends planned work to the roadmap                                                                                     |
+
+The causes: ids that resolve outside this repository, written as provenance (71); a redesign that
+changed the code and left the package's notes describing the old site (72, 73); a list typed when a
+feature landed (74, 75, 79); a flag withdrawn in one spec document and kept in two others (80); and
+a rule whose file list missed some of the files it was meant for (83). Rules now catch 71, 82 and 83.

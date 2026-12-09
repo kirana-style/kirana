@@ -58,7 +58,7 @@ long-lived dev server could not stay deterministic.
 ## Why the value segment is four characters
 
 D-037 fixed the widths and left the value segment at three characters, to be revisited with data from
-the full applications rather than guessed (Q-01). This is that data.
+the full applications rather than guessed. This is that data.
 
 ### Three characters collides on ordinary values
 

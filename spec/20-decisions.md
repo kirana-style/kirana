@@ -110,7 +110,7 @@ reopened by a named experiment).
 
 ### D-011 — Longhand expansion in the IR
 
-- **Status:** Accepted for merge semantics; the output packaging is superseded by D-045 (E-04).
+- **Status:** Accepted for merge semantics; the output packaging is superseded by D-045.
 - **Decision:** Shorthands are expanded to longhands in the Style IR. Merging, deduplication and
   precedence operate on longhands only.
 - **Rationale:** Removes the "shorthand loses to longhand regardless of order" class of bugs.
@@ -136,7 +136,7 @@ reopened by a named experiment).
 
 ### D-014 — One global precedence ladder
 
-- **Status:** Provisional — reopened by experiment E-03 (cascade ladder).
+- **Status:** Provisional — reopened by the cascade-ladder experiment.
 - **Decision:** Atom precedence is decided by one documented, global ladder: more conditions beat
   fewer; at equal count, state conditions (pseudo-class, attribute, relation) beat at-rule conditions;
   at-rules order by query range; pseudo-classes order by a fixed table.
@@ -207,7 +207,7 @@ reopened by a named experiment).
   resolution and source maps use Oxc crates. Babel and SWC are not used.
 - **Rationale:** VoidZero-first toolchain (Oxc, Rolldown, Vite, Oxlint, Oxfmt); Panda v2 validates Oxc
   for this workload. Rust/Oxc is a baseline, not a differentiator (the landscape notes).
-- **Amended (2026-11-30, KF-157):** `oxc_resolver` is built with its `yarn_pnp` feature, on only when a
+- **Amended (2026-11-30):** `oxc_resolver` is built with its `yarn_pnp` feature, on only when a
   `.pnp.cjs` sits at or above the project root (with it on and no manifest, every bare import fails).
   Files the resolver answers inside Yarn's zip archives are read through its own Plug'n'Play reader;
   every other file through the project's file system, as before.
@@ -224,7 +224,7 @@ reopened by a named experiment).
 
 ### D-023 — Prefilter, then parse only style-bearing modules
 
-- **Status:** Provisional — reopened by experiment E-02 (prefilter).
+- **Status:** Provisional — reopened by the prefilter experiment.
 - **Decision:** Every module passes a byte-level prefilter; only possible style-bearing modules are
   parsed. A module crosses the native boundary at most once per transform.
 - **Rationale:** `@stylexjs/unplugin` ran its transform 8,800 times in the StyleX port's build
@@ -330,8 +330,7 @@ reopened by a named experiment).
 
 ## Implementation (Sprint 1)
 
-Decisions adopted while building M0 and M1; each row of
-the implementation tracker names its evidence.
+Decisions adopted while building M0 and M1.
 
 ### D-035 — The definition decides a token's representation
 
@@ -360,7 +359,7 @@ the implementation tracker names its evidence.
 
 ### D-037 — Fixed-width class names, identical in development
 
-- **Status:** Accepted; amended by D-084 (dense names in production, the default since KF-094).
+- **Status:** Accepted; amended by D-084 (dense names in production, the default since 2026-11-03).
 - **Decision:** A class name is
   `{prefix}{property code}[-{target 3}][-{conditions 4}]_{value 4}`. The property code is the base-62
   index of the longhand in the generated property table, or a 5-character hash for a custom property.
@@ -391,8 +390,8 @@ the implementation tracker names its evidence.
 
 ### D-039 — One-stage prefilter
 
-- **Status:** Accepted; amended 2026-10-28 (KF-051): the scan also passes a relation's read; amended
-  2026-11-10 (KF-114): and a relation's anchor.
+- **Status:** Accepted; amended 2026-10-28: the scan also passes a relation's read; amended
+  2026-11-10: and a relation's anchor.
 - **Decision:** The prefilter is one byte scan for `@kirana-style/`, an `sx` attribute, a call of a
   method named as a relation's read (`.within(`, `.parent(`, `.after(`, `.before(`), or a member named
   `anchor`. Modules that only use imported style values are left untouched; imported modules are parsed
@@ -405,7 +404,7 @@ the implementation tracker names its evidence.
   named in a module applies it, which the relation checks count project-wide: a Svelte part whose script
   imports nothing from Kirana (`class={className} sx={[scope.anchor, own]}` needs no `Sx` cast since
   D-122) is compiled with only its template's anchors appended, and a scan without `.anchor` skipped it,
-  so the relation's reads were reported unanchored (KF-114).
+  so the relation's reads were reported unanchored.
 - **Elaborated in:** [10-compiler-architecture](./10-compiler-architecture.md), [13-output-and-performance](./13-output-and-performance.md).
 
 ### D-040 — TypeScript source packages during feasibility
@@ -431,7 +430,7 @@ the implementation tracker names its evidence.
 
 ### D-042 — Narrower declarations win at ladder step 5
 
-- **Status:** Provisional — reopened by experiment E-03 (cascade ladder).
+- **Status:** Provisional — reopened by the cascade-ladder experiment.
 - **Decision:** Between atoms that tie through ladder step 4, the declaration that set fewer longhands
   wins; at equal count a physical longhand beats a logical one.
 - **Rationale:** `borderWidth` followed by `borderInlineStartWidth: 0` must end with the narrower
@@ -440,7 +439,7 @@ the implementation tracker names its evidence.
 
 ### D-043 — Recipes merge their parts at runtime
 
-- **Status:** Provisional — reopened by experiment E-05 (dynamic model).
+- **Status:** Provisional — reopened by the dynamic-model experiment.
 - **Decision:** A runtime recipe call merges the base, the chosen option of each variant group and the
   matching compound entries through the private runtime. No mixed-radix variant table is precomputed.
 - **Rationale:** Same semantics with output linear in the number of options; a table grows with their
@@ -459,7 +458,7 @@ the implementation tracker names its evidence.
 
 ### D-045 — Shorthand atoms with exact merging
 
-- **Status:** Accepted (closes experiment E-04's packaging question). Amended 2026-10-29 for KF-064, 2026-10-30 for KF-076.
+- **Status:** Accepted (closes the longhand-cost experiment's packaging question). Amended 2026-10-29 and 2026-10-30.
 - **Decision:** A box-family shorthand with one component, a shorthand the typed parsers cannot split, and
   a bridged shorthand compile to **one shorthand atom** that covers its longhands; typed multi-component
   values still expand. Merging stays per longhand (D-011): a write unfolds partially overlapping atoms no
@@ -471,10 +470,10 @@ the implementation tracker names its evidence.
   and removes them without tombstones (amends D-037's code assignment). A removal of every entry of a
   property that holds a whole box's physical sides removes the box's logical sides too: `"*": null` on
   `padding` drops an earlier `paddingInline`, which ladder step 5 would otherwise rank above the later
-  `padding`, leaving the sides padded (KF-064). The removals of one style object that hold a whole box
+  `padding`, leaving the sides padded. The removals of one style object that hold a whole box
   between them remove its other half too: `paddingBlock` and `paddingInline`, both `"*": null`, drop an
   earlier `padding`, whose entry under a condition would otherwise outrank the later sides there; one
-  axis alone keeps to what it names (KF-076).
+  axis alone keeps to what it names.
 - **Rationale:** Expansion cost 434 extra rules and 2.0 kB gzip on the demo. Keeping shorthands whole
   mirrors StyleX's `property-specificity` and Panda's property order; clearing longhands mirrors StyleX's
   `application-order`; unfold, breadth and derived codes make the result exact where both StyleX modes are
@@ -515,8 +514,8 @@ the implementation tracker names its evidence.
 - **Status:** Accepted.
 - **Decision:** KRN-PERF-006 is measured per operation, not as one total. Kirana's style
   recalculation **per interaction** must be at parity with the StyleX port's, and a **whole-page
-  restyle** — switching colour scheme — must be within 15 % of it. E-07's exit criterion follows.
-- **Rationale:** The first measurement (E-07, 2026-09-21) put Kirana 9.2–11.3 % behind the StyleX
+  restyle** — switching colour scheme — must be within 15 % of it. The large-DOM experiment's exit criterion follows.
+- **Rationale:** The first measurement (2026-09-21) put Kirana 9.2–11.3 % behind the StyleX
   port on a lumped total, and splitting it showed where: a colour-scheme switch costs 848 ms against
   6 ms for hovers, so the total _was_ the scheme switch and said nothing about the interactions a
   person actually performs. Per hover the two are level (6.0 ms against 4.6 ms at 4× throttling,
@@ -535,7 +534,7 @@ the implementation tracker names its evidence.
   of M2 and not scheduled. The in-memory incremental graph stays: it is what the dev server and a
   watch build use, and it is not affected.
 - **Rationale:** The engine is **0.05 s** of a **16.2 s** production build of the three applications
-  (E-02, 2026-09-22). A cache whose whole purpose is to skip that work cannot save time anyone can
+  (2026-09-22). A cache whose whole purpose is to skip that work cannot save time anyone can
   measure, and it is not free: the key has to carry the compiler version, the configuration hash,
   every module's content hash and its provenance hashes, and missing any one of them produces wrong
   CSS from a stale entry — against a requirement that says deleting the cache must never change
@@ -560,18 +559,18 @@ the implementation tracker names its evidence.
   `kirana.<triple>.node` next to itself only when the package is not installed (the workspace case),
   and rethrows when it is installed but fails to load. Linux gnu builds link against glibc 2.17,
   their C (mimalloc, D-123) is compiled against that glibc's headers, and the build fails when an
-  engine needs a symbol glibc 2.17 lacks (KF-104).
+  engine needs a symbol glibc 2.17 lacks.
 - **Rationale:** A one-to-one compile needs no bundler, so `tsdown` (doc 11's original choice) would
   add a dependency to do what the TypeScript compiler already does — and a package that is compiled
   file by file keeps its module graph, which is what a consumer's own bundler tree-shakes. Keeping
   source in the workspace keeps D-040's benefit (no stale output) where every consumer lives, while
-  the install tests (E-08) prove the built form. A broken installed engine is reported instead of
+  the install tests prove the built form. A broken installed engine is reported instead of
   masked, because falling back to a different binary would hide the one fault a user can act on.
   Building on the runner's glibc (2.39 on `ubuntu-24.04`) would refuse to load on Debian 12,
   Ubuntu 22.04 and RHEL 9. 0.4.0 did, through its C alone: napi's cross toolchain reaches cc-rs
   through `TARGET_CC`, which cc-rs reads only when the target is not the host, so mimalloc was
   compiled by the runner's gcc, whose C23 headers turned `strtol` into glibc 2.38's
-  `__isoc23_strtol`. The link succeeded and the engine failed to load (KF-104).
+  `__isoc23_strtol`. The link succeeded and the engine failed to load.
 - **Elaborated in:** [11-integrations](./11-integrations.md#package-managers-and-distribution),
   the repository notes.
 
@@ -675,7 +674,7 @@ the implementation tracker names its evidence.
   with the StyleX port and the Tailwind original. Every other host must compile the same source to
   the same Kirana atoms: CI builds one React example on Vite, Rolldown, webpack, Rsbuild, Next.js,
   Bun and esbuild and requires identical class-name sets (`examples/compare-atoms.ts`); since dense
-  names became the default on the Vite and Rolldown hosts (KF-094), identical among the examples of
+  names became the default on the Vite and Rolldown hosts, identical among the examples of
   each kind of name, and of the same shape across the two. The three applications are not rebuilt
   with every bundler.
 - **Rationale:** An adapter only passes a module's source to the one engine and places its output
@@ -690,7 +689,7 @@ the implementation tracker names its evidence.
 
 ### D-057 — Utilities lower to the object a person would write
 
-- **Status:** Accepted. Answers Q-04; builds KRN-API-012.
+- **Status:** Accepted. Answers where the utility surface belongs; builds KRN-API-012.
 - **Decision:** String values of `sx` are utilities. A preset declares a utility grammar as data —
   where scale values come from (module and export), what each utility root sets, what each variant
   is — and the engine lowers a string to the style object it stands for, reading scale values
@@ -721,7 +720,7 @@ the implementation tracker names its evidence.
   `{scale.key}` token references, with the preset's `compose` tokens registered `inherits: false`.
 - **Rationale:** one lowering makes the codemod's output compile to the atoms of the string it
   replaced (a test compares them), and every vocabulary fix helps both surfaces. The codemod departs
-  from those atoms in one place (KF-076): on a host element whose one static class list is all it is
+  from those atoms in one place: on a host element whose one static class list is all it is
   styled with, and that no contextual rule in the project can reach with a layer, a composed property
   is written resolved (`` boxShadow: `0 0 0 1px ${theme.border}` ``, `borderStyle: "solid"`), since no
   other class can add a layer there and the resolved value is what a hand port writes; components,
@@ -775,7 +774,7 @@ the implementation tracker names its evidence.
 
 ### D-061 — A contextual target may carry pseudo-classes and classes
 
-- **Status:** Accepted. Extends KRN-CAS-006. Amended for KF-079: classes.
+- **Status:** Accepted. Extends KRN-CAS-006. Amended 2026-10-30: classes.
 - **Decision:** `select.child()` and `select.descendant()` take one compound selector: an optional
   element name, classes, attribute selectors and pseudo-classes (`span:last-child`, `a:hover`,
   `svg:not([data-icon])`, `.ts-chart__grid`, `svg.ts-chart:hover`). A class is a plain CSS identifier,
@@ -849,7 +848,7 @@ the implementation tracker names its evidence.
 
 ### D-065 — Turbopack through a loader and a PostCSS plugin
 
-- **Status:** Accepted. Closes R-09.
+- **Status:** Accepted. Closes the risk that Turbopack stays unsupported.
 - **Decision:** Next.js with Turbopack is supported by two packages. `@kirana-style/next` exports
   `withKirana`, which adds a Turbopack loader rule for the project's scripts and keeps the webpack
   plugin for `next build --webpack`; `@kirana-style/postcss` replaces the `@kirana;` directive in a global
@@ -890,14 +889,14 @@ the implementation tracker names its evidence.
 
 ### D-068 — Angular through a runtime directive, and builders for the CLI
 
-- **Status:** Accepted; amended 2026-10-29 for KF-049.
+- **Status:** Accepted; amended 2026-10-29.
 - **Decision:** `@kirana-style/angular` styles Angular templates with `SxDirective` (`[sx]`), which merges
   handles with the private runtime. Analog compiles after Angular, through the Vite adapter with
   `enforce: "post"`. The Angular CLI uses Kirana's builders, which hand Angular a compiled mirror of
   the sources (`.kirana/`) through `fileReplacements`. The directive's partial declarations
   (`ɵɵngDeclareFactory`, `ɵɵngDeclareDirective`) are written by hand under `src/fesm2022/`. A part
   merges its own handles with its caller's through `partSx(own, sx)` and provides `SX_PART`
-  (`provideSxPart()`), and `SxDirective` on its element applies nothing (KF-049).
+  (`provideSxPart()`), and `SxDirective` on its element applies nothing.
 - **Rationale:** a template reaches only component members, so a compile-time rewrite of `sx` would
   need Angular's template compiler, a framework engine D-028 rules out. Angular reads sources from
   disk through its own TypeScript host in both `@angular/build` and Analog, so a source transform
@@ -1104,7 +1103,7 @@ the implementation tracker names its evidence.
 
 ### D-084 — Dense names: production renames the hashes after the build
 
-- **Status:** Accepted (2026-10-19); the default of a production build since 2026-11-03 (KF-094),
+- **Status:** Accepted (2026-10-19); the default of a production build since 2026-11-03,
   with `names: "hashed"` to keep the structured names. Amends D-037: development and production share the
   cascade order and the names' structure, and a dense build differs only in the two hash segments.
 - **Decision:** A production build on the Vite or Rolldown host renames every class name the compiler
@@ -1156,20 +1155,19 @@ the implementation tracker names its evidence.
     with conformance comparing both builds: CSS gzip 0.88× on the three apps, CSS and JavaScript 0.98×
     (0.96× at 10,000 components), the HTML of the 1,000-row table 0.83× and its `class` attributes
     0.64×, which turns them from 1.27× StyleX's into 0.80×; builds 1.00× at 100 components to 1.04× at
-    10,000. That made it the default (KF-094).
+    10,000. That made it the default.
 - **Elaborated in:** [10-compiler-architecture](./10-compiler-architecture.md#hashing-and-names),
   `design-notes/dense-names.md`, `research/compiler-algorithm.md` (P3).
 
 ### D-085 — A one-shot build compiles each module once
 
 - **Status:** Accepted (2026-10-19). Amends D-049's premise, not its decision: there is still no
-  persistent cache. Amended 2026-10-29 for KF-063: a dev server and a watch build reuse too.
+  persistent cache. Amended 2026-10-29: a dev server and a watch build reuse too.
 - **Decision:** In a one-shot build, a transform of a module whose source, parse mode and naming
   mode are unchanged returns its previous transform.
   - "Unchanged" includes every file its evaluation read, each checked against the hash it had then,
     the export cache's own provenance test.
-  - The Vite and Rolldown hosts turn this on at `buildStart`, in a dev server and a watch build too
-    (KF-063). A module whose last compile missed an import is never reused.
+  - The Vite and Rolldown hosts turn this on at `buildStart`, in a dev server and a watch build too. A module whose last compile missed an import is never reused.
   - `invalidate()`, `remove()` and a changed `package.json` drop the reused transforms.
   - The language server and `kirana-style check` never reuse.
 - **Rationale:** Vite compiles the same modules for the client and again for the SSR build, and
@@ -1184,7 +1182,7 @@ the implementation tracker names its evidence.
   resolve every import again and drops the reused transforms
   ([10](./10-compiler-architecture.md#incremental-graphs)), and a module that missed an import is
   never reused, so it is on there too, where hosts sent unchanged modules again and each was a full
-  compile (149.6 µs against Panda's 0.8 µs, KF-063). The language server still never reuses: it
+  compile (149.6 µs against Panda's 0.8 µs). The language server still never reuses: it
   compiles what the editor holds as it changes.
 - **Elaborated in:** [10-compiler-architecture](./10-compiler-architecture.md#parallelism-and-cache),
   `research/compiler-algorithm.md` (P2).
@@ -1371,7 +1369,7 @@ the implementation tracker names its evidence.
 
 ### D-094 — A keyframes rule only code names needs the bundle to name it
 
-- **Status:** Accepted (2026-10-23). Extends D-086 from variable tokens to keyframes (KF-021).
+- **Status:** Accepted (2026-10-23). Extends D-086 from variable tokens to keyframes.
 - **Decision:** in a finished bundle, a keyframes rule that no rule reads, and that only a module's
   code names (an exported `keyframes()`), is written only when the bundle's chunks or other files still
   name it. The hosts collect `{prefix}f…` names beside `--{prefix}v…`; a later chunk that names one left
@@ -1386,8 +1384,8 @@ the implementation tracker names its evidence.
 
 ### D-095 — An argument that can only be a plain object is not a handle
 
-- **Status:** Accepted (2026-10-23). Narrows KRN-DYN-001's open-dynamic handle (KF-010). Amended
-  (2026-11-02, KF-085): a helper of the project's own that only ever builds an object is one too.
+- **Status:** Accepted (2026-10-23). Narrows KRN-DYN-001's open-dynamic handle. Amended
+  (2026-11-02): a helper of the project's own that only ever builds an object is one too.
 - **Decision:** a call to `Object.fromEntries`, `Object.assign`, `Object.create`, `JSON.parse` or
   `structuredClone` (a global, not a binding of the module), or a binding of one, is reported as
   `not-evaluable` where it reaches a `css()` or `cx()` argument or an `sx` value. So is a call the
@@ -1403,13 +1401,13 @@ the implementation tracker names its evidence.
   rejected without rejecting composition.
 - **Trade-off:** a helper that may return a handle on one path (`if (on) return a; return { … }`) is
   still taken for a handle, and so is one reached through an object or a namespace (`h.reveal()`).
-  Before KF-085 every helper of the author's own was: `css(reveal(…))` with a body the compiler
+  Before 2026-11-02 every helper of the author's own was: `css(reveal(…))` with a body the compiler
   could not fold compiled to a merge of an object, which crashed a server render.
 - **Elaborated in:** [09-dynamic-styles](./09-dynamic-styles.md).
 
 ### D-096 — Tools ask the compiler, as data, in one compile
 
-- **Status:** Accepted (2026-10-24). Answers KF-004, KF-011, KF-022 and KF-023.
+- **Status:** Accepted (2026-10-24). Answers consumer feedback.
 - **Decision:** `trace --format json` gives each entry as data (conditions by kind, target, recipe part,
   step) and answers several `file:line property` pairs in one run; `export --definitions` gives each
   exported style's and recipe part's entries; `Driver.trace()`, `Driver.export()` and
@@ -1429,7 +1427,7 @@ the implementation tracker names its evidence.
 
 ### D-097 — A path reads the nearest configuration above it
 
-- **Status:** Accepted (2026-10-24). Answers KF-003 and KF-016; amended 2026-10-29 for KF-069.
+- **Status:** Accepted (2026-10-24). Answers consumer feedback; amended 2026-10-29.
 - **Decision:** `kirana-style check`, `trace` and `export` group their paths by the nearest
   `kirana.config.*` above each, as TypeScript finds a `tsconfig.json`, falling back to the working
   directory's; `--config <file>` forces one. A host's Driver whose root has no configuration looks up
@@ -1450,7 +1448,7 @@ the implementation tracker names its evidence.
 
 ### D-098 — Two traps a port falls into are said
 
-- **Status:** Accepted (2026-10-24). Answers KF-014 and KF-017. Amended (2026-11-29, KF-149): a key
+- **Status:** Accepted (2026-10-24). Answers consumer feedback. Amended (2026-11-29): a key
   written with `&` under a target is the element's own state, without the info.
 - **Decision:** a pseudo-class nested under a `select` target is the `select-state-on-parent` info
   (KRN1304), suggesting the target form (`select.child("a:hover")`). When the element's own state is
@@ -1471,7 +1469,7 @@ the implementation tracker names its evidence.
   relation read, which cannot express it: under a target a read applies to the element carrying the
   style, and a reader carrying the anchor reads an outer instance (D-101). kirana-ui's field
   (`has-[>[data-slot=field-content]]:[&>[role=checkbox]]:mt-px`) meant the parent's state and had no
-  silent spelling (KF-149). `&` is nested CSS's word for the element the rule is written on, so it
+  silent spelling. `&` is nested CSS's word for the element the rule is written on, so it
   reads as meant; a self call (`select.self(…)`) would have added an API for one key.
 - **Trade-off:** a translate read from a custom property is not judged, so a runtime value that moves
   along the inline axis goes unreported; a swipe offset, the common case, is physical and right. Two
@@ -1481,7 +1479,7 @@ the implementation tracker names its evidence.
 
 ### D-099 — Steps between the scale's, and libraries that never meet
 
-- **Status:** Accepted (2026-10-24). Answers KF-013 and KF-015.
+- **Status:** Accepted (2026-10-24). Answers consumer feedback.
 - **Decision:** `@kirana-style/preset-scales` exports `spacing(n)`, a quarter of a rem per unit, which the
   evaluator folds like any imported pure function. `conditions.exclusiveAcross` takes one vocabulary per
   library, and two simple conditions that no vocabulary holds together, each named by one, are exclusive;
@@ -1499,19 +1497,19 @@ the implementation tracker names its evidence.
 
 ### D-100 — A component takes its caller's `sx`, and a workspace component hot-reloads
 
-- **Status:** Accepted (2026-10-24). Answers KF-019 and KF-020; amended 2026-11-03 for KF-089 and
-  2026-11-04 for KF-098.
+- **Status:** Accepted (2026-10-24). Answers consumer feedback; amended 2026-11-03 and
+  2026-11-04.
 - **Decision:** `useSx()` in `@kirana-style/core/vue` (now a runtime entry, with `vue` an optional peer)
   gives a component the caller's `:sx` as a class string and its other fallthrough attributes; the
   component turns `inheritAttrs` off and merges `[own, sx]` in its root's `:sx`. Svelte and Astro need
   no helper: the root writes `class={className} sx={own}`, and since D-122 the compiled binding merges
   the classes an element is given after its own handles, so the caller's class merges last with no
-  cast to `Sx` (amended 2026-11-04, KF-098; the form was `sx={[own, className]}`, which Svelte's
+  cast to `Sx` (amended 2026-11-04; the form was `sx={[own, className]}`, which Svelte's
   `ClassValue` did not type). The `class` and `style` of a spread written before the `sx` are given
-  too, in the order written (KF-098).
+  too, in the order written.
   The adapters' component `load` calls `addWatchFile` on the component. A template's `sx` on a
   component (Vue, Svelte, Astro) keeps the caller's removals in that class string, as a handle carries
-  them, so the component's merge applies them (KF-089).
+  them, so the component's merge applies them.
 - **Rationale:** Vue concatenated a caller's classes with the root's, so `<Button :sx="tall">` carried
   two classes per property and the stylesheet's order chose. The merge needs the app's prefix, which the
   root's compiled `:sx` already has, so the helper only moves the caller's classes there. Vite watches a
@@ -1519,19 +1517,19 @@ the implementation tracker names its evidence.
   workspace package's `.vue` file never reported a change.
 - **Trade-off:** a caller's removal (`{ padding: null }`, `"*": null`) crosses the component boundary
   only as tombstone classes: a component that lets Vue fall the class through, or spreads Svelte's
-  `class` onto an element, renders them on that element, where no rule matches them. Until KF-089 it did
+  `class` onto an element, renders them on that element, where no rule matches them. Until 2026-11-03 it did
   not cross at all (what fell through was the classes an element renders), so a port's override lost to
   the component's state entries for the property.
 - **Elaborated in:** [11-integrations](./11-integrations.md).
 
 ### D-101 — A parent read, and a reader that carries its own anchor
 
-- **Status:** Accepted (2026-10-24). Answers KF-018; amended 2026-10-29 for KF-054 and for KF-066.
+- **Status:** Accepted (2026-10-24). Answers consumer feedback; amended 2026-10-29.
 - **Decision:** a relation has a fourth read, `parent(condition?)`, compiled to
   `:where(.anchor[condition] > *)`: the reader is a child of the anchor. R3 accepts a `within` or
   `parent` read on an element that also carries the anchor, which can only mean an outer instance.
   R4 accepts an `after` or `before` read on such an element in the same way: another instance
-  beside it, which a part its caller repeats has only where it is used (KF-054).
+  beside it, which a part its caller repeats has only where it is used.
 - **Rationale:** shadcn/ui's FieldGroup tightens a group directly inside another
   (`*:data-[slot=field-group]:gap-4`); written as the group anchoring and reading its own relation, R3
   reported it, though `within` compiles to a strict ancestor and is well defined across component
@@ -1541,20 +1539,20 @@ the implementation tracker names its evidence.
 - **Trade-off:** in one tree, R3 can no longer catch an anchor put on the reader by mistake when the
   author meant a wrapper, nor R4 one meant for a sibling; R1 still reports a relation never anchored.
   A `within` or `parent` read with a state on such an element is the likeliest mistake (a form that
-  reads its own disabled state through its relation, KF-066), so it is reported as an info,
+  reads its own disabled state through its relation), so it is reported as an info,
   `relation-read-on-anchor`, which a nested group's stateless read does not meet.
 - **Elaborated in:** [06-authoring-api](./06-authoring-api.md),
   [08-conditions-and-cascade](./08-conditions-and-cascade.md).
 
 ### D-102 — Vocabularies read from code a library ships
 
-- **Status:** Accepted (2026-10-24). Amended 2026-11-04 for KF-099: Angular Primitives' host bindings;
-  2026-11-05 for KF-100: a binding's values from the type it reads; 2026-11-09 for KF-102: a part
-  has the states of what it composes; 2026-11-09 for KF-100 and KF-102: a state written both empty
-  and with a value has `any`, and what the portal writes with `setAttribute` is read; 2026-11-10 for
-  KF-115: Reka UI's `data-state` followed to its values, and a key for values that end alike;
-  2026-11-10 for KF-117: a Bits UI part has the states of every library component it renders, at any
-  depth, so a floating content has its floating layer's `side` and `align`; 2026-11-15 for KF-125:
+- **Status:** Accepted (2026-10-24). Amended 2026-11-04: Angular Primitives' host bindings;
+  2026-11-05: a binding's values from the type it reads; 2026-11-09: a part
+  has the states of what it composes; 2026-11-09: a state written both empty
+  and with a value has `any`, and what the portal writes with `setAttribute` is read; 2026-11-10:
+  Reka UI's `data-state` followed to its values, and a key for values that end alike;
+  2026-11-10: a Bits UI part has the states of every library component it renders, at any
+  depth, so a floating content has its floating layer's `side` and `align`; 2026-11-15:
   ui-sdk is read the same way, from each `definePrimitive` slot's `attrs` and `bind` in the shipped
   code, one vocabulary for its four frameworks, pinned exactly while it is a beta.
 - **Decision:** `@kirana-style/states` adds Reka UI, Bits UI and Angular Primitives, generated like the
@@ -1628,7 +1626,7 @@ the implementation tracker names its evidence.
 
 ### D-104 — A parent read ranks as a pseudo-class
 
-- **Status:** Accepted (2026-10-25). Answers KF-025.
+- **Status:** Accepted (2026-10-25). Answers consumer feedback.
 - **Decision:** a `parent()` read (D-101) is in ladder step 3's pseudo-class class, not the relation class.
 - **Rationale:** `parent()` replaced kirana-ui's raw `:where([data-slot="field-group"] > *)` keys, which
   rank as pseudo-classes; as a relation it tied with a style's `within()` read on the same property
@@ -1640,8 +1638,8 @@ the implementation tracker names its evidence.
 
 ### D-105 — Entries no element can match are left out
 
-- **Status:** Accepted (2026-10-25). Answers KF-030; amended 2026-10-26 for KF-036, 2026-10-27 for
-  KF-042 and 2026-10-29 for KF-044.
+- **Status:** Accepted (2026-10-25). Answers consumer feedback; amended 2026-10-26, 2026-10-27
+  and 2026-10-29.
 - **Decision:** an entry whose condition set holds two conditions the compiler proves exclusive (what
   `ambiguous-precedence` already proves of two sets) is not emitted; the key is the `unreachable-entry`
   info (KRN1305), except when only `conditions.exclusiveAcross` makes the pair exclusive, which is left
@@ -1652,21 +1650,21 @@ the implementation tracker names its evidence.
 - **Trade-off:** a key the author nests on purpose for a library that does set both (outside what the
   configuration declares) is still emitted; only what the compiler proves is left out. An info for
   each pair `exclusiveAcross` keeps apart reported the design itself (ten for kirana-ui's popup
-  slide, KF-036), so such pairs are pruned in silence; a typo in one vocabulary is then pruned
+  slide), so such pairs are pruned in silence; a typo in one vocabulary is then pruned
   silently too, and so is an attribute a component writes itself that a vocabulary also names (a
   sheet's `data-side`, Base UI's popups' too): the project lists such attributes in
-  `conditions.ownAttributes`, which the across rule never takes for a vocabulary's (KF-042). A
+  `conditions.ownAttributes`, which the across rule never takes for a vocabulary's. A
   warning for every pruned pair was the other answer, but it would report the design again, as
-  KF-036 found. The list is project-wide, so listing `data-side` for the sheet also took Base UI's
+  consumer feedback found. The list is project-wide, so listing `data-side` for the sheet also took Base UI's
   popups' side out of the vocabulary and kept their rules no element matches: `own("data-side")`
   claims it for one component's style instead, carried by its handle into every style built on it
-  (KRN-API-021, KF-044). A claim on a key was the other answer, but a key claimed in one place and
+  (KRN-API-021). A claim on a key was the other answer, but a key claimed in one place and
   plain in another would be two conditions with one selector.
 - **Elaborated in:** [08-conditions-and-cascade](./08-conditions-and-cascade.md).
 
 ### D-106 — A definition says how each entry was written
 
-- **Status:** Accepted (2026-10-25). Answers KF-027; narrows D-096's trade-off.
+- **Status:** Accepted (2026-10-25). Answers consumer feedback; narrows D-096's trade-off.
 - **Decision:** with `--definitions`, each entry also gives its `path`, the object keys from the top
   of the style object down to its value in the order they were written (a computed key as its
   condition, `select` target or token), and `written`, its value as the source spells it: a number,
@@ -1686,7 +1684,7 @@ the implementation tracker names its evidence.
 ### D-107 — Registry items in Kirana's own format, with a lockfile
 
 - **Status:** Accepted (2026-10-25). For kirana-ui's installer; the format third-party registries
-  use too. Amended 2026-10-29 for KF-050, 2026-11-15 for KF-120.
+  use too. Amended 2026-10-29 and 2026-11-15.
 - **Decision:** a registry item is one JSON document of Kirana's own (KRN-DX-021): its style modules
   as written, one source for every framework, and its markup per framework and base, which
   installation flattens for the project's design. Registries are URL templates by namespace, with
@@ -1723,8 +1721,8 @@ the implementation tracker names its evidence.
 
 ### D-108 — Installed files name each other through the project's aliases
 
-- **Status:** Accepted (2026-10-25). For `kirana-style ui add`. Amended 2026-11-24 for KF-136,
-  2026-12-03 for KF-165, 2026-12-04 for KF-176, and 2026-12-08 for KF-182.
+- **Status:** Accepted (2026-10-25). For `kirana-style ui add`. Amended 2026-11-24,
+  2026-12-03, 2026-12-04 and 2026-12-08.
 - **Decision:** a registry file names another installed file as `@/registry/<type>/<path>`, its
   type and path exactly as the item lists that file. Installation rewrites the prefix to the
   project's alias for the type (`ui.aliases`, defaulting to shadcn/ui's `@/components/ui`, `@/lib`,
@@ -1734,7 +1732,7 @@ the implementation tracker names its evidence.
   unless told to overwrite. A file the project has not changed is not one: a file of an installed
   item whose text is what the lockfile says was written, or that code laid out otherwise, is
   replaced (`+`) as `update` replaces it, so placing an item again for another base asks for no
-  `--overwrite` (KF-182, where a project that had changed nothing saw 23 files marked `!`). A file whose code is the same with other formatting is kept as the
+  `--overwrite` (where a project that had changed nothing saw 23 files marked `!`). A file whose code is the same with other formatting is kept as the
   project has it and said apart (`~`, not `!`): Kirana compares a canonical form of the code, its
   tokens without whitespace and comments and with what formatters choose freely written one way
   (quotes, semicolons, trailing commas, optional parentheses, JSX text as React reads it, import
@@ -1742,34 +1740,34 @@ the implementation tracker names its evidence.
   other file byte for byte. The lockfile records the hash of that form beside the other two
   (`code`), so `update`, `diff` and `remove` read a reformatted file as installed. Once they have
   written, `init`, `add`, `update` and `preset` run the project's formatter on the files they
-  wrote or edited (`update` and `preset` since KF-181, which found a project failing its
+  wrote or edited (`update` and `preset` since 2026-12-07, when a project was found failing its
   `format:check` after `ui preset`): the one
   it lists (Vite+, Biome, Oxfmt, Prettier, the first found), installed under `node_modules`, run
   by its package manager on those files, else its `format` script; a formatter listed and not
   installed is named instead, and `--no-format` skips it. The formatter is looked for in the
   project, the app it installs from, then the root of the workspace they are in, and run from where
-  it is found; none found is said (KF-176). A file the formatter only laid out
-  otherwise is recorded as the project has it (KF-165).
+  it is found; none found is said. A file the formatter only laid out
+  otherwise is recorded as the project has it.
 - **Rationale:** a registry cannot know a project's layout, and a project already says it once, in
   its `paths`; reading it there keeps one source and makes the written imports resolve as the
   project's own do. Naming a file by its type and path keeps the import tied to the file the item
   carries, so the installer can check that every such import is installed. Refusing before writing
   anything leaves a project whole: half an item is worse than none. A project's formatter rewrites
   the files it installs, on save or before a commit, and a refusal over that taught one project to
-  pass `--overwrite` every time, which would also replace a real edit (KF-136). Comparing a form
+  pass `--overwrite` every time, which would also replace a real edit. Comparing a form
   Kirana computes itself, in the registry package, needs no formatter to be installed, configured
   or run, gives every command the same answer offline, and is the same whichever formatter the
   project uses. Running the project's formatter on what is written instead would spawn it on every
   command that compares, depend on its configuration matching the editor's, and still fail where
   the project formats in a way Kirana does not run. That holds for comparing, which every command
-  does; running the formatter once on what `init` and `add` just wrote is another use (KF-165): a
+  does; running the formatter once on what `init` and `add` just wrote is another use: a
   new project otherwise fails its own `format:check`, and a reader told nothing concludes that the
   installed files must not be formatted. Running a binary already installed, on the files written
   alone, keeps it from fetching a package (`npx` would) or touching the rest of the project, and a
   formatter that fails leaves the files as written, so it never stops an install. A monorepo lists
   its formatter once, at the workspace's root, with the configuration it runs with, so looking
   only in the package and the app skipped it in the common layout, and silently: a reader told
-  nothing again concluded the files were not to be formatted (KF-176). Printing the code with Oxc's codegen through
+  nothing again concluded the files were not to be formatted. Printing the code with Oxc's codegen through
   the native engine would cover scripts only, add a dependency and a napi export, and change the
   recorded hashes with every Oxc release.
 - **Trade-off:** a project without `paths` for its aliases must add them (the message says which),
@@ -1801,11 +1799,11 @@ the implementation tracker names its evidence.
   run time in its entry, one line, since HTML cannot take `sx`. A layout the installer cannot edit
   safely is printed as a step to do by hand. Nuxt writes the document itself, from the `<Html>` a
   Vue component renders, so that component takes the attributes and `:sx` (one added to `app.vue`
-  where none renders it, KF-112); SvelteKit's `app.html` is static and Svelte has no
-  `<svelte:html>`, so a server hook `init` writes adds the classes to every rendered page (KF-113).
+  where none renders it); SvelteKit's `app.html` is static and Svelte has no
+  `<svelte:html>`, so a server hook `init` writes adds the classes to every rendered page.
   The Angular CLI takes global stylesheets in `angular.json`'s `styles`, not from a script, and its
   builders (D-068) compile every module but the entry: there the stylesheets are listed after
-  Kirana's, and the classes are set in a module the entry imports (KF-131).
+  Kirana's, and the classes are set in a module the entry imports.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md).
 
 ### D-110 — Registries ship their flattenings, a design system describes its axes
@@ -1830,7 +1828,7 @@ the implementation tracker names its evidence.
   flattening installs every style compiled, which is correct and larger. A preset's rules between
   axes (Kirana UI's square corners for Lyra) are the design system's site's to apply when it makes a
   code; the installer decodes what the code says.
-- **Amended (2026-10-31, KF-080):** an item may also carry `flattened.axes`: for each other axis,
+- **Amended (2026-10-31):** an item may also carry `flattened.axes`: for each other axis,
   each value's build of the files that read that axis alone, each replacing the item's file of the
   same type and path. Installation takes each axis's build for the project's value, beside the style
   build, so a design system's colours, fonts and radius install as the project chose them, and the
@@ -1842,13 +1840,13 @@ the implementation tracker names its evidence.
   `update` and `preset` place items again from the settings, so a choice made for one install would
   be undone by the next; the setting is the one place. Icons stay the project's one library either
   way.
-- **Amended (2026-11-29, KF-147):** a build may be empty, so `styles` can hold what only a project
+- **Amended (2026-11-29):** a build may be empty, so `styles` can hold what only a project
   keeping every design installs (a module naming every design, every base's state keys) while a
   project keeping one installs nothing there. And `flattened.bases` holds the files built for each
   base alone: beside the build for the project's value and base when the item flattens for an axis,
   in place of `styles` when it flattens for none, so a file that differs by base alone is written
   once per base, not once per value and base. With `ui.allDesigns` neither applies.
-- **Amended (2026-11-29, KF-151):** a base on several frameworks has markup that reads different
+- **Amended (2026-11-29):** a base on several frameworks has markup that reads different
   parts of one style module, so a build or a `bases` entry may be keyed `<framework>/<base>`
   (`react/kirana`), taken before the base's own key by a project on that framework. The plain key
   stays the fallback, so a registry that writes none keeps working, and a project on a framework the
@@ -1858,20 +1856,20 @@ the implementation tracker names its evidence.
 
 ### D-111 — The registry runs on its own, and init leaves a project that can run it
 
-- **Status:** Accepted (2026-10-26). Answers KF-035; keeps D-103. Amended 2026-11-09 for KF-108:
-  `--template` also takes a registry's template or an archive's URL. Amended 2026-11-23 for KF-134:
+- **Status:** Accepted (2026-10-26). Answers consumer feedback; keeps D-103. Amended 2026-11-09:
+  `--template` also takes a registry's template or an archive's URL. Amended 2026-11-23:
   a template and a base name their runtime, and `init` and `add` refuse a mismatch. Amended
-  2026-11-25 for KF-137: `init` refuses flags its preset disagrees with, and a template of another
+  2026-11-25: `init` refuses flags its preset disagrees with, and a template of another
   framework than it records; `init` and `ui preset` refuse a code or flag for another framework than
-  the project's. Amended 2026-11-29 for KF-150: `init --template` knows Deno, and a failed install
-  says how to go on. Amended 2026-11-29 for KF-153: a template's README names the installing
+  the project's. Amended 2026-11-29: `init --template` knows Deno, and a failed install
+  says how to go on. Amended 2026-11-29: a template's README names the installing
   package manager's commands through placeholders.
 - **Decision:** `@kirana-style/registry` has one bin, `kirana-style-ui`, which runs its own `main`, so
   `npx @kirana-style/registry init --template vite-react my-app` starts from an empty folder. The
   `kirana-style` CLI still runs the project's copy (D-103). `ui init` installs Kirana's packages,
   the registry among them, at its own release with the package manager's exact flag; a named import
   it adds joins an existing import of the module; the check after writing leaves out
-  `relation-unused` for a design system's own relations; the help lists every option. Since KF-108,
+  `relation-unused` for a design system's own relations; the help lists every option. Since 2026-11-09,
   `--template @acme/<name>` starts from a registry's template, listed in its `templates/index.json`
   beside its index, and any other value that is not an example's name from a template's archive by
   URL or path. The archive says what `init` fills in: `"packageManager": "{packageManager}"` in its
@@ -1882,7 +1880,7 @@ the implementation tracker names its evidence.
   --template …` could not run in an empty folder (the CLI needs the project's registry), that the
   project it made could not run `kirana-style ui` by itself, that `kirana-style` was added as
   `^0.3.3` beside exact `@kirana-style/*` packages, and that every new project printed a
-  `relation-unused` warning no build reports. KF-108: kirana-ui composes project skeletons (an app,
+  `relation-unused` warning no build reports. Later feedback: kirana-ui composes project skeletons (an app,
   its tooling, a Turborepo or Vite+ workspace) and its Get Code wrote three commands (`giget`, the
   install, `init` in `apps/web`) where shadcn/ui's `init --template` is one. The placeholder, not a
   field left out for `init` to add, because `init` cannot tell a project that needs the field (a
@@ -1894,7 +1892,7 @@ the implementation tracker names its evidence.
   registry client in every project's compiler install. A template's archive opened with `giget`
   keeps `{packageManager}` as written; a registry that serves `giget` too packs one per package
   manager under `files`.
-- **Amended (2026-11-23, KF-134):** a registry says which runtime, a major of a framework only some
+- **Amended (2026-11-23):** a registry says which runtime, a major of a framework only some
   templates and bases run on (Solid 2), each needs: a template entry its `framework` and `runtime`,
   the registry's index `requires`, per framework and base (`{ solid: { uisdk: "solid2" } }`), a base
   it leaves out being on the framework's default. `init --template` reads the template (its entry,
@@ -1905,7 +1903,7 @@ the implementation tracker names its evidence.
   kirana-ui's catalog already does (`RUNTIMES`, `BASE_RUNTIMES`); comparing a project's listed range
   with a required one would need range intersection over `catalog:`, `workspace:` and `latest`, and a
   template entry would have to list its packages for `init` to name one that fits. Kirana tells a
-  project's runtime apart for Solid only (`@solidjs/web`, or `solid-js` from 2 on; KF-129), so every
+  project's runtime apart for Solid only (`@solidjs/web`, or `solid-js` from 2 on), so every
   check needs both sides known: a project or a template whose runtime nothing says, or an index
   whose `requires` does not name the framework, is not checked, and an index without the field
   installs as before. In the index, not each item, for `defaultBase`'s reason: a base runs on one
@@ -1913,7 +1911,7 @@ the implementation tracker names its evidence.
   Trade-off: a framework other than Solid is checked on templates alone, by the names its registry
   writes; `ui preset` changing a project's base does not check it (its items are placed again from
   the lockfile); a workspace package that lists its framework as a peer only is not checked.
-- **Amended (2026-11-25, KF-137):** a preset code that carries a framework or a base wins over
+- **Amended (2026-11-25):** a preset code that carries a framework or a base wins over
   nothing silently. `init` with a `--framework` or `--base` naming another than the code carries
   stops with exit 2 before writing anything, naming both and the two ways out (a code for the
   flags' framework and base, or no flag); a flag that agrees, or names what the code leaves open, is
@@ -1929,7 +1927,7 @@ the implementation tracker names its evidence.
   flag for another with exit 2, nothing written. Trade-off: a project whose packages name no
   framework or two (a workspace's root, an Astro site with islands of two) is not checked, and a
   project moving to another framework edits `ui.framework` and its packages by hand first.
-- **Amended (2026-11-29, KF-150):** the package manager running `init` is read from
+- **Amended (2026-11-29):** the package manager running `init` is read from
   `npm_config_user_agent`, which `deno run npm:` sets to `deno/<version>` as the others set theirs,
   else from `Deno.version` when Deno runs it without one; so `{packageManager}` becomes
   `deno@<version>`, `files` takes a `deno` archive and the template installs with `deno install`.
@@ -1944,22 +1942,22 @@ the implementation tracker names its evidence.
   `pnpm approve-builds` reads them, rather than from the install's output, which streams to the
   terminal as it runs and is not kept. Trade-off: the line is written for a POSIX shell (quoted
   with `'`), so on Windows `cmd` a path with spaces needs its quotes changed.
-- **Amended (2026-11-29, KF-153):** a template's README says how to run the project, which differs
+- **Amended (2026-11-29):** a template's README says how to run the project, which differs
   per package manager, and the only way to say it in the reader's words was an archive per manager.
   `init --template` now fills `{manager}`, `{run}`, `{exec}` and `{dlx}` in the root `README.md`, or
   in the files `kirana-template.substitute` lists, from the manager that installs the template, as
   it fills `{packageManager}` in `package.json`. Only those files are read: a placeholder anywhere
   else stays as written, so code that happens to hold `{run}` is never touched.
-- **Amended (2026-12-04, KF-174):** a template's page could import only what `init` writes (the
+- **Amended (2026-12-04):** a template's page could import only what `init` writes (the
   design system's tokens and scales), never a component, since components came with a later `ui add`:
   a registry's starter drew its buttons by hand where the registry has Button. `kirana-template.items`
   names the items its files import, and `init` adds them in the same plan as the design system, so
   they follow the chosen style and are formatted and recorded with it. A bare name is the template's
   registry's, the registry it is published with. An item the index does not list for the framework
-  and base is refused before anything is written, as a template on the wrong runtime is (KF-134).
+  and base is refused before anything is written, as a template on the wrong runtime is.
   Trade-off: an item from another registry, or from a registry whose index cannot be read, is
   checked only when the plan reads it, after the template is written.
-- **Amended (2026-12-06, KF-180):** a file only some projects want (a CI workflow, an editor's
+- **Amended (2026-12-06):** a file only some projects want (a CI workflow, an editor's
   settings) needed an archive per combination, doubling a registry's archives with each one; kirana-ui
   already serves 319. `kirana-template.options` declares options by name and the files each writes,
   packed in the one archive, and `init --template … --with <name>` writes them; an option not asked
@@ -1972,7 +1970,7 @@ the implementation tracker names its evidence.
 
 ### D-112 — A relation may be read where its anchor is not installed
 
-- **Status:** Accepted (2026-10-27). Answers KF-037. Amended 2026-10-29 for KF-067: `optional` covers
+- **Status:** Accepted (2026-10-27). Answers consumer feedback. Amended 2026-10-29: `optional` covers
   an anchor without its readers too.
 - **Decision:** `relation(name, { optional: true })` declares a relation whose readers may be installed
   without the component that applies its anchor. R1 (`relation-without-anchor`) leaves its reads alone;
@@ -1994,8 +1992,8 @@ the implementation tracker names its evidence.
 
 ### D-113 — The browser engine is the WASI build with an in-memory project
 
-- **Status:** Accepted (2026-10-28). Answers KF-056 and KF-057; amended 2026-10-29 for KF-065 and
-  2026-11-26 for KF-145.
+- **Status:** Accepted (2026-10-28). Answers consumer feedback; amended 2026-10-29 and
+  2026-11-26.
 - **Decision:** the engine runs in a browser as the `wasm32-wasip1-threads` build (D-055) whose
   browser loader mounts an in-memory file system (napi-rs's `wasm.browser.fs`), published as
   `@kirana-style/compiler-browser`: no `cpu` field, its loader, worker, runtime packages and the
@@ -2010,7 +2008,7 @@ the implementation tracker names its evidence.
   so a web editor shows the summary, the code lens and hovers the desktop editors show. A
   project's `production()` compiles its files in a dense session of its own (D-084), as a build
   starts one, and gives their code and the finished stylesheet (D-086) as the build writes them;
-  the project's own session keeps the readable names `transform` and `stylesheet` give (KF-145). CI serves the
+  the project's own session keeps the readable names `transform` and `stylesheet` give. CI serves the
   packed tarball to Chromium from a cross-origin-isolated page and requires its output, the
   summaries among it, to match the native engine's byte for byte. No `wasm32-unknown-unknown` build
   (KRN-CMP-012).
@@ -2028,13 +2026,13 @@ the implementation tracker names its evidence.
 
 ### D-114 — Ladder tiers as sub-layers, opt-in
 
-- **Status:** Accepted (2026-10-29). Answers KF-052's first step.
+- **Status:** Accepted (2026-10-29). Takes the first step towards a stylesheet split by route, which consumer feedback asked for.
 - **Decision:** with `layers.tiers: true`, `kirana.atoms` holds one sub-layer per tier of the
   precedence ladder (an atom's condition set's rank, its breadth and its property rank), declared in
   ladder order by one statement at the layer's start (`@layer t0, t1, …`). Atoms within a tier keep
   their ladder order, and rules merge within a tier only. `kirana.contextual` stays whole. Off by
   default: the output is unchanged unless a project turns it on.
-- **Rationale:** a stylesheet split by route or chunk (KF-052's option A) can load its parts in any
+- **Rationale:** a stylesheet split by route or chunk (the split consumer feedback proposed) can load its parts in any
   order, and an atom then outranks another by its place in a file. Under layers, the order statement
   ranks the tiers wherever their rules sit. Kirana refuses `!important`, so layer order alone
   decides. Measured on 2026-10-29: the docs site renders the same with tiers on all 119 routes in
@@ -2052,7 +2050,7 @@ the implementation tracker names its evidence.
 
 ### D-115 — A grammar names a design system's conditions and handles
 
-- **Status:** Accepted (2026-10-30). Answers KF-076's fifth and sixth findings and KF-078.
+- **Status:** Accepted (2026-10-30). Answers consumer feedback on `migrate tailwind` against a design system.
 - **Decision:** a utility grammar's variant is a condition key or an export holding one,
   `{ module, export, path? }`, read as an import reads it, as a scale names its source.
   `utilities.handles` maps a utility name to an exported style handle in the same shape (the
@@ -2103,7 +2101,7 @@ the implementation tracker names its evidence.
   reader had to open the file to see what the span covered. Oxc's handler is already compiled into
   the engine (the parser depends on it), so the frame costs no dependency, matches the lint output
   a project running Oxlint sees beside it, and reads one file's line index once for all of its
-  reports (KF-028).
+  reports.
 - **Trade-off:** the frame prints whole lines, so a line over a thousand bytes, the span's own or
   one beside it, is left out and the location follows the message instead (minified or generated
   code). A span over more than six lines is underlined on its first line, which hides how far it
@@ -2128,7 +2126,7 @@ the implementation tracker names its evidence.
   else its depth, else a default) needs the browser to pick the first one an element set. A
   variable token's default resolves on `:root` (KRN-TOK-004), so a default that reads another token
   sees the root's value, not the element's; `firstThatWorks()` picks by what the browser parses,
-  not by what is set. Kirana UI wrote the custom properties and the chain by hand (KF-081), which
+  not by what is set. Kirana UI wrote the custom properties and the chain by hand, which
   gave up typing, hashing and the unused-token check. A token with a value never falls back, so a
   chain that starts with one is dead past it and is refused (`invalid-fallback`).
 - **Trade-off:** the knobs must be declared `{ syntax: "*" }` with no value, which neither
@@ -2154,7 +2152,7 @@ the implementation tracker names its evidence.
     anchor or class. Kirana compiles it for the answer without recording it, once a session and again
     after an edit. A module whose exports, evaluated for the import, defined a variable token,
     keyframes, a position-try fallback, a view transition, a counter style or a relation acts without
-    that compile (KF-092): its definitions go into the build. An installed package the application
+    that compile: its definitions go into the build. An installed package the application
     does not compile adds nothing.
 
   A component's script block (`Card.vue.setup.ts`) keeps every import: its template reads bindings
@@ -2177,7 +2175,7 @@ the implementation tracker names its evidence.
   author's and stays, as does one read only in a type. The compiled module no longer names the modules
   dropped from it, so a host that walks imports finds them through the transform's `dependencies`
   (the plugins register those for their watchers already).
-- **Amended (2026-11-29, KF-146):** the code a style was written from goes too. A top-level
+- **Amended (2026-11-29):** the code a style was written from goes too. A top-level
   `const` that is not exported, holds no compiled style, and is read only inside folded code or inside
   another such declaration is removed when its initializers only build values: the syntax above, or a
   call of a project function the evaluator applied at build time, which lowers only a single `return`
@@ -2191,7 +2189,7 @@ the implementation tracker names its evidence.
 
 ### D-119 — A component's physical side that beats a caller's logical one is reported
 
-- **Status:** Accepted (2026-11-02). Answers KF-083 without changing the merge.
+- **Status:** Accepted (2026-11-02). Answers consumer feedback without changing the merge.
 - **Decision:** a project component that writes `sx={[…, sx]}` with its own `sx` prop on an element
   exports the handle of what comes before `sx` there, when the build knows it (`Exports::sx_roots`). A
   caller's `<Card sx={…}>` whose value the build knows is merged after it, and every logical and
@@ -2200,9 +2198,9 @@ the implementation tracker names its evidence.
   component and the sides: `Card sets padding-top and padding-bottom on the element it applies sx to,
   and they win over padding-block-start and padding-block-end here`. A pair the caller wins, or one
   within either side, is not this report.
-- **Rationale:** KF-083 asked for `paddingBlock: { "*": null }` to remove a component's `paddingTop`
+- **Rationale:** consumer feedback asked for `paddingBlock: { "*": null }` to remove a component's `paddingTop`
   and `paddingBottom`, as `padding` does. One logical axis keeps to what it names because which physical
-  sides it is depends on the writing mode (08, KF-076): in vertical text the block axis is left and
+  sides it is depends on the writing mode (08): in vertical text the block axis is left and
   right. So the merge stays, and the override that silently loses is reported where it is written,
   where the fix is (set the physical sides, as the component does).
 - **Trade-off:** only a component whose root styles before `sx` are known at build time, imported
@@ -2276,7 +2274,7 @@ the implementation tracker names its evidence.
 
 ### D-122 — A class an element is given merges after its own `sx`
 
-- **Status:** Accepted (2026-11-03). Amends KRN-API-014. Answers KF-091.
+- **Status:** Accepted (2026-11-03). Amends KRN-API-014. Answers consumer feedback.
 - **Decision:** when `sx` compiles on a host element that is also given a class (`className` or
   `class`, as an attribute or through a spread), the runtime merges that class per entry after the
   element's own `sx`, as a caller's `sx`: where both set a key, the given class wins, and the
@@ -2285,7 +2283,7 @@ the implementation tracker names its evidence.
 - **Rationale:** a class an element is given comes from outside it: a headless library's render
   prop hands the outer part's classes to the element it renders (`<ButtonGroupText render={<Label />}>`),
   and `{...styleProps(…)}` hands a caller's. Vue already treats a given `class` as the caller's `sx`
-  (`useSx`), which wins, so the same port rendered two ways (KF-091); shadcn/ui's components write
+  (`useSx`), which wins, so the same port rendered two ways; shadcn/ui's components write
   `cn(own, className)`, which lets the given class win too. Before, the given class merged first,
   so the element's own `sx` won, and the Tailwind codemod had to pass `className` last through
   `styleProps` to keep the original's result.
@@ -2299,7 +2297,7 @@ the implementation tracker names its evidence.
 - **Status:** Accepted (2026-11-03). Option 3 of the allocator study.
 - **Decision:** every native engine (`kirana_napi`, which every host loads) allocates with mimalloc,
   with local-dynamic TLS on Linux, since the engine is loaded with `dlopen` (on musl from the start,
-  on glibc since KF-118). On Linux it is built
+  on glibc since 2026-11-11). On Linux it is built
   with arenas committed on demand (`MI_DEFAULT_ARENA_EAGER_COMMIT=0`, passed by
   `scripts/build-native.ts` in `CFLAGS_<target>`). A `Compiler` session has `releaseMemory()`
   (`mi_collect(true)`, for the whole process), and each long session calls it once it goes idle: the Driver a second after
@@ -2327,7 +2325,7 @@ the implementation tracker names its evidence.
   for its target (the runner's gcc against napi's glibc 2.17 sysroot for gnu, `zig cc` for musl,
   Apple's clang, MSVC on both Windows targets), and the `.node` grows by about 146 KB (+1.1 %, 47 KB gzipped).
   Local-dynamic TLS costs a compile 1 to 3 % against initial-exec, which glibc engines used until
-  KF-118: initial-exec marked the engine `STATIC_TLS`, its 952-byte TLS block took most of the
+  2026-11-11: initial-exec marked the engine `STATIC_TLS`, its 952-byte TLS block took most of the
   1,664 bytes glibc keeps for libraries loaded late, and a second engine in the process failed to
   load. `scripts/build-native.ts` fails a Linux engine marked `STATIC_TLS`.
 - **Elaborated in:** [10-compiler-architecture](./10-compiler-architecture.md#bindings),
@@ -2345,7 +2343,7 @@ the implementation tracker names its evidence.
   first, so the hover and the hints a keystroke is followed by are answered before the project is
   checked again, whether they arrived with the change or a few milliseconds behind it; a client
   that never pauses gets them after 250 ms at the latest. A request is never dropped or reordered.
-  The in-process path (`Server::notification`, which the browser's serial server uses, KF-065)
+  The in-process path (`Server::notification`, which the browser's serial server uses)
   publishes after each notification, as before. The server stays single-threaded.
 - **Rationale:** an editor sends a change, a hover, the hints and the lenses in one burst per
   keystroke, and the server took them one at a time, checking the whole project and publishing its
@@ -2383,7 +2381,7 @@ the implementation tracker names its evidence.
 ### D-126 — An icon with no package for the framework is written inline from its library's data
 
 - **Status:** Accepted (2026-11-06). The maintainer's choice, for kirana-ui on Svelte, Solid and
-  Angular (KRN-DX-033). Amended 2026-11-29 for KF-148: Lucide on Angular from `@lucide/angular`, a
+  Angular (KRN-DX-033). Amended 2026-11-29: Lucide on Angular from `@lucide/angular`, a
   part drawn on its host, and placeholders named at run time.
 - **Decision:** an icon placeholder becomes the icon library's own component where the library
   publishes a maintained package for the framework (Lucide and Tabler everywhere but Angular,
@@ -2400,7 +2398,7 @@ the implementation tracker names its evidence.
   the placeholder already is keeps it the flex item and the target of `[sx]`, with no `imports`
   array to edit. Pinning the data's version makes an install reproducible; the notice keeps the
   licences' terms.
-- **Amendment (KF-148):** on Angular, Lucide's icon is `@lucide/angular`'s component on the `<svg>`
+- **Amendment:** on Angular, Lucide's icon is `@lucide/angular`'s component on the `<svg>`
   itself (`<svg lucideSearch>`, joining the component's `imports`), checked against the package's
   declarations at a pinned version as the icons are read, and inline for an icon it lacks. Tabler's
   and Hugeicons' Angular packages stay unused: each renders an element of its own in the `<svg>`'s
@@ -2421,13 +2419,13 @@ the implementation tracker names its evidence.
   install; it is left to the placeholder directive only in an item that keeps it. Inline icons are
   bytes in the project's source, not a shared package. A project on an older `@lucide/angular` than
   the pinned one can lack an icon the check found.
-- **Amendment (2026-12-08, KF-184):** a page of icons was one request per icon, all at once, and one
+- **Amendment (2026-12-08):** a page of icons was one request per icon, all at once, and one
   dropped request would fail the install. Requests now run eight at a time, each answer and its body
   within one deadline, and a request that met a network error, a timeout, a 429 or a 5xx is made
   again, three attempts in all with a growing wait; a 404 is an answer and is not. The body is raced
   against the deadline as well, so a body that stops arriving fails whatever the `fetch` does with
   its signal. Trade-off: an install whose network is down now fails after the retries, a second and
-  a half later than before. KF-184's stall itself (an install idle for minutes after `check:
+  a half later than before. The reported stall itself (an install idle for minutes after `check:
   kirana-style check on 156 file(s)`, with connections to jsDelivr open) was not reproduced: idle
   pooled connections do not keep Bun or Node running, and a stalled body was already aborted.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md#component-registry).
@@ -2435,7 +2433,7 @@ the implementation tracker names its evidence.
 ### D-127 — `ui build` builds a registry from a source that names its files
 
 - **Status:** Accepted (2026-11-06). The maintainer's choice: grown from Kirana UI's own builder
-  (KRN-DX-034). Amended 2026-11-20 for KF-130.
+  (KRN-DX-034). Amended 2026-11-20.
 - **Decision:** a registry's source is `registry.json`, the item schema's items with each file named
   by where it is read from in place of its content. `ui build` reads each file, writes its imports
   of the registry's files as `@/registry/<type>/<path>`, takes its packages and the items it needs
@@ -2445,12 +2443,12 @@ the implementation tracker names its evidence.
   range is asked per framework and base for a base's files (`versions(name, { framework, base })`),
   read from `bases/<framework>-<base>/package.json` when it names the package, else from the
   registry's; a package the item's shared files import is the item's when every base takes one
-  range, else each base's (KF-130).
+  range, else each base's.
 - **Rationale:** a registry author writes components, not JSON with their source escaped into it,
   and the imports between files, the dependencies and the hashes are exactly what goes stale when
   written by hand. Kirana UI had grown this in its builder; the generic part belongs with the
   format. One range per package named `solid-sonner` 0.3 in every Solid item, so Kirana UI's Solid 2
-  base would have installed a Solid 1 package (KF-130). The item format already had dependencies per
+  base would have installed a Solid 1 package. The item format already had dependencies per
   base, which `add` installs over the item's, so the documents keep their shape: a registry with no
   base `package.json`, an item built before, and a callback that reads the name alone build and
   install as before.
@@ -2478,7 +2476,7 @@ the implementation tracker names its evidence.
 
 ### D-129 — In a workspace, `ui` installs into a package the app names
 
-- **Status:** Accepted (2026-11-09) (KF-108, KF-111, KRN-DX-026, KRN-DX-029).
+- **Status:** Accepted (2026-11-09) (KRN-DX-026, KRN-DX-029).
 - **Decision:** an app's `kirana.config` may say `ui: { workspace: "../../packages/ui" }`, a package
   of its workspace from the configuration's directory; `ui init --workspace packages/ui`, run in the
   app with the folder from the workspace's root, writes it. Every `ui` command run in the app then
@@ -2500,7 +2498,7 @@ the implementation tracker names its evidence.
   there and one package can serve several apps. The app's build still compiles the package's files
   with the app's configuration, one per build; spreading the same design-system configuration in
   both keeps the two readings equal without a configuration per file.
-- **Amended (2026-12-08, KF-183):** the app's `paths` went into the first tsconfig with compiler
+- **Amended (2026-12-08):** the app's `paths` went into the first tsconfig with compiler
   options, which in a Nuxt app is `.nuxt/tsconfig.app.json`: `nuxt prepare` writes it again without
   the entry, and `nuxt typecheck` then failed on every import of the package. `init` never edits a
   tsconfig under a folder a framework generates (`.nuxt`, `.svelte-kit`, `.astro`, `.output`,
@@ -2517,7 +2515,7 @@ the implementation tracker names its evidence.
 
 ### D-130 — A library that publishes its vocabulary is read from its data, and a configuration lists vocabularies
 
-- **Status:** Accepted (2026-11-15) (KF-119, KF-121).
+- **Status:** Accepted (2026-11-15).
 - **Decision:** `@kirana-style/states/kirana-ui` is generated by `gen-states.ts` from the data Kirana UI
   Primitives publishes, `@kirana-ui/vocabulary`'s `vocabulary.json` (format `version: 1`), pinned
   exactly as a development dependency: no reading of the library's code, and no generator rule of
@@ -2532,7 +2530,7 @@ the implementation tracker names its evidence.
   capitalised exports as its components, so a library's own keys module in this shape
   (`@kirana-ui/vocabulary/keys`) works as one.
 - **Rationale:** every generator that reads a library's declarations or code has missed what they
-  do not say (KF-032, KF-087, KF-115, KF-117, KF-102). A library that generates its vocabulary from
+  do not say. A library that generates its vocabulary from
   the definitions its parts run on states it whole, exclusivity included, so the reading becomes
   a copy with a test. The dependency points from Kirana to the library, at Kirana's build, so the
   library never depends on Kirana. Two vocabularies that share attribute names (Kirana UI writes
@@ -2595,7 +2593,7 @@ the implementation tracker names its evidence.
 - **Rationale:** the condition's text is its identity. `@kirana-style/preset-scales` spells breakpoints
   `(width >= 40rem)`, a project's own tokens often `(min-width: 40rem)`, and the two were two conditions:
   merged, both entries stayed, tied on the ladder (same class, same width) and the tie-break chose,
-  silently. A consumer's search dialog kept the registry's narrow width this way (KF-175). In one form
+  silently. A consumer's search dialog kept the registry's narrow width this way. In one form
   the later entry replaces the earlier, as with one spelling.
 - **Trade-off:** development output now writes a `min-width` query in range syntax, which the minified
   output already did (D-044), and the class names of those atoms change. Range syntax is within the
@@ -2616,8 +2614,7 @@ the implementation tracker names its evidence.
 - **Rationale:** a custom property whose value holds `var()` is resolved on the element that declares
   it and inherited as a finished value. A token built from another (`alpha.primary80` from
   `theme.primary`) is declared on `:root`, so a theme lower down that changed `primary` left it the
-  page's: in a consumer's cards, the button's hover turned the page's near white under a pale label
-  (KF-177). Writing each mix where it is read would fix one registry, not a project's own derived
+  page's: in a consumer's cards, the button's hover turned the page's near white under a pale label. Writing each mix where it is read would fix one registry, not a project's own derived
   tokens; the compiler holds every token's value and so the graph.
 - **Trade-off:** a theme costs one declaration more per token built from what it overrides (per mode
   for a mode pair), and only for tokens the stylesheet writes; a theme on a token nothing reads costs

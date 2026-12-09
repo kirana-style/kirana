@@ -143,7 +143,7 @@ What the utility surface refuses, because a string cannot say it, an object can:
 - **tailwind-merge's pair deletion in a `cva`**: an option setting a size alone (`text-[0.8rem]`) over
   a base `text-sm` removes the base's paired line height (`lineHeight: null`), as `cn()` deleted the
   whole base utility.
-- **composed utilities, resolved where nothing else composes** (KF-076): Tailwind's layers
+- **composed utilities, resolved where nothing else composes**: Tailwind's layers
   (`--tw-ring-shadow`, `--tw-translate-y`, `--tw-grayscale`, `--tw-border-style`) combine across the
   classes of one element, and with a component's own classes when the element is a component that
   merges the class it is given. A host element whose `className` is one static class list (a string,
