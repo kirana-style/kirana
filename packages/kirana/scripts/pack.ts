@@ -257,6 +257,11 @@ async function packOne(name: string): Promise<string> {
       target: "es2022",
       deps: { neverBundle: true },
       tsconfig: false,
+      // Doc comments ship once, in the declarations editors read; in the JavaScript they were up to
+      // half of a file (the states). Licence notices and `@__PURE__` annotations stay.
+      outputOptions: {
+        comments: { legal: true, annotation: true, jsdoc: false },
+      },
       dts: { tsconfig: path.join(root, "tsconfig.pack.json") },
       report: false,
       logLevel: "warn",

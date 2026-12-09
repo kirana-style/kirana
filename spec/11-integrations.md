@@ -349,7 +349,9 @@ Plug'n'Play) and Bun (D-029):
   compile their C against its headers; the build checks their symbols and `packages.yml` installs
   them on Debian 12 (D-050). Every Linux binary keeps its thread-locals out of static TLS,
   so two engines load in one process, and the build fails one marked `STATIC_TLS` (D-123).
-- Packages are compiled at pack time, one ESM file and declaration per source file (D-050).
+- Packages are compiled at pack time, one ESM file and declaration per source file (D-050). Doc
+  comments ship in the declarations only, which editors read; the JavaScript keeps licence notices
+  and `@__PURE__` annotations.
 
 **Installation is tested, not assumed** (D-051). `bun run kirana:pack` writes every package and
 platform package as the tarball it would be published as; `bun run kirana:example <example> --pm <pm>`
