@@ -2570,15 +2570,18 @@ Decisions adopted while building M0 and M1.
 
 ### D-132 — `variable-default-scope` is retired, never emitted
 
-- **Status:** Accepted (2026-11-26). Amends KRN-TOK-004.
-- **Decision:** KRN1503 `variable-default-scope` leaves the catalogue. Its code is never given to another
-  diagnostic, and a configuration that re-levels it is accepted and changes nothing.
+- **Status:** Accepted (2026-11-26). Amends KRN-TOK-004. Amended 2026-12-09.
+- **Decision:** `variable-default-scope`, catalogued as KRN1503, leaves the catalogue. Before 1.0 the
+  codes after it in its part move up one (`dynamic-token` is KRN1503 to `token-namespace-shared`
+  KRN1506), so a reader of the table finds no gap to look up, and a configuration that names it is an
+  unknown diagnostic like any other. From 1.0 a code taken out is never given to another diagnostic.
 - **Rationale:** it was catalogued for the StyleX lesson of a variable default that reads a library's
   element-level variable, and never emitted: where a custom property is set is decided at runtime, by
   the page's own CSS or a headless library, which the compiler cannot see. A check would guess, and a
   diagnostic that is counted but never reported overstates what the compiler catches.
 - **Trade-off:** such a default still resolves to nothing on `:root`; the documentation says to assign
-  the value on the element that owns it.
+  the value on the element that owns it. A configuration names diagnostics, never codes, so none
+  changes meaning; a log or a search from 0.4 that names KRN1504 to KRN1507 now finds the neighbour.
 - **Elaborated in:** [07-tokens-themes-presets](./07-tokens-themes-presets.md),
   [10-compiler-architecture](./10-compiler-architecture.md#diagnostic-catalogue).
 

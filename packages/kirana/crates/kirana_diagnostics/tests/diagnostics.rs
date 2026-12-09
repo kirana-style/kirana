@@ -305,7 +305,4 @@ fn json_for_check_gives_lines_and_columns() {
         assert_eq!(at(index), [None; 4], "{}", json[index]);
         assert!(json[index]["span"]["start"].as_u64().is_some());
     }
-    for (code, name) in RETIRED {
-        assert!(Code::ALL.iter().all(|known| known.code() != *code && known.name() != *name));
-    }
 }

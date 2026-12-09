@@ -5830,7 +5830,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "What works today",
     "section": "project",
     "heading": "Partial",
-    "text": "(KRN1505) is in the catalogue and never emitted: it is reserved for importing design tokens in the DTCG format, which Kirana does not do yet. Benchmarks are advisory: hosted CI numbers, not dedicated hardware. The Zed extension works, but is not in Zed's registry yet: install it as a dev extension; see editor support ."
+    "text": "(KRN1504) is in the catalogue and never emitted: it is reserved for importing design tokens in the DTCG format, which Kirana does not do yet. Benchmarks are advisory: hosted CI numbers, not dedicated hardware. The Zed extension works, but is not in Zed's registry yet: install it as a dev extension; see editor support ."
   },
   {
     "id": "/docs/project/status#not-built",

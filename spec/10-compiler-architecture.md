@@ -515,10 +515,10 @@ and the bundler adapters print the same text through the engine (`renderDiagnost
 | KRN1405 | `relation-read-on-anchor`       | info     | 08        |
 | KRN1501 | `unknown-token`                 | error    | 07        |
 | KRN1502 | `token-namespace-collision`     | error    | 07        |
-| KRN1504 | `dynamic-token`                 | error    | 09        |
-| KRN1505 | `unsupported-dtcg-type`         | error    | 07        |
-| KRN1506 | `token-not-variable`            | error    | 07        |
-| KRN1507 | `token-namespace-shared`        | info     | 07        |
+| KRN1503 | `dynamic-token`                 | error    | 09        |
+| KRN1504 | `unsupported-dtcg-type`         | error    | 07        |
+| KRN1505 | `token-not-variable`            | error    | 07        |
+| KRN1506 | `token-namespace-shared`        | info     | 07        |
 | KRN1601 | `dynamic-bridged`               | info     | 09        |
 | KRN1602 | `branch-budget-exceeded`        | error    | 09        |
 | KRN1603 | `dynamic-key`                   | error    | 09        |
@@ -539,8 +539,8 @@ and the bundler adapters print the same text through the engine (`renderDiagnost
 | KRN1904 | `classes-not-static`            | error    | 11        |
 | KRN1905 | `unknown-class-name`            | error    | 12        |
 
-A code taken out of the catalogue is never given to another diagnostic, and a configuration that still
-re-levels it is accepted and changes nothing: KRN1503 `variable-default-scope` (D-132).
+A part's codes run without gaps until 1.0: a diagnostic taken out of the catalogue before then gives
+its code to the next one (D-132). From 1.0 a code is never given to another diagnostic.
 
 **KRN-CMP-014** — A diagnostic whose fix is a name the compiler knows at that point MUST give it in its
 help, worded `did you mean `<name>`?`, when one is near enough to be meant: at most one edit away for a
