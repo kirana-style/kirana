@@ -100,7 +100,7 @@ describe("KRN-DX-026 a project's registries", () => {
     ])
   })
 
-  it("keep every design when ui.allDesigns says so, and only then (KF-080)", async () => {
+  it("keep every design when ui.allDesigns says so, and only then", async () => {
     const all = project({
       "kirana.config.json": JSON.stringify({ ui: { allDesigns: true } }),
     })

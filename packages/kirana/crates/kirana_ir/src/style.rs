@@ -87,7 +87,7 @@ pub struct EntryKey {
     pub written: Written,
 }
 
-/// How an entry was written (KF-027), for `export --definitions`: the keys down to it and its value
+/// How an entry was written, for `export --definitions`: the keys down to it and its value
 /// as the source spells it. Merging, naming and the cascade never read it, so it takes no part in
 /// equality or hashing, and an entry the evaluator did not write (a test's, an unfold's copy) has
 /// none of its own.
@@ -264,8 +264,8 @@ pub struct Handle {
     pub markers: Vec<String>,
     /// Stylesheet items needed by the markers (themes, mode rules).
     pub marker_deps: Vec<Dep>,
-    /// Attributes the component writes itself (`own()`, KF-044): in a style built on this handle, a
-    /// key on one is the component's, as `conditions.ownAttributes` makes it for the whole project.
+    /// Attributes the component writes itself (`own()`): in a style built on this handle, a key on
+    /// one is the component's, as `conditions.ownAttributes` makes it for the whole project.
     pub own: Vec<String>,
 }
 
@@ -603,7 +603,7 @@ impl Names {
 /// The 4-character value segment of a class name. The longhand count takes part when a shorthand
 /// produced the value, so atoms that rank differently never share a name.
 ///
-/// Four characters, not three (Q-01): a collision here is a hard error, and across the values one
+/// Four characters, not three: a collision here is a hard error, and across the values one
 /// property carries in a real application three characters left a measurable chance of one per
 /// build. The fourth character costs about 1.7 % of the stylesheet and buys two orders of
 /// magnitude of headroom.
@@ -692,8 +692,7 @@ pub struct LadderRank {
 impl LadderRank {
     /// Whether two atoms sit in one tier of the ladder: the same condition set's rank, breadth and
     /// property rank. Atoms of one tier never outrank each other but by their position, which only
-    /// an `ambiguous-precedence` pair depends on; `layers.tiers` writes each tier as a sub-layer
-    /// (KF-052).
+    /// an `ambiguous-precedence` pair depends on; `layers.tiers` writes each tier as a sub-layer.
     pub fn same_tier(&self, other: &LadderRank) -> bool {
         self.conditions == other.conditions && self.breadth == other.breadth && self.rank == other.rank
     }

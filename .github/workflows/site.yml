@@ -1,17 +1,11 @@
 name: site
 
 # The documentation site, deployed as a Cloudflare Worker (apps/docs/wrangler.jsonc) on every push to
-# main, independently of releases.
-#
-# Why here and not Cloudflare's own Git integration (Workers Builds): the site's build compiles every
-# style with Kirana's native engine, which is Rust. Cloudflare's build image has no Rust toolchain
-# and no cache, so each deploy would install Rust and compile the engine from nothing; here it reuses
-# CI's toolchain and Cargo cache, and only `main` (which takes only pull requests that passed CI)
-# deploys. If the docs ever build from published packages instead of the workspace engine, Workers
-# Builds becomes the simpler choice: connect the repository in the dashboard and delete this file.
-#
-# Until the custom domain is added it answers at https://site.kirana-style.workers.dev.
-# The `site` environment holds the Cloudflare token and account id (kirana-spec operations/site.md).
+# main, independently of releases. Not through Cloudflare's Workers Builds: the build compiles every
+# style with Kirana's native engine, and Cloudflare's build image has no Rust toolchain and no cache,
+# while here it reuses CI's. Until the custom domain is added it answers at
+# https://site.kirana-style.workers.dev. The `site` environment holds the Cloudflare token and
+# account id.
 
 on:
   push:

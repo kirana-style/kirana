@@ -114,7 +114,7 @@ export async function fetchExample(
 }
 
 /**
- * What a folder may already hold for a template to be written into it (KF-170): a clone's `.git`,
+ * What a folder may already hold for a template to be written into it: a clone's `.git`,
  * and what an editor or a coding agent puts in a folder it opens, so that a repository created on
  * GitHub, cloned and opened can take a template in place (`init --template <name> .`).
  */
@@ -201,7 +201,7 @@ type Manager = (typeof TEMPLATE_MANAGERS)[number]
 /**
  * How each package manager runs a script (`run`), a binary the project installed (`exec`), and a
  * package without installing it (`dlx`, as `init --template` is run): what a template's
- * `{run}`, `{exec}` and `{dlx}` become (KF-153).
+ * `{run}`, `{exec}` and `{dlx}` become.
  */
 const COMMANDS: Record<Manager, Record<"run" | "exec" | "dlx", string>> = {
   npm: { run: "npm run ", exec: "npx ", dlx: "npx " },
@@ -226,7 +226,7 @@ type DenoRuntime = { version: { deno: string } }
 
 /**
  * The package manager running this, and its version: from the user agent npx, pnpm dlx, yarn dlx,
- * bunx and `deno run npm:` set, else Deno itself when it runs this without one (KF-150).
+ * bunx and `deno run npm:` set, else Deno itself when it runs this without one.
  */
 export function runningManager(
   env: Readonly<Record<string, string | undefined>>,
@@ -264,9 +264,9 @@ function ignoredBuilds(directory: string): boolean {
 
 /**
  * A template's text with `{manager}`, `{run}`, `{exec}` and `{dlx}` in the package manager's own
- * spelling (KF-153): `{run} dev` is `pnpm dev` under pnpm and `deno task dev` under Deno. The space
+ * spelling: `{run} dev` is `pnpm dev` under pnpm and `deno task dev` under Deno. The space
  * after a placeholder is the command's, so `{exec} kirana-style` is `deno run -A npm:kirana-style`.
- * `{name}` is the project's name, as its `package.json` gets it (KF-173): `# {name}` titles a README.
+ * `{name}` is the project's name, as its `package.json` gets it: `# {name}` titles a README.
  */
 export function substitute(
   text: string,
@@ -293,7 +293,7 @@ export function substitute(
 }
 
 /**
- * What to run once the template's install failed (KF-150): the install again in its folder, after
+ * What to run once the template's install failed: the install again in its folder, after
  * `pnpm approve-builds` where pnpm stopped at build scripts nobody approved, then `init` without the
  * template, in the folder it goes on in, with the same flags and release, by the runner that started
  * it.
@@ -354,7 +354,7 @@ export function unpack(
 }
 
 /**
- * What `init` reads of a template before it is written (KF-134): the template as asked, the packages
+ * What `init` reads of a template before it is written: the template as asked, the packages
  * its app lists, and for a registry's template its entry and the others its index lists.
  */
 export type Unpacked = {
@@ -362,18 +362,18 @@ export type Unpacked = {
   listed: Readonly<Record<string, string>>
   entry?: TemplateEntry
   index?: { namespace: string; templates: readonly TemplateEntry[] }
-  /** The items the template's files import, from `kirana-template.items` (KF-174). */
+  /** The items the template's files import, from `kirana-template.items`. */
   items?: readonly string[]
 }
 
 /**
  * What `init --template` goes on with: the folder it goes on in, and the items the template asks
- * for, which `init` adds with the design system (KF-174). A registry's template names its items in
+ * for, which `init` adds with the design system. A registry's template names its items in
  * its registry's namespace; an archive's are left bare, for the design system's registry.
  */
 export type Started = { directory: string; items: readonly string[] }
 
-/** An option a template's archive declares: what it is called, and the files it writes (KF-180). */
+/** An option a template's archive declares: what it is called, and the files it writes. */
 type TemplateOption = { title: string; description?: string; files: string[] }
 
 /**
@@ -407,7 +407,7 @@ function isOptions(
   )
 }
 
-/** Checks a template before it is written, stopping `init` with a `RegistryError` (KF-134). */
+/** Checks a template before it is written, stopping `init` with a `RegistryError`. */
 export type Vet = (unpacked: Unpacked) => Promise<void>
 
 /** The packages a manifest lists, development ones included; none without a manifest. */
@@ -479,10 +479,10 @@ async function locateTemplate(
  * manager running this where `packageManager` is `{packageManager}`, and loses `kirana-template`,
  * whose `project` names the folder `init` goes on in (the root by default, `apps/web` in a
  * workspace), and `items` the registry's items its files import, which `init` adds with the design
- * system (KF-174), and `options` the files written only when `asked` (`--with`) names them (KF-180);
+ * system, and `options` the files written only when `asked` (`--with`) names them;
  * then the template is installed with that package manager. `vet` reads each template before
- * anything is written (KF-134). A failed install says how to go on, with `again`, the flags `init`
- * passes on (KF-150).
+ * anything is written. A failed install says how to go on, with `again`, the flags `init`
+ * passes on.
  */
 export async function startTemplate(
   template: string,
@@ -577,7 +577,7 @@ export async function startTemplate(
     throw new RegistryError(
       `${url.href}: kirana-template.substitute in its package.json is ${JSON.stringify(listed)}, not a list of its files`
     )
-  // The items its files import, added by `init` once the design system is planned (KF-174).
+  // The items its files import, added by `init` once the design system is planned.
   const itemized = (manifest["kirana-template"] as { items?: unknown })?.items
   if (
     itemized !== undefined &&
@@ -591,7 +591,7 @@ export async function startTemplate(
     throw new RegistryError(
       `${url.href}: kirana-template.items in its package.json is ${JSON.stringify(itemized)}, not a list of items`
     )
-  // The files written only when `--with` asks for their option (KF-180).
+  // The files written only when `--with` asks for their option.
   const declared = (manifest["kirana-template"] as { options?: unknown })
     ?.options
   if (declared !== undefined && !isOptions(declared, files))
@@ -645,7 +645,7 @@ export async function startTemplate(
     ) ??
     running?.name ??
     "npm"
-  // An option's files name the package manager's commands as the README does (KF-180).
+  // An option's files name the package manager's commands as the README does.
   for (const name of new Set([
     ...((listed as string[] | undefined) ?? ["README.md"]),
     ...chosen,

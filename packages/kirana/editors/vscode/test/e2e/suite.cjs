@@ -72,7 +72,7 @@ exports.run = async function run() {
       )
   )
 
-  // The summary is drawn coloured by the extension, so VS Code's own hints no longer carry it;
+  // The summary is drawn coloured by the extension, so VS Code's own hints do not carry it;
   // a hover at the end of the element's line answers with the card.
   await eventually(
     "the summary, coloured instead of a native hint",

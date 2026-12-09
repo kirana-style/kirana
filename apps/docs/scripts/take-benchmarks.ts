@@ -1,11 +1,8 @@
 /**
- * Takes the newest benchmark run from kirana-lab (https://github.com/kirana-style/kirana-lab) and
- * writes it to `src/data/benchmarks.json`, the only source of the site's measured numbers.
- *
- * The lab publishes each run as a release, `bench-<version>-<date>-<run>`, with `results.json` and
- * `report.md`. A run whose conformance failed is a pre-release, and its numbers are not taken: they
- * measured builds that do not render alike. The file keeps every cell's summary, every comparison
- * and the run's metadata; the raw samples stay in the release, which the site links.
+ * Takes the newest benchmark run from kirana-lab (https://github.com/kirana-style/kirana-lab) into
+ * `src/data/benchmarks.json`, the only source of the site's measured numbers. The lab publishes each
+ * run as a release, `bench-<version>-<date>-<run>`; a run whose conformance failed is a pre-release
+ * and is never taken, since its builds do not render alike. The raw samples stay in the release.
  *
  *   bun scripts/take-benchmarks.ts               the newest release whose conformance passed
  *   bun scripts/take-benchmarks.ts --tag <tag>   that release

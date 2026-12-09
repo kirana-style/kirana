@@ -4,7 +4,7 @@
 //! (`!important`, a selector Kirana takes no condition for, a `stylex.when` with no equivalent,
 //! the default marker's import). A `default: null` entry is dropped, not translated: Kirana's
 //! `base: null` removes an earlier handle's value (D-013). Inside a style, values are written as
-//! StyleX read them (KF-074).
+//! StyleX read them.
 
 pub mod css_modules;
 mod css_text;
@@ -127,7 +127,7 @@ pub fn migrate(path: &Path, source: &str) -> Migration {
     match parsed {
         Ok((rewritten, notes)) => Migration { source: rewritten, notes, rename },
         Err(_) => {
-            // StyleX code is often Flow (KF-074), which the parser does not read.
+            // StyleX code is often Flow, which the parser does not read.
             let message = if is_flow(source) {
                 "the file is Flow, which this codemod cannot read: strip its types first (`npx flow-remove-types --pretty`), then run it again"
             } else {

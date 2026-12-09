@@ -1,6 +1,6 @@
 import { css, select } from "@kirana-style/core"
 
-// A library's class is the only hook its markup offers (KF-079): TanStack Charts' grid.
+// A library's class is the only hook its markup offers: TanStack Charts' grid.
 export const chart = css({
   [select.descendant(".ts-chart__grid")]: { strokeOpacity: 1 },
   // An element, classes and a pseudo-class: one compound selector.

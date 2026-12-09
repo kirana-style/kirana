@@ -1,12 +1,8 @@
 /**
- * `<!-- ::frameworks -->`, under the title of a page published once per variant (a component per
- * framework and base): a switch of the page's framework's bases the page has (React: Base UI, React
- * Aria, ui-sdk), each a link to its own URL, the page's own chosen; none where the framework has
- * one. The framework itself is the sidebar's picker (U-025's navigation), so the row does not name
- * it again. The generator places it (`docs-core`'s `variants.ts`); the links are real anchors, so a
- * crawler and the prerender reach every variant, and choosing one is a navigation that also saves
- * the reader's choice for the rest of the site. At the row's end, the chosen base's logo where it
- * has an official one, as upstream's switcher shows it (its marks for Base UI and React Aria).
+ * `<!-- ::frameworks -->`, under the title of a page published once per variant: a switch of the
+ * bases the page has in its framework (React: Base UI, React Aria, ui-sdk), each a real link, so a
+ * crawler reaches every variant and choosing one also saves the reader's choice. The framework is
+ * the sidebar's picker. The chosen base's official logo ends the row, as upstream's switcher has it.
  */
 import { use } from "react"
 import { css } from "@kirana-style/core"
@@ -35,7 +31,6 @@ const styles = {
     overflowX: "auto",
     scrollbarWidth: "none",
   }),
-  // `ml-auto size-4 shrink-0 text-muted-foreground opacity-80`.
   // The chat runtime's switch, at the row's end; the base's mark after it.
   runtime: css({ marginInlineStart: "auto" }),
   logo: css({

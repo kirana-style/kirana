@@ -17,7 +17,7 @@ export {
 /**
  * Responsive conditions: the design system's, and `3xl`, which shadcn's own site adds at 1600px.
  * Spelt as the design system spells them: `(min-width: 40rem)` is another condition than its
- * `(width >= 40rem)`, so the site's search lost its width to the dialog's at the same breakpoint.
+ * `(width >= 40rem)`, and the two compete at one breakpoint (the search dialog's width).
  */
 export const breakpoint = {
   ...baseBreakpoint,

@@ -18,7 +18,7 @@ const RUST = [
 /**
  * The workspace's sources, named rather than traced. Tracing a task's file access makes starting
  * a native binary fail with EBUSY (tsgolint under `vp check`, esbuild in the adapter tests), and it
- * missed the docs build's reads of workspace packages (an edit in packages/ui still hit the cache).
+ * misses the docs build's reads of workspace packages, so an edit in packages/ui hits the cache.
  */
 const SOURCES = [
   "**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json,jsonc,md,mdx,css,yml,yaml,toml,vue,svelte,astro,html}",
@@ -32,11 +32,10 @@ const SOURCES = [
 ]
 
 /**
- * The sources under some folders only, for a task that reads nothing else: with all of `SOURCES` as
- * its input, a line of docs reran the Kirana tests and the whole coverage run, and the task cache CI
- * restores never hit for them. What every task depends on is always in: the lockfile and the root's
- * own configuration. A task that starts reading another folder gets it added here, or it replays a
- * stale result; `vp run -v <task>` names the files behind a miss.
+ * The sources under some folders only, for a task that reads nothing else, so a line of docs does
+ * not rerun the Kirana tests and the coverage run. The lockfile and the root's own configuration are
+ * always in. A task that starts reading another folder gets it added here, or it replays a stale
+ * result; `vp run -v <task>` names the files behind a miss.
  */
 const sourcesIn = (...folders: string[]) => [
   ...folders.map(

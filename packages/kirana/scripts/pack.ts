@@ -1,6 +1,6 @@
 /**
- * Packs every `@kirana-style/*` package the way it would be published, without publishing it (M4 phase 1,
- * KRN-INT-007, D-029).
+ * Packs every `@kirana-style/*` package the way it would be published, without publishing it
+ * (KRN-INT-007, D-029).
  *
  *   bun scripts/pack.ts                       # this platform's native package only
  *   bun scripts/pack.ts --natives <dir>       # every `kirana.<triple>.node` found in <dir> (CI)
@@ -301,7 +301,7 @@ async function packOne(name: string): Promise<string> {
         )
       : undefined,
     dependencies: resolve(manifest.dependencies),
-    // A sibling peer is the release's own version, as a dependency is (KF-048).
+    // A sibling peer is the release's own version, as a dependency is.
     peerDependencies: resolve(manifest.peerDependencies),
     files: [
       "src",
@@ -421,7 +421,7 @@ function packNatives(directory: string, version: string): string[] {
  * `@kirana-style/compiler-browser` (D-113): the WebAssembly engine with the in-memory file system
  * napi-rs writes for browsers, bundled with its worker, its runtime packages and the Kirana runtime
  * compiled modules import, so a page or a proxy serves its files as they are. No `cpu` field: a
- * browser app installs it on any machine (KF-057).
+ * browser app installs it on any machine.
  */
 async function packBrowser(
   directory: string,
@@ -576,7 +576,7 @@ if (import.meta.main) {
     native.push(await packBrowser(wasi, version))
   if (native.length === 0) {
     throw new Error(
-      "no native build found: run `bun run kirana:build` first, or pass --natives"
+      "no native build found: run `vp run engine` first, or pass --natives"
     )
   }
   rmSync(path.join(out, "stage"), { recursive: true, force: true })

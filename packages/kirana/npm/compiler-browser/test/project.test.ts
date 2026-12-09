@@ -158,7 +158,7 @@ describe("openProject", () => {
   })
 })
 
-describe("production (KF-145)", () => {
+describe("production", () => {
   /** The class names a module's JSX writes. */
   const classes = (code: string) =>
     [...code.matchAll(/className="([^"]+)"/g)].flatMap(([, names]) =>
@@ -218,7 +218,7 @@ export const b = css({ color: brand.accent })
   })
 })
 
-describe("the project's language server (KF-065)", () => {
+describe("the project's language server", () => {
   /** An inlay hint's label: its text, or its parts' text joined. */
   const label = (hint: { label: string | { value: string }[] }) =>
     typeof hint.label === "string"

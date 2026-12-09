@@ -1,23 +1,16 @@
 /**
- * A file's code with its formatting set aside (KF-136): what `ui add`, `update`, `diff` and `remove`
- * compare when a project's file is not byte for byte what was installed, so that a file the
- * project's formatter (Prettier, Biome, Oxfmt, `vp fmt`) rewrote reads as reformatted, not changed.
+ * A file's code with its formatting set aside, so that a file the project's formatter (Prettier,
+ * Biome, Oxfmt, `vp fmt`) rewrote reads as reformatted, not changed, when `ui add`, `update`, `diff`
+ * and `remove` compare it with what was installed. The form is a list of tokens without whitespace
+ * or comments, in which what formatters choose freely (quotes, semicolons, trailing commas, optional
+ * parentheses, the order of imports) is written one way, for scripts, CSS, SCSS, Less, JSON and the
+ * markup of Vue, Svelte, Astro and Angular components; any other file, or one its kind cannot read,
+ * has no form and is compared byte for byte.
  *
- * The form is a list of tokens, without whitespace or comments, in which what formatters choose
- * freely is written one way: a string by its value, not its quotes; a number by its value; no
- * semicolons and no trailing commas; a `>` alone; no parentheses a formatter adds or drops (around
- * JSX, around a whole `return` value, arrow body, assigned value, spread or ternary branch, around an
- * arrow's one parameter); no leading `|` or `&` of a type; an object key without quotes where it
- * needs none; JSX text as React reads it, `{" "}` included, and `a={"b"}` as `a="b"`; the imports
- * sorted, and the names in each. CSS (and SCSS and Less), JSON and the markup
- * of Vue, Svelte, Astro and Angular components (each script and style block, each expression in the
- * markup, and an Angular component's inline `template`) are read the same way. Any other kind of
- * file, and a file its kind cannot read, has no form: it is compared byte for byte.
- *
- * A difference the form sets aside that is not formatting (a hand edit to a comment, to the spaces
- * in a line of JSX text, to the order of imports) reads as reformatted too: the project's file is
- * then kept, never lost. Changing the form changes the `code` hashes lockfiles record; one recorded
- * before reads as reformatted only through the file installing writes now.
+ * A hand edit the form sets aside (to a comment, to the spaces in JSX text, to the order of imports)
+ * reads as reformatted too: the project's file is then kept, never lost. Changing the form changes
+ * the `code` hashes lockfiles record; one recorded before reads as reformatted only through the text
+ * installing writes now.
  */
 import { hashOf } from "./check.ts"
 

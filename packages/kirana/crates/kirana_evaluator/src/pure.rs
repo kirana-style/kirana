@@ -84,7 +84,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
     }
 
     /// Whether evaluating `expression` only builds its value, so that code nothing reads at runtime
-    /// can go (KF-146): what [`top_level_loads`](Self::top_level_loads) accepts, and calls of the
+    /// can go: what [`top_level_loads`](Self::top_level_loads) accepts, and calls of the
     /// module's or an imported project function that the evaluator applied at build time.
     pub fn builds_only(&self, expression: &Expression<'a>) -> bool {
         self.pure(expression, true)
@@ -111,7 +111,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                 ObjectPropertyKind::ObjectProperty(property) => {
                     self.pure_key(&property.key, applied) && self.pure(&property.value, applied)
                 }
-                // A method is a function, as pure to create as a function expression (oxc 0.161).
+                // A method is a function, as pure to create as a function expression.
                 ObjectPropertyKind::MethodProperty(method) => self.pure_key(&method.key, applied),
                 ObjectPropertyKind::SpreadProperty(spread) => self.pure(&spread.argument, applied),
             }),
@@ -140,7 +140,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
             // Kirana's own calls (`defineTokens`, `css`, a recipe or relation method) are compiled. With
             // `applied`, so is a call of a project function the evaluator applied to a value known at
             // build time: it lowers only a single `return` of reads, literals and such calls, which
-            // acts on nothing (KF-146).
+            // acts on nothing.
             Expression::CallExpression(call) => {
                 let callee = self.quietly(|| self.eval(&call.callee));
                 let compiled = match callee {

@@ -168,7 +168,7 @@ describe("KRN-INT-008 listed libraries", () => {
       optimizeDeps: { include: [runtime] },
     })
     // A server environment in Node pre-bundles nothing unless told to, and bundles the libraries
-    // rather than leave them to Node: Astro 7's `prerender` as much as `ssr` (KF-031).
+    // rather than leave them to Node: Astro 7's `prerender` as much as `ssr`.
     for (const name of ["ssr", "prerender"])
       expect(await environment(name, {})).toEqual({
         optimizeDeps: { exclude: [preset] },
@@ -374,7 +374,7 @@ describe("KRN-INT-002 production build", () => {
     expect(css).not.toMatch(/_[0-9A-Za-z]{4}\b/)
   })
 
-  it("warns when the server build compiles styles the client's stylesheet, written first, lacks (KF-178)", async () => {
+  it("warns when the server build compiles styles the client's stylesheet, written first, lacks", async () => {
     const root = app()
     writeFileSync(
       path.join(root, "src/card.ts"),
@@ -546,7 +546,7 @@ describe("KRN-INT-009 development server", () => {
     }
   })
 
-  it("watches a component outside the root, as Vite watches a module it reads itself (KF-020)", async () => {
+  it("watches a component outside the root, as Vite watches a module it reads itself", async () => {
     // A workspace package's component imported by an app: outside the root, so Vite's watcher only
     // learns of it from whoever reads it, and the plugin reads components itself, in `load`.
     const directory = app()
@@ -829,7 +829,7 @@ describe("KRN-INT-009 development server", () => {
     }
   })
 
-  it("sends the stylesheet again to a page that ran an older one (KF-071)", async () => {
+  it("sends the stylesheet again to a page that ran an older one", async () => {
     const root = app()
     const server = await createServer({
       root,
@@ -919,7 +919,7 @@ describe("KRN-INT-009 development server", () => {
     }
   })
 
-  it("invalidates the stylesheet and sends its revision when HMR is off (KF-124)", async () => {
+  it("invalidates the stylesheet and sends its revision when HMR is off", async () => {
     const root = app()
     const server = await createServer({
       root,
@@ -997,7 +997,7 @@ describe("KRN-INT-009 development server", () => {
     }
   })
 
-  it("has the page's stylesheet fetch itself again when told of a newer revision (KF-124)", async () => {
+  it("has the page's stylesheet fetch itself again when told of a newer revision", async () => {
     const root = app()
     const server = await createServer({
       root,

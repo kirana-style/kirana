@@ -33,5 +33,5 @@ function preference(key: string) {
 
 /** Whether the docs page drops its reading width and fills the column. */
 export const widePreference = preference("docs-ui:wide")
-/** Whether the docs sidebar is folded to a rail of the tabs' icons. */
+/** Whether the docs sidebar is folded to a rail. */
 export const collapsedPreference = preference("docs-ui:sidebar-collapsed")

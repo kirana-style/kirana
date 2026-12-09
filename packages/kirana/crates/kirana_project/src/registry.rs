@@ -50,8 +50,8 @@ impl ModuleRecord {
         };
         let mut seen = kirana_shared::FxHashSet::default();
         // A handle written at several sites (a style written out in full, which the session answers
-        // with one handle wherever it is written, KF-059, or one binding read again) is recorded at
-        // its first: its classes, unfolds and reads are the same at every other.
+        // with one handle wherever it is written, or one binding read again) is recorded at its
+        // first: its classes, unfolds and reads are the same at every other.
         let mut recorded = kirana_shared::FxHashSet::default();
         for (site, handle) in &output.handles {
             if !recorded.insert(Arc::as_ptr(handle)) {
@@ -99,7 +99,7 @@ impl ModuleRecord {
 }
 
 /// What every module contributes to the stylesheet, kept as records change, so that writing it walks
-/// the atoms once instead of every module's copy of them (KF-062), in the order it writes them.
+/// the atoms once instead of every module's copy of them, in the order it writes them.
 #[derive(Debug, Default)]
 pub(crate) struct AtomIndex {
     /// Class → each module writing it, with its atom. The stylesheet takes the first module's, in
@@ -351,8 +351,8 @@ pub(crate) struct Cached {
 }
 
 /// The relations an exported value lets another module read: the relation itself, or a read of it (a
-/// condition, a style that reads it, or the bound `within`), at any depth of an object or array
-/// (KF-024). A module that exports `{ anchor, style: { lyra: ui.within(…) } }` lets others read the
+/// condition, a style that reads it, or the bound `within`), at any depth of an object or array. A
+/// module that exports `{ anchor, style: { lyra: ui.within(…) } }` lets others read the
 /// relation as surely as one that exports the relation; an exported anchor alone does not, since no
 /// other module could read it.
 fn relation_markers(value: &kirana_ir::Value, out: &mut BTreeSet<String>) {
@@ -504,7 +504,7 @@ impl Project {
     }
 
     /// A chunk `text` with dense names, as [`Project::dense_edits`] applied, written in one pass for a
-    /// build that writes no source map (KF-061); `None` when it names no Kirana class.
+    /// build that writes no source map; `None` when it names no Kirana class.
     pub fn dense_chunk(&self, text: &str) -> Option<String> {
         self.assign_dense();
         let state = self.state.read().expect("not poisoned");
@@ -586,8 +586,8 @@ impl Project {
             (state.revision, body)
         };
         // The modules' hashes, counted from their ops without writing a class for each. A handle
-        // written at many sites is one handle (KF-059): its hashes are counted once, as many times
-        // as it is written.
+        // written at many sites is one handle: its hashes are counted once, as many times as it is
+        // written.
         let mut records: Vec<_> = state.modules.iter().collect();
         records.sort_unstable_by(|a, b| a.0.cmp(b.0));
         for (_, record) in records {
@@ -667,8 +667,8 @@ impl Project {
         let mut reads: BTreeMap<&str, (String, Span)> = BTreeMap::new();
         let mut relation_names: BTreeMap<&str, &str> = BTreeMap::new();
         // Relations declared `{ optional: true }`: read where their anchor's component may not be
-        // installed, which R1 leaves alone (KF-037, D-112), and anchored where their readers may not
-        // be, which R2 leaves alone (KF-067).
+        // installed, which R1 leaves alone (D-112), and anchored where their readers may not be,
+        // which R2 leaves alone.
         let mut optional_relations = BTreeSet::new();
         let mut classes: BTreeMap<&str, (&Atom, String)> = BTreeMap::new();
         let mut segments: BTreeMap<&str, (&kirana_ir::EntryKey, String)> = BTreeMap::new();
@@ -712,10 +712,10 @@ impl Project {
             }
         }
         // One group name in two packages compiles to two sets of properties, but reads alike in
-        // `export`, hovers and code (KF-011): say so once, where the later package declares it.
-        // Only groups in use count: declared by a compiled module, or carried by a binding one
-        // imported. A preset's module declares every scale, and a project importing its `space`
-        // never reads its `radius` beside its own (KF-156).
+        // `export`, hovers and code: say so once, where the later package declares it. Only groups
+        // in use count: declared by a compiled module, or carried by a binding one imported. A
+        // preset's module declares every scale, and a project importing its `space` never reads its
+        // `radius` beside its own.
         let in_use: BTreeSet<(&str, &str)> = state
             .groups
             .values()

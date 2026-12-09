@@ -86,7 +86,7 @@ pub struct Compiler {
 /// compiled a thousand styles holds a thousand values and their atoms, a millisecond or more of
 /// frees, which a benchmark that opens a session per sample otherwise pays inside a later sample. A
 /// worker still holding the project (`transformManyAsync`) frees it when it is done, whichever of
-/// the two lets go last. With no thread to be had, it is freed here, as before. The WASI engine's
+/// the two lets go last. With no thread to be had, it is freed here. The WASI engine's
 /// threads are Workers, far dearer to start than the frees they would take off the main thread, so
 /// it frees in place. Held in an `Option` so `Drop` can take it without unsafe code.
 struct Session(Option<Arc<Project>>);
@@ -199,7 +199,7 @@ impl Compiler {
 
     /// From now on, a transform of unchanged input returns the previous one: a build, watch build or
     /// dev server compiles the same modules for more than one environment, and sends unchanged ones
-    /// again (KF-063).
+    /// again.
     #[napi]
     pub fn reuse_transforms(&self) {
         self.project.reuse_transforms();
@@ -313,7 +313,7 @@ impl Compiler {
     }
 
     /// Answers each query as `kirana-style trace --format json` does, as JSON, compiling each file
-    /// once (KF-022).
+    /// once.
     #[napi]
     pub fn trace(&self, queries: Vec<TraceQuery>) -> String {
         let queries: Vec<kirana_project::TraceQuery> = queries
@@ -328,15 +328,15 @@ impl Compiler {
     }
 
     /// What `kirana-style export` prints for `paths`, with each style's and recipe's definition when
-    /// `definitions` is set (KF-023), as JSON.
+    /// `definitions` is set, as JSON.
     #[napi]
     pub fn export(&self, paths: Vec<String>, definitions: bool) -> String {
         let paths: Vec<PathBuf> = paths.into_iter().map(PathBuf::from).collect();
         to_json(&self.project.export(&paths, definitions).0)
     }
 
-    /// A Tailwind class string lowered as `kirana-style migrate tailwind` lowers it in `file`
-    /// (KF-004), as JSON; throws without a utility grammar.
+    /// A Tailwind class string lowered as `kirana-style migrate tailwind` lowers it in `file`, as
+    /// JSON; throws without a utility grammar.
     #[napi]
     pub fn lower_tailwind(&self, file: String, classes: String) -> napi::Result<String> {
         let lowering =
@@ -369,7 +369,7 @@ fn to_json(value: &impl serde::Serialize) -> String {
 
 /// The expressions of an Angular component's `[sx]` bindings (D-068), from its inline template or
 /// from the `.html` file its `templateUrl` names beside `file`, as a JSON array; empty for any other
-/// file. A host appends the anchors they name to the component's module (KF-090).
+/// file. A host appends the anchors they name to the component's module.
 #[napi]
 pub fn angular_bindings(file: String, source: String) -> String {
     let template = match sfc::angular_template(&source) {
@@ -414,7 +414,7 @@ pub fn scan_component(file: String, source: String) -> String {
     serde_json::json!({ "blocks": blocks, "bindings": bindings, "target": target }).to_string()
 }
 
-/// The language server in process (KF-065): a host with no stdin and stdout to give it, a page with
+/// The language server in process: a host with no stdin and stdout to give it, a page with
 /// the WebAssembly engine among them, asks it what an editor asks over LSP, as JSON.
 #[napi]
 pub struct LanguageServer {
@@ -428,7 +428,7 @@ impl LanguageServer {
     #[napi(constructor)]
     pub fn new(config_json: String, initialize_params: String) -> napi::Result<Self> {
         let params = json_value(&initialize_params)?;
-        // A page runs it on its main thread, which may not block (KF-065).
+        // A page runs it on its main thread, which may not block.
         let server = kirana_lsp::Server::start_serial(&config_json, &params).map_err(napi::Error::from_reason)?;
         Ok(Self { server })
     }

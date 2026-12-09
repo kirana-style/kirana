@@ -23,7 +23,7 @@ pub struct Parts(pub Vec<StylePart>);
 impl Parts {
     /// Adds a handle built for this style: merged into the last static part, its operations moving.
     fn push_static(&mut self, handle: Handle) {
-        // An `own()` handle renders nothing but carries its claim on (KF-044).
+        // An `own()` handle renders nothing but carries its claim on.
         if handle.is_empty() && handle.own.is_empty() {
             return;
         }
@@ -180,7 +180,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                         ),
                         Some("write the declarations in css({ … }), or pass a handle css() made"),
                     ),
-                    // A helper of the project's own, with where the compiler stopped folding it (KF-085).
+                    // A helper of the project's own, with where the compiler stopped folding it.
                     Some(PlainObject { builder, stopped_at: Some(stopped_at) }) => self.report(
                         Code::NotEvaluable,
                         span,
@@ -312,7 +312,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
         }
     }
 
-    /// The project's own attributes (`conditions.ownAttributes`) with those a handle claims (KF-044).
+    /// The project's own attributes (`conditions.ownAttributes`) with those a handle claims.
     fn owned<'s>(&'s self, claimed: &[String]) -> std::borrow::Cow<'s, [String]> {
         let project = &self.ctx.config.conditions.own_attributes;
         if claimed.is_empty() {
@@ -323,11 +323,10 @@ impl<'a> Evaluator<'_, 'a, '_> {
         std::borrow::Cow::Owned(own)
     }
 
-    /// Warnings that need a whole merged handle.
     /// What a caller's `sx` value loses to a component's own styles on the element the component
     /// applies it to (`root`, merged first): the component's physical sides that win over the
     /// caller's logical ones there, or the reverse, as `(the component's sides, the caller's)`.
-    /// Nothing when the value is not known at build time or nothing is lost (KF-083).
+    /// Nothing when the value is not known at build time or nothing is lost.
     pub fn beaten_sides(&self, root: Handle, caller: &Value) -> Option<(Vec<String>, Vec<String>)> {
         let caller = static_handle(caller)?;
         let (theirs, ours) = (covered(&root), covered(&caller));
@@ -346,6 +345,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
         (!winners.is_empty()).then_some((winners, losers))
     }
 
+    /// Warnings that need a whole merged handle.
     pub(crate) fn check_handle(&self, handle: &Handle, entries: &[(Key, Value)], span: (u32, u32)) {
         let own = self.owned(&handle.own);
         let declared = kirana_ir::Declared {
@@ -394,7 +394,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
     /// A value under one more condition key. A set holding two conditions Kirana knows never meet
     /// (two values of one attribute, a `conditions.exclusive` group, two libraries'
     /// `exclusiveAcross` vocabularies) matches no element, so its entries are left out, and the
-    /// author is told once, at the key (KF-030, D-105).
+    /// author is told once, at the key (D-105).
     fn nested(
         &self,
         name: &str,
@@ -412,7 +412,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
         };
         if kirana_ir::unreachable_pair(conditions, declared).is_some() {
             // A pair only `exclusiveAcross` keeps apart is a style written once for several
-            // libraries, as meant (KF-036): left out without a word. Any other pair is a mistake.
+            // libraries, as meant: left out without a word. Any other pair is a mistake.
             let alone = kirana_ir::Declared { across: &[], ..declared };
             if let Some((first, second)) = kirana_ir::unreachable_pair(conditions, alone) {
                 self.report(
@@ -428,10 +428,10 @@ impl<'a> Evaluator<'_, 'a, '_> {
     }
 
     /// A pseudo-class nested under a `select` target reads the element carrying the style, not the
-    /// target (KF-014, D-061): `[select.child("a")]: { color: { ":hover": x } }` turns the link `x`
-    /// while its parent is hovered. Said once per condition key, as an info: the parent's state is
+    /// target (D-061): `[select.child("a")]: { color: { ":hover": x } }` turns the link `x` while
+    /// its parent is hovered. Said once per condition key, as an info: the parent's state is
     /// sometimes meant, and a key written with `&` before it (`"&:hover"`) says so without one
-    /// (KF-149, D-098).
+    /// (D-098).
     fn check_select_state(&self, parsed: &[Condition], target: &Target, span: (u32, u32)) {
         let Target::Contextual { child, selector, .. } = target else { return };
         let state: String = parsed
@@ -570,7 +570,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
         }
     }
 
-    /// What the whole removals among `entries` remove together (KF-076), and the entry it goes with.
+    /// What the whole removals among `entries` remove together, and the entry it goes with.
     fn joint_removal(&self, entries: &[(Key, Value)], target: &Target) -> Option<(usize, Handle)> {
         let whole = |value: &Value| match value {
             Value::Null => true,
@@ -635,7 +635,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                         },
                         Key::Str(key) => {
                             // Under a target, `&` before a key says the element's own state is
-                            // meant (KF-149, D-098): the same conditions, without the info.
+                            // meant (D-098): the same conditions, without the info.
                             let contextual = matches!(target, Target::Contextual { .. });
                             let own = kirana_ir::own_state(key).filter(|_| contextual);
                             match parse_condition_key(own.unwrap_or(key)) {
@@ -861,7 +861,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
         }
     }
 
-    /// Once per property and value in the module, with how many declarations write it (KF-093): a
+    /// Once per property and value in the module, with how many declarations write it: a
     /// codebase that writes `borderColor: "var(--divider)"` everywhere needs to read it once.
     fn report_unsplittable(&self, property: &str, value: &str, span: (u32, u32)) {
         self.report_repeated(
@@ -904,7 +904,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
         }
     }
 
-    /// An atom value with the tokens and keyframes its text refers to.
+    /// An atom value with the definitions its text refers to ([`Evaluator::deps_in`]).
     pub(crate) fn atom_value(&self, css: Arc<str>, longhands: u8) -> AtomValue {
         AtomValue { deps: self.deps_in(&css), css, longhands }
     }
@@ -951,7 +951,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
         if !found.is_empty() {
             self.named.set(self.named.get() + 1);
         }
-        // In the order the markers are listed, then the text's: what the kind-by-kind scan gave.
+        // In the order the markers are listed, then the text's.
         found.sort_by_key(|(rank, _)| *rank);
         let mut deps = Vec::new();
         for (rank, name) in found {

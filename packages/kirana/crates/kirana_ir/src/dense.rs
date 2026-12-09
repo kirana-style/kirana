@@ -398,7 +398,7 @@ impl DenseDefinitions {
     }
 }
 
-/// Every definition name in `text` (see [`DEFINITIONS`]), as `(start, end, kind)`: the name and,
+/// Every definition name in `text` (see `DEFINITIONS`), as `(start, end, kind)`: the name and,
 /// for a custom property, its dashes, ending where a name cannot go on. A keyframes or counter style
 /// name also starts where a name cannot, as `definitionNames` in the compiler's hosts reads them.
 pub fn definitions(prefix: &str, text: &str) -> Vec<(usize, usize, usize)> {

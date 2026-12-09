@@ -1,14 +1,8 @@
 /**
- * `<!-- ::components-matrix -->`: where each component is, as a table read one framework at a
- * time. A row is a component; with a framework chosen, a column is one of its headless libraries,
- * named in words, and a cell a tick that opens the component's page there, or a dash. "All
- * frameworks" is the overview: a column a framework, and in a cell one mark a library, filled
- * where the component has a page, with the count beside them. A component every one of whose pages
- * is on the same library is marked as that library's alone.
- *
- * It reads the pages the site hands the provider (each variant page names the URL its siblings
- * share), so a component or a library is listed the day its page is written. A second choice
- * narrows the rows to the components that are one library's alone, or missing somewhere.
+ * `<!-- ::components-matrix -->`: where each component is, one framework at a time: a row a
+ * component, a column a headless library, a cell a tick linking its page there. "All frameworks"
+ * shows a column a framework, a mark a library, filled where the component has a page. It reads
+ * the pages the site hands the provider, so a component or library is listed once its page is.
  */
 import { useMemo, useState, useSyncExternalStore } from "react"
 import { css } from "@kirana-style/core"

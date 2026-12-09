@@ -7,7 +7,6 @@ use kirana_shared::{
 
 #[test]
 fn hashing_is_stable_and_separated() {
-    // A fixed value: changing it changes every class name, which needs a decision entry.
     assert_eq!(hash64(b"kirana"), hash64(b"kirana"));
     assert_ne!(hash_parts(&["ab", "c"]), hash_parts(&["a", "bc"]));
     assert_eq!(hash_parts(&["a"]), hash64(b"a\0"));

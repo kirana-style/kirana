@@ -553,7 +553,7 @@ fn keyframes_only_code_names_need_the_bundle_to_name_them() {
 
 #[test]
 fn a_theme_or_a_keyed_token_declares_its_readers_again() {
-    // KF-177: `--kvMix` reads `--kvBase`, `--kvEdge` reads `--kvMix`; `--kvLone` reads no token.
+    // `--kvMix` reads `--kvBase`, `--kvEdge` reads `--kvMix`; `--kvLone` reads no token.
     let token = |variable: &str, value: TokenValue, deps: Vec<Dep>| {
         Arc::new(TokenDef {
             variable: variable.into(),

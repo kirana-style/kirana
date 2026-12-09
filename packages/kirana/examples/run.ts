@@ -1,5 +1,5 @@
 /**
- * Installs one example the way a user would and proves it works (M4, E-08, KRN-INT-007).
+ * Installs one example the way a user would and proves it works (M4, KRN-INT-007).
  *
  *   bun examples/run.ts vite-react --pm npm
  *   bun examples/run.ts vite-react --pm yarn-pnp --packages <dir> --keep
@@ -71,7 +71,7 @@ const runtime = option("runtime") ?? "node"
  * KRN-DX-029, KRN-DX-032, KRN-DX-033):
  * `kirana-style ui init`, `ui add` and `ui preset` from the fixture registry (`registry/`), with the
  * installed button mounted beside the probe and checked too. npm only. A JavaScript Next.js example
- * has no tsconfig, so `ui init` must give it one (KF-046).
+ * has no tsconfig, so `ui init` must give it one.
  */
 const registry = args.includes("--registry")
 /**
@@ -587,7 +587,7 @@ async function withServer(
   }: {
     /**
      * The first answer must be a success: a development server's first request, from a cold
-     * `node_modules/.vite`, is where a dependency found late re-optimises and fails (KF-001).
+     * `node_modules/.vite`, is where a dependency found late re-optimises and fails.
      * Without it, the readiness loop retries a failing answer until one succeeds. A 503 is a
      * server still starting (Nuxt answers its loading page with one), so it is waited out.
      */
@@ -652,9 +652,9 @@ async function withServer(
 }
 
 /**
- * Fails when a development server's output shows Kirana reached an environment late or uncompiled
- * (KF-001): Vite discovered the runtime only while serving, which the adapter prevents by naming it
- * for pre-bundling, or a Kirana call ran uncompiled (a pre-bundled preset).
+ * Fails when a development server's output shows Kirana reached an environment late or uncompiled:
+ * Vite discovered the runtime only while serving, which the adapter prevents by naming it for
+ * pre-bundling, or a Kirana call ran uncompiled (a pre-bundled preset).
  */
 function checkServerOutput(output: string) {
   // Vite 8 logs `dependency optimized: …` / `dependencies optimized: …` for what it found while
@@ -768,8 +768,8 @@ async function checkPage(
         )
       console.log("✓ a component state from @kirana-style/states applies")
     }
-    // A Vue or Svelte example may carry an element whose class `props()` gives in the template
-    // (KF-096): the template's call runs, and its style applies.
+    // A Vue or Svelte example may carry an element whose class `props()` gives in the template:
+    // the template's call runs, and its style applies.
     const handed = page.locator("[data-probe-props]")
     if ((await handed.count()) > 0) {
       const padding = await handed.evaluate(
@@ -781,8 +781,8 @@ async function checkPage(
         )
       console.log("✓ props() called in a template applies")
     }
-    // A Svelte or Astro example may carry an element given a class and a style by a spread before its own
-    // `sx` (KF-098): all three apply.
+    // A Svelte or Astro example may carry an element given a class and a style by a spread before
+    // its own `sx`: all three apply.
     const spread = page.locator("[data-probe-spread]")
     if ((await spread.count()) > 0) {
       const read = await spread.evaluate((element) => ({
@@ -801,7 +801,7 @@ async function checkPage(
         )
       console.log("✓ a spread's class and style reach the sx beside it")
     }
-    // A Vue example may carry a component its caller's `"*": null` overrides (KF-089).
+    // A Vue example may carry a component its caller's `"*": null` overrides.
     const reset = page.locator("[data-probe-reset]")
     if ((await reset.count()) > 0) {
       const padding = await reset.evaluate(
@@ -813,8 +813,8 @@ async function checkPage(
         )
       console.log("✓ a caller's removal reaches the component")
     }
-    // An example with a template may carry an element reading a relation anchored only there
-    // (KF-088, KF-090): Vue, Angular and Ember.
+    // An example with a template may carry an element reading a relation anchored only there:
+    // Vue, Angular and Ember.
     const anchored = page.locator("[data-probe-anchor]")
     if ((await anchored.count()) > 0) {
       const padding = await anchored.evaluate(
@@ -826,7 +826,7 @@ async function checkPage(
         )
       console.log("✓ a relation anchored only in the template applies")
     }
-    // An Angular example may carry a part beside `SxDirective` (KF-049): its own padding, and the
+    // An Angular example may carry a part beside `SxDirective`: its own padding, and the
     // colour its caller's `sx` gives it, which wins.
     const part = page.locator("[data-probe-part]")
     if ((await part.count()) > 0) {
@@ -893,7 +893,7 @@ function withInstalledButton(text: string, file: string): string {
       '<script lang="ts">\n',
       '<script lang="ts">\n  import Button from "@/components/ui/Button.svelte"\n'
     )
-  // Analog's page and the Angular CLI's root component (KF-131), by their decorator.
+  // Analog's page and the Angular CLI's root component, by their decorator.
   const angular = /@Component\(/.test(text)
   const placed = angular
     ? place("<kit-button>Installed</kit-button>").replace(

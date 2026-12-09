@@ -1,10 +1,8 @@
 /**
  * The site header: logo, the three menus, the repository with its stars, the sponsor heart and
- * "Quick start" (`cta.tsx`). The theme is chosen in the footer. The docs bar shows the same
- * repository and heart (`HeaderLinks`), with its theme menu before them and "Kirana UI" after.
- *
- * The menu is packages/ui's NavigationMenu (Base UI), which morphs its popup between panels and
- * slides content in from the pointer's side. One pill, measured from the DOM, glides to the
+ * "Quick start" (`cta.tsx`); the theme is chosen in the footer. The docs bar shows the same
+ * repository and heart (`HeaderLinks`). The menu is packages/ui's NavigationMenu, on Kirana
+ * Primitives, which morphs its popup between panels. One pill, measured from the DOM, glides to the
  * trigger under the pointer, or the open one; under reduced motion it jumps.
  */
 import { useCallback, useLayoutEffect, useRef, useState } from "react"
@@ -172,7 +170,7 @@ const styles = {
     minHeight: { [pointer.coarse]: "2.75rem" },
   }),
 
-  // Panels: a solid card in a frame of frosted pane, the editor showcase's pane in small. The
+  // Panels: a solid card in a frosted frame, the editor showcase's pane in small. The
   // popup is the pane, the content's padding its width, and the panel the card inside it.
   glass: css({
     borderRadius: "1.25rem",
@@ -197,7 +195,7 @@ const styles = {
   panelMedium: css({ width: "48rem" }),
   panelNarrow: css({ width: "34rem" }),
   // A framed card: the illustration on top, the words underneath. Hover lifts the card and its
-  // scene; keyboard focus lights the border in the card's accent.
+  // field; keyboard focus lights the border in the card's accent.
   featured: css({
     display: "grid",
     gridTemplateRows: "auto 1fr",
@@ -234,12 +232,12 @@ const styles = {
     placeItems: "center",
     height: "9rem",
     overflow: "hidden",
-    // Inset in the card and rounded with it, as every picture card is (framed-card.tsx).
-    // A small window on the field, with the drawing on pane in front of it.
+    // Inset in the card and rounded with it.
+    // A small window on the field, with the drawing in front of it.
     borderRadius: "0.75rem",
     backgroundColor: theme.background,
   }),
-  // The destination's landscape, softened so the illustration on it reads.
+  // The destination's field, behind the illustration.
   artPhoto: css({
     position: "absolute",
     inset: 0,
@@ -367,8 +365,8 @@ const styles = {
 }
 
 /**
- * A destination's glyph in the framed tile the menu has always had (a card inset in its tile),
- * the glyph in a colour of its own, so a column of them varies.
+ * A destination's glyph in a framed tile (a card inset in its tile), the glyph in a colour of its
+ * own, so a column of them varies.
  */
 function RowGlyph({ link }: { link: NavLinkItem }) {
   return (
@@ -519,7 +517,7 @@ function DesktopNav() {
       <NavigationMenu
         popupSx={styles.glass}
         // Time to cross the gap from a trigger to its panel: Kirana Primitives closes 50ms after the
-        // pointer leaves, with no safe area towards the popup as Base UI keeps (PF-126).
+        // pointer leaves, with no safe area towards the popup as Base UI keeps.
         closeDelay={300}
         value={open}
         onValueChange={(value) => setOpen((value as string | null) ?? null)}

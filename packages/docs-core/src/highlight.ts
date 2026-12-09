@@ -144,7 +144,7 @@ function isUtility(value: string): boolean {
 /**
  * The language of an inline code span, from its text: a command line, a file or
  * package name, CSS (an at-rule, a custom property, a function value), Tailwind
- * utilities, or — the rest — a TypeScript expression.
+ * utilities, or else a TypeScript expression.
  */
 export function inlineLang(value: string): string {
   if (COMMANDS.test(value) || FLAGS.test(value)) return "shell"
@@ -209,7 +209,7 @@ export function highlightInline(value: string): string {
 
 /**
  * A terminal session: `$ ` lines are commands, highlighted as shell after a prompt;
- * the rest is the program's output, coloured the way a terminal colours it —
+ * the rest is the program's output, coloured the way a terminal colours it:
  * errors red, warnings amber, help and passes green, a diff's lines by side, and
  * a diagnostic report's frame muted with its underline in the report's colour.
  * Bash blocks (`commands`) are every line a command, except comments.

@@ -7,10 +7,9 @@
 //! block (`${(p) => p.$primary && css`…`}`) as a handle of its own listed after the style. `css` and
 //! `keyframes` become Kirana's, Emotion's `css` prop and `className={css…}` become `sx`.
 //!
-//! The CSS of a template is read by the small parser below. It only splits declarations and nested
-//! blocks; every `${…}` stands in the text as a placeholder until the parts are written out again
-//! as JavaScript. What it cannot carry over (a selector Kirana takes no condition for, the theme,
-//! `createGlobalStyle`) stays in the file as a comment beside the style and is in the report.
+//! A template's CSS is read by `css_text`. What it cannot carry over (a selector Kirana
+//! takes no condition for, the theme, `createGlobalStyle`) stays in the file as a comment beside the
+//! style and is in the report.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;

@@ -70,7 +70,7 @@ const fontSize = group("text-", undefined, "text-shadow-")
 /**
  * Tailwind's paired line heights are fractions (`calc(1.25 / 0.875)`), which a CSS minifier rounds
  * to nearest, giving 14px text 19.984px lines. Each is written rounded up at five decimals instead,
- * so no line is short (KF-012).
+ * so no line is short.
  */
 const lineHeightFractions = new Map<string, string>()
 const roundedUp = (fraction: string) => {

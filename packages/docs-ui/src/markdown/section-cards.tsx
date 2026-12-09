@@ -1,9 +1,8 @@
 /**
  * `<!-- ::section-cards section="ai-elements" -->`: every page of a section but its index, each a
- * card with its title and description, as shadcn/ui's AI Elements page lists its patterns
- * (`LinkedCard`s in a grid). It reads the navigation the sidebar draws, so a page is listed the day
- * it is written. `index="/docs/primitives/components"` names the index where it is not at the
- * section's slug, and `columns="3"` draws a long list as smaller cards, three to a row.
+ * card with its title and description, read from the sidebar's navigation, as shadcn/ui's AI
+ * Elements page lists its patterns. `index="…"` names the index where it is not at the section's
+ * slug, and `columns="3"` draws a long list as smaller cards, three to a row.
  */
 import { css } from "@kirana-style/core"
 import { isBranch } from "@workspace/docs-core/types.ts"

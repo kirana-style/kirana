@@ -1,7 +1,7 @@
 /**
  * What `ui add` reads from the project it installs into (KRN-DX-028, D-108): its framework, the
  * packages it lists and its package manager, and the directory each import alias stands for, from
- * `tsconfig.json`'s `paths`, which Nuxt and SvelteKit generate (KF-107).
+ * `tsconfig.json`'s `paths`, which Nuxt and SvelteKit generate.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import path from "node:path"
@@ -21,8 +21,8 @@ import type { Framework } from "./types.ts"
 
 /**
  * The packages each framework is known by, in the order they are looked for: its own, then the
- * packages that install it as a peer, which a project may list without it (KF-109): Solid 2's DOM
- * runtime (KF-129), Astro's islands, Inertia's client and TanStack Start's builds.
+ * packages that install it as a peer, which a project may list without it: Solid 2's DOM
+ * runtime, Astro's islands, Inertia's client and TanStack Start's builds.
  */
 const FRAMEWORK_PACKAGES: readonly [string, Framework][] = [
   ["react", "react"],
@@ -52,7 +52,7 @@ export type Project = {
 
 /**
  * Whether the project is on Solid 2: it lists Solid 2's DOM runtime, which renders it and which Solid 1
- * does not have (KF-129). Icon packages differ between the two.
+ * does not have. Icon packages differ between the two.
  */
 export const onSolid2 = (project: Project): boolean =>
   "@solidjs/web" in project.listed
@@ -104,7 +104,7 @@ function installedFrom(root: string, name: string): boolean {
 }
 
 /**
- * The project's formatter (KF-165, D-108): the one it lists, run on the files given (`files`), else
+ * The project's formatter (D-108): the one it lists, run on the files given (`files`), else
  * its `format` script, run on the whole project; none when it names neither. `installed`: the
  * formatter can run now (a script always can); one listed but not installed under `node_modules`
  * (Yarn's Plug'n'Play, an install still to run) is named, not run, since `npx` would fetch it.
@@ -132,9 +132,8 @@ export function formatterOf(
 
 /**
  * A component whose markup can render `<html>` beside the script that imports what it uses: an
- * Astro layout and its frontmatter (KF-109); a Svelte or Vue component and its `<script>`, which can
- * import Kirana's stylesheet (SvelteKit's `+layout.svelte`, KF-113) or render Nuxt's `<Html>`
- * (KF-112).
+ * Astro layout and its frontmatter; a Svelte or Vue component and its `<script>`, which can
+ * import Kirana's stylesheet (SvelteKit's `+layout.svelte`) or render Nuxt's `<Html>`.
  */
 export const TEMPLATE_FILE = /\.(?:astro|svelte|vue)$/
 
@@ -148,7 +147,7 @@ const VITE_CONFIGS = [
 
 /**
  * The folder the project's Vite configuration names as its `root` (`root: "viewer"`), where the app's
- * `index.html` and the scripts it loads are (KF-182), relative to the project with forward slashes;
+ * `index.html` and the scripts it loads are, relative to the project with forward slashes;
  * undefined without a configuration, a `root` written as a string, or a folder of that name.
  */
 export function viteRoot(root: string): string | undefined {
@@ -170,7 +169,7 @@ export function viteRoot(root: string): string | undefined {
  * The files a root document or the stylesheet's entry can be among: the project's scripts, and its
  * `TEMPLATE_FILE`s, outside installed packages, build output and hidden folders. Where Vite's `root`
  * is another folder, only that folder's: a script elsewhere in the project (a Remotion composition)
- * is not the app's (KF-182).
+ * is not the app's.
  */
 export function documentSources(root: string): string[] {
   const vite = viteRoot(root)
@@ -192,7 +191,7 @@ export function documentSources(root: string): string[] {
 export const svelteKitMajor = (kit: string): number =>
   Number(/\d+/.exec(kit)?.[0] ?? 3)
 
-/** The framework the project depends on, when it is exactly one: a project's, or a template's (KF-134). */
+/** The framework the project depends on, when it is exactly one: a project's, or a template's. */
 export function frameworkOf(
   project: Pick<Project, "listed">
 ): Framework | undefined {
@@ -242,7 +241,7 @@ export function pathsOf(
   const { paths, baseUrl } = config.compilerOptions ?? {}
   if (paths)
     return { paths, from: path.resolve(directory, baseUrl ?? "."), file }
-  // What it extends, resolved as TypeScript resolves it, the last applied first (KF-132).
+  // What it extends, resolved as TypeScript resolves it, the last applied first.
   const next = tsconfigExtends(file, config.extends, read).reverse()
   for (const reference of config.references ?? [])
     if (typeof reference.path === "string") {
@@ -293,8 +292,8 @@ export function aliasDirectory(
 }
 
 /**
- * A framework that writes, on its first run, the tsconfig a project's own extends or references
- * (KF-107): the `tsconfig.json` its starter has, the package.json script its starter runs the
+ * A framework that writes, on its first run, the tsconfig a project's own extends or references:
+ * the `tsconfig.json` its starter has, the package.json script its starter runs the
  * generator from, and the generated tsconfigs that hold its aliases, as it will write them, for the
  * files to be placed before it has run.
  */
@@ -392,7 +391,7 @@ export function generatorOf(
  * The command that runs the framework's generator, when the tsconfig it writes is not there: by the
  * script its starter runs it from, which `init` writes. The aliases are in that tsconfig, and an
  * install of a package can remove it (npm prunes SvelteKit's `node_modules/$app`), so every command
- * that installs packages runs this after them, before its check (KF-107).
+ * that installs packages runs this after them, before its check.
  */
 export function generateCommand(
   root: string,

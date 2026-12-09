@@ -25,14 +25,14 @@ const camelValues = (node: unknown): unknown =>
     : node
 
 describe("kirana-ui", () => {
-  it("is the vocabulary the library publishes, key for key (KF-119)", () => {
+  it("is the vocabulary the library publishes, key for key", () => {
     expect(components(kiranaUi)).toEqual(camelValues(components(published)))
     expect(entries(kiranaUi).length).toBeGreaterThan(0)
     for (const [, , , selector] of entries(kiranaUi))
       expect(selector).toMatch(SELECTOR)
   })
 
-  it("takes the library's exclusive groups, values of one state included (KF-121)", () => {
+  it("takes the library's exclusive groups, values of one state included", () => {
     const sorted = (groups: readonly (readonly string[])[]) =>
       groups.map((group) => group.join(" ")).sort()
     expect(sorted(kiranaUi.exclusive)).toEqual(sorted(published.exclusive))
@@ -96,7 +96,7 @@ describe("kirana-ui", () => {
     expect(kiranaUi.variables.Meter.Root.meterValue).toBe("--meter-value")
   })
 
-  it("follows the library's releases: 0.4.2's message scroller, carousel and resizable (KF-159, KF-161)", () => {
+  it("follows the library's releases: 0.4.2's message scroller, carousel and resizable", () => {
     const { Root, Viewport, Button } = kiranaUi.MessageScroller
     expect([Root.atTop, Root.hasOverflowY, Viewport.atTop]).toEqual([
       "[data-at-top]",

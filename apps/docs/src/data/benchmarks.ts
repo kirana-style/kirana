@@ -293,13 +293,10 @@ export const CLAIMS = {
 
 /**
  * Dense names (`names: "dense"`, D-084) against hashed names over all three apps, in words: "11 %
- * smaller", "8 % slower", "level". The lab builds Kirana both ways: as published, and with the
- * naming the release does not use by default, `kirana-hashed` from 0.4.0 (dense names the default:
- * Kirana's ratio is dense ÷ hashed) and `kirana-dense` before (hashed the default: its ratio is
- * hashed ÷ dense, turned round). The site's tables leave that build out, and these are its only
- * claims. "not measured" for a run without it, and for a `kirana-dense` beside a release that
- * already writes dense names: before the lab measured `kirana-hashed`, that compared a build with
- * itself and read "level" whatever dense names save.
+ * smaller", "8 % slower", "level". The lab also builds Kirana with the naming its release does not
+ * use by default: `kirana-hashed` for a release from 0.4.0, where dense is the default, and
+ * `kirana-dense` for one before. A `kirana-dense` build beside a release that already writes dense
+ * names compares a build with itself, so it reads "not measured", as a run without either does.
  */
 const dense = (metric: string, kind: "time" | "size"): string => {
   // The naming builds are targets the site's types leave out (`TARGET`), so they are matched as text.

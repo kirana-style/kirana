@@ -7,7 +7,7 @@ import { Head } from "./head"
 import { tone } from "./loop-a"
 
 // No style reads these: a prop, a callee and a component's name are runtime values, and an
-// unresolved import or an import cycle behind them is not reported (KF-045).
+// unresolved import or an import cycle behind them is not reported.
 export function Root() {
   const mode = useTheme()
   return <Head script={DESIGN_SCRIPT} mode={mode} late={late} accent={accent} shade={shade} />

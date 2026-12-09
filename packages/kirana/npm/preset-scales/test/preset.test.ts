@@ -5,7 +5,7 @@ import * as preset from "../src/index.ts"
 // This suite runs under the Kirana Vite plugin, so the preset is compiled exactly as an
 // application would compile it (KRN-TOK-009).
 describe("KRN-TOK-009 @kirana-style/preset-scales", () => {
-  // KF-012: a minifier folds `calc(1.25 / 0.875)` to 1.42857 and 14px text loses a pixel's
+  // A minifier folds `calc(1.25 / 0.875)` to 1.42857 and 14px text loses a pixel's
   // fraction per line; a number rounded up at five decimals is left alone and never short.
   it("writes each paired line height as Tailwind's ratio rounded up at five decimals", () => {
     const ratios: Record<string, number> = {

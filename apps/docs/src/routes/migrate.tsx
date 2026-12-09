@@ -143,7 +143,7 @@ const styles = {
     fontVariantNumeric: "tabular-nums",
     color: theme.foreground,
   }),
-  // The two that came to nothing are the result: the sky's blue, once.
+  // The two that came to nothing are the result: Bloom's blue, once.
   stageDone: css({ color: tone.blue }),
   text: css({
     margin: 0,

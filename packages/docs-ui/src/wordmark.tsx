@@ -1,9 +1,7 @@
 /**
  * The name, set in type: both words in Oxanium, a squared sans kept for the name alone, "kirana"
  * semibold and the product's word regular, muted and a size smaller, close after it, as the domain
- * reads ("style" for kirana.style, "ui" and "play" for the other two sites). It stands beside the
- * drawn mark in each site's header and footer; kirana.style's brand page shows the lockup. The
- * setting was chosen from eight on the design system's page (`name-lab.tsx`, C).
+ * reads ("style", "ui", "play"). It stands beside the drawn mark in each site's header and footer.
  */
 import { css } from "@kirana-style/core"
 

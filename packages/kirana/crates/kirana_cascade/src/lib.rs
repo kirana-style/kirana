@@ -508,7 +508,7 @@ pub fn mixed_logical_physical(handle: &Handle) -> Vec<MixedAxes> {
 }
 
 /// Each inline-axis logical inset (kebab-case longhand) beside a `translate` or `transform` with a
-/// non-zero inline component on the same target, as `(inset, translate property)` (KF-017).
+/// non-zero inline component on the same target, as `(inset, translate property)`.
 /// `translate` and `transform` have no logical form: with `dir="rtl"` the inset moves to the other
 /// side and the translate keeps pulling the same way. A target with a translate under a direction
 /// condition (`:dir(…)`, `[dir…]`) has said what it does in each direction, and is left alone.
@@ -635,8 +635,7 @@ thread_local! {
 /// Memoised: the plan depends on nothing but the name and the static shorthand table, and building
 /// one walks every shorthand. A declaration asks for it on every transform of every module, so the
 /// cache hands out a shared plan rather than a copy of its lists. Each thread keeps its own, as it
-/// keeps its expansions: a lock shared by every compiling thread was taken and released per
-/// declaration.
+/// keeps its expansions, so no lock is taken per declaration.
 pub fn write_plan(name: &str) -> Result<Arc<WritePlan>, DeclarationError> {
     if let Some(plan) = PLANS.with(|plans| plans.borrow().get(name).cloned()) {
         return Ok(plan);
@@ -713,8 +712,8 @@ pub fn prepare_set(
 pub fn removal(plan: &WritePlan, target: &Target, conditions: &ConditionSet, every: bool) -> Handle {
     let mut handle = Handle::default();
     // A whole property removed removes the box it covers in logical sides too: `"*": null` on
-    // `padding` drops an earlier `paddingInline`, which would otherwise outrank a later `padding`
-    // (KF-064). A removal under conditions keeps to the property it names.
+    // `padding` drops an earlier `paddingInline`, which would otherwise outrank a later `padding`.
+    // A removal under conditions keeps to the property it names.
     let names: Vec<&str> = plan.longhands.iter().map(|property| &*property.name).collect();
     let other = if every { kirana_css_data::logical_box(&names) } else { Vec::new() };
     let other = (!other.is_empty()).then(|| plan_of(other.into_iter().map(Property::longhand).collect()));
@@ -729,7 +728,7 @@ pub fn removal(plan: &WritePlan, target: &Target, conditions: &ConditionSet, eve
 /// No single property holds a box's four logical sides, but `paddingBlock` and `paddingInline`
 /// removed side by side do, so the box's physical sides and shorthand go too: in any writing mode
 /// they are the same four sides, and an earlier `padding` would otherwise outlive an override that
-/// clears both axes (KF-076). Physical sides removed one by one take the logical ones likewise.
+/// clears both axes. Physical sides removed one by one take the logical ones likewise.
 /// One axis alone still keeps to what it names.
 pub fn joint_removal(removals: &[&WritePlan], target: &Target) -> Option<(usize, Handle)> {
     let names: Vec<Vec<&str>> =

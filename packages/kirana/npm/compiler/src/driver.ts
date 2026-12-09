@@ -130,7 +130,7 @@ export class Driver {
   readonly configFile: string | undefined
   /** The class-name prefix (`names.prefix`). */
   readonly prefix: string
-  /** The attribute `props()` returns classes under (`jsx`: `className`, or `class`, KF-047). */
+  /** The attribute `props()` returns classes under (`jsx`: `className`, or `class`). */
   readonly classAttribute: string
   /** Which engine compiles: the native addon, or the WASI fallback (KRN-INT-006). */
   readonly engine: Engine
@@ -334,8 +334,8 @@ export class Driver {
    * The engine's answer to this module, when the Driver holds it: the same source and source map
    * setting, and nothing compiled, invalidated or removed since. It is the engine's own reused
    * transform, with the stylesheet unchanged. It is looked up by the source as the host gave it,
-   * before the template's anchors are looked for: that scan reads the whole module, and an
-   * unchanged module's answer cost time in proportion to its size (KF-106). A template in another
+   * before the template's anchors are looked for: that scan reads the whole module, which would
+   * make an unchanged module's answer cost time in proportion to its size. A template in another
    * file changes the answer only through `invalidate`, which moves the generation on.
    */
   #answered(
@@ -455,7 +455,7 @@ export class Driver {
    * Compiles each module once for the session: a transform of a module whose source, and every
    * file its evaluation read, are unchanged returns the previous result. A build compiles the same
    * modules for the client and again for the server, and a dev server or a watch build sends
-   * unchanged ones again (KF-063). A module that missed an import is compiled each time, as without
+   * unchanged ones again. A module that missed an import is compiled each time, as without
    * reuse, since a file created later could be the one it names.
    */
   reuseTransforms(): void {
@@ -498,7 +498,7 @@ export class Driver {
    * `code` with dense names (D-084) and, when `map`, a source map of the renaming, or `undefined`
    * when it names no Kirana class. Codes are assigned on first sight and kept for the session, so a
    * chunk renamed early stays valid while later modules compile. `source` is the name the map gives
-   * the input. A build that writes no map asks for none (KF-061), and the engine then renames the
+   * the input. A build that writes no map asks for none, and the engine then renames the
    * chunk in one pass rather than sending every edit here: 1.7 instead of 6.6 ms on a module of a
    * thousand components (16,000 edits).
    */

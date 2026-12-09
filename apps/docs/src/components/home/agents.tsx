@@ -1,10 +1,9 @@
 /**
  * "For agents": what a coding agent runs while it writes styles, and what the compiler answers it.
- * Three cards follow the loop the agent skill teaches (learn the names, check what was written, find
- * why a style looks wrong), each drawing a command and what it answered, read out of its JSON: a
- * token, a diagnostic, the entry that wins. Under them, a table of the other commands, each with
- * what it answers. Nothing in a drawing is typed by hand: every command ran on `showcase/project/`
- * when the site was generated (`runs.gen`), and each value shown is a field of what it printed.
+ * Three cards follow the loop the agent skill teaches (learn the names, check what was written,
+ * find why a style looks wrong), each a command and its JSON answer; under them, a table of the
+ * other commands. Every command ran on `showcase/project/` when the site was generated
+ * (`runs.gen`), and each value shown is a field of what it printed.
  */
 import { css } from "@kirana-style/core"
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons"

@@ -60,7 +60,7 @@ describe("recipe types", () => {
 })
 
 describe("keyframes types", () => {
-  it("take CSS properties and custom properties in a frame (KF-055)", () => {
+  it("take CSS properties and custom properties in a frame", () => {
     const make = () => {
       const reveal = core.keyframes({
         from: { "--scroll-fade-t": "0px" },

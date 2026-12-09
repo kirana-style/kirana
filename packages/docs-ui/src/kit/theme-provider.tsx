@@ -48,13 +48,10 @@ export function readThemeCookie(
 }
 
 /**
- * Holds the colour mode for everything under it.
- *
- * With `cookie`, the choice is kept: the provider writes it to that cookie, so the server can
- * render the next page in it (pass what it reads as `defaultMode`) and a reload keeps it, and
- * tells every other tab of the site over a `BroadcastChannel` of the same name, so they switch
- * with it. A page restored from the back-forward cache missed those messages and reads the
- * cookie again. Without `cookie`, the mode lasts as long as the page.
+ * Holds the colour mode for everything under it. With `cookie`, the choice is written to that
+ * cookie, so the server renders the next page in it (pass what it reads as `defaultMode`), and sent
+ * to the site's other tabs over a `BroadcastChannel` of the same name; a page restored from the
+ * back-forward cache reads the cookie again. Without `cookie`, the mode lasts as long as the page.
  */
 export function ThemeProvider({
   children,
@@ -134,11 +131,8 @@ export function useTheme() {
 }
 
 /**
- * The props for a given mode, to spread onto the element that scopes the theme.
- *
- * `system` sets `color-scheme: light dark`, which follows the OS with no
- * JavaScript. `light` and `dark` pin it. The small mode theme carries the few
- * surface tokens that are not colours.
+ * The props for a given mode, to spread onto the element that scopes the theme. `system` sets
+ * `color-scheme: light dark`, which follows the OS with no JavaScript; `light` and `dark` pin it.
  */
 export function themeProps(mode: ThemeMode) {
   return styleProps(themeStyles(mode))

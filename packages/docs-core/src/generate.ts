@@ -55,8 +55,8 @@ export type DocsConfig = {
    */
   plain?: Record<string, (attributes: Record<string, string>) => string>
   /**
-   * Values prose may name as `{{fact:name}}` — a count, a list — so a page states what the source of
-   * truth says instead of a copy of it. An unknown name fails the build.
+   * Values prose may name as `{{fact:name}}`, such as a count or a list, so a page states what the
+   * source of truth says instead of a copy of it. An unknown name fails the build.
    */
   facts?: Readonly<Record<string, string>>
 }

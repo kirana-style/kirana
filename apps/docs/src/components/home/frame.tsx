@@ -1,5 +1,5 @@
 /**
- * The homepage's section frame: every section sits in the rail, ruled above, and opens with a
+ * The homepage's section frame: every section sits in the rail, set apart by air, and opens with a
  * numbered chapter heading (`site/chapter.tsx`), left-aligned.
  */
 import { css } from "@kirana-style/core"
@@ -33,7 +33,6 @@ export const frame = {
   head: chapter.head,
   title: chapter.title,
   lede: chapter.lede,
-  // A card's title is in the sans: the serif is for headings from 1.5rem up.
   cardTitle: css({
     fontSize: fontSize.base,
     lineHeight: lineHeight.base,
@@ -47,7 +46,7 @@ export const frame = {
 }
 
 /**
- * A homepage chapter: ruled above, its number and name, a title and a lede, then the content.
+ * A homepage chapter: its number and name, a title and a lede, then the content.
  * It takes the page's hue unless it is a door to another page, which wears that page's.
  */
 export function HomeSection({

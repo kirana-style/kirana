@@ -52,7 +52,7 @@ pub struct Layers {
     #[serde(default)]
     pub after: Vec<String>,
     /// Each tier of the precedence ladder in its own sub-layer of `kirana.atoms`, so atoms outrank
-    /// each other by layer order rather than by their place in the file (KF-052, D-114).
+    /// each other by layer order rather than by their place in the file (D-114).
     #[serde(default)]
     pub tiers: bool,
 }
@@ -318,12 +318,12 @@ pub struct Conditions {
     pub exclusive: Vec<Vec<String>>,
     /// One vocabulary per library a design system writes its components for, such as each
     /// library's state attributes from `@kirana-style/states`' `exclusiveAcross()`: a component is
-    /// built on one library, so two conditions no vocabulary holds together are exclusive (KF-015).
+    /// built on one library, so two conditions no vocabulary holds together are exclusive.
     #[serde(default, rename = "exclusiveAcross")]
     pub exclusive_across: Vec<Vec<String>>,
     /// Attributes the project's own components write (`data-side` on a sheet), whatever library
     /// they are built on: a key on one is never taken for a vocabulary's, so `exclusiveAcross`
-    /// keeps nothing apart by it (KF-042).
+    /// keeps nothing apart by it.
     #[serde(default, rename = "ownAttributes")]
     pub own_attributes: Vec<String>,
 }

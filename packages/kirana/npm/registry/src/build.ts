@@ -1,16 +1,12 @@
 /**
  * `kirana-style ui build [registry.json] --out <dir>` (KRN-DX-034): a source registry built into
- * the documents `ui add` reads. The source lists each item as the item schema writes it, but each
- * file names the source it is read from (`{ "source": "src/ui/button.tsx", "type": "ui" }`, or the
- * path alone where a folder says its type) in place of its content. Each file is read; an import of
- * another of the registry's files (`./button.styles`, `../lib/utils`) is written as an installed
- * project names it, `@/registry/<type>/<path>`, or `./<name>` beside it; the packages it imports
- * become the item's dependencies, at the ranges the registry's `package.json` gives (a base's own
- * `bases/<framework>-<base>/package.json` first, KF-130), and the items that hold what it imports
- * its registry dependencies; it is hashed. Every item is checked against the schema, then the index
- * with the source's `defaultBase` (KF-120) and `requires` (KF-134), and `<out>/<name>.json` and
- * `<out>/index.json` are written, nothing when a problem is found. Grown from Kirana UI's builder, which builds its
- * registry with `buildRegistry`.
+ * the documents `ui add` reads, `<out>/<name>.json` and `<out>/index.json`. Each source file names
+ * where it is read from in place of its content (`{ "source": "src/ui/button.tsx", "type": "ui" }`,
+ * or the path alone where a folder says its type). Its imports of the registry's files are written
+ * as an installed project names them (`@/registry/<type>/<path>`), the packages it imports become
+ * the item's dependencies at the registry's ranges, and the items holding what it imports its
+ * registry dependencies. Nothing is written when an item or the index has a problem. Kirana UI
+ * builds its registry with `buildRegistry`.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
@@ -61,19 +57,19 @@ export type SourceRegistry = {
   $schema?: string
   name?: string
   homepage?: string
-  /** The base each framework takes without `ui.base`, written to the index (KF-120). */
+  /** The base each framework takes without `ui.base`, written to the index. */
   defaultBase?: Partial<Record<Framework, string>>
-  /** The runtime each base needs, per framework, written to the index (KF-134). */
+  /** The runtime each base needs, per framework, written to the index. */
   requires?: Requires
   items: SourceItem[]
 }
 
-/** A framework and one of its bases, where a package's range may differ (KF-130). */
+/** A framework and one of its bases, where a package's range may differ. */
 export type Combination = { framework: Framework; base: string }
 
 /**
  * A package's range: for a framework and base when one is given, which may differ from another
- * base's (KF-130), else the registry's. A callback that reads the name alone still serves.
+ * base's, else the registry's. A callback that reads the name alone still serves.
  */
 export type Versions = (
   name: string,
@@ -86,7 +82,7 @@ export const INDEX_SCHEMA_URL =
 
 /**
  * Packages a project has by being of its framework, or by having Kirana: never a dependency. Solid
- * 2's DOM runtime is Solid's own, as `react-dom` is React's (KF-129).
+ * 2's DOM runtime is Solid's own, as `react-dom` is React's.
  */
 const PROVIDED = new Set([
   "react",
@@ -246,7 +242,7 @@ export type Built = {
 /**
  * The registry's items and index, from its source. `root` is where the sources are read from;
  * `versions` gives a package's range, asked with the framework and base for the packages a base
- * needs (KF-130): the registry's `package.json` and its bases' by default, `versionsFrom`.
+ * needs: the registry's `package.json` and its bases' by default, `versionsFrom`.
  */
 export function buildRegistry(
   source: SourceRegistry,
@@ -331,7 +327,7 @@ export function buildRegistry(
         .get(file.source)!
         .find((place) => place.item === item.name)!
       const original = readFileSync(absolute, "utf8")
-      // The placeholder's own imports, which the installer drops, need no item (KF-148).
+      // The placeholder's own imports, which the installer drops, need no item.
       const placeholderImports = (text: string) =>
         new Set(
           [
@@ -448,7 +444,7 @@ export function buildRegistry(
       own.items.delete(item.name)
       bases.push({ framework, base, files, own })
     }
-    // A package the files every base installs import, at each base's range (KF-130): the item's when
+    // A package the files every base installs import, at each base's range: the item's when
     // every base takes the same one (or the item has no base), else each base's own.
     for (const [name, where] of shared.pending) {
       const ranges =
@@ -537,8 +533,8 @@ export function buildRegistry(
           }),
     })),
   }
-  // The index, from items that are valid: its default bases (KF-120) and the bases it names runtimes
-  // for (KF-134).
+  // The index, from items that are valid: its default bases and the bases it names runtimes
+  // for.
   if (problems.length === 0)
     for (const problem of check(index).problems)
       problems.push(`index: ${problem.pointer} ${problem.message}`)
@@ -557,7 +553,7 @@ type Catalogs = { catalog?: Packages; catalogs?: Record<string, Packages> }
  * Each package's range as the registry's `package.json` declares it (its dependencies, then its
  * peer and dev dependencies); for a framework and base, as `bases/<framework>-<base>/package.json`
  * declares it when that names the package, which lets two bases of one framework take two majors of
- * it (KF-130). A workspace's `catalog:` and `catalog:<name>` are read from the nearest `package.json`
+ * it. A workspace's `catalog:` and `catalog:<name>` are read from the nearest `package.json`
  * above that has catalogs.
  */
 export function versionsFrom(root: string): Versions {

@@ -1,8 +1,4 @@
-/**
- * The site footer: who Kirana is in two lines, the three link groups, then the page's own scene
- * in pixels, dissolving up into the paper. Every page ends in the place it stood in, so the
- * footer changes with the page instead of being one colour everywhere.
- */
+/** The site footer: who Kirana is in two lines, the theme menu, and the three link groups. */
 import { css, props as styleProps } from "@kirana-style/core"
 import { Link } from "@tanstack/react-router"
 
@@ -99,9 +95,8 @@ const styles = {
     textDecorationLine: "none",
     color: { base: theme.mutedForeground, ":hover": theme.foreground },
   }),
-  // The scene: the rail's width, dissolving up into the links.
   scene: css({
-    // No window at the page's end: a sky with nothing in front of it says nothing.
+    // Not shown: a field with nothing in front of it says nothing.
     display: "none",
     position: "relative",
     height: { base: "9rem", [breakpoint.md]: "13rem" },

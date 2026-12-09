@@ -1,7 +1,7 @@
 /**
  * A Kirana project held in memory, for the engine in a browser (KRN-CMP-012, D-113): its files are
  * written to the engine's file system, so imports, tokens and scale modules resolve as on disk, and
- * the language server answers on the same files (KF-065). `openProject` takes the engine rather than
+ * the language server answers on the same files. `openProject` takes the engine rather than
  * loading it, so the tests run the same code on the native engine and a directory.
  */
 import { definitionNames } from "@kirana-style/compiler/definition-names"
@@ -125,7 +125,7 @@ export type ProjectOptions = {
   language?: Readonly<Record<string, unknown>>
 }
 
-/** What a production build ships for the project's files (KF-145). */
+/** What a production build ships for the project's files. */
 export type Production = {
   /** The code of each file the compiler rewrote, with dense names, by path relative to the root. */
   modules: Record<string, string>
@@ -153,7 +153,7 @@ export type Project = {
   stylesheet: (minify?: boolean) => string
   /**
    * Every file of the project compiled as a production build compiles it, in a session of its own:
-   * dense names, the stylesheet minified, the tokens nothing names left out (KF-145). `transform`
+   * dense names, the stylesheet minified, the tokens nothing names left out. `transform`
    * and `stylesheet` keep the readable names.
    */
   production: () => Production
@@ -161,7 +161,7 @@ export type Project = {
   diagnostics: () => Diagnostic[]
   /** The files written, relative to the root, in the order they were first written. */
   files: () => string[]
-  /** The language server on the project's files (KF-065). */
+  /** The language server on the project's files. */
   language: Language
 }
 

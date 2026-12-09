@@ -1,7 +1,7 @@
 /**
- * M3's exit criterion: lint results identical under Oxlint and ESLint (doc 18). The same fixtures
- * go through both — Oxlint loading the plugin through `jsPlugins`, ESLint through flat config — and
- * the reports (rule, line, column, message) and the autofixed text must match.
+ * M3's exit criterion: lint results identical under Oxlint and ESLint. The same fixtures go through
+ * both, Oxlint loading the plugin through `jsPlugins` and ESLint through flat config, and the
+ * reports (rule, line, column, message) and the autofixed text must match.
  */
 import { spawnSync } from "node:child_process"
 import {

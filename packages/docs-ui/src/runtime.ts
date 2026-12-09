@@ -1,10 +1,8 @@
 /**
- * The chat runtime a chat demo runs on, one choice for the whole site, as the framework and base
- * are (`combination.ts`): the AI SDK's `useChat` or TanStack AI's. A preview that names `runtimes`
- * shows its item on the reader's runtime (a TanStack AI demo is the AI SDK one's twin,
- * `<item>-tanstack-ai`), and a page's `::start:runtime` blocks show the reader's runtime's text.
- * Kept in localStorage and read as an external store: the server renders the AI SDK, the client
- * the saved choice.
+ * The chat runtime a chat demo runs on, one choice for the whole site as the framework and base are
+ * (`combination.ts`): the AI SDK's `useChat` or TanStack AI's, whose demo is the AI SDK one's twin
+ * (`<item>-tanstack-ai`). Kept in localStorage and read as an external store: the server renders
+ * the AI SDK, the client the saved choice.
  */
 import { useSyncExternalStore } from "react"
 

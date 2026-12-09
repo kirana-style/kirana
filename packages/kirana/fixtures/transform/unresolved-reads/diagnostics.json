@@ -5,8 +5,8 @@
     "severity": "warning",
     "file": "input.tsx",
     "span": {
-      "start": 647,
-      "end": 652
+      "start": 638,
+      "end": 643
     },
     "message": "`theme` depends on \"virtual:theme\" from input.tsx, which cannot be resolved, so it compiles as a runtime value",
     "help": [
@@ -19,8 +19,8 @@
     "severity": "info",
     "file": "input.tsx",
     "span": {
-      "start": 647,
-      "end": 657
+      "start": 638,
+      "end": 648
     },
     "message": "color is set at runtime through --k50",
     "help": []
@@ -31,8 +31,8 @@
     "severity": "warning",
     "file": "input.tsx",
     "span": {
-      "start": 703,
-      "end": 707
+      "start": 694,
+      "end": 698
     },
     "message": "`tone` reads a value through an import cycle, loop-a.ts → loop-b.ts → loop-a.ts, so it compiles as a runtime value",
     "help": [
@@ -45,8 +45,8 @@
     "severity": "info",
     "file": "input.tsx",
     "span": {
-      "start": 741,
-      "end": 747
+      "start": 732,
+      "end": 738
     },
     "message": "color is set at runtime through --k50",
     "help": []
@@ -57,8 +57,8 @@
     "severity": "info",
     "file": "input.tsx",
     "span": {
-      "start": 762,
-      "end": 767
+      "start": 753,
+      "end": 758
     },
     "message": "borderColor is set at runtime through --kk",
     "help": []

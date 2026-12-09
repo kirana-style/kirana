@@ -48,14 +48,14 @@ const RETRIES = 20
 
 /**
  * What the stylesheet module sends the dev server when it runs in the page: the revision of the
- * stylesheet it holds (KF-071).
+ * stylesheet it holds.
  */
 const HELD = "kirana:stylesheet"
 
 /**
  * What the dev server sends a page when Vite will not hot-update the stylesheet module, its HMR being
  * off (`server.hmr: false`, which Vitest sets for its browser mode): the current revision. The
- * stylesheet module then fetches itself again (KF-124).
+ * stylesheet module then fetches itself again.
  */
 const CURRENT = "kirana:stylesheet-revision"
 
@@ -68,10 +68,10 @@ const INJECTS = "__vite__updateStyle(__vite__id, __vite__css)"
 
 /**
  * What the stylesheet module runs in the page after Vite's own code: it reports the revision `held`
- * it was served (KF-071) and, told of a newer one, fetches its own text as it stands now
- * (`?direct`, which Vite answers with the CSS) and puts it in place of its `<style>`'s, only when
- * the text changed: a restyle ends a running transition or entrance. A response that a later one
- * overtook is dropped, and a failed fetch leaves the next report to try again (KF-124).
+ * it was served and, told of a newer one, fetches its own text as it stands now (`?direct`, which
+ * Vite answers with the CSS) and puts it in place of its `<style>`'s, only when the text changed: a
+ * restyle ends a running transition or entrance. A response that a later one overtook is dropped,
+ * and a failed fetch leaves the next report to try again.
  */
 function stylesheetClient(held: number): string {
   return `
@@ -185,7 +185,7 @@ export default function kirana(
    *
    * With HMR off (Vitest's browser mode) Vite reloads nothing and sends no update: every module of
    * the stylesheet is invalidated, so the next request reads the current one, and pages are sent
-   * its revision, for the stylesheet module to fetch itself again (KF-124).
+   * its revision, for the stylesheet module to fetch itself again.
    */
   const push = (attempt = 0) => {
     clearTimeout(retry)
@@ -274,7 +274,7 @@ export default function kirana(
         },
         // A server environment leaves dependencies external by default, so Node would import the
         // libraries as published: `ssr.noExternal` above reaches only `ssr`, not Astro 7's
-        // `prerender` (KF-031).
+        // `prerender`.
         ...(name === "client"
           ? {}
           : { resolve: { noExternal: [...libraries] } }),
@@ -290,9 +290,9 @@ export default function kirana(
       servers.add(devServer)
       devServer.httpServer?.once("close", () => servers.delete(devServer))
       // A server in middleware mode has no `httpServer` to say it closed. `astro build` opens one
-      // with these plugins for its types and closes it before bundling; kept here, it made the
+      // with these plugins for its types and closes it before bundling; kept here, it would make the
       // build a development one: hashed names, and the stylesheet as far as it had compiled when
-      // Vite read it, so a style module the bundle compiled later was missing (KF-109).
+      // Vite read it, so a style module the bundle compiled later would be missing.
       const close = devServer.close.bind(devServer)
       devServer.close = () => {
         servers.delete(devServer)
@@ -300,7 +300,7 @@ export default function kirana(
       }
       // A page that ran a stylesheet older than the current one missed an update: Vite's client
       // drops one for a module that has not run yet, and on a cold start every update can arrive
-      // while the page is still loading its modules (KF-071).
+      // while the page is still loading its modules.
       devServer.environments.client.hot.on(HELD, (held: number) => {
         if (held < revision) push()
       })

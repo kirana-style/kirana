@@ -1,5 +1,5 @@
 //! Relation placement in one JSX tree (KRN-CAS-005, rules R3 and R4), and a read with a state on the
-//! element that carries the anchor itself (KF-066).
+//! element that carries the anchor itself.
 
 use std::sync::Arc;
 
@@ -94,7 +94,7 @@ fn check_tree(tree: &Tree, file: &str, out: &mut Vec<Diagnostic>) {
         // An element that carries the anchor and reads an ancestor's state through it reads an outer
         // instance (D-101), never its own state: `<form sx={[form.anchor, card]}>` with a
         // `form.within("[data-disabled]")` in `card` stays as it is when the form is disabled. What
-        // was meant is the state as a condition key (KF-066).
+        // was meant is the state as a condition key.
         for (marker, state) in &node.stated {
             if has(tree, index, marker) {
                 out.push(
@@ -123,7 +123,7 @@ fn check_tree(tree: &Tree, file: &str, out: &mut Vec<Diagnostic>) {
             let position = siblings.iter().position(|sibling| *sibling == index).unwrap_or(0);
             let (ok, message, help) = match kind {
                 // An element that carries the anchor and reads it can only mean an outer instance of its
-                // own kind, beyond this tree: a group inside another group (KF-018).
+                // own kind, beyond this tree: a group inside another group.
                 RelationKind::Within => {
                     let mut ancestor = *parent;
                     let mut found = has(tree, index, marker);
@@ -143,7 +143,7 @@ fn check_tree(tree: &Tree, file: &str, out: &mut Vec<Diagnostic>) {
                     "put the anchor on the parent element, or read it with `within`",
                 ),
                 // Likewise among siblings: a part its caller repeats reads the one before or after it,
-                // which its own definition never shows (KF-054).
+                // which its own definition never shows.
                 RelationKind::After => (
                     has(tree, index, marker) || siblings[..position].iter().any(|sibling| has(tree, *sibling, marker)),
                     "reads a relation `after` its anchor, but no earlier sibling carries the anchor",

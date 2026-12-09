@@ -3,7 +3,7 @@ import { css, defineTokens, mode, props as styleProps, relation } from "@kirana-
 const styles = { root: css({ display: "grid" }), empty: css({}) }
 
 // A static `props()` call is inlined as an object literal, which `{` at the start of an arrow's
-// body or of a statement would read as a block: it is written in parentheses (KF-128).
+// body or of a statement would read as a block: it is written in parentheses.
 export const root = () => styleProps(styles.root)
 export const empty = () => styleProps(styles.empty)
 export const nothing = () => styleProps()

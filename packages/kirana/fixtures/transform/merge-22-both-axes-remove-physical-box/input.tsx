@@ -2,7 +2,7 @@ import { css } from "@kirana-style/core"
 
 // A component pads its box per breakpoint, and a caller clears both axes: together they hold the
 // box's four sides, so the component's `padding` goes too and cannot outrank the caller at a wider
-// screen (KF-076).
+// screen.
 const empty = css({ padding: { base: "8px", "@media (width >= 48rem)": "24px" } })
 const over = css({ paddingBlock: { "*": null, base: "4px" }, paddingInline: { "*": null, base: "4px" } })
 

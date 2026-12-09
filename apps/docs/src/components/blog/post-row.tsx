@@ -1,6 +1,6 @@
 /**
  * The blog's pieces, shared by the index and the end of every post: a post as a ruled row (the
- * title in the serif, the summary, the mono line of date, reading time and topics, and the cover
+ * title in the heading face, the summary, the mono line of date, reading time and topics, and the cover
  * on the right), and that mono line on its own, as it sits under a post's title.
  */
 import { Link } from "@tanstack/react-router"

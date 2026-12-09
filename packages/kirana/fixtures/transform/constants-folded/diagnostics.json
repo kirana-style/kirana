@@ -5,8 +5,8 @@
     "severity": "info",
     "file": "input.tsx",
     "span": {
-      "start": 1400,
-      "end": 1411
+      "start": 1391,
+      "end": 1402
     },
     "message": "outlineWidth is set at runtime through --k8f",
     "help": []

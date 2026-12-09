@@ -49,7 +49,7 @@ export const FRAMEWORKS = [
 
 /**
  * A flattening's files for a base, under its name or under `<framework>/<base>` for one framework's
- * markup on it (KF-151).
+ * markup on it.
  */
 const BASE_KEYS: Record<string, Schema> = Object.fromEntries(
   [`^${NAME}$`, `^(${FRAMEWORKS.join("|")})/${NAME}$`].map((key) => [
@@ -524,7 +524,7 @@ export const LOCKFILE_SCHEMA: Schema = {
 /** A template's name: an item's, with the double hyphens that join its parts (`vite-react--turbo`). */
 const TEMPLATE_NAME = "[a-z0-9]+(-{1,2}[a-z0-9]+)*"
 
-/** A template option's name, as `init --template … --with <name>` asks for it (KF-180). */
+/** A template option's name, as `init --template … --with <name>` asks for it. */
 export const TEMPLATE_OPTION = new RegExp(`^${NAME}$`)
 
 /** The package managers a `package.json`'s `packageManager` names, a template's archive is for. */
@@ -583,7 +583,7 @@ export const TEMPLATES_SCHEMA: Schema = {
           options: {
             type: "object",
             description:
-              "The options its archive declares in `kirana-template.options`, which `init --template … --with <name>` writes (KF-180): listed here so a picker can offer them without reading the archive.",
+              "The options its archive declares in `kirana-template.options`, which `init --template … --with <name>` writes: listed here so a picker can offer them without reading the archive.",
             patternProperties: {
               [TEMPLATE_OPTION.source]: {
                 type: "object",

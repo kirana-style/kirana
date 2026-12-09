@@ -5,8 +5,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 399,
-      "end": 412
+      "start": 390,
+      "end": 403
     },
     "message": "split() builds a plain object at runtime, which no merge can apply: the compiler stops at `.split` in the value of `animationName`",
     "help": [
@@ -19,8 +19,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 623,
-      "end": 659
+      "start": 614,
+      "end": 650
     },
     "message": "reveal() builds a plain object at runtime, which no merge can apply: the compiler stops at its body, which is more than a single `return`",
     "help": [
@@ -33,8 +33,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 893,
-      "end": 907
+      "start": 884,
+      "end": 898
     },
     "message": "branches() builds a plain object at runtime, which no merge can apply: the compiler stops at its body, which is more than a single `return`",
     "help": [
@@ -47,8 +47,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 1021,
-      "end": 1029
+      "start": 1012,
+      "end": 1020
     },
     "message": "sized() builds a plain object at runtime, which no merge can apply: the compiler stops at an argument known only at runtime",
     "help": [
@@ -61,8 +61,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 1129,
-      "end": 1152
+      "start": 1120,
+      "end": 1143
     },
     "message": "picked() builds a plain object at runtime, which no merge can apply: the compiler stops at a parameter that is a pattern, not a name",
     "help": [
@@ -75,8 +75,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 1247,
-      "end": 1258
+      "start": 1238,
+      "end": 1249
     },
     "message": "rest() builds a plain object at runtime, which no merge can apply: the compiler stops at its rest parameter",
     "help": [
@@ -89,8 +89,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 1359,
-      "end": 1366
+      "start": 1350,
+      "end": 1357
     },
     "message": "dated() builds a plain object at runtime, which no merge can apply: the compiler stops at a parameter's default",
     "help": [
@@ -103,8 +103,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 1485,
-      "end": 1507
+      "start": 1476,
+      "end": 1498
     },
     "message": "defaulted() builds a plain object at runtime, which no merge can apply: the compiler stops at `.split` in a parameter's default",
     "help": [
@@ -117,8 +117,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 1605,
-      "end": 1617
+      "start": 1596,
+      "end": 1608
     },
     "message": "built() builds a plain object at runtime, which no merge can apply: the compiler stops at the value of `color`",
     "help": [
@@ -131,8 +131,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 1734,
-      "end": 1748
+      "start": 1725,
+      "end": 1739
     },
     "message": "keyed() builds a plain object at runtime, which no merge can apply: the compiler stops at its result",
     "help": [
@@ -145,8 +145,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 1856,
-      "end": 1867
+      "start": 1847,
+      "end": 1858
     },
     "message": "spread() builds a plain object at runtime, which no merge can apply: the compiler stops at its result",
     "help": [
@@ -159,8 +159,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 1997,
-      "end": 2015
+      "start": 1988,
+      "end": 2006
     },
     "message": "one() builds a plain object at runtime, which no merge can apply: the compiler stops at an argument it has no parameter for",
     "help": [
@@ -173,8 +173,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 2077,
-      "end": 2082
+      "start": 2068,
+      "end": 2073
     },
     "message": "split() builds a plain object at runtime, which no merge can apply: the compiler stops at `.split` in the value of `animationName`",
     "help": [
@@ -187,8 +187,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 2112,
-      "end": 2125
+      "start": 2103,
+      "end": 2116
     },
     "message": "shared() builds a plain object at runtime, which no merge can apply: the compiler stops at its body, which is more than a single `return`",
     "help": [
@@ -201,8 +201,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 2162,
-      "end": 2172
+      "start": 2153,
+      "end": 2163
     },
     "message": "split() builds a plain object at runtime, which no merge can apply: the compiler stops at `.split` in the value of `animationName`",
     "help": [
@@ -215,8 +215,8 @@
     "severity": "info",
     "file": "input.tsx",
     "span": {
-      "start": 2857,
-      "end": 2871
+      "start": 2848,
+      "end": 2862
     },
     "message": "width is set at runtime through --kaG",
     "help": []

@@ -1,7 +1,7 @@
 /**
- * The frame every marketing page shares: the site header and footer, a hero with the page's scene
- * dissolving into the paper beside it, and numbered chapters below. A page names its scene once
- * (`apps/docs/src/brand/scenes.ts`); its hue, its hero picture and its footer follow from it.
+ * The frame every marketing page shares: the site header and footer, a hero on the white page, and
+ * numbered chapters below. A page names its scene once (`apps/docs/src/brand/scenes.ts`); its hue,
+ * the field beside its label and its footer follow from it.
  */
 import { css } from "@kirana-style/core"
 
@@ -38,9 +38,8 @@ const styles = {
     display: "grid",
     gridTemplateColumns: "minmax(0, 1fr)",
   }),
-  // Beside the words from `lg` up, dissolving left into them; a band under them on a phone.
-  // A page's headline stands on the white page alone: an empty window says nothing, so the sky
-  // is kept for where a pane of glass stands in front of it.
+  // Not shown: a page's headline stands on the white page alone, and a field is kept for where a
+  // pane stands in front of it.
   scene: css({
     display: { "*": null, base: "none" },
     position: { base: "relative", [breakpoint.lg]: "absolute" },
@@ -77,7 +76,7 @@ const styles = {
     textTransform: "uppercase",
     color: theme.mutedForeground,
   }),
-  // One pixel of the page's hue: the scene's colour, in the motif's unit.
+  // A small field of the page's colourway, beside its label.
   pixel: css({
     width: "0.75rem",
     height: "0.75rem",
@@ -181,7 +180,7 @@ export function PageHero({
   )
 }
 
-/** The one word of a page's headline set in italic, in the page's hue. */
+/** The second thought of a page's headline, in grey. */
 export function Accent({ children }: { children: React.ReactNode }) {
   return <em sx={styles.accentWord}>{children}</em>
 }

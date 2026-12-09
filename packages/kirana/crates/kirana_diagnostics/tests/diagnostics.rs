@@ -228,7 +228,7 @@ fn colour_follows_the_terminal_and_the_environment() {
     assert!(!colour(true, Some("false"), None));
 }
 
-/// One file's reports share its line index (KF-028): 3,000 diagnostics in a 6 MB module, each at
+/// One file's reports share its line index: 3,000 diagnostics in a 6 MB module, each at
 /// its own line, drawn as a walk from the file's start per report would take minutes.
 #[test]
 fn reports_of_one_file_read_it_once() {

@@ -274,7 +274,7 @@ fn hover_explains_styles_properties_conditions_and_tokens() {
     // A condition key.
     let hovered = hover_text(&f.ok("textDocument/hover", f.at("\":hover\": \"#ff0000\"", 0, 2)));
     assert!(hovered.contains(":where(:hover)"), "{hovered}");
-    // One under a target written with `&` (KF-149): the rules of the key without it, not the site's.
+    // One under a target written with `&`: the rules of the key without it, not the site's.
     let own = hover_text(&f.ok("textDocument/hover", f.at("\"&:hover\": \"2rem\"", 0, 2)));
     assert!(own.contains("2 declarations") && own.contains(":where(:hover) > :where(svg)"), "{own}");
     // The site itself, a recipe, an sx attribute, a utility string, a variable token read.
@@ -732,7 +732,7 @@ fn commands_show_css_explain_and_convert() {
     }
 }
 
-/// A host with no connection asks in process, as the browser binding does (KF-065).
+/// A host with no connection asks in process, as the browser binding does.
 #[test]
 fn answers_in_process_without_a_connection() {
     let mut f = fixture(json!({}));
@@ -1046,9 +1046,9 @@ fn a_change_s_diagnostics_are_published_once_the_client_pauses() {
     assert!(!kirana_lsp::handle_burst(&mut server, &connection, vec![open, change(2, &edited)]).unwrap());
     assert!(received(&client).is_empty());
     // The hover that follows the keystroke is answered before the diagnostics are published. The
-    // bound is out of reach: with the default 250 ms, a hover slower than that under load (an
-    // instrumented build beside the other suites) skipped the wait after it, and with it a branch
-    // the coverage gate counts. The bound itself is reached below, with none at all.
+    // bound is out of reach: under the default 250 ms, a hover slowed by load (an instrumented build
+    // beside the other suites) would skip the wait after it, and a branch the coverage gate counts.
+    // The bound itself is reached below, with none at all.
     client.sender.send(hover(2)).unwrap();
     assert!(
         !kirana_lsp::publish_when_paused_within(&mut server, &connection, std::time::Duration::from_secs(60)).unwrap()
@@ -1204,8 +1204,8 @@ fn tells_its_host_once_each_time_the_client_pauses() {
 /// Everything the client sent while the server was busy is one burst: a request it cancels in the
 /// same burst is answered as cancelled, and a shutdown followed by its exit ends the session. The
 /// whole session is queued before the server starts, so the burst does not depend on timing (sent one
-/// by one, whether a second message waited when the first was taken was up to the threads, and the
-/// coverage gate missed the loop that takes it now and then).
+/// by one, whether a second message waits when the first is taken is up to the threads, and the
+/// coverage gate would miss the loop that takes it now and then).
 #[test]
 fn serve_takes_what_the_client_sent_meanwhile_as_one_burst() {
     let root = std::env::temp_dir().join(format!("kirana-lsp-burst-{}", std::process::id()));

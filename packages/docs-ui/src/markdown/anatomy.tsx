@@ -1,11 +1,8 @@
 /**
  * `<!-- ::anatomy tree="Dialog.Root|no element[Dialog.Trigger,Dialog.Portal[…]]" -->`: a
- * component's parts as frames, each inside the part that holds it, so the picture is the markup:
- * what a part may be written in is the frame around it. `rest` lists the parts the picture does
- * not hold, so none is left out.
- *
- * The tree is `Label|note[child,child]`: a note is what is true of the part's element ("no
- * element", "at the end of body").
+ * component's parts as frames, each inside the part that holds it, so the picture is the markup.
+ * The tree is `Label|note[child,child]`, a note saying what is true of the part's element ("no
+ * element"); `rest` lists the parts the picture does not hold, so none is left out.
  */
 import { useEffect, useRef, useState } from "react"
 import { css } from "@kirana-style/core"

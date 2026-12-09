@@ -43,7 +43,7 @@ describe("@kirana-style/states/ark-ui", () => {
     expect(states.exclusive).toEqual([])
   })
 
-  it("names an orientation's values, which Zag describes in prose (KF-041)", () => {
+  it("names an orientation's values, which Zag describes in prose", () => {
     // `@zag-js/types`' `Orientation` fixes them; a presence key would match every part.
     expect(Tabs.Root.orientation).toEqual({
       horizontal: '[data-orientation="horizontal"]',
@@ -55,7 +55,7 @@ describe("@kirana-style/states/ark-ui", () => {
     expect(presence).toEqual([])
   })
 
-  it("names what a part's getter spreads from a helper, which Zag's reference leaves out (KF-087)", () => {
+  it("names what a part's getter spreads from a helper, which Zag's reference leaves out", () => {
     // Radio Group spreads `getItemDataAttrs(props)` on the item, its text and its control; the
     // reference has no `Item` or `ItemText`, and only `data-active` on `ItemControl`.
     const item = {
@@ -82,7 +82,7 @@ describe("@kirana-style/states/ark-ui", () => {
     expect(RadioGroup.Item).not.toHaveProperty("ssr")
   })
 
-  it("follows a const a getter writes or spreads (KF-087)", () => {
+  it("follows a const a getter writes or spreads", () => {
     // Menu's item indicator writes `dataState`, `checked ? "checked" : "unchecked"`; the reference
     // gives `"checked"` alone.
     expect(Menu.ItemIndicator.state).toEqual({
@@ -95,7 +95,7 @@ describe("@kirana-style/states/ark-ui", () => {
     expect(Progress.Track).toEqual({ orientation: Tabs.Root.orientation })
   })
 
-  it("names a component that runs another's machine by its own name (KF-087)", () => {
+  it("names a component that runs another's machine by its own name", () => {
     // Ark UI's Segment Group runs Zag's Radio Group machine, which the reference names alone.
     expect(Object.keys(SegmentGroup)).toEqual(Object.keys(RadioGroup))
     expect(SegmentGroup.ItemControl).toEqual(RadioGroup.ItemControl)
@@ -104,7 +104,7 @@ describe("@kirana-style/states/ark-ui", () => {
     )
   })
 
-  it("gives a part the getter its module merges, by another part's name (R3-FIX-27)", () => {
+  it("gives a part the getter its module merges, by another part's name", () => {
     // `Menu.CheckboxItem` and `Menu.RadioItem` merge `getOptionItemProps`, which spreads the item's.
     expect(Menu.CheckboxItem).toEqual(Menu.RadioItem)
     expect(Menu.CheckboxItem).toMatchObject({
@@ -122,7 +122,7 @@ describe("@kirana-style/states/ark-ui", () => {
     expect(Splitter.ResizeTriggerIndicator.dragging).toBe("[data-dragging]")
   })
 
-  it("merges the getters a Date Picker cell takes per view (R3-FIX-27)", () => {
+  it("merges the getters a Date Picker cell takes per view", () => {
     // `TableCell` merges `getDayTableCellProps`, `getMonthTableCellProps` or `getYearTableCellProps`.
     expect(DatePicker.TableCell.selected).toBe("[data-selected]")
     expect(DatePicker.TableCellTrigger).toMatchObject({
@@ -136,7 +136,7 @@ describe("@kirana-style/states/ark-ui", () => {
     })
   })
 
-  it("follows what a getter merges, and the getters beside connect (R3-FIX-27)", () => {
+  it("follows what a getter merges, and the getters beside connect", () => {
     // Menu's `getTriggerItemProps` merges the item's props with the submenu trigger's.
     expect(Menu.TriggerItem).toMatchObject({
       highlighted: Menu.Item.highlighted,

@@ -1,8 +1,7 @@
 /**
- * A terminal on a pane of pane, for a window on the sky: the lines of a shell block as the site's
- * showcase holds them, a comment in grey and a command after its prompt, at the size the page's
- * own code is read at. A page uses it where the same block on the page itself would be a quiet
- * tile.
+ * A terminal on a pane, for a figure on a field: the lines of a shell block, a comment in grey and
+ * a command after its prompt, at the size the page's own code is read at. On the page itself the
+ * same block is a quiet tile.
  */
 import { css } from "@kirana-style/core"
 import { CommandLineIcon } from "@hugeicons/core-free-icons"

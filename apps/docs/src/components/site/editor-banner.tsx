@@ -1,5 +1,5 @@
 /**
- * The editor guide's banner: Kirana's name, large and in white, on one of its landscapes, and under
+ * The editor guide's banner: Kirana's name, large and in white, on a field, and under
  * it the editors the language server runs in (`EditorsGrid`). No editor is drawn: the editor scene
  * further down the page shows what the server answers. It is also the picture the VS Code
  * extension's README opens with (captured from this page).
@@ -43,11 +43,11 @@ const styles = {
     gap: { base: spacing[3], [breakpoint.md]: spacing[5] },
     marginBlockEnd: { base: spacing[6], [breakpoint.md]: spacing[10] },
     color: "#ffffff",
-    // A faint lift off the sky, no more.
+    // A faint lift off the field, no more.
     filter: "drop-shadow(0 2px 6px rgb(10 20 30 / 0.18))",
   }),
   mark: css({ height: { base: "3.5rem", [breakpoint.md]: "5.5rem" } }),
-  // "style" lighter than "kirana", as the wordmark sets it, but white enough for the sky.
+  // "style" lighter than "kirana", as the wordmark sets it, but white enough for the field.
   wordmarkStyle: css({ fontSize: "0.62em", color: "rgb(255 255 255 / 0.85)" }),
   wordmark: css({
     fontSize: { base: "2.75rem", [breakpoint.md]: "4.5rem" },

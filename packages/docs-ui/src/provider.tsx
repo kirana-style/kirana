@@ -66,7 +66,7 @@ export type DocsConfig = {
   /** The product's name, as assistants are told what a page belongs to. */
   siteName: string
   /**
-   * A logo for a docs page, if it has one — a framework's or a bundler's. The
+   * A logo for a docs page, if it has one (a framework's or a bundler's). The
    * sidebar and links in tables show it beside the page's name.
    */
   pageIcon?: (href: string, size?: string) => React.ReactNode

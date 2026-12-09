@@ -1,29 +1,14 @@
 name: packages
 
-# Kirana as a user gets it (M4, E-08, KRN-INT-007): the native engine built for every platform, every
-# package packed into the tarball it would be published as, and those tarballs installed into the
-# examples with every supported package manager on every supported OS. Nothing is published; the
-# examples resolve the tarballs through each package manager's override mechanism
-# (packages/kirana/examples/run.ts).
+# Kirana as a user gets it (M4, KRN-INT-007): the native engine built for every platform, every
+# package packed into its tarball, and the tarballs installed into the examples with every package
+# manager on every OS, through each package manager's overrides (packages/kirana/examples/run.ts).
+# Nothing is published.
 #
-# Three tiers, so the organisation's runner limits (20 jobs at once, 5 of them macOS, shared by every
-# contributor's pull request) hold however many pull requests are open, and the merge queue stays
-# short:
-#
-# - a pull request runs on Linux x64: the three engines its jobs install (Linux x64 glibc and musl,
-#   and WASI), the examples, Deno, and the installation smoke subset (npm, pnpm and Bun, plus musl);
-# - the merge queue (`merge_group`) adds the rest of Linux: the arm64 engines, the installation
-#   matrix on x64 and arm64 with every package manager, and Alpine arm64. Still no macOS and no
-#   Windows runner, so the queue builds several groups at once and none waits for the macOS pool;
-# - the nightly schedule, manual runs and release.yml's gate run the full matrix: all nine engines,
-#   the two macOS ones in one job, and the installation matrix on every OS. A break that shows only on
-#   macOS or Windows is found there, at the latest before anything is published.
-#
-# There is no run on a push to `main`: the queue tested that commit already, and the Release PR skips
-# this workflow (release.yml's gate runs it in full on the tagged commit). Each installation cell is
-# its own job, so a red one names the platform and package manager; the examples run in shards (see
-# `examples`). A change that touches nothing the packages are built from (the site, prose) skips
-# everything here (.github/actions/changes).
+# Three tiers keep within the organisation's runner limits (20 jobs at once, 5 of them macOS): a pull
+# request runs on Linux x64, the merge queue adds the rest of Linux, and the nightly schedule, manual
+# runs and release.yml's gate run every OS (CONTRIBUTING.md, "What CI runs"). A push to `main` runs
+# nothing, since the queue tested that commit.
 
 on:
   pull_request:
@@ -196,8 +181,8 @@ jobs:
           retention-days: 3
 
   # The installation matrix: vite-react, because it isolates the package manager (and angular-cli
-  # under Plug'n'Play, KF-163). Installs, builds,
-  # checks the stylesheet, then reads a probe's computed style (and hover) back in Chromium.
+  # under Plug'n'Play). Installs, builds, checks the stylesheet, then reads a probe's computed style
+  # (and hover) back in Chromium.
   install:
     name: install (${{ matrix.os }} · ${{ matrix.pm }})
     runs-on: ${{ matrix.os }}
@@ -243,7 +228,7 @@ jobs:
         run: bun run kirana:example vite-react --pm ${{ matrix.pm }}
 
       # Plug'n'Play reaches no package a project leaves undeclared: the Angular CLI builders load
-      # Architect through @angular/build, which an Angular CLI project declares (KF-163).
+      # Architect through @angular/build, which an Angular CLI project declares.
       - name: angular-cli with Yarn Plug'n'Play
         if: matrix.pm == 'yarn-pnp'
         run: bun run kirana:example angular-cli --pm yarn-pnp
@@ -310,15 +295,10 @@ jobs:
         working-directory: packages/kirana
         run: bun scripts/browser-engine.ts
 
-  # The component registry's installer end to end (KRN-DX-028, KRN-DX-029, KRN-DX-033): on a Vite,
-  # a TanStack Start, a React Router and a Next.js app, on Vue, Svelte, Solid 1 and 2 (KF-129) and
-  # Angular (its icon drawn inline), on Astro's React islands, Laravel's Inertia pages and
-  # TanStack Start on Solid
-  # (KF-109), and on Nuxt (its <Html>, KF-112) and SvelteKit (its layout and server hook, KF-113),
-  # `kirana-style ui init` and `ui add` from the fixture registry (examples/registry), then
-  # the build, and the installed button, its icon and the design system on <html> read back in
-  # Chromium beside the probe. On the Angular CLI, `ui init` lists the stylesheets in angular.json's
-  # styles (KF-131).
+  # The component registry's installer end to end (KRN-DX-028, KRN-DX-029, KRN-DX-033): on each
+  # example in the matrix, `kirana-style ui init` and `ui add` from the fixture registry
+  # (examples/registry), then the build, and the installed button, its icon and the design system on
+  # <html> read back in Chromium beside the probe.
   install-registry:
     name: install (registry · ${{ matrix.example }})
     runs-on: ubuntu-26.04
@@ -375,8 +355,7 @@ jobs:
   # The compatibility matrix (one example per host and framework, built) and the development servers
   # (KRN-INT-009: the page is styled, and a style edit reaches it, as a CSS hot update without a reload
   # where the framework updates components in place). Linux with npm, since the installation matrix
-  # covers the package managers. Each adapter and framework mode adds its example to a shard as it
-  # lands (S4-E08-05).
+  # covers the package managers. Each adapter and framework mode adds its example to a shard.
   #
   # Shards, not a job per example: an example takes 20 to 60 seconds, and a job of its own spent as
   # long again on setup and Chromium, then waited in the queue behind sixty others. A shard runs its
@@ -536,8 +515,7 @@ jobs:
           tanstack-start vike waku vinext docusaurus astro-react laravel-inertia
 
   # Deno as the runtime (KRN-INT-006): installed with npm, built with Deno, native engine through
-  # Node-API. (`deno install` links local tarballs as directories, so Deno as the installer waits for
-  # the registry — S4-E08-07.)
+  # Node-API. Deno is not the installer here: `deno install` links local tarballs as directories.
   runtime-deno:
     name: runtime (deno · ${{ matrix.example }})
     runs-on: ubuntu-26.04
@@ -606,8 +584,8 @@ jobs:
           node packages/kirana/examples/run.ts vite-react --pm ${{ matrix.pm }} --no-browser"
 
   # Debian 12 (glibc 2.36): the gnu platform packages on a glibc older than the runner's. The engines
-  # link against glibc 2.17 and the build checks their symbols; this installs the packed packages
-  # where 0.4.0's engine did not load (KF-104), as an install, not a symbol table, finds it.
+  # link against glibc 2.17 and the build checks their symbols; installing them here finds an engine
+  # that fails to load, which a symbol check can miss.
   install-glibc:
     name: install (debian 12 ${{ matrix.arch }})
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}

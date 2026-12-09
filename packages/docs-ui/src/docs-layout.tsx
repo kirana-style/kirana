@@ -598,7 +598,7 @@ export function DocsLayout({
               </Button>
             </div>
           ) : (
-            // The search is in the bar from lg up, so the sidebar leads with its pages.
+            // The search is in the bar, so the sidebar leads with its pages.
             <DocsSidebar current={current} section={section} search={false} />
           )}
           <button

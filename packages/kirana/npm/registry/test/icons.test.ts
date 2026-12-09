@@ -197,7 +197,7 @@ describe("KRN-DX-033 icons on Svelte, Solid and Angular", () => {
     ])
   })
 
-  it("names Phosphor's icons as Vue's and Svelte's packages export them (KF-167)", () => {
+  it("names Phosphor's icons as Vue's and Svelte's packages export them", () => {
     const vue = resolveIcons("x", VUE, "vue", "phosphor")
     expect(vue.packages).toEqual(["@phosphor-icons/vue"])
     expect(vue.content).toContain(
@@ -221,7 +221,7 @@ describe("KRN-DX-033 icons on Svelte, Solid and Angular", () => {
     expect(PHOSPHOR_RENAMED.FileSearch).toBe("FileMagnifyingGlass")
   })
 
-  it("hides an inlined icon from assistive technology unless the placeholder names it (KF-169)", () => {
+  it("hides an inlined icon from assistive technology unless the placeholder names it", () => {
     const drawn = (attribute: string) =>
       resolveIcons(
         "x",
@@ -273,7 +273,7 @@ describe("KRN-DX-033 icons on Svelte, Solid and Angular", () => {
     )
   })
 
-  it("draws Solid 2's icons with its own packages: Lucide's for Solid 2, Tabler's inline (KF-129)", () => {
+  it("draws Solid 2's icons with its own packages: Lucide's for Solid 2, Tabler's inline", () => {
     const lucide = resolveIcons("x", SOLID, "solid", "lucide", DRAWN, true)
     expect(lucide.packages).toEqual(["@lucide/solid"])
     expect(lucide.content).toContain('import { XIcon } from "@lucide/solid"')
@@ -323,7 +323,7 @@ describe("KRN-DX-033 icons on Svelte, Solid and Angular", () => {
     )
   })
 
-  it("leaves Angular's bound placeholders to the directive, with its import, in an item that keeps it (KF-148)", () => {
+  it("leaves Angular's bound placeholders to the directive, with its import, in an item that keeps it", () => {
     const bound = ANGULAR.replace(
       "      <svg viewBox",
       '      <svg iconPlaceholder [lucide]="icon.lucide"></svg>\n      <svg viewBox'
@@ -466,7 +466,7 @@ const LOADER: InlineIcon = {
   inner: '<path d="M21 12a9 9 0 1 1-6.219-8.56" />',
 }
 
-describe("KF-148 Angular's icons from @lucide/angular, on a host, and named at run time", () => {
+describe("Angular's icons from @lucide/angular, on a host, and named at run time", () => {
   it("draws Lucide on Angular with @lucide/angular's component on the <svg>, in place of the placeholder", () => {
     const { content, packages } = resolveIcons(
       "x",
@@ -661,7 +661,7 @@ class B {}
     expect(content).toContain(
       'import { Component, Directive } from "@angular/core"'
     )
-    // A host that names the icon keeps it for assistive technology (KF-169).
+    // A host that names the icon keeps it for assistive technology.
     const labelled = component.replace(
       'iconPlaceholder: "",',
       'iconPlaceholder: "", "[attr.aria-label]": "label",'
@@ -894,7 +894,7 @@ export const A = () => <IconPlaceholder lucide="XIcon" />
   })
 })
 
-describe("KF-148 placeholders the installer cannot resolve, reported per line", () => {
+describe("placeholders the installer cannot resolve, reported per line", () => {
   it("reports a missing name, names given at run time, and the placeholder as a value", () => {
     const react = `import { IconPlaceholder } from "./icon-placeholder"
 export const A = () => <IconPlaceholder lucide="XIcon" tabler="IconX" />

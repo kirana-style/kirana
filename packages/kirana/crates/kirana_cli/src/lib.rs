@@ -293,8 +293,8 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
             exit_code(&diagnostics)
         }
         Command::Check { mut paths, format, max_warnings, stats, .. } => {
-            // No path: the project, as `report` reads it (KF-172). It checked nothing before, and said
-            // "0 diagnostic(s)" as a clean project does.
+            // No path checks the project, as `report` does: checking nothing would print what a clean
+            // project prints.
             let given = !paths.is_empty();
             if !given {
                 paths.push(project.root().to_path_buf());
@@ -505,11 +505,11 @@ fn node_only(out: &mut dyn Write, name: &str) -> i32 {
 }
 
 /// What the Tailwind lowering needs and a project without a utility grammar lacks. The preset is the
-/// module's default export, so the hint writes the import as it must be written (KF-068).
+/// module's default export, so the hint writes the import as it must be written.
 const NO_GRAMMAR: &str = "needs a utility grammar: add `import scales from \"@kirana-style/preset-scales/preset\"` \
      to kirana.config with `presets: [scales()]`, and your theme's scales under `utilities`";
 
-/// One class string lowered as `migrate tailwind` lowers a `className` in `file` (KF-004), with no
+/// One class string lowered as `migrate tailwind` lowers a `className` in `file`, with no
 /// custom variants or utilities declared; an error without a utility grammar.
 pub fn lower_tailwind(
     project: &Project,

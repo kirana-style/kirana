@@ -235,7 +235,7 @@ const NO_CHECK =
 
 /**
  * What `init`, `add`, `update` and `preset` take, which run the project's formatter on what they
- * wrote (KF-165, KF-181).
+ * wrote.
  */
 const NO_FORMAT =
   "--no-format skips the project's formatter, which init, add, update and preset run on what they wrote."

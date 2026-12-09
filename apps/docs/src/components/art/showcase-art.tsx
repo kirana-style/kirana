@@ -1,5 +1,5 @@
 /**
- * The showcase's four drawings: a small model of each application, in pane, in front of a field.
+ * The showcase's four drawings: a small model of each application, on panes, in front of a field.
  * Each is built of the layers the real one has (a page under a table under a dialog, a block per
  * tile, a component in each of its states, a page with its search over it), and the layers part
  * while its card is under the pointer.
@@ -13,14 +13,14 @@ import { fontFamily } from "@workspace/docs-ui/kit/typography"
 
 import { At, Scene } from "@/components/site/visuals"
 
-/** A pane of pane, as every piece in front of a field is. */
+/** A pane's rim, as every piece in front of a field has. */
 const FRAME = RIM
 
 const styles = {
   low: css({ scale: "1.8", translate: "0 14%" }),
   lower: css({ scale: "1.9", translate: "0 22%" }),
   flat: css({ scale: "1.75" }),
-  // A layer: a pane of pane.
+  // A layer: a pane.
   sheet: css({
     position: "relative",
     display: "grid",

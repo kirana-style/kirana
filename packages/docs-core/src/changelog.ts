@@ -1,10 +1,7 @@
 /**
- * Reads a release-please `CHANGELOG.md` into releases the site can lay out: each version with its
- * date and compare link, and its changes grouped by section (breaking changes, features, fixes and
- * so on), each change with its scope and the pull request and commit it links to.
- *
- * The site imports the file itself, so the page follows every release without a generated copy
- * to keep in step.
+ * Reads a release-please `CHANGELOG.md` into releases the site lays out: each version with its date
+ * and compare link, and its changes by section with their scope, pull request and commit. The site
+ * imports the file itself, so the page follows every release without a generated copy.
  */
 
 export type Change = {

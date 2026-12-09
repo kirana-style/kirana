@@ -4,7 +4,7 @@ import { sveltekit } from "@sveltejs/kit/vite"
 import { defineConfig } from "vite"
 
 // Kirana before SvelteKit, so every component reaches Svelte already compiled. SvelteKit 3 takes
-// its configuration here: `svelte.config.js` is no longer read.
+// its configuration here: `svelte.config.js` is not read.
 export default defineConfig({
   plugins: [kirana(), sveltekit({ adapter: adapter() })],
 })

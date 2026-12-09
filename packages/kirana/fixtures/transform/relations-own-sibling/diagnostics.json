@@ -5,8 +5,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 788,
-      "end": 811
+      "start": 779,
+      "end": 802
     },
     "message": "reads a relation `after` its anchor, but no earlier sibling carries the anchor",
     "help": [

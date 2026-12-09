@@ -27,7 +27,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
 
     /// Exported components that write `sx={[…, sx]}` with their own `sx` prop on an element, and the
     /// handle of what comes before it there, when the build knows it: a caller's `sx` merges after it,
-    /// on that element (KF-083).
+    /// on that element.
     pub fn sx_root_exports(&self) -> Vec<(String, Handle)> {
         self.exported_functions()
             .into_iter()

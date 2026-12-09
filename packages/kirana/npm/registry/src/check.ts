@@ -1,9 +1,9 @@
 /**
  * What a registry document is and everything wrong with it: its schema's problems, then what a
  * schema cannot say (KRN-DX-021, KRN-DX-024): each file's hash against its content, and a `target`
- * on exactly the files of type `file`; an index's default bases among its items' (KF-120), and the
- * bases it names runtimes for (KF-134); each icon placeholder the installer cannot resolve for some
- * library (KF-148).
+ * on exactly the files of type `file`; an index's default bases among its items', and the
+ * bases it names runtimes for; each icon placeholder the installer cannot resolve for some
+ * library.
  */
 import { hashOf } from "./hash.ts"
 import { iconProblems, keepsPlaceholder, PLACEHOLDER_ITEM } from "./icons.ts"
@@ -90,9 +90,9 @@ const packageOf = (specifier: string) =>
     .join("/")
 
 /**
- * What the item schema cannot check across fields (KF-050): a font item names its font and the
+ * What the item schema cannot check across fields: a font item names its font and the
  * package its stylesheet is in, and only a font item has one; an axis build replaces a file the
- * item installs (KF-080); an axis names items only for its own values.
+ * item installs; an axis names items only for its own values.
  */
 function itemProblems(item: Item): Problem[] {
   const problems: Problem[] = []
@@ -139,8 +139,8 @@ function itemProblems(item: Item): Problem[] {
 }
 
 /**
- * What the index schema cannot check: each default base (KF-120) and each base a runtime is required
- * for (KF-134) is one an entry lists.
+ * What the index schema cannot check: each default base and each base a runtime is required
+ * for is one an entry lists.
  */
 function indexProblems(index: Index): Problem[] {
   const problems: Problem[] = []
@@ -165,7 +165,7 @@ function indexProblems(index: Index): Problem[] {
 }
 
 /**
- * Each icon placeholder of the item's files the installer cannot resolve for some library (KF-148),
+ * Each icon placeholder of the item's files the installer cannot resolve for some library,
  * at its file's content and line. A file keeps a placeholder named at run time when its item, or the
  * base it is in, depends on the placeholder's own item.
  */

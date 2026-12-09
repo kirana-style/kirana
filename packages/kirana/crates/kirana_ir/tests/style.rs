@@ -302,7 +302,7 @@ fn ambiguity() {
     assert_eq!(ambiguous_pairs(&declared, Declared::default()).len(), 1);
     let groups = [vec!["[data-open]".to_owned(), "[data-closed]".to_owned()]];
     assert_eq!(ambiguous_pairs(&declared, Declared { groups: &groups, across: &[], own: &[] }), []);
-    // Vocabularies of different libraries: keys no vocabulary holds together never meet (KF-015).
+    // Vocabularies of different libraries: keys no vocabulary holds together never meet.
     let across = [vec!["[data-open]".to_owned(), "[data-disabled]".to_owned()], vec!["[data-closed]".to_owned()]];
     assert_eq!(ambiguous_pairs(&declared, Declared { groups: &[], across: &across, own: &[] }), []);
     let shared = [vec!["[data-open]".to_owned(), "[data-closed]".to_owned()], vec!["[data-closed]".to_owned()]];
@@ -361,7 +361,7 @@ fn deps() {
     assert_eq!(deps.len(), 2);
 }
 
-/// Why the value segment is four characters and not three (Q-01).
+/// Why the value segment is four characters and not three.
 ///
 /// These two colours are ordinary design-system values, and at three characters they name the same
 /// atom. Two values on one property that share a name are `class-name-collision`, which fails the
@@ -391,7 +391,7 @@ fn the_value_segment_hashes_the_longhand_count_in_decimal() {
     assert_eq!(value_segment(&value("1px")), base62(hash_parts(&["1px"]), 4));
 }
 
-/// How an entry was written is no part of its identity (KF-027): two keys that differ only there
+/// How an entry was written is no part of its identity: two keys that differ only there
 /// are equal and hash alike, so merging and naming never see it.
 #[test]
 fn how_an_entry_was_written_is_not_its_identity() {

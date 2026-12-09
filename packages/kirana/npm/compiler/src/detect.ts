@@ -179,7 +179,7 @@ const FRAMEWORKS: readonly [string, Framework][] = [
   ["@angular/core", "angular"],
   ["preact", "preact"],
   ["solid-js", "solid"],
-  // Solid 2's DOM runtime, which has `solid-js` as its peer (KF-129).
+  // Solid 2's DOM runtime, which has `solid-js` as its peer.
   ["@solidjs/web", "solid"],
   ["vue", "vue"],
   ["svelte", "svelte"],
@@ -266,7 +266,7 @@ export function detect(root: string): Detected {
     existsSync(path.join(root, file))
       ? readFileSync(path.join(root, file), "utf8")
       : ""
-  // Inertia renders a server framework's pages with the front end's components (KF-109): the app is
+  // Inertia renders a server framework's pages with the front end's components: the app is
   // that framework's, built by its bundler, and no template reads the class map.
   const inertia = Object.keys(dependencies).some((name) =>
     name.startsWith("@inertiajs/")
@@ -338,7 +338,7 @@ export function adapterOf(project: Detected): string[] {
 }
 
 /**
- * The packages an app runs with: `@kirana-style/core`, and the framework's own runtime half — Angular's
+ * The packages an app runs with: `@kirana-style/core`, and the framework's own runtime half: Angular's
  * `[sx]` directive, Ember's `sx` helper, AdonisJS's Edge global.
  */
 export function runtimeOf(project: Detected): string[] {

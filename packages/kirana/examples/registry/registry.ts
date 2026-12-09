@@ -1,9 +1,10 @@
 /**
  * The registry the examples runner installs from with `--registry` (KRN-DX-028, KRN-DX-029,
  * KRN-DX-032, KRN-DX-033): a design system with its wiring and one axis, `tone`, and a button that
- * draws an icon, on every framework `ui` installs, flattened for each tone (D-110), in Kirana's format, written from the sources beside this file
- * with their hashes. Its values are ones no default produces, so the runner can tell, in the
- * browser, that `ui init`, `ui add` and `ui preset` put everything in place.
+ * draws an icon, on every framework `ui` installs, flattened for each tone (D-110). It is written in
+ * Kirana's format from the sources beside this file, with their hashes. Its values are ones no
+ * default produces, so the runner can tell, in the browser, that `ui init`, `ui add` and
+ * `ui preset` put everything in place.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"

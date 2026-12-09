@@ -39,7 +39,6 @@ export const importFile = new Function(
 /** Loads a configuration module by file URL. */
 export type ImportFile = (url: string) => Promise<unknown>
 
-/** The configuration file in `root`, if any. */
 /** The configuration file in `root` itself, by the names Kirana reads. */
 export function findConfigFile(root: string): string | undefined {
   return CANDIDATES.map((name) => path.join(root, name)).find((file) =>
@@ -62,7 +61,7 @@ export function findConfigAbove(start: string): string | undefined {
 /**
  * The root a host's Driver compiles from: `root`, unless it has no configuration and sits in a
  * package whose root has one: Vite's `root` is often a folder of the package, while `kirana-style ui
- * init` writes `kirana.config.ts` beside `package.json` (KF-069). The configuration's directory is
+ * init` writes `kirana.config.ts` beside `package.json`. The configuration's directory is
  * then the root, as `--config <file>` makes it, so the paths it names resolve from where it is.
  */
 export function hostRoot(root: string): string {
@@ -77,7 +76,7 @@ export function hostRoot(root: string): string {
 
 /**
  * A configuration file that could not be loaded: which file, and what failed in it, instead of
- * Node.js's stack (KF-016).
+ * Node.js's stack.
  */
 export class ConfigLoadError extends Error {
   readonly file: string
@@ -273,7 +272,7 @@ export function mergeGrammars(
 
 /**
  * `jsxImportSource` values that mean a framework other than React. Solid 2's JSX is its DOM
- * runtime's, and its hyperscript's a package of its own (KF-127).
+ * runtime's, and its hyperscript's a package of its own.
  */
 const JSX_SOURCES: Readonly<Record<string, "preact" | "solid" | "qwik">> = {
   preact: "preact",
@@ -369,7 +368,7 @@ function packageTsconfig(
 }
 
 /**
- * The files a tsconfig's `extends` names, resolved as TypeScript resolves them (KF-132), in the order
+ * The files a tsconfig's `extends` names, resolved as TypeScript resolves them, in the order
  * they apply, a later one over an earlier: one name or an array of them, each a path from the
  * tsconfig's folder (`./`, `../` or absolute, with or without `.json`) or a package
  * (`packageTsconfig`). One that cannot be found is left out.
@@ -398,7 +397,7 @@ export type Tsconfig = {
 }
 
 /**
- * A tsconfig as `tsc --showConfig` gives it (KF-132): its `compilerOptions` over those of what it
+ * A tsconfig as `tsc --showConfig` gives it: its `compilerOptions` over those of what it
  * `extends`, each extended file read the same way. Undefined when it cannot be read; JSON with
  * comments and trailing commas (`readJsonc`). An extended file that cannot be found is left out, and
  * one already being read, a cycle, is not read again.
@@ -431,7 +430,7 @@ export function readTsconfig(
 
 /**
  * The `jsx` mode `tsconfig.json`'s `compilerOptions.jsxImportSource` implies (KRN-INT-004), with what
- * it `extends` read as TypeScript reads it (KF-132), and the tsconfig files read. The mode is
+ * it `extends` read as TypeScript reads it, and the tsconfig files read. The mode is
  * undefined for React and when there is no readable `tsconfig.json`.
  */
 export function jsxDetection(root: string): {

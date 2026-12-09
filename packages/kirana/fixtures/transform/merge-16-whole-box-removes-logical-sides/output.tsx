@@ -3,7 +3,7 @@ const __k = /* @__PURE__ */ __kirana_runtime("k", "className");
 
 
 // A part pads its sides, and a caller resets the whole box: `"*": null` on `padding` drops the
-// part's `paddingInline` too, which would otherwise outrank the later `padding` (KF-064).
+// part's `paddingInline` too, which would otherwise outrank the later `padding`.
 const content = "kP_2Xcz kS_Ms6K"
 const flush = "k0*_ k1*_ k2*_ k3*_ k4*_ kS*_ kP*_ kQ*_ kR*_ kT*_ kU*_ k0_wwfA"
 

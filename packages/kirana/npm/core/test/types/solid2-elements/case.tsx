@@ -1,4 +1,4 @@
-// `@kirana-style/core/solid` types `sx` on Solid 2's elements, whose JSX is `@solidjs/web`'s (KF-127).
+// `@kirana-style/core/solid` types `sx` on Solid 2's elements, whose JSX is `@solidjs/web`'s.
 import { css, props } from "@kirana-style/core"
 import { render } from "@solidjs/web"
 

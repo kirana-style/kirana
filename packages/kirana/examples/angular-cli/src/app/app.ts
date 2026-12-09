@@ -20,7 +20,7 @@ const styles = {
   tagColor: css({ color: "rgb(1, 2, 3)" }),
 }
 
-/** Anchored only in the template (KF-090): the build fails if the compiler does not see it there. */
+/** Anchored only in the template: the build fails if the compiler does not see it there. */
 const scope = relation("probe-scope")
 const inScope = css({
   paddingBottom: { base: "0px", [scope.within("[data-scope]")]: "6px" },
@@ -29,7 +29,7 @@ const inScope = css({
 /**
  * A part, as a design system writes one: it takes `sx` and merges it with its own styles, the
  * caller's last. This template imports `SxDirective` too, which stands down on the part's element
- * (`provideSxPart`, KF-049), so the runner reads the part's padding and the caller's colour.
+ * (`provideSxPart`), so the runner reads the part's padding and the caller's colour.
  */
 @Directive({
   selector: "[appTag]",

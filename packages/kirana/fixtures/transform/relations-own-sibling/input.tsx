@@ -1,7 +1,7 @@
 import { css, relation } from "@kirana-style/core"
 
 // A part its caller repeats reads the one beside it: shadcn/ui's `ItemContent` keeps its width
-// when it follows another (KF-054).
+// when it follows another.
 const content = relation("item-content")
 const step = relation("step")
 

@@ -1,10 +1,8 @@
 /**
- * The search dialog: cmdk's command menu over the generated index, the hits grouped by section.
- * Its own module, so a page loads cmdk and the dialog when the reader first opens search, not with
- * the page (`search.tsx` holds the triggers and the hotkey).
- *
- * The input is a plain one inside cmdk's root, which is what handles the arrow
- * keys and Enter; filtering is ours (`search` from the docs config).
+ * The search dialog: cmdk's command menu over the generated index, the hits grouped by section, in
+ * a module of its own so cmdk loads when the reader first opens search (`search.tsx` holds the
+ * triggers). The input is a plain one inside cmdk's root, which handles the arrow keys and Enter;
+ * filtering is ours (`search` from the docs config).
  */
 import { useEffect, useRef, useState } from "react"
 import { css } from "@kirana-style/core"

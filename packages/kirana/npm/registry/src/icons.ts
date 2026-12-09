@@ -2,16 +2,15 @@
  * The icon placeholder, resolved at install (KRN-DX-028, KRN-DX-033): a registry's markup names each
  * icon once for every library, `<IconPlaceholder lucide="ChevronDownIcon" hugeicons="ArrowDown01Icon"
  * … />` (shadcn/ui's convention), and the project gets its own library's component in its place,
- * every other attribute kept, with the library's import added and the placeholder's import dropped.
- * On Angular the placeholder is a directive on the `<svg>` itself (`<svg iconPlaceholder lucide="…">`),
- * or, for a part drawn on its host, the part's `host` metadata (`host: { iconPlaceholder: "", lucide:
- * "…" }`). Where a framework has no maintained package for the library, the icon is written inline
+ * every other attribute kept, with the library's import for the placeholder's. On Angular the
+ * placeholder is a directive on the `<svg>` (`<svg iconPlaceholder lucide="…">`) or a part's `host`
+ * metadata. Where a framework has no maintained package for the library, the icon is written inline
  * from the library's data (`inline-icons.ts`), and the file keeps the library's notice.
  *
  * A placeholder whose names are known only at run time (a spread, Vue's `v-bind` object, a bound
- * name, the placeholder used as a value) cannot be resolved: the install stops on it, unless the
- * item depends on the placeholder's own item (`icon-placeholder`), which keeps it for the
- * placeholder to draw at run time (KF-148). `iconProblems` reports each one, for `ui build`.
+ * name, the placeholder used as a value) stops the install, unless the item depends on the
+ * placeholder's own item (`icon-placeholder`), which draws it at run time. `iconProblems` reports
+ * each one, for `ui build`.
  */
 import { addImport } from "@kirana-style/compiler"
 
@@ -43,7 +42,7 @@ const INLINE = "inline"
 /**
  * Phosphor's renamed icons, the old name to the new one: `@phosphor-icons/react` and
  * `@phosphor-icons/vue` export both, `phosphor-svelte` 3 only the new (read from
- * `@phosphor-icons/vue` 2.2.1's `PhPulse as PhActivity` exports, KF-167).
+ * `@phosphor-icons/vue` 2.2.1's `PhPulse as PhActivity` exports).
  */
 export const PHOSPHOR_RENAMED: Record<string, string> = {
   Activity: "Pulse",
@@ -74,7 +73,7 @@ const phosphorBare = (icon: string) => icon.replace(/Icon$/, "")
  * package is a component on the `<svg>` itself (`<svg lucideSearch>`), the placeholder's own place,
  * and draws the icons its exports have (`checkedNames`, read with the icons); Hugeicons' and Tabler's
  * render an element of their own (`<hugeicons-icon>`, `<tabler-icon>`) that a parent's `> svg` rule
- * no longer reaches, and bind the icon from a field of the component's class, so they are drawn
+ * does not reach, and bind the icon from a field of the component's class, so they are drawn
  * inline, as Phosphor and Remix Icon are, which have no Angular package.
  */
 const DRAWINGS: Record<
@@ -135,7 +134,7 @@ const DRAWINGS: Record<
     phosphor: {
       packages: ["@phosphor-icons/vue"],
       imports: named("@phosphor-icons/vue"),
-      // `@phosphor-icons/vue` names its components `Ph<Name>` (KF-167).
+      // `@phosphor-icons/vue` names its components `Ph<Name>`.
       name: (icon) => `Ph${phosphorBare(icon)}`,
       element: plain,
     },
@@ -168,7 +167,7 @@ const DRAWINGS: Record<
     phosphor: {
       packages: ["phosphor-svelte"],
       imports: named("phosphor-svelte"),
-      // `phosphor-svelte` has React's names, but not the old names of renamed icons (KF-167).
+      // `phosphor-svelte` has React's names, but not the old names of renamed icons.
       name: (icon) => {
         const renamed = PHOSPHOR_RENAMED[phosphorBare(icon)]
         return renamed === undefined ? icon : `${renamed}Icon`
@@ -209,7 +208,7 @@ const DRAWINGS: Record<
 }
 
 /**
- * Solid 2's drawings, where its packages are not Solid 1's (KF-129): Lucide's own package for Solid
+ * Solid 2's drawings, where its packages are not Solid 1's: Lucide's own package for Solid
  * 2, and Tabler's icons inline, since its Solid package has Solid 1 as its peer.
  */
 const SOLID_2: Record<IconLibrary, Drawing | typeof INLINE> = {
@@ -237,7 +236,7 @@ export const PLACEHOLDER_ITEM = "icon-placeholder"
 
 /**
  * Whether an item's registry dependencies name the placeholder's own item (`icon-placeholder`, in
- * any registry): the item keeps a placeholder named at run time for it to draw (KF-148).
+ * any registry): the item keeps a placeholder named at run time for it to draw.
  */
 export const keepsPlaceholder = (dependencies: readonly string[] = []) =>
   dependencies.some(
@@ -507,7 +506,7 @@ function inlineSvg(icon: InlineIcon, rest: string): string {
 /**
  * Attributes that give an icon a name or say it is not decorative, written plain, bound
  * (`:title`, `v-bind:`, `[attr.aria-label]`) or as a JSX expression: an inlined `<svg>` without
- * one is hidden from assistive technology, as a library's own component is (KF-169).
+ * one is hidden from assistive technology, as a library's own component is.
  */
 const NAMED_ATTRIBUTES = [
   "aria-label",
@@ -771,7 +770,7 @@ function angularIcons(
 
 /**
  * The icons of `library` a file asks a package for whose exports are checked as the icons are read
- * (`@lucide/angular`, KF-148): `inlineNames` draws each one the package lacks inline.
+ * (`@lucide/angular`): `inlineNames` draws each one the package lacks inline.
  */
 export function checkedNames(
   content: string,
@@ -866,7 +865,7 @@ function hostDrawn(
     )
   const attributes = [
     ...icon.attributes,
-    // Hidden from assistive technology unless the part names the icon (KF-169).
+    // Hidden from assistive technology unless the part names the icon.
     ...(NAMED_ATTRIBUTES.some(sets) ? [] : [["aria-hidden", "true"] as const]),
   ]
     .filter(([name]) => name !== "xmlns" && !sets(name))
@@ -908,7 +907,7 @@ function importsWith(list: string, added: readonly string[]): string {
 
 /**
  * An Angular file's placeholders drawn with `library`: an `<svg iconPlaceholder>` by the library's
- * package where it has one (Lucide's, KF-148) and the icon was not read inline, else inline; a part
+ * package where it has one (Lucide's) and the icon was not read inline, else inline; a part
  * drawn on its host inline, made a `@Component` with the icon as its template. The directive's import
  * and its `imports` entry are dropped once no placeholder is left for it.
  */
@@ -1071,9 +1070,9 @@ function asComponent(text: string): string {
  * A file's placeholders drawn with `library` in `framework`, and the packages that needs; the file
  * as it is when it uses none. Stops when a placeholder names no icon for the library, or names its
  * icons at run time and the item does not keep the placeholder (`keeps`: it depends on
- * `icon-placeholder`, KF-148), or the framework is not known. An icon drawn inline comes from
+ * `icon-placeholder`), or the framework is not known. An icon drawn inline comes from
  * `inline`, which `plan` reads. `solid2`: the project is on Solid 2 (`onSolid2`), whose packages
- * differ (KF-129).
+ * differ.
  */
 export function resolveIcons(
   where: string,
@@ -1123,7 +1122,7 @@ export function resolveIcons(
         content.slice(from, found.start) +
         inlineSvg(inlineIcon(where, inline, library, icon), rest)
     } else {
-      // The name the package exports, in the import and the element (KF-167).
+      // The name the package exports, in the import and the element.
       const name = drawing.name?.(icon) ?? icon
       used.add(name)
       text += content.slice(from, found.start) + drawing.element(name, rest)

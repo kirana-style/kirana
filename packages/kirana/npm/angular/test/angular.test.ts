@@ -108,7 +108,7 @@ describe("D-068 [sx] for Angular", () => {
     expect(root.get(KIRANA_PREFIX)).toBe("k")
   })
 
-  it("adds back its classes after a component on the element rewrites its class attribute (KF-148)", () => {
+  it("adds back its classes after a component on the element rewrites its class attribute", () => {
     const { fake, classes } = renderer()
     const element = {
       classList: { contains: (name: string) => classes.has(name) },
@@ -133,7 +133,7 @@ describe("D-068 [sx] for Angular", () => {
     expect(fake.addClass).toHaveBeenCalledTimes(1)
   })
 
-  it("leaves `sx` to a part that merges it on the same element (KF-049)", () => {
+  it("leaves `sx` to a part that merges it on the same element", () => {
     const { fake, classes } = renderer()
     const element = { part: true }
     const host = [
@@ -162,7 +162,7 @@ describe("D-068 [sx] for Angular", () => {
     expect([...classes]).toEqual(["own", "k50_aaaa"])
   })
 
-  it("merges a part's own handles with its caller's, the caller's last (KF-049)", () => {
+  it("merges a part's own handles with its caller's, the caller's last", () => {
     // Two atoms of one property: the caller's wins; its bridged value comes as a style.
     expect(
       partSx("k50_aaaa kaF_cccc", { c: "k50_bbbb", v: { "--k7": "2px" } })

@@ -5,7 +5,7 @@ const ctx = defineTokens("ctx", { gap: "1px" }, { variable: true })
 const vega = '[data-style="vega"]'
 const wide = media("(min-width: 40rem)")
 
-// A value per style, built from one table of them (KF-053): every input is known at build time,
+// A value per style, built from one table of them: every input is known at build time,
 // so the corners compile to atoms instead of runtime variables.
 const END = { base: radius.lg, [vega]: radius.md, [wide]: "1rem" } as const
 const perStyle = (value: (r: string) => string) =>

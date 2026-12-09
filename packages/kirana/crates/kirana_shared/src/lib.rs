@@ -14,7 +14,7 @@ pub use rustc_hash::{FxHashMap, FxHashSet};
 
 const ALPHABET: &[u8; 62] = b"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-/// XXH3-64 of `bytes` (D-037: the hash that closes Q-01).
+/// XXH3-64 of `bytes` (D-037).
 pub fn hash64(bytes: &[u8]) -> u64 {
     xxhash_rust::xxh3::xxh3_64(bytes)
 }

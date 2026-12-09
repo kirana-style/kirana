@@ -1,5 +1,5 @@
-//! `kirana-style export` (KRN-DX-011): the project's design system as data — tokens, themes, recipes,
-//! relations and named definitions, each with the file that declares it — for agents, design tools
+//! `kirana-style export` (KRN-DX-011): the project's design system as data (tokens, themes, recipes,
+//! relations and named definitions, each with the file that declares it) for agents, design tools
 //! and review. It holds names, values and project-relative origins, never source text, and is
 //! sorted so that the file diffs cleanly.
 
@@ -44,7 +44,7 @@ pub struct StyleExport {
     pub definition: Definition,
 }
 
-/// What a handle evaluates to (KF-023): its entries in merge order, and the relations it anchors.
+/// What a handle evaluates to: its entries in merge order, and the relations it anchors.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct Definition {
     pub entries: Vec<EntryExport>,
@@ -65,7 +65,7 @@ pub struct EntryExport {
     pub conditions: Option<Vec<ConditionInfo>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub target: Option<String>,
-    /// The tokens the value reads, by identity, constant ones included (KF-027). A constant token
+    /// The tokens the value reads, by identity, constant ones included. A constant token
     /// read in a template literal is named only when the template is in the module that exports the
     /// style.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -79,12 +79,12 @@ pub struct EntryExport {
     /// The atom class the entry compiles to.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub class: Option<String>,
-    /// The object keys from the top of the style object down to the value, as written (KF-027): a
-    /// string key as its text, a computed key as `{ conditions }`, `{ select }` or `{ token }`. Absent
+    /// The object keys from the top of the style object down to the value, as written: a string
+    /// key as its text, a computed key as `{ conditions }`, `{ select }` or `{ token }`. Absent
     /// for a removal under every condition (`property: null`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub path: Option<Vec<serde_json::Value>>,
-    /// The value as the source spells it (KF-027): a number, a string, `{ token }`, `{ template }`
+    /// The value as the source spells it: a number, a string, `{ token }`, `{ template }`
     /// (its text and tokens in order) or `{ firstThatWorks }`. Absent for a removal, a value only
     /// known at runtime, and a keyframes, position-try or counter-style rule.
     #[serde(skip_serializing_if = "Option::is_none")]

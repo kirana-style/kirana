@@ -1,5 +1,5 @@
 /**
- * The Angular CLI app in `angular.json` (KF-131). Its builder bundles a stylesheet a script imports
+ * The Angular CLI app in `angular.json`. Its builder bundles a stylesheet a script imports
  * as code, without a loader for the fonts it names, and type-checks no side-effect import of a
  * project's `.css`; it takes global stylesheets in the build options' `styles`, which load their
  * fonts as files. So on the Angular CLI the design system's and the fonts' stylesheets are listed
@@ -174,7 +174,7 @@ function spanOf(
 
 /**
  * The entry importing `./document`, which sets `<html>`'s classes, before the modules it imports by
- * name, so that the app's modules find them when they load (KF-135): after the side-effect imports
+ * name, so that the app's modules find them when they load: after the side-effect imports
  * that open it, its polyfills (`zone.js`, which patches the globals before any other code takes
  * them, and `@angular/localize/init`) and stylesheets, as the stylesheet opens a Vite entry. An
  * entry that imports no module by name takes it after its last import, in the module's style.

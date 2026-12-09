@@ -1,13 +1,11 @@
 /**
- * Where the private runtime's 1,100 bytes go (KRN-DYN-005).
+ * Where the private runtime's 1,100 bytes go (KRN-DYN-005), each part measured by removing it and
+ * re-minifying, so the parts do not add up to the whole. The budget is a hard test
+ * (`npm/core/test/internal.test.ts`).
  *
- *   bun scripts/runtime-budget.ts
+ *   bun run budget
  *
- * The budget is a hard test (`npm/core/test/internal.test.ts`); this shows what each part costs, by
- * removing it and re-minifying, so the parts do not add up to the whole.
- *
- * Run it with Node, as `bun run budget` does: the test measures with Node's zlib, and Bun's gives a
- * different size for the same bytes.
+ * It runs with Node, as the test measures with Node's zlib and Bun's gives a different size.
  */
 import { readFileSync } from "node:fs"
 import { gzipSync } from "node:zlib"

@@ -48,8 +48,8 @@ export type Plan = {
 export type InitOptions = {
   preset?: boolean
   /**
-   * The caller writes the project's `tsconfig.json` with this setup (`ui init` on Next.js, KF-046;
-   * on Nuxt and SvelteKit, KF-107).
+   * The caller writes the project's `tsconfig.json` with this setup (`ui init` on Next.js,
+   * Nuxt and SvelteKit).
    */
   typescript?: boolean
 }
@@ -220,9 +220,9 @@ function closingLine(
 
 /**
  * Adds an import after the module's last import, in the module's style. Names imported from a
- * module the file already imports names from join that import instead (KF-035), on its lines. In an
+ * module the file already imports names from join that import instead, on its lines. In an
  * Astro component, the import goes into its frontmatter; in a Svelte or Vue component, into its
- * script, indented as its imports are (KF-113): Vue's `<script setup>`, else the first that is not
+ * script, indented as its imports are: Vue's `<script setup>`, else the first that is not
  * Svelte's `<script module>`. A component without a script is the caller's to give one.
  */
 export function addImport(text: string, statement: string): string {
@@ -462,7 +462,7 @@ const FRAMEWORK_CONFIG: Partial<
 
 /**
  * The entry a framework needs in the configuration, if any: `FRAMEWORK_CONFIG`'s, or Solid's JSX
- * where `tsconfig.json` does not name it (KF-129). Vite's starter names it in `tsconfig.app.json`,
+ * where `tsconfig.json` does not name it. Vite's starter names it in `tsconfig.app.json`,
  * which the compiler does not read, and without it `sx` would compile to React's `className`, on
  * Solid 1 and Solid 2 alike.
  */
@@ -1185,7 +1185,7 @@ function stylesheetStep(files: Files, project: Detected): Step {
     case "tanstack-start":
       return rootRoute()
   }
-  // TanStack Start on Solid is a Solid app whose root route renders the document, as on React (KF-109).
+  // TanStack Start on Solid is a Solid app whose root route renders the document, as on React.
   if ("@tanstack/solid-start" in project.dependencies) return rootRoute()
   if (project.bundler === "none")
     return done(
@@ -1205,7 +1205,7 @@ function stylesheetStep(files: Files, project: Detected): Step {
   // Vike renders the document from the page files' `+Layout` or `+Head`, which every page shares.
   if ("vike" in project.dependencies)
     return entry(entries(["pages/"], ["+Layout", "+Head"]), importHelp)
-  // Laravel keeps its front end's entry in `resources/js` (an Inertia app's, KF-109).
+  // Laravel keeps its front end's entry in `resources/js` (an Inertia app's).
   return entry(
     entries(
       ["src/", "resources/js/"],

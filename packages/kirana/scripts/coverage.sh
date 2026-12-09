@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Line, function and region coverage for every Kirana package (S1-TEST-05, S1-TEST-06).
+# Line, function and region coverage for every Kirana package.
 #
 # Rust: the workspace tests, plus the Vitest suite running against a native addon built with
 # coverage instrumentation, so the Node-API binding's lines are measured too. Both fail below 100 %.
@@ -17,9 +17,9 @@ cargo nextest run --workspace
 # The instrumented addon comes from cargo directly: the coverage wrapper only applies to cargo's
 # own builds. The JavaScript suite loads it through `KIRANA_NATIVE_PATH`, and so does every process
 # a test starts, which inherits the variable. It stays in `target/`: copied over the workspace's
-# addon, it reached every other process that loaded the engine meanwhile (an editor's language
-# server, `budgets` running beside this task), which wrote its profile where it ran, outside
-# `target/`, and ran a debug build.
+# addon, it would reach every other process loading the engine meanwhile (an editor's language
+# server, `budgets` beside this task), which would run a debug build and write profiles outside
+# `target/`.
 cargo build -p kirana_napi
 case "$(uname -s)" in
   Darwin) library=target/debug/libkirana_napi.dylib ;;

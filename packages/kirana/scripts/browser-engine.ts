@@ -2,9 +2,8 @@
  * The browser engine's check (D-113, KRN-CMP-012): `@kirana-style/compiler-browser`'s packed tarball
  * is served to headless Chromium from a cross-origin-isolated page, compiles projects held in memory,
  * and must write what the native engine writes for the same files, byte for byte, the language
- * server's summaries of each file among them (KF-065) and a production build's dense names
- * (KF-145). It also prints how long the engine takes to start and to compile, the numbers the
- * playground is planned on.
+ * server's hints for each file and a production build's dense names among them. It also prints how
+ * long the engine takes to start and to compile, the numbers the playground is planned on.
  *
  *   bun scripts/browser-engine.ts                    # the tarball in dist-packages/ (bun run pack)
  *   bun scripts/browser-engine.ts --tarball <file>   # CI: the tarball the pack job made
@@ -109,7 +108,7 @@ type Compiled = {
   css: string
   /** Each file's inlay hints from the language server: where each is, and its text. */
   hints: Record<string, string[]>
-  /** The modules and stylesheet with dense names, as a production build writes them (KF-145). */
+  /** The modules and stylesheet with dense names, as a production build writes them. */
   production: { modules: Record<string, string>; stylesheet: string }
 }
 

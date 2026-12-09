@@ -14,11 +14,11 @@
   }
   const gap = `${document.title.length % 3}px`
   const offset = css({ marginLeft: gap })
-  /** Handed to an element by `props()` called in the markup, not in the script (KF-096). */
+  /** Handed to an element by `props()` called in the markup, not in the script. */
   const handed = css({ paddingBottom: "8px" })
   /**
    * Handed to an element with an `sx` of its own by a spread, as Ark's `asChild` hands its child its
-   * props (KF-098): the spread's class and style reach the element beside its own.
+   * props: the spread's class and style reach the element beside its own.
    */
   const given = {
     class: styleProps(css({ paddingBottom: "4px" })).className,

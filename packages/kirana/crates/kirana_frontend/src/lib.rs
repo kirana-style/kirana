@@ -16,13 +16,12 @@ pub use oxc_span::SourceType;
 /// Whether a module might be style-bearing and must be parsed.
 ///
 /// A module needs rewriting when it imports `@kirana-style/`, writes an `sx` attribute, or reads a
-/// relation it imports from another module (`field.within(…)`). A module that merely uses an imported
-/// style value at runtime needs nothing: compiled style values are ordinary strings and objects, so
-/// leaving it untouched is correct (D-023, simplified in D-039). A relation is the exception: it
-/// compiles to its name and anchor, without the methods, so a read left as written throws when the
-/// module loads (KF-051). A module that names a relation's anchor applies it, which the project's
-/// relation checks count, so it is compiled too: a component's block that names Kirana only in its
-/// template is compiled with the template's anchors appended and nothing else (KF-088, KF-114).
+/// relation it imports from another module (`field.within(…)`). A module that only uses an imported
+/// style value at runtime needs nothing: compiled style values are ordinary strings and objects
+/// (D-023, D-039). A relation is the exception: it compiles to its name and anchor, without the
+/// methods, so a read left as written throws when the module loads. A module that names a relation's
+/// anchor applies it, which the project's relation checks count, so it is compiled too: a component's
+/// block that names Kirana only in its template is compiled with the template's anchors appended.
 pub fn may_be_style_bearing(source: &str) -> bool {
     if source.contains("@kirana-style/") || reads_a_relation(source) || names_an_anchor(source) {
         return true;

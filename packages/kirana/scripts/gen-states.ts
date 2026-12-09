@@ -4,27 +4,19 @@
  *
  *   bun run gen:states
  *
- * - `base-ui.ts` from `@base-ui/react` (MIT, Copyright (c) 2019 Material-UI SAS): each part's
- *   `<Part>DataAttributes` module, plus the `open` states its implementation writes (`openAttributes`).
- * - `ark-ui.ts` from `@zag-js/docs` (MIT, Copyright (c) 2021 Chakra UI), the data-attribute reference
- *   of the Zag machines Ark UI is built on, with what each part's prop getter in the machine's
- *   `connect` sets that the reference leaves out, kept to the parts `@ark-ui/react` exports, and the
- *   getters a part's module merges under another part's name.
+ * - `base-ui.ts` from `@base-ui/react` (MIT, Copyright (c) 2019 Material-UI SAS);
+ * - `ark-ui.ts` from `@zag-js/docs` (MIT, Copyright (c) 2021 Chakra UI) and what the Zag machines'
+ *   `connect` sets that it leaves out, kept to the parts `@ark-ui/react` exports;
  * - `react-aria.ts` from `react-aria-components` (Apache-2.0, Copyright 2019 Adobe; the licence
- *   ships in the package's `licenses/`): the `@selector` of each `<Name>RenderProps` interface.
+ *   ships in the package's `licenses/`);
  * - `reka-ui.ts` (MIT, Copyright (c) 2023 UnoVue), `bits-ui.ts` (MIT, Copyright (c) 2023 Hunter
- *   Johnston) and `ng-primitives.ts` (Apache-2.0), read from each part's code.
- * - `ui-sdk.ts` from `@ui-sdk/core` (Apache-2.0): each `definePrimitive` slot's `attrs`, what its
- *   `bind` writes and the helpers both reach (`states-ui-sdk.ts`, KF-125); one core serves every
- *   framework's adapter.
- * - `kirana-ui.ts` from `@kirana-ui/vocabulary` (MIT), the vocabulary Kirana UI Primitives publishes
- *   as data, copied rather than read from code (KF-119, D-130).
+ *   Johnston) and `ng-primitives.ts` (Apache-2.0), read from each part's code;
+ * - `ui-sdk.ts` from `@ui-sdk/core` (Apache-2.0), read by `states-ui-sdk.ts`;
+ * - `kirana-ui.ts` from `@kirana-ui/vocabulary` (MIT), copied as the library publishes it (D-130).
  *
- * Each state becomes a condition key: an attribute's presence (`checked: "[data-checked]"`), or,
- * for a union of string literals, one key per value (`side.inlineEnd: '[data-side="inline-end"]'`),
- * with `any` for the presence beside them when the attribute is also written empty
- * (`disabled.any: "[data-disabled]"`, KF-100), and a key for an ending several values share
- * (`state.open: '[data-state$="open"]'` for `delayed-open` and `instant-open`, KF-115).
+ * Each state becomes a condition key: an attribute's presence (`checked: "[data-checked]"`), or one
+ * key per value of a union of string literals (`side.inlineEnd: '[data-side="inline-end"]'`), plus
+ * `any` for its presence when it is also written empty and a key for an ending values share.
  */
 import { spawnSync } from "node:child_process"
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
@@ -47,12 +39,12 @@ type State = {
   /**
    * Also written with no value, beside its values (Angular Primitives' Button writes
    * `data-disabled="soft"`, or an empty one when hard-disabled): its `any` key is the attribute's
-   * presence, whatever its value (KF-100).
+   * presence, whatever its value.
    */
   presence?: boolean
   /**
    * Endings several values share where none is the ending itself (Reka UI's tooltip writes
-   * `delayed-open` and `instant-open`): a key each, matching every value that ends so (KF-115).
+   * `delayed-open` and `instant-open`): a key each, matching every value that ends so.
    */
   endings?: string[]
 }
@@ -60,9 +52,8 @@ type State = {
 type Vocabulary = Map<string, Map<string, State[]> | State[]>
 
 /**
- * A folder's entries in name order. The file system lists them in an order of its own, which differs
- * between machines: Reka UI's scrollbar took `vertical` before `horizontal` on a CI runner, where its
- * `ScrollAreaScrollbarY.vue` came before `…X.vue`, and the committed module no longer matched.
+ * A folder's entries in name order. The file system's own order differs between machines, and
+ * would change the committed module (Reka UI's scrollbar values) from one to another.
  */
 const entriesOf = (folder: string): string[] => readdirSync(folder).sort()
 
@@ -149,7 +140,7 @@ function baseUiStates(file: string, seen = new Set<string>()): State[] {
 /**
  * The attributes a Base UI part's `stateAttributesMapping` writes for `open: true` and `open: false`,
  * by evaluating the mappings its implementation (`<Part>.mjs`) passes or spreads. Accordion's parts
- * write `data-closed` this way while their modules declare `open` alone (KF-072). A mapping that
+ * write `data-closed` this way while their modules declare `open` alone. A mapping that
  * writes `open` inline is not read.
  */
 function openAttributes(module: string): string[] {
@@ -256,7 +247,7 @@ function baseUi(): { vocabulary: Vocabulary; version: string } {
 
 /**
  * Attributes Zag's reference describes in prose ("The orientation of the tabs") although a Zag type
- * fixes their values, by that type in `@zag-js/types` (KF-041). Zag writes the attribute on every
+ * fixes their values, by that type in `@zag-js/types`. Zag writes the attribute on every
  * such part, so a presence key would match whatever the value.
  */
 const ZAG_TYPED: Readonly<Record<string, string>> = {
@@ -467,10 +458,10 @@ function merge(into: Map<string, Written>, attribute: string, more: Written) {
 /**
  * The `data-*` attributes a getter (or a helper it spreads) sets, in source order: each
  * `"data-x": …` under it, and what it spreads from a function of the module
- * (`...getItemDataAttrs(props)`, as Radio Group's item parts do, KF-087) or from a const
+ * (`...getItemDataAttrs(props)`, as Radio Group's item parts do) or from a const
  * (`...dataAttrs`, as Checkbox's parts do). What it merges is read as spread, and another
  * machine's getter as this module's of that name: Menu's `getTriggerItemProps` returns
- * `mergeProps(getItemProps(…), childApi.getTriggerProps())` (R3-FIX-27).
+ * `mergeProps(getItemProps(…), childApi.getTriggerProps())`.
  */
 function getterAttributes(
   root: Node,
@@ -519,11 +510,11 @@ function getterAttributes(
 }
 
 /**
- * What each prop getter in a Zag machine's `connect` sets (KF-087), by getter: the methods of the
+ * What each prop getter in a Zag machine's `connect` sets, by getter: the methods of the
  * object `connect` returns, `getItemControlProps(props) { return normalize.element({ … }) }`, or a
  * function it names there (`getItemProps,`). Zag's reference leaves some of them out: Radio Group's
  * `Item` and `ItemText`, and all but `data-active` on its `ItemControl`. Another function that
- * returns getters is read the same way (`connectStack`, Ark UI's `usePresence`, R3-FIX-27). Read by
+ * returns getters is read the same way (`connectStack`, Ark UI's `usePresence`). Read by
  * the module's syntax tree, and throws if the shape is gone, so a Zag release that changes it fails
  * here rather than generating less.
  */
@@ -678,7 +669,7 @@ function arkHook(arkDirectory: string, name: string): string {
 
 /**
  * Each part's module, by the component's own (`menu/menu.js`): `export { MenuCheckboxItem as
- * CheckboxItem }` of `import { MenuCheckboxItem } from "./menu-checkbox-item.js"` (R3-FIX-27).
+ * CheckboxItem }` of `import { MenuCheckboxItem } from "./menu-checkbox-item.js"`.
  */
 function arkPartFiles(arkDirectory: string, name: string): Map<string, string> {
   const folder = arkFolder(arkDirectory, name)
@@ -706,7 +697,7 @@ function arkPartFiles(arkDirectory: string, name: string): Map<string, string> {
  * The getters whose props an Ark UI part merges onto its element, in source order: each
  * `menu.getOptionItemProps(…)` among the arguments of its `mergeProps(…)`, through the consts they
  * name, as Date Picker's `TableCell` takes one per view from `{ day: datePicker.getDayTableCellProps,
- * … }` (R3-FIX-27). A getter it calls for something else (an id, a child's props) is not merged.
+ * … }`. A getter it calls for something else (an id, a child's props) is not merged.
  */
 function arkCalls(file: string): string[] {
   const all = parsed(file)
@@ -741,8 +732,7 @@ function arkCalls(file: string): string[] {
 
 /**
  * The getters of a Zag machine's `connect`, then those of any other `connect…` its package's index
- * imports, under names `connect` does not use: Drawer's `connectStack` has `getIndentProps`
- * (R3-FIX-27).
+ * imports, under names `connect` does not use: Drawer's `connectStack` has `getIndentProps`.
  */
 function zagGetters(directory: string, machine: string) {
   const dist = path.join(directory, "dist")
@@ -785,13 +775,13 @@ async function arkUi(): Promise<{ vocabulary: Vocabulary; version: string }> {
     Object.keys(reference).map((machine) => [pascal(machine), machine])
   )
   // A component the reference names otherwise runs the machine its hook imports: Segment Group's
-  // imports `@zag-js/radio-group` (KF-087).
+  // imports `@zag-js/radio-group`.
   for (const name of Object.keys(ark)) {
     if (machines.has(name)) continue
     const machine = arkMachine(arkHook(arkDirectory, name))
     if (machine && machine in reference) machines.set(name, machine)
   }
-  // What Ark UI's presence hook merges onto a part that mounts and unmounts (R3-FIX-27).
+  // What Ark UI's presence hook merges onto a part that mounts and unmounts.
   const presence = zagConnect(
     path.join(arkFolder(arkDirectory, "Presence"), "use-presence.js"),
     "usePresence"
@@ -837,7 +827,7 @@ async function arkUi(): Promise<{ vocabulary: Vocabulary; version: string }> {
       byPart.set(part, list)
     }
     if (byPart.size === 0) continue
-    // What the reference leaves out, after what it gives, which keeps its descriptions (KF-087).
+    // What the reference leaves out, after what it gives, which keeps its descriptions.
     const manifest = zag.resolve(`@zag-js/${machine}/package.json`)
     const getters = zagGetters(path.dirname(manifest), machine)
     for (const [getter, attributes] of getters) {
@@ -847,8 +837,8 @@ async function arkUi(): Promise<{ vocabulary: Vocabulary; version: string }> {
       fromGetter(list, attributes)
       if (list.length > 0 || byPart.has(part)) byPart.set(part, list)
     }
-    // A part whose module merges another part's getter, or several, has their states after its own
-    // (R3-FIX-27): Menu's `CheckboxItem` merges `getOptionItemProps`, Date Picker's `TableCell` one
+    // A part whose module merges another part's getter, or several, has their states after its own:
+    // Menu's `CheckboxItem` merges `getOptionItemProps`, Date Picker's `TableCell` one
     // getter per view, a part that mounts and unmounts `usePresence`'s. `RootProvider` renders
     // `Root`'s element for a machine made elsewhere, so `Root`'s keys are its.
     const files = arkPartFiles(arkDirectory, name)
@@ -1053,7 +1043,7 @@ function valuesIn(expression: string): string[] {
 
 /**
  * Adds a state to a part's list, merging the values of one attribute set in several places, and
- * whether one of them writes it with no value (`presence`, KF-100).
+ * whether one of them writes it with no value (`presence`).
  */
 function addState(
   list: State[],
@@ -1248,7 +1238,7 @@ function rekaTypeValues(
 }
 
 /**
- * The values of a bound `data-state` whose expression returns no literal (KF-115), followed through
+ * The values of a bound `data-state` whose expression returns no literal, followed through
  * what it reads: a context's member (`itemContext.dataState.value`) by the type its context's
  * interface declares (`dataState: ComputedRef<AccordionItemState>`); a helper or a variable
  * (`getOpenState(…)`, `state`), wherever it is declared (`@/Menu/utils`), by the type it is created
@@ -1443,7 +1433,7 @@ function surfaceAttributes(
  * components it renders the element through: the root (`Presence`), one an attribute is set on
  * (`<PopperContent :data-state>`, which sets `side` and `align` on the same element), or the one a
  * component that carries the element renders as its child with `as-child` (`RadioGroupItem`'s
- * `<RovingFocusItem as-child>` renders `Radio`, KF-115), less what the tag sets on it, which wins.
+ * `<RovingFocusItem as-child>` renders `Radio`), less what the tag sets on it, which wins.
  * A bound `data-state` whose values cannot be read stops the generator: Reka always writes it with
  * a value.
  */
@@ -1633,7 +1623,7 @@ function bitsProps(
  * library's own components it renders, however deep (`ScrollArea.Scrollbar` renders a scrollbar
  * per mode, whose classes set `data-state`; a floating content renders the popper layer, which
  * renders the floating layer's content four files down, whose state sets `data-side` and
- * `data-align`, KF-117). Each file is read once per part. A static content hands the popper layer
+ * `data-align`). Each file is read once per part. A static content hands the popper layer
  * `isStatic`, which renders the static content instead: nothing positions it, so below such a file
  * the floating layer's state is left out (`Menubar.ContentStatic` renders Menu's static content,
  * which passes it).
@@ -1786,7 +1776,7 @@ function ngUnits(modules: string, typings: string, everyEntry: string) {
   >()
   const order = new Map<string, number>()
   // The functions that set a state's attribute with `setAttribute` rather than a binding, on the
-  // element they are given (`setupExitAnimation`'s `data-enter` and `data-exit`, KF-102).
+  // element they are given (`setupExitAnimation`'s `data-enter` and `data-exit`).
   const writers = new Map<string, string[]>()
   // The hooks a portal is created with that its content registers itself through
   // (`provideToastOptions({ register })`, which `NgpToast` injects), as the call that injects one.
@@ -1857,7 +1847,7 @@ function ngUnits(modules: string, typings: string, everyEntry: string) {
 
 /**
  * What ng-primitives' portal writes with `setAttribute` on the elements it renders, which no
- * directive binds (KF-102): `rendered`, what the functions its `NgpPortal` classes call as they
+ * directive binds: `rendered`, what the functions its `NgpPortal` classes call as they
  * attach an element set (`setupExitAnimation`'s `data-enter` and `data-exit`), on every portal's
  * elements; `overlaid`, what the overlay sets on its portal's elements (`data-instant`). Throws if
  * either is gone, so a release that moves them fails here rather than generating less.
@@ -1888,7 +1878,7 @@ function ngPortal(modules: string, writers: ReadonlyMap<string, string[]>) {
 /**
  * Code that places its element where an overlay positions it (`overlay.position().x`,
  * `state().overlay()?.position()?.x`): the content the overlay's portal renders, whose element the
- * overlay finds among the portal's (KF-102).
+ * overlay finds among the portal's.
  */
 const NG_OVERLAY_CONTENT = /\boverlay\b[^\n;]*?\.position\(\)/
 
@@ -1911,21 +1901,15 @@ function ngPrimitives(): { vocabulary: Vocabulary; version: string } {
   const known = new Map<NgUnit, State[]>()
 
   /**
-   * A unit's states: what it binds itself, and what every unit it composes binds (KF-102). An
-   * accordion item calls `ngpCollapsible(…)`, which binds `data-open` on the item's element; a
-   * menu item calls `ngpButton(…)`, a checkbox `ngpFormControl(…)`, and Dialog names
-   * `NgpFocusTrap` in its `hostDirectives`. Followed through every level (a menu's checkbox item
-   * calls `ngpMenuItem`, which calls `ngpButton`), each composed state with the values its own
-   * code gives it, merged with the composer's binding of the same attribute. The arguments a
-   * composer passes change no composed primitive's attributes, only `ngpInteractions`', read here
-   * by its options; the values a composed binding writes are kept whatever the composer passes (a
-   * menu item's `disabled` is a boolean, and it keeps Button's `soft` beside `any`, KF-100).
-   *
-   * What the library writes with `setAttribute` rather than a binding is read too (KF-102): a
-   * function the unit calls on its element sets its attributes (Dialog hosts `NgpExitAnimation`,
-   * which calls `setupExitAnimation`), and a portal marks the element it renders (`ngPortal`): an
-   * overlay's content (`NG_OVERLAY_CONTENT`), and a toast, which registers itself through the hook
-   * its portal is created with.
+   * A unit's states: what it binds itself, and what every unit it composes binds, through every
+   * level (a menu's checkbox item calls `ngpMenuItem`, which calls `ngpButton`; Dialog names
+   * `NgpFocusTrap` in its `hostDirectives`), merged with the composer's binding of the same
+   * attribute. A composed state keeps the values its own code gives it whatever the composer passes
+   * (a menu item keeps Button's `soft` beside `any`); only `ngpInteractions`' options are read.
+   * What the library writes with `setAttribute` is read too: what a function the unit calls sets on
+   * its element (`setupExitAnimation`), and what a portal marks on the element it renders
+   * (`ngPortal`): an overlay's content (`NG_OVERLAY_CONTENT`), and a toast, which registers itself
+   * through the hook its portal is created with.
    */
   function statesOf(unit: NgUnit, trail: readonly NgUnit[] = []): State[] {
     const done = known.get(unit)
@@ -1958,7 +1942,7 @@ function ngPrimitives(): { vocabulary: Vocabulary; version: string } {
         if (new RegExp(`\\b${key}\\s*:\\s*(?!false)`).test(options!))
           addState(list, attribute, [], true)
     // Directives written without `createPrimitive` (Combobox, Toast, Radio's indicator) bind their
-    // states in their declaration's `host.properties` (KF-099).
+    // states in their declaration's `host.properties`.
     const host = /ɵɵngDeclareDirective\((\{[^\n]*\})\); \}/.exec(unit.body)?.[1]
     for (const [, attribute, raw] of (host ?? "").matchAll(
       /"attr\.(data-[a-z][a-z0-9-]*)": "((?:[^"\\]|\\.)*)"/g
@@ -2045,7 +2029,7 @@ interface NgTypes {
 /**
  * The values a `dataBinding` writes: the literals its expression returns
  * (`() => (open() ? 'open' : 'closed')`), or else those of the type it reads, which a boolean
- * gives none of, since `dataBinding` writes `true` as a presence (KF-100): a signal of the block
+ * gives none of, since `dataBinding` writes `true` as a presence: a signal of the block
  * (`const status = signal(NgpAvatarStatus.Idle)`) is first looked up by its own definition, then
  * as a member declared on the directive's class or anywhere in its entry point
  * (`orientation?: Signal<NgpOrientation>`). A number, a string or anything unresolved stays a
@@ -2081,7 +2065,7 @@ function boundValues(
 /**
  * A `dataBinding` that returns a literal and, on its other branch, something no literal, `null` or
  * `undefined` (`softDisabled() ? 'soft' : hardDisabled()`): `dataBinding` writes that `true` as an
- * empty attribute, so the state is a presence beside its values (KF-100).
+ * empty attribute, so the state is a presence beside its values.
  */
 const NG_BARE_BRANCH = [
   /\?\s*(['"])[a-z0-9-]+\1\s*:\s*(?!['"`]|null\b|undefined\b|false\b)[\w!(]/,
@@ -2199,9 +2183,9 @@ type Published = {
 
 /**
  * Kirana UI Primitives' vocabulary, read from the data the library publishes rather than from its
- * code (KF-119): `@kirana-ui/vocabulary`'s `vocabulary.json`, which the library generates from the
- * part definitions its core runs on. Its `exclusive` groups are the library's own, by state name,
- * and the values of one valued state are a group too (KF-121), so none is inferred here. A value's
+ * code: `@kirana-ui/vocabulary`'s `vocabulary.json`, which the library generates from the part
+ * definitions its core runs on. Its `exclusive` groups are the library's own, by state name, and
+ * the values of one valued state are a group too, so none is inferred here. A value's
  * selector is the library's, its key the value as the other vocabularies key one.
  */
 function kiranaUi(): {
@@ -2338,9 +2322,9 @@ function stateLines(list: State[], indent: string): string[] {
       keys.add(keyName)
       lines.push(`${indent}  ${keyName}: ${quote(selector)},`)
     }
-    // The attribute's presence beside its values (KF-100), under a key no value takes.
+    // The attribute's presence beside its values, under a key no value takes.
     if (state.presence) key("any", `[${state.attribute}]`)
-    // A shared ending, matching each value that ends with it (KF-115).
+    // A shared ending, matching each value that ends with it.
     for (const ending of state.endings ?? [])
       key(ending, `[${state.attribute}$="${ending}"]`)
     for (const value of state.values)
@@ -2356,7 +2340,7 @@ function write(
   header: readonly string[],
   vocabulary: Vocabulary,
   own: {
-    /** The library's own groups, where it publishes them (KF-121), in place of the inferred ones. */
+    /** The library's own groups, where it publishes them, in place of the inferred ones. */
     exclusive?: string[][]
     /** Exports written after the components. */
     after?: readonly string[]

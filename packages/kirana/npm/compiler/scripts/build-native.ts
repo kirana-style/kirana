@@ -52,14 +52,13 @@ if (target.includes("-linux-")) {
     .join(" ")
 }
 
-// `--use-napi-cross` links the engine against napi-rs's glibc 2.17 toolchain. Its C compiler reaches
-// cc-rs only through `TARGET_CC`, which cc-rs reads when the target is not the host, and both Linux
-// gnu engines build on a runner of their own architecture; the toolchain's gcc (4.8) is too old for
-// mimalloc anyway. So mimalloc's C was compiled by the runner's gcc against the runner's glibc: on
-// Ubuntu 26.04, whose gcc writes C23, `strtol` became `__isoc23_strtol`, which glibc defines from
-// 2.38, and 0.4.0 did not load on Debian 12, Ubuntu 22.04, RHEL 9 or Amazon Linux 2023 (KF-104). The
-// runner's gcc now reads the toolchain's glibc headers, through the target's own flags, so no symbol
-// newer than 2.17 can come from them.
+// `--use-napi-cross` links the engine against napi-rs's glibc 2.17 toolchain, but mimalloc's C is
+// compiled by the runner's gcc: cc-rs reaches the toolchain's compiler only through `TARGET_CC`,
+// for a target that is not the host, both Linux gnu engines build on a runner of their own
+// architecture, and the toolchain's gcc (4.8) is too old for mimalloc. The runner's gcc reads the
+// toolchain's glibc headers, through the target's own flags, so no symbol newer than 2.17 comes
+// from them: a gcc that writes C23 turns `strtol` into `__isoc23_strtol`, which glibc defines only
+// from 2.38, and the engine would not load on Debian 12, Ubuntu 22.04, RHEL 9 or Amazon Linux 2023.
 const cross =
   target.endsWith("-linux-gnu") && process.argv.includes("--use-napi-cross")
 if (cross) {
@@ -92,19 +91,19 @@ if (result.status === 0 && target.includes("-linux-")) {
   const triple = `linux-${target.startsWith("aarch64") ? "arm64" : "x64"}-${target.endsWith("-musl") ? "musl" : "gnu"}`
   const engine = path.join(import.meta.dirname, "..", `kirana.${triple}.node`)
   // A Linux engine is loaded with `dlopen`, so its thread-locals must not need static TLS: one that
-  // does fails to load beside a second Kirana version (KF-118). `readelf` comes with the linker
+  // does fails to load beside a second Kirana version. `readelf` comes with the linker
   // every Linux build already uses.
   const dynamic = spawnSync("readelf", ["-d", engine], { encoding: "utf8" })
   if (dynamic.status !== 0 || staticTls(dynamic.stdout)) {
     console.error(
       dynamic.status === 0
-        ? `kirana.${triple}.node is marked STATIC_TLS: something in it reads a thread-local with the initial-exec model (KF-118)`
+        ? `kirana.${triple}.node is marked STATIC_TLS: something in it reads a thread-local with the initial-exec model`
         : `readelf -d ${engine} failed`
     )
     process.exit(1)
   }
   // A symbol the toolchain's glibc lacks still links and fails only when the engine loads: the
-  // build fails instead (KF-104).
+  // build fails instead.
   if (cross) {
     const dump = spawnSync("objdump", ["-T", engine], { encoding: "utf8" })
     const gaps =

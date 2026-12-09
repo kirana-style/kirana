@@ -1,8 +1,6 @@
 /**
- * Where a page showed its landscape, it shows the sky: a window on the CSS field of `kit/bloom.ts`,
- * filling the box it is given. No picture is fetched and nothing is drawn on a canvas. The
- * landscape's options (`dissolve`, `fade`, `cell`, `priority`) are still accepted, so the pages
- * that pass them need not change; the field takes none of them.
+ * The scene's field (`kit/bloom.ts`), filling the box it is given: no picture is fetched and nothing
+ * is drawn on a canvas. `dissolve`, `fade`, `cell` and `priority` are accepted and ignored.
  */
 import { css } from "@kirana-style/core"
 

@@ -4,7 +4,7 @@ import * as uiSdk from "../src/ui-sdk.ts"
 import { entries, SELECTOR } from "./entries.ts"
 
 describe("ui-sdk", () => {
-  it("names each part's states from what its slots write (KF-125)", () => {
+  it("names each part's states from what its slots write", () => {
     expect(uiSdk.Popover.Content.open).toBe("[data-open]")
     expect(uiSdk.Popover.Content.side.top).toBe('[data-side="top"]')
     expect(uiSdk.Checkbox.Root.checked).toBe("[data-checked]")

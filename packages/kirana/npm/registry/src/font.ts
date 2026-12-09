@@ -1,5 +1,5 @@
 /**
- * Font items (KF-050, D-107): an item of type `font` names its family and the stylesheet that loads
+ * Font items (D-107): an item of type `font` names its family and the stylesheet that loads
  * it (`font.import`, a package it lists in `dependencies`). `ui add` imports that stylesheet once in
  * the app's entry, after Kirana's; a design system's axis names the font item each of its values
  * installs (`design.axes.<axis>.items`), which `ui init --preset` and `ui preset` add.
@@ -23,7 +23,7 @@ export const STYLESHEET = "@kirana-style/core/stylesheet.css"
 /**
  * The script that loads Kirana's stylesheet, where the design system's and the fonts' stylesheets
  * go after it: one that imports it, or a configuration that lists it in `css` (Nuxt's
- * `nuxt.config.ts`, KF-107), which runs in Node and takes them in the same list instead.
+ * `nuxt.config.ts`), which runs in Node and takes them in the same list instead.
  */
 export function stylesheetEntry(
   scripts: readonly string[],
@@ -95,7 +95,7 @@ export function allAxisItems(design: Design, system: string): string[] {
  * The imports of the planned font items' stylesheets, each once, in the script that imports
  * Kirana's stylesheet: the edited texts by file, and a line for each. A project without such a
  * script (a PostCSS `@kirana;` directive) is told what to import, by hand. An Angular CLI app lists
- * them in `angular.json`'s `styles` instead, whose fonts its builder loads as files (KF-131).
+ * them in `angular.json`'s `styles` instead, whose fonts its builder loads as files.
  */
 export function importFonts(
   planned: readonly Pick<Planned, "key" | "item">[],

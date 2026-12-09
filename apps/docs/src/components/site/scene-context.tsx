@@ -10,7 +10,7 @@ const SceneContext = createContext<SceneId>("highlands")
 
 export const SceneProvider = SceneContext.Provider
 
-/** The page's scene: the master scene, highlands, outside a `Page`. */
+/** The page's scene; `highlands` outside a `Page`. */
 export function useScene(): SceneId {
   return useContext(SceneContext)
 }

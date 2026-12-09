@@ -1,6 +1,6 @@
 /**
  * `<!-- ::npm-status -->`: the pre-release install note, from `data/npm-status.ts`. It renders
- * nothing once `PUBLISHED` is true, which it is now; the embed stays so a page can carry it again.
+ * nothing once `PUBLISHED` is true; the embed stays so a page can carry it again.
  */
 import { Callout } from "@workspace/docs-ui/markdown/callout.tsx"
 import {

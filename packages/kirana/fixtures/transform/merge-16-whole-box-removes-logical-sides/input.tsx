@@ -1,7 +1,7 @@
 import { css } from "@kirana-style/core"
 
 // A part pads its sides, and a caller resets the whole box: `"*": null` on `padding` drops the
-// part's `paddingInline` too, which would otherwise outrank the later `padding` (KF-064).
+// part's `paddingInline` too, which would otherwise outrank the later `padding`.
 const content = css({ paddingInline: "16px", paddingBlock: "8px" })
 const flush = css({ padding: { "*": null, base: "0" } })
 

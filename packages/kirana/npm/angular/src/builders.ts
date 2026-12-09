@@ -27,7 +27,7 @@ import { STYLESHEET, createMirror, watchMirror } from "./mirror.ts"
 import type { Mirror } from "./mirror.ts"
 
 /**
- * Architect, from Angular's build package, which depends on it (KF-163): an Angular CLI project
+ * Architect, from Angular's build package, which depends on it: an Angular CLI project
  * declares `@angular/build`, never `@angular-devkit/architect`, which only comes in under it, and
  * under Yarn's Plug'n'Play a package reaches only what it or the project declares.
  */
@@ -50,7 +50,7 @@ async function sourceRootOf(context: BuilderContext): Promise<string> {
  * (`browser`, `server`) are not replaced: Angular type-checks only the files its tsconfig lists, and
  * an entry it reads from a replacement it would bundle unchecked. An entry holds no styles in an
  * Angular app; the components it imports are replaced. The stylesheet goes last, unless `styles`
- * lists it already: `kirana-style ui init` lists it before the design system's (KF-131).
+ * lists it already: `kirana-style ui init` lists it before the design system's.
  */
 export function withMirror<
   Options extends {

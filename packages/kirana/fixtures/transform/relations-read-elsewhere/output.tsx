@@ -1,5 +1,5 @@
 // Style entries other modules spread into their styles: this module imports a relation and reads it,
-// but has no `css()` and names no Kirana package, so only its reads say it holds styles (KF-051).
+// but has no `css()` and names no Kirana package, so only its reads say it holds styles.
 import { fieldLabel } from "./scope"
 
 const IN_FOCUSED_CARD = "relation Within .krqFy5:has(:focus-visible)"

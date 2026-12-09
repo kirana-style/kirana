@@ -1,6 +1,6 @@
 import { container, css, media } from "@kirana-style/core"
 
-// One breakpoint spelt two ways is one condition: the later argument replaces the earlier (KF-175).
+// One breakpoint spelt two ways is one condition: the later argument replaces the earlier.
 export const dialog = css(
   { maxWidth: { base: "100%", "@media (width >= 40rem)": "24rem" } },
   { maxWidth: { "@media (min-width: 40rem)": "44rem" } }

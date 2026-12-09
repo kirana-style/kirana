@@ -1,12 +1,10 @@
 /**
  * Runs a shell command with Rust on PATH, so every Kirana script works from a terminal that never
- * read `~/.cargo/env` (a non-login shell, an editor task, a Vite+ `bun` shim).
+ * read `~/.cargo/env` (a non-login shell, an editor task, a Vite+ `bun` shim). When cargo is missing,
+ * or a subcommand the command or its script file names (`cargo nextest`), it prints the install
+ * command instead of "command not found".
  *
  *   bun scripts/rust.ts "cargo fmt --all --check && cargo nextest run --workspace"
- *
- * cargo is looked up on PATH, then in `$CARGO_HOME/bin`, then in `~/.cargo/bin`. When it is missing,
- * or a cargo subcommand named in the command or in the script file it runs is (`cargo nextest`,
- * `cargo deny`, `cargo llvm-cov`), it stops with the install command instead of "command not found".
  */
 import { spawnSync } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"

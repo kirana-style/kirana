@@ -1,17 +1,13 @@
 /**
  * After a release, asks every registry for the version it was meant to receive, so a target that
- * quietly did not publish shows as a failed job instead of being found later. Read-only: public
- * APIs, no credentials.
+ * quietly did not publish fails the job. Read-only: public APIs, no credentials.
  *
  *   bun scripts/verify-release.ts v0.2.0            # every target, retrying while registries index
  *   bun scripts/verify-release.ts v0.2.0 --once     # one pass, no retries
  *
- * npm (every package, the engines included), RubyGems, Hex and Packagist (the mirror and the alias)
- * must have it. npm is read as an installer reads it, from the edge this runner reaches: the list of
- * versions holds the version and its tarball is served. The npm job does not wait for the cache of
- * the last packages it published to run out (`publish-npm.ts`), so an edge may serve their older
- * list for `max-age` (300 s) after the job ends; the retries below wait that out. Open VSX (which answers 404 while an upload is held for review) and the VS Code
- * Marketplace (uploaded by hand without a VSCE_PAT) only report, and never keep the retries going.
+ * npm is read as an installer reads it, from the edge this runner reaches, which may serve the last
+ * packages' older list for `max-age` after the npm job ends; the retries wait that out. Open VSX and
+ * the VS Code Marketplace only report, and never keep the retries going.
  */
 import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"

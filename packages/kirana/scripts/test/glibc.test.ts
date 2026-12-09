@@ -19,7 +19,7 @@ describe("glibc", () => {
     expect(glibcGaps(LINES.join("\n"))).toEqual([])
   })
 
-  it("names a symbol past glibc 2.17 and a strong one with no version (KF-104)", () => {
+  it("names a symbol past glibc 2.17 and a strong one with no version", () => {
     const gaps = glibcGaps(
       [
         ...LINES,
@@ -36,7 +36,7 @@ describe("glibc", () => {
     ])
   })
 
-  it("finds an engine marked STATIC_TLS, as 0.4.0's and 0.4.1's were (KF-118)", () => {
+  it("finds an engine marked STATIC_TLS, as 0.4.0's and 0.4.1's were", () => {
     const dynamic = (flags: string) =>
       [
         "Dynamic section at offset 0xd66e60 contains 29 entries:",

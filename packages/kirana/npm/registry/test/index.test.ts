@@ -115,7 +115,7 @@ describe("KRN-DX-020 the commands kirana-style ui runs", () => {
     )
   })
 
-  it("runs from its own bin in a folder with nothing installed (KF-035)", async () => {
+  it("runs from its own bin in a folder with nothing installed", async () => {
     const { spawnSync } = await import("node:child_process")
     const empty = mkdtempSync(path.join(root, "empty-"))
     const bin = path.join(import.meta.dirname, "../bin/kirana-style-ui.ts")
@@ -134,7 +134,7 @@ describe("KRN-DX-020 the commands kirana-style ui runs", () => {
     expect(unknown.status).toBe(2)
   })
 
-  it("says what --pointer, --rtl and --no-check do (KF-077)", async () => {
+  it("says what --pointer, --rtl and --no-check do", async () => {
     const { text } = await run("--help")
     expect(text).toContain(
       '--pointer (data-pointer on <html>: buttons get the\n                         pointer cursor) and --rtl (dir="rtl" on <html>)'
@@ -145,7 +145,7 @@ describe("KRN-DX-020 the commands kirana-style ui runs", () => {
     )
   })
 
-  it("lists every option each command takes in its help (KF-035)", async () => {
+  it("lists every option each command takes in its help", async () => {
     const { text } = await run("--help")
     const source = path.join(import.meta.dirname, "../src")
     const { readdirSync } = await import("node:fs")

@@ -1,19 +1,9 @@
 /**
  * `<!-- ::installation name="checkbox" combinations="react/base,react/aria" -->`: a component's
- * Installation section, as shadcn/ui's pages have it. Two tabs:
- *
- * - **Command**: `kirana-style ui add <name>`, and for React shadcn/ui's CLI from the registry's
- *   export.
- * - **Manual**: numbered steps read from the registry's own documents (`DocsConfig.registryItem`):
- *   the project set up with `kirana-style ui init` (Kirana's step, which shadcn/ui's pages do not
- *   need), the components it uses, the packages its framework and base need, every file it
- *   installs (its markup, its style module flattened for the page's style, and the shared style
- *   modules it reads), each folded until expanded, then the import paths.
- *
- * It follows the reader's combination, as the code panel does (`component-code.tsx`).
- *
- * `name` may list several items (`name="trace code-block"`), as a pattern built from components
- * does: the command adds them all, and the manual steps copy the first and add the others.
+ * Installation section, as shadcn/ui's, for the reader's combination: a Command tab (`kirana-style
+ * ui add`, and shadcn/ui's CLI for React) and a Manual tab of steps read from the registry's
+ * documents (`DocsConfig.registryItem`). `name` may list several items: the command adds them all,
+ * and the manual steps copy the first and add the others.
  */
 import { useEffect, useState } from "react"
 import { css } from "@kirana-style/core"

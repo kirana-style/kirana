@@ -47,7 +47,7 @@ export function runtimeFor(prefix: string): ReturnType<typeof runtime> {
 
 /**
  * A part's host props: its own handles, then its caller's `sx`, merged with Kirana's runtime as
- * `[sx]` merges them, the caller's last (KF-049). A part binds `class` and `style` to its host and
+ * `[sx]` merges them, the caller's last. A part binds `class` and `style` to its host and
  * lists `provideSxPart()`, so `SxDirective` leaves the element to it.
  */
 export function partSx(

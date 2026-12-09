@@ -23,11 +23,11 @@ function check(name: string): void {
 // for the whole program, so they cannot share the package's tsconfig.
 describe("type entries", () => {
   it.each(["react", "solid", "preact", "qwik"])(
-    "types props() with the class key %s compiles to (KF-047)",
+    "types props() with the class key %s compiles to",
     check
   )
 
-  // One entry for both: Solid 1's JSX is `solid-js`'s, Solid 2's is `@solidjs/web`'s (KF-127).
+  // One entry for both: Solid 1's JSX is `solid-js`'s, Solid 2's is `@solidjs/web`'s.
   it.each(["solid-elements", "solid2-elements"])(
     "types sx on the elements of %s with @kirana-style/core/solid",
     check

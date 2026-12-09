@@ -1,7 +1,7 @@
 /**
  * The site's illustration kit. A scene is a fixed-size canvas; tiles, pills and cards are placed
  * on it by percentage, over wires drawn in one SVG layer, flat or tilted isometrically (`iso`).
- * Tiles and pills carry a halo in the page colour, so a wire behind them stops at their edge.
+ * Tiles and pills are pieces of pane with a rim of glass, so a wire behind them stops at their edge.
  * Icons are Hugeicons or SVGL; nothing is hand-drawn except the wires.
  */
 import { useContext } from "react"
@@ -22,7 +22,7 @@ import { fontFamily, fontWeight } from "@workspace/docs-ui/kit/typography"
 
 import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
 
-/** What a drawing marks as wrong, right, a warning or a note: the theme's red and three scene hues. */
+/** What a drawing marks as wrong, right, a warning or a note: the theme's red and three accent hues. */
 export const DANGER = theme.destructive
 export const SUCCESS = PALETTE.forest
 export const WARN = PALETTE.ochre
@@ -64,7 +64,7 @@ const flash = keyframes({
   },
 })
 
-/** The halo and the lift every floating piece shares. */
+/** The rim every floating piece shares. */
 const LIFT = RIM
 
 /** A line on a field, and the live one: dark and fine, whatever the colourway. */
@@ -73,11 +73,11 @@ const WIRE_LIVE = "oklch(0.24 0.02 270 / 0.55)"
 
 /** On a quiet tile (`Stage quiet`), where lines are dark on a light ground. */
 const ON_QUIET = ":is([data-quiet] *)"
-/** Inside a vista (`weather/vista.tsx`), which is one window for several figures. */
+/** Inside a vista (`components/bloom/vista.tsx` in apps/docs), one window for several figures. */
 const IN_VISTA = ":is([data-vista] *)"
 
 const styles = {
-  // The ground: a faint grid and soft glows behind the scene.
+  // The ground: a field, or a quiet tile.
   stage: css({
     position: "relative",
     width: "100%",
@@ -399,7 +399,7 @@ const styles = {
   rowLit: css({ backgroundColor: tint(7) }),
   rowDanger: css({ backgroundColor: mix(DANGER, 9) }),
 
-  // Light under a card: the sun into the page's hue, faded upwards into the page.
+  // Light under a card, in the accent, faded upwards into the page.
   underglow: css({
     position: "absolute",
     insetInline: "6px",
@@ -447,7 +447,7 @@ const TEXT = {
   strong: styles.strong,
 }
 
-/** The ground a scene stands on: grid, glow, and a second glow for errors. */
+/** The ground a scene stands on: a field in a colourway, or a quiet tile. */
 export function Stage({
   danger,
   quiet,
@@ -458,7 +458,7 @@ export function Stage({
   /** The field's colourway; in the docs a stage without one takes its page's section's. */
   way?: Colourway
   danger?: boolean
-  /** On a quiet tile instead of a sky: for a figure in a long list, where a field each is too much. */
+  /** On a quiet tile instead of a field: for a figure in a long list, where a field each is too much. */
   quiet?: boolean
   sx?: Sx
   children: React.ReactNode
@@ -484,7 +484,7 @@ export function Stage({
 
 /**
  * A fixed canvas. `wires` are SVG path strings in the canvas's own pixel
- * coordinates; `live` wires are drawn in the accent.
+ * coordinates; `live` wires are darker, with a spark travelling along them.
  */
 export function Scene({
   width,
@@ -597,7 +597,7 @@ export function Tile({
 }: {
   icon?: IconProps["icon"]
   brand?: SvglIcon
-  /** Kirana's own mark, solid in the tile's colour (`accent.on` on an accent tile). */
+  /** Kirana's own mark, solid in the tile's colour. */
   mark?: boolean
   size?: number
   variant?: "plain" | "accent" | "ink"

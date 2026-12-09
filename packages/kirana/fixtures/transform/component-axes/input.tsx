@@ -2,7 +2,7 @@ import { css } from "@kirana-style/core"
 
 import { Card, Inset, Loose, Panel } from "./card"
 
-// KF-083: one logical axis keeps to its logical sides, so Card's paddingTop and paddingBottom still
+// One logical axis keeps to its logical sides, so Card's paddingTop and paddingBottom still
 // win over this paddingBlock: reported here.
 export const Cleared = () => <Card sx={css({ paddingBlock: { "*": null, base: 0 } })} />
 export const Set = () => <Panel sx={css({ paddingBlockStart: "4px" })} />

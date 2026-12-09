@@ -1,10 +1,7 @@
 // @ts-check
 /**
- * The Vite setup every app in this repo shares: TanStack Start, React, the
- * TanStack devtools, and Kirana compiled by `@kirana-style/vite`.
- *
- * Plain ESM rather than TypeScript, so Vite's config loader can import it from
- * the workspace without transpiling a dependency.
+ * The Vite setup every app in this repo shares: TanStack Start, React, the TanStack devtools and
+ * Kirana. Plain ESM, so Vite's config loader imports it from the workspace without transpiling.
  */
 import { cloudflare } from "@cloudflare/vite-plugin"
 import kirana from "@kirana-style/vite"
@@ -15,11 +12,9 @@ import { defineConfig } from "vite"
 import { lazyPlugins } from "vite-plus"
 
 /**
- * @param {{ cloudflare?: boolean, prerender?: boolean }} [options] `cloudflare`: the app deploys as
- *   a Cloudflare Worker (its `wrangler.jsonc`); `vite dev` and `vite build` then run the server half
- *   inside workerd, the runtime production uses, so a Node-only API fails locally rather than after
- *   deploying. `prerender`: `vite build` renders every page it can reach from `/` into the static
- *   files, which are served without running the server.
+ * @param {{ cloudflare?: boolean, prerender?: boolean }} [options] `cloudflare` builds a Cloudflare
+ *   Worker and runs its server half in workerd under `vite dev` too, so a Node-only API fails
+ *   locally rather than after deploying; `prerender` renders every page reachable from `/`.
  * @returns {import("vite").UserConfigFnObject}
  */
 export function defineAppConfig(options = {}) {

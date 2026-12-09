@@ -74,7 +74,7 @@ pub struct Project {
     pub(crate) walked: std::sync::atomic::AtomicBool,
     /// Whether `build` compiles one file after another on the calling thread (`Project::compile_serially`).
     pub(crate) serial: std::sync::atomic::AtomicBool,
-    /// Whether every entry records how it was written (KF-027): on for `export --definitions`, which
+    /// Whether every entry records how it was written: on for `export --definitions`, which
     /// alone reads the record, and off in a build, which would pay for a record per declaration.
     pub(crate) record_written: std::sync::atomic::AtomicBool,
     /// What the session did (`Project::work`), counted without a lock: a count takes no turn at
@@ -84,17 +84,17 @@ pub struct Project {
     pub(crate) fs: Arc<dyn Fs>,
     pub(crate) resolver: oxc_resolver::Resolver,
     /// The resolver without tsconfigs, sharing the other's cache: what an import falls back to when
-    /// the importer's tsconfig cannot be loaded (KF-162).
+    /// the importer's tsconfig cannot be loaded.
     pub(crate) untyped: oxc_resolver::Resolver,
-    /// Why each importing file's tsconfig could not be loaded, where one could not (KF-162), cleared
-    /// with `resolutions`.
+    /// Why each importing file's tsconfig could not be loaded, where one could not, cleared with
+    /// `resolutions`.
     pub(crate) unread_tsconfigs: RwLock<FxHashMap<ModulePath, String>>,
     /// What each specifier resolved to from each importing file (`Project::resolved`), cleared
     /// with the resolver's own cache.
     pub(crate) resolutions: RwLock<FxHashMap<ModulePath, FxHashMap<String, Option<PathBuf>>>>,
     pub(crate) state: RwLock<State>,
-    /// `css()` and `recipe()` values compiled from source written out in full, by that source
-    /// (KF-059), with the values of the bindings it reads (KF-082). Such a value depends on nothing
+    /// `css()` and `recipe()` values compiled from source written out in full, by that source, with
+    /// the values of the bindings it reads. Such a value depends on nothing
     /// else a later change in the session can touch, so it is never cleared: the evaluator compares
     /// the bindings before it answers from one.
     pub(crate) styles: RwLock<FxHashMap<String, Value>>,
@@ -139,7 +139,7 @@ pub(crate) struct State {
     /// `(package, namespace)` → files declaring that token namespace, from every evaluation.
     pub namespaces: std::collections::BTreeMap<(String, String), std::collections::BTreeSet<String>>,
     /// Module → the token groups, as `(package, namespace)`, its last compile declared or imported
-    /// a binding of: the groups in use, which `token-namespace-shared` weighs (KF-156).
+    /// a binding of: the groups in use, which `token-namespace-shared` weighs.
     pub groups: FxHashMap<ModulePath, std::collections::BTreeSet<(String, String)>>,
     /// Relation marker → `(name, files declaring it)`. A relation is identified by package and name,
     /// so two modules declaring one name share a marker (`relation-name-collision`).
@@ -161,7 +161,7 @@ pub(crate) struct State {
     /// they were computed at.
     pub revision: u64,
     pub cached: registry::Cached,
-    /// The atoms, marker dependencies and unfolds of every record, kept with `modules` (KF-062).
+    /// The atoms, marker dependencies and unfolds of every record, kept with `modules`.
     pub index: registry::AtomIndex,
     /// Where each class is produced, kept with `modules` once a tool has asked (`Project::origins`).
     pub origins: inspect::OriginIndex,
@@ -254,7 +254,7 @@ pub(crate) struct Reusable {
     verified: std::sync::atomic::AtomicU64,
 }
 
-/// What the session did, for KRN-PERF-002 and E-02.
+/// What the session did, for KRN-PERF-002.
 ///
 /// They count the claim that work is proportional to styling, not to the dependency graph: most
 /// modules carry no styles, and the prefilter keeps them from being parsed.
@@ -272,7 +272,7 @@ pub struct Work {
     /// Transforms answered from the module's previous transform (`Project::reuse_transforms`).
     pub reused: u64,
     /// `css()` and `recipe()` calls answered from one of the same source compiled earlier in the
-    /// session, reading the same values (KF-059, KF-082).
+    /// session, reading the same values.
     pub styles: u64,
     /// Imported modules compiled only to learn whether their import can go (D-118).
     pub answered: u64,
@@ -291,7 +291,6 @@ pub(crate) struct Counters {
 }
 
 impl Counters {
-    /// Adds one to `counter`.
     pub fn count(counter: &std::sync::atomic::AtomicU64) {
         counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     }
@@ -328,12 +327,12 @@ impl Project {
         })
     }
 
-    /// Whether entries record how they were written (KF-027).
+    /// Whether entries record how they were written.
     pub(crate) fn records_written(&self) -> bool {
         self.record_written.load(std::sync::atomic::Ordering::Relaxed)
     }
 
-    /// From now on every entry records how it was written (KF-027), for `export --definitions`. What
+    /// From now on every entry records how it was written, for `export --definitions`. What
     /// the session evaluated without the record (module exports, reused transforms, the literal-style
     /// cache, the import answers) is dropped, so the next compile builds it with the record.
     pub fn record_written(&self) {
@@ -348,7 +347,7 @@ impl Project {
         state.revision += 1;
     }
 
-    /// What this session has done so far (E-02).
+    /// What this session has done so far.
     pub fn work(&self) -> Work {
         let load = |counter: &std::sync::atomic::AtomicU64| counter.load(std::sync::atomic::Ordering::Relaxed);
         Work {
@@ -395,8 +394,8 @@ impl Project {
 
     /// [`Project::resolve`], from the session when the same file asked before: every import of
     /// every module resolves, and a resolution walks the importer's directories and finds its
-    /// tsconfig, which a module that reads four bindings from a preset paid four times, and an
-    /// edit of the module again (KF-082). The importing file, not its directory, is the key: the
+    /// tsconfig, which a module that reads four bindings from a preset would pay four times, and
+    /// again on each edit of the module. The importing file, not its directory, is the key: the
     /// tsconfig that applies can depend on the file. Cleared with the resolver's own cache, when a
     /// file appears or disappears.
     pub(crate) fn resolved(&self, from: &Path, specifier: &str) -> Option<PathBuf> {
@@ -409,8 +408,7 @@ impl Project {
             Ok(resolution) => Some(resolution.full_path()),
             // A tsconfig that cannot be loaded fails every import of the files it governs, relative
             // ones too: they resolve without it, its `paths` unread, and why is kept for the import
-            // that still fails (KF-162).
-            // Since oxc_resolver 11.25 a tsconfig whose `extends` cannot be found no longer fails the
+            // that still fails. A tsconfig whose `extends` cannot be found does not fail the
             // resolution: it loads without that base and keeps why as a diagnostic, read here.
             Err(error) => resolve::unread_tsconfig(&error, &self.tsconfig_of(from))
                 .or_else(|| {
@@ -445,7 +443,7 @@ impl Project {
             .map_or("tsconfig.json".to_owned(), |tsconfig| self.display_name(&tsconfig))
     }
 
-    /// Why the tsconfig that governs `from` could not be loaded, when it could not (KF-162).
+    /// Why the tsconfig that governs `from` could not be loaded, when it could not.
     pub(crate) fn unread_tsconfig(&self, from: &Path) -> Option<String> {
         self.unread_tsconfigs.read().expect("not poisoned").get(&*key(from)).cloned()
     }
@@ -509,7 +507,7 @@ impl Project {
             // Its exports were evaluated for the import, which registered what it defines: a variable
             // token, keyframes or another definition is written into the build, and a relation is
             // recorded, so such a module never compiles to nothing. Its first statement answers what
-            // compiling it again would (KF-092).
+            // compiling it again would.
             let file = self.display_name(path);
             if state.definers.contains_key(&file) || state.relations.values().any(|(_, files)| files.contains(&file)) {
                 return false;
@@ -690,7 +688,7 @@ impl Project {
     /// The previous transform of `path`, when it was of this source, parsed and written the same
     /// way, and every file it read still has the hash it had then. One that missed an import is
     /// never reused: it compiles each time, as without reuse, so the file it names is found once it
-    /// exists and the session has been told (KF-063).
+    /// exists and the session has been told.
     fn reusable(&self, path: &Path, hash: u64, jsx: bool, marked: bool, maps: bool) -> Option<Transformed> {
         // The output is copied while the lock is held: measured, a copy made after it is let go
         // made a reused pass through the host's per-module tasks four times slower.
@@ -845,7 +843,7 @@ impl Project {
 
     /// From now on, `build` compiles one file after another on the calling thread. A browser page's
     /// main thread may not block, and a parallel build waits there for the threads compiling with it
-    /// (`Atomics.wait`), so the language server a page runs indexes this way (KF-065).
+    /// (`Atomics.wait`), so the language server a page runs indexes this way.
     pub fn compile_serially(&self) {
         self.serial.store(true, std::sync::atomic::Ordering::Relaxed);
     }
@@ -892,7 +890,7 @@ impl Project {
 }
 
 /// [`Project::finish`] on a state already locked, with the token groups the compile declared or
-/// imported a binding of (KF-156).
+/// imported a binding of.
 fn finish_in(
     state: &mut State,
     names: &Names,

@@ -87,7 +87,7 @@ fn builds_checks_and_traces() {
 }
 
 /// `trace --format json` answers several queries in one run, and says which part of a recipe each
-/// entry comes from (KF-022).
+/// entry comes from.
 #[test]
 fn traces_recipes_as_json_in_one_compile() {
     let root = temp(&[(
@@ -253,7 +253,7 @@ fn migrates_stylex_sources() {
     assert!(output.contains("default marker"), "{output}");
     assert_eq!(fs::read(root.join("src/tokens.stylex.tsx")).unwrap(), source);
 
-    // With it, the file is rewritten under its new name (`.stylex` goes, KF-074) and the report is
+    // With it, the file is rewritten under its new name (`.stylex` goes) and the report is
     // written where asked.
     let report = root.join("report.txt").to_string_lossy().into_owned();
     let (code, output) = run(&["migrate", "stylex", &src, "--write", "--report", &report]);
@@ -333,7 +333,7 @@ fn migrates_tailwind_sources() {
     let root = temp(&[
         ("scales.ts", b"import { defineTokens } from \"@kirana-style/core\"\nexport const space = defineTokens(\"space\", { \"2\": \"0.5rem\" })\nexport const compose = defineTokens(\"compose\", { width: { value: \"0px\", syntax: \"*\", inherits: false } })\n"),
         ("src/a.tsx", b"import { Thing } from \"./thing\"\nexport const A = () => <p className=\"p-2 data-open:block no-scrollbar\" />\nexport const B = () => <Thing className=\"p-2\" />\n"),
-        // A host element styled by nothing else gets its composition resolved; a component keeps it (KF-076).
+        // A host element styled by nothing else gets its composition resolved; a component keeps it.
         ("src/ring.tsx", b"import { Thing } from \"./thing\"\nexport const R = () => <><p className=\"ring-2\" /><Thing className=\"ring-2\" /></>\n"),
         ("src/theme.css", b"@custom-variant data-open (&[data-state=open]);\n@utility no-scrollbar {\n  scrollbar-width: none;\n}\n@utility {\n}\n"),
         // A listed library's component reads `sx`; an installed one that is not listed does not.
@@ -348,7 +348,7 @@ fn migrates_tailwind_sources() {
     let (code, output) = run(&["migrate", "tailwind", &src]);
     assert_eq!(code, 2, "{output}");
     assert!(output.contains("needs a utility grammar"), "{output}");
-    // The preset is a default export: the hint imports it so (KF-068).
+    // The preset is a default export: the hint imports it so.
     assert!(output.contains("import scales from \"@kirana-style/preset-scales/preset\""), "{output}");
 
     let config = serde_json::json!({
@@ -383,7 +383,7 @@ fn migrates_tailwind_sources() {
     assert!(rewritten.contains("<Button sx={"), "{rewritten}");
     assert!(rewritten.contains("<Popup {...styleProps("), "{rewritten}");
 
-    // The same lowering, one class string at a time, for a tool (KF-004).
+    // The same lowering, one class string at a time, for a tool.
     let project = kirana_project::Project::new(&config, std::sync::Arc::new(kirana_shared::OsFs)).unwrap();
     let lowered = kirana_cli::lower_tailwind(&project, &root.join("src/b.tsx"), "p-2 block").unwrap();
     assert_eq!(
@@ -447,7 +447,7 @@ fn migrated_relations_are_imported_where_they_are_read() {
 }
 
 /// `kirana-style migrate tailwind` against a design system (D-115): its breakpoint and dark condition
-/// as exports, and a utility its CSS defines that it has as a handle (KF-076, KF-078).
+/// as exports, and a utility its CSS defines that it has as a handle.
 #[test]
 fn migrates_tailwind_against_a_design_system() {
     let root = temp(&[
@@ -538,10 +538,8 @@ fn migration_reports_what_it_cannot_do() {
     fs::remove_dir_all(root).unwrap();
 }
 
-/// `check --stats`: what the engine did, for E-02 and KRN-PERF-002.
 #[test]
 fn check_without_a_path_checks_the_project_and_says_when_it_checked_nothing() {
-    // KF-172: no path used to check nothing, and printed what a clean project prints.
     let root = temp(&[("src/broken.tsx", BROKEN)]);
     let config = format!(r#"{{"root":{:?}}}"#, root.to_string_lossy());
     let (code, output) = run(&["--config-json", &config, "check"]);
@@ -563,6 +561,7 @@ fn check_without_a_path_checks_the_project_and_says_when_it_checked_nothing() {
     fs::remove_dir_all(empty).unwrap();
 }
 
+/// `check --stats`: what the engine did, for KRN-PERF-002.
 #[test]
 fn check_reports_how_much_work_it_did() {
     let root = temp(&[
@@ -837,7 +836,7 @@ fn exports_the_design_system() {
     fs::remove_dir_all(root).unwrap();
 }
 
-/// `export --definitions` gives what each exported style and recipe evaluates to (KF-023).
+/// `export --definitions` gives what each exported style and recipe evaluates to.
 #[test]
 fn exports_definitions() {
     let root = temp(&[
@@ -926,7 +925,7 @@ export const chip = recipe({ slots: ["root"], base: { root: { height: "1rem" } }
         styles[2]["entries"][0],
         serde_json::json!({ "property": "padding", "value": null, "conditions": null })
     );
-    // The whole box removed on both axes (KF-064), and the hover removal after it.
+    // The whole box removed on both axes, and the hover removal after it.
     let removed: Vec<&str> =
         styles[2]["entries"].as_array().unwrap().iter().filter_map(|entry| entry["property"].as_str()).collect();
     assert!(removed.contains(&"padding-inline") && removed.contains(&"padding-block-end"), "{removed:?}");
@@ -944,7 +943,7 @@ export const chip = recipe({ slots: ["root"], base: { root: { height: "1rem" } }
 }
 
 /// `export --definitions` says how each entry was written, so a tool can write the style back as
-/// source (KF-027): the keys down to it in order, the value as the source spells it, and every token
+/// source: the keys down to it in order, the value as the source spells it, and every token
 /// it reads, constant ones included.
 #[test]
 fn exports_how_entries_were_written() {
@@ -1083,7 +1082,8 @@ fn help_lists_every_command_and_no_internal_id() {
     assert_eq!(id, None);
 }
 
-/// The first internal id in `text`: `KRN-DX-011`, `D-049`, `KF-088`, `E-02`.
+/// The first internal id in `text`: a requirement (`KRN-DX-011`), a decision (`D-049`), or a
+/// feedback or experiment number.
 fn internal_id(text: &str) -> Option<String> {
     let words = text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '-'));
     words

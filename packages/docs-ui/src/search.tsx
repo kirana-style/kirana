@@ -1,10 +1,7 @@
 /**
- * ⌘K search over the generated index: one record per heading, so a hit lands on
- * the section that answers the query. Results are grouped by section; each row
- * leads with the page's logo, its reference kind, or a page or heading glyph.
- *
- * This module is the triggers and the hotkey; the dialog (`search-dialog.tsx`, with cmdk) loads on
- * the first open, and is fetched ahead when the pointer or the focus reaches a trigger.
+ * ⌘K search over the generated index: one record per heading, so a hit lands on the section that
+ * answers the query. This module is the triggers and the hotkey; the dialog (`search-dialog.tsx`,
+ * with cmdk) loads on the first open, fetched ahead when the pointer or the focus reaches a trigger.
  */
 import { Suspense, lazy, useEffect, useState } from "react"
 import { css } from "@kirana-style/core"

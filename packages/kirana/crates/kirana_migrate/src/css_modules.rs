@@ -777,7 +777,7 @@ impl<'s, 'm, 'e> Walker<'s, 'm, 'e> {
         Some((path, class, format!("{}.{}", object.name, found.export)))
     }
 
-    /// A class list as an `sx` array: its handles and the plain class names beside them; `None` for
+    /// A class list as an `sx` array: its handles and the plain class names beside them; `false` for
     /// a list this cannot read, whose reads become class strings instead.
     fn list(&mut self, expression: &Expression<'_>, out: &mut List) -> bool {
         match expression {

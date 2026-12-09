@@ -7,7 +7,7 @@ const ctx = ({"gap": "var(--kvFN39)"})
 
 const wide = "@media (width >= 40rem)"
 
-// A value per style, built from one table of them (KF-053): every input is known at build time,
+// A value per style, built from one table of them: every input is known at build time,
 // so the corners compile to atoms instead of runtime variables.
 
 

@@ -1,9 +1,8 @@
 /**
- * `<!-- ::docs-shortcuts -->`: the docs home's way in. One card per docs tab,
- * in the tab's accent: the first wide, the other four in a two-by-two grid.
- * Each card's isometric scene is a small picture of what the tab holds — the
- * compile, the frameworks, the migrations, the API, the project's road — and
- * rises a little while the card is hovered.
+ * `<!-- ::docs-shortcuts -->`: the docs home's way in. One card per docs tab, in the tab's accent:
+ * the first wide, the other four in a two-by-two grid. Each card's isometric scene is a small
+ * picture of what the tab holds (the compile, the frameworks, the migrations, the API, the
+ * project's road), and rises a little while the card is hovered.
  */
 import { css } from "@kirana-style/core"
 import {

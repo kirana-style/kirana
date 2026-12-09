@@ -1,6 +1,6 @@
 /**
  * A framed icon: a frosted outer ring around an inset card, the glyph on the card, the site's
- * glass in miniature. `solid` fills the card with the accent (`Keycap`); `muted` is a quiet grey.
+ * glass in miniature. `solid` fills the card with the accent; `muted` is a quiet grey.
  * The card is the ring's `::after`, under the glyph (`isolation` keeps it inside the tile), so the
  * tile is one element; its corners are the ring's less the inset, so the curves stay concentric.
  */
@@ -28,7 +28,6 @@ const SIZES = {
     inner: "7px",
     glyph: "1rem",
   },
-  // A picture's mark: the showcase's cards, on a landscape.
   lg: {
     tile: "4rem",
     inset: "4px",
@@ -82,8 +81,8 @@ const styles = {
   // The glyph in the subtree's accent, or in quiet grey.
   accent: css({ color: accent.base }),
   muted: css({ color: theme.mutedForeground }),
-  // The card filled with the accent, the glyph on it in `accent.on` (white, or
-  // the background on the neutral accent); the ring a wash of the same accent.
+  // The card filled with the accent, the glyph on it in `accent.on`; the ring a wash of the same
+  // accent.
   solid: css({
     color: accent.on,
     borderColor: tint(28),

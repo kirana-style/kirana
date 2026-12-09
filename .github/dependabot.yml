@@ -24,7 +24,7 @@ updates:
       - dependency-name: "@types/vscode"
       # Vite+ fixes the versions of what it bundles: the `vite` alias to its core, Vitest and the
       # coverage provider all move with `vite-plus`, through its own upgrade (`vp migrate`), never
-      # one by one (kirana-spec operations/dependencies.md).
+      # one by one.
       - dependency-name: "vite-plus"
       - dependency-name: "vite"
       - dependency-name: "vitest"
@@ -38,12 +38,11 @@ updates:
       # The parity test runs Oxlint itself; it stays at the version Vite+ bundles.
       - dependency-name: "oxlint"
       # The WASI engine (KRN-INT-006) is linked against emnapi and loaded by @napi-rs/wasm-runtime,
-      # whose peer range on emnapi 2 names one prerelease: its 1.2.6 moved that from the alpha to
-      # 2.0.0-beta.2, and an install that mixed the two could not load the engine
-      # ("this.bridge.setLastError is not a function"). All five move together, by hand, with the
-      # CLI that writes the loaders, and the install (wasi · npm) job proves each move. A group did
-      # not hold them: Dependabot opened one pull request per emnapi package, each failing the WASI
-      # build ("emnapi version mismatch"), and put the CLI in minor-and-patch.
+      # whose peer range on emnapi 2 names one prerelease; an install that mixes two prereleases
+      # cannot load the engine ("this.bridge.setLastError is not a function"). All five move
+      # together, by hand, with the CLI that writes the loaders, and the install (wasi · npm) job
+      # proves each move. A group does not hold them: Dependabot opens one pull request per emnapi
+      # package, each failing the WASI build ("emnapi version mismatch").
       - dependency-name: "emnapi"
       - dependency-name: "@emnapi/*"
       - dependency-name: "@napi-rs/wasm-runtime"

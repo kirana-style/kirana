@@ -93,7 +93,7 @@ fn exclusive_conditions() {
             "conditions.exclusive[1]: \"nope\" is not one attribute or pseudo-class condition",
         ]
     );
-    // One vocabulary per library (KF-015), normalized the same way.
+    // One vocabulary per library, normalized the same way.
     let config =
         Config::from_json(r#"{"conditions":{"exclusiveAcross":[["[ data-starting-style ]"], ["[data-entering]"]]}}"#)
             .unwrap();
@@ -105,7 +105,7 @@ fn exclusive_conditions() {
             "conditions.exclusiveAcross[0]: \"a b\" is not one attribute or pseudo-class condition",
         ]
     );
-    // Attributes a project's own components write (KF-042), by name.
+    // Attributes a project's own components write, by name.
     let config = Config::from_json(r#"{"conditions":{"ownAttributes":["data-side","aria-x2"]}}"#).unwrap();
     assert_eq!(config.conditions.own_attributes, ["data-side", "aria-x2"]);
     assert_eq!(

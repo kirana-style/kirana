@@ -209,7 +209,7 @@ const VALUED = new Set([
   "--html",
 ])
 
-/** The commands whose paths each read their own configuration (KF-003). */
+/** The commands whose paths each read their own configuration. */
 const PER_PATH = new Set(["check", "trace", "export"])
 
 /**
@@ -243,9 +243,9 @@ async function runGrouped(
   }
   const own = await resolveConfig(cwd)
   if (paths.length === 0) {
-    // `check` with no path and no configuration here (KF-172): the folder under the configuration
-    // above it, else, at a workspace's root, each package of it that has one, each with its own.
-    // Before, it checked nothing and said "0 diagnostic(s)" as a clean project does.
+    // `check` with no path and no configuration here: the folder under the configuration above it,
+    // else, at a workspace's root, each package of it that has one, each with its own. Checking
+    // nothing would say "0 diagnostic(s)", as a clean project does.
     const workspace =
       command === "check" && own.file === undefined
         ? findConfigAbove(cwd) === undefined
@@ -311,7 +311,7 @@ async function runGrouped(
 /**
  * The folders under `root` that have a `kirana.config.*` of their own, outside installed packages,
  * build output and hidden folders, a workspace's apps and packages (`apps/web`, `packages/ui`), none
- * looked for inside one that has (KF-172).
+ * looked for inside one that has.
  */
 function configuredBelow(root: string, depth = 4): string[] {
   const found: string[] = []

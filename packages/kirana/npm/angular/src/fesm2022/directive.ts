@@ -24,7 +24,7 @@ export function provideKirana(options: { prefix: string }): i0.Provider[] {
 /**
  * Provided by a part, a directive that merges `sx` with its own styles itself (D-100, `partSx`):
  * `SxDirective` on the same element then applies nothing, since a class it added would be dropped
- * when the part's `[class]` binding next changed (KF-049). A part lists `provideSxPart()` in its
+ * when the part's `[class]` binding next changed. A part lists `provideSxPart()` in its
  * `providers`.
  */
 export const SX_PART = new i0.InjectionToken<boolean>("kirana sx part")
@@ -62,7 +62,7 @@ export class SxDirective implements i0.OnChanges, i0.AfterViewChecked {
   /**
    * Adds back a class it applied that the element lost: a component on the same element that binds
    * its whole `class` attribute from its host (`[attr.class]`, as `@lucide/angular`'s icons do on
-   * the `<svg>`) writes it after `ngOnChanges`, in the same change detection (KF-148).
+   * the `<svg>`) writes it after `ngOnChanges`, in the same change detection.
    */
   ngAfterViewChecked(): void {
     const { classList } = this.#element as Element

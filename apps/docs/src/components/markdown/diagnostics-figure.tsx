@@ -1,6 +1,6 @@
 /**
- * `<!-- ::diagnostics-figure -->`: a check over a project. Every file passes
- * but one, which turns red and carries the code the compiler reports for it — the same KRN1401 the homepage shows being raised.
+ * `<!-- ::diagnostics-figure -->`: a check over a project. Every file passes but one, which turns
+ * red and carries the code the compiler reports for it: the same KRN1401 the homepage shows.
  */
 import { css } from "@kirana-style/core"
 import {

@@ -89,7 +89,7 @@ impl Api {
 /// A method obtained by member access on a Kirana value, before it is called.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Method {
-    /// `field.within` / `field.after` / `field.before`.
+    /// `field.within` / `field.parent` / `field.after` / `field.before`.
     RelationRead(Arc<RelationValue>, crate::condition::RelationKind),
     /// `select.descendant` / `select.child`.
     Select { child: bool },
@@ -265,7 +265,7 @@ pub enum Expr {
     },
     Object(Vec<(ExprKey, Expr)>),
     Array(Vec<Expr>),
-    /// `Object.entries(x)` and its kin, over a value known at build time (KF-053).
+    /// `Object.entries(x)` and its kin, over a value known at build time.
     Builtin {
         builtin: Builtin,
         argument: Box<Expr>,
@@ -279,7 +279,7 @@ pub enum Expr {
     },
 }
 
-/// A global function the evaluator runs on build-time values (KF-053).
+/// A global function the evaluator runs on build-time values.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Builtin {
     ObjectEntries,
@@ -346,7 +346,7 @@ pub enum LogicalOp {
 pub struct Descriptor {
     pub params: usize,
     /// Each parameter written with a default (`later = color`), by index: the default is evaluated
-    /// in the function's scope when the argument is absent or `undefined` (KF-040).
+    /// in the function's scope when the argument is absent or `undefined`.
     pub defaults: Vec<(usize, Expr)>,
     pub body: Expr,
 }

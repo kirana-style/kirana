@@ -1,4 +1,4 @@
-// What StyleX reads one way and Kirana another (KF-074), as StyleX's own benchmark fixtures write it.
+// What StyleX reads one way and Kirana another, as StyleX's own benchmark fixtures write it.
 import * as stylex from '@stylexjs/stylex';
 import { sizes } from './sizes.stylex.js';
 import { colors } from './colors.stylex';

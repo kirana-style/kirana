@@ -272,7 +272,7 @@ describe("D-068 the Angular CLI builders", () => {
     )
   })
 
-  it("keep the stylesheet where styles lists it already, as ui init lists it (KF-131)", () => {
+  it("keep the stylesheet where styles lists it already, as ui init lists it", () => {
     const mirror = { replacements: [], update: () => false, messages: () => [] }
     const listed = [".kirana/kirana.css", "src/components/ui/reset.css"]
     expect(withMirror({ styles: listed }, mirror).styles).toBe(listed)
@@ -300,7 +300,7 @@ describe("D-068 the Angular CLI builders", () => {
     }
   })
 
-  it("take Architect from @angular/build, which an Angular CLI project declares (KF-163)", () => {
+  it("take Architect from @angular/build, which an Angular CLI project declares", () => {
     // Under Plug'n'Play a peer the project does not declare is no peer at all: none is asked for.
     const manifest = JSON.parse(
       readFileSync(path.join(import.meta.dirname, "../package.json"), "utf8")

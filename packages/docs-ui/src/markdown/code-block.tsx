@@ -1,19 +1,9 @@
 /**
- * A `md-code` node: markup highlighted at build time (docs-core), plus the
- * source to copy. A card with a header (language or file name, copy) and the
- * code in an inset panel; blocks longer than three lines get line numbers.
- *
- * Shell blocks and terminal sessions (`variant: "terminal"`) render as a
- * terminal window instead: traffic lights, a prompt before each command, and
- * output coloured the way a terminal colours it. Copying one copies only its
- * commands.
- *
- * A long file shown in full (`collapsible`, the files an install writes) starts folded to sixteen
- * lines' height, as shadcn/ui's component source does: Expand in its header, and a fade at its foot
- * that opens it.
- *
- * A rule's two sides (```tsx do` and ```tsx dont`) render with a tick or a cross in
- * their header; a pair of them (`variant: "pair"`) side by side, the right way first.
+ * A `md-code` node: markup highlighted at build time (docs-core) and the source to copy, in a card
+ * with line numbers past three lines. Shell blocks and sessions (`variant: "terminal"`) are a
+ * terminal window whose copy takes only the commands; a long file (`collapsible`) starts folded to
+ * sixteen lines; a rule's two sides (`do`, `dont`) carry a tick or a cross, and a `pair` stands
+ * them side by side, the right way first.
  */
 import { useState } from "react"
 import { css } from "@kirana-style/core"
@@ -134,7 +124,7 @@ const styles = {
     lineHeight: lineHeight.xs,
     fontWeight: fontWeight.semibold,
   }),
-  // The kit's own success green, not the page's accent: on an orange page "Do" must not read as a warning.
+  // The kit's success colour, not the page's accent, so "Do" keeps one colour on every page.
   do: css({ color: PALETTE.forest }),
   dont: css({ color: theme.destructive }),
   // `collapsible`: the header's toggle, with a rule between it and the copy button.
@@ -187,8 +177,7 @@ const styles = {
   }),
 }
 
-/** The three window controls, in macOS's colours. */
-// A window's three dots, uncoloured: colour on this site is the sky's.
+// A window's three dots, uncoloured: the site keeps colour for its fields.
 const DOT = css({
   backgroundColor: "color-mix(in oklab, currentColor 28%, transparent)",
 })

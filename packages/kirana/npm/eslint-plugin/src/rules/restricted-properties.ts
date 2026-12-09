@@ -1,15 +1,9 @@
 /**
  * `kirana/restricted-properties`: properties a project has ruled out, or limited to a few values,
  * reported where a style writes them (`float`, or a `display` other than `flex` and `grid`). The
- * list is the project's own, so the rule does nothing until it is configured:
- *
- *   "kirana/restricted-properties": ["error", {
- *     float: { reason: "Use flex or grid." },
- *     display: { values: ["flex", "grid", "none"] },
- *   }]
- *
- * A property is matched as written, so restricting `margin` leaves `marginTop` alone; list both to
- * rule out a family. A value is checked when it is a literal, alone or in a conditional value; a
+ * list is the project's own (`{ float: { reason }, display: { values } }`), so the rule does
+ * nothing until it is configured. A property is matched as written, so restricting `margin` leaves
+ * `marginTop` alone. A value is checked when it is a literal, alone or in a conditional value; a
  * token or an expression is the design system's own and passes.
  */
 import { eachStyleObject, isConditionKey, kebab, keyName } from "../ast.ts"

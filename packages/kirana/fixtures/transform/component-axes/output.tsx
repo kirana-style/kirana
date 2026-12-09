@@ -4,7 +4,7 @@ const __k = /* @__PURE__ */ __kirana_runtime("k", "className");
 
 import { Card, Inset, Loose, Panel } from "./card"
 
-// KF-083: one logical axis keeps to its logical sides, so Card's paddingTop and paddingBottom still
+// One logical axis keeps to its logical sides, so Card's paddingTop and paddingBottom still
 // win over this paddingBlock: reported here.
 export const Cleared = () => <Card sx={"kS*_ kT*_ kU*_ kS_FV0c"} />
 export const Set = () => <Panel sx={"kT_vqnf"} />

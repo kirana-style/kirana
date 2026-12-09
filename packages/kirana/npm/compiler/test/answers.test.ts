@@ -28,7 +28,7 @@ afterAll(() =>
 const STYLES = `import { css, relation } from "@kirana-style/core"\nconst menu = relation("menu")\nconst item = css({ color: { base: "black", [menu.within("[data-open]")]: "red" } })\n`
 const COMPONENT = `${STYLES}@Component({\n  selector: "app-menu",\n  template: \`<ul [sx]="[menu.anchor, item]"><li [sx]="item">x</li></ul>\`,\n})\nexport class Menu {\n  protected readonly menu = menu\n  protected readonly item = item\n}\n`
 
-describe("kept answers (KF-106)", () => {
+describe("kept answers", () => {
   it("answer an unchanged module before its template is looked for", async () => {
     const root = mkdtempSync(path.join(import.meta.dirname, ".app-"))
     created.push(root)
@@ -49,7 +49,7 @@ describe("kept answers (KF-106)", () => {
 
     const first = driver.transform(file, COMPONENT)
     expect(first.code).toContain("export class Menu")
-    expect(first.code).not.toContain("KF-088")
+    expect(first.code).not.toContain("kirana: the template's anchors")
     expect(anchors.calls.splice(0)).toEqual(["menu.component.ts"])
     // The same source again: the kept answer, with the template's anchors already cut, and no
     // scan of the module.
@@ -70,10 +70,12 @@ describe("kept answers (KF-106)", () => {
     ).toEqual([])
     // Another source is looked at again.
     const edited = `${COMPONENT}// edit\n`
-    expect(driver.transform(file, edited).code).not.toContain("KF-088")
+    expect(driver.transform(file, edited).code).not.toContain(
+      "kirana: the template's anchors"
+    )
     expect(
       (await driver.transformAsync(file, `${edited}// again\n`)).code
-    ).not.toContain("KF-088")
+    ).not.toContain("kirana: the template's anchors")
     expect(anchors.calls).toEqual(["menu.component.ts", "menu.component.ts"])
   })
 })

@@ -1,6 +1,6 @@
 import { defineTokens } from "@kirana-style/core"
 
-// A region's knobs: each edge's depth, else the depth of every edge, else a default (KF-081). Each
+// A region's knobs: each edge's depth, else the depth of every edge, else a default. Each
 // starts unset, so a region sets only the ones it changes.
 export const fade = defineTokens("fade", {
   size: { syntax: "*" },

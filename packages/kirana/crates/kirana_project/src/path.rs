@@ -33,8 +33,8 @@ impl PartialEq for ModulePath {
 
 impl Eq for ModulePath {}
 
-/// Ordered as `Path` orders, component by component, so what is written in path order is written
-/// as before. (Two spellings `Path` holds equal compare equal here while being distinct keys; the
+/// Ordered as `Path` orders, component by component, so what is written in path order keeps
+/// `Path`'s order. (Two spellings `Path` holds equal compare equal here while being distinct keys; the
 /// session's paths, normalized, have one spelling each.)
 impl PartialOrd for ModulePath {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {

@@ -1,7 +1,7 @@
 
 
 // A sign-in form anchors its relation and reads a state through it: the read matches only inside
-// another form, so the card never dims (KF-066). The state as a condition key is what was meant.
+// another form, so the card never dims. The state as a condition key is what was meant.
 const form = ({"name": "form", "anchor": "krg5EP"})
 const styles = {
   card: "k88_tIfm k88-kG3N_W8PR k5K-kG3N_Gcl3",
@@ -21,7 +21,7 @@ export const Group = () => <div className="kr5Pg1 kJ-JCUU_iExv" />
 const hovered = "k50-2FYt_D9ur"
 export const Hovered = () => <div className="kr5Pg1 k50-2FYt_D9ur" />
 
-// After and before on the anchor read the instance beside it, where a state is the usual case (KF-054).
+// After and before on the anchor read the instance beside it, where a state is the usual case.
 const item = ({"name": "item", "anchor": "krGdqo"})
 const next = "k9-8clv_oD60"
 export const Item = () => <li className="krGdqo k9-8clv_oD60" />

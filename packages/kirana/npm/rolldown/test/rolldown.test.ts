@@ -132,7 +132,7 @@ describe("KRN-INT-002 Rolldown on its own", () => {
     }
     const hashed = await build("hashed")
     const dense = await build("dense")
-    // Dense is what a production build writes unless told otherwise (KF-094).
+    // Dense is what a production build writes unless told otherwise.
     const unset = await build(undefined)
     expect(unset.css).toBe(dense.css)
     expect(unset.js.code).toBe(dense.js.code)
@@ -157,7 +157,7 @@ describe("KRN-INT-002 Rolldown on its own", () => {
     expect(
       dense.js.map?.sources.some((file) => file?.endsWith("main.ts"))
     ).toBe(true)
-    // A build that writes no maps gets the same names, and the renaming builds none (KF-061).
+    // A build that writes no maps gets the same names, and the renaming builds none.
     const renaming = vi.spyOn(Driver.prototype, "dense")
     const unmapped = await build("dense", false)
     // One call per chunk, each asking for no map.
@@ -405,7 +405,7 @@ describe("KRN-INT-002 Rolldown on its own", () => {
     )
   })
 
-  it("keeps hashed names for a class map unless dense ones are asked for (KF-094)", async () => {
+  it("keeps hashed names for a class map unless dense ones are asked for", async () => {
     const root = app()
     const build = await rolldown({
       input: path.join(root, "src/main.ts"),
@@ -524,7 +524,7 @@ describe("components and the stylesheet asset, hook by hook", () => {
     ).toBeNull()
   })
 
-  it("compiles each module once a session, in a build, a watch build and a dev server (KF-063)", async () => {
+  it("compiles each module once a session, in a build, a watch build and a dev server", async () => {
     for (const development of [false, true]) {
       const { plugin, session } = createKirana(
         { root: app() },

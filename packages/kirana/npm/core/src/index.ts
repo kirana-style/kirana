@@ -1,5 +1,5 @@
 /**
- * The Kirana authoring API ([06-authoring-api](../../../../spec/06-authoring-api.md)).
+ * The Kirana authoring API ([06-authoring-api](../../../../../spec/06-authoring-api.md)).
  *
  * Every function here is compiled away: the Kirana compiler replaces each call with a class
  * string, a runtime handle or a plain value. The functions below only run when a module was not
@@ -105,9 +105,9 @@ export function css(..._styles: readonly (Style | Sx)[]): StyleHandle {
 }
 
 /**
- * Claims attributes the component writes itself, by name (`"data-side"`), for one style (KF-044):
- * `css(own("data-side"), {...})`. In that style, and in every style built on it, a key on the
- * attribute is the component's, though a library's vocabulary names it too, so
+ * Claims attributes the component writes itself, by name (`"data-side"`), for one style
+ * (KRN-API-021): `css(own("data-side"), {...})`. In that style, and in every style built on it, a
+ * key on the attribute is the component's, though a library's vocabulary names it too, so
  * `conditions.exclusiveAcross` keeps nothing apart by it. `conditions.ownAttributes` claims one for
  * the whole project.
  */
@@ -123,7 +123,7 @@ export function cx(..._handles: readonly Sx[]): StyleHandle {
 /**
  * What a framework's type entry declares for the whole program. `@kirana-style/core/solid`,
  * `/preact` and `/qwik` set `classAttribute: "class"`: their JSX takes `class`, so `props()`
- * compiles to `{ class, style }` there (KF-047).
+ * compiles to `{ class, style }` there (KRN-API-015).
  */
 // oxlint-disable-next-line typescript/no-empty-object-type -- filled by declaration merging.
 export interface Register {}
@@ -235,7 +235,7 @@ export const select: {
 
 /**
  * A keyframe: CSS properties, and the custom properties an animation moves (`"--fade": "0px"`,
- * a scroll timeline's reveal), as `css()` takes them (KF-055).
+ * a scroll timeline's reveal), as `css()` takes them.
  */
 type Frame = Properties & {
   readonly [property: `--${string}`]: Primitive | Token | null | undefined

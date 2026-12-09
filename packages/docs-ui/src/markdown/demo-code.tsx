@@ -1,12 +1,9 @@
 /**
  * The code under a demo's preview, as upstream's component preview shows it: its first lines faded
- * under a View Code button, then the whole demo, scrolling within 18rem, with a copy button and,
- * where upstream's has none, a button that folds it again; in its corner, folded or not, a link to
- * the demo's page alone in a new tab. The
- * code is the registry's (`DocsConfig.demoCode`, `/r/demos/<item>.json`): the demo as a project
- * writes it, for the reader's framework and base and, where it draws icons, their icon library
- * (`DocsConfig.iconLibrary`). Fetched and highlighted in the browser once the page has hydrated;
- * the folded panel keeps its height while it loads, so nothing under it moves.
+ * under a View Code button, then the whole demo scrolling within 18rem, with a link to the demo's
+ * page alone in its corner. The code is the registry's (`DocsConfig.demoCode`) for the reader's
+ * framework, base and icon library, fetched and highlighted once the page has hydrated; the folded
+ * panel keeps its height while it loads, so nothing under it moves.
  */
 import { useEffect, useState } from "react"
 import { css } from "@kirana-style/core"

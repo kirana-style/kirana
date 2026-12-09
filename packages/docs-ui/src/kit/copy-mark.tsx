@@ -1,11 +1,8 @@
 /**
  * What a copy control shows: the glyph of what it copies, and for a moment after a press a green
- * tick in its place. One mark for every control that copies (a command, a code block, a link, a
- * colour), so "copied" is always said the same way and never by a word that changes the control's
- * width.
- *
- * The two glyphs share a cell and change places with a short fade, a small scale and a touch of
- * blur, so the eye reads one mark turning into the other and not two marks swapped.
+ * tick in its place, so "copied" is always said the same way and never by a word that changes the
+ * control's width. The two glyphs share a cell and cross with a fade, a small scale and a touch of
+ * blur, so the eye reads one mark turning into the other.
  */
 import { useEffect, useState } from "react"
 import { css } from "@kirana-style/core"

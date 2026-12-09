@@ -3,7 +3,7 @@
 const styles = { root: "k5P_fqMV", empty: "" }
 
 // A static `props()` call is inlined as an object literal, which `{` at the start of an arrow's
-// body or of a statement would read as a block: it is written in parentheses (KF-128).
+// body or of a statement would read as a block: it is written in parentheses.
 export const root = () => ({"class": "k5P_fqMV"})
 export const empty = () => ({})
 export const nothing = () => ({})

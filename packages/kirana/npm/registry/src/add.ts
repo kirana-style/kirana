@@ -2,8 +2,8 @@
  * `kirana-style ui add <item…>` (KRN-DX-028, D-108): each item and every item it needs, read and
  * checked (KRN-DX-026), placed under the project's alias for its type with its `@/registry/` imports
  * rewritten, its packages installed and recorded in the lockfile (KRN-DX-025). A font item's
- * stylesheet is imported in the app's entry (KF-050). Nothing is written when a file the project has
- * would change, unless `--overwrite`; a file the project only reformatted is kept as it is (KF-136).
+ * stylesheet is imported in the app's entry. Nothing is written when a file the project has
+ * would change, unless `--overwrite`; a file the project only reformatted is kept as it is.
  */
 import { spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
@@ -71,7 +71,7 @@ export type Planned = {
   packages: Packages
   /**
    * The flattened builds it installs, `style=vega` or several (`style=vega, baseColor=stone`), with
-   * `base=aria` for the files built for the base alone (KF-147); none when every file is as written.
+   * `base=aria` for the files built for the base alone; none when every file is as written.
    */
   design?: string
   /** The icons its files draw inline, read from their library's data (`readIcons`). */
@@ -87,9 +87,9 @@ export type Placed = {
   relative: string
   content: string
   /**
-   * `reformatted`: the project's file is `content` with other formatting (KF-136), and is kept;
+   * `reformatted`: the project's file is `content` with other formatting, and is kept;
    * `differs`: it is other code; `untouched`: it is other code, but the project left it as the
-   * lockfile says it was written, so it is replaced without `--overwrite` (KF-182).
+   * lockfile says it was written, so it is replaced without `--overwrite`.
    */
   state: "new" | "same" | "reformatted" | "differs" | "untouched"
   /** The project's file, when it is reformatted. */
@@ -108,9 +108,9 @@ export const MARKS = {
 } as const
 
 /**
- * The files `place` found other than the registry's that the project never changed (KF-182): an
+ * The files `place` found other than the registry's that the project never changed: an
  * installed item's file whose text is what its lockfile entry says was written, or that code laid
- * out otherwise (KF-136), is `untouched`, and is written as `update` writes the registry's change.
+ * out otherwise, is `untouched`, and is written as `update` writes the registry's change.
  * Only a file the project changed is `differs`, which stops the command without `--overwrite`.
  */
 export function markUntouched(
@@ -141,7 +141,7 @@ const qualify = (dependency: string, namespace: string) =>
 /**
  * The framework and base whose markup the project gets, or why it cannot get any: `base` (the
  * project's `ui.base`) when set, else the item's only base, else `fallback`, its registry's default
- * for the framework (KF-120), when the item has it.
+ * for the framework, when the item has it.
  */
 export function chooseBase(
   key: string,
@@ -199,7 +199,7 @@ export function indexReader(
 }
 
 /**
- * A registry's default base for a framework, from its index (KF-120): none when the index names none
+ * A registry's default base for a framework, from its index: none when the index names none
  * or cannot be read, which leaves the choice to `ui.base`.
  */
 export const defaultBase = (
@@ -225,13 +225,13 @@ export function planItem(
       ? undefined
       : item.frameworks![chosen.framework]![chosen.base!]!
   // The registry's flattenings for the project's design and base, when it built them (D-110); with
-  // `ui.allDesigns`, none: every design stays (KF-080).
+  // `ui.allDesigns`, none: every design stays.
   const flattened = settings.allDesigns ? undefined : item.flattened
   const axis = flattened?.axis
   const value = axis === undefined ? undefined : settings.design[axis]
   const base = chosen.base ?? settings.base
   const framework = chosen.framework ?? projectFramework
-  // A base's entry, the one written for the framework's markup on it first (`react/kirana`, KF-151).
+  // A base's entry, the one written for the framework's markup on it first (`react/kirana`).
   const forProject = <T>(entries: Record<string, T> | undefined) => {
     const own = `${framework}/${base}`
     const taken = entries?.[own] ? own : base!
@@ -240,9 +240,9 @@ export function planItem(
   const build =
     value === undefined || base === undefined
       ? undefined
-      : // `builds` comes with `axis` (KF-084).
+      : // `builds` comes with `axis`.
         forProject(flattened!.builds![value])?.files
-  // The files built for the base alone (KF-147): beside the value's build when the item flattens
+  // The files built for the base alone: beside the value's build when the item flattens
   // for an axis and has one, in place of `styles` when it flattens for none.
   const forBase =
     base === undefined || (axis !== undefined && build === undefined)
@@ -310,7 +310,7 @@ export async function plan(
     if (found.kind === "index")
       throw new RegistryError(`${key} is an index, not an item`)
     const item = found.document as Item
-    // The registry's default, read only to choose among several bases (KF-120).
+    // The registry's default, read only to choose among several bases.
     const fallback =
       settings.base === undefined &&
       framework !== undefined &&
@@ -322,7 +322,7 @@ export async function plan(
       chosen.framework === undefined
         ? undefined
         : item.frameworks![chosen.framework]![chosen.base!]!
-    // A base on another runtime than the project's (KF-134): the index is read only where the
+    // A base on another runtime than the project's: the index is read only where the
     // project's packages say which runtime it is on, and one that cannot be read names none.
     const runtime =
       chosen.framework === undefined
@@ -361,7 +361,7 @@ export async function plan(
 /**
  * Reads the icons the planned files draw inline in the project's icon library, once each, and gives
  * every planned item the ones it draws. A name a package draws only when its exports have it
- * (`@lucide/angular`, KF-148) is checked first, and drawn inline when the package lacks it.
+ * (`@lucide/angular`) is checked first, and drawn inline when the package lacks it.
  */
 export async function readIcons(
   planned: readonly Planned[],
@@ -460,7 +460,7 @@ export function place(
         settings.iconLibrary,
         inline,
         onSolid2(project),
-        // An item that depends on the placeholder's own item keeps it (KF-148).
+        // An item that depends on the placeholder's own item keeps it.
         keepsPlaceholder([
           ...(item.registryDependencies ?? []),
           ...((framework &&
@@ -546,7 +546,7 @@ export const appOf = (settings: Settings, project: Project): Project =>
 /**
  * `missingPackages`, the project's and the app's: in a workspace (D-129) a font item's packages are
  * the app's, which imports its stylesheet, so that an isolated linker (Bun's, pnpm's) resolves them
- * from there, and are missing when the app does not list them (KF-111); every other item's are the
+ * from there, and are missing when the app does not list them; every other item's are the
  * package's. Outside a workspace the app is the project, and all are its own.
  */
 export function splitPackages(
@@ -669,9 +669,9 @@ export async function runAdd(
       write(`  ${MARKS[file.state]} ${file.relative}\n`)
   }
   // A font is imported where Kirana's stylesheet is, and its package installed there: in a
-  // workspace, in the app (D-129, KF-111).
+  // workspace, in the app (D-129).
   const app = appOf(settings, project)
-  // A file the app lacks reads as none: an Angular CLI app is told apart by its angular.json (KF-131).
+  // A file the app lacks reads as none: an Angular CLI app is told apart by its angular.json.
   const fonts = importFonts(planned, scriptsOf(app.root), (file) => {
     const absolute = path.join(app.root, file)
     return existsSync(absolute) ? readFileSync(absolute, "utf8") : undefined
@@ -719,11 +719,11 @@ const SCRIPT = /\.(?:[cm]?[jt]sx?|vue|svelte)$/
  *
  * A design system's relation is read by the items installed after it, so a project that has only
  * the design system reads none of them yet: `relation-unused` on a relation declared in one of the
- * `designSystems`' files is left out (KF-035).
+ * `designSystems`' files is left out.
  *
  * Errors and warnings are printed in full; infos, notes to a file's author, are counted with the
- * command that shows them (KF-149), and only in the project's own files: one in a file just written
- * from an item is for the item's author, who checked it before publishing (KF-155).
+ * command that shows them, and only in the project's own files: one in a file just written
+ * from an item is for the item's author, who checked it before publishing.
  */
 export async function checkWritten(
   placed: readonly Placed[],
@@ -802,7 +802,7 @@ export const designSystemsOf = (planned: readonly Planned[]): string[] =>
 
 /**
  * The project's scripts and its Astro, Svelte and Vue components, relative to its root, with
- * forward slashes: where the stylesheet's entry and the root document are looked for (KF-113).
+ * forward slashes: where the stylesheet's entry and the root document are looked for.
  */
 export const scriptsOf = (root: string): string[] =>
   documentSources(root).map((file) =>
@@ -823,7 +823,7 @@ const FILES_PER_COMMAND = 50
 /**
  * Where a formatter is looked for, first found first: the project and the app (the same project
  * outside a workspace's package), then the root of the workspace the app is in, where a monorepo
- * lists Vite+, Biome or Prettier and its `format` script (KF-176). Each is named for the line that
+ * lists Vite+, Biome or Prettier and its `format` script. Each is named for the line that
  * says none was found.
  */
 function formatterProjects(
@@ -845,11 +845,11 @@ function formatterProjects(
 }
 
 /**
- * Lays out what `init` or `add` wrote as the project's formatter does (KF-165, D-108 amended): the
+ * Lays out what `init` or `add` wrote as the project's formatter does (D-108 amended): the
  * files written and those `edited` (each relative to its root), by the first of `projects`, or of
- * the workspace's root above them (KF-176), that names a formatter, from its root. A file the
- * formatter only re-laid out is recorded as the project has it (`current`), as KF-136 records one
- * the project reformatted. A formatter that fails leaves the files as written, said; one that
+ * the workspace's root above them, that names a formatter, from its root. A file the
+ * formatter only re-laid out is recorded as the project has it (`current`), as is one the project
+ * reformatted. A formatter that fails leaves the files as written, said; one that
  * cannot run yet is named for the project to run; none found is said too.
  */
 export function formatWritten(
@@ -917,7 +917,7 @@ export function formatWritten(
   }
 }
 
-/** Says how many files the project only reformatted, which are kept (KF-136). */
+/** Says how many files the project only reformatted, which are kept. */
 export function sayReformatted(
   placed: readonly Placed[],
   write: (text: string) => void
@@ -931,7 +931,7 @@ export function sayReformatted(
 
 /**
  * Says which files the project only reformatted, which are kept, and which it changed, which stop
- * the command (true) unless `overwrite` (KF-136).
+ * the command (true) unless `overwrite`.
  */
 export function refuses(
   placed: readonly Placed[],
@@ -947,7 +947,7 @@ export function refuses(
   return true
 }
 
-/** Writes every file that is new or differs; one the project only reformatted is kept (KF-136). */
+/** Writes every file that is new or differs; one the project only reformatted is kept. */
 export function writePlaced(placed: readonly Placed[]): void {
   for (const file of placed)
     if (file.state !== "same" && file.state !== "reformatted") {
@@ -957,8 +957,8 @@ export function writePlaced(placed: readonly Placed[]): void {
 }
 
 /**
- * Runs each install command, then the framework's generator where the tsconfig it writes is missing
- * (KF-107); false, said, when one fails, since the lockfile is then not written.
+ * Runs each install command, then the framework's generator where the tsconfig it writes is
+ * missing; false, said, when one fails, since the lockfile is then not written.
  */
 export function installPackages(
   commands: readonly string[],
@@ -973,7 +973,7 @@ export function installPackages(
     return false
   }
   if (!commands.every(ran)) return false
-  // Once the packages are in, which may have removed the tsconfig the generator writes (KF-107).
+  // Once the packages are in, which may have removed the tsconfig the generator writes.
   const generate = generateCommand(project.root, project.manager)
   if (generate === undefined) return true
   write(`packages: ${generate}\n`)
@@ -983,7 +983,7 @@ export function installPackages(
 /**
  * A placed file as the lockfile records it: the registry's hash (`source`), the project's file's
  * (`written`: what was written, or the project's own text where it only reformatted it), and its
- * code's (`code`, for a kind of file that has a form; KF-136).
+ * code's (`code`, for a kind of file that has a form).
  */
 export function lockedFile(file: Placed): Locked["files"][string] {
   const code = codeHash(file.relative, file.content)

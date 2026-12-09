@@ -58,10 +58,10 @@ export function driverFor(root: string): Driver {
 
 /**
  * The project-wide diagnostics by file, read once per session while every file linted is the one
- * on disk that the session checked (KF-123): the engine computes them over the whole project and
- * hands them across as JSON, about 40 ms in a large project, which once per file was most of a lint
- * run. A file linted with other text (an editor's unsaved buffer) asks the engine again, as the
- * edit may change what other files report.
+ * on disk that the session checked: the engine computes them over the whole project and hands them
+ * across as JSON, about 40 ms in a large project, most of a lint run if paid once per file. A file
+ * linted with other text (an editor's unsaved buffer) asks the engine again, as the edit may change
+ * what other files report.
  */
 const held = new Map<Driver, Map<string, Diagnostic[]>>()
 
@@ -128,7 +128,7 @@ const scan = (file: string, source: string) =>
 /**
  * One module of the linted text: its id, its text, what the build appends to it, the UTF-8 byte
  * offset its text starts at in the linted text, and how many bytes the module the session checked
- * has before that text (the line breaks Oxlint drops from a block, KF-034).
+ * has before that text (the line breaks Oxlint drops from a block).
  */
 type Part = {
   id: string
@@ -141,8 +141,8 @@ type Part = {
 /**
  * A script block compiled as the build compiles it, as `Card.vue.setup.ts`: under that id the
  * compiler knows that the template, outside the module, reads the block's bindings
- * (`const { sx } = useSx()`, KF-026). The block the template sees also gets the anchors its
- * bindings name, as in the build, so an anchor applied only there counts (KF-090).
+ * (`const { sx } = useSx()`). The block the template sees also gets the anchors its bindings
+ * name, as in the build, so an anchor applied only there counts.
  */
 function blockPart(
   file: string,
@@ -169,8 +169,8 @@ function blockPart(
  * Svelte or Astro component, found here among the file's blocks on disk. ESLint's component parsers
  * (`vue-eslint-parser`, `svelte-eslint-parser`, `astro-eslint-parser`, each with parser services)
  * hand over the whole file, markup and all, so each of its script blocks is compiled where it sits
- * in the text, and a component without one has nothing to compile (KF-116). Any other file is its
- * own module.
+ * in the text, and a component without one has nothing to compile. Any other file is its own
+ * module.
  */
 function modulesOf(
   file: string,
@@ -199,7 +199,7 @@ function modulesOf(
   if (!existsSync(file)) return own
   const source = readFileSync(file, "utf8")
   const component = scan(file, source)
-  // Oxlint drops the block's leading line break (KF-034), so the line breaks around it do not count.
+  // Oxlint drops the block's leading line break, so the line breaks around it do not count.
   const block = component.blocks.find(
     (candidate) =>
       edges(source.slice(candidate.start, candidate.end)) === edges(text)
@@ -266,9 +266,9 @@ export function inspect(context: Context): Inspection {
         end: found.span.end + part.offset,
       },
     })
-    // Held, the spans are the checked module's, which may open with line breaks this text lacks
-    // (KF-034); one placed on them, as a relation's at the module's start, stays at the start.
-    // Asked again, they are this text's own.
+    // Held, the spans are the checked module's, which may open with line breaks this text lacks;
+    // one placed on them, as a relation's at the module's start, stays at the start. Asked again,
+    // they are this text's own.
     const unshift = <T extends { span: { start: number; end: number } }>(
       found: T
     ): T => ({

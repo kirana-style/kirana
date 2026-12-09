@@ -98,7 +98,7 @@ export function Eyebrow({
   )
 }
 
-/** The strip a page ends on: one line in the serif, a sentence, and where to go next. */
+/** The strip a page ends on: one line in the heading face, a sentence, and where to go next. */
 export function NextStep({
   title,
   children,

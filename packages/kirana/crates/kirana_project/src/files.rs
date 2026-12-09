@@ -64,7 +64,7 @@ pub struct Tree {
     /// diagnostics in it, which `diagnostics` already holds as the script's.
     pub angular: Vec<(PathBuf, Module, Vec<Diagnostic>)>,
     /// How many scripts and components it compiled: none tells a check of nothing apart from a clean
-    /// one (KF-172).
+    /// one.
     pub checked: usize,
 }
 

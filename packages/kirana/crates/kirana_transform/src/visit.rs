@@ -34,8 +34,8 @@ pub(crate) struct Rewriter<'e, 'p, 'a, 'c> {
     pub anchors: Vec<String>,
     pub diagnostics: Vec<Diagnostic>,
     /// The class literal of each handle a host element received, by the handle's address. A style
-    /// written at many sites is one handle (KF-059), so its classes are written, and in a dense build
-    /// marked, once (KF-095). The handle is kept so that its address is not reused.
+    /// written at many sites is one handle, so its classes are written, and in a dense build marked,
+    /// once. The handle is kept so that its address is not reused.
     dom_literals: FxHashMap<usize, (Arc<Handle>, Option<String>)>,
     /// Where each expression statement in a statement list starts, for `object_opening`.
     statement_starts: FxHashSet<u32>,
@@ -64,7 +64,7 @@ impl<'e, 'p, 'a, 'c> Rewriter<'e, 'p, 'a, 'c> {
     /// How an object literal written in place of the expression at `start` opens: in parentheses,
     /// since at the start of an arrow's body or of a statement `{` would open a block, and after a
     /// semicolon at the start of a statement, so the parenthesis does not call the statement before
-    /// it when that one ends without one (KF-128).
+    /// it when that one ends without one.
     fn object_opening(&self, start: u32) -> &'static str {
         if self.statement_starts.contains(&start) { ";(" } else { "(" }
     }
@@ -166,7 +166,7 @@ impl<'e, 'p, 'a, 'c> Rewriter<'e, 'p, 'a, 'c> {
         self.closed.iter().any(|closed| closed.0 <= span.0 && span.1 <= closed.1)
     }
 
-    /// The callee when it is Kirana's: any call's callee is asked, so quietly (KF-045).
+    /// The callee when it is Kirana's: any call's callee is asked, so quietly.
     fn kirana_callee(&self, callee: &Expression<'a>) -> Option<Value> {
         let value = self.evaluator.quietly(|| self.evaluator.eval(callee));
         matches!(value, Value::Api(_) | Value::Method(_) | Value::Recipe(_)).then_some(value)
@@ -334,7 +334,7 @@ impl<'e, 'p, 'a, 'c> Rewriter<'e, 'p, 'a, 'c> {
                         Piece::Text(")?.style".into()),
                     ]);
                 }
-                // A method, getter or setter (its own variant since oxc 0.161) is kept as written.
+                // A method, getter or setter is kept as written.
                 ObjectPropertyKind::MethodProperty(method) => kept.push(sp(method.span)),
                 ObjectPropertyKind::ObjectProperty(property) => match property_name(&property.key) {
                     Some("sx") => {}
@@ -390,7 +390,7 @@ impl<'e, 'p, 'a, 'c> Rewriter<'e, 'p, 'a, 'c> {
     /// A caller's `sx` on a project component merges after the component's own styles, on the element
     /// it applies `sx` to. One logical axis removes and sets only its logical sides, since which
     /// physical side each one is depends on the writing mode (08), so a physical side the component
-    /// sets can still win over it there, silently: reported where the caller writes `sx` (KF-083).
+    /// sets can still win over it there, silently: reported where the caller writes `sx`.
     fn component_axes(&mut self, component: &str, root: kirana_ir::Handle, attribute: &JSXAttribute<'a>) {
         let Some(expression) = (match &attribute.value {
             Some(JSXAttributeValue::ExpressionContainer(container)) => container.expression.as_expression(),
@@ -671,8 +671,7 @@ impl<'a> Visit<'a> for Rewriter<'_, '_, 'a, '_> {
     }
 
     /// A type holds no value: its names are types (`Record<string, StateKeys>`), and evaluating
-    /// them would import modules a type-only import names, closing cycles the runtime never has
-    /// (KF-038).
+    /// them would import modules a type-only import names, closing cycles the runtime never has.
     fn visit_ts_type(&mut self, _: &oxc_ast::ast::TSType<'a>) {}
 
     fn visit_identifier_reference(&mut self, identifier: &IdentifierReference<'a>) {
@@ -680,7 +679,7 @@ impl<'a> Visit<'a> for Rewriter<'_, '_, 'a, '_> {
             return;
         }
         // Every name is asked whether it is an API used without a call; a value no style reads
-        // reports nothing it depends on (KF-045).
+        // reports nothing it depends on.
         if let Value::Api(api) = self.evaluator.quietly(|| self.evaluator.eval_identifier(identifier)) {
             if api == Api::Mode {
                 self.mode_object(sp(identifier.span));

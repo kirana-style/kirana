@@ -85,9 +85,9 @@ describe("dependencyLevels", () => {
     )
   })
 
-  // KF-122 asked whether the five levels could be fewer. They cannot while every sibling is named
-  // by the release's version: the longest chain is plain dependencies. If this count changes,
-  // `dependencyLevels`' comment and the release's expected duration change with it.
+  // The levels cannot be fewer while every sibling is named by the release's version: the longest
+  // chain is plain dependencies. If this count changes, `dependencyLevels`' comment and the release's
+  // expected duration change with it.
   it("gives the packages as they are published five levels, astro last", () => {
     const npm = path.resolve(import.meta.dirname, "../../npm")
     const published = readdirSync(npm).map((directory) => {

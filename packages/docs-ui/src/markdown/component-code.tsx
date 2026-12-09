@@ -1,11 +1,9 @@
 /**
  * `<!-- ::component-code name="button" combinations="react/base,react/aria,vue/ark" -->`: the files
- * a project gets when it installs an item, read from the registry's own document
- * (`DocsConfig.registryItem`, Kirana's format): the markup for the chosen framework and base, and
- * the style modules flattened for the page's style (`DocsConfig.codeStyle`), with their imports at
- * the default aliases, as `kirana-style ui add` writes them. It follows the reader's combination
- * (`combination.ts`). The code is fetched and highlighted in the browser, once the panel is on the
- * page, so the docs never carry a stale copy of the registry.
+ * a project gets when it installs an item, as `kirana-style ui add` writes them, read from the
+ * registry's document (`DocsConfig.registryItem`) for the reader's combination and the page's style
+ * (`DocsConfig.codeStyle`). Fetched and highlighted in the browser once the panel is on the page,
+ * so the docs never carry a stale copy of the registry.
  */
 import { useEffect, useState } from "react"
 import { css } from "@kirana-style/core"

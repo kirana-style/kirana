@@ -1,7 +1,7 @@
 /**
- * Before the first release: each milestone and sprint from the implementation tracker, dated by
- * the commit that landed it, newest first. Published versions come from `CHANGELOG.md`
- * (`releases.ts`); this record ends where they begin.
+ * Before the first release: each milestone and sprint, dated by the commit that landed it, newest
+ * first. Published versions come from `CHANGELOG.md` (`releases.ts`); this record ends where they
+ * begin.
  */
 export type Tag = "compiler" | "migrate" | "ecosystem" | "docs" | "milestone"
 

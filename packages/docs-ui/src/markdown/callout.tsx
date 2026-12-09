@@ -1,7 +1,7 @@
 /**
  * A callout, as `> [!NOTE] Title` writes it: a card of the page's white with a rim of colour all
- * round. Each kind has its own icon and its own colourway: note in azure, tip in lagoon,
- * important in orchid, warning in citrus, caution in garnet. Never a stripe down one side.
+ * round, in its kind's colourway: note in azure, tip in lagoon, important in orchid, warning in
+ * citrus, caution in garnet. Never a stripe down one side.
  */
 import { createContext } from "react"
 import { css } from "@kirana-style/core"
@@ -62,10 +62,10 @@ const styles = {
   body: css({ color: theme.foreground }),
 }
 
-/** A `md-callout` node. */
 /** Whether a paragraph is inside a callout, which spaces it tighter (`markdown/index.tsx`). */
 export const InCallout = createContext(false)
 
+/** A `md-callout` node. */
 export function Callout({
   kind,
   title,

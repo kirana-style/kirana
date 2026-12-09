@@ -24,9 +24,8 @@ const MONO: Record<keyof typeof PARTS, number> = {
 }
 
 /**
- * The petal K. `brand` draws the three brand gradients (`GRADIENTS`, the Ocean set since
- * 2026-12-08); `blue` names the same set, as the three sites' headers and footers ask for it;
- * `solid` fills every part with
+ * The petal K. `brand` draws the three brand gradients (`GRADIENTS`, the Ocean set); `blue` names
+ * the same set, as the three sites' headers and footers ask for it; `solid` fills every part with
  * `currentColor`; `mono` gives each part its own share of it; `outline` strokes the parts. Size it
  * with `height` (or `width`) in `sx`; the viewBox keeps the 16 × 21.5 proportions.
  */
