@@ -823,10 +823,13 @@ for (const path of [
     }
 }
 
-/** A heading's anchor as GitHub writes it: lower case, punctuation dropped, spaces as hyphens. */
+/**
+ * A heading's anchor as GitHub writes it: lower case, punctuation dropped, spaces as hyphens. A
+ * trailing comment (`## Context <!-- … -->`) is not part of it.
+ */
 const githubSlug = (heading: string) =>
   heading
-    .replace(/<!--[\s\S]*?-->/g, "")
+    .split("<!--")[0]!
     .trim()
     .toLowerCase()
     .replace(/[^\p{L}\p{N}_\- ]/gu, "")
