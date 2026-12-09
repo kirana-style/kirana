@@ -82,6 +82,8 @@ on:
   `packages/kirana/examples` (the fixture registry, `examples/registry`, is not an app);
 - **a configuration key** `kirana_config` reads with no section on the configuration page, or a
   nested key its parent's section does not name;
+- **a Node.js floor** ("Node.js ≥ 22.18", "`node` (22.18 or later)") other than the one every package
+  declares in `engines` (`NODE` in `packages/kirana/scripts/pack.ts`);
 - **an editor window's hint** (`//:`) on a line of its own, or a lone `{" "}`: the formatter's damage
   when the block has no `<!-- prettier-ignore -->`;
 - **a package in no group** of `/ecosystem`'s cards, or in two, or a group naming no package;

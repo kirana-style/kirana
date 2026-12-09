@@ -112,8 +112,16 @@ type Manifest = Record<string, unknown> & {
   dependencies?: Record<string, string>
   peerDependencies?: Record<string, string>
   optionalDependencies?: Record<string, string>
+  engines?: Record<string, string>
   scripts?: Record<string, string>
 }
+
+/**
+ * The Node.js versions every package supports: a `kirana.config.ts` is imported as TypeScript, which
+ * Node runs without a flag from 22.18. A package manager then warns, or with `engine-strict` refuses,
+ * instead of an older Node failing at run time. The docs say the same (`check-consistency.ts`).
+ */
+export const NODE = ">=22.18.0"
 
 /** Where every published package says it comes from. */
 const PUBLIC = {
@@ -309,6 +317,7 @@ async function packOne(name: string): Promise<string> {
     dependencies: resolve(manifest.dependencies),
     // A sibling peer is the release's own version, as a dependency is.
     peerDependencies: resolve(manifest.peerDependencies),
+    engines: { node: NODE, ...manifest.engines },
     files: [
       "src",
       "bin",
