@@ -424,7 +424,7 @@ impl Server {
         let indexed = project.compile_tree(std::slice::from_ref(&root));
         let mut module_diagnostics: BTreeMap<PathBuf, Vec<Diagnostic>> = BTreeMap::new();
         for diagnostic in indexed.diagnostics.into_iter().filter(|diagnostic| !diagnostic.file.is_empty()) {
-            module_diagnostics.entry(root.join(&diagnostic.file)).or_default().push(diagnostic);
+            module_diagnostics.entry(project.path_of(&diagnostic.file)).or_default().push(diagnostic);
         }
         let mut components = FxHashMap::default();
         let mut owners = FxHashMap::default();

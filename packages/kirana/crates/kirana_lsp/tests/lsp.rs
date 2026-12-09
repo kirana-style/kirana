@@ -635,6 +635,59 @@ fn navigation_finds_definitions_uses_anchors_and_symbols() {
     assert!(f.request("textDocument/references", json!({})).response_result.is_err());
 }
 
+/// A token and a relation declared in another package of the workspace, outside the root, which
+/// diagnostics name as `../lib/…`: a definition goes to the file itself, with no `..` in its URI, and
+/// the relation's warning reaches that file when the editor opens it.
+#[test]
+fn files_outside_the_root_are_found_through_their_names() {
+    let workspace = std::env::temp_dir().join(format!(
+        "kirana-lsp-outside-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()
+    ));
+    let menu = "import { css } from \"@kirana-style/core\"\nimport { theme } from \"../lib/tokens\"\nimport { menu } from \"../lib/markers\"\nconst box = css({ color: theme.paper })\nexport const Menu = () => <div sx={[menu.anchor, box]} />\n";
+    let markers = "import { relation } from \"@kirana-style/core\"\nexport const menu = relation(\"menu\")\n";
+    for (name, text) in [
+        ("app/package.json", "{\"name\":\"app\"}"),
+        ("app/menu.tsx", menu),
+        ("lib/package.json", "{\"name\":\"@acme/lib\"}"),
+        (
+            "lib/tokens.ts",
+            "import { defineTokens } from \"@kirana-style/core\"\nexport const theme = defineTokens(\"theme\", { paper: \"white\" })\n",
+        ),
+        ("lib/markers.ts", markers),
+    ] {
+        std::fs::create_dir_all(workspace.join(name).parent().unwrap()).unwrap();
+        std::fs::write(workspace.join(name), text).unwrap();
+    }
+    let lib = std::fs::canonicalize(&workspace).unwrap().join("lib");
+    let root = lib.with_file_name("app");
+    let mut server = Server::start(&json!({ "root": root }).to_string(), &json!({})).unwrap();
+    let uri = path_to_uri(&root.join("menu.tsx")).as_str().to_owned();
+    server.notification(Notification::new(
+        "textDocument/didOpen".to_owned(),
+        json!({ "textDocument": { "uri": uri, "languageId": "typescriptreact", "version": 1, "text": menu } }),
+    ));
+    let mut definition = |needle: &str, delta: usize| {
+        let position = LineIndex::new(menu).position(menu.find(needle).unwrap() + delta);
+        let params = json!({ "textDocument": { "uri": uri }, "position": position });
+        let response = server.request(&Request::new(RequestId::from(1), "textDocument/definition".to_owned(), params));
+        response.response_result.unwrap()[0]["uri"].as_str().unwrap().to_owned()
+    };
+    assert_eq!(definition("theme.paper", 7), path_to_uri(&lib.join("tokens.ts")).as_str());
+    assert_eq!(definition("menu.anchor", 1), path_to_uri(&lib.join("markers.ts")).as_str());
+    let declared = path_to_uri(&lib.join("markers.ts")).as_str().to_owned();
+    let published = server.notification(Notification::new(
+        "textDocument/didOpen".to_owned(),
+        json!({ "textDocument": { "uri": declared, "languageId": "typescript", "version": 1, "text": markers } }),
+    ));
+    let own = published.iter().find(|notification| notification.params["uri"] == declared.as_str()).unwrap();
+    let codes: Vec<&str> =
+        own.params["diagnostics"].as_array().unwrap().iter().filter_map(|d| d["code"].as_str()).collect();
+    assert_eq!(codes, ["relation-unused"]);
+    std::fs::remove_dir_all(workspace).unwrap();
+}
+
 #[test]
 fn navigation_through_imported_relations_and_aliased_tokens() {
     let mut f = fixture(json!({}));

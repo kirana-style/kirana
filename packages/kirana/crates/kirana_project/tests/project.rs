@@ -458,8 +458,66 @@ fn packages_without_manifest_and_memory_file_systems() {
     let source = "import { css, relation } from \"@kirana-style/core\"\nexport const r = relation(\"x\")\nexport const s = css({ color: \"red\" })\n";
     let result = project.transform(Path::new("/app/input.ts"), source);
     assert!(result.code.unwrap().contains("\"name\": \"x\""));
-    assert_eq!(project.display_name(Path::new("/elsewhere/file.ts")), "/elsewhere/file.ts");
+    assert_eq!(project.display_name(Path::new("/elsewhere/file.ts")), "../elsewhere/file.ts");
+    assert_eq!(project.path_of("../elsewhere/file.ts"), Path::new("/elsewhere/file.ts"));
+    assert_eq!(project.path_of("input.ts"), Path::new("/app/input.ts"));
     assert!(Project::new("{\"names\":{\"prefix\":\"\"}}", Arc::new(OsFs)).is_err());
+}
+
+/// A file outside the root, in another package of the workspace, is named from the root wherever a
+/// diagnostic names it, as its file or in its message: no report carries the folders above the
+/// project. Its tokens are not the project's own, so `analyze` does not count them unused.
+#[test]
+fn files_outside_the_root_are_named_from_it() {
+    let (workspace, _) = temp_project(&[
+        ("app/package.json", "{\"name\":\"app\"}"),
+        ("app/tsconfig.json", "{ \"extends\": \"../base.json\" }"),
+        ("base.json", "{ \"compilerOptions\": "),
+        (
+            "app/tokens.ts",
+            "import { defineTokens } from \"@kirana-style/core\"\nexport const theme = defineTokens(\"theme\", { ink: { value: \"black\", variable: true }, spare: { value: \"red\", variable: true } })\n",
+        ),
+        (
+            "app/menu.tsx",
+            "import { css } from \"@kirana-style/core\"\nimport { theme } from \"./tokens\"\nimport { theme as shared, space } from \"../lib/tokens\"\nimport { gap } from \"../lib/gap\"\nimport { menu } from \"../lib/markers\"\nimport { blue } from \"$lib/tokens\"\nconst box = css({ color: theme.ink, background: shared.paper, padding: space.x, margin: gap.y, borderColor: blue })\nexport const Menu = () => <div sx={[menu.anchor, box]} />\n",
+        ),
+        ("lib/package.json", "{\"name\":\"@acme/lib\"}"),
+        (
+            "lib/tokens.ts",
+            "import { defineTokens } from \"@kirana-style/core\"\nexport const theme = defineTokens(\"theme\", { paper: { value: \"white\", variable: true }, unread: { value: \"red\", variable: true } })\nexport const space = defineTokens(\"space\", { x: \"1rem\" })\n",
+        ),
+        (
+            "lib/gap.ts",
+            "import { defineTokens } from \"@kirana-style/core\"\nexport const gap = defineTokens(\"space\", { y: \"2rem\" })\n",
+        ),
+        ("lib/markers.ts", "import { relation } from \"@kirana-style/core\"\nexport const menu = relation(\"menu\")\n"),
+    ]);
+    let canonical = fs::canonicalize(&workspace).unwrap();
+    let app = canonical.join("app");
+    let config = format!(r#"{{"root":{:?}}}"#, app.to_string_lossy());
+    let project = Project::new(&config, Arc::new(OsFs)).unwrap();
+    let (mut diagnostics, _) = project.compile_paths(std::slice::from_ref(&app));
+    diagnostics.extend(project.diagnostics());
+    let named = |code: Code| diagnostics.iter().find(|diagnostic| diagnostic.code == code).unwrap();
+    // The relation's own module, with the span of its declaration read through the named file.
+    let unused = named(Code::RelationUnused);
+    assert_eq!(unused.file, "../lib/markers.ts");
+    assert_ne!(unused.span, kirana_diagnostics::Span::default());
+    assert_eq!(project.path_of(&unused.file), canonical.join("lib/markers.ts"));
+    assert!(named(Code::TokenNamespaceShared).message.contains("\"@acme/lib\" in ../lib/"), "{diagnostics:?}");
+    assert!(named(Code::TokenNamespaceCollision).message.contains("is also declared in ../lib/"), "{diagnostics:?}");
+    assert!(
+        named(Code::UnresolvedImport)
+            .message
+            .contains("(../base.json cannot be read as JSON, so its paths are not read)"),
+        "{diagnostics:?}"
+    );
+    let text = serde_json::to_string(&diagnostics).unwrap();
+    assert!(!text.contains(&*canonical.to_string_lossy()), "{text}");
+    let unread: Vec<String> =
+        project.analyze(&diagnostics).unused_tokens.into_iter().map(|token| token.identity).collect();
+    assert_eq!(unread, ["theme.spare"]);
+    fs::remove_dir_all(workspace).unwrap();
 }
 
 #[test]

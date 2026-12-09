@@ -404,22 +404,21 @@ impl Project {
         if let Some(resolved) = known {
             return resolved;
         }
+        let shown = |path: &Path| self.display_name(path);
         let resolved = match self.resolver.resolve_file(from, specifier) {
             Ok(resolution) => Some(resolution.full_path()),
             // A tsconfig that cannot be loaded fails every import of the files it governs, relative
             // ones too: they resolve without it, its `paths` unread, and why is kept for the import
             // that still fails. A tsconfig whose `extends` cannot be found does not fail the
             // resolution: it loads without that base and keeps why as a diagnostic, read here.
-            Err(error) => resolve::unread_tsconfig(&error, &self.tsconfig_of(from))
+            Err(error) => resolve::unread_tsconfig(&error, &self.tsconfig_of(from), &shown)
                 .or_else(|| {
                     let tsconfig = self.resolver.find_tsconfig(from).ok().flatten()?;
-                    tsconfig
-                        .diagnostics()
-                        .iter()
-                        .find_map(|diagnostic| resolve::unread_tsconfig(&diagnostic.error, &self.tsconfig_of(from)))
+                    tsconfig.diagnostics().iter().find_map(|diagnostic| {
+                        resolve::unread_tsconfig(&diagnostic.error, &self.tsconfig_of(from), &shown)
+                    })
                 })
                 .and_then(|reason| {
-                    let reason = reason.replace(&format!("{}/", self.root.display()), "");
                     self.unread_tsconfigs.write().expect("not poisoned").insert(ModulePath::new(from), reason);
                     self.untyped.resolve_file(from, specifier).ok().map(|resolution| resolution.full_path())
                 }),
@@ -464,9 +463,20 @@ impl Project {
             && !self.config.libraries.iter().any(|name| path.contains(&format!("/node_modules/{name}/")))
     }
 
-    /// The file name used in diagnostics: relative to the root when inside it.
+    /// The file name used in diagnostics, and in every message that names a file: relative to the
+    /// root, with `..` for a file outside it (`../../packages/ui/src/a.ts`), so a CI log or a bug
+    /// report never carries the folders above the project. A path no relative path reaches, on
+    /// another Windows drive, keeps its absolute form.
     pub fn display_name(&self, path: &Path) -> String {
-        path.strip_prefix(&self.root).unwrap_or(path).to_string_lossy().replace('\\', "/")
+        let relative = path::relative(&self.root, path);
+        relative.as_deref().unwrap_or(path).to_string_lossy().replace('\\', "/")
+    }
+
+    /// The path a [`Project::display_name`] stands for, as the session keys the file: what reads the
+    /// file a name stands for, or opens it in an editor, goes through this rather than joining the
+    /// root, which would leave the `..` in.
+    pub fn path_of(&self, name: &str) -> PathBuf {
+        path::joined(&self.root, Path::new(name))
     }
 
     /// Transforms one module (KRN-CMP-007).

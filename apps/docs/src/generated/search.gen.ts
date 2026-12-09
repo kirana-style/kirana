@@ -5515,7 +5515,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Diagnostics reference",
     "section": "tooling",
     "heading": "Reading one",
-    "text": "A report has three parts: a mark for the severity ( an error, a warning, an info), then the code, the name and the message; a frame with the lines around the mistake and the mistake underlined, headed ; a help line that says what to do, where the compiler knows: the unit to add, the nearest property, condition or keyword to a misspelt one. A code without a certain fix has none, and the table above says what to do about it. It is the report Oxlint prints, and the build prints the same one, so a bundler's overlay shows it as it is. gives the same fields as data."
+    "text": "A report has three parts: a mark for the severity ( an error, a warning, an info), then the code, the name and the message; a frame with the lines around the mistake and the mistake underlined, headed . The file is relative to the project root, and a file outside it, in another package of a workspace, reads , so a CI log or a bug report never shows the folders above your project; a help line that says what to do, where the compiler knows: the unit to add, the nearest property, condition or keyword to a misspelt one. A code without a certain fix has none, and the table above says what to do about it. It is the report Oxlint prints, and the build prints the same one, so a bundler's overlay shows it as it is. gives the same fields as data."
   },
   {
     "id": "/docs/tooling/debugging",

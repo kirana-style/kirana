@@ -273,7 +273,7 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
             // A module both in `paths` and in `classes.modules` reports once.
             for diagnostic in map.iter().flat_map(|map| &map.diagnostics) {
                 if !diagnostics.contains(diagnostic) {
-                    let text = fs::read_to_string(project.root().join(&diagnostic.file)).unwrap_or_default();
+                    let text = fs::read_to_string(project.path_of(&diagnostic.file)).unwrap_or_default();
                     sources.push((diagnostic.file.clone(), text));
                     diagnostics.push(diagnostic.clone());
                 }

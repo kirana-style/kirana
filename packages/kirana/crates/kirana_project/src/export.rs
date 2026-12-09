@@ -212,7 +212,7 @@ impl Project {
         let mut source = |file: &str| -> String {
             sources
                 .entry(file.to_owned())
-                .or_insert_with(|| self.fs.read_to_string(&self.root.join(file)).unwrap_or_default())
+                .or_insert_with(|| self.fs.read_to_string(&self.path_of(file)).unwrap_or_default())
                 .clone()
         };
         let relations = self.relations().into_iter().map(|relation: RelationInfo| RelationExport {

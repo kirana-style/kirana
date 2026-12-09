@@ -6,14 +6,13 @@
 //! the stylesheet the build writes.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
 
 use kirana_diagnostics::{Code, Diagnostic, LineIndex};
 use kirana_ir::{Atom, Dep};
 use serde::Serialize;
 
 use crate::Project;
-use crate::path::ModulePath;
+use crate::path::{ModulePath, inside};
 
 /// What a compiled project puts in its stylesheet, and why.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -236,9 +235,7 @@ impl Project {
             unused_tokens: tokens
                 .into_iter()
                 // Only the project's own: a shared package's tokens serve other projects too.
-                .filter(|token| {
-                    token.variable && !read.contains(&token.identity) && !Path::new(&token.file).is_absolute()
-                })
+                .filter(|token| token.variable && !read.contains(&token.identity) && inside(&token.file))
                 .map(|token| UnusedToken { identity: token.identity, file: token.file })
                 .collect(),
         }
@@ -251,7 +248,7 @@ impl Project {
             .filter(|diagnostic| diagnostic.code == code)
             .map(|diagnostic| {
                 let (source, lines) = sources.entry(&diagnostic.file).or_insert_with(|| {
-                    let source = self.fs.read_to_string(&self.root.join(&diagnostic.file)).unwrap_or_default();
+                    let source = self.fs.read_to_string(&self.path_of(&diagnostic.file)).unwrap_or_default();
                     let lines = LineIndex::new(&source);
                     (source, lines)
                 });
