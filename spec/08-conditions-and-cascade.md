@@ -63,11 +63,11 @@ flowchart LR
 A removal of every entry (`prop: null`, `"*": null`) of a property that holds a whole box's physical
 sides (`padding`, `margin`, `inset`, `borderWidth`, `borderRadius` …) MUST also remove the box's logical
 sides (`paddingInline`, `paddingBlockStart` …): in any writing mode they are the same four sides, and an
-earlier logical entry would otherwise outrank the later shorthand at ladder step 5 (KF-064). Likewise,
+earlier logical entry would otherwise outrank the later shorthand at ladder step 5. Likewise,
 when the removals of every entry in one style object hold all of a box's sides between them, logical
 (`paddingBlock` and `paddingInline`, or the four `paddingInlineStart` … `paddingBlockEnd`) or physical
 (the four `paddingTop` … `paddingLeft`), they MUST also remove the box's other half, shorthand included:
-an earlier `padding` under a condition would otherwise outrank the later logical sides there (KF-076).
+an earlier `padding` under a condition would otherwise outrank the later logical sides there.
 The joint removal applies with the first of those removals. A removal of one side or one axis, or under
 a condition, removes only what it names: which logical side a physical one is depends on the writing
 mode.
@@ -110,7 +110,7 @@ Rules:
    several components — is one atom too, reported with `unsplittable-shorthand`: if a later style removes
    one of its longhands, the remaining longhands receive the whole value, which is only valid for a
    single component. The warning comes once per property and value in a module, at the first
-   declaration, saying how many write it (KF-093).
+   declaration, saying how many write it.
 5. **Writing over atoms.** A write first unfolds every atom that shares only some of its longhands and is
    no broader than it (a removal: every such atom), narrowest first; then removes the shorthands it fully
    covers; then sets its atom or longhands. Unfolding replaces the atom, in its place in merge order, by the
@@ -206,7 +206,7 @@ Pseudo-class table (low → high): structural (`:first-child`, `:last-child`, `:
 state variants beat breakpoints (a `hover:` or `data-[state]:` style wins over `md:` at every width), and
 attribute variants beat pseudo-class variants. The port broke exactly these cases under StyleX's
 numeric priorities (U4). The ladder is
-provisional pending experiment E-03, which checks every condition combination used in the shadcn/ui port
+provisional pending an experiment that checks every condition combination used in the shadcn/ui port
 against the Tailwind twin.
 
 **Ambiguity diagnostic.** When one element's merged style holds two entries for the same longhand whose
@@ -328,14 +328,14 @@ Astro components and Angular templates' `[sx]` included (D-062).
 An element whose own `sx` carries a relation's anchor and a `within` or `parent` read of it with a
 state (`form.within('[data-disabled="true"]')`) is accepted by R3, as an outer instance, but it never
 reads the element's own state: `relation-read-on-anchor` (info) names the state and the condition key
-that reads it on the element itself (D-101, KF-066). A read with no state, as a group nested in its
+that reads it on the element itself (D-101). A read with no state, as a group nested in its
 own kind writes, and an `after` or `before` read, where a repeated part reads the one beside it, are
 not reported.
 
 Any reference to `field.anchor` counts as applying it for R1 and R2 — in an `sx` array, a component prop,
 `props()` or a render prop, or a template's `sx` (Vue's, Svelte's or Astro's, Angular's `[sx]`, Ember's
 `{{sx}}`), which compiles at runtime and whose `.anchor` chains the build and the lint rules read with the
-module the template sees (KF-088, KF-090), as `kirana-style check` and the language server read its
+module the template sees, as `kirana-style check` and the language server read its
 bindings (except Ember's: neither reads a `.gjs` or `.gts` file) — because anchors routinely
 travel through components. Placement that crosses
 component boundaries cannot always be proven statically. Such reads produce no

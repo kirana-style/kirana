@@ -8,11 +8,11 @@ removals. The CSS for the demo fell from 18.0 to 15.4 kB gzip, the client JavaSc
 274.4 kB gzip, and every computed style still matches the StyleX port at rest and in 15 interactive
 states. The measurements are in [benchmark-results.md](benchmark-results.md).
 
-## Context <!-- requirements and decisions implemented: D-045 (amends D-011's output packaging, D-037's property codes, D-042's step 5), KRN-CAS-001, KRN-CAS-003, KRN-CAS-004, KRN-DYN-005, KRN-PERF-003, KRN-TEST-003; experiment E-04 -->
+## Context <!-- requirements and decisions implemented: D-045 (amends D-011's output packaging, D-037's property codes, D-042's step 5), KRN-CAS-001, KRN-CAS-003, KRN-CAS-004, KRN-DYN-005, KRN-PERF-003, KRN-TEST-003 -->
 
 D-011 expanded every shorthand into longhands so merging could work per longhand. That was correct and
 expensive: 1,499 rules against StyleX's 1,065, and a 2.0 kB gzip gap measured in
-[css-size.md](css-size.md). D-011 left E-04 room to change the output packaging but not the merge
+[css-size.md](css-size.md). D-011 left room to change the output packaging but not the merge
 semantics, and that is the constraint this design keeps.
 
 ## The method

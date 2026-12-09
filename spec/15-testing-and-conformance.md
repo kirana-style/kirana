@@ -121,7 +121,7 @@ Rules:
 sandbox app tested for: production build, development server start, a scripted style edit updating CSS
 through HMR, a token edit re-running affected modules, SSR output where the host supports it, and the
 stylesheet entry. The same sandboxes install under npm, pnpm, Yarn (node_modules and Plug'n'Play) and Bun
-on Linux, macOS and Windows, plus a WASI-fallback run (experiment E-08).
+on Linux, macOS and Windows, plus a WASI-fallback run.
 
 ## Codemod tests
 

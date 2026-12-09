@@ -17,8 +17,7 @@ The harness that produces them, the benchmarks and the conformance crawler, runs
 
 ## Output and build changes (sprint 3, 2026-09-21)
 
-Same machine, same three applications, measured before and after the output changes of S3-CSS-01 and
-S3-CSS-02. CSS is every client `.css` asset at `gzip -9`; JS is every client `.js` asset the same way.
+Same machine, same three applications, measured before and after sprint 3's output changes. CSS is every client `.css` asset at `gzip -9`; JS is every client `.js` asset the same way.
 
 | Corpus                                                       | CSS raw  | CSS gzip | Client JS gzip |
 | ------------------------------------------------------------ | -------- | -------- | -------------- |
@@ -56,7 +55,7 @@ The warm build was never cached before because the native engine's task inputs u
 `crates/**` glob, which does not consult `.gitignore`: the `.profraw` files a coverage run leaves
 behind changed its hash, so every build rebuilt the engine and every app.
 
-## Work is proportional to styling (E-02) — 2026-09-22
+## Work is proportional to styling — 2026-09-22
 
 The claim behind the prefilter is that a styling system should cost what the styling costs, not what
 the dependency graph costs. Counted at the adapter boundary, on a production build of `apps/web`:
@@ -80,12 +79,12 @@ The engine-side share looks very different on a styling-dense tree, and should: 
 every file there carries styles. That is the same claim seen from the other end — the work follows
 the styling.
 
-## Runtime (E-07, KRN-PERF-006) — 2026-09-21
+## Runtime (KRN-PERF-006) — 2026-09-21
 
 `apps/web` at `/`, grown to about 6,200 elements, five interleaved rounds per build, the CPU
 throttled. Style recalculation and layout are the renderer's own numbers through the DevTools
 protocol; the frame figure is p95 over forty frames of the same colour-scheme switch. Method and
-options in [`README.md`](README.md).
+options are in the harness's README, in the separate repository named above.
 
 ### CPU throttling 4×
 
@@ -283,6 +282,6 @@ The benchmark reports client CSS and JavaScript (every `.css` and `.js` under `d
 file); CI runs it with all three implementations and writes the table to the job summary. Rule counts were
 parsed from the minified CSS with a short script.
 
-## E-06 language server (2026-10-02)
+## Language server (2026-10-02)
 
 61 component files open, 300 hovers over 4587 targets, 60 edits; indexing 166.0 ms. Hover p50 0.3 ms, p95 1.2 ms (budget 50 ms); diagnostics after an edit p50 4.6 ms, p95 7.1 ms (budget 200 ms); memory 64 MB indexed, 65 MB at the end (budget 300 MB). All budgets met.

@@ -8,13 +8,13 @@ D-036, D-037, D-039, D-044), [08-conditions-and-cascade](./08-conditions-and-cas
 
 ## Artifacts
 
-| Artifact               | When                                 | Contents                                                                                                       |
-| ---------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| Transformed modules    | every build                          | Class strings, class expressions, bridged `style` objects, `@kirana-style/core/internal` imports, source maps. |
-| Stylesheet             | every build                          | One CSS file per application build: layer order statement, tokens, themes, contextual styles, atoms.           |
-| Stylesheet source map  | development; production when enabled | Maps each atom rule to the source spans that produced it.                                                      |
-| `kirana.manifest.json` | `kirana-style build --library` only  | Library atoms, tokens, relations and exports ([11](./11-integrations.md#monorepos-and-published-libraries)).   |
-| Name map               | development only                     | Class name → source spans, for the language server and future devtools.                                        |
+| Artifact              | When                                         | Contents                                                                                                                      |
+| --------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Transformed modules   | every build                                  | Class strings, class expressions, bridged `style` objects, `@kirana-style/core/internal` imports, source maps.                |
+| Stylesheet            | every build                                  | One CSS file per application build: layer order statement, tokens, themes, contextual styles, atoms.                          |
+| Stylesheet source map | development; production when enabled         | Maps each atom rule to the source spans that produced it.                                                                     |
+| Class map             | `kirana-style build` or `dev` with `classes` | Every exported handle's class string, for server templates (D-069). A published library ships no artefact of its own (D-054). |
+| Name map              | development only                             | Class name → source spans, for the language server and future devtools.                                                       |
 
 ## Output requirements
 
@@ -93,18 +93,18 @@ Every target below is a **HYPOTHESIS** until the named experiment reports on the
 [14-benchmark-methodology](./14-benchmark-methodology.md). Targets are stated relative to the baseline in
 the measured baseline so they stay valid as hardware changes.
 
-| ID               | Target                                                                                                                                                               | Experiment |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| **KRN-PERF-001** | Production build of the shadcn/ui port's apps with Kirana is faster than the StyleX port and within 25 % of the Tailwind twin.                                       | E-02       |
-| **KRN-PERF-002** | The prefilter rejects at least 80 % of transformed modules in the shadcn/ui port's apps without parsing them.                                                        | E-02       |
-| **KRN-PERF-003** | CSS for the ported slice is no larger (gzip) than the StyleX port's CSS for the same UI, with longhand expansion's merge semantics.                                  | E-01, E-04 |
-| **KRN-PERF-004** | After a single-file style edit in development, the updated stylesheet is available within 50 ms (p95).                                                               | E-02       |
-| **KRN-PERF-005** | Peak engine memory while building all three apps stays below 200 MB.                                                                                                 | E-02       |
-| **KRN-PERF-006** | On the large-DOM benchmark, Kirana's style recalculation per interaction is at parity with the StyleX port's, and a whole-page restyle is within 15 % of it (D-048). | E-07       |
+| ID               | Target                                                                                                                                                               | Experiment                   |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| **KRN-PERF-001** | Production build of the shadcn/ui port's apps with Kirana is faster than the StyleX port and within 25 % of the Tailwind twin.                                       | build scaling                |
+| **KRN-PERF-002** | The prefilter rejects at least 80 % of transformed modules in the shadcn/ui port's apps without parsing them.                                                        | build scaling                |
+| **KRN-PERF-003** | CSS for the ported slice is no larger (gzip) than the StyleX port's CSS for the same UI, with longhand expansion's merge semantics.                                  | static output, longhand cost |
+| **KRN-PERF-004** | After a single-file style edit in development, the updated stylesheet is available within 50 ms (p95).                                                               | build scaling                |
+| **KRN-PERF-005** | Peak engine memory while building all three apps stays below 200 MB.                                                                                                 | build scaling                |
+| **KRN-PERF-006** | On the large-DOM benchmark, Kirana's style recalculation per interaction is at parity with the StyleX port's, and a whole-page restyle is within 15 % of it (D-048). | large-DOM runtime            |
 
 Advisory measurements for the slice, including KRN-PERF-003 (17.22 kB against 17.61 kB gzip after D-045),
 are kept in `packages/kirana/design-notes/benchmark-results.md`. KRN-PERF-006 is measured by the runtime benchmark
-(`bench/runtime.ts` in the benchmark repository, E-07): the same route in all three builds, grown to six thousand
+(`bench/runtime.ts` in the benchmark repository): the same route in all three builds, grown to six thousand
 elements, driven through each build's own colour-scheme switch and through hovers with the CPU
 throttled, reading style recalculation and frame times from the renderer itself.
 

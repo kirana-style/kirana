@@ -34,7 +34,7 @@ Chrome 120 would ship atoms the application's lowering for older targets never s
 ## What compiling in the application costs
 
 The engine compiles the shadcn/ui port's whole component library and demo — 106 files — in **63 ms**
-(native) and 136 ms (WASI), and its share of a production build is 0.05 s of 16.2 s (E-02). A
+(native) and 136 ms (WASI), and its share of a production build is 0.05 s of 16.2 s. A
 library's modules are a fraction of that. There is nothing to save by precompiling.
 
 ## The decision

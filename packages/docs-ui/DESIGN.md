@@ -32,6 +32,12 @@ An app renders `<DocsProvider value={config}>` once, near the root. docs-ui read
 | `siteName` | The product's name, used in the prompt the copy-page menu sends to an assistant.                    |
 | `pageIcon` | Optional: a logo for a page (a framework's), shown in the sidebar and beside links in table cells.  |
 
+The optional rest serve a site that documents components as well as Kirana UI's does: `tabGroups` (a second
+product's tabs under the same URLs, with its own badge), `loadSearch` (search records loaded when search
+opens), `railFooter`, `sidebarFooter` and `sidebarHeader`, and for component pages `combinations` with
+`defaultCombination`, `previewSrc`, `frameQuery`, `registryItem`, `codeStyle`, `demoCode`, `iconLibrary` and
+`rtlGuide`. Their contracts are in `provider.tsx`.
+
 Tabs map existing sections; they never change a URL. A page belongs to the tab whose `sections` list its
 section.
 
@@ -51,16 +57,21 @@ section.
 
 - **Kirana throughout.** Components take `sx`; Base UI parts and `motion` elements get
   `{...styleProps(…)}`, since installed components do not read `sx`.
-- **Accents are one variable token.** `accent.base` is assigned on a subtree (`sx={accents.forest}`); the
+- **Bloom.** The page is white (night in the dark scheme) in one neutral sans, and colour lives in one
+  place: fields of several colours run into each other, drawn in CSS (`kit/bloom.ts`), behind white panes
+  with a rim of glass. Each subject keeps a colourway of its own (`wayOf(name)`), so a page, a tab or a card
+  draws the same field every time.
+- **Accents are one variable token.** `accent.base` is assigned on a subtree (`sx={accents.lake}`); the
   frame takes the active tab's accent, and every shade is mixed where it is used (`tint(percent)`), because
-  a variable token's default is resolved on `:root` and cannot be pre-mixed per subtree. The palette is the
-  site's seven scene hues (forest, tea, crater, lake, terracotta, ochre, dusk), each a `light-dark()` pair
-  checked against WCAG AA by `apps/docs/scripts/check-contrast.ts`; `SUN` is the gold fill the site uses
-  for light, never for text. Which tab and page wears each hue: `apps/docs/src/brand/scenes.ts`.
-- **The chrome is two rows from `lg` up.** The bar holds the logo, the full-text search and the actions;
-  the tab row under it holds the five tabs, the active one underlined in its accent over the bar's bottom
-  border. The sidebar, the table of contents and every heading a link scrolls to sit under both
-  (`DOCS_CHROME` in `chrome.ts`). Below `lg` the tabs are in the menu sheet.
+  a variable token's default is resolved on `:root` and cannot be pre-mixed per subtree. The palette keeps
+  the scenes' names (forest, tea, crater, lake, terracotta, ochre, dusk); under Bloom each holds the one
+  blue, a `light-dark()` pair checked against WCAG AA by `apps/docs/scripts/check-contrast.ts`, and `SUN`
+  does too. `neutral` is the foreground, for a site without hues. Which tab and page stands in which
+  scene: `apps/docs/src/brand/scenes.ts`.
+- **The chrome is one bar.** It holds the logo over the sidebar's column, the section tabs from `lg` up
+  (a plate slides under the active one), the full-text search as a field from `xl` up and the actions; the
+  page passes behind it, blurred. The sidebar, the table of contents and every heading a link scrolls to
+  sit under it (`DOCS_CHROME` in `chrome.ts`). Below `lg` the tabs are in the menu sheet.
 - **The sidebar is flat.** Each section is a labelled group (mono, uppercase: the site's label voice),
   with no collapsible sub-groups; a reference page carries a quiet mono tag (`api`, `cli`), the same on
   every tab. The highlight follows the row under the pointer and returns to the current page as soon as
@@ -68,13 +79,14 @@ section.
 - **Callouts** take a hue per kind and tint the whole surface and its hairline, never a stripe down one
   side; their role is `note`, not `alert`. **Steps** are a guide's numbered headings, drawn with the
   number in a marker, so no frontmatter is needed.
-- **Brand logos** come from simple-icons (CC0) and are drawn in the product's colour, unless that colour
-  would vanish in one scheme (luminance below 0.08 or above 0.75), in which case they take the text colour.
-  One rule, both schemes.
+- **Brand logos** are files kept in `brands/`, from svgl.app first, then LogoForge or the brand's own site,
+  downloaded by `apps/docs/scripts/generate-svgl.ts` and drawn as images, never hotlinked. A logo with light
+  and dark files renders both, and `schemeMarker` shows the one for the site's theme, so it follows the
+  theme switch rather than the OS's scheme.
 
 ## Motion
 
-`motion` moves three things: the active tab's underline (shared layout), the sidebar's highlight (a spring
+`motion` moves three things: the plate under the active tab (shared layout), the sidebar's highlight (a spring
 to a measured row) and the table-of-contents marker. Every one reads `useReducedMotion()` and uses a zero-length
 transition when it is set. Nothing animates on its own.
 
@@ -85,7 +97,7 @@ transition when it is set. Nothing animates on its own.
 - Search opens with ⌘K / Ctrl+K and is a dialog (`@workspace/ui` Command).
 - Checked by hand on 2026-09-29 across the site's routes: every Tab stop shows a focus ring; no CSS or Web
   Animation keeps running under reduced motion; no horizontal overflow at 390, 768 and 1280 px in either
-  scheme. The section tabs move into the menu sheet below 1024 px, where five tabs and the actions do not
+  scheme. The section tabs move into the menu sheet below 1024 px, where the tabs and the actions do not
   fit on one bar; there the current tab is one row that unfolds the others in place, above a field that
   filters the pages by title.
 - Below 1024 px search opens from its own button in the bar, not from inside the sheet, so the dialog

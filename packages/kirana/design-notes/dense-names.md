@@ -76,7 +76,7 @@ Dense names avoid both:
 
 ## Measured
 
-**The lab's `apps/web` (Kirana 0.2.2 build, simulated with `kirana-spec/research/scripts/structured-names.mjs`):**
+**The lab's `apps/web` (Kirana 0.2.2 build, simulated with a script that renames its classes):**
 
 - CSS: −19.5 % gzip, −20.3 % brotli;
 - JS: −2.0 % gzip.
