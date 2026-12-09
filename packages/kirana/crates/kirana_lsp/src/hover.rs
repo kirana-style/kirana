@@ -5,6 +5,7 @@
 use std::path::Path;
 
 use kirana_project::{Site, SiteAtom, TokenInfo};
+use kirana_shared::FxHashMap;
 use serde_json::{Value, json};
 
 use crate::text::{LineIndex, chain_at};
@@ -164,12 +165,49 @@ pub(crate) fn pretty_rule(atom: &SiteAtom) -> String {
 /// object (`styles.card`) never names a token, whatever its keys. Exact identities first.
 pub(crate) fn tokens_for(server: &Server, chain: &str, text: &str) -> Vec<TokenInfo> {
     let Some((root, path)) = chain.split_once('.') else { return Vec::new() };
-    let tokens = server.project.tokens();
-    let exact: Vec<TokenInfo> = tokens.iter().filter(|token| token.identity == chain).cloned().collect();
+    let tokens = server.tokens();
+    let exact: Vec<TokenInfo> = tokens.named(chain).cloned().collect();
     if !exact.is_empty() || !imported(text, root) {
         return exact;
     }
-    tokens.into_iter().filter(|token| token.identity.split_once('.').is_some_and(|(_, rest)| rest == path)).collect()
+    tokens.aliased(path).cloned().collect()
+}
+
+/// The session's tokens as `Project::tokens` lists them, by package then identity, with where each
+/// identity is listed and each path after a namespace (`brand` in `color.brand`): a document's
+/// colours look a token up for every member chain they hold.
+pub(crate) struct Tokens {
+    list: Vec<TokenInfo>,
+    by_identity: FxHashMap<String, Vec<usize>>,
+    by_path: FxHashMap<String, Vec<usize>>,
+}
+
+impl Tokens {
+    pub fn new(list: Vec<TokenInfo>) -> Tokens {
+        let mut by_identity: FxHashMap<String, Vec<usize>> = FxHashMap::default();
+        let mut by_path: FxHashMap<String, Vec<usize>> = FxHashMap::default();
+        for (index, token) in list.iter().enumerate() {
+            by_identity.entry(token.identity.clone()).or_default().push(index);
+        }
+        let paths = list
+            .iter()
+            .enumerate()
+            .filter_map(|(index, token)| token.identity.split_once('.').map(|(_, path)| (index, path)));
+        for (index, path) in paths {
+            by_path.entry(path.to_owned()).or_default().push(index);
+        }
+        Tokens { list, by_identity, by_path }
+    }
+
+    /// The tokens with this identity, in list order.
+    pub fn named(&self, identity: &str) -> impl Iterator<Item = &TokenInfo> {
+        self.by_identity.get(identity).into_iter().flatten().map(|index| &self.list[*index])
+    }
+
+    /// The tokens whose identity is `path` after its namespace, in list order.
+    fn aliased(&self, path: &str) -> impl Iterator<Item = &TokenInfo> {
+        self.by_path.get(path).into_iter().flatten().map(|index| &self.list[*index])
+    }
 }
 
 /// Whether an `import` statement in `text` binds `name`.

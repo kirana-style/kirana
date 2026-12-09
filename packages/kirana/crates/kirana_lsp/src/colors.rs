@@ -14,6 +14,9 @@ use crate::{Server, document};
 
 pub fn document_colors(server: &Server, params: &Value) -> Result<Value, String> {
     let (path, text) = document(server, params)?;
+    if let Some(colours) = server.cached(&path, |answers| answers.colours.clone()) {
+        return Ok(colours);
+    }
     let index = LineIndex::new(&text);
     let spans: BTreeSet<(usize, usize)> =
         server.sites(&path).iter().map(|site| (site.span.start as usize, site.span.end as usize)).collect();
@@ -25,7 +28,9 @@ pub fn document_colors(server: &Server, params: &Value) -> Result<Value, String>
             out.push(json!({ "range": index.range(start + offset, start + offset + length), "color": colour }));
         }
     }
-    Ok(Value::Array(out))
+    let colours = Value::Array(out);
+    server.keep(&path, |answers| answers.colours = Some(colours.clone()));
+    Ok(colours)
 }
 
 /// Colour string literals in a site: `(offset of the content, length, colour)`.

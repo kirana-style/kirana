@@ -3,9 +3,12 @@
 //! with declaration, condition and bridged-value counts that opens the compiled CSS.
 
 use std::collections::BTreeSet;
+use std::path::Path;
 
 use kirana_diagnostics::Code;
 use kirana_project::SiteAtom;
+use kirana_shared::FxHashMap;
+use lsp_types::Position;
 use serde_json::{Value, json};
 
 use crate::actions::SHOW_CSS;
@@ -16,46 +19,80 @@ use crate::{Server, document, model};
 /// The longest one declaration reads in a summary; the whole summary is `Options::summary_length`.
 const PART: usize = 48;
 
+/// The inline summaries of the elements whose hint sits in the request's range: an editor asks for
+/// the lines it shows, with a margin, and only those elements are resolved. A request without a
+/// range, or with one that does not parse, gets the whole document's.
 pub fn inlay_hints(server: &Server, params: &Value) -> Result<Value, String> {
     if !server.options.summary {
         return Ok(json!([]));
     }
     let (path, text) = document(server, params)?;
+    let range: Option<lsp_types::Range> =
+        params.get("range").and_then(|range| serde_json::from_value(range.clone()).ok());
     let index = LineIndex::new(&text);
     let sites = server.sites(&path);
     let spans: BTreeSet<(u32, u32)> = sites.iter().map(|site| (site.span.start, site.span.end)).collect();
-    let mut elements: Vec<((usize, usize), Vec<SiteAtom>)> = Vec::new();
-    for span in spans {
-        let Some(site) = text.get(span.0 as usize..span.1 as usize) else { continue };
-        if is_binding(site) {
-            elements.push(((span.0 as usize, span.1 as usize), atoms_of(&sites, span)));
-        }
+    let elements: Vec<((usize, usize), Position)> = spans
+        .into_iter()
+        .filter_map(|span| {
+            let span = (span.0 as usize, span.1 as usize);
+            text.get(span.0..span.1).filter(|site| is_binding(site))?;
+            let position = index.position(hint_end(&text, span.1));
+            range.is_none_or(|range| range.start <= position && position <= range.end).then_some((span, position))
+        })
+        .collect();
+    // An element's hint holds until the next notification: an editor asks again as it scrolls.
+    let mut known: FxHashMap<(usize, usize), Option<Value>> = server
+        .cached(&path, |answers| {
+            Some(elements.iter().filter_map(|(span, _)| Some((*span, answers.hints.get(span)?.clone()))).collect())
+        })
+        .unwrap_or_default();
+    let missing: Vec<((usize, usize), Position, Vec<SiteAtom>)> = elements
+        .iter()
+        .filter(|(span, _)| !known.contains_key(span))
+        .map(|(span, position)| (*span, *position, atoms_of(&sites, (span.0 as u32, span.1 as u32))))
+        .collect();
+    // One lookup of where every class comes from serves every hint computed.
+    let lookup = model::Lookup::new(server, missing.iter().flat_map(|(_, _, atoms)| atoms.iter()));
+    let fresh: Vec<((usize, usize), Option<Value>)> = missing
+        .into_iter()
+        .map(|(span, position, atoms)| (span, hint(server, &path, &text, span, position, &atoms, &lookup)))
+        .collect();
+    known.extend(fresh.iter().cloned());
+    server.keep(&path, |answers| answers.hints.extend(fresh));
+    Ok(Value::Array(elements.iter().filter_map(|(span, _)| known.remove(span).flatten()).collect()))
+}
+
+/// The inline summary of the element spanning `span`, its hint at `position`; `None` when it shows
+/// nothing.
+fn hint(
+    server: &Server,
+    path: &Path,
+    text: &str,
+    span: (usize, usize),
+    position: Position,
+    atoms: &[SiteAtom],
+    lookup: &model::Lookup,
+) -> Option<Value> {
+    let resolved = model::resolve_with(server, path, text, span, atoms, lookup);
+    let label = label(&resolved, server.options.summary_length);
+    if label.is_empty() {
+        return None;
     }
-    // One lookup of where every class comes from serves every hint in the document.
-    let produced = model::produced(server, elements.iter().flat_map(|(_, atoms)| atoms.iter()));
-    let mut out = Vec::new();
-    for (span, atoms) in elements {
-        let resolved = model::resolve_with(server, &path, &text, span, &atoms, &produced);
-        let label = label(&resolved, server.options.summary_length);
-        if label.is_empty() {
-            continue;
-        }
-        let (mark, parts) = summary_parts(&resolved, server.options.summary_length);
-        let parts: Vec<Value> = parts
-            .into_iter()
-            .map(|(text, group)| json!({ "text": text, "group": group, "colour": crate::brand::colour(group) }))
-            .collect();
-        // The card is the tooltip, filled in by `inlayHint/resolve` when the hint is hovered.
-        out.push(json!({
-            "position": index.position(hint_end(&text, span.1)),
-            "label": label,
-            "kind": 1,
-            "paddingLeft": true,
-            // The parts let a client colour the summary by group, as the card colours properties.
-            "data": { "uri": path_to_uri(&path), "start": span.0, "end": span.1, "mark": mark, "parts": parts },
-        }));
-    }
-    Ok(Value::Array(out))
+    let (mark, parts) = summary_parts(&resolved, server.options.summary_length);
+    let parts: Vec<Value> = parts
+        .into_iter()
+        .map(|(text, group)| json!({ "text": text, "group": group, "colour": crate::brand::colour(group) }))
+        .collect();
+    // The card is the tooltip, filled in by `inlayHint/resolve` when the hint is hovered.
+    Some(json!({
+        "position": position,
+        "label": label,
+        "kind": 1,
+        "paddingLeft": true,
+        // The parts let a client colour the summary by group, as the card colours properties.
+        "data": { "uri": path_to_uri(path), "start": span.0, "end": span.1, "mark": mark, "parts": parts },
+    }))
 }
 
 /// The summary an element's hint shows: a layout mark, then each declaration in utility vocabulary,
@@ -206,6 +243,9 @@ pub fn code_lenses(server: &Server, params: &Value) -> Result<Value, String> {
         return Ok(json!([]));
     }
     let (path, text) = document(server, params)?;
+    if let Some(lenses) = server.cached(&path, |answers| answers.lenses.clone()) {
+        return Ok(lenses);
+    }
     let index = LineIndex::new(&text);
     let sites = server.sites(&path);
     let spans: BTreeSet<(u32, u32)> = sites.iter().map(|site| (site.span.start, site.span.end)).collect();
@@ -216,23 +256,22 @@ pub fn code_lenses(server: &Server, params: &Value) -> Result<Value, String> {
         .map(|diagnostic| diagnostic.span.start)
         .collect();
     let uri = path_to_uri(&path);
-    let definitions: Vec<(u32, u32)> = spans
+    let definitions: Vec<((u32, u32), Vec<SiteAtom>)> = spans
         .iter()
         .copied()
         .filter(|span| {
             text.get(span.0 as usize..span.1 as usize)
                 .is_some_and(|site| site.starts_with("css(") || site.starts_with("recipe("))
         })
+        .map(|span| (span, atoms_of(&sites, span)))
         .collect();
     // One lookup of every class the definitions produce serves every "used by" count, and every
     // file a count reads is read once.
-    let produced =
-        model::produced(server, definitions.iter().flat_map(|span| atoms_of(&sites, *span)).collect::<Vec<_>>().iter());
-    let mut files = crate::outline::Files::new(server);
+    let produced = model::produced(server, definitions.iter().flat_map(|(_, atoms)| atoms.iter()));
+    let mut uses = crate::outline::Uses::new(server, &produced);
     let mut out = Vec::new();
-    for span in definitions {
+    for (span, atoms) in definitions {
         let site = &text[span.0 as usize..span.1 as usize];
-        let atoms = atoms_of(&sites, span);
         let conditional = atoms.iter().filter(|atom| !atom.conditions.is_empty() || !atom.target.is_empty()).count();
         let bridges = bridged.iter().filter(|start| (span.0..span.1).contains(start)).count();
         let mut title = vec![plural(atoms.len(), "declaration")];
@@ -251,7 +290,7 @@ pub fn code_lenses(server: &Server, params: &Value) -> Result<Value, String> {
                 "arguments": [uri, span.0],
             },
         }));
-        let uses = crate::outline::uses_with(&path, (span.0 as usize, span.1 as usize), &produced, &mut files).len();
+        let uses = uses.of(&path, (span.0 as usize, span.1 as usize), &atoms).len();
         if uses > 0 {
             out.push(json!({
                 "range": { "start": start, "end": start },
@@ -263,7 +302,9 @@ pub fn code_lenses(server: &Server, params: &Value) -> Result<Value, String> {
             }));
         }
     }
-    Ok(Value::Array(out))
+    let lenses = Value::Array(out);
+    server.keep(&path, |answers| answers.lenses = Some(lenses.clone()));
+    Ok(lenses)
 }
 
 /// Whether a site's text is an element's `sx`, as opposed to a `css()` or `recipe()` definition.

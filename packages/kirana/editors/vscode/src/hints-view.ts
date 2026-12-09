@@ -9,7 +9,7 @@ import * as vscode from "vscode"
 import type { LanguageClient } from "vscode-languageclient/node"
 
 import { GROUP_COLOURS, ICON_URI } from "./brand.ts"
-import { colour, hintAt } from "./hints.ts"
+import { colour, hintAt, within } from "./hints.ts"
 import type { HintData } from "./hints.ts"
 
 type Hint = {
@@ -33,7 +33,11 @@ export const CARD_COMMANDS = ["kirana.inspect", "kirana.showCompiledCss"]
 
 export class ColouredHints implements vscode.HoverProvider {
   private readonly decoration = vscode.window.createTextEditorDecorationType({})
-  private readonly byDocument = new Map<string, Hint[]>()
+  /** Each document's summaries, with the version of its text they were drawn for. */
+  private readonly byDocument = new Map<
+    string,
+    { version: number; hints: Hint[] }
+  >()
   private readonly client: () => LanguageClient | undefined
   options: HintOptions
 
@@ -45,10 +49,13 @@ export class ColouredHints implements vscode.HoverProvider {
   /**
    * The language client's inlay hint middleware: the server's summaries become coloured
    * decorations, and VS Code draws none of them itself. Off, the hints pass through untouched.
+   * The server answers for the `range` asked about, and VS Code asks for each range an editor
+   * shows: the summaries of the document's other ranges are kept while its text is the same.
    */
   take(
     document: vscode.TextDocument,
-    hints: vscode.InlayHint[] | null | undefined
+    hints: vscode.InlayHint[] | null | undefined,
+    range?: vscode.Range
   ): vscode.InlayHint[] | null | undefined {
     if (!this.options.colors || !hints) return hints
     const found: Hint[] = []
@@ -66,7 +73,16 @@ export class ColouredHints implements vscode.HoverProvider {
         data,
       })
     }
-    this.byDocument.set(document.uri.toString(), found)
+    const uri = document.uri.toString()
+    const kept = this.byDocument.get(uri)
+    const others =
+      range && kept && kept.version === document.version
+        ? kept.hints.filter((hint) => !within(range, hint.position))
+        : []
+    this.byDocument.set(uri, {
+      version: document.version,
+      hints: [...others, ...found],
+    })
     for (const editor of vscode.window.visibleTextEditors) {
       if (editor.document.uri.toString() === document.uri.toString())
         this.draw(editor)
@@ -76,7 +92,8 @@ export class ColouredHints implements vscode.HoverProvider {
 
   /** Draws a document's summaries in an editor showing it. */
   draw(editor: vscode.TextEditor): void {
-    const hints = this.byDocument.get(editor.document.uri.toString()) ?? []
+    const hints =
+      this.byDocument.get(editor.document.uri.toString())?.hints ?? []
     const { opacity, icon } = this.options
     editor.setDecorations(
       this.decoration,
@@ -134,7 +151,7 @@ export class ColouredHints implements vscode.HoverProvider {
     document: vscode.TextDocument,
     position: vscode.Position
   ): Promise<vscode.Hover | undefined> {
-    const hints = this.byDocument.get(document.uri.toString()) ?? []
+    const hints = this.byDocument.get(document.uri.toString())?.hints ?? []
     const hint = hintAt(hints, position.line, position.character)
     const client = this.client()
     if (!hint || !client) return undefined

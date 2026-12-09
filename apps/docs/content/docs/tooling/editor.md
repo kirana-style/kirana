@@ -159,6 +159,9 @@ const hints = project.language.request("textDocument/inlayHint", {
 })
 ```
 
+The answer holds the hints in `range`, as an editor asks for the lines it shows; a
+request without one gets the whole file's.
+
 The server starts on the first request, and every file the project writes reaches
 it as an editor's change would.
 

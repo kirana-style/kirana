@@ -221,7 +221,7 @@ async function start(): Promise<void> {
     middleware: {
       // The summaries are drawn coloured by the extension, not as VS Code's one-colour hints.
       provideInlayHints: async (document, range, token, next) =>
-        hints.take(document, await next(document, range, token)),
+        hints.take(document, await next(document, range, token), range),
       executeCommand: async (command, args, next) => {
         const editor = vscode.window.activeTextEditor
         const cursor = editor && {

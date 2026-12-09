@@ -101,8 +101,14 @@ pub struct Server {
     /// generation they were built at: a request asks for a document's sites several times, and a
     /// "used by" count for thousands of files', while nothing changed.
     sites: std::cell::RefCell<FxHashMap<PathBuf, CachedSites>>,
+    /// The session's tokens, with the project revision they were listed at: a document's colours
+    /// look one up for every member chain they hold.
+    tokens: std::cell::RefCell<Option<(u64, Arc<hover::Tokens>)>>,
     /// Moves on whenever `components` changes, which changes a component's sites.
     generation: u64,
+    /// Moves on with every notification: an answer computed before one may have read a text it
+    /// changed, in this document or in another.
+    epoch: u64,
     /// Whether a message since the last publish may have changed the documents' diagnostics.
     publish_needed: bool,
 }
@@ -115,8 +121,27 @@ struct Handled {
     after: Vec<Notification>,
 }
 
-/// A file's sites, with the project revision and the components' generation they were built at.
-type CachedSites = (u64, u64, Arc<Vec<Site>>);
+/// A file's sites, with the project revision and the components' generation they were built at,
+/// and the answers computed from them.
+struct CachedSites {
+    revision: u64,
+    generation: u64,
+    sites: Arc<Vec<Site>>,
+    answers: Answers,
+}
+
+/// What the requests that read a whole document computed for an open one since the last
+/// notification: an editor asks for a document's hints again as it scrolls, and for its lenses and
+/// colours again whenever it shows the document, though nothing changed.
+#[derive(Default)]
+pub(crate) struct Answers {
+    /// The notification they were computed after (`Server::epoch`).
+    epoch: u64,
+    /// Each element's inline summary by its span; `None` for an element with nothing to show.
+    pub hints: FxHashMap<(usize, usize), Option<Value>>,
+    pub lenses: Option<Value>,
+    pub colours: Option<Value>,
+}
 
 /// How many files' sites the server keeps before the cache starts over.
 const SITES_KEPT: usize = 4096;
@@ -442,7 +467,9 @@ impl Server {
             owners,
             published: BTreeSet::new(),
             sites: std::cell::RefCell::default(),
+            tokens: std::cell::RefCell::default(),
             generation: 0,
+            epoch: 0,
             publish_needed: false,
         })
     }
@@ -528,6 +555,7 @@ impl Server {
     /// Handles one notification without publishing diagnostics; what it changed is published by
     /// `publish_pending`, between the notifications it sends before and after that publish.
     fn handle(&mut self, notification: Notification) -> Handled {
+        self.epoch += 1;
         match notification.method.as_str() {
             DidOpenTextDocument::METHOD => {
                 if let Ok(params) = notification.extract::<DidOpenTextDocumentParams>(DidOpenTextDocument::METHOD) {
@@ -649,10 +677,10 @@ impl Server {
     /// [`Server::sites`], keeping at most `kept` files' sites.
     fn sites_kept(&self, path: &Path, kept: usize) -> Arc<Vec<Site>> {
         let revision = self.project.revision();
-        if let Some((at, generation, sites)) = self.sites.borrow().get(path)
-            && (*at, *generation) == (revision, self.generation)
+        if let Some(cached) = self.sites.borrow().get(path)
+            && (cached.revision, cached.generation) == (revision, self.generation)
         {
-            return sites.clone();
+            return cached.sites.clone();
         }
         let sites = Arc::new(match self.components.get(path) {
             Some(compiled) => compiled.sites(&self.project),
@@ -663,8 +691,53 @@ impl Server {
         if cache.len() >= kept {
             cache.clear();
         }
-        cache.insert(path.to_path_buf(), (revision, self.generation, sites.clone()));
+        let cached =
+            CachedSites { revision, generation: self.generation, sites: sites.clone(), answers: Answers::default() };
+        cache.insert(path.to_path_buf(), cached);
         sites
+    }
+
+    /// What `read` finds among the answers computed for the open document at `path` since the last
+    /// notification. A file that is not open is read from disk by every request, which may find it
+    /// changed, so nothing is kept for it.
+    pub(crate) fn cached<T>(&self, path: &Path, read: impl FnOnce(&Answers) -> Option<T>) -> Option<T> {
+        if !self.documents.contains_key(path) {
+            return None;
+        }
+        let revision = self.project.revision();
+        let cache = self.sites.borrow();
+        let cached = cache.get(path).filter(|cached| {
+            (cached.revision, cached.generation, cached.answers.epoch) == (revision, self.generation, self.epoch)
+        })?;
+        read(&cached.answers)
+    }
+
+    /// Keeps what `write` adds to the answers of the open document at `path`, beside the sites they
+    /// were computed from: they are dropped with them, and by the next notification.
+    pub(crate) fn keep(&self, path: &Path, write: impl FnOnce(&mut Answers)) {
+        if !self.documents.contains_key(path) {
+            return;
+        }
+        self.sites(path);
+        let mut cache = self.sites.borrow_mut();
+        let cached = cache.get_mut(path).expect("kept by `sites`");
+        if cached.answers.epoch != self.epoch {
+            cached.answers = Answers { epoch: self.epoch, ..Answers::default() };
+        }
+        write(&mut cached.answers);
+    }
+
+    /// The session's tokens, listed once per project revision.
+    pub(crate) fn tokens(&self) -> Arc<hover::Tokens> {
+        let revision = self.project.revision();
+        if let Some((at, tokens)) = &*self.tokens.borrow()
+            && *at == revision
+        {
+            return tokens.clone();
+        }
+        let tokens = Arc::new(hover::Tokens::new(self.project.tokens()));
+        *self.tokens.borrow_mut() = Some((revision, tokens.clone()));
+        tokens
     }
 
     /// The classes the site spanning `span` in `file` carries, as its atoms list them: a module's from

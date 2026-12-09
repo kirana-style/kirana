@@ -1,6 +1,7 @@
 //! Text plumbing: LSP positions (UTF-16 by default) against the engine's UTF-8 byte offsets, file
 //! URIs against paths, and what the cursor is on.
 
+use std::borrow::Cow;
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 
@@ -9,14 +10,25 @@ use lsp_types::{Position, Range, Uri};
 /// Line starts of one text, for offset ↔ position conversion.
 pub struct LineIndex<'t> {
     text: &'t str,
-    starts: Vec<usize>,
+    starts: Cow<'t, [usize]>,
 }
 
 impl<'t> LineIndex<'t> {
     pub fn new(text: &'t str) -> Self {
+        Self { text, starts: Cow::Owned(Self::starts(text)) }
+    }
+
+    /// The line starts of `text`, for a caller that keeps them beside a text it owns
+    /// ([`LineIndex::over`]).
+    pub(crate) fn starts(text: &str) -> Vec<usize> {
         let mut starts = vec![0];
         starts.extend(text.match_indices('\n').map(|(index, _)| index + 1));
-        Self { text, starts }
+        starts
+    }
+
+    /// The index of `text` over line starts [`LineIndex::starts`] computed for it.
+    pub(crate) fn over(text: &'t str, starts: &'t [usize]) -> Self {
+        Self { text, starts: Cow::Borrowed(starts) }
     }
 
     /// The position of a byte offset; an offset inside a character or past the end is clamped.
