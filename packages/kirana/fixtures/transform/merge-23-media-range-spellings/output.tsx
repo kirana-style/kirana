@@ -1,6 +1,6 @@
 
 
-// One breakpoint spelt two ways is one condition: the later argument replaces the earlier (KF-175).
+// One breakpoint spelt two ways is one condition: the later argument replaces the earlier.
 export const dialog = "k7T_yp7g k7T-yJgH_N5lg"
 
 // The other range spellings, and a feature's spacing, come to the same form.

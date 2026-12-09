@@ -81,7 +81,7 @@ describe("KRN-DYN-005 private runtime", () => {
     })
   })
 
-  it("keeps removals in the class a component's template binding passes on (KF-089)", () => {
+  it("keeps removals in the class a component's template binding passes on", () => {
     const fresh = runtime("k", "class")
     // An element renders no removal; a component's own merge applies it to its entries.
     expect(fresh.sx(["k3T*_ k3T_aaa"], [], [])).toStrictEqual({

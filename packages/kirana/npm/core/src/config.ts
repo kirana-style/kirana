@@ -1,5 +1,5 @@
 /**
- * `kirana.config.ts` ([11-integrations](../../../../spec/11-integrations.md#configuration)).
+ * `kirana.config.ts` ([11-integrations](../../../../../spec/11-integrations.md#configuration)).
  * The Driver loads the file once and hands the engine plain data (KRN-CMP-013).
  */
 

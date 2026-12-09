@@ -728,7 +728,7 @@ const utilities: Record<string, UtilityRule[]> = {
 
   // Colour
   // A bracketed image (`bg-[url(…)]`, `bg-[linear-gradient(…)]`) is a background image, as
-  // Tailwind infers it; any other bracketed value stays a colour (KF-076).
+  // Tailwind infers it; any other bracketed value stays a colour.
   bg: [
     ...colour(["backgroundColor"]),
     keyword(["backgroundImage"], { none: "none" }),
@@ -1285,7 +1285,7 @@ const variants: Record<string, UtilityVariant> = {
   "motion-reduce": "@media (prefers-reduced-motion: reduce)",
   "contrast-more": "@media (prefers-contrast: more)",
   print: "@media print",
-  // Input devices, as Tailwind CSS v4 defines them (KF-078)
+  // Input devices, as Tailwind CSS v4 defines them
   ...Object.fromEntries(
     ["pointer", "any-pointer"].flatMap((feature) =>
       ["fine", "coarse", "none"].map((value) => [

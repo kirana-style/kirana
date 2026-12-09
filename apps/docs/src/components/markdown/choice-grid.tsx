@@ -1,5 +1,5 @@
 /**
- * A grid of choices with logos — frameworks, editors, linters: each a card with the logo, its
+ * A grid of choices with logos (frameworks, editors, linters): each a card with the logo, its
  * name, how it is used, and an arrow, linking to its guide or section. `tiles` is the guide grid
  * of the "Choose a framework" page: a larger logo, and a line that wraps instead of being cut.
  */

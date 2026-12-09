@@ -252,7 +252,7 @@ describe("KRN-DX-029 a project from one of Kirana's examples", () => {
     )
     expect(existsSync(path.join(cwd, "app/src/lib/kit/kit.ts"))).toBe(true)
     expect(existsSync(path.join(cwd, "app/kirana-style.lock.json"))).toBe(true)
-    // The template's own root document takes the project options (KF-077).
+    // The template's own root document takes the project options.
     expect(readFileSync(path.join(cwd, "app/index.html"), "utf8")).toBe(
       '<html data-pointer lang="en"><body></body></html>\n'
     )
@@ -421,7 +421,7 @@ async function initIn(
   return { code, text, ran, cwd }
 }
 
-describe("KRN-DX-029 a project from a registry's template, or an archive's URL (KF-108)", () => {
+describe("KRN-DX-029 a project from a registry's template, or an archive's URL", () => {
   it("finds @namespace/name in templates/index.json beside the registry's index, and starts init in the app it names", async () => {
     const registry = templateRegistry()
     const { code, text, ran, cwd } = await initIn(
@@ -502,7 +502,7 @@ describe("KRN-DX-029 a project from a registry's template, or an archive's URL (
       `template: @kirana/single from https://ui.kirana.style/r/files/single.tgz in ${path.join(cwd, "single")}\n` +
         "packages: bun install\n" +
         `bun install failed: the template is in ${path.join(cwd, "single")}, Kirana is not set up in it\n` +
-        // What to run to go on, by the runner that started it (KF-150).
+        // What to run to go on, by the runner that started it.
         `to go on: cd ${path.join(cwd, "single")} && bun install && bunx @kirana-style/registry@${await version()} init\n`
     )
     expect(
@@ -542,7 +542,7 @@ describe("KRN-DX-029 a project from a registry's template, or an archive's URL (
       // Nothing says which package manager: npm, as for any project without a lockfile.
       "packages: npm install",
     ])
-    // Nothing says which runner started it either: npx goes on (KF-150).
+    // Nothing says which runner started it either: npx goes on.
     expect(byPath.text.split("\n")[3]).toBe(
       `to go on: cd ${path.join(byPath.cwd, "here")} && npm install && npx @kirana-style/registry@${await version()} init`
     )
@@ -726,8 +726,8 @@ const vueApp = {
 }
 
 /**
- * A registry whose Solid on ui-sdk base needs Solid 2 (KF-134): a design system whose preset `p0`
- * gives solid/ark and `p2` solid/uisdk, and `k0` react/base and `k3` vue/reka (KF-137), an index
+ * A registry whose Solid on ui-sdk base needs Solid 2: a design system whose preset `p0`
+ * gives solid/ark and `p2` solid/uisdk, and `k0` react/base and `k3` vue/reka, an index
  * naming ark the default and, unless `requires` is false, what uisdk needs, and templates on both
  * Solids, React and Vue. `templates` replaces the templates' entries.
  */
@@ -829,7 +829,7 @@ const DENO = {
   npm_config_user_agent: "deno/2.9.8 npm/? deno/2.9.8 linux x86_64",
 }
 
-describe("KF-150 ui init --template runs under Deno, and a failed install says how to go on", () => {
+describe("ui init --template runs under Deno, and a failed install says how to go on", () => {
   it("reads Deno from its user agent, else from Deno itself, the user agent first", () => {
     expect(runningManager(DENO, undefined)).toEqual({
       name: "deno",
@@ -953,7 +953,7 @@ describe("KF-150 ui init --template runs under Deno, and a failed install says h
   })
 })
 
-describe("KF-170 ui init --template in a cloned repository", () => {
+describe("ui init --template in a cloned repository", () => {
   /** `init --template <archive> app` in a folder `prepare` filled first. */
   const into = async (
     files: Record<string, string>,
@@ -1016,7 +1016,7 @@ describe("KF-170 ui init --template in a cloned repository", () => {
   })
 })
 
-describe("KF-153 ui init --template writes a template's commands in the package manager's words", () => {
+describe("ui init --template writes a template's commands in the package manager's words", () => {
   const README = [
     "{manager} install",
     "{run} dev",
@@ -1026,7 +1026,7 @@ describe("KF-153 ui init --template writes a template's commands in the package 
     "{packageManager} and {other} stay",
   ].join("\n")
 
-  it("names the project in {name}, as its package.json is named (KF-173)", () => {
+  it("names the project in {name}, as its package.json is named", () => {
     expect(substitute("# {name}\n{run} dev in {name}", "npm", "shop")).toBe(
       "# shop\nnpm run dev in shop"
     )
@@ -1145,7 +1145,7 @@ describe("KF-153 ui init --template writes a template's commands in the package 
   })
 })
 
-describe("KF-134 ui init --template checks the runtime the base needs", () => {
+describe("ui init --template checks the runtime the base needs", () => {
   /** `init --template` from the registry, and whether anything was written or run. */
   const fromTemplate = async (registry: string, ...argv: string[]) => {
     const result = await initIn(
@@ -1198,7 +1198,7 @@ describe("KF-134 ui init --template checks the runtime the base needs", () => {
     )
   })
 
-  it("refuses a --framework or --base the preset disagrees with, before writing (KF-137)", async () => {
+  it("refuses a --framework or --base the preset disagrees with, before writing", async () => {
     const registry = runtimeRegistry()
     // k0 is React on Base UI: the flags would lose to it without a word.
     const both = await fromTemplate(
@@ -1256,7 +1256,7 @@ describe("KF-134 ui init --template checks the runtime the base needs", () => {
     ).toBe(0)
   })
 
-  it("refuses a template of another framework than the preset or --framework gives, before writing (KF-137)", async () => {
+  it("refuses a template of another framework than the preset or --framework gives, before writing", async () => {
     const registry = runtimeRegistry()
     // The one that fits is named, on the runtime the preset's base needs.
     expect(
@@ -1489,7 +1489,7 @@ describe("KF-134 ui init --template checks the runtime the base needs", () => {
         )
       ).code
     ).toBe(0)
-    // Without `requires`, the index behaves as it did before.
+    // Without `requires`, no base needs a runtime: ui-sdk goes on the Solid 1 template.
     const before = runtimeRegistry({ requires: false })
     const { code, text } = await fromTemplate(
       before,
@@ -1516,7 +1516,7 @@ describe("KF-134 ui init --template checks the runtime the base needs", () => {
   })
 })
 
-describe("KF-174 ui init --template adds the items a template's files import", () => {
+describe("ui init --template adds the items a template's files import", () => {
   /** A registry file's entry: its content and the hash the lockfile checks. */
   const entry = (file: string, type: string, content: string) => ({
     path: file,
@@ -1705,7 +1705,7 @@ describe("KF-174 ui init --template adds the items a template's files import", (
   })
 })
 
-describe("KF-180 ui init --template --with writes the files of a template's options", () => {
+describe("ui init --template --with writes the files of a template's options", () => {
   /** A single app whose archive declares a CI workflow and an editor's settings as options. */
   const OPTIONAL = {
     ...SINGLE,

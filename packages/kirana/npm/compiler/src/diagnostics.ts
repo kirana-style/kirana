@@ -20,7 +20,7 @@ export function parseDiagnostics(json: string): Diagnostic[] {
 /**
  * The last source asked about, as UTF-8, with the byte offset each of its lines starts at. A caller
  * places a module's diagnostics one after another, and walking the source to each one cost 7.8 s
- * for 1,567 warnings in a 6.6 MB module (KF-075).
+ * for 1,567 warnings in a 6.6 MB module.
  */
 let indexed: { source: string; bytes: Buffer; starts: number[] } | undefined
 
@@ -54,8 +54,8 @@ export function position(source: string, offset: number): string {
  * Diagnostics as the command line prints them (D-116), one report each: Oxc's graphical report, the
  * one oxlint prints, with the span underlined among the lines around it in a frame headed
  * `file:line:column`, then the help. `sourceOf` gives the text of a file a diagnostic names; the
- * engine reads each file once for all of its reports, as a module with thousands of warnings needs
- * (KF-075). `colour` adds ANSI colours, for a terminal that shows them: a host's warnings and errors
+ * engine reads each file once for all of its reports, as a module with thousands of warnings needs.
+ * `colour` adds ANSI colours, for a terminal that shows them: a host's warnings and errors
  * go without, since an overlay or a log shows them as written. A report has no blank line before
  * it and no line break after it.
  */

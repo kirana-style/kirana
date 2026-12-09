@@ -24,14 +24,14 @@ const gap = `${document.title.length % 3}px`
 const offset = css({ marginLeft: gap })
 const wide = css({ paddingInline: "8px" })
 
-/** Anchored only in the template (KF-088): the build fails if the compiler does not see it there. */
+/** Anchored only in the template: the build fails if the compiler does not see it there. */
 const scope = relation("probe-scope")
 const inScope = css({
   paddingBottom: { base: "0px", [scope.within("[data-scope]")]: "6px" },
 })
-/** A removal the badge's own merge applies to its state entry for the property (KF-089). */
+/** A removal the badge's own merge applies to its state entry for the property. */
 const plain = css({ paddingTop: { "*": null, base: "5px" } })
-/** Handed to an element by `props()` called in the template, not in the script (KF-096). */
+/** Handed to an element by `props()` called in the template, not in the script. */
 const handed = css({ paddingBottom: "8px" })
 </script>
 

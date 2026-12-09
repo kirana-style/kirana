@@ -5,8 +5,8 @@ import { render } from "@solidjs/web"
 /**
  * The probe the example runner reads back from the browser. Solid 2's JSX is its DOM runtime's:
  * `jsxImportSource: "@solidjs/web"` in tsconfig.json selects `jsx: "solid"`, so `sx` compiles to
- * `class`, and `@kirana-style/core/solid` types `sx` there, which the example's typecheck holds
- * (KF-127). The dynamic margin sends the probe through the runtime, which answers with `class` too.
+ * `class`, and `@kirana-style/core/solid` types `sx` there, which the example's typecheck holds.
+ * The dynamic margin sends the probe through the runtime, which answers with `class` too.
  */
 const styles = {
   probe: css({

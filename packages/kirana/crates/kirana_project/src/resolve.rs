@@ -14,12 +14,12 @@ use oxc_resolver::{FileSystem, FileSystemOs, ResolveError, ResolveOptions, Resol
 use crate::Project;
 use crate::path::{ModulePath, key};
 
-/// How many styles written out in full a session keeps (KF-059): a large application's distinct
+/// How many styles written out in full a session keeps: a large application's distinct
 /// literal styles fit, a long editing session's every keystroke does not.
 pub(crate) const STYLES: usize = 1 << 14;
 
 /// The directory of the Yarn Plug'n'Play manifest (`.pnp.cjs`) that governs `root`, the nearest one
-/// at or above it, when there is one (KF-157).
+/// at or above it, when there is one.
 pub(crate) fn plug_n_play(root: &Path) -> Option<PathBuf> {
     root.ancestors().find(|directory| directory.join(".pnp.cjs").is_file()).map(Path::to_path_buf)
 }
@@ -47,13 +47,13 @@ fn options(pnp: Option<&Path>) -> ResolveOptions {
     }
 }
 
-/// The project's resolver without tsconfigs, sharing its cache (KF-162).
+/// The project's resolver without tsconfigs, sharing its cache.
 pub(crate) fn untyped(resolver: &Resolver, pnp: Option<&Path>) -> Resolver {
     resolver.clone_with_options(ResolveOptions { tsconfig: None, ..options(pnp) })
 }
 
-/// Why a resolution failed, when it failed because a tsconfig could not be loaded (KF-162): one it
-/// extends that cannot be found, a file that cannot be read as one, a cycle of them. `tsconfig`
+/// Why a resolution failed, when it failed because a tsconfig could not be loaded: one it extends
+/// that cannot be found, a file that cannot be read as one, a cycle of them. `tsconfig`
 /// names the one that governs the importer.
 pub(crate) fn unread_tsconfig(error: &ResolveError, tsconfig: &str) -> Option<String> {
     match error {
@@ -68,11 +68,11 @@ pub(crate) fn unread_tsconfig(error: &ResolveError, tsconfig: &str) -> Option<St
     }
 }
 
-/// The project's file system under Yarn's Plug'n'Play (KF-157): a package resolves to a path inside
-/// a zip archive (`.yarn/cache/<package>.zip/node_modules/<name>/index.js`), or to a `__virtual__`
-/// path standing for one with its peer dependencies, which only a reader of Yarn's archives can
-/// open. Those paths are read through the resolver's own reader; every other path through the
-/// project's file system, as before.
+/// The project's file system under Yarn's Plug'n'Play: a package resolves to a path inside a zip
+/// archive (`.yarn/cache/<package>.zip/node_modules/<name>/index.js`), or to a `__virtual__` path
+/// standing for one with its peer dependencies, which only a reader of Yarn's archives can open.
+/// Those paths are read through the resolver's own reader; every other path through the project's
+/// file system.
 pub(crate) struct Archives {
     fs: Arc<dyn Fs>,
     archives: FileSystemOs,
@@ -98,7 +98,7 @@ impl Fs for Archives {
 #[derive(Debug, Default)]
 pub(crate) struct Exports {
     pub values: FxHashMap<String, Value>,
-    /// Exported components' own handle on the element they apply `sx` to, before it (KF-083).
+    /// Exported components' own handle on the element they apply `sx` to, before it.
     pub sx_roots: FxHashMap<String, kirana_ir::Handle>,
     pub stars: Vec<String>,
     /// Exported components that spread `sx`, unread, into an installed package: name → package.
@@ -107,7 +107,7 @@ pub(crate) struct Exports {
     /// (`Evaluator::top_level_loads`, D-118); `None` when its top level may act.
     pub loads: Option<Vec<String>>,
     /// Export → the token groups, as `(package, namespace)`, whose tokens its value carries: the
-    /// module's own, or ones it imported (KF-156).
+    /// module's own, or ones it imported.
     pub groups: FxHashMap<String, Vec<(String, String)>>,
 }
 
@@ -140,19 +140,18 @@ pub(crate) struct ModuleHost<'p> {
     missed: Cell<bool>,
     /// The exports this module's evaluation has read whole, by module: a second binding from the
     /// same module needs neither its checks nor its provenance again, since no file changes during
-    /// a transform (KF-082). Exports a cycle cut short are not kept, as the project does not keep
-    /// them either: each read evaluates them again (KF-038).
+    /// a transform. Exports a cycle cut short are not kept, as the project does not keep them
+    /// either: each read evaluates them again.
     exports: RefCell<FxHashMap<ModulePath, Arc<Exports>>>,
-    /// The `css()` values this evaluation kept (KF-059), put in the project's cache together when
-    /// it ends (`keep_styles`): one turn at the cache's write lock per module, not one per style.
-    /// By key, with the order each was kept in: every style of the module asks it, and a list
-    /// searched for each made a module of twenty thousand styles quadratic (KF-105).
+    /// The `css()` values this evaluation kept, put in the project's cache together when it ends
+    /// (`keep_styles`): one turn at the cache's write lock per module, not one per style. By key,
+    /// with the order each was kept in: every style of the module asks it, and a list searched for
+    /// each would make a module of twenty thousand styles quadratic.
     styles: RefCell<FxHashMap<String, (usize, Value)>>,
     /// The modules being transformed on this thread, this one last: one of them is never dropped
     /// from an import, so compiling what an import would load ends (D-118).
     compiling: Vec<PathBuf>,
-    /// The token groups, as `(package, namespace)`, the bindings this module imported carry
-    /// (KF-156).
+    /// The token groups, as `(package, namespace)`, the bindings this module imported carry.
     carried: RefCell<BTreeSet<(String, String)>>,
 }
 
@@ -271,7 +270,7 @@ impl<'p> ModuleHost<'p> {
     /// `(file, hash seen)` for every file read, directly or through re-exports, deduplicated.
     pub fn provenance(&self) -> Vec<(PathBuf, u64)> {
         // Deduplicated before sorting: a path compares component by component, and each import of
-        // a preset brings every file the preset reads (KF-060).
+        // a preset brings every file the preset reads.
         let mut seen = FxHashSet::default();
         let mut read: Vec<(PathBuf, u64)> =
             self.read.borrow().iter().filter(|(path, hash)| seen.insert((path.as_os_str(), *hash))).cloned().collect();
@@ -383,7 +382,7 @@ impl<'p> ModuleHost<'p> {
                     let before = nested.cycles.borrow().len();
                     let value = portable(&evaluator.export(&name));
                     // A value left unknown by a cycle closed while it was evaluated says so, however
-                    // far it travels: the module that reads it names the cycle (KF-038).
+                    // far it travels: the module that reads it names the cycle.
                     let value = match nested.cycles.borrow().get(before) {
                         Some(chain) => through_cycle(value, chain),
                         None => value,
@@ -406,7 +405,7 @@ impl<'p> ModuleHost<'p> {
         nested.keep_styles();
         // A group travels with the tokens of an export's value, whether the module declares it or
         // imported it: a barrel re-exporting a preset's groups carries each in its own export, so
-        // importing one of them never counts the others as in use (KF-156).
+        // importing one of them never counts the others as in use.
         let carried = nested.carried();
         let groups: Vec<(String, String)> = definitions
             .namespaces
@@ -429,7 +428,7 @@ impl<'p> ModuleHost<'p> {
         let provenance = nested.provenance();
         // A cycle that closed at this module leaves its exports as every importer sees them. One that
         // closed further up the stack cut a value this module read, which another starting point
-        // would have had in full: those exports stay this evaluation's own (KF-038).
+        // would have had in full: those exports stay this evaluation's own.
         self.cycles.borrow_mut().extend(nested.cycles.take());
         let missed = nested.missed.get();
         self.missed.set(self.missed.get() || missed);
@@ -474,7 +473,7 @@ impl Host for ModuleHost<'_> {
                 return Value::unknown("external module");
             }
             // Why the importer's tsconfig could not be read goes with it: its `paths` may be what
-            // was missing (KF-162).
+            // was missing.
             let from = match self.project.unread_tsconfig(from) {
                 Some(reason) => format!("{} ({reason}, so its paths are not read)", self.project.display_name(from)),
                 None => self.project.display_name(from),
@@ -489,7 +488,7 @@ impl Host for ModuleHost<'_> {
         }
         let Some(exports) = self.exports_of(&path) else { return Value::unknown("module could not be evaluated") };
         // The token groups the binding carries are in use here; a name found through `export *` is
-        // noted by the import of it that follows (KF-156).
+        // noted by the import of it that follows.
         match name {
             ImportName::Named(name) => self.carry(&exports, name),
             ImportName::Default => self.carry(&exports, "default"),

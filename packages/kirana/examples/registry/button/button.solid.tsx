@@ -1,4 +1,4 @@
-// `ParentProps`, which Solid 1 and Solid 2 both export: Solid 2's `JSX` is `@solidjs/web`'s (KF-129).
+// `ParentProps`, which Solid 1 and Solid 2 both export: Solid 2's `JSX` is `@solidjs/web`'s.
 import type { ParentProps } from "solid-js"
 
 import { IconPlaceholder } from "@/registry/lib/kit/icon-placeholder"

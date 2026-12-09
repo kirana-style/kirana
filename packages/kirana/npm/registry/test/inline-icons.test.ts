@@ -280,7 +280,7 @@ export declare class LucideDynamicIcon extends LucideIconBase {
 }
 `
 
-describe("KF-148 the icons @lucide/angular draws", () => {
+describe("the icons @lucide/angular draws", () => {
   it("reads each icon component its declarations export, by its selector, aliases too", () => {
     expect([...lucideAngularIcons(LUCIDE_ANGULAR_TYPES)].sort()).toEqual([
       "Loader2",
@@ -308,7 +308,7 @@ describe("KF-148 the icons @lucide/angular draws", () => {
   })
 })
 
-describe("KF-184 inlined icons read a few at a time, again after a failure, within a deadline", () => {
+describe("inlined icons read a few at a time, again after a failure, within a deadline", () => {
   const X = dataUrl("lucide", "XIcon")
   /** The message a promise rejects with; one that resolves fails the test. */
   const messageOf = (promise: Promise<unknown>) =>

@@ -1,18 +1,13 @@
 /**
- * Size and type budgets: what Kirana's output weighs and what its types cost, recorded in
- * `budgets/budgets.json`.
+ * Size and type budgets, recorded in `budgets/budgets.json`: each golden fixture's output,
+ * `packages/ui` and `packages/docs-ui` compiled module by module, the minified private runtime, and
+ * each `budgets/types/` project above the `empty` one. Every measure is deterministic, so the record
+ * changes only when the output or the types do. Run it with Node: Bun's zlib gives other sizes.
  *
  *   node scripts/budgets.ts            prints the measures and how they differ from the record
  *   node scripts/budgets.ts --update   rewrites the record
  *   node scripts/budgets.ts --check    fails when the record is out of date (CI)
  *   … --summary                        also writes the difference to $GITHUB_STEP_SUMMARY
- *
- * Every measure is deterministic (the compiler's output, zlib at fixed levels, TypeScript's
- * instantiation counts), so the record changes only when the output or the types do. The measures
- * are each golden fixture's output, `packages/ui` and `packages/docs-ui` compiled module by module,
- * the minified private runtime, and each `budgets/types/` project above the `empty` one.
- *
- * Run it with Node: Bun's zlib compresses the same bytes to a different size.
  */
 import { execFileSync } from "node:child_process"
 import {

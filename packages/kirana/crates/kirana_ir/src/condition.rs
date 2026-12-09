@@ -138,7 +138,7 @@ pub fn parse_condition_key(key: &str) -> Result<Vec<Condition>, ConditionError> 
 }
 
 /// A media or container query in one form, so that two spellings of one query are one condition and
-/// the later replaces the earlier, as a merge does, instead of tying with it on the ladder (KF-175):
+/// the later replaces the earlier, as a merge does, instead of tying with it on the ladder:
 /// whitespace collapsed; `(min-width: 40rem)` and `(max-width: 40rem)` in range syntax,
 /// `(width >= 40rem)` and `(width <= 40rem)`, as `@kirana-style/preset-scales` spells its breakpoints
 /// and the minified output writes every one; a range with its value first turned round
@@ -237,7 +237,7 @@ fn is_feature_name(text: &str) -> bool {
 }
 
 /// The selector a condition key under a `select` target writes after `&` (`"&:hover"` → `":hover"`):
-/// the state of the element carrying the style, said so (KF-149, D-098). It means what the key
+/// the state of the element carrying the style, said so (D-098). It means what the key
 /// without `&` means; only the `select-state-on-parent` info, which asks whether the target's state
 /// was meant, is not given. `&` joins the selector it is written before, so `"& :hover"` (a
 /// descendant in nested CSS) is not one.
@@ -591,10 +591,10 @@ pub fn unreachable_pair(set: &ConditionSet, declared: Declared<'_>) -> Option<(S
 pub struct Declared<'a> {
     /// Groups no two of which match one element at the same time (`conditions.exclusive`).
     pub groups: &'a [Vec<String>],
-    /// One vocabulary per library (`conditions.exclusiveAcross`, KF-015): a component is built on one
+    /// One vocabulary per library (`conditions.exclusiveAcross`): a component is built on one
     /// library, so two conditions that no vocabulary holds together never meet.
     pub across: &'a [Vec<String>],
-    /// Attributes the project's own components write (`conditions.ownAttributes`, KF-042): a key on
+    /// Attributes the project's own components write (`conditions.ownAttributes`): a key on
     /// one is the component's, not a vocabulary's, though a vocabulary names it too.
     pub own: &'a [String],
 }

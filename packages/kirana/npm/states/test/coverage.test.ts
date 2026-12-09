@@ -28,7 +28,7 @@ const zagReference = () =>
     )
   ) as Record<string, Record<string, Record<string, string>>>
 
-/** An Ark UI component's hook, and the machine it imports: Segment Group runs Radio Group's (KF-087). */
+/** An Ark UI component's hook, and the machine it imports: Segment Group runs Radio Group's. */
 function arkHook(components: string, folder: string) {
   const hook = path.join(components, folder, `use-${folder}.js`)
   const source = existsSync(hook) ? readFileSync(hook, "utf8") : ""
@@ -41,7 +41,7 @@ function arkHook(components: string, folder: string) {
 
 /**
  * Angular Primitives' code by `NgpName`, the directives and components it exports, what each one's
- * code reaches and a part's name within its component (KF-102).
+ * code reaches and a part's name within its component.
  */
 function angularCode() {
   const modules = path.join(packageOf("ng-primitives"), "fesm2022")
@@ -112,7 +112,7 @@ function angularCode() {
 /**
  * Each library's components that write a state, read more simply than the generator does (any
  * `data-*` attribute their files set that is not a part's name on its element), against the
- * vocabulary (KF-032): a component a library adds is not missed.
+ * vocabulary: a component a library adds is not missed.
  */
 describe("every component that writes a state has a vocabulary", () => {
   it("Bits UI", () => {
@@ -172,7 +172,7 @@ describe("every component that writes a state has a vocabulary", () => {
       const folder = component.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase()
       const { runs } = arkHook(components, folder)
       // `export { MenuCheckboxItem as CheckboxItem }`, from `./menu-checkbox-item.js`: a part whose
-      // module calls a getter the reference gives states (`getOptionItemProps`) has them (R3-FIX-27).
+      // module calls a getter the reference gives states (`getOptionItemProps`) has them.
       // `RootProvider` renders the root's element, under `Root`'s keys.
       const namespace = readFileSync(
         path.join(components, folder, `${folder}.js`),
@@ -219,7 +219,7 @@ describe("every component that writes a state has a vocabulary", () => {
     expect(missing).toEqual([])
   })
 
-  it("Reka UI, with every value its parts write in data-state (KF-115)", () => {
+  it("Reka UI, with every value its parts write in data-state", () => {
     const source = path.join(packageOf("reka-ui"), "src")
     const vocabulary = reka as unknown as Record<
       string,
@@ -279,7 +279,7 @@ describe("every component that writes a state has a vocabulary", () => {
     expect({ bare, lacking }).toEqual({ bare: [], lacking: [] })
   })
 
-  it("Angular Primitives, by the directives that bind a state (KF-099)", () => {
+  it("Angular Primitives, by the directives that bind a state", () => {
     const modules = path.join(packageOf("ng-primitives"), "fesm2022")
     // The entry points that hold the library's machinery rather than components.
     const machinery = new Set([
@@ -325,7 +325,7 @@ describe("every component that writes a state has a vocabulary", () => {
     expect(missing).toEqual([])
   })
 
-  it("Angular Primitives, every part it exports with what the code it composes binds (KF-102)", () => {
+  it("Angular Primitives, every part it exports with what the code it composes binds", () => {
     const { code, exported, reach, partOf } = angularCode()
     const binds = (name: string) =>
       [...reach(name)].some((reached) =>
@@ -359,7 +359,7 @@ describe("every component that writes a state has a vocabulary", () => {
     expect({ missing, short }).toEqual({ missing: [], short: [] })
   })
 
-  it("Angular Primitives, with the values of every state its types enumerate (KF-100)", () => {
+  it("Angular Primitives, with the values of every state its types enumerate", () => {
     const types = path.join(packageOf("ng-primitives"), "types")
     const declarations = readdirSync(types)
       .filter((file) => file.endsWith(".d.ts"))
@@ -404,7 +404,7 @@ describe("every component that writes a state has a vocabulary", () => {
     expect(presences).toEqual([])
   })
 
-  it("Angular Primitives, with the presence of a state also written with a value (KF-100)", () => {
+  it("Angular Primitives, with the presence of a state also written with a value", () => {
     const { modules } = angularCode()
     // A `dataBinding` that returns a literal on one branch and something else on the other
     // (`softDisabled() ? 'soft' : hardDisabled()`), which `dataBinding` writes empty when `true`.
@@ -439,7 +439,7 @@ describe("every component that writes a state has a vocabulary", () => {
     expect(lacking).toEqual([])
   })
 
-  it("Angular Primitives, every part a portal renders with what the portal writes (KF-102)", () => {
+  it("Angular Primitives, every part a portal renders with what the portal writes", () => {
     const { modules, code, exported, reach, partOf } = angularCode()
     const read = (entry: string) =>
       readFileSync(path.join(modules, `ng-primitives-${entry}.mjs`), "utf8")

@@ -141,7 +141,7 @@ export async function diagnose(
         ? `${path.relative(root, driver.configFile)}, prefix "${driver.prefix}"${configuredLibraries(driver).length ? `, libraries ${configuredLibraries(driver).join(", ")}` : ""}`
         : "no kirana.config: every key at its default"
       // Solid's JSX has no `className`: `sx` compiled as React's leaves every element without its
-      // classes, and the build says nothing (KF-132).
+      // classes, and the build says nothing.
       const react =
         setup.project.framework === "solid" &&
         driver.classAttribute === "className"

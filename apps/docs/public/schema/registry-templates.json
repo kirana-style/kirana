@@ -80,7 +80,7 @@
           },
           "options": {
             "type": "object",
-            "description": "The options its archive declares in `kirana-template.options`, which `init --template … --with <name>` writes (KF-180): listed here so a picker can offer them without reading the archive.",
+            "description": "The options its archive declares in `kirana-template.options`, which `init --template … --with <name>` writes: listed here so a picker can offer them without reading the archive.",
             "patternProperties": {
               "^[a-z0-9]+(-[a-z0-9]+)*$": {
                 "type": "object",

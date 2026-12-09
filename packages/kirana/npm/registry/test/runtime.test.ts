@@ -8,7 +8,7 @@ import {
 } from "../src/runtime.ts"
 import type { Index } from "../src/types.ts"
 
-describe("KF-134 runtimes", () => {
+describe("runtimes", () => {
   it("tells Solid 1 from Solid 2 by the packages a project lists, and nothing else", () => {
     expect(runtimeOf({ "@solidjs/web": "^2.0.3" }, "solid")).toBe("solid2")
     expect(runtimeOf({ "solid-js": "~2.1.0" }, "solid")).toBe("solid2")

@@ -7,7 +7,7 @@
 const SIMPLE = /^(?:\[[^[\]]+\]|:not\(\[[^[\]]+\]\))$/
 
 /**
- * One vocabulary per library, for `conditions.exclusiveAcross` (KF-015). A design system that writes
+ * One vocabulary per library, for `conditions.exclusiveAcross`. A design system that writes
  * each component's look once for several libraries spreads every library's key for a state
  * (`[data-starting-style]` and `[data-entering]` for a popup's first frame); a component is built on
  * one library, so two keys no single library sets never meet on an element, and the compiler stops
@@ -27,7 +27,7 @@ const SIMPLE = /^(?:\[[^[\]]+\]|:not\(\[[^[\]]+\]\))$/
  * Each vocabulary is every state selector its library's parts declare, sorted. A vocabulary is a
  * module of components (its capitalised exports) beside its `exclusive` groups, as this package's
  * vocabularies are, and as a library that publishes its own in that shape is
- * (`@kirana-ui/vocabulary/keys`, KF-119).
+ * (`@kirana-ui/vocabulary/keys`).
  */
 export function exclusiveAcross(
   ...vocabularies: readonly Record<string, unknown>[]
@@ -48,7 +48,7 @@ export function exclusiveAcross(
 
 /**
  * Both conditions a set of vocabularies gives the compiler, so a configuration lists the
- * vocabularies its components are built on rather than their pairs (KF-121): each vocabulary's
+ * vocabularies its components are built on rather than their pairs: each vocabulary's
  * `exclusive` groups once, and, from two vocabularies up, `exclusiveAcross`:
  *
  *   import * as baseUi from "@kirana-style/states/base-ui"

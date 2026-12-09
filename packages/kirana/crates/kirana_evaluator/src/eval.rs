@@ -29,7 +29,7 @@ const MAX_DEPTH: u32 = 64;
 /// Whether an expression is written out in full but for the bindings it reads: strings, numbers,
 /// `null`, and objects of them, under plain keys or computed ones written out the same way. A
 /// binding (`dark`), or a member of one read with written-out keys (`color.red[500]`, `space[4]`),
-/// adds the binding to `roots`, whose values the style cache compares (KF-082). No call, spread,
+/// adds the binding to `roots`, whose values the style cache compares. No call, spread,
 /// operator or template expression: what those evaluate to depends on more than the bindings.
 fn written_out<'e, 'a>(expression: &'e Expression<'a>, roots: &mut Vec<&'e IdentifierReference<'a>>) -> bool {
     match expression {
@@ -47,7 +47,6 @@ fn written_out<'e, 'a>(expression: &'e Expression<'a>, roots: &mut Vec<&'e Ident
             bound_read(&member.object, roots) && written_out(&member.expression, roots)
         }
         Expression::ObjectExpression(object) => object.properties.iter().all(|property| match property {
-            // oxc 0.161 gives methods, getters and setters a variant of their own.
             ObjectPropertyKind::ObjectProperty(property) => {
                 let key = match &property.key {
                     PropertyKey::StaticIdentifier(_)
@@ -86,7 +85,7 @@ fn same(bound: &Value, kept: &Value) -> bool {
 const LONE_SURROGATE: &str = "a string with a lone surrogate";
 
 /// Why an import is not evaluated: `import type` and `import { type … }` name a type, which erases
-/// at runtime and holds no value, so following it would only make import cycles (KF-038).
+/// at runtime and holds no value, so following it would only make import cycles.
 const TYPE_ONLY: &str = "a type-only import";
 
 /// A template's text between expressions, as cooked: none when it holds a lone surrogate. Only a
@@ -95,7 +94,6 @@ fn quasi_text<'s>(quasi: &TemplateElement<'s>) -> Option<&'s str> {
     quasi.value.cooked.and_then(|cooked| cooked.as_str())
 }
 
-/// A byte span as the IR stores it.
 /// The reason prefixes of an object with a key, or a spread, decided at runtime ([`RuntimePart`]).
 pub(crate) const DYNAMIC_KEY: &str = "dynamic key@";
 pub(crate) const DYNAMIC_SPREAD: &str = "dynamic spread@";
@@ -133,27 +131,27 @@ impl<'r> RuntimePart<'r> {
     }
 }
 
+/// A byte span as the IR stores it.
 pub(crate) fn sp(span: oxc_span::Span) -> (u32, u32) {
     (span.start, span.end)
 }
 
 /// The reason prefix of a function the compiler cannot fold but can see only ever builds a plain
-/// object, every `return` an object literal; what stopped it follows. A call of it is not a handle
-/// (KF-085).
+/// object, every `return` an object literal; what stopped it follows. A call of it is not a handle.
 const OBJECT_FUNCTION: &str = "a function that builds an object: ";
 
 /// A call that can only build a plain object at runtime: the callee as written, and for a helper
-/// of the project's own, where the compiler stopped folding it (KF-085).
+/// of the project's own, where the compiler stopped folding it.
 #[derive(Clone)]
 pub(crate) struct PlainObject {
     pub builder: Arc<str>,
     pub stopped_at: Option<Arc<str>>,
 }
 
-/// Key address → (the key, kept alive so the address stays its own; its span).
 /// A report made once per key in a module: its index among the diagnostics and every place it came up.
 type Repeated = FxHashMap<(Code, String), (usize, Vec<(u32, u32)>)>;
 
+/// Key address → (the key, kept alive so the address stays its own; its span).
 type KeySpans = FxHashMap<usize, (Arc<str>, (u32, u32))>;
 
 /// String address → (the string, kept alive as in [`KeySpans`]; the template's parts).
@@ -168,19 +166,19 @@ pub struct Evaluator<'p, 'a, 'c> {
     /// every atom value.
     pub(crate) markers: [(String, char); 5],
     symbols: RefCell<FxHashMap<SymbolId, Option<Value>>>,
-    /// The attributes the `css()` call being compiled claims through `own()` handles (KF-044).
+    /// The attributes the `css()` call being compiled claims through `own()` handles.
     pub(crate) claimed: RefCell<Vec<String>>,
     /// Whether each evaluated binding's value is static: an imported token object can hold a whole
-    /// palette, and every read of it asked again (KF-060).
+    /// palette, which every read would otherwise walk again.
     statics: RefCell<FxHashMap<SymbolId, bool>>,
     calls: RefCell<FxHashMap<(u32, u32), Value>>,
     /// Calls that can only return a plain object at runtime (`Object.fromEntries()`, a helper whose
     /// every `return` is an object literal), by span. Such a value is a runtime value like any
     /// other, except where a style handle is expected: no merge can apply an object, so it is
-    /// reported there (KF-010, KF-085).
+    /// reported there.
     pub(crate) plain_objects: RefCell<FxHashMap<(u32, u32), PlainObject>>,
     /// The member a pure function's body last failed to read (`.split` on a string): where a call
-    /// that cannot be folded stopped, for its report (KF-085).
+    /// that cannot be folded stopped, for its report.
     stopped: RefCell<Option<Arc<str>>>,
     /// Bindings of an object whose key, or a spread in it, is decided at runtime, by the span of each
     /// read, with the reason it is not a style. A read is a runtime value like any other, except
@@ -189,13 +187,13 @@ pub struct Evaluator<'p, 'a, 'c> {
     pub(crate) runtime_objects: RefCell<FxHashMap<(u32, u32), Arc<str>>>,
     diagnostics: RefCell<Vec<Diagnostic>>,
     /// Reports made, a repeat that only counts (`report_repeated`) included: a style that reported
-    /// anything is never answered from the session (KF-059).
+    /// anything is never answered from the session.
     reports: Cell<usize>,
     /// Texts found naming a definition by its emitted name (`var(--kv…)`, a keyframes name):
     /// compiled through one, a style depends on what that definition declares now, so it is never
-    /// answered from the session either (KF-082).
+    /// answered from the session either.
     pub(crate) named: Cell<usize>,
-    /// A report made once per key in the module (KF-093): the diagnostic's index and the places of
+    /// A report made once per key in the module: the diagnostic's index and the places of
     /// every occurrence.
     repeated: RefCell<Repeated>,
     pub(crate) definitions: RefCell<Definitions>,
@@ -206,12 +204,12 @@ pub struct Evaluator<'p, 'a, 'c> {
     /// a clone, so an address is never reused while the table lives.
     key_spans: RefCell<KeySpans>,
     /// The template literals of this module that read a token, by the address of the string they
-    /// evaluate to, so an entry can say which tokens its value reads although the value is text
-    /// (KF-027). A string built in another module reads as its text.
+    /// evaluate to, so an entry can say which tokens its value reads although the value is text.
+    /// A string built in another module reads as its text.
     templates: RefCell<Templates>,
     /// The style-object keys from the top of the object being built down to the current value.
     path: RefCell<Vec<Key>>,
-    /// How deep the evaluation runs [`Evaluator::quietly`]: for a value no style reads (KF-045).
+    /// How deep the evaluation runs [`Evaluator::quietly`]: for a value no style reads.
     quiet: Cell<u32>,
     /// The `unresolved-import` and `import-cycle` reports the quiet evaluation has held back.
     held: RefCell<Vec<Held>>,
@@ -288,7 +286,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
 
     /// Evaluates for the transform's own questions (is this name an API, a relation?), not for a
     /// style. A value no style reads compiles as a runtime value, which is right for it, so an
-    /// unresolved import or an import cycle it depends on is not reported (KF-045).
+    /// unresolved import or an import cycle it depends on is not reported.
     pub fn quietly<T>(&self, evaluate: impl FnOnce() -> T) -> T {
         let start = self.held.borrow().len();
         self.quiet.set(self.quiet.get() + 1);
@@ -300,8 +298,8 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
     }
 
     /// The value of a `css()` or `recipe()` call whose arguments are written out in full, from the
-    /// session when the same source compiled before (KF-059): such a style compiles the same
-    /// wherever it is written. Arguments may read bindings (`color.red[500]`, KF-082): the cache
+    /// session when the same source compiled before: such a style compiles the same wherever it
+    /// is written. Arguments may read bindings (`color.red[500]`): the cache
     /// keeps the values they held and compiles again when one differs. Each binding is read here
     /// either way, so an import still makes its module a dependency of this one. A call that
     /// reports anything, or names a token or rule by its emitted name in its source or in a value
@@ -416,7 +414,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
         self.ctx
     }
 
-    /// Reports a diagnostic once per `key` in the module, at its first place (KF-093): every later
+    /// Reports a diagnostic once per `key` in the module, at its first place: every later
     /// place only raises the count `message` is written with.
     pub(crate) fn report_repeated(
         &self,
@@ -441,7 +439,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
         self.diagnostics.borrow_mut()[*index].message = message(places.len());
     }
 
-    /// Reports a diagnostic once per code and span.
+    /// Reports a diagnostic once per code, span and message.
     pub fn report(&self, code: Code, span: (u32, u32), message: impl Into<String>, help: Option<&str>) {
         self.reports.set(self.reports.get() + 1);
         let mut diagnostic = Diagnostic::new(code, self.ctx.file, Span::new(span.0, span.1), message);
@@ -629,8 +627,8 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                                     Key::Str(Arc::from(number_to_string(literal.value)))
                                 }
                                 key if key.is_computed() => match self.eval(key.to_expression()) {
-                                    // A key whose own problem was reported, as a refused `select` target is
-                                    // (KF-079), is not a `dynamic-key` as well.
+                                    // A key whose own problem was reported, as a refused `select` target is,
+                                    // is not a `dynamic-key` as well.
                                     Value::Unknown(reason) if &*reason == crate::helpers::REPORTED => {
                                         return Value::unknown(crate::helpers::REPORTED);
                                     }
@@ -699,7 +697,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                     }));
                 }
                 // The right side may be the value at runtime: what it depends on is read too, and
-                // reported (KF-045).
+                // reported.
                 self.eval(&logical.right);
                 open()
             }
@@ -820,7 +818,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
     }
 
     /// For an element named by a component imported from project source: the component's name and
-    /// the handle its own styles give the element it applies `sx` to (KF-083).
+    /// the handle its own styles give the element it applies `sx` to.
     pub fn sx_root_of(&self, identifier: &IdentifierReference<'a>) -> Option<(String, kirana_ir::Handle)> {
         let (specifier, name) = self.import_of(identifier)?;
         let root = self.host.sx_root(self.ctx.path, specifier, &name)?;
@@ -931,7 +929,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
 
     /// Reports a value cut short by an import cycle once per module and cycle: the module that
     /// closes it reads the other half before it is evaluated, so the value compiles as a runtime
-    /// value whatever it holds (KF-038).
+    /// value whatever it holds.
     fn report_cycle(&self, name: &str, chain: &str, span: (u32, u32)) {
         if self.hold(Code::ImportCycle, name, chain, span) {
             return;
@@ -1159,7 +1157,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                     .collect();
                 let applied = arguments.as_ref().and_then(|arguments| apply(descriptor, arguments, self, span));
                 applied.unwrap_or_else(|| {
-                    // A helper whose result is an object literal builds a plain object (KF-085).
+                    // A helper whose result is an object literal builds a plain object.
                     if let Expr::Object(properties) = &descriptor.body {
                         let stopped_at = match &arguments {
                             Some(arguments) => self.stopped_at(descriptor, properties, arguments, span),
@@ -1188,7 +1186,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
 
     /// Where lowering stopped, when `callee` names a function, of this module or imported, that the
     /// compiler cannot fold and that only ever builds an object. A read of the name is a runtime
-    /// value, so the binding's own value is asked (KF-085).
+    /// value, so the binding's own value is asked.
     fn object_function(&self, callee: &Expression<'a>) -> Option<String> {
         let Expression::Identifier(identifier) = callee.without_parentheses() else { return None };
         match self.symbol_value(self.symbol_of(identifier)?) {
@@ -1198,7 +1196,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
     }
 
     /// Records `call`, of a helper that builds an object, as a plain object: by the callee as
-    /// written, with where folding it stopped (KF-085).
+    /// written, with where folding it stopped.
     fn plain_object(&self, call: &oxc_ast::ast::CallExpression<'a>, stopped_at: Option<String>) {
         let callee = call.callee.span();
         let builder = format!("{}()", &self.parsed.source[callee.start as usize..callee.end as usize]);
@@ -1209,7 +1207,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
 
     /// Where a helper whose result is an object literal stopped folding at a call with static
     /// arguments: an argument too many, a default, or the first property whose value does not fold,
-    /// with the member it could not read there (KF-085).
+    /// with the member it could not read there.
     fn stopped_at(
         &self,
         descriptor: &Descriptor,
@@ -1302,7 +1300,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
 
     /// A function as a descriptor the evaluator can apply. One it cannot lower is unknown; when it
     /// only ever builds an object (`objects`), the reason says where lowering stopped, so a call of
-    /// it where a handle is expected is reported rather than merged at runtime (KF-085).
+    /// it where a handle is expected is reported rather than merged at runtime.
     fn lower_function(
         &self,
         params: &[oxc_ast::ast::FormalParameter<'a>],
@@ -1323,7 +1321,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
         if has_rest {
             return stop("its rest parameter");
         }
-        // A default reads the function's scope, the parameters before it included (KF-040).
+        // A default reads the function's scope, the parameters before it included.
         let mut defaults = Vec::new();
         for (index, param) in params.iter().enumerate() {
             if let Some(initializer) = &param.initializer {
@@ -1337,7 +1335,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
         }
     }
 
-    /// The first property of an object literal whose value does not lower, for a report (KF-085).
+    /// The first property of an object literal whose value does not lower, for a report.
     fn unlowered(&self, body: &Expression<'a>, params: &[Option<SymbolId>]) -> String {
         for property in object_expression(body).into_iter().flat_map(|object| &object.properties) {
             if let ObjectPropertyKind::ObjectProperty(property) = property
@@ -1453,8 +1451,8 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
         })
     }
 
-    /// A call in a function's body: `Object.entries(…)` and its kin, `array.map(callback)` (KF-053),
-    /// or a call of another function.
+    /// A call in a function's body: `Object.entries(…)` and its kin, `array.map(callback)`, or a
+    /// call of another function.
     fn lower_call(&self, call: &oxc_ast::ast::CallExpression<'a>, params: &[Option<SymbolId>]) -> Option<Expr> {
         let arguments: Vec<&Expression<'a>> = call
             .arguments
@@ -1579,7 +1577,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                         .map(|specifier| export_name(&specifier.exported)),
                 ),
                 // `export type { … } from` names types: evaluating them would import the module for
-                // nothing, and close a cycle the runtime never has (KF-038).
+                // nothing, and close a cycle the runtime never has.
                 Statement::ExportFromDeclaration(export) if !export.export_kind.is_type() => names.extend(
                     export
                         .specifiers
@@ -1721,7 +1719,7 @@ fn object_expression<'a, 'b>(expression: &'b Expression<'a>) -> Option<&'b Objec
 }
 
 /// Whether a function body returns, and every `return` outside the functions nested in it hands
-/// back an object literal: such a function only ever builds a plain object, never a handle (KF-085).
+/// back an object literal: such a function only ever builds a plain object, never a handle.
 fn returns_objects(body: &FunctionBody<'_>) -> bool {
     #[derive(Default)]
     struct Returns {
@@ -1807,7 +1805,7 @@ const STATIC: &str = "applied values are static";
 
 /// An object read as a token group: each token in it under its own name (`space[8]` is `space.8`).
 /// An object that only holds tokens under other keys (`{ base: space[8] }`) is a plain object, and
-/// reading a key it lacks is `undefined` (KF-039).
+/// reading a key it lacks is `undefined`.
 fn token_group(entries: &[(Key, Value)]) -> bool {
     let mut tokens = entries.iter().filter_map(|(key, value)| match value {
         Value::Token(token) => Some((key, token)),
@@ -1848,7 +1846,7 @@ pub(crate) fn apply(
                 let key = ops::to_string(&run(property, arguments)?)?;
                 let found = evaluator.member(&object, &key, span);
                 if !found.is_static() {
-                    // Where a call stopped, should it be reported (KF-085).
+                    // Where a call stopped, should it be reported.
                     evaluator.stopped.replace(Some(Arc::from(key)));
                     return None;
                 }
@@ -1928,8 +1926,8 @@ pub(crate) fn apply(
     run(&descriptor.body, &arguments, evaluator, span)
 }
 
-/// Runs `Object.entries`, `keys`, `values` or `fromEntries` on a static value (KF-053). A key reads
-/// back as the value it was written with, so a condition key stays a condition.
+/// Runs `Object.entries`, `keys`, `values` or `fromEntries` on a static value. A key reads back as
+/// the value it was written with, so a condition key stays a condition.
 fn run_builtin(builtin: Builtin, value: Value) -> Option<Value> {
     let key_value = |key: &Key| match key {
         Key::Str(text) => Value::Str(text.clone()),

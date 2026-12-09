@@ -162,14 +162,13 @@ export function dataUrl(
   }
 }
 
-/** A text over the network, or why it could not be read; `undefined` when it is not there (404). */
-/** How many times an icon's request is made before the install fails (KF-184). */
+/** How many times an icon's request is made before the install fails. */
 export const ATTEMPTS = 3
 
-/** How many icon requests run at once (KF-184): a page of icons is not 35 connections at a time. */
+/** How many icon requests run at once: a page of icons is not 35 connections at a time. */
 export const AT_ONCE = 8
 
-/** The first wait before a failed request is made again, doubled after each (KF-184). */
+/** The first wait before a failed request is made again, doubled after each. */
 const RETRY_DELAY = 500
 
 /**
@@ -199,7 +198,7 @@ const aborted = (signal: AbortSignal) =>
   )
 
 /**
- * One request for `url`, its answer and its body within one deadline (KF-184): the body is raced
+ * One request for `url`, its answer and its body within one deadline: the body is raced
  * against it too, so a body that stops arriving fails as a request that never answers does, whatever
  * the `fetch` does with its signal once the headers are in.
  */
@@ -234,8 +233,9 @@ async function once(
 
 /**
  * The text at `url`, made again after a network error, a timeout, a 429 or a 5xx, up to `ATTEMPTS`
- * times with a growing wait (KF-184): one dropped request among a page of icons failed a whole
- * install. A 404 is an answer, never made again.
+ * times with a growing wait, so that one dropped request among a page of icons does not fail the
+ * install. A 404 is an answer, never made again: `undefined` where `missing` is `"optional"`, else a
+ * `RegistryError`.
  */
 async function text(url: string, io: Io): Promise<string>
 async function text(
@@ -259,7 +259,7 @@ async function text(url: string, io: Io, missing?: "optional") {
   }
 }
 
-/** Runs `task` on every one of `items`, at most `AT_ONCE` at a time (KF-184). */
+/** Runs `task` on every one of `items`, at most `AT_ONCE` at a time. */
 async function atMost<T>(
   items: readonly T[],
   task: (item: T) => Promise<void>
@@ -289,7 +289,7 @@ export function hugeiconAliases(index: string): Map<string, string> {
 
 /**
  * `@lucide/angular`, at the version whose exports a placeholder's Lucide names are checked against
- * on Angular (KF-148): an icon it has is its component, one it lacks is drawn inline.
+ * on Angular: an icon it has is its component, one it lacks is drawn inline.
  */
 export const LUCIDE_ANGULAR = "@lucide/angular@1.83.0"
 

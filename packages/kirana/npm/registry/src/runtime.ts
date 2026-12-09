@@ -1,10 +1,10 @@
 /**
- * Runtimes (KF-134): a major of a framework that only some templates and bases run on, as Solid 2
+ * Runtimes: a major of a framework that only some templates and bases run on, as Solid 2
  * beside Solid 1. A registry names them by its own names: a template's `runtime` in its templates
  * index, and the runtime each base needs in its index's `requires`, per framework. A template or a
  * base that names none is on the framework's default. `ui init --template` refuses a template on
  * another runtime than the base it would get needs, and `ui add` and `ui init` a project on another,
- * each only where both are known: an index without `requires` installs as before.
+ * each only where both are known: an index without `requires` installs with no runtime check.
  */
 import { frameworkOf } from "./project.ts"
 import type { Framework, Index, TemplateEntry } from "./types.ts"
@@ -27,7 +27,7 @@ export const runtimeLabel = (framework: Framework, key: string): string =>
 
 /**
  * A project's runtime, or a template's, from the packages it lists: on Solid, Solid 2 where it lists
- * Solid 2's DOM runtime, `@solidjs/web` (KF-129), or a `solid-js` range from 2 on, and Solid 1 for a
+ * Solid 2's DOM runtime, `@solidjs/web`, or a `solid-js` range from 2 on, and Solid 1 for a
  * range below. Undefined where they do not say: another framework, or a range without a number
  * (`catalog:`, `latest`).
  */

@@ -13,14 +13,10 @@ import { shadow, spacing } from "./tokens"
 import { fontFamily, fontSize, fontWeight, lineHeight } from "./typography"
 
 /**
- * The site's chart: kirana.style's own, ahead of the registry's `chart` (it adds `chartTheme`,
- * `chartTooltip`, the springs of `motion` and the tooltip's `rows`), kept here until the registry
- * has them (UF-014).
- *
- * Charts on TanStack Charts, with shadcn's chart API around them. A chart is a definition
- * (`defineChart`) passed to `ChartContainer`; its SVG renders on the server, so a prerendered page
- * shows it before any script runs. Series colours are custom properties on the container,
- * `--color-<key>`, so a mark reads `fill: "var(--color-desktop)"`.
+ * The site's chart, ahead of the registry's `chart`: it adds `chartTheme`, `chartTooltip`, the
+ * springs of `motion` and the tooltip's `rows`, and stays here until the registry has them. A chart
+ * is a TanStack Charts definition (`defineChart`) passed to `ChartContainer`, whose SVG renders on
+ * the server; series colours are custom properties on it (`fill: "var(--color-desktop)"`).
  */
 
 const THEMES = ["light", "dark"] as const

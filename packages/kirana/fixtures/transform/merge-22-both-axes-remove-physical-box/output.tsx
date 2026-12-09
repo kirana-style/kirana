@@ -2,7 +2,7 @@
 
 // A component pads its box per breakpoint, and a caller clears both axes: together they hold the
 // box's four sides, so the component's `padding` goes too and cannot outrank the caller at a wider
-// screen (KF-076).
+// screen.
 const empty = "k0_MKOQ k0-0w85_n6h8"
 const over = "k0*_ k2*_ k3*_ k4*_ k1*_ kS*_ kT*_ kU*_ kS_n4P8 kP*_ kQ*_ kR*_ kP_n4P8"
 

@@ -3,7 +3,7 @@
  * placed as installing it now would write it, and each file compared by the lockfile's two hashes,
  * the registry's content (`source`) and what was written (`written`), so a registry's change is told
  * from the project's own edit, and by its code's (`code`), so a file the project only reformatted is
- * told from one it changed (KF-136). `ui outdated`, `ui diff`, `ui update` and `ui remove` read it.
+ * told from one it changed. `ui outdated`, `ui diff`, `ui update` and `ui remove` read it.
  */
 import { existsSync, readFileSync } from "node:fs"
 
@@ -29,7 +29,7 @@ export type FileStatus = {
   /** `added`: the registry has it now, the install did not write it; `removed`: the other way. */
   registry: "same" | "changed" | "added" | "removed"
   /**
-   * `reformatted`: the project's formatter rewrote it, its code as installed (KF-136); `missing`:
+   * `reformatted`: the project's formatter rewrote it, its code as installed; `missing`:
    * the project no longer has it.
    */
   project: "same" | "reformatted" | "changed" | "missing"
@@ -157,7 +157,7 @@ export async function statusOf(
 
 /**
  * The project's side of a file: its content, and whether it still is what was written, only
- * reformatted (KF-136), or changed. `installed` is what installing it now writes, which a lockfile
+ * reformatted, or changed. `installed` is what installing it now writes, which a lockfile
  * without `code` hashes compares with when it is exactly what was written.
  */
 function projectSide(
@@ -267,7 +267,7 @@ export async function runDiff(
   }
   for (const status of statuses)
     for (const file of status.files) {
-      // A file the project only reformatted is the same code (KF-136).
+      // A file the project only reformatted is the same code.
       if (
         file.registry === "same" &&
         file.project !== "changed" &&

@@ -3,7 +3,7 @@ import { css, defineTokens, recipe } from "@kirana-style/core"
 const space = defineTokens("space", { 8: "2rem", 9: "2.25rem" })
 const colors = defineTokens("colors", { ring: "blue" }, { variable: true })
 
-// An optional value: a key the object lacks reads as `undefined`, whatever it holds (KF-039).
+// An optional value: a key the object lacks reads as `undefined`, whatever it holds.
 const pick = (value: { base: string; mira?: string }) => ({
   base: value.base,
   ...(value.mira ? { ":hover": value.mira } : {}),
@@ -13,7 +13,7 @@ const has = (value: { base: string; mira?: string }) => ("mira" in value ? value
 // A token compared with a string, and with itself.
 const ring = (color: string) => (color === "none" ? "none" : `0 0 0 2px ${color}`)
 const same = (a: string, b: string) => (a === b ? "1px" : "2px")
-// A default parameter, read when the argument is absent (KF-040), and one reading the parameter
+// A default parameter, read when the argument is absent, and one reading the parameter
 // before it.
 const shadow = (color: string, later = `0 0 0 1px ${color}`) => ({ base: `0 0 0 3px ${color}`, ":hover": later })
 const inset = (size = "1px", edge = `${size} solid`) => edge

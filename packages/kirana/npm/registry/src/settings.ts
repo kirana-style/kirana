@@ -3,7 +3,7 @@
  * or above the working directory, read with the compiler's own loader and checked against
  * `SETTINGS_SCHEMA` before anything is fetched, with the `@kirana` registry built in. An app whose
  * `ui.workspace` names a package of its workspace reads that package's settings instead: the
- * package is the project `ui` installs into (KF-108, D-129).
+ * package is the project `ui` installs into (D-129).
  */
 import path from "node:path"
 
@@ -73,7 +73,7 @@ export type Settings = {
   iconLibrary: IconLibrary
   /** `ui.design`: the design system's axis values the project uses, none by default. */
   design: Readonly<Record<string, string>>
-  /** `ui.allDesigns`: style modules and design files as written, every design kept (KF-080). */
+  /** `ui.allDesigns`: style modules and design files as written, every design kept. */
   allDesigns?: true
   /** The defaults, with `ui.aliases` over them. */
   aliases: Readonly<Partial<Record<AliasedType, string>>>

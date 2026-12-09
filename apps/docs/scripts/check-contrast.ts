@@ -1,20 +1,11 @@
 /**
- * Fails when a colour pair the site sets text in falls below WCAG AA.
- *
- * The tokens are Kirana `defineTokens` groups, which only exist once compiled, so this reads their
- * source: every `light-dark(oklch(…), oklch(…))` pair in the theme (Kirana UI's neutral theme in
- * `packages/ui/src/lib/kirana/neutral.ts`, under the page's own colours in `kit/bloom.ts`) and in
- * the scene hues (`packages/docs-ui/src/accent.ts`). Each pair is measured in both schemes:
- *
- *   text        foreground and muted text on the background, a card and a muted surface   4.5 : 1
- *   hues        every scene hue as text on the same three surfaces                         4.5 : 1
- *   on a hue    the background colour drawn on a hue (a keycap's glyph, `accent.on`)       4.5 : 1
- *   primary     the primary button's label                                                 4.5 : 1
- *   code panes  the text, muted text and line numbers of the site's code panes (`EDITOR` in
- *               `editor-window.tsx`) and of its VS Code window (`CHROME`), on their
- *               backgrounds and bars, in the one scheme they have                       4.5 : 1
- *
- * The VS Code window's line numbers are VS Code's own (GitHub Dark), and are not checked.
+ * Fails when a colour pair the site sets text in falls below WCAG AA (4.5 : 1), in both schemes.
+ * The tokens only exist once compiled, so this reads every `light-dark(oklch(…), oklch(…))` pair
+ * from source: Kirana UI's neutral theme (`packages/ui/src/lib/kirana/neutral.ts`) under Bloom's
+ * colours (`kit/bloom.ts`), and the hues (`packages/docs-ui/src/accent.ts`). It measures text and
+ * muted text on the background, a card and a muted surface, each hue as text on them, `accent.on`
+ * on each hue, the primary button's label, and the site's code panes (`EDITOR` and `CHROME` in
+ * `editor-window.tsx`) in the one scheme they have.
  *
  *   bun scripts/check-contrast.ts          (add --table to print every pair)
  */

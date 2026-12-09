@@ -2,11 +2,9 @@
  * Accents: the one colour a subtree is tinted with (a page, a docs tab, a homepage door). A
  * wrapper assigns the variable token `accent.base` (`sx={accents.forest}`) and everything inside
  * reads it. Shades are mixed where they are used, with `tint()`: a default resolves on `:root`, so
- * a shade written there would ignore the wrapper. Each hue is a `light-dark()` pair readable as
- * text in both schemes (`scripts/check-contrast.ts` in apps/docs measures them); which page wears
- * which is `apps/docs/src/brand/scenes.ts`.
- * A site without hues (Kirana UI's, whose docs follow shadcn/ui's) gives every page and tab
- * `neutral`, the design's foreground.
+ * a shade written there would ignore the wrapper. Every named hue is Bloom's blue (`tone.blue`),
+ * which `scripts/check-contrast.ts` in apps/docs measures; `apps/docs/src/brand/scenes.ts` names
+ * the hue each page wears. A site without hues (Kirana UI's) gives everything `neutral`.
  */
 import { css, defineTokens } from "@kirana-style/core"
 import type { StyleHandle } from "@kirana-style/core"
@@ -34,28 +32,18 @@ export function tint(percent: number): string {
 export const PALETTE = {
   /** No hue: the ink itself. */
   neutral: theme.foreground,
-  /** Forest on the ridges, the master scene. */
   forest: "light-dark(oklch(0.52 0.21 268), oklch(0.76 0.13 266))",
-  /** Tea rows and grass in the morning. */
   tea: "light-dark(oklch(0.52 0.21 268), oklch(0.76 0.13 266))",
-  /** The pale sulphur water of a crater. */
   crater: "light-dark(oklch(0.52 0.21 268), oklch(0.76 0.13 266))",
-  /** A lake under a clear sky. */
   lake: "light-dark(oklch(0.52 0.21 268), oklch(0.76 0.13 266))",
-  /** Clay roof tiles. */
   terracotta: "light-dark(oklch(0.52 0.21 268), oklch(0.76 0.13 266))",
-  /** Lime-washed walls in evening light, and ripe fields. */
   ochre: "light-dark(oklch(0.52 0.21 268), oklch(0.76 0.13 266))",
-  /** The sky over a city after sunset. */
   dusk: "light-dark(oklch(0.52 0.21 268), oklch(0.76 0.13 266))",
 } as const
 
 export type AccentName = keyof typeof PALETTE
 
-/**
- * The sun: the gold light every landscape shares, the brand's one constant accent. A fill only,
- * never text: the light sweeping through a scene's pixels, a live wire's spark, text selection.
- */
+/** A fill only, never text: a live signal's dot, the light under a figure's card. */
 export const SUN = {
   sun: "light-dark(oklch(0.52 0.21 268), oklch(0.76 0.13 266))",
 } as const

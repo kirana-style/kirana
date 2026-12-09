@@ -1,14 +1,9 @@
 /**
  * `<!-- ::start:primitive-demo demo="dialog" source="https://…" -->` … `<!-- ::end:primitive-demo -->`:
- * one card for a primitive's example. The component is drawn live in a frame; under it, a bar
- * chooses the framework whose code is read and the styling (CSS Modules, Kirana, Tailwind, or
- * Raw, the browser's own look); then that choice's files as tabs over the one that is read,
- * with its copy button, and the code can be put away.
- *
- * The block's content is the code itself, one fenced block a file, its title saying whose it
- * is: `React · CSS Modules · demo.tsx`, `Vue · Example · Demo.vue`. The frame is a page of the
- * primitives' preview app (`/preview/primitives/?demo=…&style=…`), which loads that one styling's
- * stylesheet and no other.
+ * one card for a primitive's example: the component live in a frame of the primitives' preview app
+ * (`/preview/primitives/?demo=…&style=…`), a bar choosing the framework and the styling, then that
+ * choice's files as tabs. The content is one fenced block a file, its title saying whose it is:
+ * `React · CSS Modules · demo.tsx`.
  */
 import { Children, isValidElement, useEffect, useState } from "react"
 import { css } from "@kirana-style/core"

@@ -24,8 +24,6 @@ const previews: Record<string, React.ComponentType> = Object.fromEntries(
 )
 
 const styles = {
-  // The code block's frame: a muted card holding the tabs, and one rounded
-  // panel inside it for whatever the chosen tab shows.
   root: css({
     marginBlockEnd: spacing[6],
   }),

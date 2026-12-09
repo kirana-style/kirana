@@ -6,7 +6,7 @@ export const theme = defineTokens(
   { variable: true },
 )
 // Built from `theme`: each mixes where it is declared, so a theme lower down that sets `primary`
-// leaves them the page's unless it declares them again (KF-177).
+// leaves them the page's unless it declares them again.
 export const alpha = defineTokens(
   "alpha",
   {

@@ -3,8 +3,9 @@
 //!
 //! Class strings are lowered through `kirana_utility` and rendered as source, so the object compiles
 //! to the same atoms as the class string it replaces, but for a composition an element alone can
-//! resolve (`Walker::resolve_layers`). Relations, contextual targets and `dark:` are handled here; what needs a person (`!important`, an undeclared custom variant, a dynamic class
-//! string) is reported and left in a comment.
+//! resolve (`Walker::resolve_layers`). Relations, contextual targets and `dark:` are handled here;
+//! what needs a person (`!important`, an undeclared custom variant, a dynamic class string) is
+//! reported and left in a comment.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path, PathBuf};
@@ -71,7 +72,7 @@ pub struct ProjectMap {
     /// Components that pass their `className` on to another of the project's components: from, to.
     pub class_forwards: BTreeSet<((PathBuf, String), (PathBuf, String))>,
     /// The composition layers a contextual rule sets or reads anywhere (`*:shadow-sm`): an element
-    /// they may reach keeps composing those (KF-076).
+    /// they may reach keeps composing those.
     pub contextual_layers: BTreeSet<String>,
 }
 
@@ -257,7 +258,7 @@ pub fn migrate(path: &Path, source: &str, options: &Options<'_>, environment: &d
     }
 }
 
-/// One class string, lowered as `kirana-style migrate tailwind` lowers a `className` (KF-004).
+/// One class string, lowered as `kirana-style migrate tailwind` lowers a `className`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Lowering {
     /// The `css()` call the class string becomes; `None` when nothing in it sets a value.
@@ -462,7 +463,7 @@ struct Entry {
     /// Set by a rule's `pair` (`text-sm`'s line height): yields to the property set directly.
     paired: bool,
     /// The value as the grammar gave it, and the layer the property is (`[compose["ring-width"]]`),
-    /// for a composition this element resolves (KF-076).
+    /// for a composition this element resolves.
     expr: Option<Expr>,
     layer: Option<String>,
 }
@@ -978,7 +979,7 @@ impl<'s> Walker<'s> {
             self.recipe_properties.entry(recipe).or_default().extend(own);
         }
         // A paired value yields to the same property set directly (`text-sm leading-snug`) wherever
-        // that one applies: under a condition alone, the size's own stays at rest (KF-076).
+        // that one applies: under a condition alone, the size's own stays at rest.
         let direct: Vec<(Option<String>, String, Vec<String>)> = lowered
             .entries
             .iter()
@@ -1126,7 +1127,7 @@ impl<'s> Walker<'s> {
     /// property whose layers are all set here, under its own conditions, is written resolved:
     /// `ring-1 ring-border` is `boxShadow: \`0 0 0 1px ${theme.border}\``, `border` is `borderStyle:
     /// "solid"`. A layer under other conditions, or one a contextual rule may set, keeps the
-    /// composition (KF-076).
+    /// composition.
     fn resolve_layers(&mut self, lowered: &mut Lowered) {
         let contextual =
             |key: &String| self.contextual_layers.contains(key) || self.options.project.contextual_layers.contains(key);
@@ -1981,7 +1982,7 @@ impl<'s> Walker<'s> {
 
     /// Whether a host element's `className` is all it is styled with, so no other class can add a
     /// layer to a composition its style resolves: one static class list, no spread props that may
-    /// carry a class, and no contextual rule moved onto it (KF-076). A component merges its own
+    /// carry a class, and no contextual rule moved onto it. A component merges its own
     /// styles with the one it is given, and keeps composing.
     fn is_alone(&self, element: &JSXOpeningElement<'_>, attribute: &JSXAttribute<'_>) -> bool {
         let one_list = match &attribute.value {

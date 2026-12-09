@@ -17,7 +17,7 @@ export type Io = {
   env?: Readonly<Record<string, string | undefined>>
   /** Milliseconds a request may take; 30 seconds by default. */
   timeout?: number
-  /** Milliseconds before a failed icon request is tried again, doubled each time (KF-184). */
+  /** Milliseconds before a failed icon request is tried again, doubled each time. */
   retryDelay?: number
 }
 

@@ -1,10 +1,8 @@
 /**
- * `<!-- ::start:tabs -->` … `<!-- ::end:tabs -->`: the section's headings become tabs, and what
- * follows each heading its panel (TanStack Markdown splits them, as `md-tab-panel` nodes). Every
- * panel stays in the page, hidden until chosen, so search and the page's markdown twin read all of
- * it. The chosen tab is kept in the address (`?tab=`), so a link can open one. A group whose headings
- * are all the site's combinations (`Base UI`, `React Aria` …, `DocsConfig.combinations`) follows the
- * reader's framework and base instead, the same choice on every page (`combination.ts`).
+ * `<!-- ::start:tabs -->` … `<!-- ::end:tabs -->`: the section's headings become tabs and what
+ * follows each one its panel. Every panel stays in the page, hidden until chosen, so search and the
+ * markdown twin read all of it; `?tab=` opens one. A group whose headings are all the site's
+ * combinations follows the reader's framework and base instead (`combination.ts`).
  */
 import { createContext, use, useState, useSyncExternalStore } from "react"
 import { css } from "@kirana-style/core"
@@ -66,7 +64,7 @@ const InPicker = createContext(false)
 /**
  * `<!-- ::start:picker -->` … `<!-- ::end:picker -->` around a tab group: one picker in place of
  * the row of tabs, for a choice made once for the page (a framework), each with its mark. A block
- * of its own, since the tabs block keeps none of its own attributes (LF-028).
+ * of its own, since the tabs block keeps none of its own attributes.
  */
 export function MarkdownPicker({ children }: { children?: React.ReactNode }) {
   return <InPicker value={true}>{children}</InPicker>

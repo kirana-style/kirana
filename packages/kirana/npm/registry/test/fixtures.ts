@@ -1,5 +1,5 @@
 /**
- * A project for `view` and `search`: `@acme` is a registry on disk with a full item and an index,
+ * A project for `view`, `search` and the MCP server: `@acme` is a registry on disk with a full item and an index,
  * `@kirana` the local server, and any other registries a test adds.
  */
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"

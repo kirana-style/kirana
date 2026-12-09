@@ -1,4 +1,4 @@
-// `@kirana-style/core/preact` registers `class`, the key `props()` compiles to there (KF-047).
+// `@kirana-style/core/preact` registers `class`, the key `props()` compiles to there.
 import { css, props } from "@kirana-style/core"
 
 const root = css({ color: "red" })

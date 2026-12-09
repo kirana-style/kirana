@@ -182,10 +182,7 @@ const AREA = {
   terminal: css({ gridArea: { [breakpoint.lg]: "terminal" } }),
 }
 
-/**
- * The window is always dark, so its accent is the sun, the brand's gold, which reads on it in
- * either scheme; the page's hue is for the paper around it.
- */
+/** The window is always dark, so its accent is a light blue that reads on it in either scheme. */
 const sunlit = css({
   [accent.base]: "oklch(0.84 0.09 268)",
   [accent.on]: "oklch(0.17 0.008 270)",
@@ -195,7 +192,6 @@ const styles = {
   // One window, dark in both schemes: a title bar with the lights and the examples as browser
   // tabs, then the caption and the panes. `color-scheme` takes every token inside to its dark side.
   shell: css({
-    // A window at dusk, the same in both schemes: the panes are dark pane in front of it.
     colorScheme: "dark",
     overflow: "hidden",
     borderRadius: { base: "1.25rem", [breakpoint.md]: "1.75rem" },

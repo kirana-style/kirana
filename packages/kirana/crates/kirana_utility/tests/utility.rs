@@ -412,7 +412,7 @@ fn a_paired_value_yields_to_the_property_set_directly() {
             .collect()
     };
     // The element's paired line height goes where `leading-none` applies, and stays at rest, where
-    // Tailwind's `var(--tw-leading, …)` falls back to it (KF-076); the `::after` block has no direct one.
+    // Tailwind's `var(--tw-leading, …)` falls back to it; the `::after` block has no direct one.
     assert_eq!(
         settle(&["text-sm", "hover:leading-none", "after:text-sm"]),
         [
@@ -433,7 +433,7 @@ fn a_paired_value_yields_to_the_property_set_directly() {
 
 #[test]
 fn a_bracketed_image_is_a_background_image() {
-    // As Tailwind 4 infers the `image` type (KF-076): every layer an image, `var()`s aside.
+    // As Tailwind 4 infers the `image` type: every layer an image, `var()`s aside.
     for (utility, expected) in [
         ("bg-[url(/a.png)]", "backgroundImage: url(/a.png)"),
         (

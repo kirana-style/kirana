@@ -33,7 +33,7 @@ const Button = defineComponent({
 const render = (props: Record<string, unknown>) =>
   renderToString(createSSRApp({ render: () => h(Button, props, () => "Go") }))
 
-describe("useSx (KF-019)", () => {
+describe("useSx", () => {
   it("merges a caller's sx over the component's own, property by property", async () => {
     // The caller's height and background, as its `:sx` compiles: one class per property.
     const html = await render({
@@ -54,7 +54,7 @@ describe("useSx (KF-019)", () => {
     )
   })
 
-  it("applies a caller's removal to the component's conditional entries (KF-089)", async () => {
+  it("applies a caller's removal to the component's conditional entries", async () => {
     /** A label whose weight has a state entry: `{ base: 500, "[data-state]": 600 }`. */
     const Label = defineComponent({
       inheritAttrs: false,

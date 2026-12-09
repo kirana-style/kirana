@@ -28,7 +28,7 @@ export function Good() {
 export function Bad() {
   return (
     <section>
-      {/* Accepted: an element carrying the anchor reads an outer one (KF-018). */}
+      {/* Accepted: an element carrying the anchor reads an outer one. */}
       <label className="krLW1F k88-soRz_ufrO" />
       <s className="k88-soRz_ufrO" />
       <p className="k5P_Im6t k5P-krb5_u3uh" />

@@ -114,7 +114,7 @@ const styles = {
     fontSize: "0.6875rem",
     color: theme.mutedForeground,
   }),
-  // The way the window shows: its label in the sky's blue.
+  // The way the window shows: its label in Bloom's blue.
   here: css({ color: tone.blue }),
 
   // The actions as an index: a number, the action's name, what it does, a row each.

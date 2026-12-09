@@ -223,7 +223,7 @@ jobs:
         if: matrix.language == 'elixir'
         run: mix test --cover
 
-  # The editor side of M3 (sprint 6): the VS Code extension in a real VS Code against the real
+  # The editor side of M3: the VS Code extension in a real VS Code against the real
   # language server, its .vsix, and the Zed extension's WebAssembly build. The lint plugin's rule and
   # Oxlint/ESLint parity tests, and the extension's unit tests, run in kirana-coverage with Vitest.
   kirana-editors:

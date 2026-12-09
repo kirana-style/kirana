@@ -20,13 +20,13 @@ impl<'a> Evaluator<'_, 'a, '_> {
     pub(crate) fn api_call(&self, api: Api, call: &CallExpression<'a>) -> Value {
         let span = sp(call.span);
         // `css()` and `recipe()` evaluate their arguments only when the session has not compiled the
-        // same call: a style written out in full is answered before any of them is needed (KF-059).
+        // same call: a style written out in full is answered before any of them is needed.
         let arguments = if matches!(api, Api::Css | Api::Recipe) { Vec::new() } else { self.arguments(call) };
         match api {
             Api::Css => self.literal_style(api, call, &|| {
                 let arguments = self.arguments(call);
                 // A handle an argument passes claims its attributes for every style object of the
-                // call (KF-044); the call's own handle carries them on.
+                // call; the call's own handle carries them on.
                 let mut claims = Vec::new();
                 for (value, _) in &arguments {
                     claimed_by(value, &mut claims);
@@ -53,7 +53,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
             Api::Relation => match arguments.as_slice() {
                 [(Value::Str(name), _), rest @ ..] => {
                     // `{ optional: true }`: a reader may be installed without the anchor's component,
-                    // where the read never matches (KF-037, D-112).
+                    // where the read never matches (D-112).
                     let optional = match rest {
                         [] => false,
                         [(Value::Object(options), _)]
@@ -157,7 +157,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                         state,
                     }])),
                     // Reported here, so the key it becomes is not a `dynamic-key` too, as a refused
-                    // contextual target is not (KF-079).
+                    // contextual target is not.
                     None => Value::unknown(crate::helpers::REPORTED),
                 }
             }
@@ -176,7 +176,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                         "a contextual target is one compound selector: an element name, classes, attribute selectors and pseudo-classes, with no combinator or pseudo-element",
                         Some("for example select.descendant('svg'), select.descendant('.ts-chart__grid') or select.child('[data-slot=\"icon\"]:hover'); a pseudo-element is a key inside the target's style"),
                     );
-                    // Reported here, so the key it becomes is not a `dynamic-key` too (KF-079).
+                    // Reported here, so the key it becomes is not a `dynamic-key` too.
                     Value::unknown(crate::helpers::REPORTED)
                 }
             },
@@ -687,7 +687,7 @@ fn css_text(value: &Value) -> Option<String> {
     }
 }
 
-/// The attributes the handles in `value` claim (`own()`, KF-044), each once.
+/// The attributes the handles in `value` claim (`own()`), each once.
 fn claimed_by(value: &Value, claims: &mut Vec<String>) {
     match value {
         Value::Handle(handle) => {
@@ -704,7 +704,7 @@ fn claimed_by(value: &Value, claims: &mut Vec<String>) {
 
 impl Evaluator<'_, '_, '_> {
     /// `own("data-side", …)`: a handle with no styles that claims the attributes its component writes
-    /// itself (KF-044). A style built on it treats a key on one as the component's, though a
+    /// itself. A style built on it treats a key on one as the component's, though a
     /// library's vocabulary names it too, as `conditions.ownAttributes` does for the whole project.
     fn own(&self, arguments: &[(Value, (u32, u32))], span: (u32, u32)) -> Value {
         let mut handle = Handle::default();

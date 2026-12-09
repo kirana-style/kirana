@@ -702,7 +702,7 @@ impl Matcher {
 
     /// A sequence, with the commas CSS leaves out (CSS Values 4, 2.6): a `,` is omitted when nothing
     /// before it in the sequence matched, since its start or the last comma, or when nothing after it
-    /// does. So `background`'s `<bg-layer>#? , <final-bg-layer>` takes a single layer (KF-086). A
+    /// does. So `background`'s `<bg-layer>#? , <final-bg-layer>` takes a single layer. A
     /// comma written where it could be left out still matches, so no valid value is refused.
     fn sequence(&self, items: &[Node], tokens: &[Token<'_>], at: usize) -> Vec<usize> {
         // Each path: where it stands, whether a component matched since the last comma, and whether
@@ -943,8 +943,7 @@ mod tests {
             ("transition-timing-function", "cubic-bezier(0.4, 0, 0.2, 1)"),
             ("padding", "inherit"),
             ("display", "revert-layer"),
-            // One layer: the comma before `<final-bg-layer>` is left out with the layers it follows
-            // (KF-086).
+            // One layer: the comma before `<final-bg-layer>` is left out with the layers it follows.
             ("background", "red"),
             ("background", "radial-gradient(red, blue)"),
             ("background", "radial-gradient(120% 90% at 20% 10%, #7c3aed, #1e1b4b 55%, #020617)"),

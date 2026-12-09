@@ -34,7 +34,7 @@ const diagnostic = (severity: Diagnostic["severity"]): Diagnostic => ({
 })
 
 describe("host helpers", () => {
-  it("passes a module that reads a relation it imports to the engine (KF-051)", () => {
+  it("passes a module that reads a relation it imports to the engine", () => {
     expect(STYLE_BEARING.test('scope.within(":has(:focus-visible)")')).toBe(
       true
     )
@@ -42,7 +42,7 @@ describe("host helpers", () => {
     expect(STYLE_BEARING.test("scope.within; node.parentNode")).toBe(false)
   })
 
-  it("passes a module that applies a relation's anchor to the engine (KF-114)", () => {
+  it("passes a module that applies a relation's anchor to the engine", () => {
     expect(STYLE_BEARING.test(";() => [toggleScope.anchor];")).toBe(true)
     expect(STYLE_BEARING.test("[item?.anchor, x]")).toBe(true)
     expect(
@@ -87,7 +87,7 @@ describe("host helpers", () => {
     )
     expect(compilesModule("/app/src/a.ts", [])).toBe(true)
     // Yarn's Plug'n'Play: inside a zip archive of its cache, and the `__virtual__` path of a
-    // package with peer dependencies (KF-157).
+    // package with peer dependencies.
     expect(
       compilesModule(
         "/home/me/.yarn/berry/cache/acme-ui-npm-1.0.0-0a1b2c3d4e-10c0.zip/node_modules/acme-ui/a.js",

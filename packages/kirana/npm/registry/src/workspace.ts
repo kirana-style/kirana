@@ -1,5 +1,5 @@
 /**
- * `ui` in a workspace (KF-108, D-129): `ui init --workspace packages/ui`, run in an app, makes that
+ * `ui` in a workspace (D-129): `ui init --workspace packages/ui`, run in an app, makes that
  * package of the workspace the Kirana project the components install into, as shadcn/ui's monorepo
  * has them. The package gets its own `kirana.config.ts` with the `ui` settings, aliases that start
  * with its name (`@workspace/ui/components`), and the tsconfig `paths` that resolve them; the app's
@@ -73,11 +73,11 @@ const relative = (from: string, to: string) =>
 
 /**
  * Where a framework writes its tsconfigs again (`nuxt prepare`, `svelte-kit sync`, `astro sync`),
- * and installed packages: an entry written into a tsconfig there is gone at the next run (KF-183).
+ * and installed packages: an entry written into a tsconfig there is gone at the next run.
  */
 const GENERATED = /(^|\/)(\.nuxt|\.svelte-kit|\.astro|\.output|node_modules)\//
 
-/** The generated tsconfig the project's `paths` are in, which `init` must not edit (KF-183). */
+/** The generated tsconfig the project's `paths` are in, which `init` must not edit. */
 function generatedPaths(files: PlannedFiles): string | undefined {
   const found = pathsOf(path.join(files.root, "tsconfig.json"), files.absolute)
   const file = found && relative(files.root, found.file)
@@ -87,7 +87,7 @@ function generatedPaths(files: PlannedFiles): string | undefined {
 /**
  * The tsconfig that takes a new `paths` entry: the one holding the project's `paths`, else the first
  * of `tsconfig.json` and the files it references that has compiler options; never one a framework
- * generates (KF-183).
+ * generates.
  */
 export function tsconfigOf(files: PlannedFiles): string | undefined {
   const found = pathsOf(path.join(files.root, "tsconfig.json"), files.absolute)
@@ -116,15 +116,15 @@ const NUXT_CONFIGS = [
   "nuxt.config.mjs",
 ]
 
+/** `text` as a regular expression matches it: every character a pattern reads, backslash included. */
+const literal = (text: string) => text.replace(/[\\^$.*+?()[\]{}|/-]/g, "\\$&")
+
 /**
- * `alias` maps the package to its source in a Nuxt app's configuration (KF-183): `nuxt prepare` puts
+ * `alias` maps the package to its source in a Nuxt app's configuration: `nuxt prepare` puts
  * every alias in the tsconfigs it writes into `.nuxt`, and Nuxt gives them to Vite, where a `paths`
  * entry written into `.nuxt` is gone at the next `nuxt prepare`. An alias of that name already there
  * (a template's) is left as it is; false where the app is not Nuxt's.
  */
-/** `text` as a regular expression matches it: every character a pattern reads, backslash included. */
-const literal = (text: string) => text.replace(/[\\^$.*+?()[\]{}|/-]/g, "\\$&")
-
 function nuxtAlias(
   files: PlannedFiles,
   name: string,
@@ -182,7 +182,7 @@ function mapAlias(
     // Not mapped: below.
   }
   const entry = `"${pattern}": ["${target}"]`
-  // Where the framework writes its tsconfigs itself (KF-183): Nuxt's alias, else a step by hand.
+  // Where the framework writes its tsconfigs itself: Nuxt's alias, else a step by hand.
   const name = pattern.slice(0, -"/*".length)
   if (nuxtAlias(files, name, target.slice(0, -"/*".length), report, manual))
     return false
@@ -202,7 +202,7 @@ function mapAlias(
       return false
     }
     const options = tsconfigOf(app)
-    // As TypeScript reads them, with what the tsconfig extends (KF-132).
+    // As TypeScript reads them, with what the tsconfig extends.
     const { jsx, jsxImportSource } = (
       options === undefined
         ? {}

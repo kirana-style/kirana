@@ -166,9 +166,9 @@ export function runtime(prefix: string, attribute: string) {
   /**
    * The props for a host element: handles, then the classes it was given (`className`, `class`,
    * from an attribute or a spread), which merge per entry after its own as a caller's `sx` does,
-   * the way Vue's `class` reaches `sx` (D-122); bridged variables last. For
-   * a component's template binding (`component`), the class keeps the merge's removals, so the
-   * component's own merge of its caller's `sx` applies them (KF-089); an element renders none.
+   * the way Vue's `class` reaches `sx` (D-122); bridged variables last. For a component's template
+   * binding (`component`), the class keeps the merge's removals, so the component's own merge of its
+   * caller's `sx` applies them; an element renders none.
    */
   const sx = (
     handles: readonly Handle[],

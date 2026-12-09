@@ -68,7 +68,7 @@ impl Project {
         Some(ClassMap { out: self.root.join(&config.out), json, diagnostics })
     }
 
-    /// Every name the class map lists, with the module that exports its first segment — what a
+    /// Every name the class map lists, with the module that exports its first segment: what a
     /// template's `kirana('card.active')` refers to, for the language server. Nothing is
     /// transformed, and nothing is reported.
     pub fn class_names(&self) -> Vec<(String, PathBuf)> {

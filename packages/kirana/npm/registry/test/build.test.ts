@@ -255,7 +255,7 @@ describe("KRN-DX-034 buildRegistry", () => {
     })
   })
 
-  it("writes the source's default base per framework into the index, checked (KF-120)", () => {
+  it("writes the source's default base per framework into the index, checked", () => {
     const at = sources("defaults", ACME)
     const built = buildRegistry(
       { ...ACME_SOURCE, defaultBase: { react: "base" } },
@@ -280,7 +280,7 @@ describe("KRN-DX-034 buildRegistry", () => {
     ).toEqual(["index: /defaultBase/qwik is not allowed here"])
   })
 
-  it("writes the runtime the source's bases need into the index, checked (KF-134)", () => {
+  it("writes the runtime the source's bases need into the index, checked", () => {
     const at = sources("runtimes", ACME)
     const requires = { react: { base: "react20" } }
     const built = buildRegistry({ ...ACME_SOURCE, requires }, at)
@@ -376,7 +376,7 @@ describe("KRN-DX-034 buildRegistry", () => {
     expect(content).toContain('import "@/registry/lib/style.css"')
   })
 
-  it("never makes Solid 2's DOM runtime a dependency, as it never makes solid-js one (KF-129)", () => {
+  it("never makes Solid 2's DOM runtime a dependency, as it never makes solid-js one", () => {
     const at = sources("solid2", {
       "src/ui/portal.tsx": [
         'import { createSignal } from "solid-js"',
@@ -586,7 +586,7 @@ const SOLID_SOURCE: SourceRegistry = {
   ],
 }
 
-describe("KF-148 the icon placeholder in a source registry", () => {
+describe("the icon placeholder in a source registry", () => {
   const PLACEHOLDER = {
     "src/lib/icons/icon-placeholder.tsx":
       "export const IconPlaceholder = () => null\nexport const ICONS = {}\n",
@@ -693,7 +693,7 @@ describe("KF-148 the icon placeholder in a source registry", () => {
   })
 })
 
-describe("KF-130 ranges per framework and base", () => {
+describe("ranges per framework and base", () => {
   it("takes a base's range from its own package.json, else the registry's", () => {
     const built = buildRegistry(SOLID_SOURCE, sources("solid", SOLID))
     expect(built.problems).toEqual([])
@@ -809,7 +809,7 @@ describe("KRN-DX-034 versionsFrom", () => {
     expect(versionsFrom(bun)("zod")).toBe("^4.0.0")
   })
 
-  it("reads a base's package.json first, else the registry's, and named catalogs (KF-130)", () => {
+  it("reads a base's package.json first, else the registry's, and named catalogs", () => {
     const workspace = sources("workspace-bases", {
       "package.json": JSON.stringify({
         workspaces: {
@@ -898,7 +898,7 @@ describe("KRN-DX-034 kirana-style ui build", () => {
     expect(existsSync(path.join(at, "button.json"))).toBe(true)
   })
 
-  it("is reached through main, and writes the runtimes the source requires (KF-134)", async () => {
+  it("is reached through main, and writes the runtimes the source requires", async () => {
     const requires = { react: { base: "react20" } }
     const at = sources("main", {
       ...ACME,

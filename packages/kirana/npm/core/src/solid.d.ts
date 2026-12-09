@@ -7,9 +7,9 @@
  * With `jsx: "solid"` (detected from `jsxImportSource`: `solid-js`, or `@solidjs/web` on Solid 2),
  * `sx` compiles to `class`, and `props()` returns `{ class, style }`.
  *
- * Solid 2 moved the JSX namespace to its DOM runtime, `@solidjs/web` (KF-127), so both are
- * augmented here. An app has one of the two: TypeScript skips an augmentation, in a declaration
- * file, of a module it cannot resolve, with or without `skipLibCheck`.
+ * Solid 2 keeps the JSX namespace in its DOM runtime, `@solidjs/web`, so both are augmented here. An
+ * app has one of the two: TypeScript skips an augmentation, in a declaration file, of a module it
+ * cannot resolve, with or without `skipLibCheck`.
  */
 import type { Sx } from "@kirana-style/core"
 
@@ -34,7 +34,7 @@ declare module "@solidjs/web/jsx-runtime" {
 }
 
 declare module "@kirana-style/core" {
-  // `props()` returns `{ class, style }` here (KF-047).
+  // `props()` returns `{ class, style }` here.
   interface Register {
     classAttribute: "class"
   }

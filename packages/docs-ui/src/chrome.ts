@@ -9,5 +9,5 @@ export const BAR = "4rem"
 /** The sections are in the bar itself, so no second row: kept for what adds the two. */
 export const TABS = "0rem"
 
-/** Everything sticky at the top from lg up: the bar and the tab row. */
+/** Everything sticky at the top: the bar. */
 export const DOCS_CHROME = `calc(${BAR} + ${TABS})`

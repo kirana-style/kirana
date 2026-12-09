@@ -40,7 +40,7 @@ fn run_case(directory: &Path) -> Vec<String> {
     };
     let mut failures = Vec::new();
     // The output is code a bundler parses next. An object literal written where `{` opens a block
-    // parses as a block, or not at all (KF-128).
+    // parses as a block, or not at all.
     if let Err(errors) = kirana_frontend::with_parsed(&input, "output.tsx", &actual[0].1, |_| ()) {
         let messages: Vec<&str> = errors.iter().map(|error| error.message.as_str()).collect();
         failures.push(format!("{}/output.tsx does not parse: {}", directory.display(), messages.join("; ")));

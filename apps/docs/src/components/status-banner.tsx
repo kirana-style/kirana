@@ -98,8 +98,8 @@ function subscribe(onChange: () => void) {
 
 /**
  * This release's entry on the changelog page, which reads `CHANGELOG.md`: release-please writes the
- * entry in the same Release PR that sets the version, so the two never part. The newest post
- * tagged `release` lagged a patch release, which gets no post (0.4.2's banner linked 0.3's).
+ * entry in the same Release PR that sets the version, so the two never part. Not the newest post
+ * tagged `release`: a patch release gets no post.
  */
 const NOTES = `/changelog#v${VERSION}`
 

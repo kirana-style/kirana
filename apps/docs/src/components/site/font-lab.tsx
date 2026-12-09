@@ -1,6 +1,6 @@
 /**
  * The font lab: a floating panel for trying typefaces on the running site. Every font role in
- * `@workspace/ui/tokens/typography` reads a custom property (`--font-heading`, …); the lab sets
+ * `@workspace/docs-ui/kit/typography` reads a custom property (`--font-heading`, …); the lab sets
  * them on the root and loads the family from Google Fonts. The root route loads it only under
  * `import.meta.env.DEV`. It never ships a choice: a chosen face is installed from
  * `@fontsource-variable` and written into `typeface`.
@@ -254,7 +254,7 @@ function RoleField({
         >
           <Icon icon={ArrowLeft01Icon} />
         </Button>
-        {/* Grouped items: the registry's `Combobox` would take a group for the value's type (UF-015). */}
+        {/* Grouped items: the registry's `Combobox` would take a group for the value's type. */}
         <Combobox<unknown>
           items={GROUPS}
           value={family}
@@ -268,7 +268,7 @@ function RoleField({
             if (next) onChoose(next as string)
           }}
           // No preview as an item is highlighted: Kirana Primitives' Combobox has no counterpart of
-          // Base UI's `onItemHighlighted` yet (PF-123).
+          // Base UI's `onItemHighlighted` yet.
         >
           <ComboboxInput
             sx={styles.input}

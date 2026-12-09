@@ -160,8 +160,8 @@ export const REFERENCE_STOPS: Record<Part, [number, string][]> = {
 
 /**
  * The brand colours: the Ocean set, one linear gradient per part, its vector in u: a cyan stem, a
- * blue arm and an indigo leg, each from its deep end to its light one (`PALETTES`' "ocean"). Chosen
- * on 2026-12-08 for the mark everywhere: the sites, their icons and favicons, and the editors.
+ * blue arm and an indigo leg, each from its deep end to its light one (`PALETTES`' "ocean"), for
+ * the mark everywhere: the sites, their icons and favicons, and the editors.
  */
 export const GRADIENTS: Record<
   Part,

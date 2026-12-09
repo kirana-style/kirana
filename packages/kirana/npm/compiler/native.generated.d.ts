@@ -29,7 +29,7 @@ export declare class Compiler {
   /**
    * From now on, a transform of unchanged input returns the previous one: a build, watch build or
    * dev server compiles the same modules for more than one environment, and sends unchanged ones
-   * again (KF-063).
+   * again.
    */
   reuseTransforms(): void
   /** From now on, transforms mark the names they write, for a dense build (D-084). */
@@ -76,17 +76,17 @@ export declare class Compiler {
   relations(): string
   /**
    * Answers each query as `kirana-style trace --format json` does, as JSON, compiling each file
-   * once (KF-022).
+   * once.
    */
   trace(queries: Array<TraceQuery>): string
   /**
    * What `kirana-style export` prints for `paths`, with each style's and recipe's definition when
-   * `definitions` is set (KF-023), as JSON.
+   * `definitions` is set, as JSON.
    */
   export(paths: Array<string>, definitions: boolean): string
   /**
-   * A Tailwind class string lowered as `kirana-style migrate tailwind` lowers it in `file`
-   * (KF-004), as JSON; throws without a utility grammar.
+   * A Tailwind class string lowered as `kirana-style migrate tailwind` lowers it in `file`, as
+   * JSON; throws without a utility grammar.
    */
   lowerTailwind(file: string, classes: string): string
   /**
@@ -101,7 +101,7 @@ export declare class Compiler {
 }
 
 /**
- * The language server in process (KF-065): a host with no stdin and stdout to give it, a page with
+ * The language server in process: a host with no stdin and stdout to give it, a page with
  * the WebAssembly engine among them, asks it what an editor asks over LSP, as JSON.
  */
 export declare class LanguageServer {
@@ -125,7 +125,7 @@ export declare class LanguageServer {
 /**
  * The expressions of an Angular component's `[sx]` bindings (D-068), from its inline template or
  * from the `.html` file its `templateUrl` names beside `file`, as a JSON array; empty for any other
- * file. A host appends the anchors they name to the component's module (KF-090).
+ * file. A host appends the anchors they name to the component's module.
  */
 export declare function angularBindings(file: string, source: string): string
 

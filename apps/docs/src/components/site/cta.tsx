@@ -1,8 +1,8 @@
 /**
- * The site's calls to action, one shape everywhere: "Quick start" is a filled pill with the page's
- * scene in a round chip at its end; the secondary is the same pill outlined, with no chip. Both come
- * in the header's size (`sm`, 32 px) and a hero's (`lg`, 40 px), and 44 px on a touch screen. The
- * chip sits as far from the pill's end as from its top and bottom, so it is centred in the round end.
+ * The site's calls to action, one shape everywhere: "Quick start" is an ink key with an arrow on a
+ * chip at its end; the secondary is the same key on a quiet fill, with no chip. Both come in the
+ * header's size (`sm`, 32 px) and a hero's (`lg`, 40 px), and 44 px on a touch screen. The chip
+ * sits as far from the key's end as from its top and bottom.
  */
 import type { ComponentProps, ReactNode } from "react"
 import { css } from "@kirana-style/core"
@@ -61,9 +61,8 @@ const styles = {
   // The secondary has no chip: the same padding on both sides.
   secondarySm: css({ paddingInlineEnd: spacing["3.5"] }),
   secondaryLg: css({ paddingInlineEnd: spacing[4] }),
-  // Paper on paper in light mode, a shade off the night in dark: the scene's chip is the brightest
-  // thing in it, and it never outweighs the hero's title or the logo. No shadow; a hairline border
-  // that darkens, with the ground, on hover.
+  // Ink, with the page's colour for its words, taking a little of the accent on hover. No shadow
+  // and no border.
   primary: css({
     backgroundColor: {
       "*": null,
@@ -112,7 +111,7 @@ const styles = {
   fromSm: css({ display: { base: "none", [breakpoint.sm]: "inline-flex" } }),
 }
 
-/** "Quick start", or another first step, as the filled pill with the scene's chip. */
+/** "Quick start", or another first step, as the ink key with its chip. */
 export function QuickStart({
   size = "lg",
   href = "/docs/start/quick-start",
@@ -170,7 +169,7 @@ export function QuickStart({
   )
 }
 
-/** The action beside "Quick start": the same pill, outlined. `render` is the link it draws on. */
+/** The action beside "Quick start": the same key on a quiet fill. `render` is the link it draws on. */
 export function SecondaryCta({
   size = "lg",
   render,

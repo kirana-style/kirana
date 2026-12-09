@@ -1,6 +1,6 @@
 //! What the compiler folded away (D-118). A top-level constant whose every read is inside an edit
 //! that writes none of it back, or inside another such constant, goes when building it does nothing
-//! else (KF-146); then an import read only there goes too, when the module it names does nothing when
+//! else; then an import read only there goes too, when the module it names does nothing when
 //! it loads, so a bundler neither keeps the code a style was written from nor resolves and loads a
 //! token module only to drop it.
 
@@ -42,11 +42,11 @@ fn all_folded(reads: &[u32], edits: &[Edit], removed: &[Span]) -> bool {
         && reads.iter().all(|&at| !kept(edits, at) || removed.iter().any(|span| span.start <= at && at < span.end))
 }
 
-/// The top-level `const` declarations nothing reads any longer (KF-146): not exported, holding no
-/// compiled style, every binding read, every read folded away or inside another declaration that
-/// goes, and every initializer only building its value ([`Evaluator::builds_only`]). Repeated until no more go, as a constant read only
-/// by another one goes with it. A component's script block keeps every one, as it keeps its imports:
-/// its template reads bindings the compiler never sees.
+/// The top-level `const` declarations nothing reads any longer: not exported, holding no compiled
+/// style, every binding read, every read folded away or inside another declaration that goes, and
+/// every initializer only building its value ([`Evaluator::builds_only`]). Repeated until no more go,
+/// as a constant read only by another one goes with it. A component's script block keeps every one,
+/// as it keeps its imports: its template reads bindings the compiler never sees.
 fn folded_constants(evaluator: &Evaluator<'_, '_, '_>, edits: &[Edit]) -> Vec<Span> {
     if kirana_frontend::sfc::is_block_id(evaluator.context().path) {
         return Vec::new();

@@ -1,12 +1,12 @@
 
 
 // A registry item's shared module: Field anchors this relation and a select reads it, and either may
-// be installed without the other. With no Field, the read never matches (KF-037).
+// be installed without the other. With no Field, the read never matches.
 const fieldScope = ({"name": "field", "anchor": "krMLjf"})
 export const fillInField = "kaG-izCk_yp7g"
 
 // Tooltip anchors this one for a Kbd to read, and is installed without it: no reader, and no
-// `relation-unused` (KF-067). One declared required and never read is still reported.
+// `relation-unused`. One declared required and never read is still reported.
 const tooltipScope = ({"name": "tooltip", "anchor": "krBwfW"})
 const lonely = ({"name": "lonely", "anchor": "krPbxo"})
 export const Tooltip = () => <div className="krBwfW krPbxo" />

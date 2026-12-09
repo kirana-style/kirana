@@ -169,7 +169,7 @@ fn calls_without_arguments_do_not_panic() {
 
 /// A marker declared without a name, and a block-bodied dynamic style.
 #[test]
-fn shapes_the_prototype_did_not_meet() {
+fn an_unnamed_marker_and_a_block_bodied_style() {
     // `stylex.defineMarker()` not assigned to anything still produces a relation.
     let bare = rewritten("import * as stylex from \"@stylexjs/stylex\"\nexport default stylex.defineMarker()\n");
     assert!(bare.contains("relation(\"unnamed\")"), "{bare}");
@@ -263,7 +263,7 @@ fn shared_helpers_are_renamed() {
     );
 }
 
-/// What StyleX reads one way and Kirana another (KF-074), in one JavaScript file: bare numbers,
+/// What StyleX reads one way and Kirana another, in one JavaScript file: bare numbers,
 /// legacy names, fallback arrays, theme values for dark mode, condition blocks at the top of a
 /// style, and what is reported instead of rewritten.
 #[test]

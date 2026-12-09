@@ -119,7 +119,7 @@ describe("KRN-INT-004 Vue", () => {
     expect(result.cssChanged).toBe(true)
   })
 
-  it("folds an element's v-bind object into :sx, for a component that takes its caller's sx (KF-019)", async () => {
+  it("folds an element's v-bind object into :sx, for a component that takes its caller's sx", async () => {
     const { result } = await compile(
       "Button.vue",
       `<script setup lang="ts">\nimport { useSx } from "@kirana-style/core/vue"\ndefineOptions({ inheritAttrs: false })\nconst { sx, attrs } = useSx()\n${SCRIPT}</script>\n<template>\n  <button v-bind="attrs" :sx="[card, sx]"><slot /></button>\n</template>\n`
@@ -187,7 +187,7 @@ describe("KRN-INT-004 Vue", () => {
     ).toBe("width: 5")
   })
 
-  it("passes a removal on to a component, not to an element (KF-089)", async () => {
+  it("passes a removal on to a component, not to an element", async () => {
     const { result } = await compile(
       "Field.vue",
       `<script setup lang="ts">\n${SCRIPT}</script>\n<template>\n  <Label :sx="card"><p :sx="card" /></Label><component :is="x" :sx="card" />\n</template>\n`
@@ -200,7 +200,7 @@ describe("KRN-INT-004 Vue", () => {
     )
   })
 
-  it("applies a relation's anchor written only in the template (KF-088)", async () => {
+  it("applies a relation's anchor written only in the template", async () => {
     const root = project()
     const styles = path.join(root, "toggle.styles.ts")
     const text =
@@ -224,7 +224,7 @@ describe("KRN-INT-004 Vue", () => {
     expect(unanchored()).toEqual([])
     // The anchors are compiled with the block and cut from it; what the engine said of them is
     // the template's (`css` read without a call), not the block's.
-    expect(code).not.toContain("KF-088")
+    expect(code).not.toContain("kirana: the template's anchors")
     expect(code).toContain(
       "__kirana_sfc.sx([[toggle.anchor, root, css.anchor]], [], [], true)"
     )
@@ -273,7 +273,7 @@ describe("KRN-INT-004 Svelte", () => {
     )
   })
 
-  it("passes a removal on to a component, not to an element (KF-089)", async () => {
+  it("passes a removal on to a component, not to an element", async () => {
     const { result } = await compile(
       "Field.svelte",
       `<script lang="ts">\n${SCRIPT}</script>\n<Label class="own" sx={card}><p sx={card} /></Label>\n`
@@ -285,7 +285,7 @@ describe("KRN-INT-004 Svelte", () => {
       "const props = __kirana_sfc.sx(handles, classes.map(__kirana_class), [], component);"
     )
   })
-  it("puts a caller's class beside the sx last, so it wins (KF-098, D-122)", async () => {
+  it("puts a caller's class beside the sx last, so it wins (D-122)", async () => {
     const { result } = await compile(
       "Label.svelte",
       `<script lang="ts">\nlet { class: className, ...rest } = $props()\nconst own = "k3T_own k4I_own"\n</script>\n<label {...rest} class={className} sx={own}></label>\n`
@@ -306,7 +306,7 @@ describe("KRN-INT-004 Svelte", () => {
     })
   })
 
-  it("applies an anchor on a component beside its class, the block importing no Kirana (KF-114)", async () => {
+  it("applies an anchor on a component beside its class, the block importing no Kirana", async () => {
     const root = project()
     const styles = path.join(root, "toggle.styles.ts")
     const text =
@@ -326,13 +326,13 @@ describe("KRN-INT-004 Svelte", () => {
     )
     expect(unanchored()).toEqual([])
     expect(diagnostics).toEqual([])
-    expect(code).not.toContain("KF-088")
+    expect(code).not.toContain("kirana: the template's anchors")
     expect(code).toContain(
       "{...__kirana_attrs([[toggleScope.anchor, toggle]], [(rest)?.class, (className)], [(rest)?.style], true)}"
     )
   })
 
-  it("folds the class and style of a spread written before the sx (KF-098)", async () => {
+  it("folds the class and style of a spread written before the sx", async () => {
     const { result } = await compile(
       "Trigger.svelte",
       `<script lang="ts">\n${SCRIPT}</script>\n<button {...props()} type="button" sx={card}>t</button>\n<Button {...a} class="own" {...b} style="opacity: 1" sx={card} {...after} />\n<i class="first" {...a} sx={card} />\n`
@@ -397,7 +397,7 @@ describe("KRN-INT-004 Astro", () => {
     )
   })
 
-  it("passes a removal on to a component, not to an element (KF-089)", async () => {
+  it("passes a removal on to a component, not to an element", async () => {
     const source = `---\n${SCRIPT}---\n<Card sx={card} /><ui.Card sx={card} /><my-card sx={card} />\n`
     const element = "<my-card {...__kirana_attrs([card], [], [])} />"
     const { result } = await compile("Page.astro", source)
@@ -415,7 +415,7 @@ describe("KRN-INT-004 Astro", () => {
     expect(old.result.code).toContain(element)
   })
 
-  it("folds a spread's class and style into the sx, and spreads the rest (KF-098)", async () => {
+  it("folds a spread's class and style into the sx, and spreads the rest", async () => {
     const source = `---\n${SCRIPT}---\n<button {...props} type="button" class="own" sx={card} {...after}>t</button><Card {...a} {...b} sx={card} />\n`
     for (const root of [
       project(),
@@ -566,7 +566,7 @@ describe("components", () => {
   })
 })
 
-describe("props() and cx() called in a template (KF-096)", () => {
+describe("props() and cx() called in a template", () => {
   const helpers = [
     'import { css, props as styleProps, cx, type Sx } from "@kirana-style/core"',
     'import { props } from "@kirana-style/core"',
@@ -639,7 +639,7 @@ describe("props() and cx() called in a template (KF-096)", () => {
   })
 })
 
-describe("templates outside the module (KF-090)", () => {
+describe("templates outside the module", () => {
   /** A relation read in `styles`, the driver that compiled it, and what is left unanchored. */
   async function unanchored() {
     const root = project()
@@ -666,7 +666,7 @@ describe("templates outside the module (KF-090)", () => {
       inline
     )
     expect(result.code).toContain("export class Menu")
-    expect(result.code).not.toContain("KF-088")
+    expect(result.code).not.toContain("kirana: the template's anchors")
     writeFileSync(
       path.join(root, "panel.component.html"),
       '<section [sx]="panel.anchor"><p [sx]="item">x</p></section>\n'
@@ -695,7 +695,7 @@ describe("templates outside the module (KF-090)", () => {
     expect(missing()).toEqual(["gone", "plain"])
   })
 
-  it("counts a template's anchor for a relation imported from another module (KF-101)", async () => {
+  it("counts a template's anchor for a relation imported from another module", async () => {
     const { root, driver, missing } = await unanchored()
     // The relation, and a condition on it, live in a styles module the component imports, as
     // kirana-ui's `collapsible.styles.ts` does; the component holds the relation as a member.
@@ -730,7 +730,7 @@ describe("templates outside the module (KF-090)", () => {
       path.join(root, "tree.gjs?v=1"),
       embroidered
     )
-    expect(code).not.toContain("KF-088")
+    expect(code).not.toContain("kirana: the template's anchors")
     expect(missing()).toEqual([])
     // `@arg` is the caller's argument, not the module's relation; an unclosed mustache ends the
     // search.

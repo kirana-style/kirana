@@ -270,7 +270,7 @@ pub fn line_column(source: &str, offset: u32) -> (usize, usize) {
 
 /// Where each line of a text starts, so an offset's line is a binary search rather than a walk
 /// from the start of the text: placing each of a large file's diagnostics by walking it took 10 s of
-/// a 12 s `kirana-style check` (one 6.6 MB module, 2,600 diagnostics; KF-028). It holds no text:
+/// a 12 s `kirana-style check` (one 6.6 MB module, 2,600 diagnostics). It holds no text:
 /// each method takes the text it was built from.
 pub struct LineIndex(Vec<usize>);
 
@@ -304,7 +304,7 @@ const SPAN_LINES: usize = 6;
 /// `file:line:column`, then the help. A diagnostic with a file and no span names the file after its
 /// message, and one on a line too long to draw names `file:line:column` there. `source` gives a
 /// file's text; one file's diagnostics share one line index, so a module with thousands of them is
-/// read once (KF-028). `colour` adds ANSI colours, for a terminal that shows them. Each report is
+/// read once. `colour` adds ANSI colours, for a terminal that shows them. Each report is
 /// its own string, starting with a blank line and ending with a line break.
 pub fn render_human<'a>(
     diagnostics: &'a [Diagnostic],

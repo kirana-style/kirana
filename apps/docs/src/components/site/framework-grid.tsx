@@ -38,8 +38,6 @@ const styles = {
     textTransform: "uppercase",
     color: theme.mutedForeground,
   }),
-  // Hairlines drawn by each cell (its end and bottom edges), so a last row that is not full
-  // ends in the card's colour, not in an empty grey slot.
   grid: css({
     // A plain set of tiles with air between them: no frame and no rules.
     display: "grid",

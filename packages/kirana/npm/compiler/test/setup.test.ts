@@ -84,7 +84,7 @@ describe("KRN-DX-008 detecting a project", () => {
       [{ "@tanstack/react-start": "1" }, {}, "tanstack-start", "vite"],
       [{ preact: "10", vite: "8" }, {}, "preact", "vite"],
       [{ "solid-js": "1", "@rsbuild/core": "1" }, {}, "solid", "rsbuild"],
-      // Solid 2's DOM runtime, which has `solid-js` as its peer (KF-129).
+      // Solid 2's DOM runtime, which has `solid-js` as its peer.
       [{ "@solidjs/web": "2", vite: "8" }, {}, "solid", "vite"],
       [{ vue: "3", "@rspack/core": "1" }, {}, "vue", "rspack"],
       [{ svelte: "5", webpack: "5" }, {}, "svelte", "webpack"],
@@ -203,7 +203,7 @@ describe("KRN-DX-008 kirana-style init's edits", () => {
     )
   })
 
-  it("adds imports into a Svelte or Vue component's script, indented as its imports (KF-113)", () => {
+  it("adds imports into a Svelte or Vue component's script, indented as its imports", () => {
     // SvelteKit's layout, which imports Kirana's stylesheet.
     expect(
       addImport(
@@ -297,7 +297,7 @@ describe("KRN-DX-008 kirana-style init's edits", () => {
     ).toBe(`import k from "k"\n\n<script>\n  import a from "a"\n`)
   })
 
-  it("joins names to the module's existing import of them (KF-035)", () => {
+  it("joins names to the module's existing import of them", () => {
     const core = `import "@kirana-style/core/stylesheet.css"\nimport { css } from "@kirana-style/core"\nx()\n`
     expect(addImport(core, `import { props } from "@kirana-style/core"`)).toBe(
       `import "@kirana-style/core/stylesheet.css"\nimport { css, props } from "@kirana-style/core"\nx()\n`
@@ -690,7 +690,7 @@ describe("KRN-DX-008 kirana-style init's plan", () => {
         project({ "package.json": pkg({ "@tanstack/react-start": "1" }) })
       ).stylesheet
     ).toBe("manual")
-    // TanStack Start on Solid links it from its root route, as on React (KF-109).
+    // TanStack Start on Solid links it from its root route, as on React.
     const solidStart = (route: string) =>
       plan(
         project({
@@ -710,7 +710,7 @@ describe("KRN-DX-008 kirana-style init's plan", () => {
     expect(solidStart("export const Route = {}\n")).toMatchObject({
       status: "manual",
     })
-    // An Inertia app's entry is in Laravel's resources/js (KF-109).
+    // An Inertia app's entry is in Laravel's resources/js.
     const inertia = project({
       "composer.json": '{"require":{"laravel/framework":"^13"}}',
       "package.json": pkg({ "@inertiajs/react": "3", react: "19", vite: "8" }),
@@ -875,7 +875,7 @@ describe("KRN-DX-008 kirana-style init's plan", () => {
     ).toBe("no JSX: nothing to type")
   })
 
-  it("names Solid's JSX in the configuration where tsconfig.json does not (KF-129)", () => {
+  it("names Solid's JSX in the configuration where tsconfig.json does not", () => {
     const solid = (files: Record<string, string>) =>
       project({
         "package.json": pkg(
@@ -1189,7 +1189,7 @@ describe("KRN-DX-008 kirana-style doctor", () => {
     )
   })
 
-  it("warns when sx compiles to className on Solid, naming the tsconfig files it read (KF-132)", async () => {
+  it("warns when sx compiles to className on Solid, naming the tsconfig files it read", async () => {
     const solid = (files: Record<string, string>) =>
       project({
         "package.json": pkg({ "solid-js": "1", vite: "8" }),
@@ -1665,7 +1665,7 @@ describe("D-069 to D-072: the frameworks Tailwind has a guide for", () => {
 
   it("detects the JavaScript frameworks and Parcel", () => {
     const of = (manifest: Record<string, string>) => detect(project(manifest))
-    // A Laravel app whose pages Inertia renders is its front end's (KF-109).
+    // A Laravel app whose pages Inertia renders is its front end's.
     expect(
       of({
         "composer.json": '{"require":{"laravel/framework":"^13"}}',

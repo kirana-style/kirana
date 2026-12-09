@@ -18,19 +18,9 @@ export type Manifest = {
 
 /**
  * The Kirana packages a published manifest names, by any of the three fields an installer reads.
- *
- * Each one counts, because each names its sibling by the release's exact version (`pack.ts` writes
- * `workspace:*` as the version, the engines as `optionalDependencies` of `@kirana-style/compiler` at
- * the version, and `@kirana-style/compiler-browser`'s peer on the core at the version), and a list
- * of versions an edge cached before the release does not hold that version:
- *
- * - a dependency: the install stops with ETARGET;
- * - an optional dependency (the engines): npm drops it without a word, and `@kirana-style/compiler`
- *   installs without its engine, which fails only when it runs. The worst of the three;
- * - a peer (`@kirana-style/angular` and `@kirana-style/ember` on `@kirana-style/vite`, optional):
- *   a project that has both and updates them gets a peer conflict (ERESOLVE).
- *
- * A peer range the previous release satisfies would need no level; none is written that way.
+ * Each names its sibling by the release's exact version, which a list of versions an edge cached
+ * before the release does not hold: a dependency stops the install (ETARGET), an optional one (an
+ * engine) is dropped without a word, and a peer conflicts (ERESOLVE).
  */
 export function siblings(manifest: Manifest): string[] {
   return Object.keys({
@@ -44,18 +34,12 @@ export function siblings(manifest: Manifest): string[] {
 
 /**
  * The packages in dependency levels: 0 for one that names nothing published with it, else one past
- * the deepest it names. A level is published once no edge can serve the level before it without the
- * release (`settlesAt`), so the release waits one cache age per level after the first.
- *
- * Counted again for KF-122, the count stays five, four waits: every edge between siblings needs
- * the order (`siblings`), and the longest chain is made of plain dependencies, which no reading of
- * the peers shortens:
+ * the deepest it names, sorted by name within a level so a plan reads the same on every run. The
+ * release waits one cache age per level after the first (`settlesAt`). The longest chain is made of
+ * plain dependencies, so the levels stay five while every sibling is named by the release's own
+ * version:
  *
  *   core, the engines → compiler → rolldown, webpack, postcss → vite, next, gatsby → astro
- *
- * Fewer levels need a sibling named by a range the previous release satisfies, which is a change to
- * what the packages promise (KF-048 made every sibling the release's own version), not to this script.
- * Within a level, packages are sorted by name, so a plan reads the same on every run.
  */
 export function dependencyLevels<
   T extends { name: string; depends: readonly string[] },

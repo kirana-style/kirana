@@ -76,7 +76,7 @@ fn incremental_updates_follow_importers() {
     assert!(updated.css_changed);
     assert!(project.stylesheet(false).contains("gap") || project.stylesheet(false).contains("row-gap: 2px"));
     // A manifest that changes can rename the package a module belongs to, so the cache of
-    // package lookups — which remembers every directory walked — is dropped with it.
+    // package lookups (which remembers every directory walked) is dropped with it.
     fs::write(root.join("package.json"), "{\"name\":\"renamed\"}").unwrap();
     assert!(project.invalidate(&root.join("package.json")).is_empty());
     assert!(project.transform(&input_path, input).css_changed || project.stylesheet(false).contains("gap"));
@@ -231,7 +231,7 @@ fn zip(files: &[(&str, &str)]) -> Vec<u8> {
     [archive, directory, end].concat()
 }
 
-/// Under Yarn's Plug'n'Play there is no `node_modules` (KF-157): a package is found through the
+/// Under Yarn's Plug'n'Play there is no `node_modules`: a package is found through the
 /// `.pnp.cjs` manifest, in a zip archive of Yarn's cache (here through the `__virtual__` path a
 /// package with peer dependencies gets) or unplugged into a folder, and its tokens fold as they do
 /// from `node_modules`.
@@ -283,7 +283,7 @@ fn packages_resolve_through_yarn_plug_n_play() {
 
 /// A tsconfig whose `extends` cannot be found (SvelteKit's `$app/tsconfig` under Plug'n'Play, where
 /// `$app` is no dependency) fails no relative import: imports resolve without it, and one only its
-/// `paths` could have mapped says why it fails (KF-162).
+/// `paths` could have mapped says why it fails.
 #[test]
 fn imports_resolve_past_a_tsconfig_that_cannot_be_loaded() {
     let input = "import { css } from \"@kirana-style/core\"\nimport { red } from \"./tokens\"\nimport { blue } from \"$lib/tokens\"\nexport const box = css({ color: red, borderColor: blue })\n";
@@ -332,7 +332,7 @@ fn imports_resolve_past_a_tsconfig_that_cannot_be_loaded() {
     }
 }
 
-/// A spread of a state from `states.ts`, which re-exports it from `kirana.ts` (KF-038).
+/// A spread of a state from `states.ts`, which re-exports it from `kirana.ts`.
 const SEPARATOR: &str = "import { css } from \"@kirana-style/core\"\nimport { orientation } from \"./states\"\nexport const separator = css({ width: { base: \"1px\", ...{ [orientation.vertical]: \"100%\" } } })\n";
 const STATES: &str =
     "export type Keys = string\nexport const side = \"[data-side]\"\nexport { orientation } from \"./kirana\"\n";
@@ -386,7 +386,7 @@ fn a_component_imported_from_its_own_module() {
     let (root, project) = temp_project(&[("package.json", "{\"name\":\"app\"}"), ("card.tsx", card)]);
     let codes: Vec<Code> =
         project.transform(&root.join("card.tsx"), card).diagnostics.iter().map(|diagnostic| diagnostic.code).collect();
-    // `Same` closes the cycle, but it names a component: no style reads it (KF-045).
+    // `Same` closes the cycle, but it names a component: no style reads it.
     assert_eq!(codes, []);
     fs::remove_dir_all(root).unwrap();
 }
@@ -568,12 +568,11 @@ fn shared_importers_atoms_and_themes_are_counted_once() {
 
 /// A module that names Kirana only through a relation's anchor applies it: a Svelte part's script
 /// whose template writes `<ToggleRoot class={className} sx={[toggleScope.anchor, …]}>` is compiled
-/// with the anchor appended and nothing else that names Kirana, and the prefilter passed it by
-/// (KF-114).
+/// with the anchor appended and nothing else that names Kirana, and the prefilter passes it.
 #[test]
 fn a_module_that_names_only_a_relations_anchor_applies_it() {
     let scope = "import { css, relation } from \"@kirana-style/core\"\nexport const toggleScope = relation(\"toggle\")\nexport const icon = css({ fill: { base: \"none\", [toggleScope.within(\"[aria-pressed]\")]: \"red\" } })\n";
-    let part = "import { toggleScope } from \"./scope\"\nlet { class: className } = $props()\n/* kirana: the template's anchors (KF-088) */\n;() => [toggleScope.anchor];\n";
+    let part = "import { toggleScope } from \"./scope\"\nlet { class: className } = $props()\n/* kirana: the template's anchors */\n;() => [toggleScope.anchor];\n";
     let (root, project) = temp_project(&[("scope.ts", scope), ("Toggle.svelte.instance.ts", part)]);
     let unanchored = |project: &Project| {
         project.diagnostics().iter().filter(|diagnostic| diagnostic.code == Code::RelationWithoutAnchor).count()
@@ -634,7 +633,7 @@ fn an_edited_or_removed_module_forgets_its_declarations() {
 }
 
 /// One group name in two packages is not a collision, since identities carry the package, but it is
-/// pointed out (KF-011), and `export` names each token's package.
+/// pointed out, and `export` names each token's package.
 #[test]
 fn a_group_name_two_packages_share_is_pointed_out() {
     let tokens = "import { defineTokens } from \"@kirana-style/core\"\nexport const theme = defineTokens(\"theme\", { background: { value: \"white\", variable: true } })\n";
@@ -668,7 +667,7 @@ fn a_group_name_two_packages_share_is_pointed_out() {
 
 /// A preset's module declares every scale; a project that imports its `space`, through a barrel and
 /// a module of its own that re-exports it, reads its own `radius`, never the preset's. Only groups in
-/// use count (KF-156): the info comes back once a module reads the preset's `radius` too, by name,
+/// use count: the info comes back once a module reads the preset's `radius` too, by name,
 /// through a namespace import or a default export holding it, and goes with that module.
 #[test]
 fn a_group_name_only_one_package_reads_is_not_pointed_out() {
@@ -985,7 +984,7 @@ fn a_file_invalidated_unchanged_is_verified_once_more_and_the_transform_reused()
     fs::remove_dir_all(root).unwrap();
 }
 
-/// A watch session reuses transforms too (KF-063), but never one that missed an import: it compiles
+/// A watch session reuses transforms too, but never one that missed an import: it compiles
 /// each time, as without reuse, until the file it names exists.
 #[test]
 fn a_transform_that_missed_an_import_is_never_reused() {
@@ -1046,7 +1045,7 @@ fn a_folded_import_goes_when_its_module_adds_nothing() {
 }
 
 /// A module whose exports, evaluated for the import, defined something that goes into the build
-/// keeps its import without being compiled again for the answer (KF-092): a theme over imported
+/// keeps its import without being compiled again for the answer: a theme over imported
 /// variable tokens is the common case. One that defines nothing is still compiled for the answer.
 #[test]
 fn an_import_of_a_module_that_defines_tokens_stays_without_a_compile() {
@@ -1113,7 +1112,7 @@ fn a_dependency_changed_on_disk_is_noticed_without_an_invalidation() {
 }
 
 /// A preset's files are listed once however many of its modules read them, and an edit to one they
-/// share is still seen through every importer's cached exports (KF-060).
+/// share is still seen through every importer's cached exports.
 #[test]
 fn a_file_two_imported_modules_share_is_read_once_and_followed() {
     let shared = "export const unit = \"1px\"\n";
@@ -1277,7 +1276,7 @@ export const item = css({ padding: { base: "1rem", [menu.within("[data-slot]")]:
 }
 
 /// A check compiles components as the build and the editor do: a relation anchored only in a
-/// template is applied (KF-088), in a Vue, Svelte or Astro template and in an Angular one, inline or
+/// template is applied, in a Vue, Svelte or Astro template and in an Angular one, inline or
 /// in its `.html` file; a block's diagnostics, its own and project-wide ones, are reported in the
 /// component, where its text is, and an Angular script's once.
 #[test]
@@ -1335,7 +1334,7 @@ fn a_check_compiles_components_as_the_build_does() {
 }
 
 /// A relation kept private whose readers leave its module inside an exported object is exported all
-/// the same (KF-024): a build that reaches the anchor and no reader says nothing. One whose anchor
+/// the same: a build that reaches the anchor and no reader says nothing. One whose anchor
 /// alone leaves is read nowhere else, and a report names where it is declared.
 #[test]
 fn a_relation_whose_anchor_and_readers_are_exported_is_exported() {
@@ -1374,8 +1373,8 @@ export const App = () => <div sx={axes.anchor} />
     assert_eq!((found[0].span.start, found[0].span.end), (start, start + "relation(\"ui\")".len() as u32));
 }
 
-/// A question costs the sites of its line, not the length of its file (KF-028): 3,000 questions on a
-/// 6,000-line module took about 17 ms each when every site's line was counted from the file's start.
+/// A question costs the sites of its line, not the length of its file: counting every site's line
+/// from the file's start costs about 17 ms a question on a 6,000-line module.
 #[test]
 fn trace_questions_cost_their_line_not_the_file() {
     let mut source = String::from("import { css } from \"@kirana-style/core\"\n");
@@ -1396,16 +1395,15 @@ fn trace_questions_cost_their_line_not_the_file() {
     assert_eq!(answers.len(), 3_000);
     assert_eq!(answers[1_234].entries[0].value, "1234px");
     assert!(answers.iter().all(|answer| answer.entries.len() == 1));
-    // Generous, for a debug build under coverage: before the index this took minutes.
+    // Generous, for a debug build under coverage: counting from the file's start takes minutes.
     assert!(took < std::time::Duration::from_secs(20), "{took:?}");
     fs::remove_dir_all(root).unwrap();
 }
 
-/// A module's compile grows with its styles, not with their square (KF-105): the styles a module
-/// keeps for the session were a list searched for each style, and StyleX's 6.8 MB module of 21,598
-/// objects took 29 times its 0.45 MB slice instead of 15. Ten times the styles must take about ten
-/// times as long (9 to 12 measured, in a debug build beside the workspace's other tests): the bound
-/// leaves room for a loaded machine and coverage, while the list searched per style took 28 to 37.
+/// A module's compile grows with its styles, not with their square: the styles a module keeps for
+/// the session are found by key. Ten times the styles must take about ten times as long (9 to 12
+/// measured, in a debug build beside the workspace's other tests): the bound leaves room for a
+/// loaded machine and coverage, while a list searched per style takes 28 to 37.
 #[test]
 fn a_module_compiles_in_time_linear_in_its_styles() {
     const PROPERTIES: [&str; 6] = ["padding", "marginTop", "width", "height", "gap", "fontSize"];
@@ -1438,7 +1436,7 @@ fn a_module_compiles_in_time_linear_in_its_styles() {
     assert!(ratio < 20.0, "20,000 styles took {ratio:.1} times as long as 2,000");
 }
 
-/// The stylesheet is written from an atom index kept as records change (KF-062), not from a walk of
+/// The stylesheet is written from an atom index kept as records change, not from a walk of
 /// every module. After edits and removals it is the stylesheet a fresh session writes for the
 /// modules left, byte for byte: shared atoms, the first module's copy of a class, unfolds two
 /// modules share, and a theme's marker dependency.
@@ -1488,7 +1486,7 @@ fn the_atom_index_writes_what_a_fresh_session_writes() {
     fs::remove_dir_all(root).unwrap();
 }
 
-/// A style written out in full compiles once a session, wherever it is written (KF-059); one that
+/// A style written out in full compiles once a session, wherever it is written; one that
 /// reports, reads a name or names an emitted rule compiles where it is written.
 #[test]
 fn a_style_written_out_in_full_compiles_once_a_session() {
@@ -1523,7 +1521,7 @@ fn a_style_written_out_in_full_compiles_once_a_session() {
     );
     // Each of these compiles where it is written: a report keeps its place, a spread, an operator
     // or a global is evaluated, a variable's emitted name is looked up. A binding read and a
-    // computed key are kept too, each written once here (KF-082).
+    // computed key are kept too, each written once here.
     let others = format!(
         "import {{ css }} from \"@kirana-style/core\"\nconst hover = \":hover\"\nconst more = {{ color: \"blue\" }}\nexport const d = css({{ colr: \"red\" }})\nexport const e = css({{ colr: \"red\" }})\nexport const f = css({{ color: hover }})\nexport const g = css({{ ...more }})\nexport const h = css({{ color: {{ [hover]: \"red\" }} }})\nexport const i = css({{ gap: \"var({variable})\" }})\nexport const j = css({{ gap: \"var({variable})\" }})\nexport const k = css(...[more])\nexport const l = css({{ m() {{ return 1 }} }})\nexport const m = css({{ get n() {{ return 1 }} }})\nexport const n = css({{ color }})\nexport const o = css({{ margin: -hover }})\nexport const p = css({{ [\"color\"]: \"red\" }})\n"
     );
@@ -1543,7 +1541,7 @@ fn a_style_written_out_in_full_compiles_once_a_session() {
 }
 
 /// A style that reads tokens from another module compiles once a session while they hold the
-/// values it compiled with (KF-082), and so does a recipe: an edit of the module's comment answers
+/// values it compiled with, and so does a recipe: an edit of the module's comment answers
 /// both from the session. The module still depends on the tokens' module, which an edit there
 /// compiles again with the new value. The same source reading other values compiles on its own.
 #[test]
@@ -1654,7 +1652,7 @@ fn a_long_session_keeps_only_what_modules_still_define_and_import() {
 }
 
 /// The session's styles written out in full are bounded: past 16,384 the cache starts over, so an
-/// editor typing styles does not keep every keystroke (KF-059).
+/// editor typing styles does not keep every keystroke.
 #[test]
 fn styles_written_out_in_full_are_kept_up_to_a_bound() {
     let (root, project) = temp_project(&[("package.json", "{\"name\":\"app\"}")]);
@@ -1678,9 +1676,9 @@ fn styles_written_out_in_full_are_kept_up_to_a_bound() {
     fs::remove_dir_all(root).unwrap();
 }
 
-/// `unsplittable-shorthand` is reported once per property and value in a module, with a count
-/// (KF-093). A repeat that only counts is still a report: the style is not answered from the
-/// session, so another module writing the same `css()` gets its own warning.
+/// `unsplittable-shorthand` is reported once per property and value in a module, with a count. A
+/// repeat that only counts is still a report: the style is not answered from the session, so
+/// another module writing the same `css()` gets its own warning.
 #[test]
 fn a_repeated_unsplittable_value_is_reported_once_in_each_module() {
     let style = "css({ borderColor: \"var(--divider)\" })";
@@ -1704,7 +1702,7 @@ fn a_repeated_unsplittable_value_is_reported_once_in_each_module() {
     fs::remove_dir_all(root).unwrap();
 }
 
-/// How an entry was written (KF-027) is recorded only for `export --definitions`, which alone reads
+/// How an entry was written is recorded only for `export --definitions`, which alone reads
 /// it: a build pays nothing for a record per declaration. The export turns the record on, compiles
 /// again what the session evaluated without it, and asking again changes nothing.
 #[test]

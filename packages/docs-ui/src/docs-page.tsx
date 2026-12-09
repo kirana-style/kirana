@@ -93,7 +93,7 @@ const styles = {
   rail: css({
     display: { base: "none", [breakpoint.xl]: "block" },
     position: "sticky",
-    // Under the bar and the tab row, which are both sticky from lg up.
+    // Under the sticky bar.
     insetBlockStart: `calc(${DOCS_CHROME} + ${spacing[4]})`,
     alignSelf: "start",
     // Centres "On this page" on the breadcrumb's row, which the copy button makes taller.

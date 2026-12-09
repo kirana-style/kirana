@@ -19,7 +19,7 @@ const slide = (side: string) =>
   ({ top: "0 4px", bottom: "0 -4px", left: "4px 0", right: "-4px 0" })[side]
 
 /**
- * kirana-ui's popup slide (KF-015): the look written once for Base UI and React Aria, each library's
+ * kirana-ui's popup slide: the look written once for Base UI and React Aria, each library's
  * first-frame key crossed with the side the popup opened on.
  */
 const SOURCE = `import { css } from "@kirana-style/core"
@@ -83,7 +83,7 @@ describe("exclusiveAcross", () => {
 })
 
 describe("conditionsOf", () => {
-  it("gives both conditions from the vocabularies, each group once (KF-121)", () => {
+  it("gives both conditions from the vocabularies, each group once", () => {
     const { exclusive, exclusiveAcross: across } = conditionsOf(
       baseUi,
       kiranaUi

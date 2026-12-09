@@ -53,8 +53,8 @@ export type KiranaRolldownOptions = {
    * in every chunk and in the stylesheet become codes of one or two characters, assigned from the
    * whole build, and everything the runtime merge reads stays. A development server keeps the
    * hashed names. Not available with a class map (`classes`), whose server-side helpers read hashed
-   * names. Default `"dense"`, or `"hashed"` with a class map (KF-094); `"hashed"` keeps the
-   * structured names in production too.
+   * names. Default `"dense"`, or `"hashed"` with a class map; `"hashed"` keeps the structured
+   * names in production too.
    */
   names?: "hashed" | "dense"
   /** Injected Driver options (tests). */
@@ -108,7 +108,7 @@ export function createKirana(
   const fileName = options.fileName ?? "kirana.css"
   /**
    * The names a build writes, settled by `buildStart`: dense in production unless `names` asks for
-   * hashed ones or a class map needs them (D-084, KF-094).
+   * hashed ones or a class map needs them (D-084).
    */
   let naming = options.names ?? "dense"
   const dense = () => naming === "dense" && !development()
@@ -128,8 +128,8 @@ export function createKirana(
   let pruned = new Map<string, string>()
   /**
    * The stylesheet a one-off build wrote and the environment that wrote it, and the modules a later
-   * environment compiled styles in (KF-178). SolidStart builds the client first and renders `<html>`
-   * in its server entry, which only the server build compiles: styles first compiled there are in no
+   * environment compiled styles in. SolidStart builds the client first and renders `<html>` in its
+   * server entry, which only the server build compiles: styles first compiled there are in no
    * stylesheet a page links.
    */
   let written: { environment: string; css: string } | undefined
@@ -159,7 +159,7 @@ export function createKirana(
       const compiler = await session()
       // Vite compiles the same modules for the client and again for the server, and a dev server
       // or a watch build sends unchanged ones again: each is answered from its first transform
-      // while its source and what it read are unchanged (KF-063).
+      // while its source and what it read are unchanged.
       compiler.reuseTransforms()
       const classMap = compiler.classModules.length > 0
       if (options.names === "dense" && classMap) {
@@ -199,7 +199,7 @@ export function createKirana(
       const own = namedBy(this)
       for (const name of names) own.add(name)
       if (!dense()) return null
-      // The renaming's map only for a build that writes maps: it is most of the pass (KF-061).
+      // The renaming's map only for a build that writes maps: it is most of the pass.
       return (
         compiler.dense(code, chunk.fileName, Boolean(output.sourcemap)) ?? null
       )
@@ -218,7 +218,7 @@ export function createKirana(
           if (!compiler.compiles(id)) return null
           const source = await readFile(id, "utf8")
           // Vite watches a file outside the root only when it reads the file itself; a component read
-          // here, from a workspace package beside the app, would otherwise never hot-reload (KF-020).
+          // here, from a workspace package beside the app, would otherwise never hot-reload.
           const watched = watching(this)
           if (watched) this.addWatchFile(id)
           const result = await compiler.transformComponent(id, source)
@@ -345,9 +345,9 @@ export function createKirana(
   }
 
   /**
-   * What a build warns when it compiled styles that `wrote`'s stylesheet, written before, lacks
-   * (KF-178). It names every module that first compiled styles after it, the stylesheet holding
-   * some of them, perhaps all of one's. A module that uses another's style in `sx` (SolidStart's
+   * What a build warns when it compiled styles that `wrote`'s stylesheet, written before, lacks.
+   * It names every module that first compiled styles after it, the stylesheet holding some of them,
+   * perhaps all of one's. A module that uses another's style in `sx` (SolidStart's
    * server entry, `<html sx={htmlStyles}>`) holds its classes and drops the import, so the reader is
    * told to import the module the styles come from.
    */

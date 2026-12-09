@@ -36,7 +36,7 @@ pub enum Expr {
 /// Drops each paired value ([`Expr::Paired`]) of a property another declaration of the same block
 /// sets directly wherever the pair applies: `text-sm leading-snug` keeps `leading-snug`'s line height
 /// whatever the order. The pairs that stay are their values: `text-base hover:leading-none` keeps the
-/// size's line height at rest, where Tailwind's `var(--tw-leading, …)` falls back to it (KF-076).
+/// size's line height at rest, where Tailwind's `var(--tw-leading, …)` falls back to it.
 pub fn settle_pairs(declarations: Vec<Declaration>) -> Vec<Declaration> {
     let direct: Vec<(Option<String>, String, Vec<String>)> = declarations
         .iter()
@@ -298,7 +298,7 @@ fn looks_like_colour(value: &str) -> bool {
             .any(|prefix| value.starts_with(prefix))
 }
 
-/// Whether an arbitrary value is an image, as Tailwind 4 infers its `image` type (KF-076): every
+/// Whether an arbitrary value is an image, as Tailwind 4 infers its `image` type: every
 /// comma-separated layer a `url()`, a gradient or an image function, `var()`s aside, and at least
 /// one of them. `bg-[repeating-linear-gradient(…)]` is a background image, `bg-[var(--x)]` a colour.
 fn looks_like_image(value: &str) -> bool {

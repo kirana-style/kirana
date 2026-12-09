@@ -373,8 +373,8 @@ export function MarkdownLink({
 }
 
 /**
- * What every markdown tag renders as. Keyed by emitted tag name — `a`, not the
- * AST's `link` — plus the `md-*` tags docs-core's build-time extensions emit.
+ * What every markdown tag renders as. Keyed by emitted tag name (`a`, not the
+ * AST's `link`), plus the `md-*` tags docs-core's build-time extensions emit.
  * `components` adds the app's own comment components to the built-in `install`.
  */
 export function createMarkdownComponents(

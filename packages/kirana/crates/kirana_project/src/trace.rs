@@ -245,8 +245,8 @@ pub struct TraceAnswer {
 }
 
 impl Project {
-    /// Answers every query, compiling each file once however many queries name it (KF-022): a tool
-    /// that checks thousands of entries asks once.
+    /// Answers every query, compiling each file once however many queries name it: a tool that
+    /// checks thousands of entries asks once.
     pub fn trace_all(&self, queries: &[TraceQuery]) -> Vec<TraceAnswer> {
         let mut sources: BTreeMap<std::path::PathBuf, Option<LineIndex>> = BTreeMap::new();
         queries

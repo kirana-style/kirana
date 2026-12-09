@@ -5,14 +5,14 @@ const __k = /* @__PURE__ */ __kirana_runtime("k", "className");
 const space = ({"8": "2rem", "9": "2.25rem"})
 const colors = ({"ring": "var(--kvkup3)"})
 
-// An optional value: a key the object lacks reads as `undefined`, whatever it holds (KF-039).
+// An optional value: a key the object lacks reads as `undefined`, whatever it holds.
 
 // `in` on a static object.
 
 // A token compared with a string, and with itself.
 
 
-// A default parameter, read when the argument is absent (KF-040), and one reading the parameter
+// A default parameter, read when the argument is absent, and one reading the parameter
 // before it.
 
 

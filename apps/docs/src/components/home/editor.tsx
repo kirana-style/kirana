@@ -51,7 +51,7 @@ const UI_FONT =
 
 /**
  * The frame a hover's HTML is shown in: VS Code's hover (and the Inspector's webview) with the
- * GitHub Dark theme — the theme variables the extension's own styles read, and the rules VS Code
+ * GitHub Dark theme: the theme variables the extension's own styles read, and the rules VS Code
  * applies to a Markdown hover. The HTML is the server's, unchanged.
  */
 const FRAME_CSS = `
@@ -839,7 +839,6 @@ export function EditorDesk({ feature = "card" }: { feature?: FeatureId }) {
   )
 }
 
-/** The framed desktop: the editor on a landscape, and a link to the details. */
 /** A colourway a feature, in the features' order: the field changes with what is shown. */
 const FEATURE_WAYS: readonly Colourway[] = [
   "orchid",
@@ -851,6 +850,7 @@ const FEATURE_WAYS: readonly Colourway[] = [
   "iris",
 ]
 
+/** The framed desktop: the editor on a field, and a link to the details. */
 export function EditorScene({
   feature = "card",
   dock,

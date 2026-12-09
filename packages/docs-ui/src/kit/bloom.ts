@@ -1,11 +1,8 @@
 /**
- * Bloom: a plain white page in one neutral sans, and colour in one place only: inside cards. A
- * card is a field of several colours run into each other, with film grain over it, and each
- * subject has a colourway of its own. What the product does stands in front of a field on a
- * white pane with a rim of glass.
- *
- * This file is its material: the colours, the theme that puts them in the design system's tokens,
- * the fields and the pane.
+ * Bloom's material: a plain white page in one neutral sans, colour only inside cards as fields
+ * (several colours run into each other under film grain, a colourway per subject), and what the
+ * product does on a white pane with a rim of glass in front of a field. Here are the colours, the
+ * theme that puts them in the design system's tokens, the fields and the pane.
  */
 import { css, defineTheme, keyframes } from "@kirana-style/core"
 

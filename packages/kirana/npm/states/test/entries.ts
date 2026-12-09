@@ -28,7 +28,7 @@ export function entries(vocabulary: Record<string, unknown>) {
 }
 
 /**
- * An attribute's presence, value or value's ending (Reka UI's `[data-state$="open"]`, KF-115), or
+ * An attribute's presence, value or value's ending (Reka UI's `[data-state$="open"]`), or
  * React Aria's `:not([aria-valuenow])`.
  */
 export const SELECTOR =

@@ -33,8 +33,8 @@
     "severity": "info",
     "file": "input.tsx",
     "span": {
-      "start": 1664,
-      "end": 1686
+      "start": 1655,
+      "end": 1677
     },
     "message": "`:hover` under select.descendant(\"svg\") is the state of this element, not of the svg",
     "help": [
@@ -47,8 +47,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 1754,
-      "end": 1771
+      "start": 1745,
+      "end": 1762
     },
     "message": "\"& :hover\": expected a pseudo-class, an attribute selector or an at-rule",
     "help": [
@@ -61,8 +61,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 1773,
-      "end": 1789
+      "start": 1764,
+      "end": 1780
     },
     "message": "\"&:hovr\": :hovr is not a pseudo-class",
     "help": [
@@ -75,8 +75,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 1835,
-      "end": 1851
+      "start": 1826,
+      "end": 1842
     },
     "message": "\"&:hover\": expected a pseudo-class, an attribute selector or an at-rule",
     "help": [

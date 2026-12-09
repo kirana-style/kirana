@@ -100,7 +100,7 @@ export function mergeGrammars(
       handles[name] = { ...source, module: resolved(source.module) }
     }
   }
-  // Only when declared, so a grammar without handles reaches the engine as before.
+  // Only when declared, so a grammar without handles reaches the engine unchanged.
   const declared = Object.keys(handles).length > 0
   return { scales, utilities, variants, ...(declared ? { handles } : {}) }
 }

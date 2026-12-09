@@ -1,20 +1,13 @@
 /**
- * Brand logos, kept in the repository: from SVGL (svgl.app) first, from LogoForge
+ * Brand logos, downloaded once into `packages/docs-ui/src/brands/` and committed, so the site never
+ * hotlinks and dev, build and CI work offline: from SVGL (svgl.app) first, from LogoForge
  * (logoforge.terravidhal.me) for a brand SVGL has no logo for, and from the brand's own website
- * (`OFFICIAL`) for one neither has. A brand with none of them shows a monogram.
+ * (`OFFICIAL`) for one neither has. `manifest.json` records what was fetched and from where. A logo
+ * with light and dark variants keeps both. LogoForge's artwork comes from Simple Icons and
+ * gilbarbara/logos, both CC0; the logos remain their owners' trademarks, as SVGL's do.
  *
  *   bun scripts/generate-svgl.ts           # fetch, save the files, write the map
  *   bun scripts/generate-svgl.ts --check   # offline: the map matches the manifest, every file exists
- *
- * Logos are downloaded once into `packages/docs-ui/src/brands/` and committed, so the site never
- * hotlinks either source: dev, build and CI work offline, and each logo is a fingerprinted asset
- * Vite serves with the site. `manifest.json` records what was fetched and from where; the generated
- * map (`src/generated/svgl-icons.gen.ts`) imports each file with `?url`.
- *
- * LogoForge's artwork comes from Simple Icons and gilbarbara/logos, both CC0; the logos remain
- * their owners' trademarks, as SVGL's do.
- *
- * A logo with light and dark variants keeps both: `BrandIcon` shows the one for the site's theme.
  */
 import { existsSync } from "node:fs"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
@@ -120,8 +113,7 @@ const LOGOFORGE: Record<
 
 /**
  * A brand's own logo files, from its website or its GitHub organisation, for a brand neither SVGL
- * nor LogoForge has a current logo of: an SVG
- * for each scheme, or one PNG for both. Each SVG is checked to hold no script before it is saved,
+ * nor LogoForge has a current logo of: an SVG for each scheme, or one PNG for both. Each SVG is checked to hold no script before it is saved,
  * each PNG to be one.
  */
 const OFFICIAL: Record<

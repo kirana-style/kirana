@@ -20,7 +20,7 @@ const unreadable = (file: string, texts: string[]) => {
   for (const text of texts) expect(codeOf(file, text), text).toBeUndefined()
 }
 
-describe("KF-136 a file's code with its formatting set aside", () => {
+describe("a file's code with its formatting set aside", () => {
   it("reads TypeScript's quotes, semicolons, commas, numbers and comments as formatting", () => {
     same("a.ts", [
       [

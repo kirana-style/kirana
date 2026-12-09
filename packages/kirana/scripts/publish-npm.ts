@@ -1,43 +1,17 @@
 /**
- * Publishes the packed tarballs (`bun run kirana:pack --natives <dir>`) to npm as one release, each
- * package straight under its final tag (`latest`, or `next` for a prerelease), one dependency level
- * at a time.
+ * Publishes the packed tarballs (`bun run kirana:pack --natives <dir>`) to npm as one release, one
+ * dependency level at a time, each package straight under its final tag (`latest`, or `next` for a
+ * prerelease), since `npm dist-tag` fails with E401 under trusted publishing.
  *
  *   bun scripts/publish-npm.ts <dir>             # publish
  *   bun scripts/publish-npm.ts <dir> --dry-run   # print the levels and what would be skipped
  *
- * 1. **Nothing is published unless everything can be.** Trusted publishing (OIDC) exchanges the
- *    workflow's identity for a token per package, and `npm publish` reports a package with no
- *    matching trusted publisher only as an E404 on its upload, after the packages before it are
- *    out. So the exchange is asked for every package first (`exchangeRequest`), and the release
- *    stops there, with the refused packages named. The job writes no `.npmrc` (`setup-node` without
- *    `registry-url`): a placeholder token there is what npm falls back to after a refused exchange.
- *
- * 2. **Nobody installs a package before the packages it names.** npm's CDN serves a package's list
- *    of versions from its cache for `max-age` (read from the registry's own answers; 300 s), and
- *    every sibling is named by the release's exact version. So a level is published once that time
- *    has passed since the level before it was, and this runner's edge lists it. Within a level the
- *    packages are uploaded at once. Why the levels are five, and cannot be fewer while the siblings
- *    are pinned, is in `dependencyLevels` (`npm-release.ts`).
- *
- * 3. **Nothing is waited for at the end.** Until an edge's cache runs out it serves the previous
- *    release whole, a working one, since every package names its family by exact version. What
- *    installs the release next waits for the edge it reaches itself, at most `max-age`: `verify`
- *    reads every package as an installer does (`verify-release.ts`), and the `bench` job dispatches
- *    kirana-lab at the `served-at` time this script writes to the job's outputs, when no edge can
- *    still serve the old lists. 0.4.1 showed why: the lab installed straight after the last
- *    publish and got a 404 for `@kirana-style/vite`'s tarball four minutes later.
- *
- * 4. **It can always be run again.** A version already published is skipped (or its tag moved
- *    forward), and a run that continues a release dates its wait from the registry's `time` for the
- *    versions an earlier run published, so it waits only for what is left. A registry that fails for
- *    its own reasons is asked again (`registry-retry.ts`), and a failed upload is first looked up
- *    on the registry, since a stored PUT can still be answered with an error.
- *
- * The final tag is used directly because `npm dist-tag` fails with E401 under trusted publishing
- * although `npm publish` works. Outside GitHub Actions (a maintainer signed in to npm, for a first
- * publish) there is no exchange to ask, and packages are uploaded one at a time, so npm can ask for
- * the passkey of each.
+ * Nothing is published unless everything can be: npm reports a package with no trusted publisher
+ * only as an E404 on its upload, so the OIDC exchange is asked for every package first. The job
+ * writes no `.npmrc`, where npm would fall back to a placeholder token after a refused exchange. A
+ * level waits until npm's CDN can no longer serve the one before it without the release (its
+ * `max-age`); `dependencyLevels` (`npm-release.ts`) says why the levels are five. Run again, it
+ * skips what is published and waits only for what is left.
  */
 import { spawn, spawnSync } from "node:child_process"
 import { appendFileSync, readdirSync } from "node:fs"
@@ -357,7 +331,10 @@ function npmPublish(
   })
 }
 
-/** Uploads one package, asked again while the registry fails for its own reasons. */
+/**
+ * Uploads one package, asked again while the registry fails for its own reasons. A failed upload is
+ * looked up first, since a stored PUT can still be answered with an error.
+ */
 async function publish(tarball: Tarball, tag: string, together: boolean) {
   for (let attempt = 0; ; attempt++) {
     const { status, output } = await npmPublish(tarball, tag, together)

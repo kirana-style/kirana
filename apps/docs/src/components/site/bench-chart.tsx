@@ -1,10 +1,9 @@
 /**
- * The benchmark from kirana-lab's newest run: one metric at a time, on a pane in front of a field
- * of colour that changes with the metric. Kirana's own figure leads, large; under it a bar per
- * tool, Kirana's filled with the field itself and the others quiet, each with its value and what
- * it is as a multiple of Kirana's; then the three apps. The bars are plain elements with their
- * values written out, so the server renders them and nothing depends on a pointer; switching the
- * metric moves them to their new lengths, which reduced motion snaps.
+ * The benchmark from kirana-lab's newest run, one metric at a time, on a pane in front of a field
+ * that changes with the metric: Kirana's own figure large, then a bar per tool (Kirana's filled
+ * with the field, the others quiet) with its value and its multiple of Kirana's, then the three
+ * apps. The bars are plain elements with their values written out, so the server renders them;
+ * switching the metric moves them to their new lengths, which reduced motion snaps.
  */
 import { useState } from "react"
 import { css } from "@kirana-style/core"

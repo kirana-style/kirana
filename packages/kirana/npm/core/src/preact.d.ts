@@ -22,7 +22,7 @@ declare module "preact" {
 }
 
 declare module "@kirana-style/core" {
-  // `props()` returns `{ class, style }` here (KF-047).
+  // `props()` returns `{ class, style }` here.
   interface Register {
     classAttribute: "class"
   }

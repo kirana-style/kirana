@@ -35,7 +35,7 @@ export const Nested = () => (
   </div>
 )
 
-// A spread on another element, inside an attribute's value, replaces nothing here (KF-168).
+// A spread on another element, inside an attribute's value, replaces nothing here.
 export const Inside = () => (
   <List
     style={s}

@@ -123,7 +123,7 @@ describe("KRN-DX-021 an item", () => {
     ])
   })
 
-  it("wants each axis build to replace a file the item installs, its hash checked (KF-080)", () => {
+  it("wants each axis build to replace a file the item installs, its hash checked", () => {
     const item: Item = {
       name: "kit",
       type: "design-system",
@@ -165,7 +165,7 @@ describe("KRN-DX-021 an item", () => {
     ])
   })
 
-  it("takes axis builds alone, and axis and builds only together (KF-084)", () => {
+  it("takes axis builds alone, and axis and builds only together", () => {
     const item: Item = {
       name: "kit",
       type: "design-system",
@@ -189,7 +189,7 @@ describe("KRN-DX-021 an item", () => {
     ])
   })
 
-  it("takes an empty build, and files built per base, alone or with an axis (KF-147)", () => {
+  it("takes an empty build, and files built per base, alone or with an axis", () => {
     const item: Item = {
       name: "kit",
       type: "design-system",
@@ -238,7 +238,7 @@ describe("KRN-DX-021 an item", () => {
     ])
   })
 
-  it("takes a build and the files built per base for one framework's markup on a base (KF-151)", () => {
+  it("takes a build and the files built per base for one framework's markup on a base", () => {
     const item: Item = {
       name: "kit",
       type: "lib",
@@ -300,7 +300,7 @@ describe("KRN-DX-021 an item", () => {
     ])
   })
 
-  it("wants a font on a font item, on no other, from a package it lists, and axis items for its values (KF-050)", () => {
+  it("wants a font on a font item, on no other, from a package it lists, and axis items for its values", () => {
     const lora: Item = {
       name: "font-lora",
       type: "font",
@@ -362,7 +362,7 @@ describe("KRN-DX-021 an item", () => {
   })
 })
 
-describe("KF-148 an item's icon placeholders", () => {
+describe("an item's icon placeholders", () => {
   const spread =
     'import { IconPlaceholder } from "@/registry/lib/icons/icon-placeholder"\nexport const M = () => <IconPlaceholder {...item.icon} />\n'
   const item: Item = {
@@ -454,7 +454,7 @@ describe("KRN-DX-022 an index", () => {
     ])
   })
 
-  it("names a default base per framework, one an item lists for it (KF-120)", () => {
+  it("names a default base per framework, one an item lists for it", () => {
     const items: Index["items"] = [
       {
         name: "button",
@@ -489,7 +489,7 @@ describe("KRN-DX-022 an index", () => {
     ])
   })
 
-  it("names the runtime bases need per framework, for bases an item lists (KF-134)", () => {
+  it("names the runtime bases need per framework, for bases an item lists", () => {
     const items: Index["items"] = [
       {
         name: "dialog",
@@ -530,7 +530,7 @@ describe("KRN-DX-022 an index", () => {
   })
 })
 
-describe("KF-134 a registry's templates", () => {
+describe("a registry's templates", () => {
   it("names a template's framework and runtime, the runtime with its framework", () => {
     const entry = { name: "vite-solid2", file: "vite-solid2.tgz" }
     expect(

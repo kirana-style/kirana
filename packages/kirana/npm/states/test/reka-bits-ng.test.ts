@@ -74,7 +74,7 @@ describe("@kirana-style/states for Vue, Svelte and Angular libraries", () => {
     )
     // An attribute set by the component the part renders through (`PopperContent`).
     expect(reka.Popover.Content.side).toBe("[data-side]")
-    // Values the code computes, followed through what the template reads (KF-115): the component
+    // Values the code computes, followed through what the template reads: the component
     // a part renders inside `as-child` (`Radio`), a context's member by its declared type, a helper
     // imported from another component (`getOpenState`), an enum, a `ref<…>`'s type.
     expect(reka.RadioGroup.Item.state).toEqual({
@@ -117,12 +117,12 @@ describe("@kirana-style/states for Vue, Svelte and Angular libraries", () => {
     // Angular Primitives' interactions, which `ngpInteractions()` turns on.
     expect(ng.Checkbox.Root.hover).toBe("[data-hover]")
     expect(ng.Checkbox.Root.checked).toBe("[data-checked]")
-    // A host binding (KF-099): a boolean Angular writes as text, and a value the code computes.
+    // A host binding: a boolean Angular writes as text, and a value the code computes.
     expect(ng.Toast.Root.visible.true).toBe('[data-visible="true"]')
     expect(ng.Toast.Root.positionX.end).toBe('[data-position-x="end"]')
     expect(ng.Combobox.Root.pristine).toBe("[data-pristine]")
     expect(ng.exclusive).toContainEqual(["[data-pristine]", "[data-dirty]"])
-    // A binding's values from the type it reads (KF-100): an alias in another entry point, an
+    // A binding's values from the type it reads: an alias in another entry point, an
     // overlay's placement, a string enum, a signal of the block computed from literals.
     expect(ng.Tabs.Tabset.orientation.vertical).toBe(
       '[data-orientation="vertical"]'
@@ -138,7 +138,7 @@ describe("@kirana-style/states for Vue, Svelte and Angular libraries", () => {
     })
     // A boolean stays a presence: `dataBinding` writes `true` as an empty attribute.
     expect(ng.Tabs.TabButton.active).toBe("[data-active]")
-    // A part that composes another primitive has its states (KF-102): the accordion's item, trigger
+    // A part that composes another primitive has its states: the accordion's item, trigger
     // and content the collapsible's, a menu item its button's at two levels, a checkbox its form
     // control's, Dialog its host directive's, an arrow its overlay's placement.
     expect(ng.Accordion.Item.open).toBe("[data-open]")
@@ -164,7 +164,7 @@ describe("@kirana-style/states for Vue, Svelte and Angular libraries", () => {
   })
 
   it("names what Reka UI 2.12 binds as one object, and what a Carousel part's surface writes", () => {
-    // `v-bind="triggerAttrs()"`: the accordion trigger no longer renders `CollapsibleTrigger`.
+    // `v-bind="triggerAttrs()"`: the accordion trigger renders no `CollapsibleTrigger`.
     expect(reka.Accordion.Trigger.state).toEqual({
       open: '[data-state="open"]',
       closed: '[data-state="closed"]',
@@ -189,7 +189,7 @@ describe("@kirana-style/states for Vue, Svelte and Angular libraries", () => {
     expect(reka.SliderArea.Thumb.disabled).toBe("[data-disabled]")
   })
 
-  it("names a state written bare and with a value, and what a portal writes (KF-100, KF-102)", () => {
+  it("names a state written bare and with a value, and what a portal writes", () => {
     // Button writes `data-disabled="soft"`, or an empty one when hard-disabled: `any` is the
     // attribute's presence, whatever its value. A menu item composes the button.
     expect(ng.Button.Root.disabled).toEqual({
@@ -223,7 +223,7 @@ describe("@kirana-style/states for Vue, Svelte and Angular libraries", () => {
     expect(ng.Popover.Arrow).not.toHaveProperty("enter")
   })
 
-  it("names what Bits UI's floating layer writes on each content it positions (KF-117)", () => {
+  it("names what Bits UI's floating layer writes on each content it positions", () => {
     // The popper layer renders the floating layer's content four files below the part, and its
     // state's `props` (`$derived`, not `readonly` in the declarations) write the placed side and
     // alignment.
@@ -277,7 +277,7 @@ describe("@kirana-style/states for Vue, Svelte and Angular libraries", () => {
     expect(bits.TimeRangeField.Root.invalid).toBe("[data-invalid]")
   })
 
-  it("names a floating content's side and alignment wherever its arrow has a side (KF-117)", () => {
+  it("names a floating content's side and alignment wherever its arrow has a side", () => {
     // Read more simply than the generator: an arrow follows the floating content's side, so a
     // component with one positions its content.
     const missing = Object.entries(bits).flatMap(([component, parts]) => {

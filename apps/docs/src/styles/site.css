@@ -3,13 +3,13 @@
  * reset (`packages/ui`, from the registry), the site's few base rules, and the code colours the
  * content generator wrote.
  */
-/* Text and interface: Plus Jakarta Sans, with its real italic. */
+/* Plus Jakarta Sans, with its italic. */
 @import "@fontsource-variable/plus-jakarta-sans";
 @import "@fontsource-variable/plus-jakarta-sans/wght-italic.css";
-/* Display and headings: EB Garamond, with its drawn italic. */
+/* EB Garamond, with its italic, which the root's `data-font-heading` names. */
 @import "@fontsource-variable/eb-garamond/wght.css";
 @import "@fontsource-variable/eb-garamond/wght-italic.css";
-/* The wordmark: Crimson Pro's italic only, the one style it is set in. */
+/* Crimson Pro's italic only. */
 @import "@fontsource-variable/crimson-pro/wght-italic.css";
 @import "@fontsource-variable/jetbrains-mono";
 /* The page's one sans. */
@@ -46,12 +46,8 @@
 }
 
 /*
- * Inline content inside an alert, an accordion panel, or a field, empty or item
- * description.
- *
- * These parts hold arbitrary markup — a paragraph or two, a link — that the
- * caller writes and the component never sees as a component. The Tailwind
- * version styled it with `[&_a]:underline` and `[&_p:not(:last-child)]:mb-4`.
+ * Inline content inside an alert, an accordion panel, or an empty or item description: markup the
+ * caller writes (a paragraph or two, a link) that the component never sees as a component.
  *
  * In the base layer, so a style the caller gives the link or paragraph wins.
  * The hover colour is handed down as `--inline-link-hover` by each component,
@@ -77,8 +73,7 @@
     color: var(--inline-link-hover);
   }
 
-  /* Was `[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary`:
-     direct children only, and a wider offset. */
+  /* Direct children only, and a wider offset. */
   :is([data-slot="empty-description"], [data-slot="item-description"]) > a {
     text-decoration-line: underline;
     text-underline-offset: 4px;
@@ -96,12 +91,9 @@
 }
 
 /*
- * A sidebar menu button's label.
- *
- * The button holds whatever the caller writes — an icon and a span, usually —
- * and the last span truncates rather than wrapping. `SidebarMenuLabel` does the
- * same as a component; this covers a plain span, as `[&>span:last-child]:truncate`
- * did. In the base layer, so a span's own style still wins.
+ * A sidebar menu button's label: the button holds whatever the caller writes (an icon and a span,
+ * usually), and the last span truncates rather than wrapping. `SidebarMenuLabel` does the same as a
+ * component; this covers a plain span. In the base layer, so a span's own style still wins.
  */
 @layer base {
   :is([data-slot="sidebar-menu-button"], [data-slot="sidebar-menu-sub-button"])

@@ -1,7 +1,7 @@
 /**
  * "On this page". The active entry is the last heading to have crossed near the
- * top of the viewport, so it follows reading position; a marker in the tab's
- * accent springs from entry to entry. Server-rendered with nothing active.
+ * top of the viewport, so it follows reading position; a small field in the
+ * section's colourway springs from entry to entry. Server-rendered with nothing active.
  */
 import { useEffect, useState } from "react"
 import { css, props as styleProps } from "@kirana-style/core"
@@ -25,7 +25,6 @@ const styles = {
     fontWeight: fontWeight.medium,
     color: theme.mutedForeground,
   }),
-  // A plain list; a small field slides to the heading you are reading.
   list: css({ display: "grid" }),
   item: css({ position: "relative" }),
   // The mark that slides to the heading you are reading: a small field, the site's one ornament.

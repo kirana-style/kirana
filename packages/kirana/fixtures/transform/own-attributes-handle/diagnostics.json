@@ -5,8 +5,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 1738,
-      "end": 1758
+      "start": 1729,
+      "end": 1749
     },
     "message": "own() takes attribute names, such as \"data-side\"",
     "help": [
@@ -19,8 +19,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 1760,
-      "end": 1770
+      "start": 1751,
+      "end": 1761
     },
     "message": "own() takes attribute names, such as \"data-side\"",
     "help": [
@@ -33,8 +33,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 1773,
-      "end": 1778
+      "start": 1764,
+      "end": 1769
     },
     "message": "own() needs at least one attribute name",
     "help": []

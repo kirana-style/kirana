@@ -2,7 +2,7 @@
 // same element. JSX keeps the last one written, so either the compiled styles replace the attribute
 // or the attribute replaces the compiled styles. `sx` itself is fine: the compiler merges it with the
 // element's own `className`. Only a spread among the element's own attributes counts: one on another
-// element, inside an attribute's value (`asChild={…}`, `icons={{ … }}`), replaces nothing here (KF-168).
+// element, inside an attribute's value (`asChild={…}`, `icons={{ … }}`), replaces nothing here.
 language js(typescript, jsx)
 
 pattern style_props() {

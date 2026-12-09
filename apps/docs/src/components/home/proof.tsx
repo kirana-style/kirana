@@ -1,7 +1,7 @@
 /**
  * "Measured": the homepage's one place for numbers. The chart is the compiler page's, from
  * kirana-lab's newest run; every other figure is in `HEADLINES`, worded from that run or, for the
- * editor, from the design note it names, so a number on the homepage always links where it was
+ * editor, from the file in `packages/kirana/design-notes` it names, so a number on the homepage always links where it was
  * measured and is never typed twice.
  */
 import { css } from "@kirana-style/core"

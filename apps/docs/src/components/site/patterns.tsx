@@ -29,7 +29,7 @@ const styles = {
   bandOuter: css({ display: "none" }),
 }
 
-/** The page's frame: a centred column with vertical rules either side. */
+/** The page's frame: a centred column. */
 export function Rail({
   as: Tag = "div",
   sx,
@@ -50,7 +50,7 @@ export function Rail({
   )
 }
 
-/** An empty strip between sections, ruled top and bottom, hatched inside the rail. */
+/** An empty strip between sections, hatched inside the rail; not shown. */
 export function Band() {
   return (
     <div sx={styles.bandOuter} aria-hidden="true">

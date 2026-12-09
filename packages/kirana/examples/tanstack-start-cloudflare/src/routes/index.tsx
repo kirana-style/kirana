@@ -6,7 +6,7 @@ import { createFileRoute } from "@tanstack/react-router"
 /**
  * The probe the example runner reads back from the browser. The server half renders inside workerd,
  * which pre-bundles its own dependencies, so this page uses the two things that must reach it
- * compiled on a cold first request (KF-001): a style merged at runtime, which imports Kirana's
+ * compiled on a cold first request: a style merged at runtime, which imports Kirana's
  * runtime, and a preset's tokens read at runtime (`steps`), whose `defineTokens()` throws if the
  * preset was pre-bundled instead of compiled.
  */

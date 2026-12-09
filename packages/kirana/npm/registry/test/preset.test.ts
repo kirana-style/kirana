@@ -257,7 +257,7 @@ describe("D-110 the settings and the document a preset writes", () => {
     )
   })
 
-  it("set the project options on <html>, in whatever form the tag has them (KF-077)", () => {
+  it("set the project options on <html>, in whatever form the tag has them", () => {
     expect(
       withAttributes("<html lang='en'>", { "data-pointer": "", dir: "rtl" })
     ).toBe("<html dir=\"rtl\" data-pointer lang='en'>")
@@ -333,7 +333,7 @@ describe("D-110 the settings and the document a preset writes", () => {
     expect(rendersHtml("/* <html> unclosed")).toBe(false)
     expect(at({ "a.tsx": "<html>", "b.tsx": "<html>" })).toBeUndefined()
     expect(at({})).toBeUndefined()
-    // The Angular CLI's page, then SvelteKit's, where the root has no index.html (KF-077).
+    // The Angular CLI's page, then SvelteKit's, where the root has no index.html.
     expect(at({ "src/index.html": "<html>", "src/app.html": "<html>" })).toBe(
       path.join("src", "index.html")
     )
@@ -341,8 +341,7 @@ describe("D-110 the settings and the document a preset writes", () => {
     expect(at({ "index.html": "<html>", "src/app.html": "<html>" })).toBe(
       "index.html"
     )
-    // An Astro layout, among its components; the Blade view Inertia renders every page into
-    // (KF-109).
+    // An Astro layout, among its components; the Blade view Inertia renders every page into.
     expect(
       at({
         "src/layouts/Layout.astro":
@@ -360,7 +359,7 @@ describe("D-110 the settings and the document a preset writes", () => {
     ).toBe(path.join("resources", "views", "app.blade.php"))
   })
 
-  it("find the element, not a mention in a string, a script or a comment (KF-112, KF-113)", () => {
+  it("find the element, not a mention in a string, a script or a comment", () => {
     // SvelteKit's server hook writes `<html ` in its strings: no document.
     expect(
       rendersHtml(
@@ -458,7 +457,7 @@ describe("D-110 kirana-style ui add takes the registry's flattening", () => {
 })
 
 /**
- * The kit with its tokens built for each colour but one, and no style builds (KF-084); shared's
+ * The kit with its tokens built for each colour but one, and no style builds; shared's
  * styles for a colour too.
  */
 const KIT_BY_COLOR: Item = {
@@ -479,7 +478,7 @@ const SHARED_BY_COLOR: Item = {
   },
 }
 
-describe("KF-080 kirana-style ui add flattens every axis the registry built for, or none", () => {
+describe("kirana-style ui add flattens every axis the registry built for, or none", () => {
   it("takes each axis's build for the project's value, and the files as written for another", async () => {
     const byColor = {
       "acme/kit.json": JSON.stringify(KIT_BY_COLOR),
@@ -546,7 +545,7 @@ describe("KF-080 kirana-style ui add flattens every axis the registry built for,
 
 /**
  * The kit with a module naming every base and every base's states, which only a project keeping
- * every design reads, and a module built for each base alone (KF-147).
+ * every design reads, and a module built for each base alone.
  */
 const KIT_BY_BASE: Item = {
   ...KIT,
@@ -570,7 +569,7 @@ const KIT_BY_STYLE: Item = {
   },
 }
 
-describe("KF-147 kirana-style ui add takes an empty build and the files built per base", () => {
+describe("kirana-style ui add takes an empty build and the files built per base", () => {
   const exists = (cwd: string, name: string) => existsSync(path.join(cwd, name))
 
   it("installs the base's files in place of the styles when the item flattens for no axis", async () => {
@@ -644,7 +643,7 @@ describe("KF-147 kirana-style ui add takes an empty build and the files built pe
 })
 
 /**
- * Style modules built for each framework's markup on a base as well as for the base (KF-151): React's
+ * Style modules built for each framework's markup on a base as well as for the base: React's
  * parts on `base` read handles of their own.
  */
 const SHARED_BY_FRAMEWORK: Item = {
@@ -664,7 +663,7 @@ const SHARED_BY_FRAMEWORK: Item = {
   },
 }
 
-describe("KF-151 kirana-style ui add takes the build written for the project's framework on its base", () => {
+describe("kirana-style ui add takes the build written for the project's framework on its base", () => {
   const shared = { "acme/shared.json": JSON.stringify(SHARED_BY_FRAMEWORK) }
 
   it("before the base's own, on React", async () => {
@@ -738,7 +737,7 @@ describe("KRN-DX-032 kirana-style ui preset", () => {
     expect(again.text).not.toContain("  + ")
   })
 
-  it("installs the font a code's value names, and leaves one no value names for remove (KF-050)", async () => {
+  it("installs the font a code's value names, and leaves one no value names for remove", async () => {
     const font = (name: string, files: RegistryFile[] = []): Item => ({
       name: `font-${name}`,
       type: "font",
@@ -832,7 +831,7 @@ describe("KRN-DX-032 kirana-style ui preset", () => {
     )
   })
 
-  it("sets the design in the workspace's package, the font, its package and <html> in the app (KF-108, KF-111, D-129)", async () => {
+  it("sets the design in the workspace's package, the font, its package and <html> in the app (D-129)", async () => {
     const fonted: Item = {
       ...KIT,
       design: {
@@ -895,7 +894,7 @@ describe("KRN-DX-032 kirana-style ui preset", () => {
     } = await run(app, "preset", "f1", "--no-check")
     expect(exit).toBe(0)
     expect(text).toContain("font: src/main.ts: imports @fontsource/inter\n")
-    // The font's package in the app, which imports it, not in the package (KF-111).
+    // The font's package in the app, which imports it, not in the package.
     expect(text).toContain(
       "packages: app: npm install @fontsource/inter@^5.0.0\n"
     )
@@ -1013,7 +1012,7 @@ describe("KRN-DX-032 kirana-style ui preset", () => {
     })
   })
 
-  it("keeps the base each item was installed with when the project sets none (KF-120)", async () => {
+  it("keeps the base each item was installed with when the project sets none", async () => {
     // Installed on the registry's default base, with no ui.base.
     const cwd = await installed(
       {},
@@ -1058,7 +1057,7 @@ describe("KRN-DX-032 kirana-style ui preset", () => {
       'export const button = "vega aria"\n'
     )
     expect(readLockfile(cwd).items["@acme/button"]!.base).toBe("aria")
-    // s1 wrote ui.framework react: a code for Vue is refused (KF-137), and by the packages alone
+    // s1 wrote ui.framework react: a code for Vue is refused, and by the packages alone
     // once ui.framework is gone.
     const config = read(cwd, "kirana.config.json")
     expect(JSON.parse(config).ui.framework).toBe("react")
@@ -1087,7 +1086,7 @@ describe("KRN-DX-032 kirana-style ui preset", () => {
     })
   })
 
-  it("holds a code to the project's ui.framework, over what its packages say (KF-137)", async () => {
+  it("holds a code to the project's ui.framework, over what its packages say", async () => {
     const vueKit = {
       "acme/kit.json": JSON.stringify({
         ...KIT,
@@ -1136,7 +1135,7 @@ describe("KRN-DX-032 kirana-style ui preset", () => {
     expect(text).toContain("unknown-property")
   })
 
-  it("sets --pointer and --rtl on <html> once, takes them off, and says where it cannot (KF-077)", async () => {
+  it("sets --pointer and --rtl on <html> once, takes them off, and says where it cannot", async () => {
     const cwd = await installed()
     const on = await run(
       cwd,
@@ -1151,7 +1150,7 @@ describe("KRN-DX-032 kirana-style ui preset", () => {
       'document: index.html: <html> data-style="vega" data-color="neutral" data-pointer dir="rtl"\n'
     )
     expect(on.text).toContain(
-      // The project's base, by name (KF-171).
+      // The project's base, by name.
       'by hand: dir="rtl" is on <html>: give Base UI the direction too, which it reads from a provider'
     )
     const document =
@@ -1243,7 +1242,7 @@ describe("KRN-DX-032 kirana-style ui preset", () => {
     expect((await run(cwd, "preset", "k0")).code).toBe(2)
   })
 
-  it("sets the attributes on Nuxt's <Html>, where a component renders it (KF-112)", async () => {
+  it("sets the attributes on Nuxt's <Html>, where a component renders it", async () => {
     const cwd = await installed(
       { base: "base" },
       {
@@ -1343,7 +1342,7 @@ describe("KRN-DX-032 kirana-style ui preset", () => {
   })
 })
 
-describe("KF-181 kirana-style ui preset runs the project's formatter on what it wrote", () => {
+describe("kirana-style ui preset runs the project's formatter on what it wrote", () => {
   /** `ui preset` whose Prettier rewrites single quotes in the files it is given as double ones. */
   async function formatting(cwd: string, ...argv: string[]) {
     let text = ""
@@ -1469,7 +1468,7 @@ async function init(cwd: string, argv: string[], install = 0) {
   return { code: exit, text, commands }
 }
 
-describe("KF-182 kirana-style ui init --base switches the base of a project set up already", () => {
+describe("kirana-style ui init --base switches the base of a project set up already", () => {
   const BUTTON_FILE = "src/components/ui/button.tsx"
   const switched = (ui: Record<string, unknown> = { base: "base" }) =>
     installed(ui, { "acme/button.json": JSON.stringify(SWITCHED) })
@@ -1646,7 +1645,7 @@ describe("KF-182 kirana-style ui init --base switches the base of a project set 
   })
 })
 
-describe("KF-182 kirana-style ui add replaces a file the project left as installed", () => {
+describe("kirana-style ui add replaces a file the project left as installed", () => {
   it("writes the registry's over a file as written, and stops at one the project changed", async () => {
     const cwd = await installed(
       { base: "base" },
@@ -1658,7 +1657,7 @@ describe("KF-182 kirana-style ui add replaces a file the project left as install
       json.ui.base = base
       writeFileSync(config, JSON.stringify(json))
     }
-    // The base set by hand, as the project in KF-182 did.
+    // The base set by hand, not through `init --base`.
     setBase("aria")
     const replaced = await run(cwd, "add", "@acme/button", "--no-check")
     expect(replaced.code).toBe(0)
@@ -1674,7 +1673,7 @@ describe("KF-182 kirana-style ui add replaces a file the project left as install
   })
 })
 
-describe("KF-182 the document and the stylesheet's entry under Vite's root", () => {
+describe("the document and the stylesheet's entry under Vite's root", () => {
   /** A repository with a Vite app in `viewer` and a Remotion composition beside it. */
   const repository = (config: string | undefined) => {
     const cwd = mkdtempSync(path.join(root, "vite-root-"))

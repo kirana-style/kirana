@@ -85,7 +85,7 @@ fn the_whole_fixture() {
 
 /// The objects the codemod writes compile to the atoms their utility strings compile to, where it
 /// keeps Tailwind's composition layers: one class string lowered on its own, as for an element that
-/// may be given other classes (a host element styled by nothing else gets them resolved, KF-076).
+/// may be given other classes (a host element styled by nothing else gets them resolved).
 #[test]
 fn migrated_objects_compile_to_the_atoms_of_their_utility_strings() {
     let project = project();
@@ -614,7 +614,7 @@ fn a_size_s_line_height_yields_to_one_set_directly() {
 }
 
 /// Tailwind's `text-*` sets `line-height: var(--tw-leading, <its own>)`: where a `leading-*` applies
-/// only under a condition, the size's own line height stays at rest (KF-076).
+/// only under a condition, the size's own line height stays at rest.
 #[test]
 fn a_size_keeps_its_line_height_where_a_leading_is_only_conditional() {
     let (source, _) = snippet("a.tsx", "export const A = () => <p className=\"text-sm hover:[line-height:2]\" />\n");
@@ -623,7 +623,7 @@ fn a_size_keeps_its_line_height_where_a_leading_is_only_conditional() {
     assert!(source.contains("lineHeight: \"2\",") && !source.contains("lineHeight.sm"), "{source}");
 }
 
-/// A bracketed image is a background image, as Tailwind infers its type (KF-076).
+/// A bracketed image is a background image, as Tailwind infers its type.
 #[test]
 fn a_bracketed_image_is_a_background_image() {
     let (source, _) = snippet(
@@ -646,7 +646,7 @@ fn style_of<'s>(source: &'s str, key: &str) -> &'s str {
 }
 
 /// A host element styled by its class list alone: nothing else can set a layer of Tailwind's
-/// compositions, so each property is written resolved, as a hand port writes it (KF-076).
+/// compositions, so each property is written resolved, as a hand port writes it.
 #[test]
 fn a_host_element_styled_by_nothing_else_resolves_its_layers() {
     let (source, _) = snippet(
@@ -694,7 +694,7 @@ fn a_host_element_styled_by_nothing_else_resolves_its_layers() {
 /// Where another class can add a layer, the composition stays: a component merges its own styles
 /// with the one it is given, spread props may carry a class, a class list joined with another or
 /// with the incoming class, a layer under other conditions or set without the property that reads it,
-/// a `dark:` layer, and a contextual rule that may reach the element (KF-076).
+/// a `dark:` layer, and a contextual rule that may reach the element.
 #[test]
 fn layers_compose_where_another_class_can_add_one() {
     let composed = [
@@ -1136,7 +1136,7 @@ fn a_dark_value_outranks_the_states_it_encloses() {
     assert!(source.contains("\"@media (width >= 48rem)\": theme.ring"), "{source}");
 }
 
-/// One class string lowered on its own, as a tool asks for it (KF-004): the same objects as the
+/// One class string lowered on its own, as a tool asks for it: the same objects as the
 /// codemod, with the module that declares what they read.
 #[test]
 fn a_class_string_lowers_on_its_own() {
@@ -1213,7 +1213,7 @@ fn run_with(grammar: &Grammar, name: &str, source: &str) -> (String, Vec<String>
     (migration.source, report)
 }
 
-/// A variant naming an export is written as that export, imported (KF-076 part 5).
+/// A variant naming an export is written as that export, imported (D-115).
 #[test]
 fn an_exported_variant_is_written_as_its_export() {
     let (source, report) = run_with(
@@ -1245,7 +1245,7 @@ fn an_exported_variant_is_written_as_its_export() {
 }
 
 /// With a `dark` variant of its own, a design system's dark condition sets every property: no
-/// per-mode tokens and no `light-dark()` pairs (KF-076 part 6).
+/// per-mode tokens and no `light-dark()` pairs.
 #[test]
 fn a_configured_dark_variant_sets_every_property() {
     let source = "export const A = () => <p className=\"opacity-50 dark:opacity-80 bg-primary dark:bg-muted\" />\n";
@@ -1257,7 +1257,7 @@ fn a_configured_dark_variant_sets_every_property() {
     assert!(report.is_empty(), "{report:?}");
 }
 
-/// A utility the design system has as a handle applies it, first in `sx` (KF-078 part 2).
+/// A utility the design system has as a handle applies it, first in `sx` (D-115).
 #[test]
 fn a_handle_utility_applies_its_handle() {
     let grammar = design_system(false);
@@ -1315,7 +1315,7 @@ fn a_contextual_rule_under_an_exported_condition_stays_with_its_parent() {
     assert!(migrated.contains("':is([data-slot=\"field\"] > [data-slot=\"item\"])': space[1]"), "{migrated}");
 }
 
-/// A library's class names the target (KF-079): upstream shadcn reaches into Recharts with
+/// A library's class names the target: upstream shadcn reaches into Recharts with
 /// `[&_.recharts-…]`. A class followed by a descendant is still a combinator, so it stays a note.
 #[test]
 fn a_class_names_the_contextual_target() {

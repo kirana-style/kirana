@@ -192,7 +192,7 @@ describe("KRN-DX-030 kirana-style ui outdated and diff", () => {
   })
 })
 
-describe("KF-136 outdated and diff on a file the project only reformatted", () => {
+describe("outdated and diff on a file the project only reformatted", () => {
   it("read it as installed, and say so beside the registry's change", async () => {
     const { cwd, write } = await installed()
     write("src/lib/util/a.ts", "export const a = 1;")

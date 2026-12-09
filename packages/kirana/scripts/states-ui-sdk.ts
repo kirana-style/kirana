@@ -1,50 +1,16 @@
 /**
  * The ui-sdk vocabulary of `@kirana-style/states`, read from the part definitions of
  * `@ui-sdk/core` (Apache-2.0, Vercel Labs), the one core that writes the attributes for every
- * ui-sdk adapter, so one vocabulary serves React, Vue, Svelte, Solid and the web (KF-125). The
- * release is pinned exactly: a beta, regenerated on every bump.
+ * ui-sdk adapter, so one vocabulary serves React, Vue, Svelte, Solid and the web. The release is
+ * pinned exactly: a beta, regenerated on every bump.
  *
- * Each component calls `definePrimitive({ name, slots: (slot) => ({ … }) })`, and each slot's
- * `attrs(state, part)` returns the attributes its element carries; the kernel adds `data-slot`
- * (`name` for the root slot, `name-slot` for the others). What a part writes is read from its code,
- * by its syntax tree (`oxc-parser`), never by running it:
- *
- * - the `"data-*"` keys of the object `attrs` returns, through the spreads it makes of a helper
- *   (`...openAttrs(state.open)`), of another slot's `attrs` (`...trigger.attrs(state, part)` from
- *   `popupTrigger(slot)`), or of a slot it is built from (`slot({ ...root, … })`), across files,
- *   each function once; and of what `live(read)` writes as the part changes;
- * - what its `bind(el, part)` or `asleep(el, part)` writes on `el` itself (`el.toggleAttribute("data-checked", …)`), in
- *   the functions it hands `el` to (`animateIn(el)` writes `data-starting-style`), and where one of
- *   them keeps `el` in an entry that its api reads back (Menu's `register(el, …)`, then
- *   `data-highlighted` on `entryFor(key)?.el`, KF-133): what the api writes on it there, in the
- *   functions it hands it to, and on what a method returns that hands it out
- *   (`view.hostElement(id)`); and what the component's modules write on a part's element they look
- *   up by slot (`element("content")`);
- * - an attribute's name, from a literal, a constant, or a template, one for each value it is built
- *   from (`data-${status}` for each `status` of the array it loops over, KF-133);
- * - a call on an object the api builds at run time (`api.internal.press.triggerAttrs(…)`) is read
- *   as the methods of that name the package defines (`Collected.methods`); a value it returns, as
- *   what its declaration returns (`orientation: () => TabsOrientation`, KF-133);
- * - two writers nothing in a part's code names, read from their own code: the popup layer
- *   (`popupLayer`), which animates a popup's element and backdrop in and out, and the positioner
- *   (`positioner`), which writes `data-side` and `data-align` on a placed popup and its arrow.
- *
- * A value is the attribute's presence (`open ? "" : undefined`) or the string literals it writes,
- * with the union of string literals a typed field holds (`"data-side": state.side`, typed in the
- * package's `.d.ts`), or a callback's parameter, typed where the function it is handed to is
- * declared (the toast's `data-swipe-direction`, KF-133); a value no type lists (a number, an id)
- * leaves its presence alone. Attributes that carry an identifier rather than a state are left out
- * (`UI_SDK_NOT_STATES`), as are markers written as one constant. States are `data-*` attributes,
- * as in every vocabulary read from a library's data attributes (Base UI's current link is
- * `[data-active]`): an `aria-*` attribute is not read, and where a part's state shows in one, ui-sdk
- * writes a data attribute beside it (`aria-current="page"` with `data-current` on a navigation
- * link, a separator's `aria-orientation` with `data-orientation`, KF-133).
- *
- * The components are the parts of every primitive under `dist/components/`, and of the features a
- * renderer adds to one (`menuCheckable` gives Menu its `checkbox-item`), merged by `name`: Checkbox's
- * group parts are Checkbox's, as their `data-slot` (`checkbox-group`) says. An element a component
- * creates and names with a `data-slot` of its own is a part too, with what its code writes on it
- * (the token input's `host`, KF-133).
+ * A part's states are read from its code by its syntax tree (`oxc-parser`), never by running it:
+ * the `"data-*"` keys its slot's `attrs` returns, and what its `bind` or `asleep` writes on its
+ * element, each followed through the helpers, slots and functions it reaches; plus the popup layer
+ * and the positioner, which no part's code names. Only `data-*` attributes are states, as in every
+ * vocabulary read from a library's data attributes; ui-sdk writes one beside an `aria-*` state. The
+ * components are the primitives under `dist/components/` and the features a renderer adds to one,
+ * merged by `name`.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
@@ -657,7 +623,7 @@ function written(
         }
       } else {
         // A method of an object the api builds at run time (`api.internal.orientation()`): what
-        // its declaration says it returns (`orientation: () => TabsOrientation`, KF-133).
+        // its declaration says it returns (`orientation: () => TabsOrientation`).
         const target = unwrap(node.callee as Node)
         const method =
           target.type === "MemberExpression" ? memberKey(target) : undefined
@@ -769,7 +735,7 @@ function ancestors(root: Node, target: Node): Node[] {
 }
 
 /**
- * The values a loop's variable takes, from the array of literals it iterates (KF-133): the token
+ * The values a loop's variable takes, from the array of literals it iterates: the token
  * view writes `data-${status}` for each `status` of `["pending", "unresolved"]`.
  */
 function loopVariable(identifier: Node, env: Env): string[] | undefined {
@@ -798,8 +764,8 @@ function loopVariable(identifier: Node, env: Env): string[] | undefined {
 }
 
 /**
- * The values a callback's parameter holds, typed where the function it is handed to is declared
- * (KF-133): the toast's `startSwipe` hands `trackSwipe(…, { onEnd: (direction, event) => … })` a
+ * The values a callback's parameter holds, typed where the function it is handed to is declared:
+ * the toast's `startSwipe` hands `trackSwipe(…, { onEnd: (direction, event) => … })` a
  * callback that writes `data-swipe-direction` with `direction`, and `swipe.d.ts` declares
  * `trackSwipe(…, callbacks: SwipeCallbacks)`, whose `onEnd` takes
  * `direction: SwipeDirection | null`. The callback is the argument itself or a property of an object
@@ -1124,7 +1090,7 @@ function attributeWrite(
 /**
  * The attribute names an expression can be: a literal, a constant it names
  * (`setAttribute(HOST, …)`), or a template, one name for each value of what it is built from
- * (`data-${status}`, KF-133). None when one of its values can't be listed.
+ * (`data-${status}`). None when one of its values can't be listed.
  */
 function attributeNames(raw: Node, env: Env): string[] {
   const node = unwrap(raw)
@@ -1222,7 +1188,7 @@ function writesOn(body: Node, element: string, env: Env, collected: Collected) {
 
 /**
  * What an api writes on an element a function keeps in an entry under `key`, where the api reads
- * it back (KF-133): Menu's `register(el, item)` keeps each item's element as
+ * it back: Menu's `register(el, item)` keeps each item's element as
  * `entries.add({ ...item, el })`, and the menu's api, the function around it, writes
  * `data-highlighted` on `entryFor(key)?.el` as the highlight moves. Every element so kept is one
  * part's or another's of that api, as their `bind` hands them over: what it writes on an entry's
@@ -1721,7 +1687,7 @@ function fieldValues(
  * The string literals the properties of a name list, a state type's first: those of the first
  * file that types one, all of its properties of that name together (`date-input-model.d.ts` types
  * a literal segment's `type: "literal"` and an editable one's `type: "month" | …`). For a method
- * `called`, what its signature returns (KF-133).
+ * `called`, what its signature returns.
  */
 function typedProperty(
   field: string,
@@ -2264,8 +2230,8 @@ export function uiSdk(): {
       return owner?.[1].parts.get(slot)
     })
   }
-  // An element a component creates and names as a part of its own, as the kernel names a slot's
-  // (KF-133): the token view's `host.setAttribute("data-slot", "token-input-host")`, a part `host`
+  // An element a component creates and names as a part of its own, as the kernel names a slot's:
+  // the token view's `host.setAttribute("data-slot", "token-input-host")`, a part `host`
   // of `token-input`, with what the code writes on it.
   for (const { module, folder } of loaded) {
     const owners = [...byName.keys()].filter((component) =>

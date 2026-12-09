@@ -125,7 +125,7 @@ fn star_cycles_and_unresolved_sources_end() {
 
 #[test]
 fn externals_are_runtime_values_without_a_warning() {
-    // A style reads `accent`; `templateOnly()` is read by none, so it is quiet either way (KF-045).
+    // A style reads `accent`; `templateOnly()` is read by none, so it is quiet either way.
     let source = "import templateOnly from \"@ember/component/template-only\"\nimport { accent } from \"@ember/-internals/theme\"\nimport { css } from \"@kirana-style/core\"\nexport const a = css({ color: accent })\nexport default templateOnly()\n";
     let codes = |classes: &str| {
         let (root, project) = temp_project(classes, &[("package.json", r#"{"name":"app"}"#), ("a.js", source)]);

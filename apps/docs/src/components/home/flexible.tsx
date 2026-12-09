@@ -28,11 +28,7 @@ import { SVGL } from "@/generated/svgl-icons.gen"
 import { DiagnosticArt } from "./agents"
 import { HomeSection } from "./frame"
 
-// Every card is the site's illustrated card (components/site/illustrated-card.tsx):
-// a scene from the illustration kit above, the title and text below.
 const styles = {
-  // Three steps, one under the other: what you write at each on the page, the code it is beside
-  // it on a quiet tile. No window: the section before this one has the screen's sky.
   // The three ways to start, a card each, each with a field of colour of its own.
   stair: css({
     display: "grid",
@@ -363,10 +359,10 @@ export function AgentsArt() {
   return <DiagnosticArt compact />
 }
 
-/** The homepage chapter: three ways to start, each growing into the next. */
 /** A colourway a way. */
 const STAIR_WAYS = ["dawn", "citrus", "orchid"] as const
 
+/** The homepage chapter: three ways to start, each growing into the next. */
 export function Flexible() {
   return (
     <HomeSection

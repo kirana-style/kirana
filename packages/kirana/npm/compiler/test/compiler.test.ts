@@ -373,7 +373,7 @@ console.log(resolveConfigSync(${JSON.stringify(root)}).json)`,
       })
     expect(detectJsx(tsconfig("preact"))).toBe("preact")
     expect(detectJsx(tsconfig("solid-js"))).toBe("solid")
-    // Solid 2's JSX is its DOM runtime's, and its hyperscript's is a package of its own (KF-127).
+    // Solid 2's JSX is its DOM runtime's, and its hyperscript's is a package of its own.
     expect(detectJsx(tsconfig("@solidjs/web"))).toBe("solid")
     expect(detectJsx(tsconfig("@solidjs/h"))).toBe("solid")
     expect(detectJsx(tsconfig("@qwik.dev/core"))).toBe("qwik")
@@ -398,7 +398,7 @@ console.log(resolveConfigSync(${JSON.stringify(root)}).json)`,
     ).toContain('<p class="')
   })
 
-  it("detects the jsx mode from what tsconfig.json extends, as TypeScript reads it (KF-132)", () => {
+  it("detects the jsx mode from what tsconfig.json extends, as TypeScript reads it", () => {
     const solid = `{ "compilerOptions": { "jsx": "preserve", "jsxImportSource": "@solidjs/web" } }`
     // A path, as kirana-ui's Solid 2 app extends its base's tsconfig.
     expect(
@@ -449,7 +449,7 @@ console.log(resolveConfigSync(${JSON.stringify(root)}).json)`,
         })
       )
     ).toBeUndefined()
-    // A base that cannot be found is left out, as before; one that cannot be parsed falls back to React.
+    // A base that cannot be found is left out; one that cannot be parsed falls back to React.
     expect(
       detectJsx(
         project({
@@ -468,7 +468,7 @@ console.log(resolveConfigSync(${JSON.stringify(root)}).json)`,
     ).toBeUndefined()
   })
 
-  it("reads a tsconfig with what it extends, as tsc --showConfig does (KF-132)", () => {
+  it("reads a tsconfig with what it extends, as tsc --showConfig does", () => {
     const root = project({
       "node_modules/plain/tsconfig.json":
         '{ "compilerOptions": { "strict": true, "target": "ES2020" } }',
@@ -862,7 +862,7 @@ describe("native loading", () => {
     expect(isMusl(undefined)).toBe(true)
   })
 
-  it("asks Node's diagnostic report for the C library once per process (KF-058)", async () => {
+  it("asks Node's diagnostic report for the C library once per process", async () => {
     vi.resetModules()
     const report = vi.spyOn(process.report, "getReport")
     const { loadNative: load } = await import("../src/native.ts")
@@ -1102,7 +1102,7 @@ describe("diagnostic formatting", () => {
     expect(colourOf({ isTTY: true }, { FORCE_COLOR: "false" })).toBe(false)
   })
 
-  it("places every offset as walking the source from its start does (KF-075)", () => {
+  it("places every offset as walking the source from its start does", () => {
     const walked = (source: string, offset: number) => {
       const lines = Buffer.from(source)
         .subarray(0, offset)
@@ -1158,7 +1158,7 @@ describe("kirana command", () => {
     expect(output).toContain("kirana")
   })
 
-  it("checks the workspace's packages, or the folder under the configuration above, given no path (KF-172)", async () => {
+  it("checks the workspace's packages, or the folder under the configuration above, given no path", async () => {
     const quiet = '{"diagnostics":{"dynamic-bridged":"off"}}'
     const root = project({
       "package.json": '{"name":"workspace"}',
@@ -1203,7 +1203,7 @@ describe("kirana command", () => {
     expect(output).toContain("1 diagnostic(s), 0 error(s)")
   })
 
-  it("reads each path's own configuration, or the one --config names (KF-003)", async () => {
+  it("reads each path's own configuration, or the one --config names", async () => {
     const quiet = '{"diagnostics":{"dynamic-bridged":"off"}}'
     const root = project({
       "package.json": '{"name":"workspace"}',
@@ -1276,7 +1276,7 @@ describe("kirana command", () => {
     expect(await run("check", "apps/web/missing.tsx")).toBe(1)
   })
 
-  it("says which configuration failed to load, and why (KF-016)", async () => {
+  it("says which configuration failed to load, and why", async () => {
     const root = project({
       "package.json": '{"name":"app","type":"module"}',
       "kirana.config.ts":
@@ -1320,7 +1320,7 @@ describe("kirana command", () => {
     expect(findConfigAbove(path.parse(root).root)).toBeUndefined()
   })
 
-  it("reads the package root's configuration from a folder of the package that has none (KF-069)", async () => {
+  it("reads the package root's configuration from a folder of the package that has none", async () => {
     // Vite's `root: "viewer"`, and the configuration `ui init` wrote beside `package.json`.
     const root = project({
       "package.json": '{"name":"app"}',
@@ -1382,8 +1382,8 @@ describe("kirana command", () => {
   })
 
   it("writes a reply larger than the pipe whole while the editor is slow to read it", async () => {
-    // Node makes a pipe non-blocking once `process.stdout` is touched; the server's writer then
-    // gave up on a full pipe and the editor waited on a cut-off reply for good (0.3.6).
+    // Node makes a pipe non-blocking once `process.stdout` is touched; a writer that gives up on a
+    // full pipe leaves the editor waiting for good on a cut-off reply.
     const names = Array.from(
       { length: 4000 },
       (_, index) => `n${index}: "${index}px"`

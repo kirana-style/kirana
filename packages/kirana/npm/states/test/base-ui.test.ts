@@ -30,7 +30,7 @@ describe("@kirana-style/states/base-ui", () => {
     expect(Select.Popup.side.inlineEnd).toBe('[data-side="inline-end"]')
   })
 
-  it("has the states a part's open mapping writes that its module leaves out (KF-072)", () => {
+  it("has the states a part's open mapping writes that its module leaves out", () => {
     // Base UI writes `data-closed` on the accordion's item, header and panel, through the
     // collapsible's mapping; its trigger writes `data-panel-open` alone.
     for (const part of [Accordion.Item, Accordion.Header, Accordion.Panel])

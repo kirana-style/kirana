@@ -214,7 +214,7 @@ const read = (cwd: string, name: string) =>
   readFileSync(path.join(cwd, name), "utf8")
 
 describe("KRN-DX-029 kirana-style ui init", () => {
-  it("installs the registry only where the project lacks it (KF-035)", async () => {
+  it("installs the registry only where the project lacks it", async () => {
     const release = await version()
     const cwd = next({
       "package.json": JSON.stringify({
@@ -235,7 +235,7 @@ describe("KRN-DX-029 kirana-style ui init", () => {
     expect(text).not.toContain("@kirana-style/registry@")
   })
 
-  it("formats what it wrote and edited with the project's formatter, unless --no-format (KF-165)", async () => {
+  it("formats what it wrote and edited with the project's formatter, unless --no-format", async () => {
     const formatted = () =>
       vite({
         "package.json": JSON.stringify({
@@ -291,7 +291,7 @@ describe("KRN-DX-029 kirana-style ui init", () => {
       "kirana-style.lock.json: 1 item(s) recorded",
       "",
     ])
-    // Kirana's packages at this release, the registry among them, recorded exactly (KF-035); the
+    // Kirana's packages at this release, the registry among them, recorded exactly; the
     // design system's own version of one wins.
     expect(commands).toEqual([
       "npm install --save-exact @kirana-style/core@0.3.2",
@@ -346,7 +346,7 @@ describe("KRN-DX-029 kirana-style ui init", () => {
     )
   })
 
-  it("sets a Solid 2 app up: its JSX named in the configuration, sx typed (KF-127, KF-129)", async () => {
+  it("sets a Solid 2 app up: its JSX named in the configuration, sx typed", async () => {
     const cwd = vite({
       "package.json": JSON.stringify({
         type: "module",
@@ -373,7 +373,7 @@ describe("KRN-DX-029 kirana-style ui init", () => {
     )
   })
 
-  it("sets <html> up in an Astro layout, in its markup and its frontmatter (KF-109)", async () => {
+  it("sets <html> up in an Astro layout, in its markup and its frontmatter", async () => {
     const cwd = project({
       "package.json": JSON.stringify({
         type: "module",
@@ -415,7 +415,7 @@ describe("KRN-DX-029 kirana-style ui init", () => {
     expect(read(cwd, "src/pages/index.astro")).not.toContain("htmlStyles")
   })
 
-  it("sets <html>'s attributes in the Blade view Inertia renders into, and its classes from the entry (KF-109)", async () => {
+  it("sets <html>'s attributes in the Blade view Inertia renders into, and its classes from the entry", async () => {
     const cwd = project({
       "package.json": JSON.stringify({
         type: "module",
@@ -446,7 +446,7 @@ describe("KRN-DX-029 kirana-style ui init", () => {
     expect(read(cwd, "resources/views/app.blade.php")).toContain(
       "<html dir=\"rtl\" lang=\"{{ str_replace('_', '-', app()->getLocale()) }}\">"
     )
-    // The view is static to the scheme too: the entry sets the classes (KF-138).
+    // The view is static to the scheme too: the entry sets the classes.
     expect(read(cwd, "resources/views/app.blade.php")).toContain(
       '<head><meta name="color-scheme" content="light dark" />@vite('
     )
@@ -470,7 +470,7 @@ describe("KRN-DX-029 kirana-style ui init", () => {
     expect(read(cwd, "lib/kit/config.ts")).toBe("export const kitConfig = {}\n")
 
     // A JavaScript Next.js app, as `next-turbopack`'s template is: no tsconfig until `next` writes
-    // one, so `init` writes Next.js's own, with the alias and the TypeScript the items need (KF-046).
+    // one, so `init` writes Next.js's own, with the alias and the TypeScript the items need.
     const untyped = project({
       "package.json": JSON.stringify({
         dependencies: { next: "^16.0.0", react: "19", "react-dom": "19" },
@@ -513,7 +513,7 @@ describe("KRN-DX-029 kirana-style ui init", () => {
     expect(read(tilde, "src/main.tsx")).toContain("from '~/lib/kit/document'")
   })
 
-  it("installs the font items a preset's values name, each stylesheet imported after Kirana's (KF-050)", async () => {
+  it("installs the font items a preset's values name, each stylesheet imported after Kirana's", async () => {
     const font = (name: string, family: string): Item => ({
       name: `font-${name}`,
       type: "font",
@@ -625,7 +625,7 @@ describe("KRN-DX-029 kirana-style ui init", () => {
     ).toBe("k1 is not a preset code of @acme/kit, which describes no design\n")
   })
 
-  it("stops where --framework or --base disagree with the preset's code, and takes them where they agree (KF-137)", async () => {
+  it("stops where --framework or --base disagree with the preset's code, and takes them where they agree", async () => {
     const design = {
       axes: { style: { attribute: "data-style", values: ["nova"] } },
       presets: {
@@ -689,7 +689,7 @@ describe("KRN-DX-029 kirana-style ui init", () => {
     })
   })
 
-  it("keeps every design with --all-designs, saved as ui.allDesigns (KF-080)", async () => {
+  it("keeps every design with --all-designs, saved as ui.allDesigns", async () => {
     const design = {
       axes: { style: { attribute: "data-style", values: ["nova", "vega"] } },
       flatten: "style",
@@ -756,7 +756,7 @@ describe("KRN-DX-029 kirana-style ui init", () => {
     }
   })
 
-  it("writes --pointer and --rtl on <html> in the root document each template has (KF-077)", async () => {
+  it("writes --pointer and --rtl on <html> in the root document each template has", async () => {
     // A static app's index.html (Vite, Parcel, Bun, Ember, Analog).
     const static_ = vite()
     const both = await init(static_, "--registry", ACME, "--pointer", "--rtl")
@@ -768,7 +768,7 @@ describe("KRN-DX-029 kirana-style ui init", () => {
       '<html dir="rtl" data-pointer lang="en">'
     )
     expect(both.text).toContain(
-      // A project with no base: its library, by no name (KF-171).
+      // A project with no base: its library, by no name.
       "by hand: dir=\"rtl\" is on <html>: give your components' library the direction too, which it reads from a provider: wrap the app in the registry's DirectionProvider (kirana-style ui add direction)"
     )
     // A layout that renders <html> (Next.js, React Router, TanStack Start, SolidStart), beside the
@@ -878,7 +878,7 @@ describe("KRN-DX-029 kirana-style ui init", () => {
     ).toBe("../kit is not an item: @namespace/name, or a name for @kirana's\n")
   })
 
-  it("writes the registry's default base for the framework to ui.base, unless one is given (KF-120)", async () => {
+  it("writes the registry's default base for the framework to ui.base, unless one is given", async () => {
     const design: Item = {
       ...kit(),
       frameworks: {
@@ -1184,7 +1184,7 @@ describe("KRN-DX-029 kirana-style ui init", () => {
     expect((await init(lost, "--registry", ACME)).text).toBe(
       "kit: setup.stylesheets names @/registry/ui/gone.css, which the item does not install\n"
     )
-    // The same where Kirana's stylesheet is listed in a configuration (Nuxt's css, KF-158).
+    // The same where Kirana's stylesheet is listed in a configuration (Nuxt's css).
     const listed = nuxt({
       "acme/kit.json": JSON.stringify(
         kit({ stylesheets: ["@/registry/ui/gone.css"] })
@@ -1284,7 +1284,7 @@ function svelteKit(
   })
 }
 
-describe("KF-107 ui init where the tsconfig compiles one folder, or the framework generates it", () => {
+describe("ui init where the tsconfig compiles one folder, or the framework generates it", () => {
   it("maps @/* inside the include of React Router's tsconfig, to app/", async () => {
     const cwd = reactRouter()
     const { code, text } = await init(cwd, "--registry", ACME)
@@ -1585,8 +1585,8 @@ const HOOK = (specifier: string, handle = "@sveltejs/kit/hooks") =>
     "",
   ].join("\n")
 
-describe("KF-112 KF-113 ui init sets the document up on Nuxt and SvelteKit", () => {
-  it("adds Nuxt's <Html> to app.vue where no component renders one, with the styles and the attributes (KF-112)", async () => {
+describe("ui init sets the document up on Nuxt and SvelteKit", () => {
+  it("adds Nuxt's <Html> to app.vue where no component renders one, with the styles and the attributes", async () => {
     const cwd = nuxt()
     const { code, text } = await init(cwd, "--registry", ACME, "--pointer")
     expect(code).toBe(0)
@@ -1621,7 +1621,7 @@ describe("KF-112 KF-113 ui init sets the document up on Nuxt and SvelteKit", () 
     )
   })
 
-  it("sets Nuxt's <Html> up where a component renders it, and says so where there is no app.vue to add it to (KF-112)", async () => {
+  it("sets Nuxt's <Html> up where a component renders it, and says so where there is no app.vue to add it to", async () => {
     const layout =
       '<script setup lang="ts">\n// Renders <Html> for the document.\n</script>\n\n<template>\n  <Html lang="en">\n    <Body><slot /></Body>\n  </Html>\n</template>\n'
     const cwd = nuxt({ "app/layouts/default.vue": layout })
@@ -1665,7 +1665,7 @@ describe("KF-112 KF-113 ui init sets the document up on Nuxt and SvelteKit", () 
     )
   })
 
-  it("imports the reset and the fonts in SvelteKit's +layout.svelte, and writes the hook that sets <html>'s classes (KF-113)", async () => {
+  it("imports the reset and the fonts in SvelteKit's +layout.svelte, and writes the hook that sets <html>'s classes", async () => {
     const font: Item = {
       name: "font-inter",
       type: "font",
@@ -1727,7 +1727,7 @@ describe("KF-112 KF-113 ui init sets the document up on Nuxt and SvelteKit", () 
     expect(again.text).toContain("setup: src/app.html: <html data-pointer>")
   })
 
-  it("leaves a SvelteKit hook of the project's own to edit by hand, and imports SvelteKit 2's Handle from the kit (KF-113)", async () => {
+  it("leaves a SvelteKit hook of the project's own to edit by hand, and imports SvelteKit 2's Handle from the kit", async () => {
     const own =
       'export const handle = ({ event, resolve }) =>\n  resolve(event, { transformPageChunk: ({ html }) => html.replace("<html", `<html data-own="${1}"`) })\n'
     const cwd = svelteKit({
@@ -1772,7 +1772,7 @@ describe("KF-112 KF-113 ui init sets the document up on Nuxt and SvelteKit", () 
     )
   })
 
-  it("adds the component files to a workspace's tsconfigs, the package's and the app's (KF-113)", async () => {
+  it("adds the component files to a workspace's tsconfigs, the package's and the app's", async () => {
     const svelte = { svelte: "^5.0.0" }
     const top = project({
       "package.json": JSON.stringify({
@@ -1877,8 +1877,8 @@ const NUXT_REFERENCES = JSON.stringify({
   references: [{ path: "./.nuxt/tsconfig.app.json" }],
 })
 
-describe("KF-108 ui init in a workspace (D-129)", () => {
-  it("names a stylesheet the package installs from the app's root in Nuxt's css, which resolves no alias (KF-158)", async () => {
+describe("ui init in a workspace (D-129)", () => {
+  it("names a stylesheet the package installs from the app's root in Nuxt's css, which resolves no alias", async () => {
     // Vite's files out: the app is Nuxt's.
     const none = Object.fromEntries(
       Object.keys(viteFiles()).map((name) => [name, undefined])
@@ -1911,7 +1911,7 @@ describe("KF-108 ui init in a workspace (D-129)", () => {
     )
   })
 
-  it("makes the workspace's package the project with --workspace, the app wired to it (KF-108, D-129)", async () => {
+  it("makes the workspace's package the project with --workspace, the app wired to it (D-129)", async () => {
     const release = await version()
     const { app, ui } = turborepo()
     const { code, text, commands } = await init(
@@ -2023,7 +2023,7 @@ describe("KF-108 ui init in a workspace (D-129)", () => {
     ).toBe(0)
   })
 
-  it("installs a preset's fonts' packages in the app, which imports their stylesheets (KF-111, D-129)", async () => {
+  it("installs a preset's fonts' packages in the app, which imports their stylesheets (D-129)", async () => {
     const release = await version()
     const font = (name: string): Item => ({
       name: `font-${name}`,
@@ -2227,7 +2227,7 @@ describe("KF-108 ui init in a workspace (D-129)", () => {
     )
 
     // A Solid app whose tsconfig extends a base that names its JSX: the package takes the options
-    // TypeScript reads, with what the tsconfig extends (KF-132).
+    // TypeScript reads, with what the tsconfig extends.
     const based = turborepo({
       "package.json": JSON.stringify({
         type: "module",
@@ -2253,7 +2253,7 @@ describe("KF-108 ui init in a workspace (D-129)", () => {
     })
   })
 
-  it("gives a JavaScript Next.js app in a workspace Next.js's tsconfig with the package's aliases (KF-046)", async () => {
+  it("gives a JavaScript Next.js app in a workspace Next.js's tsconfig with the package's aliases", async () => {
     const { app } = turborepo({
       "package.json": JSON.stringify({
         dependencies: { next: "^16.0.0", react: "19", "react-dom": "19" },
@@ -2437,7 +2437,7 @@ const ANGULAR_JSON = `{
 }
 `
 
-describe("KF-131 ui init on the Angular CLI", () => {
+describe("ui init on the Angular CLI", () => {
   it("lists the stylesheets and the fonts in angular.json, and sets <html>'s classes in a module the entry imports", async () => {
     const cwd = withCore(angularCli())
     const { code, text } = await init(cwd, "--registry", ACME, "--preset", "k0")
@@ -2616,7 +2616,7 @@ describe("KF-131 ui init on the Angular CLI", () => {
   })
 })
 
-describe("KF-138 ui init gives a static page the colour scheme its script sets later", () => {
+describe("ui init gives a static page the colour scheme its script sets later", () => {
   const META = '<meta name="color-scheme" content="light dark" />'
   /** Vite's starter page, as `npm create vite` writes it. */
   const PAGE =
@@ -2696,7 +2696,7 @@ describe("KF-138 ui init gives a static page the colour scheme its script sets l
   })
 })
 
-describe("KF-135 ui init on the Angular CLI imports the document first", () => {
+describe("ui init on the Angular CLI imports the document first", () => {
   it("imports ./document before the entry's modules, so <html> has its classes when they load", async () => {
     const cwd = withCore(angularCli())
     await init(cwd, "--registry", ACME)
@@ -2789,7 +2789,7 @@ function solidStart(extra: Record<string, string | undefined> = {}) {
   })
 }
 
-describe("KF-178 ui init on SolidStart, whose server entry renders <html>", () => {
+describe("ui init on SolidStart, whose server entry renders <html>", () => {
   it("imports the document's styles where the client builds them", async () => {
     const cwd = solidStart()
     const { code, text } = await init(cwd, "--registry", ACME)
@@ -2836,7 +2836,7 @@ describe("KF-178 ui init on SolidStart, whose server entry renders <html>", () =
   })
 })
 
-describe("KF-183 ui init --workspace maps the package where the framework writes its tsconfigs", () => {
+describe("ui init --workspace maps the package where the framework writes its tsconfigs", () => {
   const NUXT_CONFIG =
     'import kirana from "@kirana-style/vite"\n\nexport default defineNuxtConfig({\n  css: ["@kirana-style/core/stylesheet.css"],\n  vite: { plugins: [kirana()] },\n})\n'
   /** What `nuxt prepare` writes into `.nuxt`, before the package is mapped. */

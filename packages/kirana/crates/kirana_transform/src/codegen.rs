@@ -104,7 +104,7 @@ impl Code {
     }
 
     /// [`Code::value`] written in place of a call: an object literal (fixed tokens, a relation) opens
-    /// with `opening`, a parenthesis, as an inlined `props()` call does (KF-128).
+    /// with `opening`, a parenthesis, as an inlined `props()` call does, so its `{` never opens a block.
     pub fn expression(&mut self, names: &kirana_ir::Names, value: &Value, opening: &str) -> bool {
         if !matches!(value, Value::Object(_) | Value::Relation(_)) {
             return self.value(names, value);

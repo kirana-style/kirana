@@ -1,20 +1,16 @@
 name: release
 
-# One version for everything (operations/release.md in kirana-spec). On every push to main,
-# release-please keeps a Release PR open: the next version, read from the Conventional Commit titles
-# since the last tag, bumped in every package.json, Cargo.toml, the gemspec, mix.exs and the editor
-# extensions, with CHANGELOG.md. Merging that PR tags vX.Y.Z and creates the GitHub release; this
-# workflow then builds every platform, runs the installation matrix as the gate, publishes, asks
-# every registry for the version (`verify`), and asks kirana-lab to benchmark it once every npm edge
-# serves it (`bench`):
+# One version for everything. On every push to main, release-please keeps a Release PR open: the
+# next version, read from the Conventional Commit titles since the last tag, bumped in every
+# package.json, Cargo.toml, the gemspec, mix.exs and the editor extensions, with CHANGELOG.md.
+# Merging it tags vX.Y.Z and creates the GitHub release; this workflow then builds every platform,
+# runs the installation matrix as the gate, publishes (npm, RubyGems, Hex, the VS Code Marketplace,
+# Open VSX, Packagist through the kirana-php mirror and alias, Zed's extension registry), asks every
+# registry for the version (`verify`), and asks kirana-lab to benchmark it (`bench`).
 #
-#   npm (23 packages + 9 engine packages: 8 native, 1 WASI) · RubyGems · Hex · VS Code Marketplace · Open VSX ·
-#   the kirana-php mirror and the kirana/kirana alias (Packagist reads their tags) · Zed's extension
-#   registry (a pull request to zed-industries/extensions, which Zed merges)
-#
-# Publishing jobs run in the `release` environment, which requires an approval, so nothing reaches a
-# registry without a person saying so. npm, RubyGems and Open VSX authenticate with trusted publishing (OIDC);
-# the rest read secrets scoped to that environment.
+# Publishing jobs run in the `release` environment, which requires an approval. npm, RubyGems and
+# Open VSX authenticate with trusted publishing (OIDC); the rest read secrets scoped to that
+# environment.
 
 on:
   push:
@@ -431,7 +427,7 @@ jobs:
           REGISTRY: zed-industries/extensions
         run: |
           if [ -z "$GH_TOKEN" ] || [ -z "$FORK" ]; then
-            echo "::notice::No ZED_EXTENSIONS_TOKEN or ZED_EXTENSIONS_FORK: point $REGISTRY at $TAG by hand (release.md in kirana-spec)."
+            echo "::notice::No ZED_EXTENSIONS_TOKEN or ZED_EXTENSIONS_FORK: point $REGISTRY at $TAG by hand."
             exit 0
           fi
           version="${TAG#v}"
@@ -471,7 +467,7 @@ jobs:
             branch="$ID-$version"
             git checkout -q -b "$branch" origin/main
           else
-            echo "::notice::$REGISTRY does not list $ID and $FORK has no open pull request for it: open the first by hand (release.md in kirana-spec)."
+            echo "::notice::$REGISTRY does not list $ID and $FORK has no open pull request for it: open the first by hand."
             exit 0
           fi
 

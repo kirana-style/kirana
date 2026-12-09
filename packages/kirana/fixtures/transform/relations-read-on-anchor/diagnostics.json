@@ -5,8 +5,8 @@
     "severity": "info",
     "file": "input.tsx",
     "span": {
-      "start": 571,
-      "end": 609
+      "start": 562,
+      "end": 600
     },
     "message": "reads `[data-disabled=\"true\"]` through a relation whose anchor this element carries: the read matches inside another element with the anchor, never on this element's own state",
     "help": [
@@ -19,8 +19,8 @@
     "severity": "info",
     "file": "input.tsx",
     "span": {
-      "start": 1044,
-      "end": 1080
+      "start": 1035,
+      "end": 1071
     },
     "message": "reads `:hover` through a relation whose anchor this element carries: the read matches inside another element with the anchor, never on this element's own state",
     "help": [

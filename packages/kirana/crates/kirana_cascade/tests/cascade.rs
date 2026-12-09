@@ -259,7 +259,7 @@ fn jointly_removed(earlier: &Handle, names: &[&str]) -> (Option<usize>, Vec<Stri
 
 #[test]
 fn removals_that_hold_a_whole_box_together_remove_its_other_half() {
-    // KF-076: both axes removed take the physical box, its shorthand and its sides with it.
+    // Both axes removed take the physical box, its shorthand and its sides with it.
     let mut padded = Handle::default();
     padded.apply(atom("padding", 4));
     padded.apply(entry(Target::Element, "padding-top"));
@@ -387,7 +387,7 @@ proptest::proptest! {
     /// KRN-TEST-003 (3): merging the compiled handles — shorthand atoms, tombstones and unfolds — gives
     /// every longhand the value the author's intent gives it, where a shorthand assigns its value to
     /// each longhand it names and `null` removes them (at one condition set, or at all of them at the
-    /// top, with the logical sides of a whole box it names, KF-064). Each write is merged as its own
+    /// top, with the logical sides of a whole box it names). Each write is merged as its own
     /// handle, as separate styles are.
     #[test]
     fn shorthand_atoms_merge_like_expanded_longhands(

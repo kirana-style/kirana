@@ -55,7 +55,7 @@ export type Item = {
   meta?: Record<string, unknown>
 }
 
-/** A font item's family and the stylesheet that loads it (KF-050). */
+/** A font item's family and the stylesheet that loads it. */
 export type Font = { family: string; import: string }
 
 /** One preset field, from bit 0: the axis it sets, its values in index order, and its width. */
@@ -74,21 +74,21 @@ export type Design = {
 /**
  * Style modules flattened for each value of `axis` and each base (D-110), the files built for each
  * base alone (`bases`), and the files built per value of another axis (`axes`). `axis` and `builds`
- * come together; `bases` and `axes` can stand alone (KF-084, KF-147). A base's key may name one
+ * come together; `bases` and `axes` can stand alone. A base's key may name one
  * framework's markup on it, `react/kirana`, which a project on that framework takes before the
- * base's own (KF-151).
+ * base's own.
  */
 export type Flattened = {
   axis?: string
-  /** A value's build for a base; an empty one installs nothing in place of `styles` (KF-147). */
+  /** A value's build for a base; an empty one installs nothing in place of `styles`. */
   builds?: Record<string, Record<string, RegistryFile[]>>
   /**
-   * The files built for each base alone (KF-147): with `axis`, installed beside the project's
+   * The files built for each base alone: with `axis`, installed beside the project's
    * value's build for its base; without, in place of `styles`.
    */
   bases?: Record<string, RegistryFile[]>
   /**
-   * The files that read one other axis alone, built for each of its values (KF-080): each build
+   * The files that read one other axis alone, built for each of its values: each build
    * replaces the item's file of the same type and path.
    */
   axes?: Record<string, Record<string, RegistryFile[]>>
@@ -115,17 +115,17 @@ export type Index = {
   $schema?: string
   name?: string
   homepage?: string
-  /** The base each framework takes when the project sets no `ui.base` (KF-120). */
+  /** The base each framework takes when the project sets no `ui.base`. */
   defaultBase?: Partial<Record<Framework, string>>
   /**
-   * The runtime each base needs, per framework (KF-134): `{ solid: { uisdk: "solid2" } }`. A base a
+   * The runtime each base needs, per framework: `{ solid: { uisdk: "solid2" } }`. A base a
    * named framework leaves out needs the framework's default runtime.
    */
   requires?: Requires
   items: IndexEntry[]
 }
 
-/** The runtime bases need, by framework and base (KF-134). */
+/** The runtime bases need, by framework and base. */
 export type Requires = Partial<Record<Framework, Record<string, string>>>
 
 /** A registry's template: a project's archive, one for every package manager or one for each. */
@@ -133,13 +133,13 @@ export type TemplateEntry = {
   name: string
   title?: string
   description?: string
-  /** The framework its app is on, which `runtime` is one of (KF-134). */
+  /** The framework its app is on, which `runtime` is one of. */
   framework?: Framework
-  /** The framework's runtime it is on, `solid2`; none for the framework's default (KF-134). */
+  /** The framework's runtime it is on, `solid2`; none for the framework's default. */
   runtime?: string
   file?: string
   files?: Partial<Record<"npm" | "pnpm" | "yarn" | "bun" | "deno", string>>
-  /** The options its archive declares, by name, as a picker offers them (KF-180). */
+  /** The options its archive declares, by name, as a picker offers them. */
   options?: Record<string, { title: string; description?: string }>
   meta?: Record<string, unknown>
 }
@@ -159,7 +159,7 @@ export type Locked = {
   design?: string
   /**
    * Each installed file by its path: the registry's content hash, what was written's, and its code's
-   * with formatting set aside (KF-136), for a kind of file that has a form.
+   * with formatting set aside, for a kind of file that has a form.
    */
   files: Record<string, { source: string; written: string; code?: string }>
 }

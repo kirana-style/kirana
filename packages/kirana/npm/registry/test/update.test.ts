@@ -204,7 +204,7 @@ describe("KRN-DX-031 kirana-style ui update", () => {
     ).toEqual(["npm install left-pad@^1.3.0"])
   })
 
-  it("takes a font's packages as the app's, in a workspace (KF-111, D-129)", async () => {
+  it("takes a font's packages as the app's, in a workspace (D-129)", async () => {
     const lora = (version: string, range: string): Item => ({
       name: "font-lora",
       type: "font",
@@ -440,7 +440,7 @@ describe("KRN-DX-031 kirana-style ui remove", () => {
   })
 })
 
-describe("KF-136 update and remove on files the project only reformatted", () => {
+describe("update and remove on files the project only reformatted", () => {
   it("writes the registry's change over a file the project only reformatted, and deletes one it removed", async () => {
     const { cwd, write, publish } = await installed([
       util("1.0.0", [...V1.files!, file("util/d.ts", "export const d = 1\n")]),
@@ -501,7 +501,7 @@ describe("KF-136 update and remove on files the project only reformatted", () =>
   })
 })
 
-describe("KF-181 kirana-style ui update runs the project's formatter on what it wrote", () => {
+describe("kirana-style ui update runs the project's formatter on what it wrote", () => {
   /** `ui update` whose Prettier rewrites single quotes in the files it is given as double ones. */
   async function formatting(cwd: string, ...argv: string[]) {
     let text = ""

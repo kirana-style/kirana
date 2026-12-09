@@ -41,7 +41,7 @@ fn token(css: &str, identity: &str) -> Value {
     Value::Token(Arc::new(TokenRef { css: css.into(), variable: None, identity: identity.into(), deps: vec![] }))
 }
 
-/// A token compares as the CSS text the compiled code holds in its place (KF-039).
+/// A token compares as the CSS text the compiled code holds in its place.
 #[test]
 fn tokens_compare_as_their_text() {
     let ring = token("var(--kvA)", "colors.ring");
@@ -55,7 +55,7 @@ fn tokens_compare_as_their_text() {
     assert_eq!(unary(UnaryOp::TypeOf, &ring), Some(Value::str("string")));
 }
 
-/// `in` asks a static object or array for one of its own keys (KF-039).
+/// `in` asks a static object or array for one of its own keys.
 #[test]
 fn in_reads_own_keys() {
     let object = Value::Object(Arc::new(vec![(Key::Str("base".into()), Value::Undefined)]));

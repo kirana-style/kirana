@@ -1,5 +1,5 @@
-//! Pictures of a style (KRN-DX-013): the box model, the grid or flex layout, the colours and the
-//! type a site sets, drawn from its base values. Every editor gets the text drawing; a client that
+//! Pictures of a style (KRN-DX-013): the box model and the grid or flex layout a site sets, drawn
+//! from its base values, and colour swatches. Every editor gets the text drawing; a client that
 //! renders images in hovers (`initializationOptions.images`) gets an SVG, in the colours of its
 //! theme (`theme`: `light` or `dark`).
 

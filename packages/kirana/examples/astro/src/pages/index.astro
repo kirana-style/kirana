@@ -17,10 +17,10 @@ const styles = {
 }
 const offset = css({ marginLeft: `${Astro.url.pathname.length % 3}px` })
 // Read at runtime, so the prerender imports the preset itself: Astro 7 prerenders in an environment
-// of its own, which left it external and uncompiled before the adapter bundled it there (KF-031).
+// of its own, which would leave it external and uncompiled if the adapter did not bundle it there.
 const steps = Object.keys(space).length
 /**
- * Handed to an element with an `sx` of its own by a spread (KF-098): the spread's class and style
+ * Handed to an element with an `sx` of its own by a spread: the spread's class and style
  * reach the element beside its own.
  */
 const given = {

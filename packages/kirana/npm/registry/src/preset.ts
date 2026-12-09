@@ -3,7 +3,7 @@
  * The code is read with the installed design system's own layouts; the design goes to `ui.design`,
  * its axes to attributes on `<html>`, and every installed item is placed again as `update` writes
  * it. The font items the new values name are installed; one no value names any more is left for
- * `remove` (KF-050).
+ * `remove`.
  */
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs"
 import path from "node:path"
@@ -86,7 +86,7 @@ export function settingsOf(
   }
 }
 
-/** Nuxt's `<Html>`, which a Vue component of a Nuxt app renders for the document's `<html>` (KF-112). */
+/** Nuxt's `<Html>`, which a Vue component of a Nuxt app renders for the document's `<html>`. */
 const NUXT_HTML = "<Html"
 
 /** The tag that opens the root document in `file`: Nuxt's `<Html>` in a Nuxt app's Vue component, else `<html`. */
@@ -102,8 +102,8 @@ const PAGE_FILE = /\.(?:html|php)$/
 /**
  * Where `file` opens `tag`, `<html>` unless it is Nuxt's `<Html>`; -1 where it renders none. The
  * element, not a mention: in a script, outside comments (a design system's own module may describe
- * what `<html>` takes) and strings (a SvelteKit server hook rewrites `<html` in the rendered page,
- * KF-113); in a page or a `TEMPLATE_FILE`, in its markup, outside its scripts, its frontmatter and
+ * what `<html>` takes) and strings (a SvelteKit server hook rewrites `<html` in the rendered
+ * page); in a page or a `TEMPLATE_FILE`, in its markup, outside its scripts, its frontmatter and
  * its comments.
  */
 export function htmlAt(text: string, file = "", tag = "<html"): number {
@@ -236,7 +236,7 @@ export function setUi(
 /**
  * `<html …>` with these attributes set, each replaced where the tag has it (bare, quoted or as a JSX
  * expression) and added where it does not; an empty value is written bare, an undefined one removed.
- * The element is where `htmlAt` finds it in `file`, opened by `tag`: Nuxt's `<Html` (KF-112).
+ * The element is where `htmlAt` finds it in `file`, opened by `tag`: Nuxt's `<Html`.
  */
 export function withAttributes(
   text: string,
@@ -276,8 +276,8 @@ export const attributeList = (
 
 /**
  * The static pages that hold `<html>` where no script renders it: a Vite app's, then the Angular
- * CLI's, then SvelteKit's template, then the Blade view Inertia renders every page into on Laravel
- * (KF-109).
+ * CLI's, then SvelteKit's template, then the Blade view Inertia renders every page into on
+ * Laravel.
  */
 const PAGES = [
   "index.html",
@@ -288,8 +288,8 @@ const PAGES = [
 
 /**
  * The root document, relative to the project: the one script or component that renders `<html>` (a
- * layout; in a Nuxt app, the Vue component that renders `<Html>`, KF-112), else the first of
- * `PAGES` the project has, in `folder` when Vite's `root` names one (KF-182); undefined when there
+ * layout; in a Nuxt app, the Vue component that renders `<Html>`), else the first of
+ * `PAGES` the project has, in `folder` when Vite's `root` names one; undefined when there
  * is neither, or several layouts.
  */
 export function findDocument(
@@ -326,11 +326,11 @@ export function documentOf(
     : { file: path.join(root, found), tag: htmlTag(found, nuxt) }
 }
 
-/** The attribute the registry's reset reads to give enabled buttons `cursor: pointer` (KF-077). */
+/** The attribute the registry's reset reads to give enabled buttons `cursor: pointer`. */
 export const POINTER = "data-pointer"
 
 /**
- * The project options on `<html>` (KF-077), as shadcn/ui spells them: `--pointer` and `--rtl` set
+ * The project options on `<html>`, as shadcn/ui spells them: `--pointer` and `--rtl` set
  * them, `--no-pointer` and `--no-rtl` take them off. The `ui` settings do not keep them: Kirana's
  * components use logical properties, so no later command rewrites anything for them, and `<html>`
  * stays the one place that says what the project has. The message for exit 2 when both of a pair
@@ -366,8 +366,8 @@ const LIBRARIES: Readonly<Record<string, string>> = {
 }
 
 /**
- * Where a component library reads direction from rather than `dir` (KF-077): a step by hand that
- * names the project's base (KF-171). Every base of Kirana UI's registry has its provider as the
+ * Where a component library reads direction from rather than `dir`: a step by hand that
+ * names the project's base. Every base of Kirana UI's registry has its provider as the
  * `direction` item, a `DirectionProvider` whatever the library calls it (React Aria's
  * `I18nProvider`, Ark UI's `LocaleProvider`).
  */
@@ -400,7 +400,7 @@ function withUi(
   return `${JSON.stringify({ ...json, ui: { ...json.ui, ...values } }, null, 2)}\n`
 }
 
-/** What `init --base` takes beside the base when it switches a project's (KF-182). */
+/** What `init --base` takes beside the base when it switches a project's. */
 export const SWITCH_FLAGS = [
   "--dry-run",
   "--overwrite",
@@ -409,7 +409,7 @@ export const SWITCH_FLAGS = [
 ]
 
 /**
- * `init --base <base>` in a project set up already, with items installed (KF-182): `ui.base` set and
+ * `init --base <base>` in a project set up already, with items installed: `ui.base` set and
  * every installed item placed again for the base, as `preset` places them. A file the project left
  * as written (or only reformatted) takes the base's; one it changed stops it, nothing written,
  * unless `flags` has `--overwrite`. The base's packages are installed and the lockfile records each
@@ -588,7 +588,7 @@ export async function runPreset(
   }
   const chosen = settingsOf(values, design)
   // A code for another framework than the project's would place every item again for it, in a
-  // project whose code is the other framework's (KF-137). The project's framework is its
+  // project whose code is the other framework's. The project's framework is its
   // `ui.framework`, else the one its packages name; with neither, nothing to hold the code to.
   const own = settings.framework ?? frameworkOf(project)
   if (
@@ -620,7 +620,7 @@ export async function runPreset(
       if (!item.frameworks) return {}
       const target = framework ?? locked.framework
       // Without `ui.base`, the base it was installed with on that framework, which may have been
-      // its registry's default (KF-120).
+      // its registry's default.
       const kept = target === locked.framework ? locked.base : undefined
       return chooseBase(key, item, target, next.base ?? kept)
     }
@@ -662,10 +662,10 @@ export async function runPreset(
       write(`  ${MARKS[file.state]} ${file.relative}\n`)
   }
   // The fonts, their packages and the document are the app's: in a workspace, not the package's
-  // (D-129, KF-111).
+  // (D-129).
   const appProject = appOf(settings, project)
   const app = appProject.root
-  // A file the app lacks reads as none: an Angular CLI app is told apart by its angular.json (KF-131).
+  // A file the app lacks reads as none: an Angular CLI app is told apart by its angular.json.
   const imports = importFonts(added, scriptsOf(app), (file) => {
     const absolute = path.join(app, file)
     return existsSync(absolute) ? readFileSync(absolute, "utf8") : undefined
@@ -756,7 +756,7 @@ export async function runPreset(
   writeEdits(app, imports.edits)
   for (const file of deletes) unlinkSync(file)
   if (!installBoth(commands, project, appProject, write, options)) return 1
-  // What it wrote laid out as the project's formatter does, as `add` lays it out (KF-181): the
+  // What it wrote laid out as the project's formatter does, as `add` lays it out: the
   // items' files, the settings it set and the app's files it edited, before the lockfile records them.
   if (!parsed.flags.has("--no-format"))
     formatWritten(

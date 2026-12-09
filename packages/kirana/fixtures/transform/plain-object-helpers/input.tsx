@@ -2,7 +2,7 @@ import { css } from "@kirana-style/core"
 import { shared } from "./helpers"
 
 // Each is a helper whose every `return` is an object literal, so a call of it is never a handle,
-// and the compiler cannot fold this call: it is reported where it stopped (KF-085).
+// and the compiler cannot fold this call: it is reported where it stopped.
 const split = (names: string) => ({ animationName: names.split(",").map((name) => name.trim()).join(", ") })
 export const methodCall = css(split("a, b"), { color: "red" })
 

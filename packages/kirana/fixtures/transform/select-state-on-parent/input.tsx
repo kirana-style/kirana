@@ -13,7 +13,7 @@ export const read = css({ [select.child("a")]: { color: { [card.within(":hover")
 export const self = css({ color: { ":hover": "red" } })
 export const Card = () => <article sx={card.anchor} />
 
-// Not reported: the element's own state said with `&` (KF-149), alone, beside an attribute, and
+// Not reported: the element's own state said with `&`, alone, beside an attribute, and
 // nested under one as kirana-ui's field writes it. Each compiles as the key without `&` does, so
 // `parent` is `links` and `marked` is `mixed`.
 export const parent = css({ [select.child("a")]: { color: { "&:hover": "red" } } })

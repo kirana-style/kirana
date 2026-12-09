@@ -8,7 +8,7 @@
 
 export const popup = ""
 
-// The sheet writes `data-side` itself, on every library: claimed for its style alone (KF-044), its
+// The sheet writes `data-side` itself, on every library: claimed for its style alone, its
 // side meets React Aria's entering state, and the slide is emitted. The popup's is still left out.
 export const sheet = "kap_J05a kap-eej3_l3OP"
 

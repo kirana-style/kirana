@@ -555,11 +555,11 @@ describe("project root", () => {
     expect(rootOf(file, "fallback")).toBe(project)
   })
 
-  // KF-026: a linter hands a rule a component's script block; the template, which applies `sx`, is
-  // not in it. The block is compiled as the build compiles it, so `useSx()`'s `sx` is not unused,
-  // and a relation anchored only in the template has its anchor (KF-090), as in an Angular
-  // component's template file.
-  it("lints a component's script block clean under oxlint (KF-034)", async () => {
+  // A linter hands a rule a component's script block; the template, which applies `sx`, is not in
+  // it. The block is compiled as the build compiles it, so `useSx()`'s `sx` is not unused, and a
+  // relation anchored only in the template has its anchor, as in an Angular component's template
+  // file.
+  it("lints a component's script block clean under oxlint", async () => {
     const { expect } = await import("vite-plus/test")
     const { spawnSync } = await import("node:child_process")
     const { mkdtempSync, writeFileSync } = await import("node:fs")
@@ -620,7 +620,7 @@ describe("project root", () => {
     const names = (filename: string, text: string) =>
       inspect(context(filename, text)).diagnostics.map((found) => found.name)
     expect(names(component, script)).toEqual([])
-    // Oxlint hands over the block without its leading line break (KF-034); the edges do not count.
+    // Oxlint hands over the block without its leading line break; the edges do not count.
     expect(names(component, script.slice(1))).toEqual([])
     expect(names(component, `${script.trim()}\n`)).toEqual([])
     // Text that is no block of the file, and a component that is not on disk, compile as the file.
@@ -630,8 +630,8 @@ describe("project root", () => {
     expect(names(path.join(project, "Missing.vue"), script)).toEqual([
       "unused-sx",
     ])
-    // KF-090: the block the template sees is compiled with the anchors its bindings name, as the
-    // build compiles it; the template's own say nothing, and the other block gets none.
+    // The block the template sees is compiled with the anchors its bindings name, as the build
+    // compiles it; the template's own say nothing, and the other block gets none.
     const tree = path.join(project, "Tree.vue")
     const blocks = readFileSync(tree, "utf8")
       .split("</script>")
@@ -700,9 +700,9 @@ tester.run("no-class-helpers", rules["no-class-helpers"] as never, {
   ],
 })
 
-// KF-123: the project-wide diagnostics are computed over the whole project and cross into
-// JavaScript as JSON, about 40 ms in a large project. Asked once per linted file, they were most of
-// a lint run; they are read once while every file is linted as the session checked it.
+// The project-wide diagnostics are computed over the whole project and cross into JavaScript as
+// JSON, about 40 ms in a large project, most of a lint run if asked once per linted file; they are
+// read once while every file is linted as the session checked it.
 describe("project-wide diagnostics", () => {
   it("are read once for the files linted as checked, again for one that is not", async () => {
     const { expect, vi } = await import("vite-plus/test")
@@ -711,7 +711,7 @@ describe("project-wide diagnostics", () => {
     const { Driver } = await import("@kirana-style/compiler")
     const { inspect } = await import("../src/project.ts")
     reset()
-    const root = mkdtempSync(path.join(import.meta.dirname, ".kf123-"))
+    const root = mkdtempSync(path.join(import.meta.dirname, ".diagnostics-"))
     const lone = (name: string) =>
       `import { css, relation } from "@kirana-style/core"\nconst ${name} = relation("${name}")\nexport const a = css({ color: { [${name}.within(":hover")]: "red" } })\n`
     const files: Record<string, string> = {
@@ -723,7 +723,7 @@ describe("project-wide diagnostics", () => {
       "c.tsx":
         'import { css } from "@kirana-style/core"\nexport const c = css({ color: "red" })\n',
       "d.tsx": lone("fourth"),
-      // Oxlint hands over the block without its leading line break (KF-034).
+      // Oxlint hands over the block without its leading line break.
       "Card.vue": `<script setup lang="ts">\n${lone("card")}</script>\n<template><div /></template>\n`,
     }
     for (const [name, text] of Object.entries(files))
@@ -806,9 +806,9 @@ describe("configs under ESLint", () => {
     ])
   })
 
-  // KF-116: ESLint's component parser hands a rule the whole file, markup and all, where oxlint
-  // hands it one script block (KF-034). Each block is compiled as its module, and what the compiler
-  // reports sits at its place in the file.
+  // ESLint's component parser hands a rule the whole file, markup and all, where oxlint hands it
+  // one script block. Each block is compiled as its module, and what the compiler reports sits at
+  // its place in the file.
   it("reads a Vue file's script blocks through vue-eslint-parser", async () => {
     const { expect } = await import("vite-plus/test")
     const { readFileSync } = await import("node:fs")
@@ -836,7 +836,7 @@ describe("configs under ESLint", () => {
           message,
         }))
     // `defineOptions({ inheritAttrs: false })` is no parse error, `useSx()`'s `sx` is applied in the
-    // template, and the relation is anchored there (KF-090).
+    // template, and the relation is anchored there.
     expect(lint("Button.vue")).toEqual([])
     expect(lint("Tree.vue")).toEqual([])
     expect(

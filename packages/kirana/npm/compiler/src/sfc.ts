@@ -62,14 +62,14 @@ type Binding = {
   spread?: { start: number; end: number; expression: string }
   /**
    * On a component, not an element: what arrives is the caller's `sx` for the component's own merge,
-   * so its removals (`"*": null`) stay in the class (KF-089).
+   * so its removals (`"*": null`) stay in the class.
    */
   component?: boolean
 }
 /**
  * Svelte and Astro: something that gives an element its class and style, in the order written. An
  * own `class` or `style` attribute is folded into the call and removed. A spread written before the
- * `sx` gives its object's `class` and `style` (KF-098); its span is its expression's.
+ * `sx` gives its object's `class` and `style`; its span is its expression's.
  */
 type Given = {
   kind: "class" | "style" | "spread"
@@ -92,10 +92,10 @@ const runtime = (prefix: string) =>
 const CORE_IMPORT = /import\s*\{([^}]*)\}\s*from\s*["']@kirana-style\/core["']/g
 
 /**
- * Kirana's `props` and `cx` a template calls, by the names the block it sees imports them under
- * (KF-096). The engine compiles the block's own calls and drops the import, but a template's call
- * runs as written, so the build defines the name from the runtime the template's spreads use:
- * `props` as its merge into the configured class attribute, `cx` as its merge into one handle.
+ * Kirana's `props` and `cx` a template calls, by the names the block it sees imports them under.
+ * The engine compiles the block's own calls and drops the import, but a template's call runs as
+ * written, so the build defines the name from the runtime the template's spreads use: `props` as
+ * its merge into the configured class attribute, `cx` as its merge into one handle.
  */
 export function templateHelpers(
   source: string,
@@ -162,7 +162,7 @@ function helperDefinitions(
 
 /**
  * A template's `sx` is compiled at runtime, so the engine never sees a relation's anchor named only
- * there (`:sx="[scope.anchor, sx]"`) and would report the relation's reads unanchored (KF-088). The
+ * there (`:sx="[scope.anchor, sx]"`) and would report the relation's reads unanchored. The
  * chains a binding names that end in `.anchor` are appended to the block the template sees, in a
  * function never called, and cut from what the engine returns: only the chains, since compiling the
  * whole binding would compile what it calls (a recipe, the runtime) into the block too. A chain
@@ -175,11 +175,11 @@ const CHAINS =
   /(?=[A-Za-z_$])(?<![\w$])(?<![.)\]@]\s*)[A-Za-z_$][\w$]*(?:\s*\??\.\s*[A-Za-z_$][\w$]*)*/g
 
 /** Where the appended anchors start: a comment, which the engine leaves as it is. */
-const APPENDED = "\n/* kirana: the template's anchors (KF-088) */"
+const APPENDED = "\n/* kirana: the template's anchors */"
 
 /**
  * What the build appends to the block a template sees: the anchors its bindings name, or nothing.
- * The lint rules compile a linted block with the same text (KF-090).
+ * The lint rules compile a linted block with the same text.
  */
 export function templateAnchors(
   bindings: readonly { expression: string }[]
@@ -231,13 +231,13 @@ function between(text: string, open: string, close: string): string[] {
 }
 
 /**
- * The anchors a module's own template names, for `Driver.transform` to append as a component's are
- * (KF-088, KF-090): an Angular component's `[sx]` bindings (D-068), from its inline template or the
- * `.html` file its `templateUrl` names, or the mustaches of an Ember template tag (D-072). The engine
- * compiles such a module without its template, which is a string, another file, or data once
- * Embroider has compiled it, so an anchor written only there was reported missing. A host compiling
- * Angular's or Embroider's output finds the template in the source on disk. The template's names are
- * read in the module's scope: a component member holding a relation has the relation's name.
+ * The anchors a module's own template names, for `Driver.transform` to append as a component's are:
+ * an Angular component's `[sx]` bindings (D-068), from its inline template or the `.html` file its
+ * `templateUrl` names, or the mustaches of an Ember template tag (D-072). The engine compiles such
+ * a module without its template, which is a string, another file, or data once Embroider has
+ * compiled it, so an anchor written only there would be reported missing. A host compiling
+ * Angular's or Embroider's output finds the template in the source on disk. The template's names
+ * are read in the module's scope: a component member holding a relation has the relation's name.
  */
 export function moduleAnchors(id: string, code: string): string {
   const query = id.search(/[?#]/)
@@ -818,7 +818,7 @@ export async function compileComponent(options: {
   source: string
   root: string
   prefix: string
-  /** The attribute `props()` returns classes under: `className`, or `class` (KF-047). */
+  /** The attribute `props()` returns classes under: `className`, or `class`. */
   classAttribute?: string
   compile: (id: string, code: string) => BlockResult
   load: ImportFile
@@ -917,7 +917,7 @@ export async function compileComponent(options: {
     }
     // What gives the element its class and style merges in the order written, so a later one wins
     // as it would without Kirana. A spread stays where it is, so every other attribute keeps its
-    // precedence over it, and its class and style are read again at the `sx` (KF-098): its
+    // precedence over it, and its class and style are read again at the `sx`: its
     // expression runs twice. Svelte evaluates each spread in a derived of its own, which a
     // component's props read lazily, so a value kept from the first run could be stale.
     const classes: string[] = []

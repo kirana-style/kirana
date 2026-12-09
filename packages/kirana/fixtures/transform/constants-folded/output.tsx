@@ -4,7 +4,7 @@ const __k = /* @__PURE__ */ __kirana_runtime("k", "className");
 
 
 
-// Gone (KF-146): constants only the folded styles read, a constant read only by another that goes,
+// Gone: constants only the folded styles read, a constant read only by another that goes,
 // and the imports read only there. A bundler would keep each, since a property read or a call
 // might act.
 

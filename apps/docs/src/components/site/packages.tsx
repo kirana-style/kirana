@@ -1,7 +1,7 @@
 /**
- * The packages, grouped, each an illustrated card with a picture of what the group does and its
- * packages as pills; and the three promises with everything they buy, in cells split by 1px
- * gutters. Package names, versions and descriptions come from the packages themselves.
+ * The packages, grouped: each group a ruled row with its packages as pills and a drawing of what
+ * it does on a field; and the three promises with the features that keep them. Package names,
+ * versions and descriptions come from the packages themselves.
  */
 import { css } from "@kirana-style/core"
 import {
@@ -59,7 +59,6 @@ const GROUPS: {
   href: string
   /** What a group of several packages is; a single package says it itself. */
   text?: string
-  /** A card across the row, for a group too long for a third of it. */
   wide?: boolean
 }[] = [
   {
@@ -145,7 +144,6 @@ const GROUPS: {
 ]
 
 const styles = {
-  // Three groups to a row from `lg`; the adapters' card is wide.
   // The groups one under another, ruled: what the group is and its packages on the page, its
   // drawing beside them on a field, a colourway a group.
   groups: css({
@@ -232,7 +230,6 @@ const styles = {
     letterSpacing: "-0.02em",
     color: theme.foreground,
   }),
-  // The features in cells split by 1px gutters.
   features: css({
     display: "grid",
     // Quiet tiles with air between them: no frame and no rules.
@@ -527,10 +524,10 @@ export function PackageGroups() {
   )
 }
 
-/** The three promises and the features that keep them: a chapter of `/why`. */
 /** A colourway a promise. */
 const PILLAR_WAYS = ["azure", "orchid", "lagoon"] as const
 
+/** The three promises and the features that keep them: a chapter of `/why`. */
 export function Principles() {
   return (
     <>

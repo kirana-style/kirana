@@ -1,11 +1,8 @@
 /**
- * The bases' official marks, drawn in the text's colour: Base UI's and React Aria's as upstream's
- * `registry/bases.ts` has them and Bits UI's site icon (a disc), inline so they take
- * `currentColor`; Ark UI's, Reka UI's and
- * ng-primitives' are their sites' icons, kept in `brands/` as the other logos are and drawn as images. The docs'
- * frameworks row, the components' table and `/create`'s Get Code draw them from here. ui-sdk has no
- * mark of its own and draws Vercel's, whose project it is and whose its site's icon is; Kirana
- * Primitives draws Kirana's, the family's (both by the maintainer's choice).
+ * The bases' official marks, drawn in the text's colour: Base UI's, React Aria's and Bits UI's
+ * inline, so they take `currentColor`; Ark UI's, Reka UI's and ng-primitives' as images from
+ * `brands/`. ui-sdk has no mark of its own and draws Vercel's, whose project it is; Kirana
+ * Primitives draws Kirana's.
  */
 import type { ReactNode } from "react"
 import type { Base } from "./bases"

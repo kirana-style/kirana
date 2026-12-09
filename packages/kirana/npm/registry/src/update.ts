@@ -3,7 +3,7 @@
  * (KRN-DX-025). An update writes what the registry changed and keeps what the project changed: a
  * file both changed stops it, since the lockfile keeps hashes, not the content to merge from; `diff`
  * shows both sides and `--overwrite` takes the registry's. A file the project only reformatted counts
- * as left as installed (KF-136). A removal deletes the files the project left as they were installed,
+ * as left as installed. A removal deletes the files the project left as they were installed,
  * and refuses an item another installed item needs.
  */
 import { existsSync, readFileSync, unlinkSync } from "node:fs"
@@ -117,7 +117,7 @@ export async function runUpdate(
       write(`  + ${file.relative}\n`)
   }
 
-  // A font's packages are the app's in a workspace, where its stylesheet is imported (KF-111).
+  // A font's packages are the app's in a workspace, where its stylesheet is imported.
   const app = appOf(settings, project)
   const commands = packageCommands(
     [
@@ -146,7 +146,7 @@ export async function runUpdate(
   // Each was found as installed, so it is there.
   for (const file of deletes) unlinkSync(file)
   if (!installBoth(commands, project, app, write, options)) return 1
-  // Laid out as the project's formatter does, as `add` lays it out, before it is recorded (KF-181).
+  // Laid out as the project's formatter does, as `add` lays it out, before it is recorded.
   if (!parsed.flags.has("--no-format"))
     formatWritten(writes, [], [project, app], write, options)
   recordStatuses(lockfile, outdated, writes)
@@ -175,7 +175,7 @@ export async function runUpdate(
 
 /**
  * What placing these items again changes, file by file: the registry's change written where the
- * project left the file as installed or only reformatted it (KF-136), the project's kept, a file
+ * project left the file as installed or only reformatted it, the project's kept, a file
  * both changed a conflict unless `overwrite`; each item's header, then a line per file, reported as
  * it goes.
  */
@@ -328,7 +328,7 @@ export async function runRemove(
     for (const [relative, was] of Object.entries(lockfile.items[key]!.files)) {
       const file = path.join(project.root, relative)
       if (!existsSync(file)) continue
-      // A file the project only reformatted is as installed (KF-136).
+      // A file the project only reformatted is as installed.
       if (
         againstInstalled(relative, readFileSync(file, "utf8"), was) ===
         "changed"

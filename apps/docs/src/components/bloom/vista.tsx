@@ -1,6 +1,6 @@
 /**
- * A vista: one window on the field for a set of figures that belong together, each a pane or a
- * drawing in pane in front of it, and under the window what each one is, numbered, in the same
+ * A vista: one window on the field for a set of figures that belong together, each a pane, or a
+ * drawing on a pane, in front of it, and under the window what each one is, numbered, in the same
  * order. A page uses it where it would have set two to four windows side by side: one field a
  * screen, and the eye reads the figures as one picture.
  */

@@ -16,7 +16,7 @@ const styles = {
   }),
 }
 
-/** Anchored only in the template (KF-090): the build fails if the compiler does not see it there. */
+/** Anchored only in the template: the build fails if the compiler does not see it there. */
 const scope = relation("probe-scope")
 const inScope = css({
   paddingBottom: { base: "0px", [scope.within("[data-scope]")]: "6px" },

@@ -1,7 +1,7 @@
 import { css, relation } from "@kirana-style/core"
 
 // A sign-in form anchors its relation and reads a state through it: the read matches only inside
-// another form, so the card never dims (KF-066). The state as a condition key is what was meant.
+// another form, so the card never dims. The state as a condition key is what was meant.
 const form = relation("form")
 const styles = {
   card: css({
@@ -24,7 +24,7 @@ export const Group = () => <div sx={[group.anchor, nested]} />
 const hovered = css({ color: { [group.parent(":hover")]: "red" } })
 export const Hovered = () => <div sx={[group.anchor, hovered]} />
 
-// After and before on the anchor read the instance beside it, where a state is the usual case (KF-054).
+// After and before on the anchor read the instance beside it, where a state is the usual case.
 const item = relation("item")
 const next = css({ marginTop: { [item.after("[data-open]")]: "0" } })
 export const Item = () => <li sx={[item.anchor, next]} />

@@ -753,7 +753,7 @@ pub fn emit_with_body(
         writer.close();
     }
 
-    // A token assigned as a key leaves its readers mixed from the root's value too (KF-177): each
+    // A token assigned as a key leaves its readers mixed from the root's value too: each
     // such atom declares them again on its own box, under its own conditions.
     let readers = Readers::of(&deps.tokens);
     let keyed: Vec<(&Atom, Vec<(String, &TokenValue)>)> = atoms
@@ -767,7 +767,7 @@ pub fn emit_with_body(
 
     if !deps.themes.is_empty() || !keyed.is_empty() {
         writer.open("@layer kirana.themes");
-        // KF-177: a custom property holding `var()` is resolved where it is declared, so a token
+        // A custom property holding `var()` is resolved where it is declared, so a token
         // built from one a theme overrides, or a style assigns as a key, is declared again on that
         // box, as it was declared, to mix from the new value. These come first, and their mode
         // markers weigh nothing, so a value a theme on the same element states is kept; and they sit
@@ -824,7 +824,7 @@ pub fn emit_with_body(
     EmitOutput { pruned, written, ..output }
 }
 
-/// Which written tokens read each written token, directly (KF-177).
+/// Which written tokens read each written token, directly.
 struct Readers<'a>(FxHashMap<&'a str, Vec<&'a str>>);
 
 impl<'a> Readers<'a> {
@@ -884,7 +884,7 @@ fn write_tiers(writer: &mut Writer, atoms: &[(&LadderRank, &Atom)]) {
 ///
 /// Lightning CSS is given text this writer produced, so it should always parse; if any step of it
 /// fails, the stylesheet is served as written rather than taking the build down with it. The
-/// `lowered` flag then says what actually happened.
+/// `lowered` flag then says what happened.
 pub fn lower(css: String, targets: Targets, minify: bool) -> EmitOutput {
     let printed = StyleSheet::parse(&css, ParserOptions::default()).ok().and_then(|mut sheet| {
         sheet

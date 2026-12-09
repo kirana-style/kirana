@@ -146,7 +146,7 @@ async function add(cwd: string, ...argv: string[]) {
 const read = (cwd: string, name: string) =>
   readFileSync(path.join(cwd, name), "utf8")
 
-describe("KF-165 the project's formatter, run on what was written", () => {
+describe("the project's formatter, run on what was written", () => {
   const CORE = { react: "^19.0.0", "@kirana-style/core": "0.3.2" }
   /** A project whose package.json is `manifest`, with `installed` under its node_modules. */
   const formatted = (manifest: object, installed: string[] = []) =>
@@ -297,7 +297,7 @@ describe("KF-165 the project's formatter, run on what was written", () => {
   })
 })
 
-describe("KF-176 the formatter the workspace's root lists", () => {
+describe("the formatter the workspace's root lists", () => {
   /** A workspace (`bun.lock` at its root) with these files and the registry in `into`, and `ui add @acme/button` run in `files.cwd`. */
   async function inWorkspace(files: Record<string, string>, into: string) {
     const top = mkdtempSync(path.join(root, "workspace-"))
@@ -467,7 +467,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     expect(read(cwd, "src/lib/sx.ts")).toBe("export type Sx = {}\n")
   })
 
-  it("keeps a file the project only reformatted, and still stops on a real change (KF-136)", async () => {
+  it("keeps a file the project only reformatted, and still stops on a real change", async () => {
     const cwd = project()
     await add(cwd, "@acme/button")
     // What a formatter leaves: single quotes, no semicolons, four spaces, trailing commas, wrapped.
@@ -518,7 +518,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     )
   })
 
-  it("compares a kind of file it cannot read the code of byte for byte, and records no code hash (KF-136)", async () => {
+  it("compares a kind of file it cannot read the code of byte for byte, and records no code hash", async () => {
     const notes: Item = {
       name: "notes",
       type: "lib",
@@ -590,7 +590,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     )
   })
 
-  it("takes its registry's default base where an item has several and ui.base is unset (KF-120)", async () => {
+  it("takes its registry's default base where an item has several and ui.base is unset", async () => {
     const MENU: Item = {
       name: "menu",
       type: "component",
@@ -669,7 +669,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     )
   })
 
-  it("installs a kirana base on every framework, with the package it names (KF-120)", async () => {
+  it("installs a kirana base on every framework, with the package it names", async () => {
     const FRAMEWORKS = ["react", "vue", "svelte", "solid", "angular"] as const
     const EXTENSIONS = {
       react: "tsx",
@@ -904,7 +904,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     expect(code, text).toBe(0)
     // One read for the file's two placeholders, and no package to add.
     expect(seen).toHaveLength(1)
-    // On Solid 2, Lucide's own package for it, not `lucide-solid`, whose peer is Solid 1 (KF-129).
+    // On Solid 2, Lucide's own package for it, not `lucide-solid`, whose peer is Solid 1.
     const solid2 = project({ framework: "solid" }, [close], {
       "package.json": JSON.stringify({
         dependencies: { "solid-js": "2", "@solidjs/web": "2" },
@@ -923,7 +923,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     expect(written).not.toContain("icon-placeholder")
   })
 
-  it("draws Angular's Lucide icons with @lucide/angular where it has them, inline where it does not, and a host inline (KF-148)", async () => {
+  it("draws Angular's Lucide icons with @lucide/angular where it has them, inline where it does not, and a host inline", async () => {
     const card: Item = {
       name: "card",
       type: "component",
@@ -992,7 +992,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     )
   })
 
-  it("keeps a placeholder named at run time only in an item that depends on icon-placeholder (KF-148)", async () => {
+  it("keeps a placeholder named at run time only in an item that depends on icon-placeholder", async () => {
     const spread = file(
       "menu.tsx",
       "ui",
@@ -1077,7 +1077,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     expect(plain.text).not.toContain("check:")
   })
 
-  it("leaves out a design system's unread relations in its check, not another item's (KF-035)", async () => {
+  it("leaves out a design system's unread relations in its check, not another item's", async () => {
     const declaring = (name: string) =>
       `import { css, relation } from "@kirana-style/core"\nexport const ${name} = relation("${name}")\nexport const html = css(${name}.anchor, { color: "red" })\n`
     const deck: Item = {
@@ -1145,7 +1145,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     )
   })
 
-  it("prints errors and warnings in full and counts infos, with the command that shows them (KF-149)", async () => {
+  it("prints errors and warnings in full and counts infos, with the command that shows them", async () => {
     const parent = (name: string) =>
       `import { css, select } from "@kirana-style/core"\nexport const ${name} = css({ [select.child("a")]: { color: { ":hover": "red" } } })\n`
     const mixed: Item = {
@@ -1185,7 +1185,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     // The infos as one line, each file once, and no frame of theirs.
     expect(text).not.toContain("select-state-on-parent")
     expect(text).not.toContain("src/lib/links.ts:")
-    // The infos are in files just written from the item: its author's, not counted (KF-155).
+    // The infos are in files just written from the item: its author's, not counted.
     expect(text).not.toContain("info(s) not shown")
     expect(text).toContain("\n2 diagnostic(s), 1 error(s)\n")
     expect(text).toMatch(
@@ -1200,7 +1200,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     )
   })
 
-  it("counts an info in the project's own file, not in the files it just wrote (KF-155)", async () => {
+  it("counts an info in the project's own file, not in the files it just wrote", async () => {
     const group = (name: string) =>
       `import { defineTokens } from "@kirana-style/core"\nexport const ${name} = defineTokens("theme", { brand: "red" })\n`
     const theme: Item = {
@@ -1254,7 +1254,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     expect(text.match(/^@acme\/kit /gm)).toHaveLength(1)
   })
 
-  it("imports a font item's stylesheet once, after Kirana's, or says to (KF-050)", async () => {
+  it("imports a font item's stylesheet once, after Kirana's, or says to", async () => {
     const LORA: Item = {
       name: "font-lora",
       type: "font",
@@ -1293,7 +1293,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     )
   })
 
-  it("lists a font item's stylesheet in an Angular CLI app's angular.json, after Kirana's (KF-131)", async () => {
+  it("lists a font item's stylesheet in an Angular CLI app's angular.json, after Kirana's", async () => {
     const font = (name: string, specifier: string): Item => ({
       name: `font-${name}`,
       type: "font",
@@ -1343,7 +1343,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     expect((await add(cwd, "@acme/font-lora")).text).not.toContain("font: ")
   })
 
-  it("imports a font item's stylesheet in SvelteKit's +layout.svelte, its script (KF-113)", async () => {
+  it("imports a font item's stylesheet in SvelteKit's +layout.svelte, its script", async () => {
     const LORA: Item = {
       name: "font-lora",
       type: "font",
@@ -1369,7 +1369,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     )
   })
 
-  it("installs from the app into the package its ui.workspace names, imported by the package's name (KF-108, D-129)", async () => {
+  it("installs from the app into the package its ui.workspace names, imported by the package's name (D-129)", async () => {
     const LORA: Item = {
       name: "font-lora",
       type: "font",
@@ -1444,7 +1444,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
       "",
     ])
     // In the package, as `@workspace/ui/…`; its packages and lockfile there, the font and its
-    // package in the app, which imports it (KF-111).
+    // package in the app, which imports it.
     expect(ran).toEqual([
       ["npm install @base-ui/react@^1.9.0", ui],
       ["npm install @fontsource-variable/lora@^5.2.0", app],
@@ -1537,7 +1537,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     )
   })
 
-  it("installs the range the project's base takes, and an item built before still installs (KF-130)", async () => {
+  it("installs the range the project's base takes, and an item built before still installs", async () => {
     // Built by `ui build` from two Solid bases on two majors of `solid-sonner`.
     const source = mkdtempSync(path.join(root, "solid-source-"))
     const sources: Record<string, string> = {
@@ -1671,7 +1671,7 @@ describe("D-108 where an alias points", () => {
     expect(aliasDirectory(extended, "@/lib")).toBe(
       path.join(extended, "src/lib")
     )
-    // A package, a path without `.json`, an array whose last entry wins, as TypeScript reads them (KF-132).
+    // A package, a path without `.json`, an array whose last entry wins, as TypeScript reads them.
     const packaged = write({
       "tsconfig.json":
         '{ "extends": ["@workspace/tsconfig/app", "./tsconfig.base"] }',
@@ -1711,12 +1711,12 @@ describe("D-108 where an alias points", () => {
     expect(of({ "solid-js": "1" })).toBe("solid")
     expect(of({ "@angular/core": "20", svelte: "5" })).toBeUndefined()
     expect(of({})).toBeUndefined()
-    // An adapter that installs the framework as its peer names it, beside the framework or not
-    // (KF-109): Astro's islands, Inertia's client, TanStack Start on Solid.
+    // An adapter that installs the framework as its peer names it, beside the framework or not:
+    // Astro's islands, Inertia's client, TanStack Start on Solid.
     expect(of({ astro: "7", "@astrojs/react": "7", react: "19" })).toBe("react")
     expect(of({ "@inertiajs/react": "3" })).toBe("react")
     expect(of({ "@tanstack/solid-start": "1" })).toBe("solid")
-    // Solid 2's DOM runtime, whose peer is `solid-js` (KF-129).
+    // Solid 2's DOM runtime, whose peer is `solid-js`.
     expect(of({ "@solidjs/web": "2" })).toBe("solid")
     expect(of({ "@astrojs/vue": "6", "@astrojs/svelte": "8" })).toBeUndefined()
   })
@@ -1743,7 +1743,7 @@ describe("KRN-DX-025 the lockfile, written", () => {
   })
 })
 
-describe("KF-134 ui add checks the runtime a base needs", () => {
+describe("ui add checks the runtime a base needs", () => {
   /** A Solid component on Ark UI, Kirana UI and ui-sdk, which alone needs Solid 2. */
   const DIALOG: Item = {
     name: "dialog",

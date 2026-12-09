@@ -75,7 +75,7 @@ const styles = {
     color: accent.base,
   }),
 
-  // The diagnostics, one cell per family, split by 1px gutters.
+  // The diagnostics, one cell per family.
   families: css({
     display: "grid",
     // Quiet tiles with air between them: no frame and no rules.

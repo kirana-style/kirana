@@ -9,12 +9,12 @@ fn prefilter_accepts_style_bearing_modules() {
     assert!(may_be_style_bearing("<div\n  sx = {a} />"));
     assert!(may_be_style_bearing("sx={a}"));
     assert!(may_be_style_bearing("<Comp sx:x />"));
-    // A relation imported from another style module, read here (KF-051).
+    // A relation imported from another style module, read here.
     assert!(may_be_style_bearing("const focused = scope.within(\":focus\")"));
     assert!(may_be_style_bearing("scope.parent()"));
     assert!(may_be_style_bearing("scope.after ()"));
     assert!(may_be_style_bearing("scope\n  .before(\":hover\")"));
-    // A relation's anchor, applied: what the build appends to a component's block (KF-114).
+    // A relation's anchor, applied: what the build appends to a component's block.
     assert!(may_be_style_bearing(";() => [toggleScope.anchor];"));
     assert!(may_be_style_bearing("[item?.anchor, x]"));
     assert!(may_be_style_bearing("scope.anchor"));

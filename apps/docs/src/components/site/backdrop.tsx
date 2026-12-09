@@ -1,7 +1,7 @@
 /**
- * One of Kirana's landscapes with a pane of frosted pane on it: the stage a desktop scene sits
- * on. The picture is the page's scene (`src/brand/scenes.ts`) or the one given, the same in both
- * colour schemes: it is a scene, not a surface.
+ * A field with a frosted pane on it: the stage a desktop scene sits on. The colourway is `way`, or
+ * the one the page's scene (`src/brand/scenes.ts`) or the given scene stands for, the same in both
+ * colour schemes.
  */
 import { css } from "@kirana-style/core"
 
@@ -25,7 +25,6 @@ const styles = {
     paddingInline: { base: spacing[3], [breakpoint.md]: "6%" },
     paddingBlockStart: { base: spacing[4], [breakpoint.md]: "6%" },
     paddingBlockEnd: { base: spacing[16], [breakpoint.md]: "11%" },
-    // Under the picture until it loads.
     backgroundColor: theme.muted,
   }),
   picture: css({
@@ -36,7 +35,7 @@ const styles = {
     height: "100%",
     objectFit: "cover",
   }),
-  // The same frame as the header menu's: 6 px of pane, and corners the window's radius (0.75rem)
+  // The same frame as the header menu's: 6 px of glass, and corners the window's radius (0.75rem)
   // plus that frame, so the rim runs parallel to the window inside it.
   glass: css({
     position: "relative",
@@ -62,9 +61,9 @@ export function Backdrop({
   before,
   after,
 }: {
-  /** What the scene shows, for assistive tech; the picture itself is decoration. */
+  /** What the scene shows, for assistive tech; the field itself is decoration. */
   label: string
-  /** The landscape; the page's scene when not given. */
+  /** What picks the field's colourway; the page's scene when not given. */
   scene?: SceneId
   /** The field's colourway, where it is not the scene's own. */
   way?: Colourway

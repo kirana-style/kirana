@@ -371,7 +371,7 @@ impl Server {
 
     /// [`Server::start`] for a host that asks in process from a thread that may not block: a browser
     /// page's main thread, where the WebAssembly engine runs the binding's `LanguageServer`. The
-    /// project is indexed one file after another (`Project::compile_serially`, KF-065).
+    /// project is indexed one file after another (`Project::compile_serially`).
     pub fn start_serial(config_json: &str, params: &Value) -> Result<Server, String> {
         Self::start_with(config_json, params, true)
     }
@@ -448,7 +448,7 @@ impl Server {
     }
 
     /// One request answered in process, for a host with no connection to the client: a browser,
-    /// whose editor asks what an editor asks over stdio (KF-065). Its result, or its error's message;
+    /// whose editor asks what an editor asks over stdio. Its result, or its error's message;
     /// a panic is an error for this request alone, as over a connection.
     pub fn call(&mut self, method: &str, params: Value) -> Result<Value, String> {
         let request = Request::new(lsp_server::RequestId::from(0), method.to_owned(), params);

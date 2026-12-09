@@ -147,8 +147,6 @@ const styles = {
     pointerEvents: "none",
   }),
   group: css({ display: "grid", paddingBlockStart: spacing[6] }),
-  // The site's label voice: mono, uppercase, the section's name, in the tab's hue and weight so
-  // it never reads as one more page among the links under it.
   groupLabel: css({
     paddingInline: spacing[3],
     paddingBlockEnd: spacing[2],

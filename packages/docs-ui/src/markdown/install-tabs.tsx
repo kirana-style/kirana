@@ -1,18 +1,9 @@
 /**
- * `<!-- ::install packages="@kirana-style/core" dev="@kirana-style/vite" -->`: the install
- * command for npm, pnpm, Yarn, Bun, Vite+ and Deno, as pills rounded as the code (their logos
- * alone on a phone). The
- * chosen package manager is remembered, and every install block on the site follows it.
- *
- * `run="kirana-style@latest init"` shows how each one runs a package it has not installed, and
- * `exec="kirana-style check"` how it runs one the project has, and `create="vite-plus …"` how it
- * scaffolds with a `create-` package, and `script="lint build"` how it runs the project's own
- * scripts; `run` and `exec` take several commands separated by `;`. The commands are in
- * `@workspace/docs-core/package-managers.ts`, which the markdown twin reads too.
- *
- * The pills and the remembered choice are exported (`PackageManagerTabs`, `usePackageManager`), so
- * a dialog that writes a command (Get Code, Copy Prompt) offers the same managers, drawn the same,
- * and follows the same choice.
+ * `<!-- ::install packages="@kirana-style/core" dev="@kirana-style/vite" -->`: the install command
+ * for each package manager, as pills (their logos alone on a phone). `run`, `exec`, `create` and
+ * `script` show how each one runs a package; the commands are in
+ * `@workspace/docs-core/package-managers.ts`, which the markdown twin reads too. The chosen manager
+ * is remembered, and every block and dialog (`PackageManagerTabs`, `usePackageManager`) follows it.
  */
 import { useSyncExternalStore } from "react"
 import { css } from "@kirana-style/core"
@@ -35,16 +26,10 @@ import { CopyButton } from "./code-block.tsx"
 const KEY = "docs-ui:package-manager"
 const EVENT = "docs-ui:package-manager"
 
-/**
- * The tile the command sits on has every code block's corner.
- */
-
 const styles = {
   root: css({
     marginBlockEnd: spacing[5],
   }),
-  // The pills' track sits on the card's 3px inset, as the code panel does, with the same 3px
-  // between them: their edges line up.
   bar: css({
     display: "flex",
     alignItems: "center",
@@ -59,8 +44,6 @@ const styles = {
     overflowX: "auto",
     scrollbarWidth: "none",
   }),
-  // The choice as pills: a track on the page's ground with a hairline, rounded as the code
-  // beneath it, the chosen manager the tabs' own active pill.
   pills: css({}),
   pill: css({
     paddingInlineStart: {

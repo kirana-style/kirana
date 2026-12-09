@@ -19,9 +19,9 @@ export {
 export const typeface = {
   /** EB Garamond, Georg Duffner and Octavio Pardo: an old-style serif with a drawn italic. */
   ebGaramond: '"EB Garamond Variable", ui-serif, Georgia, serif',
-  /** Crimson Pro, Jacques Le Bailly: the wordmark's italic. */
+  /** Crimson Pro, Jacques Le Bailly: a book serif with its own italic. */
   crimsonPro: '"Crimson Pro Variable", ui-serif, Georgia, serif',
-  /** Plus Jakarta Sans, Tokotype: the text and interface face. */
+  /** Plus Jakarta Sans, Tokotype: a geometric sans. */
   plusJakartaSans:
     '"Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif',
   /** Geist, Vercel: the page's one neutral sans, for headlines, text and interface. */
@@ -37,15 +37,13 @@ export const typeface = {
 
 /**
  * What each face is for. Each role reads a custom property and falls back to its typeface, so a page
- * can try another face without a rebuild. The serif is for display only: headings from 1.5rem up and
- * the wordmark.
+ * can try another face without a rebuild.
  */
 export const fontFamily = {
   /** Body text and interface labels. */
   sans: `var(--font-sans, ${typeface.geist})`,
   /** Display lines and headings from 1.5rem up. */
   heading: `var(--font-heading, ${typeface.geist})`,
-  /** The wordmark, in Crimson Pro's italic. */
   serif: `var(--font-serif, ${typeface.crimsonPro})`,
   /** Code, commands, class names and chapter labels. */
   mono: `var(--font-mono, ${typeface.jetbrainsMono})`,
@@ -67,7 +65,7 @@ export const textSize = {
   title: "clamp(1.625rem, 1.25rem + 1.5vw, 2.5rem)",
   /** A docs H2, a closing line. */
   heading: "1.5rem",
-  /** A card title, a docs H3 (sans). */
+  /** A card title, a docs H3. */
   subheading: "1.0625rem",
   /** The paragraph under a headline. */
   lede: "1.0625rem",

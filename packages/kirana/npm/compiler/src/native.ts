@@ -31,7 +31,7 @@ let musl: boolean | undefined
 
 /**
  * Whether this process runs on musl libc, asked once per process: Node's diagnostic report collects
- * stacks, heap and handles, 15 to 19 ms a call, and every `Driver.create` loads the engine (KF-058).
+ * stacks, heap and handles, 15 to 19 ms a call, and every `Driver.create` loads the engine.
  */
 function runsOnMusl(): boolean {
   musl ??=

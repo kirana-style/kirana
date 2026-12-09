@@ -34,7 +34,8 @@ pub enum ImportName {
 pub trait Host {
     /// The portable value of an import (no spans from the other module).
     fn import(&self, from: &Path, specifier: &str, name: &ImportName) -> Value;
-    /// A variable token or keyframes rule defined anywhere in the project, by emitted name.
+    /// A definition (variable token, keyframes, position-try, view transition or counter style)
+    /// declared anywhere in the project, by emitted name.
     fn lookup_dep(&self, name: &str) -> Option<Dep>;
     /// Whether `specifier` resolves into an installed package the application does not compile, rather
     /// than project source or a library listed in `libraries`: a component from one does not read `sx`.
@@ -43,11 +44,11 @@ pub trait Host {
     /// reading `sx`, when it does.
     fn sx_forwarded(&self, from: &Path, specifier: &str, name: &str) -> Option<String>;
     /// The handle a project module's exported component gives the element it applies its own `sx`
-    /// to, before that `sx` (`sx={[styles.root, sx]}`), when the build knows it (KF-083).
+    /// to, before that `sx` (`sx={[styles.root, sx]}`), when the build knows it.
     fn sx_root(&self, from: &Path, specifier: &str, name: &str) -> Option<Handle>;
     /// What a `css()` or `recipe()` call compiled earlier in the session from the same source kept,
-    /// keyed by that source and the names it was compiled with (KF-059): the evaluator decides
-    /// whether it still answers (KF-082).
+    /// keyed by that source and the names it was compiled with: the evaluator decides whether it
+    /// still answers.
     fn cached_style(&self, key: &str) -> Option<Value>;
     /// Counts a call answered from what `cached_style` returned.
     fn answered_style(&self);
@@ -70,7 +71,7 @@ pub struct Context<'c> {
     pub package: &'c str,
     pub names: &'c Names,
     pub config: &'c Config,
-    /// Whether every entry records how it was written (`Written`, KF-027). Only
+    /// Whether every entry records how it was written (`Written`). Only
     /// `kirana-style export --definitions` reads the record, so a build does not pay for it: a
     /// record per declaration, cloned into each of its entry keys.
     pub written: bool,

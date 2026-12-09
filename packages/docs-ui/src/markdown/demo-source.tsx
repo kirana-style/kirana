@@ -1,14 +1,8 @@
 /**
  * `<!-- ::demo-source item="form-rhf-demo" title="form.tsx" combinations="react/base,react/aria" -->`:
- * a demo's whole code as a titled code block, as shadcn/ui's `ComponentSource` shows a file (its
- * Forms guides build a form step by step, then show the finished one). The code is the registry's
- * (`DocsConfig.demoCode`, `/r/demos/<item>.json`), as the code under a preview reads it: for the
- * reader's framework and base and, where it draws icons, their icon library. Long code starts folded.
- *
- * With `parts="true"`, the demo's own parts instead (`/r/demos/<item>.parts.json`): the files in
- * `components/` that it imports (its folder's, and a part several demos share), each as a titled
- * block, for a framework whose demo draws its rows with components of their own. A framework whose
- * demo has none shows nothing.
+ * a demo's whole code as a titled block, as shadcn/ui's `ComponentSource`, from the registry
+ * (`DocsConfig.demoCode`) for the reader's framework, base and icon library; long code starts
+ * folded. With `parts="true"`, the files in `components/` the demo imports instead, one block each.
  */
 import { useEffect, useState } from "react"
 import { css } from "@kirana-style/core"

@@ -1,7 +1,7 @@
 /**
  * The names a finished bundle keeps its definitions under (D-086, D-094). Nothing here reads a file
  * or imports a Node.js module: the bundler adapters (through `./host`) and the browser engine's
- * production output (`@kirana-style/compiler-browser`, KF-145) both read a bundle's names with it.
+ * production output (`@kirana-style/compiler-browser`) both read a bundle's names with it.
  */
 
 /**

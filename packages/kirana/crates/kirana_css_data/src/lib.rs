@@ -256,23 +256,21 @@ const COUNTERPARTS: &[(&str, &str)] = &[
     ("border-end-end-radius", "border-bottom-right-radius"),
 ];
 
-/// The physical longhand a logical one conflicts with in horizontal-tb, left-to-right writing,
-/// used only to report `mixed-logical-physical`.
+/// The physical longhand a logical one conflicts with in horizontal-tb, left-to-right writing.
 pub fn physical_counterpart(kebab: &str) -> Option<&'static str> {
     COUNTERPARTS.iter().find(|(logical, _)| *logical == kebab).map(|(_, physical)| *physical)
 }
 
 /// The logical longhands of every box whose physical sides `longhands` all hold: the four sides of
 /// a box are its four logical sides in any writing mode, so `padding`'s are `padding-inline-start`
-/// … `padding-block-end` (KF-064). A box partly held adds nothing, since which logical side a
+/// … `padding-block-end`. A box partly held adds nothing, since which logical side a
 /// physical one is depends on the writing mode; no shorthand holds a whole box's logical sides.
 pub fn logical_box(longhands: &[&str]) -> Vec<&'static str> {
     other_half(longhands, |(_, physical)| physical, |(logical, _)| logical)
 }
 
 /// The physical longhands of every box whose logical sides `longhands` all hold, the converse of
-/// [`logical_box`]: `padding-block` and `padding-inline` together are `padding`'s four sides
-/// (KF-076).
+/// [`logical_box`]: `padding-block` and `padding-inline` together are `padding`'s four sides.
 pub fn physical_box(longhands: &[&str]) -> Vec<&'static str> {
     other_half(longhands, |(logical, _)| logical, |(_, physical)| physical)
 }

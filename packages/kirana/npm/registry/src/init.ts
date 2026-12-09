@@ -1,7 +1,7 @@
 /**
  * `kirana-style ui init` (KRN-DX-029, D-109): Kirana's own setup where the project lacks it, the `ui`
  * settings, the registry's design-system item and its `setup` wired in, and with a preset the font
- * items its values name (KF-050). Every change is planned first, against files as the earlier changes
+ * items its values name. Every change is planned first, against files as the earlier changes
  * leave them; a change it cannot make safely is printed as a step to do by hand.
  */
 import {
@@ -131,7 +131,7 @@ const CONFIGS = [
 class Files {
   readonly changed = new Map<string, string>()
   readonly root: string
-  /** Files a framework generates on its first run, as it will write them, until it has (KF-107). */
+  /** Files a framework generates on its first run, as it will write them, until it has. */
   readonly generated: Readonly<Record<string, string>>
 
   constructor(root: string, generated: Readonly<Record<string, string>> = {}) {
@@ -178,8 +178,8 @@ class Files {
   /**
    * The project's scripts and its Astro, Svelte and Vue components, those only planned included,
    * relative and with forward slashes: an Astro layout renders `<html>` and imports in its
-   * frontmatter (KF-109), SvelteKit's `+layout.svelte` imports Kirana's stylesheet (KF-113), and a
-   * Nuxt app's Vue component renders `<Html>` (KF-112).
+   * frontmatter, SvelteKit's `+layout.svelte` imports Kirana's stylesheet, and a
+   * Nuxt app's Vue component renders `<Html>`.
    */
   scripts(): string[] {
     const found = new Set(
@@ -198,7 +198,7 @@ class Files {
     return readProject(this.root).listed
   }
 
-  /** Whether the project is a Nuxt app, whose Vue components render `<Html>` for `<html>` (KF-112). */
+  /** Whether the project is a Nuxt app, whose Vue components render `<Html>` for `<html>`. */
   get nuxt(): boolean {
     return "nuxt" in this.listed
   }
@@ -228,7 +228,7 @@ type Chosen = {
   iconLibrary?: IconLibrary
   /** The design a `--preset` code gives (D-110). */
   design?: Record<string, string>
-  /** `--all-designs`: every design kept, not the registry's builds for the design (KF-080). */
+  /** `--all-designs`: every design kept, not the registry's builds for the design. */
   allDesigns?: true
   registries: Record<string, string>
 }
@@ -259,7 +259,7 @@ function chosenOf(
   }
 }
 
-/** Flags that disagree with the preset or the template they come with: exit 2 (KF-137). */
+/** Flags that disagree with the preset or the template they come with: exit 2. */
 class Disagreement extends Error {}
 
 /** A framework and a base as a message names them: `react/base`, or the one of them given. */
@@ -268,8 +268,8 @@ const pairOf = (given: Partial<Pick<Settings, "framework" | "base">>): string =>
 
 /**
  * The settings a `--preset` code gives (D-110), read with the design system's own layouts. A
- * `--framework` or `--base` naming another framework or base than the code carries stops `init`
- * (KF-137): the code would win over the flag without a word.
+ * `--framework` or `--base` naming another framework or base than the code carries stops `init`:
+ * the code would win over the flag without a word.
  */
 function presetOf(
   code: string,
@@ -358,8 +358,8 @@ const basesOf = (index: Index, framework: Framework): string[] =>
 
 /**
  * Refuses a template before it is written where the rest of the command asks for something else: a
- * `--framework` or `--base` the preset disagrees with, a framework that is not the template's
- * (KF-137), or a base on another runtime than the template's (KF-134). The design system and its
+ * `--framework` or `--base` the preset disagrees with, a framework that is not the template's, or
+ * a base on another runtime than the template's. The design system and its
  * registry's index are read as `init` goes on to read them; the framework and base are the preset's,
  * else the flags', else the template's framework and the index's default base. A template whose
  * framework or runtime nothing says, or a design system, an index or a preset that cannot be read,
@@ -400,7 +400,7 @@ async function vetTemplate(
     if (error instanceof Disagreement) throw error
   }
   // The template's items in the design system's registry, each with code for the framework and base
-  // `init` goes on with (KF-174); an index that cannot be read leaves them to the plan.
+  // `init` goes on with; an index that cannot be read leaves them to the plan.
   const items = (framework?: Framework, base?: string) => {
     if (index === undefined) return
     for (const item of unpacked.items ?? []) {
@@ -441,7 +441,7 @@ async function vetTemplate(
       framework,
       runtime
     )
-  // A Vue skeleton with React's components in `ui` is never what was asked for (KF-137).
+  // A Vue skeleton with React's components in `ui` is never what was asked for.
   if (framework !== own) {
     const fitting = fittingOn(needed ?? runtimeKey(framework))
     const fromPreset = given.framework !== undefined
@@ -471,7 +471,7 @@ async function vetTemplate(
 
 /**
  * What Next.js requires of a `tsconfig.json`, and `noEmit`, which it suggests: a JavaScript app has
- * none until `next` writes one, and `ui` items are TypeScript (KF-046). Next.js fills in the rest on
+ * none until `next` writes one, and `ui` items are TypeScript. Next.js fills in the rest on
  * its first run. As `next` 16.3 checks them (`writeConfigurationDefaults`).
  */
 const NEXT_TSCONFIG = `${JSON.stringify(
@@ -502,7 +502,7 @@ const NEXT_TYPESCRIPT = ["typescript", "@types/react", "@types/node"]
 /** The `tsconfig.json` a project without one is given, and what the report says of it. */
 type Starter = Pick<Generator, "tsconfig" | "about">
 
-/** Next.js's, for a JavaScript app, which has none until `next` writes one (KF-046). */
+/** Next.js's, for a JavaScript app, which has none until `next` writes one. */
 const NEXT_STARTER: Starter = {
   tsconfig: NEXT_TSCONFIG,
   about: "Next.js's compiler options, as `next` would write them",
@@ -520,7 +520,7 @@ function starterOf(
 
 /**
  * The generator's script in package.json, as the framework's starter has it, so that an install
- * writes the tsconfig the aliases are in (KF-107); `installPackages` runs it once the packages are in.
+ * writes the tsconfig the aliases are in; `installPackages` runs it once the packages are in.
  */
 function generatorScript(
   files: Files,
@@ -579,7 +579,7 @@ const COMPONENTS: Partial<Record<Framework, string>> = {
 
 /**
  * The folder `@/*` maps to, and what to add to the tsconfig's `include` so that it compiles what
- * goes there (KF-107): `src` when the project has one, else its root; but `app` where `include`
+ * goes there: `src` when the project has one, else its root; but `app` where `include`
  * names it without either (React Router's, the folder its template's `~/*` maps). A folder `include`
  * leaves out is added to it, and so are the framework's component files where its patterns take
  * scripts only (every `.svelte` file under SvelteKit's `src`): Vite resolves no alias in a file
@@ -627,7 +627,7 @@ function sourceOf(
  * else following the prefix its `paths` already use (`~/*`, as TanStack Start's template has); else
  * `"@/*"` added to the tsconfig that holds its compiler options, inside what it compiles, with Vite
  * told to read it. A project without a tsconfig whose framework's starter has one gets that first
- * (Next.js's, KF-046; Nuxt's and SvelteKit's, KF-107).
+ * (Next.js's, Nuxt's and SvelteKit's).
  */
 function prepareAliases(
   files: Files,
@@ -744,9 +744,8 @@ function extendInclude(
 
 /**
  * The framework's component files in the `include` of the tsconfigs a workspace's aliases are
- * mapped in, the package's (`src`, where ui installs) and the app's, as a single app's get them
- * (KF-107): Vite resolves the package's aliases in no `.svelte` or `.vue` file a tsconfig leaves out
- * (KF-113).
+ * mapped in, the package's (`src`, where ui installs) and the app's, as a single app's get them:
+ * Vite resolves the package's aliases in no `.svelte` or `.vue` file a tsconfig leaves out.
  */
 function workspaceComponents(
   framework: Framework | undefined,
@@ -782,7 +781,7 @@ function workspaceComponents(
  * tsconfig that type-checks the configuration (Next.js's includes every `.ts` file) must allow that.
  * Allowed in place when it emits nothing, which the option requires; else a step by hand. The
  * Angular CLI's emits, and its build's tsconfig extends it, so `allowImportingTsExtensions` there
- * fails the build (TS5096): `rewriteRelativeImportExtensions` allows the import instead (KF-131).
+ * fails the build (TS5096): `rewriteRelativeImportExtensions` allows the import instead.
  */
 function allowTsImports(
   files: Files,
@@ -834,7 +833,7 @@ function allowTsImports(
 
 /**
  * The design's axes and the project options as attributes on `<html>`, in the root document
- * `findDocument` names (Nuxt's `<Html>`, KF-112); a step by hand when there is none.
+ * `findDocument` names (Nuxt's `<Html>`); a step by hand when there is none.
  */
 function setAttributes(
   files: Files,
@@ -863,7 +862,7 @@ function setAttributes(
 }
 
 /**
- * Nuxt's `<Html>` where no component of a Nuxt app renders one (KF-112): Nuxt writes the document
+ * Nuxt's `<Html>` where no component of a Nuxt app renders one: Nuxt writes the document
  * itself, taking `<html>`'s attributes and classes from the `<Html>` a component renders, which
  * renders nothing and may sit anywhere in a template. A self-closing one goes first in `app.vue`'s
  * template, at Nuxt 4's `app/` or Nuxt 3's root; nothing where there is no such template.
@@ -905,13 +904,13 @@ function htmlTakesSx(text: string, start: number): boolean {
   return /\bsx=/.test(text.slice(start, text.indexOf(">", start)))
 }
 
-/** The colour scheme a static page is painted in before a script gives `<html>` its classes (KF-138). */
+/** The colour scheme a static page is painted in before a script gives `<html>` its classes. */
 const SCHEME_META = '<meta name="color-scheme" content="light dark" />'
 
 /**
- * `SCHEME_META` in the static page whose `<html>` a script gives its classes (KF-138): until the
- * script has run, `<html>` has no `color-scheme`, so a reader on a dark system saw a white first
- * frame. Classes written into the page would not do: a dev server's stylesheets wait for the
+ * `SCHEME_META` in the static page whose `<html>` a script gives its classes: until the
+ * script has run, `<html>` has no `color-scheme`, so a reader on a dark system would see a white
+ * first frame. Classes written into the page would not do: a dev server's stylesheets wait for the
  * script too. `light dark` is the design system's own scheme until the page picks one
  * (`data-mode`), every colour a `light-dark()` pair; once the classes are on `<html>`, its
  * `color-scheme` wins over the tag. After the charset, else first in `<head>`, else after
@@ -952,7 +951,7 @@ function schemeMeta(files: Files, report: string[], manual: string[]): void {
 const HOOKS = ["src/hooks.server.ts", "src/hooks.server.js"] as const
 
 /**
- * SvelteKit's server hook giving `<html>` the design system's classes (KF-113): `handle` rewrites
+ * SvelteKit's server hook giving `<html>` the design system's classes: `handle` rewrites
  * `<html` in every page it renders, prerendered ones included. `Handle` is `@sveltejs/kit/hooks`'
  * from SvelteKit 3, `@sveltejs/kit`'s before.
  */
@@ -1097,7 +1096,7 @@ function configure(
  * the file is installed outside the app, into a workspace's package (D-129). Nuxt resolves the list
  * itself, without the alias Kirana's plugin resolves for scripts, and imports each entry from
  * `.nuxt/css.mjs`, where a relative path does not reach: such a file is named from the app's root,
- * `~~/` (KF-158).
+ * `~~/`.
  */
 function listedSpecifier(
   files: Files,
@@ -1202,7 +1201,7 @@ function wire(
     const tag = html === undefined ? "<html" : htmlTag(html, files.nuxt)
     const start = html === undefined ? -1 : htmlAt(files.read(html)!, html, tag)
     // A server hook sets SvelteKit's classes: its `app.html` is static, and Svelte has no
-    // `<svelte:html>` (KF-113).
+    // `<svelte:html>`.
     const kit = files.listed["@sveltejs/kit"]
     const hook = HOOKS.find((file) => files.read(file) !== undefined)
     // A script entry sets them before the app renders; a component runs on the server too.
@@ -1266,7 +1265,7 @@ function wire(
       )
     // SolidStart renders `<html>` in its server entry, which only the server build compiles, and it
     // builds the client first: the client's stylesheet would be written without the document's
-    // styles. The stylesheet's entry, which the client builds, imports them too (KF-178).
+    // styles. The stylesheet's entry, which the client builds, imports them too.
     if (
       html !== undefined &&
       SERVER_ENTRY.test(html) &&
@@ -1287,12 +1286,12 @@ function wire(
 const SERVER_ENTRY = /(?:^|\/)entry-server\.[cm]?[jt]sx?$/
 
 /**
- * `wire` on the Angular CLI (KF-131): the design system's stylesheets listed in `angular.json`'s
+ * `wire` on the Angular CLI: the design system's stylesheets listed in `angular.json`'s
  * `styles` after Kirana's, by their paths in the project, since `styles` resolves no alias. Its
  * builders compile every module of the source folder but the entry (`main.ts`), which would call
  * the uncompiled `props()` on the compiled, string-typed handles; `src/index.html` is static. So
  * `<html>`'s classes are set in a module of their own beside the entry, which the entry imports
- * before the app's modules (KF-135), and `src/index.html` says the scheme until it has (KF-138).
+ * before the app's modules, and `src/index.html` says the scheme until it has.
  */
 function wireAngular(
   files: Files,
@@ -1363,7 +1362,7 @@ document.documentElement.className = props(${name}).className ?? ""
  * `init`: plans Kirana's setup, the design system and its wiring, then writes it all, installs the
  * packages and records the lockfile. Exit 1 when a document cannot be read or the setup cannot be
  * planned, 2 for an unknown option, settings it cannot use, or flags that disagree with the preset or
- * the template (KF-137).
+ * the template.
  */
 export async function runInit(
   args: readonly string[],
@@ -1411,7 +1410,7 @@ export async function runInit(
   }
   // The project: where the command runs, or the template's new directory.
   let cwd = start
-  // The registry's items a template's files import, added with the design system (KF-174).
+  // The registry's items a template's files import, added with the design system.
   let templateItems: readonly string[] = []
   const template = parsed.values.get("--template")?.at(-1)
   if (parsed.rest.length > (template === undefined ? 0 : 1)) {
@@ -1422,7 +1421,7 @@ export async function runInit(
     )
     return 2
   }
-  // A template's options: `--with ci,zed`, or `--with ci --with zed` (KF-180).
+  // A template's options: `--with ci,zed`, or `--with ci --with zed`.
   const withOptions = [
     ...new Set(
       (parsed.values.get("--with") ?? [])
@@ -1459,7 +1458,7 @@ export async function runInit(
         options,
         (unpacked) =>
           vetTemplate(unpacked, parsed.values, chosen, start, options),
-        // The flags `init` goes on with once a failed install is put right (KF-150).
+        // The flags `init` goes on with once a failed install is put right.
         [
           ...parsed.flags,
           ...[...parsed.values]
@@ -1487,7 +1486,7 @@ export async function runInit(
     return 2
   }
   // Another base asked of a project set up already, with items installed: switched, every item
-  // placed again for it, rather than left to an edit by hand that `ui add` then refuses (KF-182).
+  // placed again for it, rather than left to an edit by hand that `ui add` then refuses.
   if (
     template === undefined &&
     chosen.base !== undefined &&
@@ -1579,7 +1578,7 @@ export async function runInit(
       indexOf
     )
     // A preset, read with the design system's own layouts before anything is placed for it, and
-    // the font items its values name (KF-050).
+    // the font items its values name.
     const preset = parsed.values.get("--preset")?.at(-1)
     const fonts: string[] = []
     let requested: { framework: Framework; by: string } | undefined
@@ -1597,8 +1596,8 @@ export async function runInit(
       if (given.framework !== undefined)
         requested = { framework: given.framework, by: `the preset ${preset}` }
     }
-    // The framework a preset or --framework names, held to the one the project's packages name
-    // (KF-137): recorded over them, the next `ui add` installs one framework's code into the other's
+    // The framework a preset or --framework names, held to the one the project's packages name:
+    // recorded over them, the next `ui add` installs one framework's code into the other's
     // project. With no single framework in the packages, there is nothing to hold it to.
     const packaged = frameworkOf(appProject)
     if (
@@ -1610,7 +1609,7 @@ export async function runInit(
         `kirana-style ui init: ${requested.by} gives ${requested.framework}, and this project's packages are ${packaged}: nothing written; ${preset === undefined ? `pass --framework ${packaged}, or drop it` : `pass a preset for ${packaged}`}`
       )
     // Without a base, the design system's registry's default for the framework, written to ui.base
-    // so that the project keeps it when the registry changes its default (KF-120).
+    // so that the project keeps it when the registry changes its default.
     if (settings.base === undefined && settings.framework !== undefined) {
       const home = parseReference(design).namespace
       const base = await defaultBase(indexOf, home, settings.framework)
@@ -1622,7 +1621,7 @@ export async function runInit(
         )
       }
     }
-    // A base on another runtime than the project's (KF-134), where the project's packages say which.
+    // A base on another runtime than the project's, where the project's packages say which.
     const runtime =
       settings.framework === undefined || settings.base === undefined
         ? undefined
@@ -1754,11 +1753,11 @@ export async function runInit(
   for (const line of report.filter((entry) => !own(entry)))
     write(`setup: ${line}\n`)
   for (const line of manual) write(`by hand: ${line}\n`)
-  // Kirana's own packages, this one among them so that `kirana-style ui` runs in the project
-  // (KF-035), recorded exactly as a template's are: at this release, unless the design system names
+  // Kirana's own packages, this one among them so that `kirana-style ui` runs in the project,
+  // recorded exactly as a template's are: at this release, unless the design system names
   // a version of one. Other packages (Next.js's PostCSS, the design system's) as they are named. In a
   // workspace the items' packages are the package's, with the core its files import, and Kirana's
-  // own setup the app's, with the fonts' packages, since the app imports their stylesheets (KF-111).
+  // own setup the app's, with the fonts' packages, since the app imports their stylesheets.
   const release = await version()
   const { own: versioned, app: fontPackages } = splitPackages(
     planned,

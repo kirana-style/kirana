@@ -39,7 +39,7 @@ fn parses_at_rules() {
 
 #[test]
 fn one_query_spelt_two_ways_is_one_condition() {
-    // KF-175: a breakpoint as the preset spells it and as `min-width` merged as two entries and tied.
+    // A breakpoint as the preset spells it and as `min-width` is one condition, not two that tie.
     assert_eq!(parse("@media (min-width: 40rem)"), parse("@media (width >= 40rem)"));
     assert_eq!(parse("@media (min-width:40rem)"), [Condition::Media("(width >= 40rem)".into())]);
     assert_eq!(parse("@media (MAX-WIDTH: 48rem)"), [Condition::Media("(width <= 48rem)".into())]);
@@ -102,7 +102,7 @@ fn parses_compound_selectors() {
 }
 
 /// One compound selector the target itself matches: an element name, classes, attributes and
-/// pseudo-classes (D-061); a library's class is the only hook its markup offers (KF-079).
+/// pseudo-classes (D-061); a library's class is the only hook its markup offers.
 #[test]
 fn contextual_targets_are_one_compound_selector() {
     for target in [
@@ -323,7 +323,7 @@ fn a_set_with_two_exclusive_conditions_is_unreachable() {
 
 /// A sheet writes `data-side` itself, on Base UI and React Aria alike: with the attribute declared
 /// the project's own, Base UI's vocabulary naming `[data-side="left"]` keeps nothing apart from
-/// React Aria's `[data-entering]` (KF-042).
+/// React Aria's `[data-entering]`.
 #[test]
 fn an_own_attribute_is_no_vocabulary_key() {
     let set =
@@ -373,8 +373,8 @@ fn a_rejected_condition_names_its_fix() {
     }
 }
 
-/// Under a `select` target a key may begin with `&`, the element's own state said so (KF-149,
-/// D-098): it names the selector after it, which the evaluator parses as the key without `&`. A space after
+/// Under a `select` target a key may begin with `&`, the element's own state said so (D-098): it
+/// names the selector after it, which the evaluator parses as the key without `&`. A space after
 /// `&` (a descendant in nested CSS) is not one, and the fix for a rejected key keeps the `&`.
 #[test]
 fn a_key_with_ampersand_under_a_target_is_the_elements_own_state() {

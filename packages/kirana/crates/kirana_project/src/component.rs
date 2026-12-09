@@ -2,7 +2,7 @@
 //! and the language server compile them. Each script block is compiled as the module the build names
 //! it (`Card.vue.setup.ts`); the block the template sees is compiled with the template's `sx`
 //! bindings appended as JSX (`<div sx={…} />`), so a binding is a site like any `sx` in JSX, an
-//! anchor it names is applied (KF-088), and every span is mapped back into the component. An Angular
+//! anchor it names is applied, and every span is mapped back into the component. An Angular
 //! component's block is its `.ts` file (D-068); for an `.html` template that file is elsewhere, so
 //! only the appended bindings map into the document.
 

@@ -1,7 +1,7 @@
 
 
 // A part its caller repeats reads the one beside it: shadcn/ui's `ItemContent` keeps its width
-// when it follows another (KF-054).
+// when it follows another.
 const content = ({"name": "item-content", "anchor": "krXHtu"})
 const step = ({"name": "step", "anchor": "krzZwU"})
 

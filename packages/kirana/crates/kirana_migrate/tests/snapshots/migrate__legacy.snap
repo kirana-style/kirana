@@ -2,7 +2,7 @@
 source: crates/kirana_migrate/tests/migrate.rs
 expression: result.source
 ---
-// What StyleX reads one way and Kirana another (KF-074), as StyleX's own benchmark fixtures write it.
+// What StyleX reads one way and Kirana another, as StyleX's own benchmark fixtures write it.
 import { css, defineTheme, defineTokens, firstThatWorks, keyframes } from "@kirana-style/core"
 import { sizes } from './sizes.js';
 import { colors } from './colors';

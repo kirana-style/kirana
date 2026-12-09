@@ -10,7 +10,7 @@ export const popup = css({
   translate: { [starting.aria]: { [side]: "0 -4px" } },
 })
 
-// The sheet writes `data-side` itself, on every library: claimed for its style alone (KF-044), its
+// The sheet writes `data-side` itself, on every library: claimed for its style alone, its
 // side meets React Aria's entering state, and the slide is emitted. The popup's is still left out.
 export const sheet = css(own("data-side"), {
   translate: { base: "0 0", [starting.aria]: { [side]: "-50% 0" } },

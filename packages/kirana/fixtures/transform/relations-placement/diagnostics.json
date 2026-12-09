@@ -31,8 +31,8 @@
     "severity": "info",
     "file": "input.tsx",
     "span": {
-      "start": 920,
-      "end": 956
+      "start": 911,
+      "end": 947
     },
     "message": "reads `[data-disabled=\"true\"]` through a relation whose anchor this element carries: the read matches inside another element with the anchor, never on this element's own state",
     "help": [
@@ -45,8 +45,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 963,
-      "end": 979
+      "start": 954,
+      "end": 970
     },
     "message": "reads a relation `within` its anchor, but no ancestor in this tree carries the anchor",
     "help": [
@@ -59,8 +59,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 986,
-      "end": 1001
+      "start": 977,
+      "end": 992
     },
     "message": "reads a relation `after` its anchor, but no earlier sibling carries the anchor",
     "help": [
@@ -73,8 +73,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 1041,
-      "end": 1058
+      "start": 1032,
+      "end": 1049
     },
     "message": "reads a relation `before` its anchor, but no later sibling carries the anchor",
     "help": [
@@ -87,8 +87,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 1183,
-      "end": 1211
+      "start": 1174,
+      "end": 1202
     },
     "message": "relation() takes a string name",
     "help": []

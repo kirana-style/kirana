@@ -4,12 +4,9 @@ import type { Sx } from "@workspace/ui/lib/kirana/sx"
 
 /**
  * A link to any page: a docs page, another route of the site, or an outside URL, opened in a new
- * tab.
- *
- * Every docs page is served by the `/docs/$` splat route, so a plain `to="/docs/x"`
- * does not typecheck. This turns an href from the generated manifest into the
- * splat the router expects, and spreads the compiled styles, because `Link` is
- * an installed component and never reads `sx`.
+ * tab. Every docs page is served by the `/docs/$` splat route, so a plain `to="/docs/x"` does not
+ * typecheck: this turns an href from the generated manifest into the splat the router expects, and
+ * spreads the compiled styles, because `Link` is an installed component and never reads `sx`.
  */
 export function DocsLink({
   href,

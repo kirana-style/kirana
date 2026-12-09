@@ -41,7 +41,7 @@ fn is_primitive(value: &Value) -> bool {
 
 /// A token compared as what the compiled code holds in its place: its CSS text, a string, so a
 /// variable token never equals a keyword (`color === "none"`) and two tokens are equal when they
-/// are one (KF-039).
+/// are one.
 fn compared(value: &Value) -> Value {
     match value {
         Value::Token(token) => Value::str(&token.css),
@@ -113,7 +113,7 @@ pub fn binary(operator: BinaryOp, left: &Value, right: &Value) -> Option<Value> 
         BinaryOp::StrictNotEq => Value::Bool(!strict_equals(left, right)?),
         BinaryOp::Eq => Value::Bool(loose_equals(left, right)?),
         BinaryOp::NotEq => Value::Bool(!loose_equals(left, right)?),
-        // `in` on a static object or array: whether the key is one of its own (KF-039).
+        // `in` on a static object or array: whether the key is one of its own.
         BinaryOp::In => {
             let key = to_string(left)?;
             Value::Bool(match right {

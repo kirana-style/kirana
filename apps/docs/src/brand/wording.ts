@@ -126,7 +126,7 @@ export const VOICE: { title: string; text: string }[] = [
 
 /**
  * Improved lines, built from the ones chosen above: "Write objects. Read classes. Ship CSS." with
- * "Light through every line" — what the editor gives that no other styling tool does — and the
+ * "Light through every line" (what the editor gives that no other styling tool does) and the
  * whole case, with the Rust engine, the speed, starting small and the frameworks.
  */
 export const IMPROVED_HEADLINES: Line[] = [

@@ -13,7 +13,7 @@ export const read = "k50-dcN-beKy_D9ur"
 export const self = "k50-KFHz_D9ur"
 export const Card = () => <article className="krZC3H" />
 
-// Not reported: the element's own state said with `&` (KF-149), alone, beside an attribute, and
+// Not reported: the element's own state said with `&`, alone, beside an attribute, and
 // nested under one as kirana-ui's field writes it. Each compiles as the key without `&` does, so
 // `parent` is `links` and `marked` is `mixed`.
 export const parent = "k50-dcN-KFHz_D9ur"

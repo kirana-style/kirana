@@ -1,19 +1,10 @@
 /**
  * `<!-- ::preview item="button-demo" height="360" combinations="react/base,react/aria" -->`: an
- * item's live preview, framed on the page as shadcn/ui's component preview is (a bordered box, the
- * item centred in it). The page that draws the item is the site's (`DocsConfig.previewSrc`), shown
- * in an iframe, so it renders in its own framework and design. With `combinations`, a picker above
- * it chooses the framework and base, the reader's choice for the whole site (`combination.ts`).
- *
- * Under it, in the same box, the demo's code as upstream shows it (`demo-code.tsx`), with a link to
- * the framed page alone, in a new tab, in its corner. `surface="true"` gives the page upstream's
- * `bg-surface`, as its chat parts' previews have; `code="false"` leaves the code out, as upstream's
- * `hideCode`.
- *
- * The frame is created once the page has hydrated, so its first address is the final one: the
- * prerendered page knows neither the reader's combination nor anything saved, and a frame created
- * before would load twice. The colour mode is not in the address: the framed page reads the site's
- * mode as it loads and follows a change through the theme provider's channel.
+ * item's live preview in a bordered box, as shadcn/ui's, with the demo's code under it. The item is
+ * the site's page (`DocsConfig.previewSrc`) in an iframe, so it renders in its own framework; with
+ * `combinations`, a picker chooses the framework and base for the whole site (`combination.ts`).
+ * The frame is created once the page has hydrated, so its first address is the final one and it
+ * loads once.
  */
 import { useRef, useSyncExternalStore } from "react"
 import { InformationCircleIcon } from "@hugeicons/core-free-icons"
@@ -117,7 +108,6 @@ const styles = {
   }),
 }
 
-/** The framework-and-base picker, over every embed of a page that shows one. */
 /** A framework's name and a base's, from a combination's id (`react/base`). */
 const FRAMEWORK_NAMES: Record<string, string> = {
   react: "React",
@@ -155,6 +145,7 @@ const nameOf = (combination: DocsCombination) => {
   }
 }
 
+/** The framework-and-base picker, over every embed of a page that shows one. */
 export function CombinationPicker({
   available,
   current,

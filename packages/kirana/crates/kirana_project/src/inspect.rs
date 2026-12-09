@@ -120,7 +120,7 @@ impl Project {
             .collect()
     }
 
-    /// Where each of `classes` is produced: every site, in every module, whose atoms carry it — the
+    /// Where each of `classes` is produced: every site, in every module, whose atoms carry it: the
     /// `css()` an `sx` value took a declaration from, and the `sx` values that apply it. By module,
     /// then span. Answered from an index built the first time it is asked and kept in step with the
     /// modules after (`OriginIndex`): an editor asks for a hover's origins at every hover, and a

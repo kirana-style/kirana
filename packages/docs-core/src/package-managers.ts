@@ -1,22 +1,9 @@
 /**
- * How each package manager installs and runs a package, for the docs' install blocks: the page
- * draws them as tabs (`InstallTabs` in docs-ui) and the markdown twin writes them out
- * (`plainInstall`), from this one table.
- *
- * Three kinds of command:
- * - install: `packages` as dependencies, `dev` as dev dependencies;
- * - run: a package that is not installed, fetched for one command (`npx kirana-style@latest init`);
- * - exec: a package the project has installed (`pnpm exec kirana-style check`);
- * - create: a `create-<name>` package scaffolding a project (`pnpm create vite-plus …`), named
- *   without its prefix, the first word; npm takes the arguments after `--`;
- * - install: the project's packages, as its lockfile has them (`pnpm install`);
- * - script: the project's own scripts, by name (`pnpm lint`, `npm run lint`), one line each.
- *
- * `run` and `exec` take several commands, separated by `;`, one line each.
- *
- * Vite+ (`vp`) drives the project's own package manager: `vp add` installs, `vpx` fetches a package
- * for one command and `vp exec` runs one from `node_modules/.bin`. Deno takes `npm:` specifiers and
- * runs with every permission (`-A`), since the commands read and write the project.
+ * How each package manager installs and runs a package, from this one table: the page draws the
+ * install blocks as tabs (`InstallTabs` in docs-ui) and the markdown twin writes them out
+ * (`plainInstall`). `run` fetches a package for one command, `exec` runs one the project has
+ * installed, and both take several commands separated by `;`, one line each. Deno takes `npm:`
+ * specifiers and runs with every permission (`-A`), since the commands read and write the project.
  */
 export const PACKAGE_MANAGERS = [
   "npm",
@@ -128,7 +115,6 @@ export function installLines(
       .map((name) => (commands.specifiers ? `npm:${name}` : name))
       .join(" ")
   const [created = "", ...creation] = (request.create ?? "").split(/\s+/)
-  // Several commands of a kind, one line each.
   const each = (list: string | undefined) =>
     (list ?? "")
       .split(";")

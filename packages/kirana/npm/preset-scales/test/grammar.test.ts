@@ -348,7 +348,7 @@ describe("composed utilities emit Tailwind's chains", () => {
   })
 })
 
-// KF-013: any quarter step, folded at build time like a token.
+// Any quarter step, folded at build time like a token.
 describe("spacing()", () => {
   it("compiles to the step's value, with no runtime call left", () => {
     const result = driver.transform(

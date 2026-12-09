@@ -1,19 +1,15 @@
 /**
  * The same styles on every host (M4 exit, KRN-INT-001): every example built from the same source must
- * put the same Kirana atoms in its stylesheet, whichever bundler built it.
+ * put the same Kirana atoms in its stylesheet, whichever bundler built it. Adapters never interpret
+ * styles (D-028), so conformance measured on Vite holds for every host.
  *
  *   bun examples/compare-atoms.ts <directory of --atoms files> <example> <example> …
  *
- * Adapters never interpret styles (D-028), so this is what makes conformance measured on one host
- * — Vite, against the StyleX port and the Tailwind original — hold for all of them. Class names are
- * compared rather than declarations because a class name is derived from its property and value, and
- * a host's minifier rewrites the declaration text (webpack writes `#010203` for `rgb(1, 2, 3)`).
- *
- * A production build on the Vite and Rolldown hosts writes dense names (D-084, KF-094): its condition
- * and value hashes become codes the whole build assigns, so its names cannot equal a hashed build's.
- * Examples whose names are of one kind are compared name for name, against the first of that kind;
- * across the two kinds, each atom's shape is, which dense names keep: the property code, a target,
- * and how many conditions.
+ * Class names are compared rather than declarations, because a host's minifier rewrites declaration
+ * text (webpack writes `#010203` for `rgb(1, 2, 3)`). A production build on the Vite and Rolldown
+ * hosts writes dense names (D-084), which cannot equal a hashed build's: examples whose names are of
+ * one kind are compared name for name, against the first of that kind, and across the two kinds by
+ * each atom's shape, which dense names keep: the property code, a target, and how many conditions.
  */
 import { readFileSync } from "node:fs"
 import path from "node:path"
