@@ -312,7 +312,9 @@ every other module it MUST return "unchanged" so the host keeps the original byt
 3. removes Kirana authoring imports whose uses were all erased, and adds `@kirana-style/core/internal`
    imports only for runtime functions the module still uses. It also removes an import every read of
    whose bindings it folded away, when the module it names can go unloaded (D-118): loading it and
-   what it loads does nothing but declare values, and compiling each adds nothing to the build (no
+   what it loads does nothing but declare values (a call or `new` its author marked
+   `/* @__PURE__ */` among them, when its callee and arguments do not act), and compiling each adds
+   nothing to the build (no
    diagnostic, rule, relation, anchor or class), so the build is the same whether the bundler would
    have loaded that module or not. An import with no binding (`import "./reset.css"`), a type-only
    one, one with a binding read in the output (types included), one with no binding read at all, and

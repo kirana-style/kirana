@@ -2,8 +2,8 @@
 //! modules like it can go unloaded once the compiler folded away every read of it.
 
 use oxc_ast::ast::{
-    ArrayExpressionElement, Declaration, ExportDefaultDeclarationKind, Expression, ObjectPropertyKind, PropertyKey,
-    Statement,
+    Argument, ArrayExpressionElement, Declaration, ExportDefaultDeclarationKind, Expression, ObjectPropertyKind,
+    PropertyKey, Statement,
 };
 use oxc_syntax::operator::UnaryOperator;
 
@@ -137,25 +137,33 @@ impl<'a> Evaluator<'_, 'a, '_> {
             Expression::TSAsExpression(inner) => self.pure(&inner.expression, applied),
             Expression::TSSatisfiesExpression(inner) => self.pure(&inner.expression, applied),
             Expression::TSNonNullExpression(inner) => self.pure(&inner.expression, applied),
-            // Kirana's own calls (`defineTokens`, `css`, a recipe or relation method) are compiled. With
-            // `applied`, so is a call of a project function the evaluator applied to a value known at
-            // build time: it lowers only a single `return` of reads, literals and such calls, which
-            // acts on nothing.
+            // A call its author marked `/* @__PURE__ */` builds its value and acts on nothing, as a
+            // bundler takes it, once its callee and arguments do not act either. Kirana's own calls
+            // (`defineTokens`, `css`, a recipe or relation method) are compiled. With `applied`, so is
+            // a call of a project function the evaluator applied to a value known at build time: it
+            // lowers only a single `return` of reads, literals and such calls, which acts on nothing.
             Expression::CallExpression(call) => {
-                let callee = self.quietly(|| self.eval(&call.callee));
-                let compiled = match callee {
-                    Value::Api(_) | Value::Method(_) | Value::Recipe(_) => true,
-                    Value::Function(_) => applied && self.quietly(|| self.eval(expression)).is_static(),
-                    _ => false,
+                let compiled = if call.pure {
+                    self.pure(&call.callee, applied)
+                } else {
+                    match self.quietly(|| self.eval(&call.callee)) {
+                        Value::Api(_) | Value::Method(_) | Value::Recipe(_) => true,
+                        Value::Function(_) => applied && self.quietly(|| self.eval(expression)).is_static(),
+                        _ => false,
+                    }
                 };
-                compiled
-                    && call.arguments.iter().all(|argument| match argument.as_expression() {
-                        Some(argument) => self.pure(argument, applied),
-                        None => false,
-                    })
+                compiled && self.pure_arguments(&call.arguments, applied)
+            }
+            Expression::NewExpression(new) => {
+                new.pure && self.pure(&new.callee, applied) && self.pure_arguments(&new.arguments, applied)
             }
             _ => false,
         }
+    }
+
+    /// Whether evaluating each argument only builds its value; a spread runs an iterator.
+    fn pure_arguments(&self, arguments: &[Argument<'a>], applied: bool) -> bool {
+        arguments.iter().all(|argument| argument.as_expression().is_some_and(|argument| self.pure(argument, applied)))
     }
 
     fn pure_key(&self, key: &PropertyKey<'a>, applied: bool) -> bool {

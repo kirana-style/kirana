@@ -169,5 +169,6 @@ functions, types), and compiling it adds nothing to the build, the import goes,
 so the bundler never resolves or loads it. A module that acts when it loads (a
 top-level call, a class) keeps its import, as do one that declares variables,
 rules or relations, one with a diagnostic, and one whose value is still read at
-runtime. Vue, Svelte and Astro components keep every import, since their
-templates read the script's bindings.
+runtime. A call marked `/* @__PURE__ */` does not count as acting, as a bundler
+reads the mark, when what it is given runs nothing either. Vue, Svelte and Astro
+components keep every import, since their templates read the script's bindings.
