@@ -229,7 +229,7 @@ impl Project {
 /// `Project::origins` first asks (`built`); kept in step with the records after, so an edit costs its
 /// own module's entries, not a walk over every module.
 #[derive(Default)]
-pub struct OriginIndex {
+pub(crate) struct OriginIndex {
     pub(crate) built: bool,
     /// Each module that ever had an entry, once; an entry names its module by index here.
     pub(crate) modules: Vec<crate::path::ModulePath>,

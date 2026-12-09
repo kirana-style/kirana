@@ -4,7 +4,6 @@
  * and why agents write it well.
  */
 import { css } from "@kirana-style/core"
-import { CodeIcon } from "@hugeicons/core-free-icons"
 
 import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"
 import type { AccentName } from "@workspace/docs-ui/accent.ts"
@@ -22,7 +21,7 @@ import { SHOWCASE } from "@/generated/showcase.gen"
 import { BloomCard } from "@/components/bloom/card"
 import { DocsLink } from "@/components/docs-link"
 import { IllustratedCard, PillLinks } from "@/components/site/illustrated-card"
-import { At, Card, Scene, Tile } from "@/components/site/visuals"
+import { At, Scene, Tile } from "@/components/site/visuals"
 import { SVGL } from "@/generated/svgl-icons.gen"
 
 import { DiagnosticArt } from "./agents"
@@ -90,19 +89,6 @@ const styles = {
       base: "minmax(0, 1fr)",
       [breakpoint.lg]: "repeat(2, minmax(0, 1fr))",
     },
-  }),
-  // A code window in a card's scene: the snippet, highlighted at build time.
-  window: css({ width: "min(19rem, 100%)" }),
-  code: css({
-    margin: 0,
-    paddingInline: spacing[3],
-    paddingBlock: spacing["2.5"],
-    fontFamily: fontFamily.mono,
-    fontSize: "0.6875rem",
-    lineHeight: "1.65",
-    whiteSpace: "pre",
-    overflowX: "auto",
-    scrollbarWidth: "none",
   }),
   fit: css({
     fontSize: fontSize.xs,
@@ -309,21 +295,8 @@ const AGENT_POINTS: readonly { title: string; text: string }[] = [
   },
 ]
 
-/** A path's scene: its snippet in a code window, highlighted at build time. */
-export function CodeArt({ path }: { path: Path }) {
-  return (
-    <Card title={path.file} icon={CodeIcon} glow sx={styles.window}>
-      <pre sx={styles.code} data-slot="code-block-source">
-        <code
-          dangerouslySetInnerHTML={{ __html: SHOWCASE[path.snippet]!.html }}
-        />
-      </pre>
-    </Card>
-  )
-}
-
 /** The choices: one engine at the centre, the frameworks around it. */
-export function ChoicesArt() {
+function ChoicesArt() {
   const left = [SVGL.react, SVGL.vue, SVGL.svelte] as const
   const right = [SVGL.nextjs, SVGL.astro, SVGL.solidjs] as const
   const ys = [24, 70, 116]
@@ -355,7 +328,7 @@ export function ChoicesArt() {
 }
 
 /** What an agent works with: a check it can parse, as `check --format json` printed it. */
-export function AgentsArt() {
+function AgentsArt() {
   return <DiagnosticArt compact />
 }
 

@@ -774,7 +774,7 @@ function Hover({
 const FILES = ["plan.tsx", "tokens.ts"] as const
 
 /** The editor alone: the file, its hovers and the side bar, for a scene or the banner. */
-export function EditorDesk({ feature = "card" }: { feature?: FeatureId }) {
+function EditorDesk({ feature = "card" }: { feature?: FeatureId }) {
   const list = rows(feature)
   const { card, token } = SAMPLE.anchors
   return (

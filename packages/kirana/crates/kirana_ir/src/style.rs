@@ -763,9 +763,6 @@ pub fn ambiguous_pairs(handle: &Handle, declared: crate::condition::Declared<'_>
     pairs
 }
 
-/// Shared, immutable handle.
-pub type SharedHandle = Arc<Handle>;
-
 /// Helper for tests and callers: the condition set of a list of conditions.
 pub fn set(conditions: Vec<Condition>) -> ConditionSet {
     ConditionSet::new(conditions)

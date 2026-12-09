@@ -13,7 +13,7 @@ export type Node = {
 
 export type Fix = { range: [number, number]; text: string }
 
-export type Fixer = {
+type Fixer = {
   replaceText: (node: Node, text: string) => Fix
   replaceTextRange: (range: [number, number], text: string) => Fix
   insertTextBeforeRange: (range: [number, number], text: string) => Fix

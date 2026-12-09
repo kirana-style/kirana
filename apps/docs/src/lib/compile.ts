@@ -6,7 +6,7 @@ import type { CompiledExample } from "@/lib/examples"
  * compiler when the site was built. Arbitrary source needs the WASM engine (M4) or a server route;
  * either becomes another engine behind this interface, and the playground does not change.
  */
-export type CompileEngine = {
+type CompileEngine = {
   readonly id: "curated" | "server" | "wasm"
   /** Whether the source pane accepts edits. False for the curated engine. */
   readonly editable: boolean
@@ -16,7 +16,7 @@ export type CompileEngine = {
   }) => Promise<CompiledExample>
 }
 
-export class UnsupportedSource extends Error {
+class UnsupportedSource extends Error {
   constructor() {
     super("this engine compiles curated examples only")
   }

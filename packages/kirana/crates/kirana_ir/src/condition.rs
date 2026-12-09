@@ -538,13 +538,13 @@ pub fn compare_sets(a: &ConditionSet, b: &ConditionSet) -> Ordering {
 /// Sorting atoms compares these many times over, so the comparison is built once per set rather
 /// than once per comparison: [`ladder_key`](crate::ladder_key) keeps one per atom.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
-pub struct SetKey {
+pub(crate) struct SetKey {
     size: usize,
     classes: Vec<ConditionClass>,
     ranks: Vec<(ConditionClass, (u8, i64))>,
 }
 
-pub fn set_key(set: &ConditionSet) -> SetKey {
+pub(crate) fn set_key(set: &ConditionSet) -> SetKey {
     let mut ranks: Vec<(ConditionClass, (u8, i64))> =
         set.conditions().iter().map(|condition| (condition.class(), within_class_rank(condition))).collect();
     ranks.sort_by(|x, y| y.cmp(x));

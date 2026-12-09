@@ -2,7 +2,7 @@
  * The milestones, in one place: the roadmap page's overview draws them (`<!-- ::roadmap -->`) and
  * the markdown twin writes them as a table. Each milestone's detail is the page's own section.
  */
-export type MilestoneStatus = "Done" | "Next" | "Planned"
+type MilestoneStatus = "Done" | "Next" | "Planned"
 
 export type Milestone = {
   id: string

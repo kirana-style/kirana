@@ -48,7 +48,7 @@ use serde_json::{Value, json};
 use crate::text::{LineIndex, path_to_uri, uri_to_path};
 
 /// The commands the server executes (`workspace/executeCommand`).
-pub const COMMANDS: &[&str] = &[actions::SHOW_CSS, actions::EXPLAIN, actions::CONVERT, actions::SHOW_USES];
+pub(crate) const COMMANDS: &[&str] = &[actions::SHOW_CSS, actions::EXPLAIN, actions::CONVERT, actions::SHOW_USES];
 
 /// A notification a client sends when its colour theme changes: `{ "theme": "light" | "dark" }`.
 pub const THEME: &str = "kirana/theme";
@@ -153,7 +153,7 @@ pub const IDLE_AFTER: Duration = Duration::from_secs(1);
 /// What a host does once the server has been idle for the duration given, after indexing the
 /// workspace or handling a message (D-123): the Node-API binding gives back the memory the native
 /// engine's allocator holds free. The server itself knows nothing of the allocator.
-pub type Idle<'a> = Option<(Duration, &'a dyn Fn())>;
+pub(crate) type Idle<'a> = Option<(Duration, &'a dyn Fn())>;
 
 /// Runs the server on stdin/stdout until the client shuts it down; returns the exit code.
 pub fn serve_stdio(config_json: &str, idle: Idle) -> i32 {
@@ -545,7 +545,7 @@ impl Server {
     /// The documents' diagnostics, when a message since the last publish may have changed them:
     /// project-wide diagnostics (relations, collisions) can change for every open document, and
     /// computing them walks every module, so a burst of changes publishes once, after the burst.
-    pub fn publish_pending(&mut self) -> Vec<Notification> {
+    pub(crate) fn publish_pending(&mut self) -> Vec<Notification> {
         if !std::mem::take(&mut self.publish_needed) {
             return Vec::new();
         }

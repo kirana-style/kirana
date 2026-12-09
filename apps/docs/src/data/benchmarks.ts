@@ -116,9 +116,9 @@ export const BENCH: Bench = {
 export const TOOLS: readonly Tool[] = (Object.keys(TARGET) as Tool[]).filter(
   (tool) => BENCH.rows.some((entry) => entry.target === TARGET[tool])
 )
-export const OTHERS: readonly Other[] = TOOLS.filter(
-  (tool) => tool !== "Kirana"
-).map((tool) => TARGET[tool] as Other)
+const OTHERS: readonly Other[] = TOOLS.filter((tool) => tool !== "Kirana").map(
+  (tool) => TARGET[tool] as Other
+)
 /** StyleX's builds in this run: its Babel plugin, and its SWC compiler when measured. */
 const STYLEX = OTHERS.filter((other) => other !== "tailwind")
 
@@ -132,7 +132,7 @@ export const BENCH_DATE = BENCH.meta.date.slice(0, 10)
 /** What the run measured on: "GitHub-hosted runner, 4 cores (AMD EPYC 7763), 16 GB". */
 export const BENCH_MACHINE = `${BENCH.meta.runner ? "GitHub-hosted runner" : "developer machine"}, ${BENCH.meta.hardware.cores} cores (${BENCH.meta.hardware.cpu.replace(/ \d+-Core Processor$/, "")}), ${BENCH.meta.hardware.ramGb} GB`
 
-export const corpusId = (corpus: Corpus) =>
+const corpusId = (corpus: Corpus) =>
   corpus.startsWith("large-dom") || corpus.startsWith("scale-curve/")
     ? corpus
     : `three-way/${corpus}`
@@ -153,7 +153,7 @@ export const BROWSER: readonly string[] = [
  * The large-dom table's sizes this run measured, smallest first, each with its browser scenario
  * (`CPU throttled 4×, about 22552 elements`); none for a run without the corpus.
  */
-export const LARGE_DOM: readonly {
+const LARGE_DOM: readonly {
   corpus: Corpus
   rows: number
   scenario: string
@@ -492,7 +492,7 @@ export const HEADLINES: readonly {
 ]
 
 /** The measures a report shows, in order, with what they are called and whether they are judged. */
-export const MEASURES: readonly {
+const MEASURES: readonly {
   metric: string
   label: string
   kind: "time" | "size" | "count"

@@ -6,7 +6,7 @@
 import { sentence } from "./facts.ts"
 import { UI_PAGES } from "./links.ts"
 
-export type UiFramework = {
+type UiFramework = {
   name: string
   /** A key into the SVGL logos. */
   logo: "react" | "vue" | "svelte" | "solidjs" | "angular"

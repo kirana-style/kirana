@@ -21,7 +21,7 @@ const METHOD: u32 = 2;
 /// The CSS-wide keywords every property accepts.
 const WIDE: &[&str] = &["inherit", "initial", "unset", "revert", "revert-layer"];
 
-pub fn complete(server: &Server, params: &Value) -> Result<Value, String> {
+pub(crate) fn complete(server: &Server, params: &Value) -> Result<Value, String> {
     let (path, text, offset) = document_position(server, params)?;
     let index = LineIndex::new(&text);
     if text[..offset].trim_end_matches(|c: char| c.is_ascii_alphabetic()).ends_with("select.") {

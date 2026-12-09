@@ -127,7 +127,7 @@ const styles = {
 }
 
 /** The mark drawn inline in `currentColor`, on the 24u grid. */
-export function ExplorationMark({
+function ExplorationMark({
   exploration,
   sx,
 }: {

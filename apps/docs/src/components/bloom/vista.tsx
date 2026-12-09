@@ -111,7 +111,7 @@ const styles = {
   }),
 }
 
-export type VistaItem = {
+type VistaItem = {
   art: React.ReactNode
   title: string
   note?: string

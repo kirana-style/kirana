@@ -9,7 +9,7 @@
  */
 import { useEffect, useState } from "react"
 
-export type RepoStats = {
+type RepoStats = {
   stars?: number
   /** Downloads of the core package over the last seven days. */
   downloads?: number

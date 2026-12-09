@@ -15,7 +15,7 @@ export const TARBALLS = {
  * The two notes: `packages` for an npm install, `helpers` for a server framework, whose template
  * helper also comes from a language registry.
  */
-export const NPM_NOTES = {
+const NPM_NOTES = {
   packages: {
     title: "Not on npm yet",
     before:
@@ -31,7 +31,7 @@ export const NPM_NOTES = {
   },
 } as const
 
-export type NpmNote = keyof typeof NPM_NOTES
+type NpmNote = keyof typeof NPM_NOTES
 
 /** The note an embed asks for (`<!-- ::npm-status kind="helpers" -->`), or the npm one. */
 export function npmNote(kind: string | undefined) {

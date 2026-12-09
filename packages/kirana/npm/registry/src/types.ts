@@ -10,7 +10,7 @@ import type {
 
 export type Framework = (typeof FRAMEWORKS)[number]
 export type IconLibrary = (typeof ICON_LIBRARIES)[number]
-export type ItemType = (typeof ITEM_TYPES)[number]
+type ItemType = (typeof ITEM_TYPES)[number]
 export type FileType = (typeof FILE_TYPES)[number]
 
 /** A file an item installs: under the project's alias for `type`, or a `file` at `target`. */
@@ -59,7 +59,7 @@ export type Item = {
 export type Font = { family: string; import: string }
 
 /** One preset field, from bit 0: the axis it sets, its values in index order, and its width. */
-export type PresetField = { axis: string; values: string[]; bits: number }
+type PresetField = { axis: string; values: string[]; bits: number }
 
 /** A design system's axes and preset layouts (D-110). */
 export type Design = {

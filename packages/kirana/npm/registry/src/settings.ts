@@ -43,9 +43,7 @@ export const DEFAULT_ALIASES: Readonly<Partial<Record<AliasedType, string>>> = {
  * A workspace package's aliases (D-129): its own name where an app's are `@/`, as shadcn/ui's
  * monorepo has them, so the app imports `@workspace/ui/components/button`.
  */
-export function workspaceAliases(
-  name: string
-): Partial<Record<AliasedType, string>> {
+function workspaceAliases(name: string): Partial<Record<AliasedType, string>> {
   return {
     ui: `${name}/components`,
     lib: `${name}/lib`,

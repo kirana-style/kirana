@@ -628,7 +628,7 @@ pub fn emit_body(atoms: &[(&LadderRank, &Atom)], options: &EmitOptions) -> Body 
 
 /// [`emit`] for atoms already in ladder order, one per class, each with its [`ladder_rank`]: the
 /// registry keeps its atoms that way as modules change, so writing a stylesheet sorts nothing.
-pub fn emit_ranked(atoms: &[(&LadderRank, &Atom)], marker_deps: &[Dep], options: &EmitOptions) -> EmitOutput {
+pub(crate) fn emit_ranked(atoms: &[(&LadderRank, &Atom)], marker_deps: &[Dep], options: &EmitOptions) -> EmitOutput {
     emit_with_body(atoms, marker_deps, options, &emit_body(atoms, options))
 }
 

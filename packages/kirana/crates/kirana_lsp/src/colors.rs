@@ -12,7 +12,7 @@ use crate::hover::tokens_for;
 use crate::text::LineIndex;
 use crate::{Server, document};
 
-pub fn document_colors(server: &Server, params: &Value) -> Result<Value, String> {
+pub(crate) fn document_colors(server: &Server, params: &Value) -> Result<Value, String> {
     let (path, text) = document(server, params)?;
     if let Some(colours) = server.cached(&path, |answers| answers.colours.clone()) {
         return Ok(colours);
@@ -115,7 +115,7 @@ pub(crate) fn parse(text: &str) -> Option<Value> {
 
 /// The ways to write a picked colour: hex, `rgb()` and `oklch()`. Only for a literal; a range that
 /// holds a token reference gets none, so the picker cannot overwrite a token.
-pub fn presentations(server: &Server, params: &Value) -> Result<Value, String> {
+pub(crate) fn presentations(server: &Server, params: &Value) -> Result<Value, String> {
     let (_, text) = document(server, params)?;
     let range: lsp_types::Range =
         serde_json::from_value(params.get("range").cloned().unwrap_or_default()).map_err(|error| error.to_string())?;

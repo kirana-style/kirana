@@ -16,7 +16,7 @@ pub(crate) enum Theme {
 }
 
 impl Theme {
-    pub fn from_name(name: Option<&str>) -> Theme {
+    pub(crate) fn from_name(name: Option<&str>) -> Theme {
         if name == Some("dark") { Theme::Dark } else { Theme::Light }
     }
 

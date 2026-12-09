@@ -42,7 +42,7 @@ impl Module {
     /// The component offset of a module offset. In the appended JSX, an offset in a binding's
     /// expression maps to its place in the template, one before it to the attribute's start and one
     /// after it to the attribute's end; past every binding, the block's end.
-    pub fn to_component(&self, offset: usize) -> usize {
+    pub(crate) fn to_component(&self, offset: usize) -> usize {
         if offset <= self.content {
             // An external block is not in this document: its offsets have no place here.
             return if self.external { 0 } else { self.block.start + offset };

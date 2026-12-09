@@ -23,8 +23,8 @@ import { DIAGNOSTICS } from "@/generated/diagnostics.gen"
 
 type IconData = typeof Target02Icon
 
-export type Linked = { title: string; text: string; href: string }
-export type WithIcon = Linked & { icon: IconData }
+type Linked = { title: string; text: string; href: string }
+type WithIcon = Linked & { icon: IconData }
 
 /** Runtime CSS-in-JS against Kirana, one row per complaint. `/docs/start/why-kirana` sources each. */
 export const THEN_AND_NOW: { before: string; after: string }[] = [

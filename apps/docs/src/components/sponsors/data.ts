@@ -179,7 +179,7 @@ export type Channel = {
   url?: string
 }
 
-export type ChannelGroup = {
+type ChannelGroup = {
   title: string
   text: string
   channels: Channel[]
@@ -220,7 +220,7 @@ export const CHANNELS: ChannelGroup[] = [
   },
 ]
 
-export type Goal = { title: string; text: string; items: string[] }
+type Goal = { title: string; text: string; items: string[] }
 
 /** What funding unlocks, in the order it would be spent. */
 export const GOALS: Goal[] = [

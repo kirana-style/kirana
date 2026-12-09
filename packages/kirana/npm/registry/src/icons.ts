@@ -663,7 +663,7 @@ function valueUses(text: string): number[] {
 }
 
 /** A placeholder's problem, at its line: what `iconProblems` gives. */
-export type IconProblem = { line: number; message: string }
+type IconProblem = { line: number; message: string }
 
 /**
  * Every placeholder in a file the installer cannot resolve for some library, at its line: a name
