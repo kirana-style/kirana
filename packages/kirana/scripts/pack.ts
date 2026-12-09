@@ -64,8 +64,14 @@ const WASI = {
 }
 
 const INSTALL_SCRIPTS = ["preinstall", "install", "postinstall"]
-/** Files from the repository root that every package carries: one changelog and one licence. */
-const SHARED = ["CHANGELOG.md", "LICENSE"]
+/**
+ * Every package carries the licence from the repository root. The release's one changelog goes only
+ * in the two packages every project installs: in an adapter it would be most of the tarball, and a
+ * project would hold one copy per package.
+ */
+const CHANGELOG_IN = new Set(["core", "compiler"])
+const sharedFiles = (name: string) =>
+  CHANGELOG_IN.has(name) ? ["CHANGELOG.md", "LICENSE"] : ["LICENSE"]
 
 function shared(stage: string, names: string[]) {
   for (const name of names)
@@ -282,7 +288,7 @@ async function packOne(name: string): Promise<string> {
     mkdirSync(path.dirname(path.join(stage, file)), { recursive: true })
     copyFileSync(path.join(source, file), path.join(stage, file))
   }
-  shared(stage, SHARED)
+  shared(stage, sharedFiles(name))
 
   const manifest = JSON.parse(
     readFileSync(path.join(source, "package.json"), "utf8")
@@ -309,7 +315,7 @@ async function packOne(name: string): Promise<string> {
       "*.d.ts",
       "*.css",
       "README.md",
-      ...SHARED,
+      ...sharedFiles(name),
       "builders.json",
       "schemas",
       "licenses",
@@ -515,7 +521,7 @@ async function packBrowser(
     path.join(stage, "types", "runtime.d.ts"),
     'export { runtime } from "@kirana-style/core/internal"\n'
   )
-  shared(stage, SHARED)
+  shared(stage, ["LICENSE"])
   const manifest = JSON.parse(
     readFileSync(path.join(source, "package.json"), "utf8")
   ) as Manifest
@@ -543,7 +549,7 @@ async function packBrowser(
       "kirana.wasm32-wasi.wasm",
       "*.js",
       "types",
-      ...SHARED,
+      "LICENSE",
     ],
     // `@kirana-style/core` for the declarations' types only; everything that runs is bundled.
     peerDependencies: { "@kirana-style/core": version },
