@@ -1,4 +1,6 @@
-//! The standalone `kirana-style` binary, for environments without Node.js (KRN-INT-007).
+//! The engine's commands as a binary of their own, for CI's determinism check and for development.
+//! It reads no `kirana.config.*` (the `kirana-style` package loads it and passes `--config-json`),
+//! so it is not published (KRN-INT-007).
 
 use std::env;
 use std::io::{self, IsTerminal};

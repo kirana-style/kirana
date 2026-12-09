@@ -340,8 +340,10 @@ Plug'n'Play) and Bun (D-029):
   Yarn's runtime, which `yarn <command>` loads into Node.js.
 - No Kirana package runs `preinstall`, `install` or `postinstall` scripts, so no allow-list
   (`trustedDependencies`, `onlyBuiltDependencies`) is required.
-- All packages are ESM with type declarations; the CLI is also published as standalone binaries for CI
-  environments without Node.
+- All packages are ESM with type declarations. The command line is the `kirana-style` package on
+  Node.js, which loads `kirana.config.*` and hands the resolved configuration to the engine. The Rust
+  binary built from the same commands (`kirana_cli`) reads no configuration of its own and is not
+  published: CI builds it for the determinism check (KRN-OUT-006).
 - The Driver loads `@kirana-style/compiler-<triple>` first. Only when that package is not installed does it
   look for `kirana.<triple>.node` beside itself (the workspace, where the engine is built in place);
   a package that is installed but fails to load is an error, never a reason to try another binary.
