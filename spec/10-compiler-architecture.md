@@ -282,12 +282,18 @@ prefix `k`, development and production use the same names:
   only those are renamed; renaming runs in the host's `renderChunk`. A build that writes source maps
   renames from the engine's edits, so the map follows them; one that writes none has the engine
   rename the chunk in one pass.
-  - **Definitions.** The finished stylesheet's variable tokens, position-try fallbacks, keyframes
-    and counter styles get codes too (`--kv0`, `kf0`, one numbering per kind), unless one of the
-    bundle's chunks or other assets names them. Those keep their names, so code written before the
-    stylesheet never needs renaming. A chunk rendered afterwards (another environment's) renames
-    the definitions that have a code. Relation markers, themes and view transitions are classes on
-    elements and keep their names.
+  - **Definitions.** Variable tokens, position-try fallbacks, keyframes and counter styles get
+    codes too (`--kv0`, `kf0`, one numbering per kind), before any chunk is renamed: those the
+    stylesheet names and those the modules' code names, marked as class names are, the most used
+    first (ties in the order the stylesheet writes them, then the modules' by path). A chunk renames
+    every definition that has a code wherever it names it, and so does the finished stylesheet,
+    which gives codes to any definition only it holds unless the bundle names it. Another file
+    of the bundle that names a coded definition in full is renamed with it: one named by its
+    content takes a name of its new content if it is a stylesheet, as Kirana's does, and fails the
+    build if not; one whose plugin chose its name keeps it. A token declared `runtime: true`,
+    which code the compiler never sees reads, keeps its name, and so does a definition once a chunk
+    or a finished stylesheet has written it in full, so nothing written earlier needs renaming.
+    Relation markers, themes and view transitions are classes on elements and keep their names.
 
 ## Source rewrite
 

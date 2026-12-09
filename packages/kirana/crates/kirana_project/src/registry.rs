@@ -36,6 +36,9 @@ pub struct ModuleRecord {
     pub unfolds: Vec<(Property, Target)>,
     /// `(name, marker, optional)` relations declared here.
     pub relations: Vec<(String, String, bool)>,
+    /// Every definition the module's code names where the compiler marked it (a dense build), as
+    /// often as it names it: what dense codes are counted from before any chunk is renamed (D-084).
+    pub definitions: Vec<String>,
 }
 
 impl ModuleRecord {
@@ -46,6 +49,9 @@ impl ModuleRecord {
             marker_deps: output.marker_deps.clone(),
             anchors: output.anchors.clone(),
             relations: definitions.relations.clone(),
+            definitions: output.code.as_deref().map_or_else(Vec::new, |code| {
+                dense::marked_definitions(&names.prefix, code).into_iter().map(str::to_owned).collect()
+            }),
             ..ModuleRecord::default()
         };
         let mut seen = kirana_shared::FxHashSet::default();
@@ -493,9 +499,9 @@ impl Project {
     /// modules compile.
     pub fn dense_edits(&self, text: &str) -> Vec<Edit> {
         self.assign_dense();
-        let state = self.state.read().expect("not poisoned");
+        let state = &mut *self.state.write().expect("not poisoned");
         let mut edits = state.dense.edits(&self.names.prefix, text, true, &family_of_code);
-        let definitions = state.dense_definitions.edits(&self.names.prefix, text);
+        let definitions = state.dense_definitions.written(&self.names.prefix, text);
         if !definitions.is_empty() {
             edits.extend(definitions);
             edits.sort_by_key(|edit| edit.start);
@@ -507,17 +513,17 @@ impl Project {
     /// build that writes no source map; `None` when it names no Kirana class.
     pub fn dense_chunk(&self, text: &str) -> Option<String> {
         self.assign_dense();
-        let state = self.state.read().expect("not poisoned");
+        let state = &mut *self.state.write().expect("not poisoned");
         let renamed = state.dense.renamed(&self.names.prefix, text, true, &family_of_code);
-        let definitions = state.dense_definitions.edits(&self.names.prefix, renamed.as_deref().unwrap_or(text));
+        let definitions = state.dense_definitions.written(&self.names.prefix, renamed.as_deref().unwrap_or(text));
         if definitions.is_empty() {
             return renamed;
         }
         Some(dense::apply(renamed.as_deref().unwrap_or(text), &definitions))
     }
 
-    /// A stylesheet `text` with dense names (D-084): every name in it is the compiler's. Definitions
-    /// keep their names unless [`Project::dense_stylesheet`] gave them a code.
+    /// A stylesheet `text` with dense names (D-084): every name in it is the compiler's. A definition
+    /// keeps its name until it has a code.
     pub fn dense_rename(&self, text: &str) -> String {
         self.assign_dense();
         let state = self.state.read().expect("not poisoned");
@@ -525,16 +531,27 @@ impl Project {
         dense::apply(&renamed, &state.dense_definitions.edits(&self.names.prefix, &renamed))
     }
 
-    /// A finished stylesheet `text` with dense names, its definitions included (D-084): a variable
-    /// token, keyframes, position-try fallback or counter style that nothing in `named` (the
-    /// definitions the bundle's chunks and other assets hold) names gets a code, since only the
-    /// stylesheet needs to change with it.
+    /// A finished stylesheet `text` with dense names, its definitions included (D-084): one with no
+    /// code yet (only the stylesheet holds it) gets one unless `named` (the definitions the bundle's
+    /// chunks and other assets hold) names it. Those it still writes in full keep their names for
+    /// the rest of the session, so a chunk rendered later names them as this stylesheet does.
     pub fn dense_stylesheet(&self, text: &str, named: &[String]) -> String {
-        {
-            let named = named.iter().map(String::as_str).collect();
-            self.state.write().expect("not poisoned").dense_definitions.extend(&self.names.prefix, text, &named);
-        }
-        self.dense_rename(text)
+        self.assign_dense();
+        let state = &mut *self.state.write().expect("not poisoned");
+        let named = named.iter().map(String::as_str).collect();
+        state.dense_definitions.extend(&self.names.prefix, text, &named);
+        let renamed = state.dense.rename(&self.names.prefix, text, false, &family_of_code);
+        let edits = state.dense_definitions.written(&self.names.prefix, &renamed);
+        dense::apply(&renamed, &edits)
+    }
+
+    /// `text`, another stylesheet of the bundle, with every definition that has a code renamed
+    /// (D-084), or `None` when it names none: the code was given before the bundle's other files
+    /// were seen, so they follow it.
+    pub fn dense_definitions_in(&self, text: &str) -> Option<String> {
+        let state = self.state.read().expect("not poisoned");
+        let edits = state.dense_definitions.edits(&self.names.prefix, text);
+        (!edits.is_empty()).then(|| dense::apply(text, &edits))
     }
 
     /// Codes for the hashes of every name the modules write and the stylesheet holds, counted once
@@ -564,12 +581,18 @@ impl Project {
                 hashes.push((Some(kirana_cascade::value_family(property)), text, count.get()));
             }
         };
-        let written = {
+        let (written, runtime, sheet) = {
             let atoms = state.index.ranked(&self.names);
+            let marker_deps = state.index.marker_deps();
+            let options = self.emit_options(true, None);
             let body = match &state.cached.body {
                 Some((at, true, body)) if *at == state.revision => body.clone(),
-                _ => emit_body(&atoms, &self.emit_options(true, None)),
+                _ => emit_body(&atoms, &options),
             };
+            // The whole stylesheet, declarations too, for how often each definition is named: a
+            // token many others read is used most where they are declared.
+            let sheet = emit_with_body(&atoms, &marker_deps, &options, &body).css;
+            let runtime = kirana_emit::runtime_tokens(&atoms, &marker_deps);
             for &index in &body.written {
                 let (_, atom) = atoms[index];
                 Names::hashes_of(&atom.key, &atom.value, &mut found);
@@ -583,7 +606,7 @@ impl Project {
                     }
                 }
             }
-            (state.revision, body)
+            ((state.revision, body), runtime, sheet)
         };
         // The modules' hashes, counted from their ops without writing a class for each. A handle
         // written at many sites is one handle: its hashes are counted once, as many times as it is
@@ -619,6 +642,16 @@ impl Project {
             (use_, *count)
         });
         state.dense.extend(uses);
+        // Definitions too, before any chunk is renamed (D-084): those the stylesheet names, in the
+        // order it writes them, then those the modules' code names, by path. A token code outside
+        // the build reads keeps its name.
+        let state = &mut *state;
+        state.dense_definitions.keep(runtime.iter().map(String::as_str));
+        let mut records: Vec<_> = state.modules.iter().collect();
+        records.sort_unstable_by(|a, b| a.0.cmp(b.0));
+        let read = dense::definitions(prefix, &sheet).into_iter().map(|(start, end, _)| &sheet[start..end]);
+        let named = records.into_iter().flat_map(|(_, record)| record.definitions.iter().map(String::as_str));
+        state.dense_definitions.give(prefix, read.chain(named).map(|name| (name, 1)));
         state.cached.body = Some((written.0, true, written.1));
         state.dense_stale = false;
     }

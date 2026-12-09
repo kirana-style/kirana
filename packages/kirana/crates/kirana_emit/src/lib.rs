@@ -632,6 +632,16 @@ pub fn emit_ranked(atoms: &[(&LadderRank, &Atom)], marker_deps: &[Dep], options:
     emit_with_body(atoms, marker_deps, options, &emit_body(atoms, options))
 }
 
+/// The variable tokens declared `runtime: true` among what `atoms` and `marker_deps` reach (D-086):
+/// code the compiler never sees reads them by name, so a dense build keeps their names (D-084).
+pub fn runtime_tokens(atoms: &[(&LadderRank, &Atom)], marker_deps: &[Dep]) -> Vec<String> {
+    let mut deps = Deps::default();
+    for dep in atoms.iter().flat_map(|(_, atom)| &atom.value.deps).chain(marker_deps) {
+        deps.add(dep);
+    }
+    deps.tokens.into_values().filter(|token| token.runtime).map(|token| token.variable).collect()
+}
+
 /// [`emit_ranked`] with the rules already written ([`emit_body`] of the same atoms and options):
 /// only what precedes them is written here.
 pub fn emit_with_body(

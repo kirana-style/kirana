@@ -346,28 +346,45 @@ fn parse(bytes: &[u8], at: usize, bridged: bool) -> Option<(Name, usize)> {
 /// transitions are classes on elements and keep their names.
 const DEFINITIONS: [(&str, char); 4] = [("--", 'v'), ("--", 'p'), ("", 'f'), ("", 'c')];
 
-/// Codes for definition names (D-084): only names the stylesheet holds and no chunk or other asset
-/// of the bundle names get one, so code written before the stylesheet was finished needs no
-/// renaming. A chunk rendered later renames the names that have a code. Codes never change once
-/// assigned.
+/// Codes for definition names (D-084), given before any chunk is renamed: the definitions the
+/// modules write into code and the stylesheet's rules read, the most used first, and then those only
+/// the finished stylesheet holds. A name written somewhere under its full name (a chunk renamed
+/// before it had a code, a finished stylesheet, a token code outside the build reads) is kept: it
+/// never gets a code, so nothing written earlier needs renaming. Codes never change once assigned.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct DenseDefinitions {
     /// A definition's name → its name with a code, as `--kvAbCd` → `--kv0`.
-    codes: kirana_shared::FxHashMap<String, String>,
+    codes: FxHashMap<String, String>,
     /// How many codes each kind of [`DEFINITIONS`] has given.
     given: [usize; DEFINITIONS.len()],
+    /// Names that keep their full names for the rest of the session.
+    kept: kirana_shared::FxHashSet<String>,
 }
 
 impl DenseDefinitions {
     /// Gives codes to the definitions `stylesheet` names that have none and that `named` does not
     /// hold: the most used first, ties in the order the stylesheet first names them.
     pub fn extend(&mut self, prefix: &str, stylesheet: &str, named: &kirana_shared::FxHashSet<&str>) {
-        let mut counts: kirana_shared::FxHashMap<&str, (usize, usize, usize)> = Default::default();
-        for (seen, (start, end, kind)) in definitions(prefix, stylesheet).into_iter().enumerate() {
-            let name = &stylesheet[start..end];
-            if !self.codes.contains_key(name) && !named.contains(name) {
-                counts.entry(name).or_insert((0, seen, kind)).0 += 1;
+        let uses = definitions(prefix, stylesheet).into_iter().map(|(start, end, _)| &stylesheet[start..end]);
+        self.give(prefix, uses.filter(|name| !named.contains(name)).map(|name| (name, 1)));
+    }
+
+    /// Gives codes to the definitions in `uses`, each `(name, times used)`, that have none and are
+    /// not kept: the most used first, ties in the order `uses` first names them. A name may appear
+    /// more than once and its counts add up; one that is no definition is passed over.
+    pub fn give<'a>(&mut self, prefix: &str, uses: impl IntoIterator<Item = (&'a str, usize)>) {
+        self.give_each(prefix, uses.into_iter().collect());
+    }
+
+    /// [`DenseDefinitions::give`], written once for every kind of list it is given.
+    fn give_each(&mut self, prefix: &str, uses: Vec<(&str, usize)>) {
+        let mut counts: FxHashMap<&str, (usize, usize, usize)> = FxHashMap::default();
+        for (seen, (name, times)) in uses.into_iter().enumerate() {
+            if self.codes.contains_key(name) || self.kept.contains(name) {
+                continue;
             }
+            let Some(kind) = kind_of(prefix, name) else { continue };
+            counts.entry(name).or_insert((0, seen, kind)).0 += times;
         }
         let mut fresh: Vec<_> = counts.into_iter().collect();
         fresh.sort_by(|(_, a), (_, b)| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
@@ -376,6 +393,16 @@ impl DenseDefinitions {
             self.given[kind] += 1;
             let (dashes, letter) = DEFINITIONS[kind];
             self.codes.insert(name.to_owned(), format!("{dashes}{prefix}{letter}{code}"));
+        }
+    }
+
+    /// Keeps the names in `names` that have no code under their full names for the rest of the
+    /// session: a token declared `runtime: true`, which code outside the build reads by name.
+    pub fn keep<'a>(&mut self, names: impl IntoIterator<Item = &'a str>) {
+        for name in names {
+            if !self.codes.contains_key(name) {
+                self.kept.insert(name.to_owned());
+            }
         }
     }
 
@@ -396,40 +423,101 @@ impl DenseDefinitions {
             })
             .collect()
     }
+
+    /// [`DenseDefinitions::edits`] for `text` as it is written out, a chunk or a finished stylesheet:
+    /// every definition in it left without a code is kept, since `text` now names it in full.
+    pub fn written(&mut self, prefix: &str, text: &str) -> Vec<Edit> {
+        let mut edits = Vec::new();
+        for (start, end, _) in definitions(prefix, text) {
+            let name = &text[start..end];
+            match self.codes.get(name) {
+                Some(code) => edits.push(Edit { start, end, text: code.clone() }),
+                None if !self.kept.contains(name) => {
+                    self.kept.insert(name.to_owned());
+                }
+                None => {}
+            }
+        }
+        edits
+    }
+}
+
+/// Which kind of [`DEFINITIONS`] `name` is, when it is one name and nothing else.
+fn kind_of(prefix: &str, name: &str) -> Option<usize> {
+    let dashes = if name.starts_with("--") { 2 } else { 0 };
+    definition_at(prefix, name.as_bytes(), dashes)
+        .filter(|&(start, end, _)| start == 0 && end == name.len())
+        .map(|(_, _, kind)| kind)
 }
 
 /// Every definition name in `text` (see `DEFINITIONS`), as `(start, end, kind)`: the name and,
 /// for a custom property, its dashes, ending where a name cannot go on. A keyframes or counter style
 /// name also starts where a name cannot, as `definitionNames` in the compiler's hosts reads them.
 pub fn definitions(prefix: &str, text: &str) -> Vec<(usize, usize, usize)> {
-    let bytes = text.as_bytes();
     let mut found = Vec::new();
     let mut from = 0;
     while let Some(offset) = text[from..].find(prefix) {
         let at = from + offset;
         from = at + 1;
-        let Some(&letter) = bytes.get(at + prefix.len()) else { break };
-        let Some(kind) = DEFINITIONS.iter().position(|&(dashes, kind)| {
-            kind as u8 == letter
-                && if dashes.is_empty() {
-                    at == 0 || !ident(bytes[at - 1])
-                } else {
-                    bytes[..at].ends_with(dashes.as_bytes())
-                }
-        }) else {
-            continue;
-        };
-        let hash = at + prefix.len() + 1;
-        let end = hash + crate::NAME_HASH;
-        if end <= bytes.len()
-            && bytes[hash..end].iter().all(|&byte| alnum(byte))
-            && bytes.get(end).is_none_or(|&byte| !ident(byte))
-        {
-            found.push((at - DEFINITIONS[kind].0.len(), end, kind));
-            from = end;
+        if let Some(definition) = definition_at(prefix, text.as_bytes(), at) {
+            from = definition.1;
+            found.push(definition);
         }
     }
     found
+}
+
+/// The definition whose prefix starts at byte `at`, as [`definitions`] reports it.
+fn definition_at(prefix: &str, bytes: &[u8], at: usize) -> Option<(usize, usize, usize)> {
+    if !bytes[at..].starts_with(prefix.as_bytes()) {
+        return None;
+    }
+    let letter = *bytes.get(at + prefix.len())?;
+    let kind = DEFINITIONS.iter().position(|&(dashes, kind)| {
+        kind as u8 == letter
+            && if dashes.is_empty() {
+                at == 0 || !ident(bytes[at - 1])
+            } else {
+                bytes[..at].ends_with(dashes.as_bytes())
+            }
+    })?;
+    let hash = at + prefix.len() + 1;
+    let end = hash + crate::NAME_HASH;
+    (end <= bytes.len()
+        && bytes[hash..end].iter().all(|&byte| alnum(byte))
+        && bytes.get(end).is_none_or(|&byte| !ident(byte)))
+    .then_some((at - DEFINITIONS[kind].0.len(), end, kind))
+}
+
+/// `text` with a [`MARK`] before every definition name in it that has none: a value the compiler
+/// writes into a module in a dense build (a token's value, a keyframes name), so that the build
+/// knows which definitions the modules name before any chunk is renamed.
+pub fn mark_definitions(prefix: &str, text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + MARK.len());
+    let mut last = 0;
+    for (start, _, _) in definitions(prefix, text) {
+        if !text[..start].ends_with(MARK) {
+            out.push_str(&text[last..start]);
+            out.push_str(MARK);
+            last = start;
+        }
+    }
+    out.push_str(&text[last..]);
+    out
+}
+
+/// The definition names right after a [`MARK`] in `text`, in order: the definitions a module the
+/// compiler wrote names.
+pub fn marked_definitions<'t>(prefix: &str, text: &'t str) -> Vec<&'t str> {
+    let bytes = text.as_bytes();
+    text.match_indices(MARK)
+        .filter_map(|(mark, _)| {
+            let start = mark + MARK.len();
+            let at = if bytes[start..].starts_with(b"--") { start + 2 } else { start };
+            definition_at(prefix, bytes, at).filter(|definition| definition.0 == start)
+        })
+        .map(|(start, end, _)| &text[start..end])
+        .collect()
 }
 
 /// `text` with `edits`, which are in order and do not overlap, applied.
@@ -624,6 +712,33 @@ mod tests {
         let mut later = dense.clone();
         later.extend("k", "kfCCCC kfAAAA", &["kfAAAA"].into_iter().collect());
         assert_eq!(apply("kfCCCC kfAAAA", &later.edits("k", "kfCCCC kfAAAA")), "kf2 kf0");
+    }
+
+    #[test]
+    fn the_compiler_marks_the_definitions_it_writes_once() {
+        let marked = mark_definitions("k", "var(--kvAbCd) kfAbCd ^~--kpAbCd kcAbC x");
+        assert_eq!(marked, "var(^~--kvAbCd) ^~kfAbCd ^~--kpAbCd kcAbC x");
+        assert_eq!(mark_definitions("k", &marked), marked);
+        assert_eq!(marked_definitions("k", &marked), ["--kvAbCd", "kfAbCd", "--kpAbCd"]);
+        // A mark before what is no definition, a class or a bridged variable, finds nothing.
+        assert!(marked_definitions("k", "^~k50_D9ur ^~--kfAbCd ^~--k50 ^~xkfAbCd ^~").is_empty());
+    }
+
+    #[test]
+    fn codes_go_to_the_most_used_and_never_to_a_kept_name() {
+        let mut dense = DenseDefinitions::default();
+        dense.keep(["--kvKept"]);
+        let uses = [("--kvOnce", 1), ("kfAbCd", 1), ("--kvMost", 2), ("--kvKept", 9), ("kx", 9), ("--kxAbCd", 9)];
+        dense.give("k", uses.into_iter().chain([("--kvMost", 1)]));
+        let text = "--kvOnce --kvMost --kvKept kfAbCd --kvNone";
+        assert_eq!(apply(text, &dense.edits("k", text)), "--kv1 --kv0 --kvKept kf0 --kvNone");
+        // Written out, a definition without a code is kept from then on; one with a code stays.
+        let mut written = dense.clone();
+        assert_eq!(apply(text, &written.written("k", text)), "--kv1 --kv0 --kvKept kf0 --kvNone");
+        written.keep(["--kvOnce"]);
+        written.give("k", [("--kvNone", 5), ("--kvOnce", 5), ("--kvFree", 1)]);
+        let text = "--kvNone --kvOnce --kvFree";
+        assert_eq!(apply(text, &written.edits("k", text)), "--kvNone --kv1 --kv2");
     }
 
     #[test]

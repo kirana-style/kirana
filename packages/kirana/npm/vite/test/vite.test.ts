@@ -374,6 +374,89 @@ describe("KRN-INT-002 production build", () => {
     expect(css).not.toMatch(/_[0-9A-Za-z]{4}\b/)
   })
 
+  it("names tokens by one short code in the client, the server and every stylesheet (D-084)", async () => {
+    const root = app()
+    writeFileSync(
+      path.join(root, "src/theme.ts"),
+      [
+        'import { defineTokens } from "@kirana-style/core"',
+        'export const theme = defineTokens("theme", { ink: "red", paper: "white" }, { variable: true })',
+        'export const brand = defineTokens("brand", { accent: "teal" }, { runtime: true })',
+        "",
+      ].join("\n")
+    )
+    writeFileSync(path.join(root, "src/extra.css"), ".extra{order:1}\n")
+    writeFileSync(
+      path.join(root, "src/main.ts"),
+      'import "@kirana-style/core/stylesheet.css"\nimport "./extra.css"\nimport { brand, theme } from "./theme"\ndocument.body.style.color = theme.ink\ndocument.body.style.borderColor = brand.accent\n'
+    )
+    writeFileSync(
+      path.join(root, "src/server.ts"),
+      'import { theme } from "./theme"\nexport const render = () => `<p style="color:${theme.ink}"></p>`\n'
+    )
+    const options = (names: "dense" | "hashed") => ({
+      root,
+      logLevel: "silent" as const,
+      configFile: false as const,
+      plugins: kirana({ names }),
+    })
+    const chunk = (output: Rolldown.RolldownOutput) =>
+      (
+        output.output.find(
+          (file) => file.type === "chunk"
+        ) as Rolldown.OutputChunk
+      ).code
+    const token = (code: string, key: string) =>
+      new RegExp(`${key}"?:\\s*"var\\((--kv[0-9A-Za-z]{1,4})\\)"`).exec(
+        code
+      )?.[1]
+    const client = { write: false, minify: false, assetsInlineLimit: 0 }
+    // The token's full name, from a build that keeps hashed names; a stylesheet of the project's
+    // own names it so.
+    const ink = token(
+      chunk(
+        (await build({
+          ...options("hashed"),
+          build: client,
+        })) as Rolldown.RolldownOutput
+      ),
+      "ink"
+    )!
+    expect(ink).toMatch(/^--kv[0-9A-Za-z]{4}$/)
+    writeFileSync(
+      path.join(root, "src/extra.css"),
+      `.extra{color:var(${ink})}\n`
+    )
+    const dense = options("dense")
+    const built = (await build({
+      ...dense,
+      build: client,
+    })) as Rolldown.RolldownOutput
+    const server = (await build({
+      ...dense,
+      build: { write: false, minify: false, ssr: "src/server.ts" },
+    })) as Rolldown.RolldownOutput
+    const css = String(
+      (
+        built.output.find((file) =>
+          file.fileName.endsWith(".css")
+        ) as Rolldown.OutputAsset
+      ).source
+    )
+    const code = token(chunk(built), "ink")!
+    expect(code).toMatch(/^--kv[0-9A-Za-z]{1,2}$/)
+    expect(token(chunk(server), "ink")).toBe(code)
+    expect(css).toContain(`${code}:red`)
+    expect(css).toMatch(
+      new RegExp(`\\.extra\\s*\\{\\s*color:\\s*var\\(${code}\\)`)
+    )
+    expect(css).not.toContain(ink)
+    // A token code outside the build reads keeps its name.
+    const accent = token(chunk(built), "accent")!
+    expect(accent).toMatch(/^--kv[0-9A-Za-z]{4}$/)
+    expect(css).toContain(`${accent}:teal`)
+  })
+
   it("warns when the server build compiles styles the client's stylesheet, written first, lacks", async () => {
     const root = app()
     writeFileSync(

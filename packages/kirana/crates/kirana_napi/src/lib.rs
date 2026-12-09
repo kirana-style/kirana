@@ -239,11 +239,18 @@ impl Compiler {
         self.project.dense_chunk(&code)
     }
 
-    /// A finished stylesheet with dense names (D-084), its definitions included unless `named` (what
-    /// the bundle's chunks and other assets name) holds them.
+    /// A finished stylesheet with dense names (D-084), its definitions included: those without a
+    /// code get one unless `named` (what the bundle's chunks and other assets name) holds them.
     #[napi]
     pub fn dense_stylesheet(&self, text: String, named: Vec<String>) -> String {
         self.project.dense_stylesheet(&text, &named)
+    }
+
+    /// `text`, another stylesheet of the bundle, with every definition that has a code renamed
+    /// (D-084); `None` when it names none.
+    #[napi]
+    pub fn dense_definitions(&self, text: String) -> Option<String> {
+        self.project.dense_definitions_in(&text)
     }
 
     /// The class map of `classes.modules`, compiling them first; `None` without `classes`.

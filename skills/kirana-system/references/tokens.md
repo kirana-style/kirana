@@ -17,7 +17,7 @@ and a style reads `space[2]` or `theme.primary`. The namespace must be unique in
 | Per mode           | `{ light: "none", dark: "brightness(0.8)" }`                      | a value per mode                                      | what `light-dark()` cannot hold                 |
 | Registered         | `{ value: "0%", syntax: "<length-percentage>", inherits: false }` | an `@property` rule                                   | a value a transition or keyframe animates       |
 | Unset until set    | `{ syntax: "*", inherits: false }`, no value                      | a reference that falls back to nothing                | a chain an element fills in part (`fallback()`) |
-| Read at runtime    | `{ runtime: true }` on the group or the token                     | always written, implies `variable`                    | a token code the compiler never sees reads      |
+| Read at runtime    | `{ runtime: true }` on the group or the token                     | always written, implies `variable`, keeps its name    | a token code the compiler never sees reads      |
 
 A production build (Vite, Rolldown) writes a variable token's declaration only when something reads
 it; the dev server, `kirana-style check` and other bundlers write them all. `kirana-style analyze`

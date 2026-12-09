@@ -45,10 +45,15 @@ export declare class Compiler {
    */
   denseChunk(code: string): string | null
   /**
-   * A finished stylesheet with dense names (D-084), its definitions included unless `named` (what
-   * the bundle's chunks and other assets name) holds them.
+   * A finished stylesheet with dense names (D-084), its definitions included: those without a
+   * code get one unless `named` (what the bundle's chunks and other assets name) holds them.
    */
   denseStylesheet(text: string, named: Array<string>): string
+  /**
+   * `text`, another stylesheet of the bundle, with every definition that has a code renamed
+   * (D-084); `None` when it names none.
+   */
+  denseDefinitions(text: string): string | null
   /** The class map of `classes.modules`, compiling them first; `None` without `classes`. */
   classMap(): ClassMapResult | null
   /** Project-wide diagnostics as JSON. */

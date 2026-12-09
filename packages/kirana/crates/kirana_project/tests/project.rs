@@ -857,47 +857,66 @@ fn dense_names_cover_the_build_and_keep_their_codes() {
 }
 
 #[test]
-fn dense_definitions_are_the_stylesheets_unless_code_names_them() {
-    // A variable token and keyframes only rules read get codes; one the bundle's code names keeps
-    // its name in the stylesheet and in every chunk (D-084).
-    let motion = "import { css, defineTokens, keyframes } from \"@kirana-style/core\"\nconst size = defineTokens(\"size\", { read: \"2px\", held: \"3px\" }, { variable: true })\nconst fade = keyframes({ to: { opacity: 0 } })\nexport const box = css({ gap: size.read, paddingTop: size.held, animationName: fade })\n";
-    let (root, project) = temp_project(&[("package.json", "{\"name\":\"app\"}"), ("motion.ts", motion)]);
+fn dense_definitions_get_their_codes_before_any_chunk_is_renamed() {
+    // Tokens and keyframes get codes the first time a chunk is renamed, those the rules read and
+    // those the modules' code names, the most used first, so a chunk and the stylesheet agree
+    // whichever is written first (D-084). A token declared `runtime: true` keeps its name.
+    let motion = "import { css, defineTokens, keyframes } from \"@kirana-style/core\"\nexport const size = defineTokens(\"size\", { read: \"2px\", held: \"3px\", spare: \"4px\" }, { variable: true })\nexport const glow = defineTokens(\"glow\", { soft: \"5px\" }, { runtime: true })\nexport const fade = keyframes({ to: { opacity: 0 } })\nexport const box = css({ gap: size.read, marginTop: size.read, paddingTop: size.held, animationName: fade })\n";
+    let late = "import { css, defineTokens } from \"@kirana-style/core\"\nexport const later = defineTokens(\"later\", { wide: \"6px\" }, { variable: true })\nexport const box = css({ width: later.wide })\n";
+    let files = [("package.json", "{\"name\":\"app\"}"), ("motion.ts", motion), ("late.ts", late)];
+    let (root, project) = temp_project(&files);
     project.mark_dense();
-    project.transform(&root.join("motion.ts"), motion);
+    let code = project.transform(&root.join("motion.ts"), motion).code.unwrap();
+    // The module marks each definition its code names.
+    let marked = kirana_ir::dense::marked_definitions("k", &code);
+    assert_eq!(marked.len(), 5, "{code}");
     let css = project.stylesheet(true);
-    let declared = |value: &str| {
-        let at = css.find(&format!(":{value}")).unwrap();
-        &css[at - 8..at]
+    let declared = |css: &str, value: &str| {
+        let at = css.find(&format!(":{value}")).unwrap_or_else(|| panic!("{value} in {css}"));
+        css[at - 8..at].to_owned()
     };
-    let (read, held) = (declared("2px"), declared("3px"));
-    let chunk = format!("gap(\"{read}\", \"{held}\")");
-    // Before the stylesheet is finished, no definition has a code.
-    assert_eq!(project.dense_chunk(&chunk), None);
-    let dense = project.dense_stylesheet(&css, &[held.to_owned()]);
-    assert!(dense.contains("var(--kv0)") && dense.contains(&format!("var({held})")), "{dense}");
-    assert!(dense.contains("@keyframes kf0") && !dense.contains(read), "{dense}");
-    // Renaming again, or finishing again, keeps every code.
+    let soft = declared(&css, "5px");
+    // The chunk is renamed before the stylesheet is finished: `read`, which two rules read, first.
+    let chunk = project.dense_chunk(&code).unwrap();
+    for name in ["\"var(--kv0)\"", "\"var(--kv1)\"", "\"var(--kv2)\"", "\"kf0\"", &format!("\"var({soft})\"")] {
+        assert!(chunk.contains(name), "{name} in {chunk}");
+    }
+    assert!(!chunk.contains(kirana_ir::dense::MARK), "{chunk}");
+    // As edits for a source map, the same.
+    assert_eq!(kirana_ir::dense::apply(&code, &project.dense_edits(&code)), chunk);
+    // The finished stylesheet uses the same codes and declares the runtime token in full.
+    let dense = project.dense_stylesheet(&css, &[]);
+    for name in ["--kv0:2px", "--kv1:3px", "gap:var(--kv0)", "@keyframes kf0", &format!("{soft}:5px")] {
+        assert!(dense.contains(name), "{name} in {dense}");
+    }
     assert_eq!(project.dense_rename(&css), dense);
-    assert_eq!(project.dense_stylesheet(&css, &[held.to_owned()]), dense);
-    // A chunk written afterwards uses the codes, in one pass or as edits for a source map.
-    let late = format!("gap(\"--kv0\", \"{held}\")");
-    assert_eq!(project.dense_chunk(&chunk), Some(late.clone()));
-    let marked = format!(
-        "x(\"{}\"), {chunk}",
-        project
-            .transform(&root.join("motion.ts"), motion)
-            .code
-            .unwrap()
-            .split('"')
-            .find(|part| part.starts_with(kirana_ir::dense::MARK))
-            .unwrap()
+    // Another stylesheet of the bundle that names a coded definition in full follows its code.
+    let read = declared(&css, "2px");
+    assert_eq!(project.dense_definitions_in(&format!(".x{{gap:var({read})}}")).unwrap(), ".x{gap:var(--kv0)}");
+    assert_eq!(project.dense_definitions_in(&format!(".x{{gap:var({soft})}}")), None);
+
+    // A definition a chunk wrote in full before it had a code keeps its name for the session: the
+    // stylesheet, and a module compiled afterwards, write it in full too.
+    let (other_root, other) = temp_project(&files);
+    let wide = declared(
+        &{
+            other.transform(&other_root.join("late.ts"), late);
+            other.stylesheet(true)
+        },
+        "6px",
     );
-    let edits = project.dense_edits(&marked);
-    assert!(edits.windows(2).all(|pair| pair[0].end <= pair[1].start));
-    assert_eq!(kirana_ir::dense::apply(&marked, &edits), project.dense_chunk(&marked).unwrap());
-    assert!(project.dense_chunk(&marked).unwrap().ends_with(&late));
-    // A rebuild whose code no longer names the token gives it the next code.
-    assert!(project.dense_stylesheet(&css, &[]).contains("--kv1:3px"));
+    fs::remove_dir_all(other_root).unwrap();
+    let early = format!("width(\"{wide}\")");
+    assert_eq!(project.dense_chunk(&early), None);
+    let late_code = project.transform(&root.join("late.ts"), late).code.unwrap();
+    assert!(project.dense_chunk(&late_code).unwrap().contains(&format!("\"var({wide})\"")));
+    let finished = project.dense_stylesheet(&project.stylesheet(true), &[]);
+    assert!(
+        finished.contains(&format!("{wide}:6px")) && finished.contains(&format!("width:var({wide})")),
+        "{finished}"
+    );
+    // Codes given earlier stay.
+    assert!(finished.contains("--kv0:2px"), "{finished}");
     fs::remove_dir_all(root).unwrap();
 }
 

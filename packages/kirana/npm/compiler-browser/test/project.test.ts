@@ -209,12 +209,23 @@ export const brand = defineTokens("brand", { accent: "red", unused: "blue" }, { 
 import { brand } from "./tokens"
 export const b = css({ color: brand.accent })
 `,
+        "relation.ts": `import { relation } from "@kirana-style/core"
+export const group = relation("group")
+`,
       },
     })
     const { modules, stylesheet } = project.production()
     expect(modules["a.tsx"]).toMatch(/b = "p[\w-]+"/)
     expect(stylesheet).toContain("red")
-    expect(stylesheet).toMatch(/\.p[\w-]+\{color:var\(--p/)
+    // The token object names the token by the code the rule reads it under (D-084).
+    const [, accent] = /"accent": "var\((--pv[0-9A-Za-z]{1,2})\)"/.exec(
+      modules["tokens.ts"]!
+    )!
+    expect(stylesheet).toMatch(
+      new RegExp(`\\.p[\\w-]+\\{color:var\\(${accent}\\)`)
+    )
+    // A module that names nothing a dense build renames is shipped as compiled.
+    expect(modules["relation.ts"]).toContain('"name": "group"')
   })
 })
 

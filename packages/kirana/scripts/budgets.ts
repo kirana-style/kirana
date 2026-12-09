@@ -1,8 +1,9 @@
 /**
  * Size and type budgets, recorded in `budgets/budgets.json`: each golden fixture's output,
- * `packages/ui` and `packages/docs-ui` compiled module by module, the minified private runtime, and
- * each `budgets/types/` project above the `empty` one. Every measure is deterministic, so the record
- * changes only when the output or the types do. Run it with Node: Bun's zlib gives other sizes.
+ * `packages/ui` and `packages/docs-ui` compiled module by module, with hashed names and as a
+ * production build writes them, the minified private runtime, and each `budgets/types/` project
+ * above the `empty` one. Every measure is deterministic, so the record changes only when the output
+ * or the types do. Run it with Node: Bun's zlib gives other sizes.
  *
  *   node scripts/budgets.ts            prints the measures and how they differ from the record
  *   node scripts/budgets.ts --update   rewrites the record
@@ -27,10 +28,13 @@ export type Size = { raw: number; gzip: number; brotli: number }
 /** A stylesheet and its JavaScript. */
 export type Output = { css: Size; js: Size }
 
+/** A library compiled with hashed names, and (`dense`) as a production build ships it (D-084). */
+export type Library = Output & { dense: Output }
+
 export type Budgets = {
   size: {
     fixtures: { [name: string]: Output }
-    libraries: { [name: string]: Output }
+    libraries: { [name: string]: Library }
     runtime: Size
   }
   types: { [name: string]: { types: number; instantiations: number } }
@@ -67,22 +71,47 @@ function fixtures(): Budgets["size"]["fixtures"] {
   return out
 }
 
-async function library(root: string): Promise<Output> {
+/**
+ * A library compiled module by module, with hashed names, and again as a production build writes
+ * it: every module renamed as a chunk, then the finished stylesheet in dense names, keeping the
+ * definitions the modules name (D-084, D-086). Every module counts as bundled.
+ */
+async function library(root: string): Promise<Library> {
   const { Driver } = await import("@kirana-style/compiler")
-  const driver = Driver.createSync({ root })
+  const { definitionNames } =
+    await import("@kirana-style/compiler/definition-names")
   const source = path.join(root, "src")
   const files = (readdirSync(source, { recursive: true }) as string[])
     .filter((file) => /\.tsx?$/.test(file) && !file.endsWith(".d.ts"))
     .map((file) => file.replaceAll("\\", "/"))
     .sort()
-  const modules = files.map(
-    (file) =>
-      driver.transform(
-        path.join(source, file),
-        readFileSync(path.join(source, file), "utf8")
-      ).code ?? ""
+  const compile = (driver: ReturnType<typeof Driver.createSync>) =>
+    files.map(
+      (file) =>
+        driver.transform(
+          path.join(source, file),
+          readFileSync(path.join(source, file), "utf8")
+        ).code ?? ""
+    )
+  const hashed = Driver.createSync({ root })
+  const modules = compile(hashed)
+  const production = Driver.createSync({ root })
+  production.markDense()
+  const marked = compile(production)
+  const named = marked.flatMap((code) =>
+    definitionNames(code, production.prefix)
   )
-  return { css: size(driver.stylesheet(true)), js: size(modules.join("\n")) }
+  const chunks = marked.map(
+    (code, index) => production.dense(code, files[index]!, false)?.code ?? code
+  )
+  return {
+    css: size(hashed.stylesheet(true)),
+    js: size(modules.join("\n")),
+    dense: {
+      css: size(production.finishedStylesheet(named, true).css),
+      js: size(chunks.join("\n")),
+    },
+  }
 }
 
 async function runtime(): Promise<Size> {
