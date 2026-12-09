@@ -49,7 +49,7 @@ export const table = {
   }),
   head: css({
     // Logical sides, so a right-to-left table pads its start, and a caller's `paddingInlineStart`
-    // replaces this one (design-system's UF-013).
+    // replaces this one.
     paddingInlineStart: "0.5rem",
     paddingInlineEnd: {
       base: "0.5rem",
@@ -64,7 +64,7 @@ export const table = {
   }),
   cell: css({
     // Logical sides, so a right-to-left table pads its start, and a caller's `paddingInlineStart`
-    // replaces this one (design-system's UF-013).
+    // replaces this one.
     paddingInlineStart: "0.5rem",
     paddingInlineEnd: {
       base: "0.5rem",

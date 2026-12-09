@@ -11,7 +11,7 @@ export const selectList = relation("select-list")
  * Primitives measures as Base UI does), so its edges fall on the trigger's only when the text sits
  * as far in on both. The trigger's text is its border and its start padding in; an item's is the
  * list's padding and its own. The list's padding is also half of what the trigger is taller than a
- * row (2rem against 1.75rem), so the popup's top meets the trigger's too (design-system's UF-020).
+ * row (2rem against 1.75rem), so the popup's top meets the trigger's too.
  */
 const triggerBorder = "1px"
 const triggerPadding = "0.625rem"

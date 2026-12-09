@@ -90,14 +90,14 @@ export const navigationMenu = {
   }),
   content: css(navigationMenuContentScope.anchor, {
     // Sized by what it holds: the popup's `--popup-width` and `--popup-height` are measured from it,
-    // and a content that fills the popup measures the popup, so the first item's size stuck for every
-    // other (design-system's UF-016, PF-124).
+    // and a content that filled the popup would measure the popup, keeping the first item's size for
+    // every other.
     height: "auto",
     width: "max-content",
     // The content leaving is taken out of the flow, at the top and, with no inset across, at the
-    // start edge in either direction. Both sit in the viewport while they cross, and in the flow
-    // the new one stacked under the old, below the popup's clipped edge: the panel stood empty
-    // until the old one unmounted, 350ms after the switch (design-system's UF-019).
+    // start edge in either direction. Both sit in the viewport while they cross; in the flow the
+    // new one would stack under the old, below the popup's clipped edge, and the panel would stand
+    // empty until the old one unmounts, 350ms after the switch.
     position: { "[data-closed]": "absolute" },
     top: 0,
     transitionDuration: "0.35s",
