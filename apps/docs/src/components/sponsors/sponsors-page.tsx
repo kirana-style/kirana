@@ -10,19 +10,22 @@ import {
 
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
-import { Icon } from "@workspace/ui/primitives/icon"
-import { alpha, radius, theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { duration, easing } from "@workspace/ui/tokens/motion"
-import { shadow } from "@workspace/ui/tokens/shadows"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import { alpha, radius, theme } from "@workspace/docs-ui/kit/theme"
+import {
+  breakpoint,
+  duration,
+  easing,
+  shadow,
+  spacing,
+} from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   letterSpacing,
   lineHeight,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { More, sectionStyles } from "@/components/page-section"
@@ -31,7 +34,7 @@ import { Accent, PageHero, PageSection } from "@/components/site/page"
 
 import { CHANNELS, FAQ, GOALS, SPONSORS, TERMS, TIERS } from "./data"
 import type { Channel, Tier } from "./data"
-import { LIFT, REST } from "@workspace/ui/recipes/lift"
+import { LIFT, REST } from "@workspace/docs-ui/kit/recipes"
 
 /** The Platinum tier's edge: a cool grey, lighter on a dark page. */
 const PLATINUM = "light-dark(oklch(0.62 0.03 255), oklch(0.8 0.03 255))"
@@ -140,10 +143,11 @@ const styles = {
     color: theme.mutedForeground,
   }),
   priceValue: css({
-    fontFamily: fontFamily.numeric,
+    fontFamily: fontFamily.sans,
     fontSize: fontSize["3xl"],
     lineHeight: lineHeight["3xl"],
-    fontWeight: fontWeight.semibold,
+    fontWeight: fontWeight.light,
+    letterSpacing: "-0.03em",
   }),
   // "Let's talk" and "You choose" are words, not figures: the heading face.
   priceWords: css({

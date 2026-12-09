@@ -3,19 +3,17 @@
   "version": "0.0.0",
   "type": "module",
   "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
-    "@fontsource-variable/crimson-pro": "^5.3.0",
-    "@fontsource-variable/eb-garamond": "^5.3.0",
-    "@fontsource-variable/jetbrains-mono": "^5.3.0",
-    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "@hugeicons/core-free-icons": "catalog:",
     "@hugeicons/react": "^1.1.10",
     "@kirana-style/core": "workspace:*",
     "@kirana-style/preset-scales": "workspace:*",
     "@kirana-style/states": "workspace:*",
+    "@kirana-ui/react": "0.4.3",
     "@tanstack/charts": "catalog:",
-    "cmdk": "^1.1.1",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
@@ -25,7 +23,6 @@
     "typescript": "catalog:"
   },
   "exports": {
-    "./globals.css": "./src/styles/globals.css",
     "./*": "./src/*"
   }
 }

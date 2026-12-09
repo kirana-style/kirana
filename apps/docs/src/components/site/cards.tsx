@@ -4,24 +4,23 @@
  */
 import { css } from "@kirana-style/core"
 
-import { accent, tint } from "@workspace/docs-ui/accent.ts"
-import type { Sx } from "@workspace/ui/lib/sx"
-import type { IconProps } from "@workspace/ui/primitives/icon"
-import { radius, theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { duration } from "@workspace/ui/tokens/motion"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { accent } from "@workspace/docs-ui/accent.ts"
+import { field, pane } from "@workspace/docs-ui/kit/bloom.ts"
+import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import type { IconProps } from "@workspace/docs-ui/kit/icon"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, duration, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   lineHeight,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 
 import { Keycap } from "./accents"
-import { LIFT, REST } from "@workspace/ui/recipes/lift"
 
 const styles = {
   grid: css({
@@ -37,16 +36,16 @@ const styles = {
     display: "grid",
     gap: spacing[3],
     alignContent: "start",
-    borderRadius: radius.xl,
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: theme.border,
-    boxShadow: { base: REST, ":is(a):hover": LIFT },
-    backgroundColor: theme.card,
+    // A quiet tile; as a link it deepens a step under the pointer.
+    borderRadius: "1rem",
+    backgroundColor: {
+      base: theme.card,
+      ":is(a):hover": `color-mix(in oklab, ${theme.foreground} 6%, ${theme.card})`,
+    },
     padding: spacing[6],
     textDecorationLine: "none",
     color: theme.foreground,
-    transitionProperty: "box-shadow",
+    transitionProperty: "background-color",
     transitionDuration: duration[200],
   }),
   title: css({
@@ -69,47 +68,36 @@ const styles = {
   step: css({
     position: "relative",
     display: "grid",
-    gridTemplateColumns: "2.5rem minmax(0, 1fr)",
-    columnGap: spacing[4],
-    paddingBlockEnd: { base: spacing[8], ":last-child": "0" },
+    gridTemplateColumns: "2rem minmax(0, 1fr)",
+    columnGap: spacing[3],
+    // Each step under a hairline.
+    paddingBlock: spacing[5],
+    borderBlockStartWidth: "1px",
+    borderBlockStartStyle: "solid",
+    borderBlockStartColor: theme.border,
   }),
   stepRail: css({
     position: "absolute",
-    insetBlock: `${spacing[10]} 0`,
-    insetInlineStart: "1.25rem",
-    width: "1px",
-    backgroundColor: theme.border,
+    display: "none",
   }),
   stepNumber: css({
-    display: "grid",
-    placeItems: "center",
-    width: spacing[10],
-    height: spacing[10],
-    borderRadius: radius.full,
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: tint(35),
-    backgroundColor: tint(10),
-    color: accent.base,
+    // A step's number, plainly: no disc and no rail between them.
+    paddingBlockStart: "0.1875rem",
+    color: theme.mutedForeground,
     fontFamily: fontFamily.mono,
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.semibold,
+    fontSize: "0.75rem",
   }),
   stepBody: css({
     display: "grid",
     gap: spacing[1],
-    paddingBlockStart: spacing[2],
   }),
 
+  // Measured figures: one field, and a pane a figure on it.
   figures: css({
     display: "grid",
-    gap: "1px",
-    overflow: "hidden",
-    borderRadius: radius.xl,
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: theme.border,
-    backgroundColor: theme.border,
+    gap: { base: spacing[4], [breakpoint.md]: spacing[6] },
+    padding: { base: spacing[4], [breakpoint.md]: spacing[8] },
+    borderRadius: { base: "1.25rem", [breakpoint.md]: "1.75rem" },
     gridTemplateColumns: {
       base: "repeat(2, minmax(0, 1fr))",
       [breakpoint.lg]: "repeat(4, minmax(0, 1fr))",
@@ -119,15 +107,19 @@ const styles = {
     display: "grid",
     gap: spacing[1],
     alignContent: "start",
-    padding: spacing[5],
-    backgroundColor: theme.card,
+    minWidth: 0,
+    padding: { base: spacing[4], [breakpoint.md]: spacing[5] },
+    borderRadius: "0.875rem",
   }),
+  // Figures are large and light, in the page's own face.
   figureValue: css({
-    fontFamily: fontFamily.numeric,
-    fontSize: fontSize["3xl"],
-    lineHeight: lineHeight["3xl"],
-    fontWeight: fontWeight.semibold,
-    color: accent.base,
+    fontFamily: fontFamily.sans,
+    fontSize: { base: "1.875rem", [breakpoint.md]: "2.5rem" },
+    lineHeight: "1.1",
+    whiteSpace: "nowrap",
+    fontWeight: fontWeight.light,
+    letterSpacing: "-0.04em",
+    color: theme.foreground,
   }),
 }
 
@@ -167,7 +159,9 @@ export function Card({
 }) {
   const body = (
     <>
-      {icon ? <Keycap icon={icon} /> : null}
+      {icon ? (
+        <Keycap icon={icon} of={typeof title === "string" ? title : ""} />
+      ) : null}
       <span sx={styles.title}>{title}</span>
       {meta ? <span sx={styles.meta}>{meta}</span> : null}
       {children ? <span sx={styles.text}>{children}</span> : null}
@@ -210,13 +204,16 @@ export function Steps({
 
 export function Figures({
   items,
+  way = "lagoon",
 }: {
   items: readonly { value: string; label: React.ReactNode }[]
+  /** The colourway of the field the figures stand on. */
+  way?: Colourway
 }) {
   return (
-    <div sx={styles.figures}>
+    <div sx={[field.base, field[way], styles.figures]} data-card="">
       {items.map((item, i) => (
-        <div key={i} sx={styles.figure}>
+        <div key={i} sx={[pane, styles.figure]}>
           <span sx={styles.figureValue}>{item.value}</span>
           <span sx={styles.text}>{item.label}</span>
         </div>

@@ -6,25 +6,21 @@ import { css } from "@kirana-style/core"
 
 import { accents } from "@workspace/docs-ui/accent.ts"
 import type { AccentName } from "@workspace/docs-ui/accent.ts"
-import type { Sx } from "@workspace/ui/lib/sx"
-import { theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontSize,
   fontWeight,
   lineHeight,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import { Chapter, chapter } from "@/components/site/chapter"
 import { Rail } from "@/components/site/patterns"
 
 export const frame = {
-  ruled: css({
-    borderBlockStartWidth: "1px",
-    borderBlockStartStyle: "solid",
-    borderBlockStartColor: theme.border,
-  }),
+  // Sections are set apart by air alone.
+  ruled: css({}),
   inner: css({
     display: "grid",
     // One column that may shrink below its content, so a wide child (a tab
@@ -32,7 +28,7 @@ export const frame = {
     gridTemplateColumns: "minmax(0, 1fr)",
     gap: { base: spacing[8], [breakpoint.md]: spacing[12] },
     paddingInline: { base: spacing[5], [breakpoint.md]: spacing[10] },
-    paddingBlock: { base: spacing[16], [breakpoint.md]: spacing[24] },
+    paddingBlock: { base: spacing[14], [breakpoint.md]: spacing[20] },
   }),
   head: chapter.head,
   title: chapter.title,

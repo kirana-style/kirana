@@ -1,214 +1,160 @@
+"use client"
+
 import * as React from "react"
-import { css, props as styleProps } from "@kirana-style/core"
-import { Toast as ToastPrimitive } from "@base-ui/react/toast"
+import { Toast as ToastPrimitive, createToaster } from "@kirana-ui/react/toast"
+import type {
+  ToastOptions as KiranaOptions,
+  ToastRecord,
+  Toaster as KiranaToaster,
+} from "@kirana-ui/react/toast"
+import { props as styleProps } from "@kirana-style/core"
+
+import { Button } from "./button"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { toast as styles } from "./toast.styles"
+import { HugeiconsIcon } from "@hugeicons/react"
 import {
   Alert02Icon,
   Cancel01Icon,
   CheckmarkCircle02Icon,
   InformationCircleIcon,
+  Loading03Icon,
   MultiplicationSignCircleIcon,
 } from "@hugeicons/core-free-icons"
 
-import type { Sx } from "../lib/sx"
-import { mergeSx } from "../lib/sx"
-import { Button } from "./button"
-import { Spinner } from "./spinner"
-import { Icon } from "../primitives/icon"
-import { ctx, toastCtx } from "../theme/context"
-import { alpha, radius, theme } from "../theme/semantic"
-import { breakpoint } from "../tokens/breakpoints"
-import { duration, easing } from "../tokens/motion"
-import { ring } from "../tokens/ring"
-import { shadow } from "../tokens/shadows"
-import { spacing } from "../tokens/spacing"
-import { fontSize, fontWeight, lineHeight } from "../tokens/typography"
-
-/**
- * Toasts stack by transforming each entry against its index, so the transform has
- * to stay one composite string — `translate` and `scale` as separate properties
- * cannot interleave the way this formula needs.
- */
-const SWIPE_X = "var(--toast-swipe-movement-x)"
-const SWIPE_Y = "var(--toast-swipe-movement-y)"
-const INDEX = "var(--toast-index)"
-/** Toasts further back in the stack shrink by a tenth each. */
-const SCALE = `calc(max(0, 1 - (${INDEX} * 0.1)))`
-
-const STACKED = `translateX(${SWIPE_X}) translateY(calc(${SWIPE_Y} - (${INDEX} * ${toastCtx.peek}) - (${toastCtx.shrink} * ${toastCtx.height}))) scale(${toastCtx.scale})`
-const EXPANDED = `translateX(${SWIPE_X}) translateY(${toastCtx.offsetY})`
-/** Enters from below. */
-const ENTER = "translateY(150%)"
-/** Leaves downwards, or in whichever direction it was swiped. */
-const LEAVE = {
-  base: "translateY(150%)",
-  '[data-swipe-direction="down"]': `translateY(calc(${SWIPE_Y} + 150%))`,
-  '[data-swipe-direction="up"]': `translateY(calc(${SWIPE_Y} - 150%))`,
-  '[data-swipe-direction="left"]': `translateX(calc(${SWIPE_X} - 150%)) translateY(${toastCtx.offsetY})`,
-  '[data-swipe-direction="right"]': `translateX(calc(${SWIPE_X} + 150%)) translateY(${toastCtx.offsetY})`,
+type ToastOptions = {
+  id?: string
+  title?: React.ReactNode
+  description?: React.ReactNode
+  type?: string
+  timeout?: number
+  priority?: "low" | "high"
+  actionProps?: {
+    children?: React.ReactNode
+    onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void
+  }
+  onClose?: () => void
+  data?: unknown
 }
 
-const styles = {
-  viewport: css({
-    pointerEvents: "none",
-    position: "fixed",
-    insetInline: { base: spacing[4], [breakpoint.sm]: null },
-    bottom: spacing[4],
-    zIndex: 50,
-    marginInline: { base: "auto", [breakpoint.sm]: 0 },
-    width: { base: "auto", [breakpoint.sm]: "100%" },
-    maxWidth: "24rem",
-    outlineStyle: "none",
-    insetInlineStart: { [breakpoint.sm]: "auto" },
-    insetInlineEnd: { [breakpoint.sm]: spacing[4] },
-  }),
-
-  root: css({
-    pointerEvents: "auto",
-    position: "absolute",
-    insetInlineEnd: 0,
-    bottom: 0,
-    // Later toasts sit behind earlier ones.
-    zIndex: `calc(1000 - ${INDEX})`,
-    width: "100%",
-    transformOrigin: "bottom",
-    borderRadius: radius["2xl"],
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: theme.border,
-    backgroundColor: theme.popover,
-    color: theme.popoverForeground,
-    boxShadow: shadow.lg,
-    willChange: "transform",
-    outlineStyle: "none",
-    userSelect: "none",
-
-    // The stack's own variables, resolved per toast from its index. They are
-    // assigned here rather than as token defaults because every formula
-    // reads a variable Base UI sets on this element; on `:root` they would be
-    // invalid, and an invalid custom property takes the whole transform with it.
-    [toastCtx.offsetY]: `calc(var(--toast-offset-y) * -1 + calc(${INDEX} * ${toastCtx.gap} * -1) + ${SWIPE_Y})`,
-    [toastCtx.height]: "var(--toast-frontmost-height, var(--toast-height))",
-    [toastCtx.scale]: SCALE,
-    [toastCtx.shrink]: `calc(1 - ${SCALE})`,
-
-    transitionProperty: "transform, opacity, height",
-    transitionDuration: duration[500],
-    transitionTimingFunction: easing.emphasized,
-
-    // Bridges the visual gap between stacked toasts so a pointer crossing it
-    // does not count as leaving the stack.
-    "::after": {
-      content: "''",
-      position: "absolute",
-      insetInlineStart: 0,
-      top: "100%",
-      height: `calc(${toastCtx.gap} + 1px)`,
-      width: "100%",
-    },
-
-    height: {
-      base: toastCtx.height,
-      "[data-expanded]": "var(--toast-height)",
-    },
-    opacity: { base: 1, "[data-limited]": 0 },
-    // Entering and leaving win over the expanded stack: a toast dismissed while
-    // the stack is open still slides out.
-    transform: {
-      base: STACKED,
-      "[data-expanded]": {
-        base: EXPANDED,
-        "[data-starting-style]": ENTER,
-        "[data-ending-style]": LEAVE,
+function optionsOf(options: ToastOptions): KiranaOptions & { id?: string } {
+  const { priority, actionProps, onClose, ...rest } = options
+  return {
+    ...rest,
+    priority:
+      priority === undefined
+        ? undefined
+        : priority === "high"
+          ? "assertive"
+          : "polite",
+    action: actionProps && {
+      label: actionProps.children,
+      onAction: (details) => {
+        details.cancel()
+        actionProps.onClick?.(
+          details.event as unknown as React.MouseEvent<HTMLButtonElement>
+        )
       },
-      "[data-starting-style]": ENTER,
-      "[data-ending-style]": LEAVE,
     },
-  }),
-  focusRing: css({
-    borderColor: { base: theme.border, ":focus-visible": theme.ring },
-    boxShadow: {
-      base: shadow.lg,
-      ":focus-visible": `${shadow.lg}, 0 0 0 ${ring.width} ${alpha.ring50}`,
-    },
-  }),
-
-  content: css({
-    display: "flex",
-    height: "100%",
-    alignItems: "center",
-    gap: spacing[3],
-    overflow: "hidden",
-    padding: spacing[4],
-    transitionProperty: "opacity",
-    transitionDuration: duration[300],
-    transitionTimingFunction: easing.emphasized,
-    // Behind the front toast its content hides, unless the stack is expanded.
-    opacity: { base: 1, "[data-behind]": { base: 0, "[data-expanded]": 1 } },
-  }),
-  body: css({
-    display: "flex",
-    minWidth: 0,
-    flex: 1,
-    flexDirection: "column",
-    gap: spacing[1],
-  }),
-  title: css({
-    fontSize: fontSize.sm,
-    lineHeight: lineHeight.sm,
-    fontWeight: fontWeight.medium,
-  }),
-  description: css({
-    fontSize: fontSize.sm,
-    lineHeight: lineHeight.sm,
-    color: theme.mutedForeground,
-  }),
-  action: css({ flexShrink: 0 }),
-  close: css({
-    position: "relative",
-    flexShrink: 0,
-    color: { base: theme.mutedForeground, ":hover": theme.foreground },
-    "::after": {
-      content: "''",
-      position: "absolute",
-      inset: `calc(${spacing[2]} * -1)`,
-    },
-  }),
-  icon: css({ flexShrink: 0, [ctx.iconSize]: "1rem" }),
-  iconError: css({ color: theme.destructive }),
+    onClose: onClose && (() => onClose()),
+  }
 }
 
-const toast = ToastPrimitive.createToastManager()
+type PromiseMessage<Value> =
+  | React.ReactNode
+  | ToastOptions
+  | ((value: Value) => React.ReactNode | ToastOptions)
 
-function ToastProvider({ ...props }: ToastPrimitive.Provider.Props) {
-  return <ToastPrimitive.Provider {...props} />
+function messageOf<Value>(message: PromiseMessage<Value>) {
+  const one = (value: React.ReactNode | ToastOptions) =>
+    typeof value === "object" && value !== null && !React.isValidElement(value)
+      ? optionsOf(value as ToastOptions)
+      : { title: value as React.ReactNode }
+  return typeof message === "function"
+    ? (value: Value) => one(message(value))
+    : one(message)
 }
 
-function ToastPortal({ ...props }: ToastPrimitive.Portal.Props) {
-  return <ToastPrimitive.Portal data-slot="toast-portal" {...props} />
+function createToastManager(
+  toaster: KiranaToaster = createToaster({ limit: 3 })
+) {
+  return {
+    toaster,
+    add: (options: ToastOptions) => toaster.add(optionsOf(options)),
+    update: (id: string, options: ToastOptions) =>
+      toaster.update(id, optionsOf(options)),
+    close: (id?: string) => toaster.dismiss(id),
+    promise<Value>(
+      promise: Promise<Value>,
+      messages: {
+        loading: React.ReactNode | ToastOptions
+        success?: PromiseMessage<Value>
+        error?: PromiseMessage<unknown>
+      }
+    ) {
+      return toaster.promise(promise, {
+        loading: messageOf(messages.loading),
+        success: messages.success ? messageOf(messages.success) : "",
+        error: messages.error ? messageOf(messages.error) : "",
+      } as Parameters<KiranaToaster["promise"]>[1])
+    },
+  }
+}
+
+type ToastManager = ReturnType<typeof createToastManager>
+
+const toast = createToastManager()
+const ManagerContext = React.createContext<ToastManager>(toast)
+
+function ToastProvider({
+  toastManager = toast,
+  children,
+}: {
+  toastManager?: ToastManager
+  children?: React.ReactNode
+}) {
+  return <ManagerContext value={toastManager}>{children}</ManagerContext>
+}
+
+function ToastPortal({ children }: { children?: React.ReactNode }) {
+  return <>{children}</>
 }
 
 function ToastViewport({
   sx,
+  children,
   ...props
-}: Omit<ToastPrimitive.Viewport.Props, "className"> & { sx?: Sx }) {
+}: Omit<
+  React.ComponentProps<typeof ToastPrimitive.Viewport>,
+  "className" | "toaster" | "children"
+> & {
+  sx?: Sx
+  children?: (toast: ToastRecord) => React.ReactNode
+}) {
+  const manager = React.use(ManagerContext)
   return (
     <ToastPrimitive.Viewport
       data-slot="toast-viewport"
+      toaster={manager.toaster}
       {...props}
       {...styleProps(styles.viewport, sx)}
-    />
+    >
+      {children && <ToastPrimitive.List>{children}</ToastPrimitive.List>}
+    </ToastPrimitive.Viewport>
   )
 }
 
 function Toast({
   sx,
   ...props
-}: Omit<ToastPrimitive.Root.Props, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<typeof ToastPrimitive.Root>, "className"> & {
+  sx?: Sx
+}) {
   return (
     <ToastPrimitive.Root
       data-slot="toast"
       {...props}
-      {...styleProps(styles.root, styles.focusRing, sx)}
+      {...styleProps(styles.root, sx)}
     />
   )
 }
@@ -216,7 +162,9 @@ function Toast({
 function ToastContent({
   sx,
   ...props
-}: Omit<ToastPrimitive.Content.Props, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<typeof ToastPrimitive.Content>, "className"> & {
+  sx?: Sx
+}) {
   return (
     <ToastPrimitive.Content
       data-slot="toast-content"
@@ -229,7 +177,9 @@ function ToastContent({
 function ToastTitle({
   sx,
   ...props
-}: Omit<ToastPrimitive.Title.Props, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<typeof ToastPrimitive.Title>, "className"> & {
+  sx?: Sx
+}) {
   return (
     <ToastPrimitive.Title
       data-slot="toast-title"
@@ -242,7 +192,12 @@ function ToastTitle({
 function ToastDescription({
   sx,
   ...props
-}: Omit<ToastPrimitive.Description.Props, "className"> & { sx?: Sx }) {
+}: Omit<
+  React.ComponentProps<typeof ToastPrimitive.Description>,
+  "className"
+> & {
+  sx?: Sx
+}) {
   return (
     <ToastPrimitive.Description
       data-slot="toast-description"
@@ -252,26 +207,21 @@ function ToastDescription({
   )
 }
 
-/**
- * Hands this part's styles to the element it renders as, instead of spreading
- * them on the Base UI part. Base UI concatenates a part's `className` with its
- * `render` element's, so two atomic classes setting one property would fight in
- * the cascade; passing `sx` through lets the Button merge them.
- */
-function withSx(render: unknown, style: Sx) {
-  if (!React.isValidElement<{ sx?: Sx }>(render)) return render as never
-  return React.cloneElement(render, { sx: mergeSx(render.props.sx, style) })
-}
-
 function ToastAction({
   sx,
-  render = <Button variant="outline" size="sm" />,
+  render,
   ...props
-}: Omit<ToastPrimitive.Action.Props, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<typeof ToastPrimitive.Action>, "className"> & {
+  sx?: Sx
+}) {
   return (
     <ToastPrimitive.Action
       data-slot="toast-action"
-      render={withSx(render, mergeSx(styles.action, sx))}
+      render={
+        render ?? (
+          <Button variant="outline" size="sm" sx={[styles.action, sx]} />
+        )
+      }
       {...props}
     />
   )
@@ -280,89 +230,127 @@ function ToastAction({
 function ToastClose({
   sx,
   children,
-  render = <Button variant="ghost" size="icon-sm" />,
+  render,
   ...props
-}: Omit<ToastPrimitive.Close.Props, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<typeof ToastPrimitive.Close>, "className"> & {
+  sx?: Sx
+}) {
   return (
     <ToastPrimitive.Close
       data-slot="toast-close"
       aria-label="Close toast"
-      render={withSx(render, mergeSx(styles.close, sx))}
+      render={
+        render ?? (
+          <Button variant="ghost" size="icon-sm" sx={[styles.close, sx]} />
+        )
+      }
       {...props}
     >
-      {children ?? <Icon icon={Cancel01Icon} strokeWidth={2} />}
+      {children ?? (
+        <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} aria-hidden="true" />
+      )}
     </ToastPrimitive.Close>
   )
 }
 
-const TOAST_ICONS = {
-  success: CheckmarkCircle02Icon,
-  info: InformationCircleIcon,
-  warning: Alert02Icon,
-  error: MultiplicationSignCircleIcon,
-} as const
-
 function ToastIcon({ type }: { type: string | undefined }) {
-  if (type === "loading") {
-    return (
-      <span data-slot="toast-icon" sx={styles.icon}>
-        <Spinner />
-      </span>
+  let icon: React.ReactNode = null
+  if (type === "success") {
+    icon = (
+      <HugeiconsIcon
+        icon={CheckmarkCircle02Icon}
+        strokeWidth={2}
+        {...styleProps(styles.iconSuccess)}
+        aria-hidden="true"
+      />
     )
   }
-
-  const icon = TOAST_ICONS[type as keyof typeof TOAST_ICONS]
+  if (type === "info") {
+    icon = (
+      <HugeiconsIcon
+        icon={InformationCircleIcon}
+        strokeWidth={2}
+        {...styleProps(styles.iconInfo)}
+        aria-hidden="true"
+      />
+    )
+  }
+  if (type === "warning") {
+    icon = (
+      <HugeiconsIcon
+        icon={Alert02Icon}
+        strokeWidth={2}
+        {...styleProps(styles.iconWarning)}
+        aria-hidden="true"
+      />
+    )
+  }
+  if (type === "error") {
+    icon = (
+      <HugeiconsIcon
+        icon={MultiplicationSignCircleIcon}
+        strokeWidth={2}
+        {...styleProps(styles.iconError)}
+        aria-hidden="true"
+      />
+    )
+  }
+  if (type === "loading") {
+    icon = (
+      <HugeiconsIcon
+        icon={Loading03Icon}
+        strokeWidth={2}
+        {...styleProps(styles.iconLoading)}
+        aria-hidden="true"
+      />
+    )
+  }
   if (!icon) {
     return null
   }
-
   return (
-    <span
-      data-slot="toast-icon"
-      sx={[styles.icon, type === "error" && styles.iconError]}
-    >
-      <Icon icon={icon} strokeWidth={2} />
+    <span data-slot="toast-icon" sx={styles.icon}>
+      {icon}
     </span>
   )
 }
 
-function ToastList() {
-  const { toasts } = ToastPrimitive.useToastManager()
-
-  return toasts.map((toastItem) => (
-    <Toast key={toastItem.id} toast={toastItem}>
+function ToastItem({ item }: { item: ToastRecord }) {
+  return (
+    <Toast toast={item}>
       <ToastContent>
-        <ToastIcon type={toastItem.type} />
+        <ToastIcon type={item.type} />
         <div sx={styles.body}>
-          <ToastTitle />
-          <ToastDescription />
+          {item.title !== undefined && <ToastTitle />}
+          {item.description !== undefined && <ToastDescription />}
         </div>
-        <ToastAction />
+        {item.action && <ToastAction />}
         <ToastClose />
       </ToastContent>
     </Toast>
-  ))
+  )
 }
 
 function Toaster({
   children,
   toastManager = toast,
-  ...props
-}: ToastPrimitive.Provider.Props) {
+}: {
+  children?: React.ReactNode
+  toastManager?: ToastManager
+}) {
   return (
-    <ToastProvider toastManager={toastManager} {...props}>
+    <ToastProvider toastManager={toastManager}>
       {children}
       <ToastPortal>
         <ToastViewport>
-          <ToastList />
+          {(item) => <ToastItem key={item.id} item={item} />}
         </ToastViewport>
       </ToastPortal>
     </ToastProvider>
   )
 }
 
-const createToastManager = ToastPrimitive.createToastManager
-const useToastManager = ToastPrimitive.useToastManager
+const useToastManager = () => React.use(ManagerContext)
 
 export {
   Toaster,

@@ -1,41 +1,41 @@
 /**
  * How the homepage ends: the Platinum, Gold and Silver sponsors, or empty places
- * for them, and a blueprint card (the mark's construction drawing in white on one of
- * Kirana's landscapes) with the ways in.
+ * for them, and a blueprint card (a blue field, the ways in on a pane in front of it and the mark's
+ * construction drawing in white beside them).
  */
 import { css } from "@kirana-style/core"
 
-import { radius, theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { field, pane, tone } from "@workspace/docs-ui/kit/bloom.ts"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   letterSpacing,
   lineHeight,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import { Plan } from "@/components/brand/mark-plan"
 import { DocsLink } from "@/components/docs-link"
 import { More } from "@/components/page-section"
 import { QuickStart, SecondaryCta } from "@/components/site/cta"
 import { Rail } from "@/components/site/patterns"
-import { ScenePixels } from "@/components/site/scene-pixels"
 import { SPONSORS } from "@/components/sponsors/data"
 import { PLAYGROUND } from "@/data/links"
 import { SponsorLogo, SponsorVacancy } from "@/components/site/sponsor-slots"
 
 import { HomeSection } from "./frame"
 
-/** The night ground and the paper, fixed: the card is dark in both schemes. */
-const NIGHT = "oklch(0.165 0.008 70)"
-const PAPER = "oklch(0.988 0.004 85)"
+/** The drawing's white, the same in both schemes: a blueprint's line on its blue. */
+const CHALK = "oklch(1 0 0 / 0.92)"
 
 const styles = {
+  // The sponsors' places on one field, each a pane: a logo, or a vacancy.
   sponsors: css({
     display: "grid",
-    gap: spacing[3],
+    gap: { base: spacing[4], [breakpoint.md]: spacing[6] },
+    padding: { base: spacing[5], [breakpoint.md]: spacing[10] },
+    borderRadius: { base: "1.25rem", [breakpoint.md]: "1.75rem" },
     gridTemplateColumns: {
       base: "repeat(2, minmax(0, 1fr))",
       [breakpoint.md]: "repeat(4, minmax(0, 1fr))",
@@ -48,63 +48,49 @@ const styles = {
     marginBlockStart: spacing[5],
   }),
 
-  ctaWrap: css({
-    borderBlockStartWidth: "1px",
-    borderBlockStartStyle: "solid",
-    borderBlockStartColor: theme.border,
-  }),
+  ctaWrap: css({}),
   ctaInner: css({
     paddingInline: { base: spacing[5], [breakpoint.md]: spacing[10] },
     paddingBlock: { base: spacing[14], [breakpoint.md]: spacing[20] },
   }),
-  // A night ground in both schemes, with sunrise over the hills dissolving into it from the
-  // right; the words sit on the night side in the paper's colour.
+  // One blue field in both schemes: the words on a pane in front of it, and beside them the
+  // mark's construction drawn in white, as a blueprint is.
   cta: css({
-    position: "relative",
-    overflow: "hidden",
     display: "grid",
-    gap: spacing[8],
+    gap: { base: spacing[6], [breakpoint.md]: spacing[10] },
     alignItems: "center",
-    isolation: "isolate",
-    borderRadius: radius.xl,
-    backgroundColor: NIGHT,
-    color: PAPER,
-    padding: { base: spacing[8], [breakpoint.md]: spacing[12] },
-    paddingBlockEnd: { base: "11rem", [breakpoint.md]: spacing[12] },
+    borderRadius: { base: "1.25rem", [breakpoint.md]: "1.75rem" },
+    padding: { base: spacing[4], [breakpoint.md]: spacing[10] },
     gridTemplateColumns: {
       base: "minmax(0, 1fr)",
-      [breakpoint.md]: "minmax(0, 1fr) minmax(0, 20rem)",
+      [breakpoint.md]: "minmax(0, 1fr) minmax(0, 17rem)",
+      [breakpoint.lg]: "minmax(0, 1.25fr) minmax(0, 1fr)",
     },
   }),
-  // Right of the words from `md` up, dissolving left towards them; on a phone, a low band under
-  // the buttons, in room the card keeps for it, so no pixel lands among the words.
-  ctaScene: css({
-    zIndex: -1,
-    insetInlineStart: { base: 0, [breakpoint.md]: "46%" },
-    insetBlockStart: { base: "auto", [breakpoint.md]: 0 },
-    height: { base: "11rem", [breakpoint.md]: "100%" },
-  }),
   ctaCopy: css({
-    position: "relative",
     display: "grid",
     gap: spacing[4],
     justifyItems: "start",
+    padding: { base: spacing[6], [breakpoint.md]: spacing[10] },
+    borderRadius: "1.25rem",
   }),
   ctaTitle: css({
+    margin: 0,
     fontFamily: fontFamily.heading,
-    fontSize: { base: fontSize["3xl"], [breakpoint.md]: fontSize["5xl"] },
-    lineHeight: { base: lineHeight["3xl"], [breakpoint.md]: lineHeight["5xl"] },
-    fontWeight: fontWeight.normal,
+    fontSize: { base: fontSize["3xl"], [breakpoint.md]: fontSize["4xl"] },
+    lineHeight: { base: lineHeight["3xl"], [breakpoint.md]: lineHeight["4xl"] },
+    fontWeight: fontWeight.medium,
     letterSpacing: letterSpacing.tight,
     textWrap: "balance",
-    // Two lines on the night side whatever the face's width: on one line it runs under the drawing.
-    maxWidth: "10.5em",
+    color: tone.ink,
   }),
   ctaText: css({
+    margin: 0,
     maxWidth: "32rem",
     fontSize: fontSize.base,
     lineHeight: "1.65",
-    color: `color-mix(in oklab, ${PAPER} 82%, transparent)`,
+    color: tone.quiet,
+    textWrap: "pretty",
   }),
   ctaActions: css({
     display: "flex",
@@ -112,38 +98,13 @@ const styles = {
     gap: spacing[3],
     paddingBlockStart: spacing[2],
   }),
-  // The night's raised surface, as the other Quick start pills are a shade off their ground.
-  ctaPrimary: css({
-    backgroundColor: {
-      base: `color-mix(in oklab, ${PAPER} 12%, ${NIGHT})`,
-      ":hover": `color-mix(in oklab, ${PAPER} 18%, ${NIGHT})`,
-    },
-    // Both entries: the pill's own border darkens on hover, which on the night would read as ink.
-    borderColor: {
-      base: `color-mix(in oklab, ${PAPER} 14%, transparent)`,
-      ":hover": `color-mix(in oklab, ${PAPER} 26%, transparent)`,
-    },
-    color: PAPER,
-  }),
-  // Paper on the night in every state: the outline button darkens its text on `:hover`, so the
-  // override names `:hover` too (Kirana merges per condition).
-  ctaSecondary: css({
-    borderColor: {
-      base: `color-mix(in oklab, ${PAPER} 40%, transparent)`,
-      ":hover": `color-mix(in oklab, ${PAPER} 70%, transparent)`,
-    },
-    backgroundColor: {
-      base: `color-mix(in oklab, ${PAPER} 6%, transparent)`,
-      ":hover": `color-mix(in oklab, ${PAPER} 16%, transparent)`,
-    },
-    color: { base: PAPER, ":hover": PAPER },
-  }),
-  // In the card's text colour, the paper. Beside the words from `md` up; a phone has no room
-  // for it beside them, and under them it would cover the scene.
+  // In white on the field. Beside the words from `md` up; a phone has no room for it.
   drawing: css({
-    position: "relative",
+    justifySelf: "center",
+    width: "100%",
     maxWidth: "17rem",
     display: { base: "none", [breakpoint.md]: "block" },
+    color: CHALK,
   }),
 }
 
@@ -168,7 +129,11 @@ export function Sponsors() {
           : "Kirana is MIT licensed and free to use. A Gold sponsor's logo sits here, beside every docs page and in the README, and it buys maintenance, not control."
       }
     >
-      <div sx={styles.sponsors}>
+      <div
+        sx={[field.base, field.citrus, styles.sponsors]}
+        data-on-field=""
+        data-card=""
+      >
         {gold.map((sponsor) => (
           <SponsorLogo key={sponsor.name} sponsor={sponsor} />
         ))}
@@ -192,14 +157,8 @@ export function Blueprint() {
   return (
     <section sx={styles.ctaWrap}>
       <Rail sx={styles.ctaInner}>
-        <div sx={styles.cta}>
-          <ScenePixels
-            scene="misty-hills"
-            dissolve="left"
-            fade={0.55}
-            sx={styles.ctaScene}
-          />
-          <div sx={styles.ctaCopy}>
+        <div sx={[field.base, field.azure, styles.cta]} data-card="">
+          <div sx={[pane, styles.ctaCopy]}>
             <h2 sx={styles.ctaTitle}>
               From your first style to the CSS you ship.
             </h2>
@@ -209,11 +168,8 @@ export function Blueprint() {
               project of your own in the playground, in your browser.
             </p>
             <div sx={styles.ctaActions}>
-              <QuickStart sx={styles.ctaPrimary} />
-              <SecondaryCta
-                sx={styles.ctaSecondary}
-                render={<DocsLink href={PLAYGROUND} />}
-              >
+              <QuickStart />
+              <SecondaryCta render={<DocsLink href={PLAYGROUND} />}>
                 Open the playground
               </SecondaryCta>
             </div>

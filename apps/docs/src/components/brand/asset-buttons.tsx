@@ -1,32 +1,23 @@
 /**
  * The two actions every brand file offers: copy its SVG source, or download it.
  */
-import { useState } from "react"
-import {
-  Copy01Icon,
-  Download04Icon,
-  Tick02Icon,
-} from "@hugeicons/core-free-icons"
+import { Download04Icon } from "@hugeicons/core-free-icons"
 
 import { Button } from "@workspace/ui/components/button"
-import { Icon } from "@workspace/ui/primitives/icon"
+import { CopyMark, useCopied } from "@workspace/docs-ui/kit/copy-mark.tsx"
+import { Icon } from "@workspace/docs-ui/kit/icon"
 
 export function CopyButton({ text, label }: { text: string; label: string }) {
-  const [copied, setCopied] = useState(false)
+  const [copied, copy] = useCopied(1500)
   return (
     <Button
       variant="outline"
       size="sm"
       aria-label={copied ? "Copied" : label}
-      onClick={() => {
-        void navigator.clipboard.writeText(text).then(() => {
-          setCopied(true)
-          setTimeout(() => setCopied(false), 1500)
-        })
-      }}
+      onClick={() => copy(text)}
     >
-      <Icon icon={copied ? Tick02Icon : Copy01Icon} />
-      {copied ? "Copied" : "Copy SVG"}
+      <CopyMark copied={copied} size="1rem" />
+      Copy SVG
     </Button>
   )
 }

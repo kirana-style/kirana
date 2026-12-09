@@ -8,9 +8,9 @@ import { css } from "@kirana-style/core"
 
 import type { SvglIcon } from "@workspace/docs-ui/brand-icon.tsx"
 import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"
-import type { Sx } from "@workspace/ui/lib/sx"
-import { theme } from "@workspace/ui/theme/semantic"
-import { fontFamily, fontWeight } from "@workspace/ui/tokens/typography"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { fontFamily, fontWeight } from "@workspace/docs-ui/kit/typography"
 
 import { SVGL } from "@/generated/svgl-icons.gen"
 

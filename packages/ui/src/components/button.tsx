@@ -1,43 +1,55 @@
-import { props as styleProps } from "@kirana-style/core"
+"use client"
+
 import * as React from "react"
 
-import { Button as ButtonPrimitive } from "@base-ui/react/button"
+import { Button as ButtonPrimitive } from "@kirana-ui/react/button"
+import { props as styleProps } from "@kirana-style/core"
 
-import type { Sx } from "../lib/sx"
-import type { VariantProps } from "../recipes/recipe"
-import { button, buttonLabel, buttonRing } from "../recipes/button"
-import { groupedItem } from "../recipes/button-group"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { button, buttonLabel } from "./button.styles"
 
-type ButtonProps = Omit<ButtonPrimitive.Props, "className"> &
-  VariantProps<typeof button> & { sx?: Sx }
+type ButtonVariants = NonNullable<Parameters<typeof button>[0]>
 
-/**
- * Wraps each run of text in a label element so it can be trimmed to cap height.
- * Icons and other elements pass through untouched and stay flex items.
- */
+type ButtonProps = Omit<
+  React.ComponentProps<typeof ButtonPrimitive>,
+  "className"
+> &
+  ButtonVariants & { sx?: Sx }
+
 function withLabels(children: React.ReactNode) {
-  return React.Children.map(children, (child) =>
-    typeof child === "string" || typeof child === "number" ? (
-      <span data-slot="button-label" sx={buttonLabel}>
-        {child}
-      </span>
-    ) : (
-      child
-    )
-  )
+  const items: React.ReactNode[] = []
+  let text = ""
+  const flush = () => {
+    if (text.trim())
+      items.push(
+        <span
+          key={`label-${items.length}`}
+          data-slot="button-label"
+          sx={buttonLabel}
+        >
+          {text}
+        </span>
+      )
+    else if (text) items.push(text)
+    text = ""
+  }
+  for (const child of React.Children.toArray(children)) {
+    if (typeof child === "string" || typeof child === "number") text += child
+    else {
+      flush()
+      items.push(child)
+    }
+  }
+  flush()
+  return items
 }
 
 function Button({ sx, variant, size, children, ...props }: ButtonProps) {
-  // `nativeButton={false}` is a button drawn on a link (`render={<a href>}`): it keeps the link's
-  // role, where Base UI would announce it as a button.
-  const link =
-    props.nativeButton === false ? { role: props.role ?? "link" } : null
   return (
     <ButtonPrimitive
       data-slot="button"
       {...props}
-      {...link}
-      {...styleProps(buttonRing, ...button({ variant, size }), groupedItem, sx)}
+      {...styleProps(button({ variant, size }), sx)}
     >
       {typeof children === "function" ? children : withLabels(children)}
     </ButtonPrimitive>

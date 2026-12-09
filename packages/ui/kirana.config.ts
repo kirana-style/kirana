@@ -1,5 +1,31 @@
-// The package's own configuration, for tools run inside it (the lint plugin, `kirana-style check`).
-// Applications spread the same `uiConfig` into theirs.
-import { uiConfig } from "./src/kirana.ts"
+import { defineConfig } from "@kirana-style/core/config"
+import { installConfig } from "./src/lib/kirana/kirana.ts"
 
-export default uiConfig
+export default defineConfig({
+  ...installConfig,
+  ui: {
+    framework: "react",
+    base: "kirana",
+    aliases: {
+      ui: "@workspace/ui/components",
+      lib: "@workspace/ui/lib",
+      component: "@workspace/ui/components",
+      hook: "@workspace/ui/hooks",
+    },
+    iconLibrary: "hugeicons",
+    design: {
+      menuColor: "default-translucent",
+      menuAccent: "subtle",
+      radius: "default",
+      font: "inter",
+      theme: "neutral",
+      baseColor: "neutral",
+      style: "nova",
+      chartColor: "neutral",
+      fontHeading: "eb-garamond",
+    },
+    registries: {
+      "@kirana": "https://ui.kirana-style.workers.dev/r/{name}.json",
+    },
+  },
+})

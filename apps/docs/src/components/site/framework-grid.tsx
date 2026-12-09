@@ -4,18 +4,23 @@
  */
 import { css } from "@kirana-style/core"
 
-import { alpha, radius, theme } from "@workspace/ui/theme/semantic"
-import type { Sx } from "@workspace/ui/lib/sx"
-import { pointer } from "@workspace/ui/tokens/breakpoints"
-import { duration } from "@workspace/ui/tokens/motion"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { PANE, field } from "@workspace/docs-ui/kit/bloom.ts"
+import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import {
+  breakpoint,
+  pointer,
+  duration,
+  spacing,
+} from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   letterSpacing,
   lineHeight,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { LogoIcon, PAGE_LOGOS } from "@/components/site/brands"
@@ -36,27 +41,63 @@ const styles = {
   // Hairlines drawn by each cell (its end and bottom edges), so a last row that is not full
   // ends in the card's colour, not in an empty grey slot.
   grid: css({
+    // A plain set of tiles with air between them: no frame and no rules.
     display: "grid",
+    gap: spacing["1.5"],
+    gridTemplateColumns: "repeat(auto-fill, minmax(10rem, 1fr))",
+  }),
+  // On the homepage the guides stand on one field: the groups' names on chips of the page's
+  // white, and each guide a white tile that rises a step under the pointer.
+  field: css({
+    gap: { base: spacing[6], [breakpoint.md]: spacing[8] },
+    padding: { base: spacing[4], [breakpoint.md]: spacing[10] },
+    borderRadius: { base: "1.25rem", [breakpoint.md]: "1.75rem" },
+  }),
+  labelOnField: css({
+    display: "inline-block",
+    paddingInline: spacing[2],
+    paddingBlock: "0.1875rem",
+    borderRadius: "0.375rem",
+    backgroundColor: `color-mix(in oklab, ${PANE.fill} 82%, transparent)`,
+    color: theme.foreground,
+  }),
+  gridOnField: css({
+    gap: spacing[2],
+    gridTemplateColumns: {
+      base: "repeat(2, minmax(0, 1fr))",
+      [breakpoint.sm]: "repeat(auto-fill, minmax(10rem, 1fr))",
+    },
+  }),
+  tileOnField: css({
+    minWidth: 0,
+    paddingInline: { base: spacing["2.5"], [breakpoint.sm]: spacing["3.5"] },
+    gap: { base: spacing[2], [breakpoint.sm]: spacing["2.5"] },
     overflow: "hidden",
-    gridTemplateColumns: "repeat(auto-fill, minmax(10.5rem, 1fr))",
-    borderRadius: radius.xl,
-    borderBlockStartWidth: "1px",
-    borderInlineStartWidth: "1px",
-    borderStyle: "solid",
-    borderColor: theme.border,
-    backgroundColor: theme.card,
+    whiteSpace: "nowrap",
+    textOverflow: "ellipsis",
+    backgroundColor: { base: PANE.fill, ":hover": PANE.fill },
+    boxShadow: {
+      base: `0 1px 2px ${PANE.fall}`,
+      ":hover": `0 10px 18px -10px ${PANE.fall}`,
+    },
+    translate: { base: "0 0", ":hover": "0 -2px" },
+    transitionProperty: "translate, box-shadow",
+    transitionDuration: {
+      base: "200ms",
+      "@media (prefers-reduced-motion: reduce)": "0s",
+    },
   }),
   framework: css({
     display: "flex",
     alignItems: "center",
     gap: spacing["2.5"],
     minHeight: { base: spacing[12], [pointer.coarse]: "2.75rem" },
-    paddingInline: spacing[4],
-    borderInlineEndWidth: "1px",
-    borderBlockEndWidth: "1px",
-    borderStyle: "solid",
-    borderColor: theme.border,
-    backgroundColor: { base: theme.card, ":hover": alpha.muted50 },
+    paddingInline: spacing["3.5"],
+    borderRadius: "0.625rem",
+    backgroundColor: {
+      base: theme.muted,
+      ":hover": `color-mix(in oklab, ${theme.foreground} 7%, ${theme.muted})`,
+    },
     fontSize: fontSize.sm,
     lineHeight: lineHeight.sm,
     fontWeight: fontWeight.medium,
@@ -67,18 +108,34 @@ const styles = {
   }),
 }
 
-export function FrameworkGrid({ sx }: { sx?: Sx }) {
+export function FrameworkGrid({
+  sx,
+  way,
+}: {
+  sx?: Sx
+  /** Stand the guides on a field of this colourway, as white tiles. */
+  way?: Colourway
+}) {
   return (
-    <nav sx={[styles.groups, sx]} aria-label="Framework guides">
+    <nav
+      sx={[
+        styles.groups,
+        way ? [field.base, field[way], styles.field] : null,
+        sx,
+      ]}
+      aria-label="Framework guides"
+    >
       {FRAMEWORK_GROUPS.map((group) => (
         <section key={group.label} aria-label={group.label}>
-          <p sx={styles.label}>{group.label}</p>
-          <div sx={styles.grid}>
+          <p sx={styles.label}>
+            <span sx={way ? styles.labelOnField : null}>{group.label}</span>
+          </p>
+          <div sx={[styles.grid, way ? styles.gridOnField : null]}>
             {group.items.map((framework) => (
               <DocsLink
                 key={framework.href}
                 href={framework.href}
-                sx={styles.framework}
+                sx={[styles.framework, way ? styles.tileOnField : null]}
               >
                 {PAGE_LOGOS[framework.href] ? (
                   <LogoIcon logo={PAGE_LOGOS[framework.href]!} />

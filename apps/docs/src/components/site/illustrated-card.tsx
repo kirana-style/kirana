@@ -9,12 +9,15 @@ import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
 
 import { accent, accents, tint } from "@workspace/docs-ui/accent.ts"
 import type { AccentName } from "@workspace/docs-ui/accent.ts"
-import type { Sx } from "@workspace/ui/lib/sx"
-import { Icon } from "@workspace/ui/primitives/icon"
-import { radius, theme } from "@workspace/ui/theme/semantic"
-import { breakpoint, pointer } from "@workspace/ui/tokens/breakpoints"
-import { duration } from "@workspace/ui/tokens/motion"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import { radius, theme } from "@workspace/docs-ui/kit/theme"
+import {
+  breakpoint,
+  pointer,
+  duration,
+  spacing,
+} from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -23,10 +26,12 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { framed } from "@/components/site/framed-card"
+import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
+
 import { Stage } from "@/components/site/visuals"
 
 const REDUCED = "@media (prefers-reduced-motion: reduce)"
@@ -35,6 +40,8 @@ const styles = {
   wide: css({
     gridColumn: { [breakpoint.sm]: "1 / -1" },
     gridTemplateRows: { [breakpoint.sm]: "none" },
+    columnGap: { [breakpoint.sm]: spacing[6] },
+    alignItems: { [breakpoint.sm]: "center" },
     gridTemplateColumns: {
       base: "minmax(0, 1fr)",
       [breakpoint.sm]: "minmax(0, 1.15fr) minmax(0, 1fr)",
@@ -56,7 +63,8 @@ const styles = {
     display: "grid",
     alignContent: "start",
     gap: spacing[2],
-    padding: { base: spacing[4], [breakpoint.md]: spacing[5] },
+    paddingBlock: spacing[4],
+    paddingInline: spacing[1],
   }),
   title: css({
     display: "flex",
@@ -134,6 +142,7 @@ export function PillLinks({ links }: { links: readonly CardLink[] }) {
 
 export function IllustratedCard({
   tone,
+  way,
   art,
   wide,
   tall,
@@ -147,6 +156,8 @@ export function IllustratedCard({
 }: {
   /** A hue of its own, for a card that leads to a page in another scene; else the page's. */
   tone?: AccentName
+  /** The colourway of the field the scene stands on. */
+  way?: Colourway
   /** The scene, drawn on the stage's grid and glow. */
   art: React.ReactNode
   wide?: boolean
@@ -185,7 +196,7 @@ export function IllustratedCard({
           wide ? styles.artWide : null,
         ]}
       >
-        <Stage>
+        <Stage way={way}>
           <div sx={styles.rise}>{art}</div>
         </Stage>
       </div>

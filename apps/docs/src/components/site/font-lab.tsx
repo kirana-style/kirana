@@ -22,12 +22,14 @@ import {
   ComboboxLabel,
   ComboboxList,
 } from "@workspace/ui/components/combobox"
-import { Icon } from "@workspace/ui/primitives/icon"
-import { radius, theme } from "@workspace/ui/theme/semantic"
-import { shadow } from "@workspace/ui/tokens/shadows"
-import { spacing } from "@workspace/ui/tokens/spacing"
-import { fontSize, fontWeight, typeface } from "@workspace/ui/tokens/typography"
-import { zIndex } from "@workspace/ui/tokens/z-index"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import { radius, theme } from "@workspace/docs-ui/kit/theme"
+import { shadow, spacing, zIndex } from "@workspace/docs-ui/kit/tokens"
+import {
+  fontSize,
+  fontWeight,
+  typeface,
+} from "@workspace/docs-ui/kit/typography"
 
 type Kind = "sans" | "serif" | "mono"
 
@@ -252,7 +254,8 @@ function RoleField({
         >
           <Icon icon={ArrowLeft01Icon} />
         </Button>
-        <Combobox
+        {/* Grouped items: the registry's `Combobox` would take a group for the value's type (UF-015). */}
+        <Combobox<unknown>
           items={GROUPS}
           value={family}
           open={open}
@@ -264,9 +267,8 @@ function RoleField({
           onValueChange={(next) => {
             if (next) onChoose(next as string)
           }}
-          onItemHighlighted={(next) =>
-            onPreview((next as string | undefined) ?? undefined)
-          }
+          // No preview as an item is highlighted: Kirana Primitives' Combobox has no counterpart of
+          // Base UI's `onItemHighlighted` yet (PF-123).
         >
           <ComboboxInput
             sx={styles.input}

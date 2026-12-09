@@ -1,35 +1,26 @@
-import { css, props as styleProps } from "@kirana-style/core"
-import { Separator as SeparatorPrimitive } from "@base-ui/react/separator"
+"use client"
 
-import type { Sx } from "../lib/sx"
-import { theme } from "../theme/semantic"
+import type * as React from "react"
 
-const styles = {
-  root: css({
-    flexShrink: 0,
-    backgroundColor: theme.border,
-  }),
-  orientation: css({
-    height: { '[data-orientation="horizontal"]': "1px" },
-    width: {
-      '[data-orientation="horizontal"]': "100%",
-      '[data-orientation="vertical"]': "1px",
-    },
-    alignSelf: { '[data-orientation="vertical"]': "stretch" },
-  }),
-}
+import { Separator as SeparatorPrimitive } from "@kirana-ui/react/separator"
+import { props as styleProps } from "@kirana-style/core"
+
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { separator } from "./separator.styles"
 
 function Separator({
   sx,
   orientation = "horizontal",
   ...props
-}: Omit<SeparatorPrimitive.Props, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<typeof SeparatorPrimitive>, "className"> & {
+  sx?: Sx
+}) {
   return (
     <SeparatorPrimitive
       data-slot="separator"
       orientation={orientation}
       {...props}
-      {...styleProps(styles.root, styles.orientation, sx)}
+      {...styleProps(separator, sx)}
     />
   )
 }

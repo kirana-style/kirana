@@ -1,4 +1,3 @@
-export {
-  DirectionProvider,
-  useDirection,
-} from "@base-ui/react/direction-provider"
+"use client"
+
+export { DirectionProvider, useDirection } from "@kirana-ui/react/direction"

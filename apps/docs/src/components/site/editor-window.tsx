@@ -13,13 +13,13 @@ import {
   TrafficLights,
 } from "@workspace/docs-ui/markdown/code-block.tsx"
 import type { CodeBlockProps } from "@workspace/docs-ui/markdown/code-block.tsx"
-import type { Sx } from "@workspace/ui/lib/sx"
-import { Icon } from "@workspace/ui/primitives/icon"
-import { radius } from "@workspace/ui/theme/semantic"
-import { spacing } from "@workspace/ui/tokens/spacing"
-import { fontFamily } from "@workspace/ui/tokens/typography"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import { radius } from "@workspace/docs-ui/kit/theme"
+import { spacing } from "@workspace/docs-ui/kit/tokens"
+import { fontFamily } from "@workspace/docs-ui/kit/typography"
 
-import { KiranaMark } from "@/brand/kirana-mark-svg"
+import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
 
 /**
  * The site's own windows (the homepage showcase, the migrate page): one dark theme, whatever the
@@ -27,19 +27,19 @@ import { KiranaMark } from "@/brand/kirana-mark-svg"
  * `theme.card`), so a window sits in the page instead of on it.
  */
 export const EDITOR = {
-  /** The page's night: title bars, previews and terminals. */
-  deep: "oklch(0.165 0.008 70)",
+  /** Behind a window's panes: title bars, previews and terminals. */
+  deep: "oklch(0.19 0.008 270 / 0.9)",
   /** The window's body. */
-  sidebar: "oklch(0.185 0.009 70)",
-  /** Code panes: the night's card. */
-  background: "oklch(0.2 0.009 70)",
-  bar: "oklch(0.225 0.01 70)",
-  border: "oklch(0.97 0.01 85 / 8%)",
-  text: "oklch(0.9 0.008 85)",
-  muted: "oklch(0.68 0.012 80)",
-  gutter: "oklch(0.62 0.01 75)",
-  selection: "oklch(0.82 0.1 85 / 18%)",
-  current: "oklch(0.97 0.01 85 / 3.5%)",
+  sidebar: "oklch(0.2 0.008 270)",
+  /** Code panes: near black, so the code reads on any field. */
+  background: "oklch(0.15 0.006 270 / 0.94)",
+  bar: "oklch(1 0 0 / 0.04)",
+  border: "oklch(1 0 0 / 9%)",
+  text: "oklch(0.94 0.004 270)",
+  muted: "oklch(0.74 0.01 270)",
+  gutter: "oklch(0.6 0.01 270)",
+  selection: "oklch(0.76 0.13 266 / 24%)",
+  current: "oklch(1 0 0 / 4%)",
 }
 
 /**
@@ -262,7 +262,7 @@ export function EditorWindow({
 
 /** The extension's icon, as it leads a summary or a folded object. */
 export function HintMark({ sx }: { sx?: Sx }) {
-  return <KiranaMark title={null} sx={[styles.mark, sx]} />
+  return <KiranaMark variant="blue" title={null} sx={[styles.mark, sx]} />
 }
 
 /**

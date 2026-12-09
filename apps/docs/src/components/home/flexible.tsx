@@ -7,38 +7,85 @@ import { css } from "@kirana-style/core"
 import { CodeIcon } from "@hugeicons/core-free-icons"
 
 import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"
-import { accent } from "@workspace/docs-ui/accent.ts"
 import type { AccentName } from "@workspace/docs-ui/accent.ts"
-import { theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   lineHeight,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import { COUNTS, Word } from "@/data/facts"
 import { SHOWCASE } from "@/generated/showcase.gen"
-import { IllustratedCard } from "@/components/site/illustrated-card"
+import { BloomCard } from "@/components/bloom/card"
+import { DocsLink } from "@/components/docs-link"
+import { IllustratedCard, PillLinks } from "@/components/site/illustrated-card"
 import { At, Card, Scene, Tile } from "@/components/site/visuals"
-import { RUNS } from "@/generated/runs.gen"
 import { SVGL } from "@/generated/svgl-icons.gen"
 
-import { FIRST_DIAGNOSTIC, JsonArt } from "./agents"
+import { DiagnosticArt } from "./agents"
 import { HomeSection } from "./frame"
 
 // Every card is the site's illustrated card (components/site/illustrated-card.tsx):
 // a scene from the illustration kit above, the title and text below.
 const styles = {
-  paths: css({
+  // Three steps, one under the other: what you write at each on the page, the code it is beside
+  // it on a quiet tile. No window: the section before this one has the screen's sky.
+  // The three ways to start, a card each, each with a field of colour of its own.
+  stair: css({
     display: "grid",
-    gap: spacing[4],
+    gap: { base: spacing[3], [breakpoint.md]: spacing[4] },
+    margin: 0,
+    padding: 0,
+    listStyleType: "none",
     gridTemplateColumns: {
       base: "minmax(0, 1fr)",
       [breakpoint.lg]: "repeat(3, minmax(0, 1fr))",
     },
+  }),
+  stepRow: css({ display: "grid", minWidth: 0 }),
+  stepTitle: css({
+    fontSize: "1.25rem",
+    lineHeight: "1.75rem",
+    fontWeight: fontWeight.medium,
+    letterSpacing: "-0.02em",
+    color: theme.foreground,
+    textDecorationLine: "none",
+  }),
+  stepText: css({
+    margin: 0,
+    maxWidth: "30rem",
+    fontSize: "0.9375rem",
+    lineHeight: "1.6",
+    color: theme.mutedForeground,
+    textWrap: "pretty",
+  }),
+  tile: css({
+    margin: 0,
+    marginBlock: spacing[2],
+    minWidth: 0,
+    borderRadius: "0.875rem",
+    backgroundColor: theme.muted,
+  }),
+  tileName: css({
+    paddingInline: spacing[4],
+    paddingBlockStart: spacing[3],
+    fontFamily: fontFamily.mono,
+    fontSize: "0.75rem",
+    color: theme.mutedForeground,
+  }),
+  tileCode: css({
+    margin: 0,
+    paddingInline: spacing[4],
+    paddingBlock: spacing[3],
+    fontFamily: fontFamily.mono,
+    fontSize: "0.8125rem",
+    lineHeight: "1.65",
+    whiteSpace: "pre",
+    overflowX: "auto",
+    scrollbarWidth: "none",
   }),
   columns: css({
     display: "grid",
@@ -65,7 +112,7 @@ const styles = {
     fontSize: fontSize.xs,
     lineHeight: lineHeight.xs,
     fontWeight: fontWeight.medium,
-    color: accent.base,
+    color: theme.foreground,
   }),
   // A card's list: a name and its line, hairlines between.
   list: css({ display: "grid", marginBlockStart: spacing[1] }),
@@ -313,18 +360,13 @@ export function ChoicesArt() {
 
 /** What an agent works with: a check it can parse, as `check --format json` printed it. */
 export function AgentsArt() {
-  return (
-    <JsonArt
-      command={RUNS.check.command}
-      value={FIRST_DIAGNOSTIC}
-      keys={["code", "name", "line", "message", "help"]}
-      open="[{"
-      close="}]"
-    />
-  )
+  return <DiagnosticArt compact />
 }
 
 /** The homepage chapter: three ways to start, each growing into the next. */
+/** A colourway a way. */
+const STAIR_WAYS = ["dawn", "citrus", "orchid"] as const
+
 export function Flexible() {
   return (
     <HomeSection
@@ -333,22 +375,30 @@ export function Flexible() {
       title="As small or as structured as you need"
       lede="Start with one css() call. Grow into Tailwind's system, or into a design system with your own rules. Nothing about the first step has to be undone for the next."
     >
-      <div sx={styles.paths}>
+      <ol sx={styles.stair}>
         {PATHS.map((path, index) => (
-          <IllustratedCard
-            key={path.title}
-            tall
-            art={<CodeArt path={path} />}
-            title={path.title}
-            note={`0${index + 1}`}
-            href={path.href}
-            text={path.text}
-            links={[{ title: path.more, href: path.href }]}
-          >
-            <span sx={styles.fit}>{path.fit}</span>
-          </IllustratedCard>
+          <li key={path.title} sx={styles.stepRow}>
+            <BloomCard way={STAIR_WAYS[index]!} label={`0${index + 1}`}>
+              <DocsLink href={path.href} sx={styles.stepTitle}>
+                {path.title}
+              </DocsLink>
+              <p sx={styles.stepText}>{path.text}</p>
+              <span sx={styles.fit}>{path.fit}</span>
+              <figure sx={styles.tile}>
+                <figcaption sx={styles.tileName}>{path.file}</figcaption>
+                <pre sx={styles.tileCode} data-slot="code-block-source">
+                  <code
+                    dangerouslySetInnerHTML={{
+                      __html: SHOWCASE[path.snippet]!.html,
+                    }}
+                  />
+                </pre>
+              </figure>
+              <PillLinks links={[{ title: path.more, href: path.href }]} />
+            </BloomCard>
+          </li>
         ))}
-      </div>
+      </ol>
     </HomeSection>
   )
 }

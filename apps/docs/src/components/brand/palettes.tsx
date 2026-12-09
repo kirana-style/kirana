@@ -7,17 +7,16 @@
 import { css } from "@kirana-style/core"
 
 import { Badge } from "@workspace/ui/components/badge"
-import { theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
-import type { Palette, Part } from "@/brand/kirana-mark"
-import { KiranaMark } from "@/brand/kirana-mark-svg"
+import type { Palette, Part } from "@workspace/docs-ui/brand/kirana-mark.ts"
+import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
 import { isOneColour, markSvg } from "@/brand/logo"
 import {
   CopyButton,

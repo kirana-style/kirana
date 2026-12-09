@@ -4,7 +4,12 @@
  * of units, 20u tall and centred.
  */
 
-import { MARK, PAINT_ORDER, PARTS, placePath } from "./kirana-mark"
+import {
+  MARK,
+  PAINT_ORDER,
+  PARTS,
+  placePath,
+} from "@workspace/docs-ui/brand/kirana-mark.ts"
 
 export type Exploration = {
   id: string

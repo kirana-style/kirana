@@ -30,32 +30,40 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@workspace/ui/components/sheet"
-import { Icon } from "@workspace/ui/primitives/icon"
-import { alpha, radius, theme } from "@workspace/ui/theme/semantic"
-import { breakpoint, pointer } from "@workspace/ui/tokens/breakpoints"
-import { duration, easing, motion } from "@workspace/ui/tokens/motion"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import { alpha, radius, theme } from "@workspace/docs-ui/kit/theme"
+import {
+  breakpoint,
+  pointer,
+  duration,
+  easing,
+  motion,
+  spacing,
+} from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   lineHeight,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { GITHUB } from "@/data/links"
 import { SVGL } from "@/generated/svgl-icons.gen"
 import { compact, useRepoStats } from "@/lib/repo-stats"
 
-import { KiranaMark } from "@/brand/kirana-mark-svg"
-import { SCENES, sceneImage } from "@/brand/scenes"
+import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
+import { SCENES } from "@/brand/scenes"
+import { ink, nameOf } from "@workspace/docs-ui/kit/bloom.ts"
+
+import { Field } from "@/components/bloom/field"
 
 import { QuickStart } from "./cta"
 import { MenuArt } from "./menu-art"
-import { Wordmark } from "./wordmark"
+import { Wordmark } from "@workspace/docs-ui/wordmark.tsx"
 import { MENUS, SPONSOR } from "./nav"
 import type { Featured, Menu, NavLinkItem } from "./nav"
-import { LIFT, REST } from "@workspace/ui/recipes/lift"
+import { LIFT, REST } from "@workspace/docs-ui/kit/recipes"
 import { IconTile } from "./icon-tile"
 import { Rail } from "./patterns"
 
@@ -71,16 +79,13 @@ const styles = {
     insetBlockStart: "0px",
     zIndex: 40,
     isolation: "isolate",
-    borderBottomWidth: "1px",
-    borderBottomStyle: "solid",
-    borderBottomColor: theme.border,
     "::before": {
       content: "''",
       position: "absolute",
       inset: 0,
       zIndex: -1,
-      backgroundColor: `color-mix(in oklab, ${theme.background} 72%, transparent)`,
-      backdropFilter: "blur(14px) saturate(1.5)",
+      backgroundColor: `color-mix(in oklab, ${theme.background} 78%, transparent)`,
+      backdropFilter: "blur(18px) saturate(1.4)",
     },
   }),
   bar: css({
@@ -88,7 +93,7 @@ const styles = {
     alignItems: "center",
     gap: spacing[6],
     height: spacing[16],
-    paddingInline: { base: spacing[4], [breakpoint.md]: spacing[6] },
+    paddingInline: { base: spacing[5], [breakpoint.md]: spacing[10] },
   }),
   brand: css({
     // A finger-sized target on a touch screen.
@@ -167,8 +172,8 @@ const styles = {
     minHeight: { [pointer.coarse]: "2.75rem" },
   }),
 
-  // Panels: a solid card in a frame of frosted glass, the editor showcase's pane in small. The
-  // popup is the glass, the content's padding its width, and the panel the card inside it.
+  // Panels: a solid card in a frame of frosted pane, the editor showcase's pane in small. The
+  // popup is the pane, the content's padding its width, and the panel the card inside it.
   glass: css({
     borderRadius: "1.25rem",
     backgroundColor:
@@ -186,7 +191,7 @@ const styles = {
     gap: spacing[2],
     borderRadius: "0.875rem",
     backgroundColor: theme.popover,
-    boxShadow: `0 0 0 1px ${alpha.foreground10}`,
+    boxShadow: `0 0 0 1px ${alpha.foreground10}, 0 24px 48px -24px light-dark(oklch(0.3 0.12 260 / 0.25), oklch(0 0 0 / 0.6))`,
   }),
   panelWide: css({ width: "60rem" }),
   panelMedium: css({ width: "48rem" }),
@@ -197,10 +202,10 @@ const styles = {
     display: "grid",
     gridTemplateRows: "auto 1fr",
     overflow: "hidden",
-    borderRadius: radius["2xl"],
+    borderRadius: "0.875rem",
     borderWidth: "1px",
     borderStyle: "solid",
-    borderColor: { base: theme.border, ":focus-visible": tint(60) },
+    borderColor: { base: "transparent", ":focus-visible": tint(60) },
     // The kit's link pads its content and greys on hover and focus; this
     // card sets its own padding, the picture's inset, and keeps its own
     // ground, under the same conditions.
@@ -230,10 +235,8 @@ const styles = {
     height: "9rem",
     overflow: "hidden",
     // Inset in the card and rounded with it, as every picture card is (framed-card.tsx).
-    borderRadius: `calc(${radius["2xl"]} - ${spacing[2]})`,
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: theme.border,
+    // A small window on the field, with the drawing on pane in front of it.
+    borderRadius: "0.75rem",
     backgroundColor: theme.background,
   }),
   // The destination's landscape, softened so the illustration on it reads.
@@ -244,7 +247,7 @@ const styles = {
     width: "100%",
     height: "100%",
     objectFit: "cover",
-    filter: "saturate(0.9)",
+    display: "block",
     scale: { base: "1.02", ":is([data-featured]:hover *)": "1.06" },
     transitionProperty: "scale",
     transitionDuration: duration[300],
@@ -254,7 +257,7 @@ const styles = {
     position: "absolute",
     inset: 0,
     zIndex: -1,
-    backgroundImage: `linear-gradient(to bottom, color-mix(in oklab, ${theme.background} 10%, transparent), color-mix(in oklab, ${theme.background} 38%, transparent))`,
+    display: "none",
   }),
   artScene: css({
     translate: { base: "0 0", ":is([data-featured]:hover *)": "0 -3px" },
@@ -306,6 +309,11 @@ const styles = {
     backgroundColor: { "*": null, base: "transparent" },
   }),
   glyphSoon: css({ opacity: 0.55 }),
+  // The sheet's name in the page's own face, as every heading is.
+  sheetTitle: css({
+    fontFamily: fontFamily.heading,
+    letterSpacing: "-0.01em",
+  }),
   rowText: css({ display: "grid", minWidth: 0 }),
   rowTitle: css({
     fontSize: fontSize.sm,
@@ -358,13 +366,16 @@ const styles = {
   mobileGroup: css({ display: "grid", gap: spacing[1] }),
 }
 
-/** A destination's glyph, in the hue of the scene it stands in. */
-function Glyph({ link }: { link: NavLinkItem }) {
+/**
+ * A destination's glyph in the framed tile the menu has always had (a card inset in its tile),
+ * the glyph in a colour of its own, so a column of them varies.
+ */
+function RowGlyph({ link }: { link: NavLinkItem }) {
   return (
     <IconTile
       icon={link.icon}
       sx={[
-        accents[SCENES[link.scene].hue],
+        ink[nameOf(link.title)],
         link.href === undefined && styles.glyphSoon,
       ]}
     />
@@ -376,7 +387,7 @@ function RowBody({ link, wrap }: { link: NavLinkItem; wrap?: boolean }) {
   const soon = link.href === undefined
   return (
     <>
-      <Glyph link={link} />
+      <RowGlyph link={link} />
       <span sx={styles.rowText}>
         <span sx={[styles.rowTitle, soon && styles.titleSoon]}>
           {link.title}
@@ -416,14 +427,7 @@ function FeaturedCard({ item }: { item: Featured }) {
       data-featured=""
     >
       <span sx={styles.art} aria-hidden="true">
-        <img
-          src={sceneImage(item.scene, 800)}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          style={{ objectPosition: SCENES[item.scene].position }}
-          sx={styles.artPhoto}
-        />
+        <Field of={item.scene} sx={styles.artPhoto} />
         <span sx={styles.artVeil} />
         <span sx={styles.artScene}>
           <MenuArt kind={item.art} />
@@ -514,6 +518,9 @@ function DesktopNav() {
       />
       <NavigationMenu
         popupSx={styles.glass}
+        // Time to cross the gap from a trigger to its panel: Kirana Primitives closes 50ms after the
+        // pointer leaves, with no safe area towards the popup as Base UI keeps (PF-126).
+        closeDelay={300}
         value={open}
         onValueChange={(value) => setOpen((value as string | null) ?? null)}
       >
@@ -552,7 +559,7 @@ function MobileNav() {
       </SheetTrigger>
       <SheetContent side="right" sx={styles.sheet}>
         <SheetHeader>
-          <SheetTitle>Menu</SheetTitle>
+          <SheetTitle sx={styles.sheetTitle}>Menu</SheetTitle>
         </SheetHeader>
         <nav sx={styles.mobileGroups} onClick={() => setOpen(false)}>
           {MENUS.map((menu) => (
@@ -633,7 +640,7 @@ export function SiteHeader() {
           {...styleProps(styles.brand)}
         >
           {/* The petal K in one colour (the gradients are not final), beside the name. */}
-          <KiranaMark variant="solid" title={null} sx={styles.logo} />
+          <KiranaMark variant="blue" title={null} sx={styles.logo} />
           <Wordmark />
         </Link>
         <DesktopNav />

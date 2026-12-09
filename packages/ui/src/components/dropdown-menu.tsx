@@ -1,26 +1,44 @@
-import { css, props as styleProps } from "@kirana-style/core"
-import { Menu as MenuPrimitive } from "@base-ui/react/menu"
+"use client"
+
+import * as React from "react"
+
+import { Menu as MenuPrimitive } from "@kirana-ui/react/menu"
+import { props as styleProps } from "@kirana-style/core"
+
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { dropdownMenu } from "./dropdown-menu.styles"
+import {
+  menuCheckableRowPadding,
+  menuIndicator,
+  menuLabel,
+  menuLabelWeight,
+  menuPositioner,
+  menuRowBase,
+  menuRowDestructive,
+  menuRowPadding,
+  menuSeparator,
+  menuShortcut,
+  menuSurface,
+} from "./menu.styles"
+import { popupMotion } from "./overlay.styles"
+import { HugeiconsIcon } from "@hugeicons/react"
 import { ArrowRight01Icon, Tick02Icon } from "@hugeicons/core-free-icons"
 
-import type { Sx } from "../lib/sx"
-import { menuItem, menuStyles } from "../recipes/menu"
-import { overlayStyles } from "../recipes/overlay"
-import { Icon } from "../primitives/icon"
-import { dropdownMenuContentMarker } from "../theme/markers"
-
-const styles = {
-  chevron: css({ marginInlineStart: "auto" }),
-}
-
-function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
+function DropdownMenu({
+  ...props
+}: React.ComponentProps<typeof MenuPrimitive.Root>) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />
 }
 
-function DropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
+function DropdownMenuPortal({
+  ...props
+}: React.ComponentProps<typeof MenuPrimitive.Portal>) {
   return <MenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />
 }
 
-function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
+function DropdownMenuTrigger({
+  ...props
+}: React.ComponentProps<typeof MenuPrimitive.Trigger>) {
   return <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />
 }
 
@@ -30,17 +48,12 @@ function DropdownMenuContent({
   side = "bottom",
   sideOffset = 4,
   sx,
-  submenu,
   ...props
-}: Omit<MenuPrimitive.Popup.Props, "className"> &
+}: Omit<React.ComponentProps<typeof MenuPrimitive.Popup>, "className"> &
   Pick<
-    MenuPrimitive.Positioner.Props,
+    React.ComponentProps<typeof MenuPrimitive.Positioner>,
     "align" | "alignOffset" | "side" | "sideOffset"
-  > & {
-    /** Sizes to its own content instead of matching the anchor's width. */
-    submenu?: boolean
-    sx?: Sx
-  }) {
+  > & { sx?: Sx }) {
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Positioner
@@ -48,26 +61,21 @@ function DropdownMenuContent({
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
-        {...styleProps(menuStyles.positioner)}
+        {...styleProps(menuPositioner)}
       >
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           {...props}
-          {...styleProps(
-            dropdownMenuContentMarker.anchor,
-            overlayStyles.popup,
-            menuStyles.content,
-            menuStyles.glass,
-            submenu ? menuStyles.submenu : menuStyles.anchored,
-            sx
-          )}
+          {...styleProps(popupMotion, menuSurface, dropdownMenu.content, sx)}
         />
       </MenuPrimitive.Positioner>
     </MenuPrimitive.Portal>
   )
 }
 
-function DropdownMenuGroup({ ...props }: MenuPrimitive.Group.Props) {
+function DropdownMenuGroup({
+  ...props
+}: React.ComponentProps<typeof MenuPrimitive.Group>) {
   return <MenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />
 }
 
@@ -75,7 +83,7 @@ function DropdownMenuLabel({
   sx,
   inset,
   ...props
-}: Omit<MenuPrimitive.GroupLabel.Props, "className"> & {
+}: Omit<React.ComponentProps<typeof MenuPrimitive.GroupLabel>, "className"> & {
   inset?: boolean
   sx?: Sx
 }) {
@@ -84,7 +92,7 @@ function DropdownMenuLabel({
       data-slot="dropdown-menu-label"
       data-inset={inset}
       {...props}
-      {...styleProps(menuStyles.label, inset && menuStyles.labelInset, sx)}
+      {...styleProps(menuLabel, menuLabelWeight, sx)}
     />
   )
 }
@@ -94,7 +102,7 @@ function DropdownMenuItem({
   inset,
   variant = "default",
   ...props
-}: Omit<MenuPrimitive.Item.Props, "className"> & {
+}: Omit<React.ComponentProps<typeof MenuPrimitive.Item>, "className"> & {
   inset?: boolean
   variant?: "default" | "destructive"
   sx?: Sx
@@ -106,15 +114,18 @@ function DropdownMenuItem({
       data-variant={variant}
       {...props}
       {...styleProps(
-        ...menuItem({ variant }),
-        inset && menuStyles.itemInset,
+        menuRowBase,
+        menuRowPadding,
+        variant === "destructive" && menuRowDestructive,
         sx
       )}
     />
   )
 }
 
-function DropdownMenuSub({ ...props }: MenuPrimitive.SubmenuRoot.Props) {
+function DropdownMenuSub({
+  ...props
+}: React.ComponentProps<typeof MenuPrimitive.SubmenuRoot>) {
   return <MenuPrimitive.SubmenuRoot data-slot="dropdown-menu-sub" {...props} />
 }
 
@@ -123,7 +134,10 @@ function DropdownMenuSubTrigger({
   inset,
   children,
   ...props
-}: Omit<MenuPrimitive.SubmenuTrigger.Props, "className"> & {
+}: Omit<
+  React.ComponentProps<typeof MenuPrimitive.SubmenuTrigger>,
+  "className"
+> & {
   inset?: boolean
   sx?: Sx
 }) {
@@ -132,14 +146,14 @@ function DropdownMenuSubTrigger({
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
       {...props}
-      {...styleProps(
-        ...menuItem({ variant: "default" }),
-        inset && menuStyles.itemInset,
-        sx
-      )}
+      {...styleProps(menuRowBase, menuRowPadding, dropdownMenu.subTrigger, sx)}
     >
       {children}
-      <Icon icon={ArrowRight01Icon} strokeWidth={2} sx={styles.chevron} />
+      <HugeiconsIcon
+        icon={ArrowRight01Icon}
+        strokeWidth={2}
+        {...styleProps(dropdownMenu.subTriggerIcon)}
+      />
     </MenuPrimitive.SubmenuTrigger>
   )
 }
@@ -149,17 +163,18 @@ function DropdownMenuSubContent({
   alignOffset = -3,
   side = "inline-end",
   sideOffset = 0,
+  sx,
   ...props
 }: React.ComponentProps<typeof DropdownMenuContent>) {
   return (
     <DropdownMenuContent
       data-slot="dropdown-menu-sub-content"
-      submenu
       align={align}
       alignOffset={alignOffset}
       side={side}
       sideOffset={sideOffset}
       {...props}
+      sx={[dropdownMenu.subContent, sx]}
     />
   )
 }
@@ -167,10 +182,12 @@ function DropdownMenuSubContent({
 function DropdownMenuCheckboxItem({
   sx,
   children,
-  checked,
   inset,
   ...props
-}: Omit<MenuPrimitive.CheckboxItem.Props, "className"> & {
+}: Omit<
+  React.ComponentProps<typeof MenuPrimitive.CheckboxItem>,
+  "className"
+> & {
   inset?: boolean
   sx?: Sx
 }) {
@@ -178,21 +195,15 @@ function DropdownMenuCheckboxItem({
     <MenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset}
-      checked={checked}
       {...props}
-      {...styleProps(
-        ...menuItem({ variant: "default" }),
-        menuStyles.itemCheckable,
-        inset && menuStyles.itemInset,
-        sx
-      )}
+      {...styleProps(menuRowBase, menuCheckableRowPadding, sx)}
     >
       <span
         data-slot="dropdown-menu-checkbox-item-indicator"
-        sx={menuStyles.indicator}
+        sx={menuIndicator}
       >
         <MenuPrimitive.CheckboxItemIndicator>
-          <Icon icon={Tick02Icon} strokeWidth={2} />
+          <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} />
         </MenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
@@ -200,9 +211,11 @@ function DropdownMenuCheckboxItem({
   )
 }
 
-function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
+function DropdownMenuRadioGroup<Value = unknown>({
+  ...props
+}: React.ComponentProps<typeof MenuPrimitive.RadioGroup<Value>>) {
   return (
-    <MenuPrimitive.RadioGroup
+    <MenuPrimitive.RadioGroup<Value>
       data-slot="dropdown-menu-radio-group"
       {...props}
     />
@@ -214,7 +227,7 @@ function DropdownMenuRadioItem({
   children,
   inset,
   ...props
-}: Omit<MenuPrimitive.RadioItem.Props, "className"> & {
+}: Omit<React.ComponentProps<typeof MenuPrimitive.RadioItem>, "className"> & {
   inset?: boolean
   sx?: Sx
 }) {
@@ -223,19 +236,11 @@ function DropdownMenuRadioItem({
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
       {...props}
-      {...styleProps(
-        ...menuItem({ variant: "default" }),
-        menuStyles.itemCheckable,
-        inset && menuStyles.itemInset,
-        sx
-      )}
+      {...styleProps(menuRowBase, menuCheckableRowPadding, sx)}
     >
-      <span
-        data-slot="dropdown-menu-radio-item-indicator"
-        sx={menuStyles.indicator}
-      >
+      <span data-slot="dropdown-menu-radio-item-indicator" sx={menuIndicator}>
         <MenuPrimitive.RadioItemIndicator>
-          <Icon icon={Tick02Icon} strokeWidth={2} />
+          <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} />
         </MenuPrimitive.RadioItemIndicator>
       </span>
       {children}
@@ -246,12 +251,14 @@ function DropdownMenuRadioItem({
 function DropdownMenuSeparator({
   sx,
   ...props
-}: Omit<MenuPrimitive.Separator.Props, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<typeof MenuPrimitive.Separator>, "className"> & {
+  sx?: Sx
+}) {
   return (
     <MenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
       {...props}
-      {...styleProps(menuStyles.separator, sx)}
+      {...styleProps(menuSeparator, sx)}
     />
   )
 }
@@ -264,25 +271,25 @@ function DropdownMenuShortcut({
     <span
       data-slot="dropdown-menu-shortcut"
       {...props}
-      sx={[menuStyles.shortcut, sx]}
+      sx={[menuShortcut, sx]}
     />
   )
 }
 
 export {
   DropdownMenu,
-  DropdownMenuPortal,
-  DropdownMenuTrigger,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
-  DropdownMenuLabel,
   DropdownMenuItem,
-  DropdownMenuCheckboxItem,
+  DropdownMenuLabel,
+  DropdownMenuPortal,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuSub,
-  DropdownMenuSubTrigger,
   DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
 }

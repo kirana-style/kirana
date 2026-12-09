@@ -1,6 +1,6 @@
 /**
- * The surfaces around the compiler (the CLI, agents, editors, lint), each a framed card with a
- * small line drawing.
+ * The surfaces around the compiler (the CLI, agents, editors, lint): a picture card each, the
+ * drawing on a field of its own colourway.
  */
 import { css } from "@kirana-style/core"
 import {
@@ -14,14 +14,11 @@ import {
 } from "@hugeicons/core-free-icons"
 import { SVGL } from "@/generated/svgl-icons.gen"
 
-import type { AccentName } from "@workspace/docs-ui/accent.ts"
-import { theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
-import { fontSize } from "@workspace/ui/tokens/typography"
+import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 
-import { DocsLink } from "@/components/docs-link"
-import { framed } from "@/components/site/framed-card"
+import { PictureCard } from "@/components/bloom/picture-card"
+import { PillLinks } from "@/components/site/illustrated-card"
 import {
   At,
   Card,
@@ -29,215 +26,222 @@ import {
   Pill,
   Row,
   Scene,
-  Stage,
   T,
   Tag,
   Tile,
 } from "@/components/site/visuals"
 
-import { frame } from "@/components/home/frame"
-
 const styles = {
+  editor: css({
+    display: "grid",
+    gridTemplateColumns: "auto auto",
+    alignItems: "center",
+    gap: spacing[5],
+  }),
+  editors: css({ display: "grid", gap: spacing[4] }),
+  file: css({ position: "relative", paddingBlockEnd: "1.75rem" }),
+  server: css({
+    position: "absolute",
+    insetInlineEnd: "-1.25rem",
+    insetBlockEnd: 0,
+  }),
   grid: css({
     display: "grid",
-    gap: spacing[4],
+    gap: { base: spacing[3], [breakpoint.md]: spacing[4] },
     gridTemplateColumns: {
       base: "minmax(0, 1fr)",
       [breakpoint.md]: "repeat(2, minmax(0, 1fr))",
     },
   }),
-  card: css({ textDecorationLine: "none", color: theme.foreground }),
-  art: css({ height: "13rem" }),
-  copy: css({
-    display: "grid",
-    gap: spacing[2],
-    alignContent: "start",
-    padding: spacing[5],
-  }),
-  titleRow: css({
-    display: "flex",
-    alignItems: "center",
-    gap: spacing[2],
-  }),
-  text: css({ fontSize: fontSize.sm, lineHeight: "1.65" }),
 }
 
-export function CliArt() {
+function CliArt() {
   return (
-    <Stage>
-      <Card title="~/app" icon={CommandLineIcon} width={290} glow>
-        <Row flat typed={0}>
-          <T tone="prompt">$</T>
-          <T tone="strong">kirana-style check src</T>
-        </Row>
-        <Row flat typed={1}>
-          <T tone="danger">× KRN1401</T>
-          <T>relation-without-anchor</T>
-        </Row>
-        <Row flat typed={2}>
-          <T tone="muted">{"  (src/menu.tsx)"}</T>
-        </Row>
-        <Row flat typed={3}>
-          <T tone="prompt">help:</T>
-          <T tone="muted">apply relation.anchor</T>
-        </Row>
-        <Row flat typed={4}>
-          <T tone="muted">1 diagnostic(s), 1 error(s)</T>
-        </Row>
-        <Row flat typed={5}>
-          <T tone="prompt">$</T>
-          <Caret />
-        </Row>
-      </Card>
-    </Stage>
+    <Card title="~/app" icon={CommandLineIcon} width={290}>
+      <Row flat typed={0}>
+        <T tone="prompt">$</T>
+        <T tone="strong">kirana-style check src</T>
+      </Row>
+      <Row flat typed={1}>
+        <T tone="danger">× KRN1401</T>
+        <T>relation-without-anchor</T>
+      </Row>
+      <Row flat typed={2}>
+        <T tone="muted">{"  (src/menu.tsx)"}</T>
+      </Row>
+      <Row flat typed={3}>
+        <T tone="prompt">help:</T>
+        <T tone="muted">apply relation.anchor</T>
+      </Row>
+      <Row flat typed={4}>
+        <T tone="muted">1 diagnostic(s), 1 error(s)</T>
+      </Row>
+      <Row flat typed={5}>
+        <T tone="prompt">$</T>
+        <Caret />
+      </Row>
+    </Card>
   )
 }
 
-export function LlmArt() {
-  // Two sources on the left (the docs as text, and the skills an agent installs) and three
-  // readers on the right, every reader joined to both.
+function LlmArt() {
+  // Two sources on the left (the docs as text, and the skills an agent installs) join in one
+  // line, which parts again for the three readers: no line crosses another.
+  const sources = [51, 122]
   const readers = [31, 85, 139]
-  const wires = [51, 122].flatMap((from) =>
-    readers.map((y) => `M 70 ${from} C 130 ${from}, 140 ${y}, 200 ${y}`)
-  )
   return (
-    <Stage>
-      <Scene width={320} height={170} wires={wires.slice(1)} live={[wires[0]!]}>
-        <At x={14} y={30}>
-          <Tile
-            icon={FileScriptIcon}
-            variant="accent"
-            size={44}
-            caption="llms.txt"
-          />
-        </At>
-        <At x={14} y={72}>
-          <Tile icon={SparklesIcon} size={44} caption="skills" />
-        </At>
-        <At x={70} y={18}>
-          <Tile icon={ChatGptIcon} caption="ChatGPT" captionAt="end" />
-        </At>
-        <At x={70} y={50}>
-          <Tile brand={SVGL.claude} caption="Claude" captionAt="end" />
-        </At>
-        <At x={70} y={82}>
-          <Tile icon={RoboticIcon} caption="your agent" captionAt="end" />
-        </At>
-      </Scene>
-    </Stage>
+    <Scene
+      width={320}
+      height={170}
+      wires={[
+        ...sources.map((y) => `M 70 ${y} C 104 ${y}, 104 85, 136 85`),
+        ...readers.map((y) => `M 136 85 C 170 85, 170 ${y}, 200 ${y}`),
+      ]}
+    >
+      <At x={14} y={30}>
+        <Tile
+          icon={FileScriptIcon}
+          variant="accent"
+          size={44}
+          caption="llms.txt"
+        />
+      </At>
+      <At x={14} y={72}>
+        <Tile icon={SparklesIcon} size={44} caption="skills" />
+      </At>
+      <At x={70} y={18}>
+        <Tile icon={ChatGptIcon} caption="ChatGPT" captionAt="end" />
+      </At>
+      <At x={70} y={50}>
+        <Tile brand={SVGL.claude} caption="Claude" captionAt="end" />
+      </At>
+      <At x={70} y={82}>
+        <Tile icon={RoboticIcon} caption="your agent" captionAt="end" />
+      </At>
+    </Scene>
   )
 }
 
-export function EditorArt() {
+function EditorArt() {
+  // The editors the language server has an extension for, and the file as one of them shows it:
+  // the summary after its `sx` lit, the server's name on the window's corner.
   return (
-    <Stage>
-      <Scene width={300} height={180} iso>
-        <At x={56} y={42}>
-          <Card title="menu.tsx" icon={FileCodeIcon} width={220}>
-            <Row flat>
-              <T tone="muted">{"<ul sx={menu} />"}</T>
-            </Row>
-            <Row flat lit>
-              <T tone="info">grid · gap 4px · p 4px</T>
-            </Row>
-            <Row flat>
-              <T tone="muted">rotate: {"{"}</T>
-            </Row>
-            <Row flat>
-              <T>{"  [menu.within(open)]: "}</T>
-              <T tone="info">"180deg"</T>
-            </Row>
-          </Card>
-        </At>
-        <At x={60} y={86}>
-          <Pill mono>
+    <div sx={styles.editor}>
+      <div sx={styles.editors}>
+        <Tile brand={SVGL.vscode} size={36} />
+        <Tile brand={SVGL.zed} size={36} />
+      </div>
+      <div sx={styles.file}>
+        <Card title="menu.tsx" icon={FileCodeIcon} width={236}>
+          <Row flat>
+            <T tone="muted">{"<ul sx={menu} />"}</T>
+          </Row>
+          <Row flat lit>
+            <T tone="info">grid · gap 4px · p 4px</T>
+          </Row>
+          <Row flat>
+            <T tone="muted">rotate: {"{"}</T>
+          </Row>
+          <Row flat>
+            <T>{"  [menu.within(open)]: "}</T>
+            <T tone="info">"180deg"</T>
+          </Row>
+        </Card>
+        <span sx={styles.server}>
+          <Pill mono active>
             <Tag tone="success" icon={Tick02Icon} />
             kirana-style lsp
           </Pill>
-        </At>
-        <At x={9} y={24}>
-          <Tile brand={SVGL.vscode} size={36} />
-        </At>
-        <At x={9} y={60}>
-          <Tile brand={SVGL.zed} size={36} />
-        </At>
-      </Scene>
-    </Stage>
+        </span>
+      </div>
+    </div>
   )
 }
 
-export function LintArt() {
-  // Oxlint, ESLint and Biome run the same rules over the same files.
-  const linters = [22, 82, 141]
-  const wires = [37, 93, 149].flatMap((y) =>
-    linters.map((from) => `M 56 ${from} C 106 ${from}, 120 ${y}, 150 ${y}`)
-  )
+function LintArt() {
+  // Oxlint, ESLint and Biome run one set of rules: three lines in, to the rules, and three out
+  // to the files, none crossing another.
+  const linters = [26, 87, 149]
+  const files = [37, 93, 149]
   return (
-    <Stage>
-      <Scene width={320} height={186} wires={wires} dashed>
-        <At x={11} y={12}>
-          <Tile brand={SVGL.oxc} size={32} caption="Oxlint" />
-        </At>
-        <At x={11} y={44}>
-          <Tile brand={SVGL.eslint} size={32} caption="ESLint" />
-        </At>
-        <At x={11} y={76}>
-          <Tile brand={SVGL.biome} size={32} caption="Biome" />
-        </At>
-        <At x={66} y={20}>
-          <Pill mono>
-            <Tag tone="success" icon={Tick02Icon} />
-            button.tsx
-          </Pill>
-        </At>
-        <At x={66} y={50}>
-          <Pill mono active>
-            <Tag tone="danger">1</Tag>
-            menu.tsx
-          </Pill>
-        </At>
-        <At x={66} y={80}>
-          <Pill mono>
-            <Tag tone="success" icon={Tick02Icon} />
-            card.tsx
-          </Pill>
-        </At>
-      </Scene>
-    </Stage>
+    <Scene
+      width={340}
+      height={186}
+      wires={[
+        ...linters.map((y) => `M 52 ${y} C 96 ${y}, 96 93, 134 93`),
+        ...files.map((y) => `M 178 93 C 204 93, 198 ${y}, 222 ${y}`),
+      ]}
+    >
+      <At x={10} y={14}>
+        <Tile brand={SVGL.oxc} size={32} caption="Oxlint" />
+      </At>
+      <At x={10} y={47}>
+        <Tile brand={SVGL.eslint} size={32} caption="ESLint" />
+      </At>
+      <At x={10} y={80}>
+        <Tile brand={SVGL.biome} size={32} caption="Biome" />
+      </At>
+      <At x={46} y={50}>
+        <Tile mark size={42} variant="accent" />
+      </At>
+      <At x={80} y={20}>
+        <Pill mono>
+          <Tag tone="success" icon={Tick02Icon} />
+          button.tsx
+        </Pill>
+      </At>
+      <At x={80} y={50}>
+        <Pill mono active>
+          <Tag tone="danger">1</Tag>
+          menu.tsx
+        </Pill>
+      </At>
+      <At x={80} y={80}>
+        <Pill mono>
+          <Tag tone="success" icon={Tick02Icon} />
+          card.tsx
+        </Pill>
+      </At>
+    </Scene>
   )
 }
 
 const ITEMS: {
   title: string
-  accent: AccentName
+  note: string
+  way: Colourway
   text: string
   href: string
   art: () => React.ReactNode
 }[] = [
   {
     title: "The CLI",
-    accent: "crater",
+    note: "kirana-style",
+    way: "azure",
     text: "kirana-style init sets a project up and doctor checks it; build and dev compile a tree; check, analyze, export and trace report every diagnostic (as GitHub annotations in CI), size the stylesheet, describe the design system and ask which declaration wins a property and why; migrate and ui bring in styles and components.",
     href: "/docs/tooling/cli",
     art: CliArt,
   },
   {
     title: "Language models and agents",
-    accent: "ochre",
+    note: "llms.txt",
+    way: "ember",
     text: "Agent skills for writing Kirana, building a design system on it and migrating to it, installed with npx skills add; llms.txt, llms-full.txt and a markdown twin of every page, with Copy page and Open in ChatGPT or Claude.",
     href: "/docs/project/llms",
     art: LlmArt,
   },
   {
     title: "Editors",
-    accent: "crater",
+    note: "lsp",
+    way: "orchid",
     text: "kirana-style lsp with VS Code and Zed extensions: the CSS on hover, swatches, a summary after every sx, completion and diagnostics as you type.",
     href: "/docs/tooling/editor",
     art: EditorArt,
   },
   {
     title: "Lint",
-    accent: "crater",
+    note: "three linters",
+    way: "lagoon",
     text: "@kirana-style/eslint-plugin under Oxlint or ESLint with identical results, and @kirana-style/biome-plugin under Biome: the compiler's diagnostics and the overrides that silently lose.",
     href: "/docs/tooling/lint",
     art: LintArt,
@@ -248,22 +252,18 @@ const ITEMS: {
 export function Tools() {
   return (
     <div sx={styles.grid}>
-      {ITEMS.map((item) => (
-        <DocsLink
+      {ITEMS.map((item, index) => (
+        <PictureCard
           key={item.title}
-          href={item.href}
-          sx={[framed.card, styles.card]}
+          way={item.way}
+          art={<item.art />}
+          number={String(index + 1).padStart(2, "0")}
+          title={item.title}
+          note={item.note}
+          text={item.text}
         >
-          <div sx={[framed.picture, styles.art]}>
-            <item.art />
-          </div>
-          <div sx={styles.copy}>
-            <div sx={styles.titleRow}>
-              <span sx={frame.cardTitle}>{item.title}</span>
-            </div>
-            <p sx={[frame.cardText, styles.text]}>{item.text}</p>
-          </div>
-        </DocsLink>
+          <PillLinks links={[{ title: "Read the docs", href: item.href }]} />
+        </PictureCard>
       ))}
     </div>
   )

@@ -5,11 +5,10 @@
     "jsx": "react-jsx",
     "module": "ESNext",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["vite/client"],
+    "types": ["vite/client", "@kirana-style/core/react"],
     "paths": {
       "@/*": ["./src/*"],
       "@workspace/ui/*": ["../../packages/ui/src/*"],
-      "@workspace/shell/*": ["../../packages/shell/src/*"],
       "@workspace/docs-core/*": ["../../packages/docs-core/src/*"],
       "@workspace/docs-ui/*": ["../../packages/docs-ui/src/*"]
     },

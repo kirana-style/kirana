@@ -2,8 +2,9 @@
  * Fails when a colour pair the site sets text in falls below WCAG AA.
  *
  * The tokens are Kirana `defineTokens` groups, which only exist once compiled, so this reads their
- * source: every `light-dark(oklch(…), oklch(…))` pair in the theme (`packages/ui`) and in the scene
- * hues (`packages/docs-ui/src/accent.ts`). Each pair is measured in both schemes:
+ * source: every `light-dark(oklch(…), oklch(…))` pair in the theme (Kirana UI's neutral theme in
+ * `packages/ui/src/lib/kirana/neutral.ts`, under the page's own colours in `kit/bloom.ts`) and in
+ * the scene hues (`packages/docs-ui/src/accent.ts`). Each pair is measured in both schemes:
  *
  *   text        foreground and muted text on the background, a card and a muted surface   4.5 : 1
  *   hues        every scene hue as text on the same three surfaces                         4.5 : 1
@@ -79,7 +80,20 @@ function contrast(a: Colour, b: Colour): number {
   return (x! + 0.05) / (y! + 0.05)
 }
 
-const theme = await pairs("packages/ui/src/theme/semantic.ts")
+// Kirana UI's neutral theme, under the page's own colours: Bloom's `tone`, which its `defineTheme`
+// puts in the theme's tokens (`key: tone.name`).
+const theme = await pairs("packages/ui/src/lib/kirana/neutral.ts")
+{
+  const file = "packages/docs-ui/src/kit/bloom.ts"
+  const tones = await pairs(file)
+  const source = await readFile(join(repository, file), "utf8")
+  const body = /defineTheme\(theme, \{([^}]*)\}\)/.exec(source)?.[1]
+  if (!body) throw new Error(`No defineTheme(theme, …) in ${file}`)
+  for (const m of body.matchAll(/(\w+): tone\.(\w+)/g)) {
+    const pair = tones.get(m[2]!)
+    if (pair) theme.set(m[1]!, pair)
+  }
+}
 const hues = await pairs("packages/docs-ui/src/accent.ts")
 
 const need = (name: string, from: Map<string, Pair>) => {
@@ -124,7 +138,11 @@ for (const [name, hue] of hues) {
   })
 }
 
-/** One palette object's colours in `editor-window.tsx`: `name: "oklch(l c h)"` or `"#rrggbb"`. */
+/**
+ * One palette object's colours in `editor-window.tsx`: `name: "oklch(l c h)"`, `"oklch(l c h / a)"`
+ * or `"#rrggbb"`. A translucent surface (the bar's 4 % of white) is measured composited over the
+ * pane's `background`; the background itself is taken as opaque.
+ */
 async function palette(name: string): Promise<Map<string, Colour>> {
   const source = await readFile(
     join(repository, "apps/docs/src/components/site/editor-window.tsx"),
@@ -133,11 +151,36 @@ async function palette(name: string): Promise<Map<string, Colour>> {
   const body = new RegExp(`const ${name} = \\{([^}]*)\\}`).exec(source)?.[1]
   if (!body) throw new Error(`No palette ${name} in editor-window.tsx`)
   const found = new Map<string, Colour>()
+  const alphas = new Map<string, number>()
   for (const m of body.matchAll(
-    /(\w+): "(?:oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)|(#[0-9a-f]{6}))"/g
-  ))
-    found.set(m[1]!, m[5] ?? [Number(m[2]), Number(m[3]), Number(m[4])])
+    /(\w+): "(?:oklch\(([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+)(%?))?\)|(#[0-9a-f]{6}))"/g
+  )) {
+    found.set(m[1]!, m[7] ?? [Number(m[2]), Number(m[3]), Number(m[4])])
+    if (m[5]) alphas.set(m[1]!, Number(m[5]) / (m[6] ? 100 : 1))
+  }
+  const base = found.get("background")
+  for (const [key, alpha] of alphas)
+    if (key !== "background" && base)
+      found.set(key, over(found.get(key)!, alpha, base))
   return found
+}
+
+/** `colour` at `alpha` over `base`, mixed as a browser composites, in encoded sRGB: `#rrggbb`. */
+function over(colour: Colour, alpha: number, base: Colour): string {
+  const encode = (v: number) =>
+    v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055
+  const srgb = (c: Colour) =>
+    (typeof c === "string" ? linearHex(c) : linear(c)).map(encode)
+  const [a, b] = [srgb(colour), srgb(base)]
+  return `#${a
+    .map((v, i) =>
+      Math.round(
+        Math.min(1, Math.max(0, alpha * v + (1 - alpha) * b[i]!)) * 255
+      )
+        .toString(16)
+        .padStart(2, "0")
+    )
+    .join("")}`
 }
 
 const panes: { what: string; fg: Colour; bg: Colour }[] = []

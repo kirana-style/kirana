@@ -1,35 +1,13 @@
-import { css } from "@kirana-style/core"
+import * as React from "react"
 
-import type { Sx } from "../lib/sx"
-import { controlStyles } from "../recipes/control"
-import { breakpoint } from "../tokens/breakpoints"
-import { spacing } from "../tokens/spacing"
-import { fontSize, lineHeight } from "../tokens/typography"
-
-const styles = {
-  root: css({
-    display: "flex",
-    // Grows with its content instead of scrolling.
-    fieldSizing: "content",
-    minHeight: spacing[16],
-    paddingInline: spacing["2.5"],
-    paddingBlock: spacing[2],
-    fontSize: { base: fontSize.base, [breakpoint.md]: fontSize.sm },
-    lineHeight: { base: lineHeight.base, [breakpoint.md]: lineHeight.sm },
-  }),
-}
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { textarea } from "./textarea.styles"
 
 function Textarea({
   sx,
   ...props
 }: Omit<React.ComponentProps<"textarea">, "className"> & { sx?: Sx }) {
-  return (
-    <textarea
-      data-slot="textarea"
-      {...props}
-      sx={[controlStyles.field, controlStyles.placeholder, styles.root, sx]}
-    />
-  )
+  return <textarea data-slot="textarea" {...props} sx={[textarea, sx]} />
 }
 
 export { Textarea }

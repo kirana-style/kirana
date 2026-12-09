@@ -1,106 +1,53 @@
-import { css, props as styleProps } from "@kirana-style/core"
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
+"use client"
+
+import * as React from "react"
+
+import { Dialog as DialogPrimitive } from "@kirana-ui/react/dialog"
+import { props as styleProps } from "@kirana-style/core"
+
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
+import { dialog } from "./dialog.styles"
+import { backdropMotion, modalMotion } from "./overlay.styles"
+import { visuallyHidden } from "./visually-hidden.styles"
+import { Button } from "./button"
+import { HugeiconsIcon } from "@hugeicons/react"
 import { Cancel01Icon } from "@hugeicons/core-free-icons"
 
-import type { Sx } from "../lib/sx"
-import { overlayStyles } from "../recipes/overlay"
-import { Button } from "./button"
-import { Icon } from "../primitives/icon"
-import { VisuallyHidden } from "../primitives/visually-hidden"
-import { dialogContentMarker } from "../theme/markers"
-import { alpha, radius, theme } from "../theme/semantic"
-import { blur } from "../tokens/blur"
-import { breakpoint } from "../tokens/breakpoints"
-import { spacing } from "../tokens/spacing"
-import { fontSize, fontWeight, lineHeight } from "../tokens/typography"
-import { zIndex } from "../tokens/z-index"
-
-const styles = {
-  overlay: css({
-    position: "fixed",
-    inset: 0,
-    isolation: "isolate",
-    zIndex: zIndex.overlay,
-    backgroundColor: "rgb(0 0 0 / 0.1)",
-    backdropFilter: {
-      "@supports (backdrop-filter: blur(1px))": `blur(${blur.xs})`,
-    },
-  }),
-  content: css({
-    position: "fixed",
-    left: "50%",
-    top: "50%",
-    zIndex: zIndex.popover,
-    display: "grid",
-    width: "100%",
-    maxWidth: { base: "calc(100% - 2rem)", [breakpoint.sm]: "24rem" },
-    // Centred with a physical `left`: `translate` has no logical form, so a
-    // logical inset would leave it off centre in right-to-left text.
-    translate: "-50% -50%",
-    gap: spacing[4],
-    borderRadius: radius.xl,
-    backgroundColor: theme.popover,
-    padding: spacing[4],
-    fontSize: fontSize.sm,
-    lineHeight: lineHeight.sm,
-    color: theme.popoverForeground,
-    boxShadow: `0 0 0 1px ${alpha.foreground10}`,
-    outlineStyle: "none",
-  }),
-  close: css({
-    position: "absolute",
-    insetInlineEnd: spacing[2],
-    top: spacing[2],
-  }),
-  header: css({ display: "flex", flexDirection: "column", gap: spacing[2] }),
-  footer: css({
-    marginInline: `calc(${spacing[4]} * -1)`,
-    marginBottom: `calc(${spacing[4]} * -1)`,
-    display: "flex",
-    flexDirection: { base: "column-reverse", [breakpoint.sm]: "row" },
-    justifyContent: { [breakpoint.sm]: "flex-end" },
-    gap: spacing[2],
-    borderEndStartRadius: radius.xl,
-    borderEndEndRadius: radius.xl,
-    borderTopWidth: "1px",
-    borderTopStyle: "solid",
-    borderTopColor: theme.border,
-    backgroundColor: alpha.muted50,
-    padding: spacing[4],
-  }),
-  title: css({
-    fontSize: fontSize.base,
-    lineHeight: 1,
-    fontWeight: fontWeight.semibold,
-  }),
-  description: css({ fontSize: fontSize.sm, color: theme.mutedForeground }),
-}
-
-function Dialog({ ...props }: DialogPrimitive.Root.Props) {
+function Dialog({
+  ...props
+}: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
 }
 
-function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
+function DialogTrigger({
+  ...props
+}: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
 }
 
-function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
+function DialogPortal({
+  ...props
+}: React.ComponentProps<typeof DialogPrimitive.Portal>) {
   return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
 }
 
-function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
+function DialogClose({
+  ...props
+}: React.ComponentProps<typeof DialogPrimitive.Close>) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
 }
 
 function DialogOverlay({
   sx,
   ...props
-}: Omit<DialogPrimitive.Backdrop.Props, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<typeof DialogPrimitive.Backdrop>, "className"> & {
+  sx?: Sx
+}) {
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       {...props}
-      {...styleProps(overlayStyles.backdrop, styles.overlay, sx)}
+      {...styleProps(backdropMotion, dialog.overlay, sx)}
     />
   )
 }
@@ -110,7 +57,7 @@ function DialogContent({
   children,
   showCloseButton = true,
   ...props
-}: Omit<DialogPrimitive.Popup.Props, "className"> & {
+}: Omit<React.ComponentProps<typeof DialogPrimitive.Popup>, "className"> & {
   showCloseButton?: boolean
   sx?: Sx
 }) {
@@ -120,21 +67,16 @@ function DialogContent({
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         {...props}
-        {...styleProps(
-          dialogContentMarker.anchor,
-          overlayStyles.modal,
-          styles.content,
-          sx
-        )}
+        {...styleProps(modalMotion, dialog.content, sx)}
       >
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            render={<Button variant="ghost" size="icon-sm" sx={styles.close} />}
+            render={<Button variant="ghost" size="icon-sm" sx={dialog.close} />}
           >
-            <Icon icon={Cancel01Icon} strokeWidth={2} />
-            <VisuallyHidden>Close</VisuallyHidden>
+            <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+            <span sx={visuallyHidden}>Close</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>
@@ -145,7 +87,7 @@ function DialogContent({
 type El = Omit<React.ComponentProps<"div">, "className"> & { sx?: Sx }
 
 function DialogHeader({ sx, ...props }: El) {
-  return <div data-slot="dialog-header" {...props} sx={[styles.header, sx]} />
+  return <div data-slot="dialog-header" {...props} sx={[dialog.header, sx]} />
 }
 
 function DialogFooter({
@@ -155,7 +97,7 @@ function DialogFooter({
   ...props
 }: El & { showCloseButton?: boolean }) {
   return (
-    <div data-slot="dialog-footer" {...props} sx={[styles.footer, sx]}>
+    <div data-slot="dialog-footer" {...props} sx={[dialog.footer, sx]}>
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close render={<Button variant="outline" />}>
@@ -169,12 +111,14 @@ function DialogFooter({
 function DialogTitle({
   sx,
   ...props
-}: Omit<DialogPrimitive.Title.Props, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<typeof DialogPrimitive.Title>, "className"> & {
+  sx?: Sx
+}) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
       {...props}
-      {...styleProps(styles.title, sx)}
+      {...styleProps(dialog.title, sx)}
     />
   )
 }
@@ -182,12 +126,17 @@ function DialogTitle({
 function DialogDescription({
   sx,
   ...props
-}: Omit<DialogPrimitive.Description.Props, "className"> & { sx?: Sx }) {
+}: Omit<
+  React.ComponentProps<typeof DialogPrimitive.Description>,
+  "className"
+> & {
+  sx?: Sx
+}) {
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
       {...props}
-      {...styleProps(styles.description, sx)}
+      {...styleProps(dialog.description, sx)}
     />
   )
 }

@@ -6,9 +6,8 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { css } from "@kirana-style/core"
 
-import { theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -16,7 +15,8 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
+import { field, tone } from "@workspace/docs-ui/kit/bloom.ts"
 
 import { DocsLink } from "@/components/docs-link"
 import { EditorLines, EditorWindow } from "@/components/site/editor-window"
@@ -47,32 +47,6 @@ export const Route = createFileRoute("/editor")({
 })
 
 const styles = {
-  cells: css({
-    display: "grid",
-    gap: "1px",
-    backgroundColor: theme.border,
-    borderBlockWidth: "1px",
-    borderBlockStyle: "solid",
-    borderBlockColor: theme.border,
-    gridTemplateColumns: {
-      base: "minmax(0, 1fr)",
-      [breakpoint.md]: "repeat(3, minmax(0, 1fr))",
-    },
-  }),
-  cellsTwo: css({
-    gridTemplateColumns: {
-      base: "minmax(0, 1fr)",
-      [breakpoint.md]: "repeat(2, minmax(0, 1fr))",
-    },
-  }),
-  cell: css({
-    display: "grid",
-    gap: spacing[3],
-    alignContent: "start",
-    paddingBlock: { base: spacing[6], [breakpoint.md]: spacing[8] },
-    paddingInline: { base: 0, [breakpoint.md]: spacing[6] },
-    backgroundColor: theme.background,
-  }),
   kicker: css({
     fontFamily: fontFamily.mono,
     fontSize: textSize.micro,
@@ -85,7 +59,7 @@ const styles = {
     margin: 0,
     fontSize: fontSize.lg,
     lineHeight: "1.4",
-    fontWeight: fontWeight.semibold,
+    fontWeight: fontWeight.medium,
     color: theme.foreground,
   }),
   text: css({
@@ -102,24 +76,108 @@ const styles = {
     minWidth: 0,
     overflowWrap: "anywhere",
   }),
-  trade: css({ display: "grid", gap: spacing[8] }),
-  answer: css({
+
+  // The trade: the answer first, in a window, then the three ways to write a style under it, the
+  // last of them the one the window shows.
+  trade: css({
     display: "grid",
-    gap: { base: spacing[4], [breakpoint.lg]: spacing[10] },
-    alignItems: "center",
+    gap: { base: spacing[6], [breakpoint.md]: spacing[8] },
+  }),
+  window: css({
+    display: "grid",
+    justifyItems: "center",
+    paddingInline: { base: spacing[3], [breakpoint.md]: spacing[10] },
+    paddingBlock: { base: spacing[4], [breakpoint.md]: spacing[16] },
+    borderRadius: { base: "1.25rem", [breakpoint.md]: "1.75rem" },
+  }),
+  editor: css({ width: "100%", maxWidth: "60rem" }),
+  ways: css({
+    display: "grid",
+    gap: { base: spacing[8], [breakpoint.md]: spacing[6] },
+    margin: 0,
+    padding: 0,
+    listStyleType: "none",
+    gridTemplateColumns: {
+      base: "minmax(0, 1fr)",
+      [breakpoint.md]: "repeat(3, minmax(0, 1fr))",
+    },
+  }),
+  way: css({
+    display: "grid",
+    alignContent: "start",
+    gap: spacing[3],
+    paddingInline: { [breakpoint.md]: spacing[1] },
+  }),
+  wayHead: css({ display: "flex", alignItems: "baseline", gap: spacing[3] }),
+  number: css({
+    fontFamily: fontFamily.mono,
+    fontSize: "0.6875rem",
+    color: theme.mutedForeground,
+  }),
+  // The way the window shows: its label in the sky's blue.
+  here: css({ color: tone.blue }),
+
+  // The actions as an index: a number, the action's name, what it does, a row each.
+  index: css({
+    display: "grid",
+    margin: 0,
+    padding: 0,
+    listStyleType: "none",
+    borderBlockEndWidth: "1px",
+    borderBlockEndStyle: "solid",
+    borderBlockEndColor: theme.border,
+  }),
+  entry: css({
+    display: "grid",
+    alignItems: "baseline",
+    columnGap: spacing[6],
+    rowGap: spacing[1],
+    gridTemplateColumns: {
+      base: "2rem minmax(0, 1fr)",
+      [breakpoint.md]: "3rem minmax(0, 2fr) minmax(0, 3fr)",
+    },
+    paddingBlock: spacing[5],
+    borderBlockStartWidth: "1px",
+    borderBlockStartStyle: "solid",
+    borderBlockStartColor: theme.border,
+  }),
+  entryTitle: css({
+    margin: 0,
+    fontSize: fontSize.xl,
+    lineHeight: "1.35",
+    fontWeight: fontWeight.medium,
+    letterSpacing: "-0.015em",
+    color: theme.foreground,
+  }),
+  entryText: css({
+    gridColumn: { base: "2", [breakpoint.md]: "auto" },
+  }),
+
+  // Under the hood: the one figure large on the left, the two points ruled beside it.
+  hood: css({
+    display: "grid",
+    alignItems: "start",
+    gap: { base: spacing[10], [breakpoint.lg]: spacing[16] },
     gridTemplateColumns: {
       base: "minmax(0, 1fr)",
       [breakpoint.lg]: "minmax(0, 2fr) minmax(0, 3fr)",
     },
   }),
-  answerCopy: css({ display: "grid", gap: spacing[3], alignContent: "start" }),
+  figure: css({ display: "grid", gap: spacing[3], alignContent: "start" }),
   value: css({
-    fontFamily: fontFamily.numeric,
-    fontSize: { base: fontSize["3xl"], [breakpoint.md]: fontSize["4xl"] },
-    lineHeight: "1",
-    fontWeight: fontWeight.medium,
-    letterSpacing: "-0.02em",
+    fontFamily: fontFamily.sans,
+    fontSize: { base: "4.5rem", [breakpoint.md]: "7rem" },
+    lineHeight: "0.95",
+    fontWeight: fontWeight.light,
+    letterSpacing: "-0.055em",
     color: theme.foreground,
+  }),
+  figureLabel: css({
+    margin: 0,
+    maxWidth: "20rem",
+    fontSize: fontSize.base,
+    lineHeight: "1.55",
+    color: theme.mutedForeground,
   }),
   source: css({
     justifySelf: "start",
@@ -129,6 +187,20 @@ const styles = {
     letterSpacing: textTracking.micro,
     color: { base: theme.mutedForeground, ":hover": theme.foreground },
     textDecorationLine: "none",
+  }),
+  points: css({
+    display: "grid",
+    borderBlockEndWidth: "1px",
+    borderBlockEndStyle: "solid",
+    borderBlockEndColor: theme.border,
+  }),
+  point: css({
+    display: "grid",
+    gap: spacing[2],
+    paddingBlock: spacing[5],
+    borderBlockStartWidth: "1px",
+    borderBlockStartStyle: "solid",
+    borderBlockStartColor: theme.border,
   }),
   list: css({
     display: "grid",
@@ -204,9 +276,17 @@ function EditorPage() {
         lede="A class list shows what an element gets, where the element is; object styles gave that up for types. Kirana keeps the types and gives it back."
       >
         <div sx={styles.trade}>
-          <div sx={[styles.cells, styles.cellsTwo]}>
-            <div sx={styles.cell}>
-              <span sx={styles.kicker}>A class list</span>
+          <div sx={[field.base, field.orchid, styles.window]}>
+            <EditorWindow file={EDITOR_SAMPLE.file} sx={styles.editor}>
+              <EditorLines html={LINES} hints={SUMMARIES} start={FIRST + 1} />
+            </EditorWindow>
+          </div>
+          <ol sx={styles.ways}>
+            <li sx={styles.way}>
+              <span sx={styles.wayHead}>
+                <span sx={styles.number}>01</span>
+                <span sx={styles.kicker}>A class list</span>
+              </span>
               <h3 sx={styles.heading}>You see it; nothing checks it</h3>
               <div sx={styles.code}>
                 <InlineCode>{'className="grid gap-4 p-4 md:p-6"'}</InlineCode>
@@ -215,9 +295,12 @@ function EditorPage() {
                 What the element gets is on the element. A misspelled class is a
                 class that does nothing, and the build says so nowhere.
               </p>
-            </div>
-            <div sx={styles.cell}>
-              <span sx={styles.kicker}>A style object</span>
+            </li>
+            <li sx={styles.way}>
+              <span sx={styles.wayHead}>
+                <span sx={styles.number}>02</span>
+                <span sx={styles.kicker}>A style object</span>
+              </span>
               <h3 sx={styles.heading}>Checked, and somewhere else</h3>
               <div sx={styles.code}>
                 <InlineCode>{"sx={styles.card}"}</InlineCode>
@@ -226,23 +309,23 @@ function EditorPage() {
                 Typed, shared and refactored like code. To know what the element
                 gets, you leave it and read the definition, then the merge.
               </p>
-            </div>
-          </div>
-          <div sx={styles.answer}>
-            <div sx={styles.answerCopy}>
-              <span sx={styles.kicker}>Kirana in your editor</span>
+            </li>
+            <li sx={styles.way}>
+              <span sx={styles.wayHead}>
+                <span sx={styles.number}>03</span>
+                <span sx={[styles.kicker, styles.here]}>
+                  Kirana in your editor
+                </span>
+              </span>
               <h3 sx={styles.heading}>Checked, and on the line</h3>
               <p sx={styles.text}>
                 After each element, the server writes what it gets, in a class
                 list&apos;s words and coloured by kind, the breakpoint&apos;s
-                value beside the base. These two summaries are its own, for the
-                file the next chapter opens.
+                value beside the base. The two summaries in the window are its
+                own, for the file the next chapter opens.
               </p>
-            </div>
-            <EditorWindow file={EDITOR_SAMPLE.file}>
-              <EditorLines html={LINES} hints={SUMMARIES} start={FIRST + 1} />
-            </EditorWindow>
-          </div>
+            </li>
+          </ol>
         </div>
       </PageSection>
 
@@ -269,14 +352,17 @@ function EditorPage() {
           </DocsLink>
         }
       >
-        <div sx={[styles.cells, styles.cellsTwo]}>
-          {ACTIONS.map((action) => (
-            <div key={action.title} sx={styles.cell}>
-              <h3 sx={styles.heading}>{action.title}</h3>
-              <p sx={styles.text}>{action.text}</p>
-            </div>
+        <ol sx={styles.index}>
+          {ACTIONS.map((action, index) => (
+            <li key={action.title} sx={styles.entry}>
+              <span sx={styles.number}>
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <h3 sx={styles.entryTitle}>{action.title}</h3>
+              <p sx={[styles.text, styles.entryText]}>{action.text}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </PageSection>
 
       <PageSection
@@ -294,10 +380,10 @@ function EditorPage() {
         title="The build's engine, and where it stops"
         lede="The server is not a second implementation that can drift: it loads your project's own engine and kirana.config, so its answers are the build's."
       >
-        <div sx={styles.cells}>
-          <div sx={styles.cell}>
+        <div sx={styles.hood}>
+          <div sx={styles.figure}>
             <span sx={styles.value}>{HOVER.value}</span>
-            <p sx={styles.text}>{HOVER.label}</p>
+            <p sx={styles.figureLabel}>{HOVER.label}</p>
             <a
               href={`${GITHUB}/blob/main/${HOVER.link}`}
               target="_blank"
@@ -307,27 +393,29 @@ function EditorPage() {
               {HOVER.source}
             </a>
           </div>
-          <div sx={styles.cell}>
-            <h3 sx={styles.heading}>One engine</h3>
-            <p sx={styles.text}>
-              The same compiler builds, lints and answers hovers. A rule the
-              build would report is the one the editor underlines, under the
-              same code.
-            </p>
-          </div>
-          <div sx={styles.cell}>
-            <h3 sx={styles.heading}>Where it stops</h3>
-            <ul sx={styles.list}>
-              <li>
-                A value a function returns at runtime has no summary; an array
-                of handles does.
-              </li>
-              <li>
-                Vue, Svelte and Astro templates are read by a scanner, held to
-                each framework&apos;s parser by a test.
-              </li>
-              <li>One project per server.</li>
-            </ul>
+          <div sx={styles.points}>
+            <div sx={styles.point}>
+              <h3 sx={styles.heading}>One engine</h3>
+              <p sx={styles.text}>
+                The same compiler builds, lints and answers hovers. A rule the
+                build would report is the one the editor underlines, under the
+                same code.
+              </p>
+            </div>
+            <div sx={styles.point}>
+              <h3 sx={styles.heading}>Where it stops</h3>
+              <ul sx={styles.list}>
+                <li>
+                  A value a function returns at runtime has no summary; an array
+                  of handles does.
+                </li>
+                <li>
+                  Vue, Svelte and Astro templates are read by a scanner, held to
+                  each framework&apos;s parser by a test.
+                </li>
+                <li>One project per server.</li>
+              </ul>
+            </div>
           </div>
         </div>
       </PageSection>

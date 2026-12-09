@@ -6,13 +6,7 @@
  */
 import { css } from "@kirana-style/core"
 
-import { radius, theme } from "@workspace/ui/theme/semantic"
-import { duration } from "@workspace/ui/tokens/motion"
-import { spacing } from "@workspace/ui/tokens/spacing"
-import { LIFT, REST } from "@workspace/ui/recipes/lift"
-
-/** The gap between a card's edge and its picture. */
-const INSET = spacing[2]
+import { theme } from "@workspace/docs-ui/kit/theme"
 
 export const framed = {
   /** The sheet: the picture above, the words below. */
@@ -20,32 +14,22 @@ export const framed = {
     display: "grid",
     gridTemplateRows: "auto 1fr",
     overflow: "hidden",
-    padding: INSET,
-    borderRadius: radius["3xl"],
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: theme.border,
-    boxShadow: { base: REST, ":hover": LIFT },
-    backgroundColor: theme.card,
-    transitionProperty: "box-shadow",
-    transitionDuration: duration[200],
+    // No frame: a window on the sky, and the words under it on the page itself.
+    borderRadius: "1.25rem",
   }),
   /**
    * The inset and the corner alone, for a card that already has its border and ground from elsewhere
    * (the brand page's, which sit on `sectionStyles.bordered`).
    */
   inset: css({
+    // No inset: the window is the card's edge, as everywhere on the site.
     overflow: "hidden",
-    padding: INSET,
-    borderRadius: radius["3xl"],
+    borderRadius: "1.25rem",
   }),
   /** The picture: rounded concentrically with the card, on a hairline of its own. */
   picture: css({
     overflow: "hidden",
-    borderRadius: `calc(${radius["3xl"]} - ${INSET})`,
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: theme.border,
-    backgroundColor: theme.background,
+    borderRadius: "1.25rem",
+    backgroundColor: theme.muted,
   }),
 }

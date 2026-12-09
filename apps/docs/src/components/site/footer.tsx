@@ -8,9 +8,8 @@ import { Link } from "@tanstack/react-router"
 
 import { accents } from "@workspace/docs-ui/accent.ts"
 import { ThemeToggle } from "@workspace/docs-ui/theme-toggle.tsx"
-import { theme } from "@workspace/ui/theme/semantic"
-import { breakpoint, pointer } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, pointer, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -20,9 +19,9 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
-import { KiranaMark } from "@/brand/kirana-mark-svg"
+import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
 import { SCENES } from "@/brand/scenes"
 import type { SceneId } from "@/brand/scenes"
 import { DocsLink } from "@/components/docs-link"
@@ -31,14 +30,10 @@ import { FOOTER } from "./nav"
 import { Rail } from "./patterns"
 import { useScene } from "./scene-context"
 import { ScenePixels } from "./scene-pixels"
-import { Wordmark } from "./wordmark"
+import { Wordmark } from "@workspace/docs-ui/wordmark.tsx"
 
 const styles = {
-  footer: css({
-    borderTopWidth: "1px",
-    borderTopStyle: "solid",
-    borderTopColor: theme.border,
-  }),
+  footer: css({}),
   inner: css({
     display: "grid",
     gap: { base: spacing[12], [breakpoint.lg]: spacing[10] },
@@ -106,6 +101,8 @@ const styles = {
   }),
   // The scene: the rail's width, dissolving up into the links.
   scene: css({
+    // No window at the page's end: a sky with nothing in front of it says nothing.
+    display: "none",
     position: "relative",
     height: { base: "9rem", [breakpoint.md]: "13rem" },
   }),
@@ -123,7 +120,7 @@ export function SiteFooter({ scene: given }: { scene?: SceneId }) {
             aria-label="kirana style, home"
             {...styleProps(styles.brand)}
           >
-            <KiranaMark variant="solid" title={null} sx={styles.logo} />
+            <KiranaMark variant="blue" title={null} sx={styles.logo} />
             <Wordmark />
           </Link>
           <p sx={styles.line}>

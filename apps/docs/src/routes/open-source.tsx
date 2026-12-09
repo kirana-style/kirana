@@ -9,8 +9,8 @@ import {
 } from "@hugeicons/core-free-icons"
 
 import { Button } from "@workspace/ui/components/button"
-import { theme } from "@workspace/ui/theme/semantic"
-import { fontSize } from "@workspace/ui/tokens/typography"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { fontSize } from "@workspace/docs-ui/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { NextStep } from "@/components/site/accents"

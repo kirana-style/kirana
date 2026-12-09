@@ -5,7 +5,7 @@
  * softened so Kirana's line in the accent reads first.
  */
 import { accent, tint } from "@workspace/docs-ui/accent.ts"
-import type { ChartConfig } from "@workspace/ui/components/chart"
+import type { ChartConfig } from "@workspace/docs-ui/kit/chart"
 
 import { TOOLS } from "@/data/benchmarks"
 import type { Tool } from "@/data/benchmarks"

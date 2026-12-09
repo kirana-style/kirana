@@ -1,9 +1,9 @@
 import { css } from "@kirana-style/core"
 
-import type { Sx } from "@workspace/ui/lib/sx"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
 
-import { MARK } from "./kirana-mark"
-import { KiranaMark } from "./kirana-mark-svg"
+import { MARK } from "@workspace/docs-ui/brand/kirana-mark.ts"
+import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
 import { COLOURS, ICON, LOCKUPS, placement } from "./logo"
 import type { Lockup, Variant } from "./logo"
 
@@ -57,7 +57,7 @@ export function LogoSvg({
         }
       >
         <KiranaMark
-          variant={variant.paint === "brand" ? "brand" : "solid"}
+          variant={variant.paint === "brand" ? "blue" : "solid"}
           title={null}
         />
       </svg>

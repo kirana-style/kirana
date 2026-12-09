@@ -7,12 +7,10 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
-import { SUN, accent, accents } from "@workspace/docs-ui/accent.ts"
-import type { AccentName } from "@workspace/docs-ui/accent.ts"
-import { Icon } from "@workspace/ui/primitives/icon"
-import { alpha, radius, theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { accent, accents } from "@workspace/docs-ui/accent.ts"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import { alpha, radius, theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -21,24 +19,31 @@ import {
   lineHeight,
   textLeading,
   textSize,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
-import { GRADIENTS, PAINT_ORDER, PARTS } from "@/brand/kirana-mark"
-import type { Part } from "@/brand/kirana-mark"
-import { KiranaMark } from "@/brand/kirana-mark-svg"
+import {
+  GRADIENTS,
+  PAINT_ORDER,
+  PARTS,
+} from "@workspace/docs-ui/brand/kirana-mark.ts"
+import type { Part } from "@workspace/docs-ui/brand/kirana-mark.ts"
+import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
 import { COLOURS, VARIANTS, fileName, toSvg } from "@/brand/logo"
 import type { Lockup, Variant } from "@/brand/logo"
 import { LogoSvg } from "@/brand/logo-svg"
 import { DocsLink } from "@/components/docs-link"
 import { CopyButton, DownloadButton } from "@/components/brand/asset-buttons"
 import { Explorations } from "@/components/brand/explorations"
-import { SCENES, sceneImage } from "@/brand/scenes"
+import { SCENES } from "@/brand/scenes"
+import { Field } from "@/components/bloom/field"
+import { nameOf } from "@workspace/docs-ui/kit/bloom.ts"
+import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
 import { sectionStyles } from "@/components/page-section"
 import { chapter } from "@/components/site/chapter"
 import { framed } from "@/components/site/framed-card"
 import { Accent, PageHero, PageSection } from "@/components/site/page"
 import { PixelField } from "@/components/site/pixel-field"
-import { Wordmark } from "@/components/site/wordmark"
+import { Wordmark } from "@workspace/docs-ui/wordmark.tsx"
 
 /** Fixed surfaces for previews: a logo is shown on the surface it is made for. */
 const SURFACE = {
@@ -295,12 +300,15 @@ const styles = {
     gap: spacing[2],
   }),
   displayType: css({
+    display: "grid",
     fontFamily: fontFamily.heading,
-    fontSize: { base: fontSize["4xl"], [breakpoint.md]: fontSize["6xl"] },
-    lineHeight: { base: lineHeight["4xl"], [breakpoint.md]: lineHeight["6xl"] },
-    fontWeight: fontWeight.normal,
+    fontSize: { base: fontSize["3xl"], [breakpoint.md]: fontSize["5xl"] },
+    lineHeight: { base: lineHeight["3xl"], [breakpoint.md]: lineHeight["5xl"] },
+    fontWeight: fontWeight.medium,
     letterSpacing: letterSpacing.tight,
   }),
+  displaySecond: css({ color: theme.mutedForeground }),
+  nameType: css({ fontSize: fontSize["4xl"] }),
   bodyType: css({
     maxWidth: "40rem",
     fontSize: fontSize.lg,
@@ -313,7 +321,6 @@ const styles = {
   }),
 
   // Hues and scenes
-  sunChip: css({ backgroundColor: SUN.sun }),
   hues: css({
     display: "grid",
     gap: "1px",
@@ -337,14 +344,13 @@ const styles = {
     backgroundColor: theme.card,
   }),
   hueChip: css({
+    display: "block",
     height: spacing[12],
     borderRadius: radius.md,
-    backgroundColor: accent.base,
   }),
   hueName: css({
     fontFamily: fontFamily.mono,
     fontSize: fontSize.sm,
-    color: accent.base,
   }),
   scenes: css({
     display: "grid",
@@ -611,7 +617,7 @@ function Glyph({ part }: { part: Part }) {
   )
 }
 
-/** The mark's three gradients, Highland morning, as swatches. */
+/** The mark's three gradients, the Ocean set, as swatches. */
 const GRADIENT_SWATCHES = (["stem", "arm", "leg"] as const).map((part) => ({
   part,
   label: `${part[0]!.toUpperCase()}${part.slice(1)}`,
@@ -621,13 +627,13 @@ const GRADIENT_SWATCHES = (["stem", "arm", "leg"] as const).map((part) => ({
 const DOS = [
   {
     text: "The gradients on light surfaces.",
-    variant: "brand",
+    variant: "blue",
     background: SURFACE.light,
     colour: COLOURS.ink.hex,
   },
   {
     text: "The gradients on dark surfaces.",
-    variant: "brand",
+    variant: "blue",
     background: SURFACE.dark,
     colour: COLOURS.paper.hex,
   },
@@ -652,7 +658,7 @@ const DONTS = [
     colour: theme.foreground,
   },
   { text: "Rotate it.", sx: styles.rotated, colour: theme.foreground },
-  { text: "Recolour it outside the palette.", sx: null, colour: "#3b82f6" },
+  { text: "Recolour it outside the palette.", sx: null, colour: "#c2410c" },
   {
     text: "Add shadows, outlines or effects.",
     sx: styles.shadowed,
@@ -663,28 +669,30 @@ const DONTS = [
 /** What makes a page Kirana's: the three things every page repeats. */
 const IDEAS = [
   {
-    title: "The landscape in pixels",
-    text: "The page's picture, sampled cell by cell on the same 8 × 8 Bayer matrix as the pixel K, dissolving into the paper. A band of sun crosses it and the cells near the pointer light up; it holds still for reduced motion.",
+    title: "A field of colour",
+    text: "Five long, soft shapes of colour over a ground, turned, with film grain over them. Drawn in CSS, so no image is fetched, and the same by day and by night. A field turns slowly on its own and moves on under the pointer; it holds still for reduced motion.",
   },
   {
-    title: "Numbered chapters",
-    text: "Every section opens with its number in the page's hue, its name in small mono capitals and a hairline, so a reader keeps their place.",
+    title: "White panes",
+    text: "What the product does stands in front of a field on a white pane with six pixels of glass round it. Keys have 10 px corners, panes 14 px, cards 20 px.",
   },
   {
-    title: "One italic word",
-    text: "A headline in EB Garamond at its regular weight, with one word in italic in the page's hue.",
+    title: "The second sentence in grey",
+    text: "A headline in Geist at a medium weight, its second sentence in grey on a line of its own. A chapter's name sits in the margin beside its title, with a small field as its mark.",
   },
 ]
 
-/** The scene hues, each with what it is in the pictures. */
-const HUES: { name: Exclude<AccentName, "neutral">; from: string }[] = [
-  { name: "forest", from: "Forest on the ridges" },
-  { name: "tea", from: "Tea rows and morning grass" },
-  { name: "crater", from: "The pale water of a crater" },
-  { name: "lake", from: "A lake under a clear sky" },
-  { name: "terracotta", from: "Clay roof tiles" },
-  { name: "ochre", from: "Lime-washed walls at evening" },
-  { name: "dusk", from: "A city sky after sunset" },
+/** The colourways, each as the kit draws it: a set of cards takes them in turn. */
+const COLOURWAYS: { name: Colourway; from: string }[] = [
+  { name: "ember", from: "Coral and peach with a corner of blue" },
+  { name: "azure", from: "Deep blue through cyan to fog" },
+  { name: "orchid", from: "Pink and magenta into violet" },
+  { name: "iris", from: "Periwinkle and soft violet, pale aqua and peach" },
+  { name: "dawn", from: "Pale lilac, peach and sky" },
+  { name: "citrus", from: "Yellow against blue" },
+  { name: "lagoon", from: "Sea green through teal, with a pale lime" },
+  { name: "garnet", from: "Deep red with orange and a violet shadow" },
+  { name: "night", from: "Indigo and violet in the dark, behind an editor" },
 ]
 
 const WRITING = [
@@ -720,7 +728,7 @@ export function BrandPage() {
             Light through <Accent>every line</Accent>
           </>
         }
-        lede="Kirana means a ray of light. The mark is three petals of the same width; the colours come from ten painted landscapes of one highland region at golden hour, and every page of this site stands in one of them."
+        lede="Kirana means a ray of light. The mark is three petals of the same width, drawn in cyan, blue and indigo, and every page of this site takes a colourway of its own."
         actions={
           <>
             <Button
@@ -743,8 +751,8 @@ export function BrandPage() {
       <PageSection
         number="01"
         label="The idea"
-        title="One light, ten places"
-        lede="Every landscape is the same golden-hour light on a different place. Each page takes its colour from its place, and the light runs through all of them. Three things repeat on every page and make it Kirana's."
+        title="Colour lives in cards"
+        lede="A plain white page with nothing on it but type, near black by night. Colour lives only in cards: fields of several colours running into each other behind white panes, a different colourway for each card of a set. Three things repeat on every page and make it Kirana's."
       >
         <div sx={styles.ideas}>
           {IDEAS.map((idea, index) => (
@@ -843,19 +851,19 @@ export function BrandPage() {
         <div sx={styles.three}>
           <div sx={[sectionStyles.bordered, styles.space]}>
             <div sx={styles.spaceBox}>
-              <KiranaMark sx={styles.spaceMark} title={null} />
+              <KiranaMark variant="blue" sx={styles.spaceMark} title={null} />
             </div>
           </div>
           <div sx={[sectionStyles.bordered, styles.sizes, styles.spanTwo]}>
             {[16, 24, 32, 48].map((size) => (
               <div key={size} sx={styles.sizeItem}>
-                <KiranaMark title={null} height={size} />
+                <KiranaMark variant="blue" title={null} height={size} />
                 <span sx={styles.mono}>{size} px</span>
               </div>
             ))}
             <div sx={styles.sizeItem}>
               <span sx={styles.lockupRow}>
-                <KiranaMark variant="solid" title={null} height={21} />
+                <KiranaMark variant="blue" title={null} height={21} />
                 <Wordmark />
               </span>
               <span sx={styles.mono}>beside the name, 21 px</span>
@@ -867,8 +875,8 @@ export function BrandPage() {
       <PageSection
         number="05"
         label="Colour"
-        title="Paper, ink, and a hue for every place"
-        lede="The site has no primary colour: it is paper and ink, and each page takes one hue from the landscape it stands in. The sun, the gold every landscape shares, is the one constant accent, and it is only ever a fill."
+        title="White and ink, colour in the fields"
+        lede="The site has no primary colour: the page is paper and ink, and colour is in the fields, nine colourways, each the same by day and by night. The mark keeps its own three gradients."
       >
         <div sx={styles.swatches}>
           {Object.values(COLOURS).map((colour) => (
@@ -884,13 +892,6 @@ export function BrandPage() {
               </div>
             </div>
           ))}
-          <div sx={[sectionStyles.bordered, styles.swatch]}>
-            <div sx={[styles.chip, styles.sunChip]} />
-            <div sx={styles.swatchBody}>
-              <span sx={styles.assetName}>Sun</span>
-              <span sx={styles.mono}>A fill, never text</span>
-            </div>
-          </div>
           {GRADIENT_SWATCHES.map((swatch) => (
             <div key={swatch.part} sx={[sectionStyles.bordered, styles.swatch]}>
               <div
@@ -913,11 +914,11 @@ export function BrandPage() {
           ))}
         </div>
         <div sx={styles.hues}>
-          {HUES.map((hue) => (
-            <div key={hue.name} sx={[accents[hue.name], styles.hue]}>
-              <span sx={styles.hueChip} />
-              <span sx={styles.hueName}>{hue.name}</span>
-              <span sx={styles.cardText}>{hue.from}</span>
+          {COLOURWAYS.map((way) => (
+            <div key={way.name} sx={styles.hue}>
+              <Field time={way.name} sx={styles.hueChip} />
+              <span sx={styles.hueName}>{way.name}</span>
+              <span sx={styles.cardText}>{way.from}</span>
             </div>
           ))}
         </div>
@@ -926,44 +927,31 @@ export function BrandPage() {
       <PageSection
         number="06"
         label="Type"
-        title="Three faces, one job each"
-        lede="A serif for what is said large, a sans for everything read, a mono for code and anything measured. The serif is only for 1.5rem and up, at its regular weight; one word of a headline may be italic."
+        title="One sans, a mono, and a face for the name"
+        lede="Geist for everything read and everything said large, a mono for code and anything measured, and Oxanium for the name beside the mark and nothing else."
       >
         <div sx={styles.specimens}>
           <div sx={[sectionStyles.bordered, styles.specimen]}>
             <div sx={styles.specimenHead}>
               <span sx={styles.assetName}>
-                EB Garamond, display and headings
+                Geist, headlines, text and interface
               </span>
-              <span sx={styles.mono}>
-                Georg Duffner and Octavio Pardo, SIL Open Font License
-              </span>
+              <span sx={styles.mono}>Vercel, SIL Open Font License</span>
             </div>
             <span sx={styles.displayType}>
-              Styles in, <em>one stylesheet</em> out.
-            </span>
-            <span sx={styles.cardText}>
-              An old-style serif after Claude Garamont's types, calm at 84 px
-              and readable at 24. Its drawn italic carries the one accented word
-              of a headline. The wordmark is Crimson Pro's italic, whose r stays
-              an r at 22 px.
-            </span>
-          </div>
-          <div sx={[sectionStyles.bordered, styles.specimen]}>
-            <div sx={styles.specimenHead}>
-              <span sx={styles.assetName}>
-                Plus Jakarta Sans, text and interface
+              Styles beside your components.
+              <span sx={styles.displaySecond}>
+                One stylesheet in the build.
               </span>
-              <span sx={styles.mono}>Tokotype, SIL Open Font License</span>
-            </div>
+            </span>
             <p sx={styles.bodyType}>
               Write typed styles next to your components. Kirana compiles them
               into one small, predictable stylesheet and stays out of your
               runtime.
             </p>
             <span sx={styles.cardText}>
-              Drawn by an Indonesian foundry; its tall x-height reads well at 14
-              to 16 px.
+              A neutral sans, set at a medium weight in headlines with the
+              second sentence in grey, and at its regular weight for text.
             </span>
           </div>
           <div sx={[sectionStyles.bordered, styles.specimen]}>
@@ -977,7 +965,20 @@ export function BrandPage() {
               {"css({ paddingInline: space[4] })"}
             </code>
             <span sx={styles.cardText}>
-              Clear 0 and O, 1 and l; the face the editor scenes show code in.
+              Clear 0 and O, 1 and l; code, figures and the small capital labels
+              that name a chapter.
+            </span>
+          </div>
+          <div sx={[sectionStyles.bordered, styles.specimen]}>
+            <div sx={styles.specimenHead}>
+              <span sx={styles.assetName}>Oxanium, the name</span>
+              <span sx={styles.mono}>Severin Meyer, SIL Open Font License</span>
+            </div>
+            <Wordmark sx={styles.nameType} />
+            <span sx={styles.cardText}>
+              A squared, technical sans: "kirana" semibold and the product's
+              word regular, muted and a size smaller, as the domain reads. Kept
+              for the name beside the mark.
             </span>
           </div>
         </div>
@@ -986,8 +987,8 @@ export function BrandPage() {
       <PageSection
         number="07"
         label="Scenery"
-        title="Every page stands somewhere"
-        lede="Ten painted landscapes, all at golden hour. A page takes its hue, its hero and its footer from one of them. No copy names a place: a scene is described by what is in the picture."
+        title="A colourway for every page"
+        lede="Each page stands in a scene of its own, and its scene gives the page's fields their colourway. No copy names a place."
       >
         <div sx={styles.scenes}>
           {Object.values(SCENES).map((scene) => (
@@ -1000,19 +1001,12 @@ export function BrandPage() {
                 styles.scene,
               ]}
             >
-              <img
-                src={sceneImage(scene.id, 800)}
-                alt={scene.alt}
-                loading="lazy"
-                decoding="async"
-                style={{ objectPosition: scene.position }}
-                sx={[framed.picture, styles.sceneImage]}
-              />
+              <Field of={scene.id} sx={[framed.picture, styles.sceneImage]} />
               <figcaption sx={styles.sceneCaption}>
                 <span sx={styles.sceneName}>
                   <span sx={styles.huePixel} aria-hidden="true" />
                   {scene.name}
-                  <span sx={styles.mono}>{scene.hue}</span>
+                  <span sx={styles.mono}>{nameOf(scene.id)}</span>
                 </span>
                 <span sx={styles.cardText}>{scene.uses}.</span>
                 <span sx={styles.cardText}>{scene.reason}</span>

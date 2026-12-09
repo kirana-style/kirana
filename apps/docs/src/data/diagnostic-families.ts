@@ -17,7 +17,7 @@ import {
   SlidersHorizontalIcon,
 } from "@hugeicons/core-free-icons"
 
-import type { IconProps } from "@workspace/ui/primitives/icon"
+import type { IconProps } from "@workspace/docs-ui/kit/icon"
 
 const ICONS: Record<string, IconProps["icon"]> = {
   Parsing: BracketsIcon,

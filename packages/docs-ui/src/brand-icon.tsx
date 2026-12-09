@@ -8,7 +8,7 @@
 import { css } from "@kirana-style/core"
 import type { PackageManager } from "@workspace/docs-core/package-managers.ts"
 
-import type { Sx } from "@workspace/ui/lib/sx"
+import type { Sx } from "@workspace/ui/lib/kirana/sx"
 
 import logoBun from "./brands/bun.svg?url"
 import logoDenoDark from "./brands/deno_dark.svg?url"
@@ -90,8 +90,9 @@ export function BrandIcon({
 
 /**
  * The package managers the install tabs offer, with their logos: one for every manager in
- * docs-core's `PACKAGE_MANAGERS`, so a manager added there without one is a type error, not a page
- * that throws when it hydrates.
+ * docs-core's `PACKAGE_MANAGERS`, so a manager added there without one is a type error, not a
+ * page that throws when it hydrates. Vite+ (`vp`) shows Vite's mark until a logo of its own is in
+ * `brands/`.
  */
 export const PACKAGE_MANAGER_ICONS: Record<PackageManager, SvglIcon> = {
   npm: { title: "npm", url: "https://www.npmjs.com/", route: logoNpm },
@@ -102,7 +103,6 @@ export const PACKAGE_MANAGER_ICONS: Record<PackageManager, SvglIcon> = {
   },
   yarn: { title: "Yarn", url: "https://yarnpkg.com/", route: logoYarn },
   bun: { title: "Bun", url: "https://bun.sh", route: logoBun },
-  // Vite's mark until Vite+ has one of its own in brands/.
   vp: { title: "Vite+", url: "https://viteplus.dev", route: logoVite },
   deno: {
     title: "Deno",

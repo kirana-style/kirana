@@ -2,12 +2,17 @@
  * The Kirana logo files, built from the petal K (`kirana-mark.ts`): every downloadable file, the
  * favicon and the editors' icon come from `toSvg`. `mark` is the mark alone; `square` centres it on
  * a 21.5u square for favicons and the editors; `icon` sets it 15u tall on a rounded 24u tile for app
- * icons and avatars. Brand files take the Highland morning gradients (`GRADIENTS`), the others one
- * colour for all three parts, as the site's header does.
+ * icons and avatars. Brand files take the brand gradients (`GRADIENTS`, the Ocean set), the others
+ * one colour for all three parts.
  */
 
-import { GRADIENTS, MARK, PAINT_ORDER, PARTS } from "./kirana-mark"
-import type { Palette, Part } from "./kirana-mark"
+import {
+  GRADIENTS,
+  MARK,
+  PAINT_ORDER,
+  PARTS,
+} from "@workspace/docs-ui/brand/kirana-mark.ts"
+import type { Palette, Part } from "@workspace/docs-ui/brand/kirana-mark.ts"
 
 /** Neutral colours, as hex so every file works everywhere (the site uses the same values in oklch). */
 export const COLOURS = {

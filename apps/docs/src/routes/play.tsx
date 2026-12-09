@@ -1,32 +1,27 @@
 /**
  * The playground: an example's source and the CSS the compiler wrote for it, as two editor
- * windows on one of Kirana's landscapes, with the same windows, colours and frosted glass as the
- * homepage's editor scene. Both panes are build output (`generate-examples.ts`), read-only until
+ * windows in one window on the field, the examples a switch above it with what the chosen one came
+ * to at the row's end. Both panes are build output (`generate-examples.ts`), read-only until
  * the compiler runs in the page.
  */
 import { createFileRoute } from "@tanstack/react-router"
 import { css } from "@kirana-style/core"
 
+import { Tabs } from "@workspace/ui/components/tabs"
+import { SwitchList, SwitchTab } from "@workspace/docs-ui/kit/switch.tsx"
+import { Alert02Icon, CheckmarkCircle02Icon } from "@hugeicons/core-free-icons"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
-  Alert,
-  AlertDescription,
-  AlertIcon,
-  AlertTitle,
-} from "@workspace/ui/components/alert"
-import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
-import {
-  Alert02Icon,
-  CheckmarkCircle02Icon,
-  InformationCircleIcon,
-} from "@hugeicons/core-free-icons"
-import { Icon } from "@workspace/ui/primitives/icon"
-import { theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
-import { fontFamily } from "@workspace/ui/tokens/typography"
+  fontFamily,
+  fontSize,
+  fontWeight,
+} from "@workspace/docs-ui/kit/typography"
+import { field } from "@workspace/docs-ui/kit/bloom.ts"
 
 import { DocsLink } from "@/components/docs-link"
-import { Backdrop } from "@/components/site/backdrop"
+import { QuickStart } from "@/components/site/cta"
 import {
   EditorLines,
   EditorWindow,
@@ -48,16 +43,82 @@ const UI_FONT =
   '-apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", system-ui, Ubuntu, sans-serif'
 
 const styles = {
+  bench: css({
+    display: "grid",
+    gap: { base: spacing[4], [breakpoint.md]: spacing[5] },
+  }),
+  // The examples as a switch on the page, and what the chosen one came to at the row's end.
+  above: css({
+    display: "grid",
+    alignItems: "center",
+    columnGap: spacing[8],
+    rowGap: spacing[3],
+    // The switch may be wider than a phone: it scrolls inside its own column.
+    gridTemplateColumns: {
+      base: "minmax(0, 1fr)",
+      [breakpoint.md]: "minmax(0, 1fr) auto",
+    },
+  }),
   picker: css({
+    justifySelf: "start",
+    maxWidth: "100%",
     overflowX: "auto",
     scrollbarWidth: "none",
-    borderBlockEndWidth: "1px",
-    borderBlockEndStyle: "solid",
-    borderBlockEndColor: theme.border,
+    borderRadius: "0.625rem",
     fontFamily: fontFamily.mono,
   }),
+  facts: css({
+    display: "flex",
+    flexWrap: "wrap",
+    columnGap: spacing[6],
+    rowGap: spacing[1],
+    margin: 0,
+    fontFamily: fontFamily.mono,
+    fontSize: "0.75rem",
+    color: theme.mutedForeground,
+  }),
+  fact: css({ display: "inline-flex", gap: spacing[2], margin: 0 }),
+  factValue: css({ margin: 0, color: theme.foreground }),
+  // One window on the field for both files: what was written, and what the compiler made of it.
   stage: css({
-    paddingBlockEnd: { base: spacing[4], [breakpoint.md]: "6%" },
+    padding: { base: spacing[3], [breakpoint.md]: spacing[10] },
+    borderRadius: { base: "1.25rem", [breakpoint.md]: "1.75rem" },
+  }),
+  // What the page is, said plainly under the window: no box.
+  note: css({
+    display: "grid",
+    alignItems: "baseline",
+    gap: { base: spacing[2], [breakpoint.lg]: spacing[10] },
+    gridTemplateColumns: {
+      base: "minmax(0, 1fr)",
+      [breakpoint.lg]: "minmax(0, 2fr) minmax(0, 3fr)",
+    },
+    marginBlockStart: { base: spacing[4], [breakpoint.md]: spacing[6] },
+    paddingBlockStart: spacing[6],
+    borderBlockStartWidth: "1px",
+    borderBlockStartStyle: "solid",
+    borderBlockStartColor: theme.border,
+  }),
+  noteTitle: css({
+    margin: 0,
+    fontSize: fontSize.xl,
+    lineHeight: "1.35",
+    fontWeight: fontWeight.medium,
+    letterSpacing: "-0.015em",
+    color: theme.foreground,
+  }),
+  noteText: css({
+    margin: 0,
+    fontSize: fontSize.base,
+    lineHeight: "1.6",
+    color: theme.mutedForeground,
+    textWrap: "pretty",
+  }),
+  noteLink: css({
+    color: theme.foreground,
+    textDecorationLine: "underline",
+    textDecorationColor: theme.border,
+    textUnderlineOffset: "0.2em",
   }),
   windows: css({
     display: "grid",
@@ -122,89 +183,118 @@ function Play() {
         label="Playground"
         title="See what the compiler made"
         lede="Pick an example: its source, the CSS the compiler emitted for it, and the classes it defines."
+        actions={<QuickStart href={PLAYGROUND}>Open the playground</QuickStart>}
       />
       <PageSection>
-        <Alert>
-          <AlertIcon icon={InformationCircleIcon} />
-          <AlertTitle>These examples are compiled, not simulated</AlertTitle>
-          <AlertDescription>
-            Each window below was produced by the compiler in this repository
-            when the site was built, so the source here is read-only. To write
-            your own and compile it in the browser, with a released engine, use{" "}
-            <DocsLink href={PLAYGROUND}>the playground</DocsLink>.
-          </AlertDescription>
-        </Alert>
-
-        <Tabs
-          value={current?.name}
-          onValueChange={(name) =>
-            void navigate({ search: { example: String(name) }, replace: true })
-          }
-        >
-          <div sx={styles.picker}>
-            <TabsList variant="line">
-              {examples.map((item) => (
-                <TabsTrigger key={item.name} value={item.name}>
-                  {item.name}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </div>
-        </Tabs>
-
-        {current ? (
-          <Backdrop
-            sx={styles.stage}
-            label={`${current.name}.tsx and the CSS the compiler wrote for it`}
-          >
-            <div sx={styles.windows}>
-              <EditorWindow file={`${current.name}.tsx`} path="src/examples">
-                <div sx={styles.scroll}>
-                  <EditorLines html={current.sourceHtml} />
+        <div sx={styles.bench}>
+          <div sx={styles.above}>
+            <Tabs
+              value={current?.name}
+              onValueChange={(name) =>
+                void navigate({
+                  search: { example: String(name) },
+                  replace: true,
+                })
+              }
+            >
+              <div sx={styles.picker}>
+                <SwitchList>
+                  {examples.map((item) => (
+                    <SwitchTab key={item.name} value={item.name}>
+                      {item.name}
+                    </SwitchTab>
+                  ))}
+                </SwitchList>
+              </div>
+            </Tabs>
+            {current ? (
+              <dl sx={styles.facts}>
+                <div sx={styles.fact}>
+                  <dt>classes</dt>
+                  <dd sx={styles.factValue}>{current.classNames.length}</dd>
                 </div>
-                {current.diagnostics.length > 0 ? (
-                  <div sx={styles.problems} aria-label="Problems">
-                    {current.diagnostics.map((diagnostic) => (
-                      <span
-                        key={`${diagnostic.line}-${diagnostic.code}`}
-                        sx={styles.problem}
-                      >
-                        <Icon
-                          icon={Alert02Icon}
-                          size="0.8125rem"
-                          sx={styles.problemIcon}
-                        />
-                        <span>
-                          {diagnostic.message}{" "}
-                          <span sx={styles.problemWhere}>
-                            kirana({diagnostic.name}) [Ln {diagnostic.line}]
+                <div sx={styles.fact}>
+                  <dt>diagnostics</dt>
+                  <dd sx={styles.factValue}>{current.diagnostics.length}</dd>
+                </div>
+                <div sx={styles.fact}>
+                  <dt>engine</dt>
+                  <dd sx={styles.factValue}>{engine.id}</dd>
+                </div>
+              </dl>
+            ) : null}
+          </div>
+
+          {current ? (
+            <div
+              sx={[field.base, field.citrus, styles.stage]}
+              role="group"
+              aria-label={`${current.name}.tsx and the CSS the compiler wrote for it`}
+            >
+              <div sx={styles.windows}>
+                <EditorWindow file={`${current.name}.tsx`} path="src/examples">
+                  <div sx={styles.scroll}>
+                    <EditorLines html={current.sourceHtml} />
+                  </div>
+                  {current.diagnostics.length > 0 ? (
+                    <div sx={styles.problems} aria-label="Problems">
+                      {current.diagnostics.map((diagnostic) => (
+                        <span
+                          key={`${diagnostic.line}-${diagnostic.code}`}
+                          sx={styles.problem}
+                        >
+                          <Icon
+                            icon={Alert02Icon}
+                            size="0.8125rem"
+                            sx={styles.problemIcon}
+                          />
+                          <span>
+                            {diagnostic.message}{" "}
+                            <span sx={styles.problemWhere}>
+                              kirana({diagnostic.name}) [Ln {diagnostic.line}]
+                            </span>
                           </span>
                         </span>
-                      </span>
-                    ))}
+                      ))}
+                    </div>
+                  ) : null}
+                  <div sx={styles.status}>
+                    <span sx={styles.statusItem}>
+                      <Icon icon={CheckmarkCircle02Icon} size="0.75rem" />
+                      {current.diagnostics.length} diagnostics
+                    </span>
+                    <span>TypeScript JSX</span>
                   </div>
-                ) : null}
-                <div sx={styles.status}>
-                  <span sx={styles.statusItem}>
-                    <Icon icon={CheckmarkCircle02Icon} size="0.75rem" />
-                    {current.diagnostics.length} diagnostics
-                  </span>
-                  <span>TypeScript JSX</span>
-                </div>
-              </EditorWindow>
-              <EditorWindow file="kirana.css" path="dist">
-                <div sx={styles.scroll}>
-                  <EditorLines html={current.cssHtml} />
-                </div>
-                <div sx={styles.status}>
-                  <span>{current.classNames.length} classes</span>
-                  <span>engine: {engine.id}</span>
-                  <span>CSS</span>
-                </div>
-              </EditorWindow>
+                </EditorWindow>
+                <EditorWindow file="kirana.css" path="dist">
+                  <div sx={styles.scroll}>
+                    <EditorLines html={current.cssHtml} />
+                  </div>
+                  <div sx={styles.status}>
+                    <span>{current.classNames.length} classes</span>
+                    <span>engine: {engine.id}</span>
+                    <span>CSS</span>
+                  </div>
+                </EditorWindow>
+              </div>
             </div>
-          </Backdrop>
-        ) : null}
+          ) : null}
+
+          <div sx={styles.note}>
+            <h2 sx={styles.noteTitle}>
+              These examples are compiled, not simulated
+            </h2>
+            <p sx={styles.noteText}>
+              Each window was produced by the compiler in this repository when
+              the site was built, so the source here is read-only. To write your
+              own and compile it in the browser, with a released engine, use{" "}
+              <DocsLink href={PLAYGROUND} sx={styles.noteLink}>
+                the playground
+              </DocsLink>
+              .
+            </p>
+          </div>
+        </div>
       </PageSection>
     </Page>
   )

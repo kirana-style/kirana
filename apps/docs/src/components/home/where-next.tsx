@@ -1,29 +1,18 @@
 /**
- * "Where to next": the homepage's index of the product pages, one row each, with a crop of the
- * landscape the page stands in. Each row wears its page's hue: the one place on the homepage where
- * several hues meet, each on the link to the page that is that colour.
+ * "Where to next": the homepage's index of the product pages, as a set of cards. Each card has a
+ * field of colour of its own across its top, so the set reads as one and each page is still its
+ * own.
  */
 import { css } from "@kirana-style/core"
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
 
-import { accent, accents } from "@workspace/docs-ui/accent.ts"
-import { Icon } from "@workspace/ui/primitives/icon"
-import { radius, theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { duration, easing } from "@workspace/ui/tokens/motion"
-import { spacing } from "@workspace/ui/tokens/spacing"
-import {
-  fontFamily,
-  fontSize,
-  fontWeight,
-  textLeading,
-  textSize,
-  textTracking,
-} from "@workspace/ui/tokens/typography"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { fontSize, fontWeight } from "@workspace/docs-ui/kit/typography"
 
-import { SCENES, sceneImage } from "@/brand/scenes"
+import { BloomCard, WAYS } from "@/components/bloom/card"
 import type { SceneId } from "@/brand/scenes"
-import { DocsLink } from "@/components/docs-link"
 
 import { HomeSection } from "./frame"
 
@@ -86,83 +75,48 @@ const PAGES: readonly {
 ]
 
 const styles = {
-  list: css({
+  // The pages as a set of cards, each with a field of colour of its own.
+  grid: css({
     display: "grid",
+    gap: { base: spacing[3], [breakpoint.md]: spacing[4] },
     margin: 0,
     padding: 0,
     listStyleType: "none",
-    borderBlockStartWidth: "1px",
-    borderBlockStartStyle: "solid",
-    borderBlockStartColor: theme.border,
-  }),
-  row: css({
-    display: "grid",
-    alignItems: "center",
-    gap: { base: spacing[4], [breakpoint.md]: spacing[8] },
     gridTemplateColumns: {
-      base: "6rem minmax(0, 1fr)",
-      [breakpoint.md]: "11rem minmax(0, 1fr) auto",
+      base: "minmax(0, 1fr)",
+      [breakpoint.sm]: "repeat(2, minmax(0, 1fr))",
+      [breakpoint.lg]: "repeat(3, minmax(0, 1fr))",
     },
-    paddingBlock: spacing[5],
-    borderBlockEndWidth: "1px",
-    borderBlockEndStyle: "solid",
-    borderBlockEndColor: theme.border,
-    color: theme.foreground,
-    textDecorationLine: "none",
   }),
-  picture: css({
-    width: "100%",
-    aspectRatio: "16 / 10",
-    objectFit: "cover",
-    borderRadius: radius.lg,
-    scale: { base: "1", ":is([data-row]:hover *)": "1.03" },
-    transitionProperty: "scale",
-    transitionDuration: duration[300],
-    transitionTimingFunction: easing.inOut,
-  }),
-  copy: css({ display: "grid", gap: spacing["1.5"] }),
-  label: css({
-    display: "inline-flex",
-    alignItems: "center",
-    gap: spacing[2],
-    fontFamily: fontFamily.mono,
-    fontSize: textSize.label,
-    lineHeight: textLeading.label,
-    letterSpacing: textTracking.label,
-    textTransform: "uppercase",
-  }),
-  pixel: css({
-    width: "0.5rem",
-    height: "0.5rem",
-    backgroundColor: accent.base,
-  }),
+  item: css({ display: "grid" }),
   title: css({
-    fontFamily: fontFamily.heading,
-    // The serif's smallest size: 1.5rem.
-    fontSize: fontSize["2xl"],
-    lineHeight: "1.2",
-    fontWeight: fontWeight.normal,
-    letterSpacing: "-0.01em",
-    color: { base: theme.foreground, ":is([data-row]:hover *)": accent.base },
-    transitionProperty: "color",
-    transitionDuration: duration[150],
+    display: "flex",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    gap: spacing[3],
+    fontSize: "1.25rem",
+    lineHeight: "1.3",
+    fontWeight: fontWeight.medium,
+    letterSpacing: "-0.02em",
+    color: theme.foreground,
+    textWrap: "balance",
+  }),
+  arrow: css({
+    flexShrink: 0,
+    alignSelf: "center",
+    color: theme.mutedForeground,
+    translate: { base: "0 0", ":is(a:hover *)": "3px 0" },
+    transitionProperty: "translate",
+    transitionDuration: {
+      base: "200ms",
+      "@media (prefers-reduced-motion: reduce)": "0s",
+    },
   }),
   text: css({
-    display: { base: "none", [breakpoint.sm]: "block" },
-    maxWidth: "40rem",
     fontSize: fontSize.sm,
     lineHeight: "1.6",
     color: theme.mutedForeground,
-  }),
-  arrow: css({
-    display: { base: "none", [breakpoint.md]: "block" },
-    color: {
-      base: theme.mutedForeground,
-      ":is([data-row]:hover *)": accent.base,
-    },
-    translate: { base: "0 0", ":is([data-row]:hover *)": "4px 0" },
-    transitionProperty: "translate, color",
-    transitionDuration: duration[200],
+    textWrap: "pretty",
   }),
 }
 
@@ -174,28 +128,20 @@ export function WhereNext() {
       title="Each page stands in its own place"
       lede="The rest of the site, in the order a newcomer tends to read it."
     >
-      <ul sx={styles.list}>
-        {PAGES.map((page) => (
-          <li key={page.href} sx={accents[SCENES[page.scene].hue]}>
-            <DocsLink href={page.href} sx={styles.row} data-row="">
-              <img
-                src={sceneImage(page.scene, 800)}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                style={{ objectPosition: SCENES[page.scene].position }}
-                sx={styles.picture}
-              />
-              <span sx={styles.copy}>
-                <span sx={styles.label}>
-                  <span sx={styles.pixel} aria-hidden="true" />
-                  {page.label}
-                </span>
-                <span sx={styles.title}>{page.title}</span>
-                <span sx={styles.text}>{page.text}</span>
+      <ul sx={styles.grid}>
+        {PAGES.map((page, index) => (
+          <li key={page.href} sx={styles.item}>
+            <BloomCard
+              way={WAYS[index % WAYS.length]!}
+              href={page.href}
+              label={page.label}
+            >
+              <span sx={styles.title}>
+                {page.title}
+                <Icon icon={ArrowRight01Icon} size="1rem" sx={styles.arrow} />
               </span>
-              <Icon icon={ArrowRight01Icon} size="1.25rem" sx={styles.arrow} />
-            </DocsLink>
+              <span sx={styles.text}>{page.text}</span>
+            </BloomCard>
           </li>
         ))}
       </ul>

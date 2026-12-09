@@ -6,16 +6,15 @@
  */
 import { css } from "@kirana-style/core"
 
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
 
-import { KiranaMark } from "@/brand/kirana-mark-svg"
-import { PARTS } from "@/brand/kirana-mark"
-import type { Part } from "@/brand/kirana-mark"
+import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
+import { PARTS } from "@workspace/docs-ui/brand/kirana-mark.ts"
+import type { Part } from "@workspace/docs-ui/brand/kirana-mark.ts"
 
 import { Backdrop } from "./backdrop"
 import { EditorsGrid } from "./editors-grid"
-import { Wordmark } from "./wordmark"
+import { Wordmark } from "@workspace/docs-ui/wordmark.tsx"
 
 /** The mark in solid white: every part's gradient is one white stop. */
 const WHITE = Object.fromEntries(

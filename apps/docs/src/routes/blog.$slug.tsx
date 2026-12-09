@@ -1,23 +1,17 @@
-import { useState } from "react"
 import { createFileRoute, Link, notFound } from "@tanstack/react-router"
 import { css, props as styleProps } from "@kirana-style/core"
 import { Markdown } from "@tanstack/markdown/react"
 import type { MarkdownDocument } from "@tanstack/markdown"
-import {
-  ArrowLeft01Icon,
-  Copy01Icon,
-  Tick02Icon,
-} from "@hugeicons/core-free-icons"
+import { ArrowLeft01Icon } from "@hugeicons/core-free-icons"
 import { SVGL } from "@/generated/svgl-icons.gen"
 
 import { accents } from "@workspace/docs-ui/accent.ts"
 import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"
 import { TableOfContents } from "@workspace/docs-ui/toc.tsx"
-import { Icon } from "@workspace/ui/primitives/icon"
-import { radius, theme } from "@workspace/ui/theme/semantic"
-import { breakpoint } from "@workspace/ui/tokens/breakpoints"
-import { duration } from "@workspace/ui/tokens/motion"
-import { spacing } from "@workspace/ui/tokens/spacing"
+import { CopyMark, useCopied } from "@workspace/docs-ui/kit/copy-mark.tsx"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import { radius, theme } from "@workspace/docs-ui/kit/theme"
+import { breakpoint, duration, spacing } from "@workspace/docs-ui/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -26,7 +20,7 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/ui/tokens/typography"
+} from "@workspace/docs-ui/kit/typography"
 
 import { PostLabel, PostRow, blog } from "@/components/blog/post-row"
 import { markdownComponents } from "@/components/markdown"
@@ -181,20 +175,16 @@ const styles = {
 }
 
 function CopyLink({ url }: { url: string }) {
-  const [copied, setCopied] = useState(false)
+  const [copied, copy] = useCopied(1500)
   return (
     <button
       type="button"
       sx={styles.shareLink}
-      onClick={() => {
-        void navigator.clipboard.writeText(url).then(() => {
-          setCopied(true)
-          setTimeout(() => setCopied(false), 1500)
-        })
-      }}
+      aria-label={copied ? "Copied" : "Copy link"}
+      onClick={() => copy(url)}
     >
-      <Icon icon={copied ? Tick02Icon : Copy01Icon} size="0.875rem" />
-      {copied ? "Copied" : "Copy link"}
+      <CopyMark copied={copied} />
+      Copy link
     </button>
   )
 }

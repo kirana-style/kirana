@@ -38,7 +38,12 @@ function Page() {
   const { previous, next } = neighbours(meta.href)
 
   return (
-    <DocsPage meta={meta} previous={previous} next={next}>
+    <DocsPage
+      meta={meta}
+      headings={meta.headings}
+      previous={previous}
+      next={next}
+    >
       <Markdown components={markdownComponents}>{document}</Markdown>
     </DocsPage>
   )

@@ -1,0 +1,67 @@
+import { css, select } from "@kirana-style/core"
+
+import { alpha, font, radius, theme } from "@workspace/ui/lib/kirana/tokens"
+
+export const dialog = {
+  overlay: css({
+    position: "fixed",
+    inset: 0,
+    isolation: "isolate",
+    zIndex: "50",
+    backgroundColor: "rgb(0 0 0 / 0.1)",
+    backdropFilter: "blur(4px)",
+  }),
+  content: css({
+    position: "fixed",
+    top: "50%",
+    left: "50%",
+    zIndex: "50",
+    display: "grid",
+    width: "100%",
+    translate: "-50% -50%",
+    outlineStyle: "none",
+    backgroundColor: theme.popover,
+    color: theme.popoverForeground,
+    maxWidth: { base: "calc(100% - 2rem)", "@media (width >= 40rem)": "24rem" },
+    gap: "1rem",
+    padding: "1rem",
+    borderRadius: radius.xl,
+    boxShadow: `0 0 0 1px ${alpha.foreground10}`,
+    fontSize: "0.875rem",
+    lineHeight: "1.42858",
+  }),
+  inner: css({ display: "inherit", gap: "inherit", outlineStyle: "none" }),
+  close: css({ position: "absolute", top: "0.5rem", insetInlineEnd: "0.5rem" }),
+  header: css({ display: "flex", flexDirection: "column", gap: "0.5rem" }),
+  footer: css({
+    display: "flex",
+    flexDirection: { base: "column-reverse", "@media (width >= 40rem)": "row" },
+    justifyContent: { "@media (width >= 40rem)": "flex-end" },
+    gap: "0.5rem",
+    marginInline: "calc(1rem * -1)",
+    marginBottom: "calc(1rem * -1)",
+    padding: "1rem",
+    borderTopWidth: "1px",
+    borderTopStyle: "solid",
+    borderTopColor: theme.border,
+    borderEndStartRadius: radius.xl,
+    borderEndEndRadius: radius.xl,
+    backgroundColor: alpha.muted50,
+  }),
+  title: css({
+    fontFamily: font.heading,
+    fontWeight: "500",
+    fontSize: "1rem",
+    lineHeight: "1",
+  }),
+  description: css({
+    color: theme.mutedForeground,
+    fontSize: "0.875rem",
+    lineHeight: "1.42858",
+    [select.child("a")]: {
+      textDecorationLine: "underline",
+      textUnderlineOffset: "3px",
+    },
+    [select.child("a:hover")]: { color: theme.foreground },
+  }),
+}
