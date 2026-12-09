@@ -183,6 +183,37 @@ fn registered_tokens_are_properties_not_root_declarations() {
     assert!(!css.contains("kirana.tokens{"), "{css}");
 }
 
+/// The universal syntax, inherited, with no initial value is an unregistered custom property: it
+/// gets no rule, and no `:root` declaration either, so it still starts unset. Changing any one of
+/// the three registers something.
+#[test]
+fn a_registration_that_changes_nothing_is_left_out() {
+    let token = |variable: &str, syntax: &str, inherits: bool, initial: &str| {
+        Dep::Token(Arc::new(TokenDef {
+            variable: variable.into(),
+            value: TokenValue::Plain(initial.into()),
+            identity: variable.into(),
+            deps: vec![],
+            registration: Some(Registration { syntax: syntax.into(), inherits }),
+            runtime: false,
+        }))
+    };
+    let deps = vec![
+        token("--kvA", "*", true, ""),
+        token("--kvB", "*", false, ""),
+        token("--kvC", "*", true, "0px"),
+        token("--kvD", "<length>", true, "0px"),
+    ];
+    let atoms = vec![atom(Target::Element, "margin", vec![], "var(--kvA,) var(--kvB,) var(--kvC) var(--kvD)", deps)];
+    let css = emit(&atoms, &[], &EmitOptions { minify: true, ..EmitOptions::default() }).css;
+    assert!(!css.contains("@property --kvA"), "{css}");
+    assert!(!css.contains("--kvA:"), "{css}");
+    assert!(css.contains(r#"@property --kvB{syntax:"*";inherits:false}"#), "{css}");
+    assert!(css.contains(r#"@property --kvC{syntax:"*";inherits:true;initial-value:0px}"#), "{css}");
+    assert!(css.contains(r#"@property --kvD{syntax:"<length>";inherits:true;initial-value:0px}"#), "{css}");
+    assert!(!css.contains("kirana.tokens{"), "{css}");
+}
+
 #[test]
 fn last_atom_inside_an_at_rule_and_nested_keyframe_deps() {
     let token = Arc::new(TokenDef {

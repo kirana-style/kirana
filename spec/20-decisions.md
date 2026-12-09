@@ -736,10 +736,12 @@ Decisions adopted while building M0 and M1.
 
 ### D-059 — Unset registered tokens; the animation vocabulary in the scales preset
 
-- **Status:** Accepted. Extends KRN-TOK-011 and D-058.
+- **Status:** Accepted. Extends KRN-TOK-011 and D-058. Amended 2026-12-09: an inheriting one gets no
+  `@property`.
 - **Decision:** A registered token of the universal syntax may have no value: `@property` without
-  `initial-value`, and references written `var(--k…,)`. `@kirana-style/preset-scales` composes Tailwind's
-  filter and backdrop-filter chains through such tokens, and carries tw-animate-css's vocabulary
+  `initial-value`, and references written `var(--k…,)`; when it also inherits, no `@property` at all.
+  `@kirana-style/preset-scales` composes Tailwind's filter and backdrop-filter chains through such
+  tokens, and carries tw-animate-css's vocabulary
   (`animate-in`/`out`, `fade-*`, `zoom-*`, `spin-*`, `blur-in`/`out`, `slide-in-from-*`,
   `slide-out-to-*`, the accordion, collapsible and caret animations) with Tailwind's `spin`, `ping`,
   `pulse` and `bounce`, as keyframes and registered layers whose initial values are the plugin's
@@ -747,7 +749,10 @@ Decisions adopted while building M0 and M1.
   `delay-*` the animation delay, as the plugin's utilities do.
 - **Rationale:** Tailwind's filter chain is `var(--tw-blur,) var(--tw-brightness,) …`; a token that
   always has a value could only give an identity (`blur(0)`), which computes to a different `filter`
-  than the original. With unset tokens the output has the same shape. The animation utilities were 163
+  than the original. With unset tokens the output has the same shape. Such a token that inherits is
+  what an unregistered custom property already is (any value, inherited, starting unset), so its rule
+  registered nothing: this repository's docs site carried twelve, 528 bytes of its stylesheet. It
+  stays off `:root` either way, so it still starts unset. The animation utilities were 163
   of 535 report items on the Tailwind original, and shadcn/ui depends on the plugin, so they belong
   with the preset its users adopt; the plugin is MIT and credited.
 - **Consequences:** `slide-in-from-start`/`end` (direction-dependent declarations) are not in the
