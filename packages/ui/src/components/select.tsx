@@ -250,8 +250,8 @@ function SelectContent({
         >
           <SelectScrollUpButton />
           {/* The list scrolls, as Kirana Primitives scrolls it, and the popup holds still: a
-              translucent popup's glass is a layer the size of the popup, which scrolled away with
-              the rows and left the bottom of a long list unblurred (design-system's UF-017). */}
+              translucent popup's glass is a layer the size of the popup, which would scroll away
+              with the rows and leave the bottom of a long list unblurred. */}
           <SelectPrimitive.List {...styleProps(select.list)}>
             {children}
           </SelectPrimitive.List>

@@ -23,7 +23,7 @@ function NavigationMenu({
     "align"
   > & {
     sx?: Sx
-    /** The popup's own style, merged over the menu's (design-system's UF-012). */
+    /** The popup's own style, merged over the menu's. */
     popupSx?: Sx
   }) {
   return (
@@ -158,8 +158,8 @@ function NavigationMenuPositioner({
 /**
  * The popup's element, its hover handlers listening on the DOM. Each content is portaled into the
  * viewport from its item, so React reports the pointer entering it to the item and never to the
- * popup: the close the trigger scheduled on leaving ran out under the pointer, and the menu could
- * not be clicked (design-system's PF-125). A DOM `pointerenter` fires for whatever is inside.
+ * popup: the close the trigger schedules on leaving would run out under the pointer, and the menu
+ * could not be clicked. A DOM `pointerenter` fires for whatever is inside.
  */
 function HoverPopup({
   ref,

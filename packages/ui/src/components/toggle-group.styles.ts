@@ -27,7 +27,7 @@ export const toggleGroup = {
   item: css({
     flexShrink: 0,
     // The joined edges in logical sides, so the first toggle's corners and border sit at the start
-    // of the reading direction, right to left included (UF-009).
+    // of the reading direction, right to left included.
     zIndex: { ":focus": 10, ":focus-visible": 10 },
     borderStartStartRadius: {
       '[data-spacing="0"]': { base: "0", ":first-child": radius.lg },
