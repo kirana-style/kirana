@@ -12,7 +12,9 @@ keywords: [releases, versioning, upgrade, changelog, breaking changes, semver]
 
 Every package is at **{{fact:version}}** on npm, released together. Every
 release and what came with it is on the [changelog](/changelog), read from
-`CHANGELOG.md` in the repository.
+`CHANGELOG.md` in the repository. `@kirana-style/core` and
+`@kirana-style/compiler` carry a copy of that file; the other packages leave it
+out, since every project installs those two.
 
 <!-- ::packages -->
 
