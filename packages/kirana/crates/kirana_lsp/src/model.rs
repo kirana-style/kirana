@@ -3,6 +3,7 @@
 //! each came from, what overrides what, and which values hold under a chosen set of conditions.
 //! Hover, the inline summary and the inspector all read this one model.
 
+use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
@@ -242,9 +243,87 @@ pub(crate) fn produced<'a>(server: &Server, atoms: impl Iterator<Item = &'a Site
     server.origins(&classes)
 }
 
+/// Where the classes of some sites are produced, with every file an origin is in read once: built
+/// once for all the sites a request resolves, as an inlay hint request resolves every element in its
+/// range, and a common declaration's origins are in most of a project's files.
+pub(crate) struct Lookup {
+    files: Vec<OriginFile>,
+    /// Each `css()` and `recipe()` site's binding name, `css()` for one bound to none.
+    labels: Vec<String>,
+    /// Per class, the `css()` and `recipe()` sites producing it, as the origins list them.
+    defined: FxHashMap<String, Vec<Definition>>,
+}
+
+/// A file an origin is in.
+struct OriginFile {
+    path: PathBuf,
+    text: Option<String>,
+    /// Its line starts and its URI, once a key in it is placed.
+    starts: OnceCell<Vec<usize>>,
+    uri: OnceCell<String>,
+}
+
+/// A `css()` or `recipe()` site producing a class: its file and its label, as indexes into the
+/// lookup's, and its span.
+struct Definition {
+    file: usize,
+    label: usize,
+    span: (usize, usize),
+}
+
+impl Lookup {
+    /// Looks up where the classes of `atoms` are produced and reads the files that hold them.
+    pub fn new<'a>(server: &Server, atoms: impl Iterator<Item = &'a SiteAtom>) -> Lookup {
+        let produced = produced(server, atoms);
+        let mut files: Vec<OriginFile> = Vec::new();
+        // Files are keyed by their bytes: the session's paths are normalized, and a path's own hash
+        // walks its components.
+        let mut slots: FxHashMap<&OsStr, usize> = FxHashMap::default();
+        let mut labels = Vec::new();
+        // A site's binding name is read when the site is first met: a definition appears once per
+        // class it produces.
+        let mut named: FxHashMap<(usize, usize), usize> = FxHashMap::default();
+        let mut defined: FxHashMap<String, Vec<Definition>> = FxHashMap::default();
+        for (path, span, class) in &produced {
+            let file = *slots.entry(path.as_os_str()).or_insert_with(|| {
+                let text = server.source(path);
+                files.push(OriginFile { path: path.clone(), text, starts: OnceCell::new(), uri: OnceCell::new() });
+                files.len() - 1
+            });
+            let Some(text) = files[file].text.as_deref() else { continue };
+            let Some(site) = text.get(span.0..span.1) else { continue };
+            if !(site.starts_with("css(") || site.starts_with("recipe(")) {
+                continue;
+            }
+            let label = *named.entry((file, span.0)).or_insert_with(|| {
+                labels.push(binding_name(text, span.0).unwrap_or_else(|| "css()".to_owned()));
+                labels.len() - 1
+            });
+            defined.entry(class.clone()).or_default().push(Definition { file, label, span: *span });
+        }
+        Lookup { files, labels, defined }
+    }
+
+    /// Where `property`'s key is written in a definition: the call itself when the key cannot be
+    /// found. A file's lines are indexed, and its URI written, once.
+    fn place(&self, definition: &Definition, property: &str) -> Location {
+        let file = &self.files[definition.file];
+        let text = file.text.as_deref().expect("a definition's file was read");
+        let at = definition.span.0 + key_offset(&text[definition.span.0..definition.span.1], property).unwrap_or(0);
+        let position = LineIndex::over(text, file.starts.get_or_init(|| LineIndex::starts(text))).position(at);
+        let place = format!(
+            "{}:{}",
+            file.path.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default(),
+            position.line + 1
+        );
+        let uri = file.uri.get_or_init(|| path_to_uri(&file.path).as_str().to_owned()).clone();
+        (uri, position.line, position.character, place)
+    }
+}
+
 /// Resolves the site spanning `span` in `path`.
 pub(crate) fn resolve(server: &Server, path: &Path, text: &str, span: (usize, usize), atoms: &[SiteAtom]) -> Resolved {
-    resolve_with(server, path, text, span, atoms, &produced(server, atoms.iter()))
+    resolve_with(server, path, text, span, atoms, &Lookup::new(server, atoms.iter()))
 }
 
 /// [`resolve`] with the origins already looked up.
@@ -254,18 +333,12 @@ pub(crate) fn resolve_with(
     text: &str,
     span: (usize, usize),
     atoms: &[SiteAtom],
-    produced: &Produced,
+    lookup: &Lookup,
 ) -> Resolved {
     let site = &text[span.0..span.1];
     let kind = crate::hover::site_kind(site).trim_matches('`');
-    let origins = origins(server, path, span, atoms, produced);
-    let tokens = server.project.tokens();
-    // Each identity's first token, as the sorted list has them: a value's tokens are looked up by
-    // identity, not searched for.
-    let mut by_identity: BTreeMap<&str, &kirana_project::TokenInfo> = BTreeMap::new();
-    for token in &tokens {
-        by_identity.entry(token.identity.as_str()).or_insert(token);
-    }
+    let origins = origins(path, site, span, atoms, lookup);
+    let tokens = server.tokens();
     // A handle's guard is read from the site once, however many declarations the handle has.
     let mut whens: BTreeMap<&str, Option<String>> = BTreeMap::new();
     let entries: Vec<Entry> = atoms
@@ -289,7 +362,8 @@ pub(crate) fn resolve_with(
                     .tokens
                     .iter()
                     .map(|identity| {
-                        let found = by_identity.get(identity.as_str()).copied();
+                        // Each identity's first token, as the sorted list has them.
+                        let found = tokens.named(identity).next();
                         Token {
                             identity: identity.clone(),
                             // Every token an atom reads is one the session evaluated.
@@ -321,91 +395,54 @@ pub(crate) fn resolve_with(
 type Location = (String, u32, u32, String);
 
 /// `(label, location)` per class: the `css()` or `recipe()` site, other than this one, that
-/// produces it, and the key inside it.
+/// produces it, and the key inside it. `site` is this site's text.
 fn origins(
-    server: &Server,
     path: &Path,
+    site: &str,
     span: (usize, usize),
     atoms: &[SiteAtom],
-    produced: &Produced,
+    lookup: &Lookup,
 ) -> BTreeMap<String, (String, Location)> {
-    // Each class's property, from the first atom carrying it, as the key is looked for in each of
-    // the class's producing sites.
+    // Each class's property, from the first atom carrying it, as the key is looked for in the
+    // class's producing site.
     let mut properties: FxHashMap<&str, &str> = FxHashMap::default();
     for atom in atoms {
         properties.entry(atom.class.as_str()).or_insert(atom.property.as_str());
     }
-    let classes: BTreeSet<&str> = properties.keys().copied().collect();
-    let this = server.source(path).unwrap_or_default();
-    let site_text = this.get(span.0..span.1).unwrap_or_default();
     // The words this site holds, read once: a handle is named when one of them is its last segment.
-    let site_words: BTreeSet<&str> = words(site_text).collect();
-    // Each file read once, for every origin it holds. Files are keyed by their bytes: the session's
-    // paths are normalized, and a path's own hash walks its components.
-    let mut sources: FxHashMap<&OsStr, Option<String>> = FxHashMap::default();
-    for (file, _, class) in produced {
-        if classes.contains(class.as_str()) {
-            sources.entry(file.as_os_str()).or_insert_with(|| server.source(file));
-        }
-    }
-    // A site's binding name is read when the site is first met: a definition appears once per class
-    // it produces.
-    let mut labels: FxHashMap<(&OsStr, usize), String> = FxHashMap::default();
-    // Every definition producing each class. Equal declarations share a class, so the one this site
-    // names wins, in this file before any other (two files may both call a handle `styles.card`).
-    let mut winners: BTreeMap<String, (String, &Path, usize, u8)> = BTreeMap::new();
-    for (file, site_span, class) in produced {
-        let site_span = *site_span;
-        if !classes.contains(class.as_str()) || file.as_os_str() == path.as_os_str() && site_span == span {
-            continue;
-        }
-        let Some(Some(source)) = sources.get(file.as_os_str()) else { continue };
-        let Some(site) = source.get(site_span.0..site_span.1) else { continue };
-        if !(site.starts_with("css(") || site.starts_with("recipe(")) {
-            continue;
-        }
-        let property = properties.get(class.as_str()).copied().unwrap_or_default();
-        let at = site_span.0 + key_offset(site, property).unwrap_or(0);
-        let label = labels
-            .entry((file.as_os_str(), site_span.0))
-            .or_insert_with(|| binding_name(source, site_span.0).unwrap_or_else(|| "css()".to_owned()))
-            .clone();
-        let last = label.rsplit('.').next().unwrap_or(&label);
-        let named = site_words.contains(last);
-        let preference = match (named, file.as_os_str() == path.as_os_str()) {
-            (true, true) => 0,
-            (true, false) => 1,
-            (false, true) => 2,
-            (false, false) => 3,
-        };
-        // The first site with the best preference wins, as the walk meets them.
-        match winners.entry(class.clone()) {
-            std::collections::btree_map::Entry::Occupied(mut best) if preference < best.get().3 => {
-                best.insert((label, file.as_path(), at, preference));
+    let site_words: BTreeSet<&str> = words(site).collect();
+    let mut out = BTreeMap::new();
+    for (class, property) in properties {
+        // Every definition producing the class. Equal declarations share a class, so the one this
+        // site names wins, in this file before any other (two files may both call a handle
+        // `styles.card`); of equals, the first the origins list.
+        let mut best: Option<(&Definition, u8)> = None;
+        for definition in lookup.defined.get(class).into_iter().flatten() {
+            let here = lookup.files[definition.file].path.as_os_str() == path.as_os_str();
+            if here && definition.span == span {
+                continue;
             }
-            std::collections::btree_map::Entry::Occupied(_) => {}
-            std::collections::btree_map::Entry::Vacant(slot) => {
-                slot.insert((label, file.as_path(), at, preference));
+            let label = &lookup.labels[definition.label];
+            let named = site_words.contains(label.rsplit('.').next().unwrap_or(label));
+            let preference = match (named, here) {
+                (true, true) => 0,
+                (true, false) => 1,
+                (false, true) => 2,
+                (false, false) => 3,
+            };
+            if best.is_none_or(|(_, kept)| preference < kept) {
+                best = Some((definition, preference));
+                if preference == 0 {
+                    break;
+                }
             }
         }
+        // Only the winner is placed.
+        if let Some((definition, _)) = best {
+            out.insert(class.to_owned(), (lookup.labels[definition.label].clone(), lookup.place(definition, property)));
+        }
     }
-    // Only the winner per class is placed: a file's lines are indexed, and its URI written, once.
-    let mut indexes: FxHashMap<&OsStr, LineIndex<'_>> = FxHashMap::default();
-    let mut uris: FxHashMap<&OsStr, String> = FxHashMap::default();
-    winners
-        .into_iter()
-        .map(|(class, (label, file, at, _))| {
-            let source = sources[file.as_os_str()].as_deref().expect("a candidate's file was read");
-            let position = indexes.entry(file.as_os_str()).or_insert_with(|| LineIndex::new(source)).position(at);
-            let place = format!(
-                "{}:{}",
-                file.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default(),
-                position.line + 1
-            );
-            let uri = uris.entry(file.as_os_str()).or_insert_with(|| path_to_uri(file).as_str().to_owned()).clone();
-            (class, (label, (uri, position.line, position.character, place)))
-        })
-        .collect()
+    out
 }
 
 fn words(text: &str) -> impl Iterator<Item = &str> {

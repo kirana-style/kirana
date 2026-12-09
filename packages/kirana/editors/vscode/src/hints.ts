@@ -71,3 +71,12 @@ export function hintAt<
       hint.position.line === line && character >= hint.position.character
   )
 }
+
+type At = { line: number; character: number }
+
+/** Whether a position lies in a range, its ends included, as the server tells which hints a range holds. */
+export function within(range: { start: At; end: At }, position: At): boolean {
+  const upTo = (a: At, b: At) =>
+    a.line < b.line || (a.line === b.line && a.character <= b.character)
+  return upTo(range.start, position) && upTo(position, range.end)
+}

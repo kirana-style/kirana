@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { Documents } from "../../src/documents.ts"
 import { foldLines, MIN_LENGTH, plan } from "../../src/fold.ts"
-import { colour, hintAt } from "../../src/hints.ts"
+import { colour, hintAt, within } from "../../src/hints.ts"
 import { CARD_COMMANDS, ColouredHints } from "../../src/hints-view.ts"
 import type { StyleRange } from "../../src/fold.ts"
 import { FOLD_DEFAULTS, StyleFold } from "../../src/fold-view.ts"
@@ -586,6 +586,62 @@ describe("coloured summaries", () => {
         opacity: 1,
       }).take(document as never, undefined)
     ).toBeUndefined()
+    hints.dispose()
+  })
+
+  it("keep the summaries of the other ranges asked about while the text is the same", () => {
+    const lines = (from: number, to: number) => ({
+      start: { line: from, character: 0 },
+      end: { line: to, character: 0 },
+    })
+    // A range holds a position from its start to its end, both included.
+    expect(within(lines(2, 4), { line: 2, character: 0 })).toBe(true)
+    expect(within(lines(2, 4), { line: 3, character: 9 })).toBe(true)
+    expect(within(lines(2, 4), { line: 4, character: 0 })).toBe(true)
+    expect(within(lines(2, 4), { line: 4, character: 1 })).toBe(false)
+    expect(within(lines(2, 4), { line: 1, character: 9 })).toBe(false)
+    const hints = new ColouredHints(() => undefined, {
+      colors: true,
+      icon: false,
+      opacity: 1,
+    })
+    const setDecorations = vi.fn()
+    state.editor = {
+      document: { uri: { toString: () => "file:///a.tsx" } },
+      setDecorations,
+    }
+    const at = (line: number) => ({
+      position: { line, character: 2 },
+      label: `line ${line}`,
+      data,
+    })
+    const drawn = () =>
+      (
+        setDecorations.mock.calls.at(-1)![1] as Array<{
+          range: { start: { line: number } }
+        }>
+      ).map((decoration) => decoration.range.start.line)
+    const document = (version: number) => ({
+      uri: { toString: () => "file:///a.tsx" },
+      version,
+    })
+    hints.take(
+      document(1) as never,
+      [at(1), at(50)] as never,
+      lines(0, 60) as never
+    )
+    expect(drawn()).toEqual([1, 50])
+    // A second range, as a split editor or a fold makes VS Code ask for: both are drawn, and
+    // what the second range holds is its answer alone.
+    hints.take(
+      document(1) as never,
+      [at(120)] as never,
+      lines(40, 160) as never
+    )
+    expect(drawn()).toEqual([1, 120])
+    // The text changed: the summaries kept for other ranges are gone.
+    hints.take(document(2) as never, [at(3)] as never, lines(0, 60) as never)
+    expect(drawn()).toEqual([3])
     hints.dispose()
   })
 })

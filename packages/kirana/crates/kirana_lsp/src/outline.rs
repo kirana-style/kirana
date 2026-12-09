@@ -6,6 +6,7 @@ use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
+use kirana_project::SiteAtom;
 use kirana_shared::FxHashMap;
 use serde_json::{Value, json};
 
@@ -186,13 +187,13 @@ fn key_length(text: &str, at: usize) -> usize {
 
 /// The files a "used by" count reads, each read once. One serves every definition of a document, so
 /// a code lens over twenty definitions reads a file once, not twenty times.
-pub(crate) struct Files<'s> {
+struct Files<'s> {
     server: &'s Server,
     loaded: FxHashMap<PathBuf, Option<String>>,
 }
 
 impl<'s> Files<'s> {
-    pub fn new(server: &'s Server) -> Self {
+    fn new(server: &'s Server) -> Self {
         Files { server, loaded: FxHashMap::default() }
     }
 
@@ -208,65 +209,141 @@ impl<'s> Files<'s> {
 /// The elements across the project that receive anything a `css()` or `recipe()` site produces:
 /// `(file, span)` of each, the definition itself excluded.
 pub(crate) fn uses(server: &Server, path: &Path, span: (usize, usize)) -> Vec<(PathBuf, (usize, usize))> {
-    let sites = server.sites(path);
-    let atoms = atoms_of(&sites, (span.0 as u32, span.1 as u32));
-    uses_with(path, span, &model::produced(server, atoms.iter()), &mut Files::new(server))
+    let atoms = atoms_of(&server.sites(path), (span.0 as u32, span.1 as u32));
+    let produced = model::produced(server, atoms.iter());
+    Uses::new(server, &produced).of(path, span, &atoms)
 }
 
-/// [`uses`] with the origins of the definition's classes already looked up, reading through `files`.
-pub(crate) fn uses_with(
-    path: &Path,
+/// The origins of some definitions' classes, read once for every definition asked about: a code
+/// lens counts the uses of each definition in a document, and a common declaration's origins are in
+/// most of a project's files.
+pub(crate) struct Uses<'p> {
+    server: &'p Server,
+    files: Files<'p>,
+    /// Each origin as its class and its site, indexes into `classes` and `sites`, in the order the
+    /// origins list them.
+    origins: Vec<(usize, usize)>,
+    classes: FxHashMap<&'p str, usize>,
+    sites: Vec<UseSite<'p>>,
+    /// The element sites whose `sx` holds each word: an element uses a definition when its `sx`
+    /// names it.
+    words: FxHashMap<String, Vec<usize>>,
+    /// The definition each class, site and named element was last marked for, by the count of
+    /// definitions asked about (`asked`): marks need no clearing between definitions.
+    asked: u32,
+    class_marks: Vec<u32>,
+    seen: Vec<u32>,
+    named: Vec<u32>,
+}
+
+/// A site an origin is at.
+struct UseSite<'p> {
+    file: &'p Path,
     span: (usize, usize),
-    produced: &model::Produced,
-    files: &mut Files<'_>,
-) -> Vec<(PathBuf, (usize, usize))> {
-    let server = files.server;
-    let sites = server.sites(path);
-    let atoms = atoms_of(&sites, (span.0 as u32, span.1 as u32));
-    let classes: BTreeSet<String> = atoms.iter().map(|atom| atom.class.clone()).collect();
-    // The name the definition is bound to (`title` for `styles.title`): an element uses it when its
-    // `sx` names it. Every `font-weight: 600` in a project shares one class, so classes alone
-    // would count elements that never mention the handle.
-    let name = files.get(path).and_then(|source| model::binding_name(source, span.0));
-    let name = name.as_deref().map(|name| name.rsplit('.').next().unwrap_or(name).to_owned());
-    let mut out: Vec<(PathBuf, (usize, usize))> = Vec::new();
-    // An element is judged once: whether it counts depends on it alone, not on which of the
-    // definition's classes found it. Paths compare by their bytes here: the session's are
-    // normalized, and `Path`'s comparison walks components, which these thousands of comparisons
-    // would pay for.
-    let mut seen: BTreeSet<(&OsStr, (usize, usize))> = BTreeSet::new();
-    for (file, site, class) in produced {
-        let site = *site;
-        if !classes.contains(class)
-            || file.as_os_str() == path.as_os_str() && site == span
-            || !seen.insert((file.as_os_str(), site))
-        {
-            continue;
+    /// Whether its text is an element's `sx`; a definition, and a span its file's text no longer
+    /// has, are not.
+    element: bool,
+}
+
+impl<'p> Uses<'p> {
+    pub fn new(server: &'p Server, produced: &'p model::Produced) -> Self {
+        let mut files = Files::new(server);
+        let mut classes: FxHashMap<&str, usize> = FxHashMap::default();
+        // Paths compare by their bytes here: the session's are normalized, and `Path`'s comparison
+        // and hash walk components, which thousands of origins would pay for.
+        let mut slots: FxHashMap<(&OsStr, (usize, usize)), usize> = FxHashMap::default();
+        let mut sites: Vec<UseSite<'p>> = Vec::new();
+        let mut words: FxHashMap<String, Vec<usize>> = FxHashMap::default();
+        let mut origins = Vec::with_capacity(produced.len());
+        for (file, span, class) in produced {
+            let next = classes.len();
+            let class = *classes.entry(class.as_str()).or_insert(next);
+            let site = *slots.entry((file.as_os_str(), *span)).or_insert_with(|| {
+                let index = sites.len();
+                let text =
+                    files.get(file).and_then(|source| source.get(span.0..span.1)).filter(|text| is_binding(text));
+                for word in text.into_iter().flat_map(|text| text.split(|c: char| !is_word(c))) {
+                    match words.get_mut(word) {
+                        Some(sites) => sites.push(index),
+                        None => {
+                            words.insert(word.to_owned(), vec![index]);
+                        }
+                    }
+                }
+                sites.push(UseSite { file, span: *span, element: text.is_some() });
+                index
+            });
+            origins.push((class, site));
         }
-        let Some(element) =
-            files.get(file).and_then(|source| source.get(site.0..site.1)).filter(|element| is_binding(element))
-        else {
-            continue;
-        };
-        let names_it = name.as_deref().is_none_or(|name| {
-            element.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '$')).any(|word| word == name)
-        });
-        if !names_it {
-            continue;
-        }
-        // Equal declarations share a class: an element counts when it receives most of what the
-        // definition produces, not one declaration it happens to share.
-        let received = server
-            .site_classes(file, site)
-            .into_iter()
-            .filter(|class| classes.contains(class))
-            .collect::<BTreeSet<String>>()
-            .len();
-        if received * 2 >= classes.len().max(1) {
-            out.push((file.clone(), site));
+        let (class_count, site_count) = (classes.len(), sites.len());
+        Uses {
+            server,
+            files,
+            origins,
+            classes,
+            sites,
+            words,
+            asked: 0,
+            class_marks: vec![0; class_count],
+            seen: vec![0; site_count],
+            named: vec![0; site_count],
         }
     }
-    out
+
+    /// The elements that receive most of what the definition spanning `span` in `path` produces, as
+    /// `(file, span)` in the order the origins list them; `atoms` are the definition's.
+    pub fn of(&mut self, path: &Path, span: (usize, usize), atoms: &[SiteAtom]) -> Vec<(PathBuf, (usize, usize))> {
+        self.asked += 1;
+        let asked = self.asked;
+        let classes: BTreeSet<&str> = atoms.iter().map(|atom| atom.class.as_str()).collect();
+        for &class in classes.iter().filter_map(|class| self.classes.get(class)) {
+            self.class_marks[class] = asked;
+        }
+        // The name the definition is bound to (`title` for `styles.title`): an element uses it when
+        // its `sx` names it. Every `font-weight: 600` in a project shares one class, so classes
+        // alone would count elements that never mention the handle.
+        let name = self.files.get(path).and_then(|source| model::binding_name(source, span.0));
+        let name = name.as_deref().map(|name| name.rsplit('.').next().unwrap_or(name));
+        if let Some(name) = name {
+            for &site in self.words.get(name).into_iter().flatten() {
+                self.named[site] = asked;
+            }
+        }
+        let mut out: Vec<(PathBuf, (usize, usize))> = Vec::new();
+        for &(class, site) in &self.origins {
+            let found = &self.sites[site];
+            // An element is judged once: whether it counts depends on it alone, not on which of the
+            // definition's classes found it.
+            if self.class_marks[class] != asked
+                || found.file.as_os_str() == path.as_os_str() && found.span == span
+                || self.seen[site] == asked
+            {
+                continue;
+            }
+            self.seen[site] = asked;
+            if !found.element || name.is_some() && self.named[site] != asked {
+                continue;
+            }
+            // Equal declarations share a class: an element counts when it receives most of what the
+            // definition produces, not one declaration it happens to share.
+            let received = self
+                .server
+                .site_classes(found.file, found.span)
+                .into_iter()
+                .filter(|class| classes.contains(class.as_str()))
+                .collect::<BTreeSet<String>>()
+                .len();
+            if received * 2 >= classes.len().max(1) {
+                out.push((found.file.to_path_buf(), found.span));
+            }
+        }
+        out
+    }
+}
+
+/// Whether a character belongs to a name, as an element's `sx` is split into the names it holds.
+fn is_word(c: char) -> bool {
+    c.is_ascii_alphanumeric() || c == '_' || c == '$'
 }
 
 /// `kirana.showUses`: `[uri, offset]` → the locations of the elements a definition reaches.

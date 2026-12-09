@@ -359,7 +359,7 @@ fn colours_show_literals_and_tokens_and_edit_literals_only() {
 fn summaries_and_lenses_describe_sites() {
     let mut f = fixture(json!({}));
     let uri = f.uri();
-    let hints = f.ok("textDocument/inlayHint", json!({ "textDocument": { "uri": uri }, "range": f.range("import") }));
+    let hints = f.ok("textDocument/inlayHint", json!({ "textDocument": { "uri": uri }, "range": f.range(CARD) }));
     let labels: Vec<String> = hints.as_array().unwrap().iter().map(label_text).collect();
     assert!(labels.iter().any(|label| label.starts_with("▦ grid · gap 1rem")), "{labels:?}");
     assert!(labels.iter().any(|label| label.contains("hover: bg")), "{labels:?}");
@@ -373,6 +373,79 @@ fn summaries_and_lenses_describe_sites() {
     let uri = off.uri();
     assert_eq!(off.ok("textDocument/inlayHint", json!({ "textDocument": { "uri": uri } })), json!([]));
     assert_eq!(off.ok("textDocument/codeLens", json!({ "textDocument": { "uri": uri } })), json!([]));
+}
+
+#[test]
+fn hints_are_computed_for_the_range_asked() {
+    let mut f = fixture(json!({}));
+    f.open(CARD);
+    let uri = f.uri();
+    let all = f.ok("textDocument/inlayHint", json!({ "textDocument": { "uri": uri } }));
+    let all = all.as_array().unwrap();
+    assert!(all.len() > 1, "{all:?}");
+    // Only the hints in the range, as the whole document's has them; one at the range's end is in it.
+    let line = "<h2 sx={[box, css({ width: w })]} />";
+    let range = f.range(line);
+    let some = f.ok("textDocument/inlayHint", json!({ "textDocument": { "uri": uri }, "range": range }));
+    let expected: Vec<&Value> = all.iter().filter(|hint| hint["position"]["line"] == range["start"]["line"]).collect();
+    assert_eq!(expected.len(), 1);
+    assert_eq!(some.as_array().unwrap().iter().collect::<Vec<_>>(), expected);
+    assert_eq!(some[0]["position"], range["end"]);
+    // A hint the range holds resolves to its card.
+    let resolved = f.ok("inlayHint/resolve", some[0].clone());
+    assert!(resolved["tooltip"]["value"].as_str().unwrap().contains("display"), "{resolved}");
+    // Lines with no element have no hints; a range that does not parse is the whole document.
+    let before = f.range("import");
+    assert_eq!(f.ok("textDocument/inlayHint", json!({ "textDocument": { "uri": uri }, "range": before })), json!([]));
+    let unread = f.ok("textDocument/inlayHint", json!({ "textDocument": { "uri": uri }, "range": "all" }));
+    assert_eq!(unread.as_array().unwrap(), all);
+}
+
+#[test]
+fn answers_are_not_kept_past_a_change_or_a_close() {
+    let mut f = fixture(json!({}));
+    f.open(CARD);
+    let uri = f.uri();
+    let document = json!({ "textDocument": { "uri": uri } });
+    let labels = |hints: &Value| hints.as_array().unwrap().iter().map(label_text).collect::<Vec<_>>();
+    let titles = |lenses: &Value| {
+        lenses
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|l| l["command"]["title"].as_str().map(str::to_owned))
+            .collect::<Vec<_>>()
+    };
+    let green = |colours: &Value| {
+        colours.as_array().unwrap().iter().any(|c| c["color"]["green"] == 1.0 && c["color"]["red"] == 0.0)
+    };
+    let hints = f.ok("textDocument/inlayHint", document.clone());
+    let lenses = f.ok("textDocument/codeLens", document.clone());
+    let colours = f.ok("textDocument/documentColor", document.clone());
+    assert!(labels(&hints).iter().any(|label| label.starts_with("▦ grid")), "{hints}");
+    assert!(titles(&lenses).iter().any(|title| title.starts_with("css() · 11 declarations")), "{lenses}");
+    assert!(!green(&colours), "{colours}");
+    // Asked again with nothing changed, each answers the same.
+    assert_eq!(f.ok("textDocument/inlayHint", document.clone()), hints);
+    assert_eq!(f.ok("textDocument/codeLens", document.clone()), lenses);
+    assert_eq!(f.ok("textDocument/documentColor", document.clone()), colours);
+    // An edit to the style changes the summary, the lens and the swatch.
+    let edited = CARD.replace("display: \"grid\",", "display: \"flex\", top: 0,").replace("\"#ff0000\"", "\"#00ff00\"");
+    f.notify(
+        "textDocument/didChange",
+        json!({ "textDocument": { "uri": uri, "version": 2 }, "contentChanges": [{ "text": edited }] }),
+    );
+    let changed = f.ok("textDocument/inlayHint", document.clone());
+    assert!(labels(&changed).iter().any(|label| label.starts_with("⇶ flex")), "{changed}");
+    assert!(!labels(&changed).iter().any(|label| label.starts_with("▦ grid")), "{changed}");
+    let changed = f.ok("textDocument/codeLens", document.clone());
+    assert!(titles(&changed).iter().any(|title| title.starts_with("css() · 12 declarations")), "{changed}");
+    assert!(green(&f.ok("textDocument/documentColor", document.clone())));
+    // Closed, the document is the file on disk again.
+    f.notify("textDocument/didClose", document.clone());
+    assert_eq!(f.ok("textDocument/inlayHint", document.clone()), hints);
+    assert_eq!(f.ok("textDocument/codeLens", document.clone()), lenses);
+    assert_eq!(f.ok("textDocument/documentColor", document), colours);
 }
 
 #[test]
@@ -741,7 +814,7 @@ fn answers_in_process_without_a_connection() {
     let sent = f.server.notify("textDocument/didOpen", open);
     assert_eq!(sent[0]["method"], "textDocument/publishDiagnostics");
     assert_eq!(sent[0]["params"]["uri"], json!(uri));
-    let range = f.range("import");
+    let range = f.range(CARD);
     let hints =
         f.server.call("textDocument/inlayHint", json!({ "textDocument": { "uri": uri }, "range": range })).unwrap();
     assert!(hints.as_array().is_some_and(|hints| !hints.is_empty()), "{hints}");
