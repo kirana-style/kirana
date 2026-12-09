@@ -53,12 +53,13 @@ if (target.includes("-linux-")) {
 }
 
 // `--use-napi-cross` links the engine against napi-rs's glibc 2.17 toolchain, but mimalloc's C is
-// compiled by the runner's gcc: cc-rs reaches the toolchain's compiler only through `TARGET_CC`,
-// for a target that is not the host, both Linux gnu engines build on a runner of their own
-// architecture, and the toolchain's gcc (4.8) is too old for mimalloc. The runner's gcc reads the
-// toolchain's glibc headers, through the target's own flags, so no symbol newer than 2.17 comes
-// from them: a gcc that writes C23 turns `strtol` into `__isoc23_strtol`, which glibc defines only
-// from 2.38, and the engine would not load on Debian 12, Ubuntu 22.04, RHEL 9 or Amazon Linux 2023.
+// compiled by the runner's gcc: both Linux gnu engines build on a runner of their architecture,
+// where napi also names its toolchain's gcc (4.8, too old for mimalloc) as the target's own
+// `CC_<target>` unless one is set, so the build sets that to the runner's `cc`. The runner's gcc
+// reads the toolchain's glibc headers, through the target's own flags, so no symbol newer than 2.17
+// comes from them: a gcc that writes C23 turns `strtol` into `__isoc23_strtol`, which glibc defines
+// only from 2.38, and the engine would not load on Debian 12, Ubuntu 22.04, RHEL 9 or Amazon Linux
+// 2023.
 const cross =
   target.endsWith("-linux-gnu") && process.argv.includes("--use-napi-cross")
 if (cross) {
@@ -79,6 +80,7 @@ if (cross) {
   )
   const name = `CFLAGS_${target.replaceAll("-", "_")}`
   env[name] = [`--sysroot=${sysroot}`, env[name]].filter(Boolean).join(" ")
+  env[`CC_${target.replaceAll("-", "_")}`] ||= "cc"
 }
 
 const result = spawnSync("napi", args, {

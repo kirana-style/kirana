@@ -23,6 +23,8 @@ const ALLOWED = new Set([
   "CC0-1.0",
   "BlueOak-1.0.0",
   "Python-2.0",
+  // The Python Software Foundation's own terms within Python-2.0 (argparse 3, through js-yaml).
+  "PSF-2.0",
   "Artistic-2.0",
   // File-level copyleft, as deny.toml allows it for Lightning CSS: changes to its own files only.
   "MPL-2.0",
