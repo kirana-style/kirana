@@ -1399,7 +1399,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Tokens",
     "section": "tokens",
     "heading": "Registered tokens",
-    "text": "Give a token a syntax and it becomes a real registered property, which means the browser can animate it: This emits , and the token may then be used as a keyframe key. With the universal syntax a token may have no value at all. It starts unset, and every reference to it falls back to nothing ( ), so a chain of such tokens lists only the parts an element sets. That is how Tailwind composes : To read the first of several such tokens an element sets, with a default when it sets none, chain them with ."
+    "text": "Give a token a syntax and it becomes a real registered property, which means the browser can animate it: This emits , and the token may then be used as a keyframe key. With the universal syntax a token may have no value at all. It starts unset, and every reference to it falls back to nothing ( ), so a chain of such tokens lists only the parts an element sets. That is how Tailwind composes : keeps a step from passing down to the element's children, and that is what its registers. A token left inheriting, with no value, gets no at all, since every custom property already starts unset, inherits and takes any value. To read the first of several such tokens an element sets, with a default when it sets none, chain them with ."
   },
   {
     "id": "/docs/tokens/overview#tokens-nothing-uses",

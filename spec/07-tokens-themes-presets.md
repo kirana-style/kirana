@@ -110,8 +110,10 @@ assigns it; a variable token is a keyframe key like any property). The rule is e
 when the token is referenced. A syntax that is not a string, or one that could escape its quotes, is
 `invalid-value`; so is a registered token with `light` and `dark` values, since an initial value cannot
 depend on the mode. A token of the universal syntax (`"*"`) may leave `value` out (D-059): it starts
-unset, `@property` gets no `initial-value`, and every reference falls back to nothing
-(`var(--k…,)`) — how a chain such as Tailwind's `filter` lists only the steps an element sets. Such
+unset, and every reference falls back to nothing (`var(--k…,)`), which is how a chain such as
+Tailwind's `filter` lists only the steps an element sets. Its `@property` gets no `initial-value`, and
+an inheriting one gets no `@property` at all: an unregistered custom property already starts unset,
+inherits and takes any value, so the rule would register nothing. `inherits: false` registers it. Such
 tokens are what `fallback()` chains (KRN-API-022, D-117): `fallback(fade.top, fade.size, "2.5rem")` reads
 the first one the element sets, else the value, where a variable token's default would read the root's.
 

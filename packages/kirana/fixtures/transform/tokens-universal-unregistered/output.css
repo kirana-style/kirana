@@ -1,0 +1,18 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@property --kvfYON {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+@layer kirana.atoms {
+  .kT_qc9Q {
+    padding-block-start: var(--kvwHRb, 2.5rem);
+  }
+  .k7E_Uxkh {
+    mask-image: linear-gradient(transparent 0, #000 var(--kvfYON));
+  }
+  .kFwpU8_ALZU {
+    --kvwHRb: 6rem;
+  }
+}

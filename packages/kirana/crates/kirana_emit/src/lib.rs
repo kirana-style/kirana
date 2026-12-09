@@ -691,6 +691,12 @@ pub fn emit_with_body(
     // replaces the `:root` declaration.
     for token in deps.tokens.values() {
         let (Some(registration), TokenValue::Plain(initial)) = (&token.registration, &token.value) else { continue };
+        // The universal syntax, inherited, with no initial value is what every unregistered custom
+        // property already is, so the rule would register nothing. The token stays off `:root` all
+        // the same, so it still starts unset.
+        if registration.syntax == "*" && registration.inherits && initial.is_empty() {
+            continue;
+        }
         writer.open(&format!("@property {}", token.variable));
         writer.declaration("syntax", &format!("\"{}\"", registration.syntax));
         writer.declaration("inherits", if registration.inherits { "true" } else { "false" });

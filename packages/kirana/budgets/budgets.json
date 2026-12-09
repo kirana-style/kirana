@@ -1167,9 +1167,9 @@
       },
       "tokens-fallback": {
         "css": {
-          "raw": 1360,
-          "gzip": 526,
-          "brotli": 483
+          "raw": 1136,
+          "gzip": 497,
+          "brotli": 456
         },
         "js": {
           "raw": 1275,
@@ -1223,6 +1223,18 @@
           "raw": 611,
           "gzip": 387,
           "brotli": 326
+        }
+      },
+      "tokens-universal-unregistered": {
+        "css": {
+          "raw": 398,
+          "gzip": 279,
+          "brotli": 228
+        },
+        "js": {
+          "raw": 407,
+          "gzip": 287,
+          "brotli": 240
         }
       },
       "transform-edges": {
@@ -1373,9 +1385,9 @@
     "libraries": {
       "ui": {
         "css": {
-          "raw": 78807,
-          "gzip": 17255,
-          "brotli": 14957
+          "raw": 78279,
+          "gzip": 17186,
+          "brotli": 14888
         },
         "js": {
           "raw": 199544,
