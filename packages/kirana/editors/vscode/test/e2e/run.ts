@@ -11,7 +11,7 @@
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
-import { runTests } from "@vscode/test-electron"
+import { downloadAndUnzipVSCode, runTests } from "@vscode/test-electron"
 
 const extension = path.resolve(import.meta.dirname, "../..")
 const fixture = path.join(extension, "test/fixture")
@@ -24,7 +24,30 @@ writeFileSync(
 )
 chmodSync(path.join(bin, "kirana-style"), 0o755)
 
+/**
+ * VS Code itself, downloaded with a few tries: test-electron retries the archive but not the version
+ * lookup before it, and one timeout reaching Microsoft's update server would fail the run with no
+ * test started. The tests run once.
+ */
+async function vscode(): Promise<string> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await downloadAndUnzipVSCode({
+        extensionDevelopmentPath: extension,
+      })
+    } catch (error) {
+      if (attempt === 4) throw error
+      console.warn(
+        `VS Code download failed (attempt ${attempt} of 4), retrying:`,
+        error
+      )
+      await new Promise((done) => setTimeout(done, attempt * 10_000))
+    }
+  }
+}
+
 await runTests({
+  vscodeExecutablePath: await vscode(),
   extensionDevelopmentPath: extension,
   extensionTestsPath: path.join(import.meta.dirname, "suite.cjs"),
   launchArgs: [
