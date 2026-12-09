@@ -176,7 +176,7 @@ impl<'p> ModuleHost<'p> {
     }
 
     /// Puts the `css()` values this evaluation kept in the project's cache, in one turn at its lock.
-    pub fn keep_styles(&self) {
+    pub(crate) fn keep_styles(&self) {
         let mut kept: Vec<_> = self.styles.take().into_iter().collect();
         if kept.is_empty() {
             return;
@@ -239,7 +239,7 @@ impl<'p> ModuleHost<'p> {
     }
 
     /// The token groups, as `(package, namespace)`, the bindings this module imported carry.
-    pub fn carried(&self) -> BTreeSet<(String, String)> {
+    pub(crate) fn carried(&self) -> BTreeSet<(String, String)> {
         self.carried.take()
     }
 

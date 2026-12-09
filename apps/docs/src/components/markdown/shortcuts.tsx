@@ -76,7 +76,7 @@ const styles = {
 
 /* ── The scenes ─────────────────────────────────────────────────────── */
 
-export function CompileScene() {
+function CompileScene() {
   return (
     <Scene
       width={230}
@@ -106,7 +106,7 @@ const FRAMEWORK_BRANDS = [
   SVGL.nextjs,
 ] as const
 
-export function FrameworksScene() {
+function FrameworksScene() {
   return (
     <Scene width={180} height={150} iso>
       <At x={50} y={50}>
@@ -128,7 +128,7 @@ export function FrameworksScene() {
   )
 }
 
-export function MigrateScene() {
+function MigrateScene() {
   const sheets = [
     { label: "tailwind" },
     { label: "stylex" },
@@ -156,7 +156,7 @@ export function MigrateScene() {
   )
 }
 
-export function ReferenceScene() {
+function ReferenceScene() {
   return (
     <Scene width={200} height={150} iso>
       <At x={50} y={50} up={26}>
@@ -179,7 +179,7 @@ export function ReferenceScene() {
   )
 }
 
-export function ProjectScene() {
+function ProjectScene() {
   return (
     <Scene
       width={250}

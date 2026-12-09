@@ -15,9 +15,9 @@ use crate::model::{self, simulate};
 use crate::text::LineIndex;
 use crate::{Server, document_position};
 
-pub const INSPECT: &str = "kirana/inspect";
-pub const STYLE_RANGES: &str = "kirana/styleRanges";
-pub const STATS: &str = "kirana/stats";
+pub(crate) const INSPECT: &str = "kirana/inspect";
+pub(crate) const STYLE_RANGES: &str = "kirana/styleRanges";
+pub(crate) const STATS: &str = "kirana/stats";
 
 pub fn inspect(server: &Server, params: &Value) -> Result<Value, String> {
     let (path, text, offset) = document_position(server, params)?;

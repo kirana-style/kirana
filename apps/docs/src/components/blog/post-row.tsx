@@ -93,7 +93,7 @@ export function slugOf(post: BlogMeta) {
   return post.href.replace("/blog/", "")
 }
 
-export function formatDate(date: string) {
+function formatDate(date: string) {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString("en", {
     day: "numeric",
     month: "long",

@@ -14,7 +14,7 @@ export const ANGULAR_JSON = "angular.json"
  * Kirana's stylesheet as `@kirana-style/angular`'s builders write it, listed first so that every
  * stylesheet after it follows its layer order; the builders add it only where `styles` lacks it.
  */
-export const ANGULAR_STYLESHEET = ".kirana/kirana.css"
+const ANGULAR_STYLESHEET = ".kirana/kirana.css"
 
 /** Angular's application builders, Kirana's among them (D-068). Analog's builds with Vite. */
 const APPLICATION =

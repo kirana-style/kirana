@@ -13,7 +13,7 @@ import type { Framework, Index, TemplateEntry } from "./types.ts"
  * The default runtime of each framework whose runtimes Kirana tells apart in a project: Solid 1. A
  * template or a base that names no runtime is on it.
  */
-export const DEFAULT_RUNTIMES: Partial<Record<Framework, string>> = {
+const DEFAULT_RUNTIMES: Partial<Record<Framework, string>> = {
   solid: "solid1",
 }
 

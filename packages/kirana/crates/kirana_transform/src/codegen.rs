@@ -46,7 +46,7 @@ impl Code {
     }
 
     /// A host element's class literal (no tombstones): its marked names as a string literal.
-    pub fn dom_literal(names: &kirana_ir::Names, handle: &Handle) -> Option<String> {
+    pub(crate) fn dom_literal(names: &kirana_ir::Names, handle: &Handle) -> Option<String> {
         let classes = names.dom_class_string(handle);
         (!classes.is_empty()).then(|| serde_json::to_string(&names.written(&classes)).expect("strings serialize"))
     }

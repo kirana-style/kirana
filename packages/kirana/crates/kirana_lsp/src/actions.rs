@@ -15,18 +15,18 @@ use crate::{Server, document};
 
 /// `[uri, offset?]` → `{ language: "css", content }`: the compiled CSS of one site, or of every site
 /// in the document.
-pub const SHOW_CSS: &str = "kirana.showCompiledCss";
+pub(crate) const SHOW_CSS: &str = "kirana.showCompiledCss";
 /// `[uri, line, property]` → `{ content }`: the property's entries at that line, strongest first.
-pub const EXPLAIN: &str = "kirana.explainPrecedence";
+pub(crate) const EXPLAIN: &str = "kirana.explainPrecedence";
 /// `[uri, offset]` → a workspace edit: the class string at the offset as `sx={css({…})}`.
-pub const CONVERT: &str = "kirana.convertTailwind";
+pub(crate) const CONVERT: &str = "kirana.convertTailwind";
 /// `[uri, offset]` → the locations of the elements the `css()` or `recipe()` at the offset reaches.
-pub const SHOW_USES: &str = "kirana.showUses";
+pub(crate) const SHOW_USES: &str = "kirana.showUses";
 
 /// The breakpoint "vary at a breakpoint" writes: the preset's `md`.
 const BREAKPOINT: &str = "@media (width >= 48rem)";
 
-pub fn code_actions(server: &Server, params: &Value) -> Result<Value, String> {
+pub(crate) fn code_actions(server: &Server, params: &Value) -> Result<Value, String> {
     let (path, text) = document(server, params)?;
     let index = LineIndex::new(&text);
     let range: lsp_types::Range =
@@ -100,7 +100,7 @@ fn quick_fix(text: &str, index: &LineIndex<'_>, diagnostic: &Value, uri: &lsp_ty
     }))
 }
 
-pub fn execute(server: &Server, params: &Value) -> Result<Value, String> {
+pub(crate) fn execute(server: &Server, params: &Value) -> Result<Value, String> {
     let command = params.get("command").and_then(Value::as_str).unwrap_or_default();
     let arguments = params.get("arguments").and_then(Value::as_array).cloned().unwrap_or_default();
     let uri: lsp_types::Uri = serde_json::from_value(arguments.first().cloned().unwrap_or_default())

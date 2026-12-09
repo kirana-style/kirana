@@ -65,7 +65,7 @@ impl Parts {
     }
 
     /// [`Parts::static_handle`] taken out of the parts, copied only when another value shares it.
-    pub fn into_static_handle(self) -> Option<Handle> {
+    pub(crate) fn into_static_handle(self) -> Option<Handle> {
         match <[StylePart; 1]>::try_from(self.0) {
             Ok([StylePart::Static(handle)]) => Some(Arc::unwrap_or_clone(handle)),
             Ok(_) => None,
@@ -74,7 +74,7 @@ impl Parts {
     }
 
     /// A handle value, or a dynamic style value.
-    pub fn into_value(self) -> Value {
+    pub(crate) fn into_value(self) -> Value {
         match <[StylePart; 1]>::try_from(self.0) {
             // A handle built here gives back the room each of its lists grew, as a copy would have,
             // without copying its operations. A session keeps values (up to 16,384 literal styles),

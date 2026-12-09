@@ -1,10 +1,9 @@
 /**
  * The tools the benchmarks compare, as chart series: a key a custom property can carry
- * (`stylex-swc`), and two colourings. The bars, each labelled, highlight Kirana in the accent
- * against a wash of it. The lines need every tool told apart, so each takes its logo's colour,
- * softened so Kirana's line in the accent reads first.
+ * (`stylex-swc`), and a colouring. The lines need every tool told apart, so each takes its logo's
+ * colour, softened so Kirana's line in the accent reads first.
  */
-import { accent, tint } from "@workspace/docs-ui/accent.ts"
+import { accent } from "@workspace/docs-ui/accent.ts"
 import type { ChartConfig } from "@workspace/docs-ui/kit/chart"
 
 import { TOOLS } from "@/data/benchmarks"
@@ -27,10 +26,6 @@ const configOf = (color: (tool: Tool, index: number) => string): ChartConfig =>
       { label: tool, color: color(tool, index) },
     ])
   )
-
-export const highlightConfig = configOf((tool) =>
-  tool === "Kirana" ? accent.base : tint(35)
-)
 
 export const distinctConfig = configOf((tool, index) =>
   tool === "Kirana"

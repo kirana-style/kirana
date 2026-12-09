@@ -115,12 +115,12 @@ impl Compiled {
     }
 
     /// The project-wide diagnostics that name one of the component's modules, mapped into it.
-    pub fn project_diagnostics(&self, project: &Project, file: &str, all: &[Diagnostic]) -> Vec<Diagnostic> {
+    pub(crate) fn project_diagnostics(&self, project: &Project, file: &str, all: &[Diagnostic]) -> Vec<Diagnostic> {
         project.component_diagnostics(&self.modules, file, all)
     }
 
     /// The module whose block holds a component offset, with the offset in its text.
-    pub fn module_at(&self, offset: usize) -> Option<(&Module, usize)> {
+    pub(crate) fn module_at(&self, offset: usize) -> Option<(&Module, usize)> {
         self.modules
             .iter()
             .find(|module| module.block.start <= offset && offset <= module.block.end)

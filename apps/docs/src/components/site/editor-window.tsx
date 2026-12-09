@@ -84,7 +84,7 @@ export const VSCODE = {
  * GitHub Dark: `charts.blue`, `charts.green`, `terminal.ansiCyan`, `charts.orange`,
  * `charts.yellow`, `charts.purple`; the separators and `+N` in the inlay hint colour.
  */
-export const GROUP = {
+const GROUP = {
   layout: css({ color: "#58a6ff" }),
   box: css({ color: "#3fb950" }),
   size: css({ color: "#39c5cf" }),
@@ -111,7 +111,7 @@ const GROUPS: readonly [RegExp, Group][] = [
 ]
 
 /** A part's group, from its first word once a guard (`md:`, `on:`) is set aside. */
-export function groupOf(part: string): Group {
+function groupOf(part: string): Group {
   const word = part.replace(/^[\w-]+:\s+/, "")
   return GROUPS.find(([pattern]) => pattern.test(word))?.[1] ?? "quiet"
 }
@@ -304,7 +304,7 @@ export function Hint({
  * newline alone, a line would hold an unclosed `<span>` that the browser closes its own way, and
  * the page would hydrate differently from the server's markup.
  */
-export function splitLines(html: string): string[] {
+function splitLines(html: string): string[] {
   const lines: string[] = []
   const open: string[] = []
   let line = ""

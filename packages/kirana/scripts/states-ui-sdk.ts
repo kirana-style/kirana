@@ -2060,7 +2060,7 @@ function features(core: string, primitives: ReadonlyMap<string, Primitive>) {
 /** Code of ui-sdk the generator could not read, by component and part. */
 export type Unread = { component: string; part: string; code: string }[]
 /** Attributes a part writes that the vocabulary leaves out, each with why. */
-export type LeftOut = {
+type LeftOut = {
   component: string
   part: string
   attribute: string

@@ -7,7 +7,7 @@ use crate::defs::{CounterStyleDef, Dep, KeyframesDef, PositionTryDef};
 use crate::style::{Handle, Target};
 
 /// A byte range in the module being compiled.
-pub type SourceSpan = (u32, u32);
+pub(crate) type SourceSpan = (u32, u32);
 
 /// The `@kirana-style/core` exports the compiler recognises.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -115,10 +115,10 @@ pub struct TokenRef {
 }
 
 /// The handles of one variant option or compound entry, one per slot.
-pub type SlotHandles = Vec<Handle>;
+pub(crate) type SlotHandles = Vec<Handle>;
 
 /// `(group, option)` selections.
-pub type Selections = Vec<(String, String)>;
+pub(crate) type Selections = Vec<(String, String)>;
 
 /// A recipe definition ([06](../../../../spec/06-authoring-api.md#recipe--variants-and-slots)).
 #[derive(Debug, Clone, PartialEq, Default)]

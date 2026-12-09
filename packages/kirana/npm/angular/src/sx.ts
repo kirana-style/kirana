@@ -31,7 +31,7 @@ export type Renderer = {
 export type Applied = { classes: Set<string>; styles: Set<string> }
 
 /** `RendererStyleFlags2.DashCase`: the name is a custom property, set as written. */
-export const DASH_CASE = 2
+const DASH_CASE = 2
 
 const runtimes = new Map<string, ReturnType<typeof runtime>>()
 

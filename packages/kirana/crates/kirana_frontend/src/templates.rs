@@ -7,7 +7,7 @@
 use std::path::Path;
 
 /// The template files that name styles through the helper.
-pub const TEMPLATE_SUFFIXES: &[&str] = &[".blade.php", ".erb", ".heex", ".twig", ".edge"];
+pub(crate) const TEMPLATE_SUFFIXES: &[&str] = &[".blade.php", ".erb", ".heex", ".twig", ".edge"];
 
 /// Whether `path` is a server template.
 pub fn is_template(path: &Path) -> bool {

@@ -36,7 +36,7 @@ pub(crate) fn definitions(server: &Server, path: &Path, text: &str) -> Vec<((usi
         .collect()
 }
 
-pub fn document_symbols(server: &Server, params: &Value) -> Result<Value, String> {
+pub(crate) fn document_symbols(server: &Server, params: &Value) -> Result<Value, String> {
     let (path, text) = document(server, params)?;
     let index = LineIndex::new(&text);
     let sites = server.sites(&path);
@@ -84,7 +84,7 @@ pub fn document_symbols(server: &Server, params: &Value) -> Result<Value, String
     Ok(Value::Array(out))
 }
 
-pub fn folding_ranges(server: &Server, params: &Value) -> Result<Value, String> {
+pub(crate) fn folding_ranges(server: &Server, params: &Value) -> Result<Value, String> {
     let (path, text) = document(server, params)?;
     let index = LineIndex::new(&text);
     let sites = server.sites(&path);
@@ -107,7 +107,7 @@ pub fn folding_ranges(server: &Server, params: &Value) -> Result<Value, String> 
 
 /// The ranges `kirana/styleRanges` returns for a client's style fold: each style object (from after
 /// its `css(` to before its `)`), whether it spans lines, and its summary.
-pub fn style_ranges(server: &Server, params: &Value) -> Result<Value, String> {
+pub(crate) fn style_ranges(server: &Server, params: &Value) -> Result<Value, String> {
     let (path, text) = document(server, params)?;
     let index = LineIndex::new(&text);
     let sites = server.sites(&path);

@@ -142,7 +142,7 @@ const FAMILIES: Array<[string, number]> = [
 ]
 
 /** `[group, position in it]` of a style object's key, or the slot after every property. */
-export function propertyRank(key: string | undefined): [number, number] {
+function propertyRank(key: string | undefined): [number, number] {
   if (key === undefined) return [6, 0]
   if (key.startsWith("::")) return [6, 0]
   if (key.startsWith("--")) return [5, 0]
@@ -160,7 +160,7 @@ export function propertyRank(key: string | undefined): [number, number] {
 }
 
 /** The rank of a conditional value's key: `base`, then ladder step 3's classes, weakest first. */
-export function conditionRank(key: string | undefined, computed: Node): number {
+function conditionRank(key: string | undefined, computed: Node): number {
   if (key === "base" || key === "*") return 0
   if (key?.startsWith("@")) return 1
   if (key === undefined) return computed.type === "CallExpression" ? 2 : 5

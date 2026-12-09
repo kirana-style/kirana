@@ -76,7 +76,7 @@ export const LINTERS: readonly ToolChoice[] = [
   },
 ]
 
-export type LintRule = {
+type LintRule = {
   name: string
   /** The preset that runs it; "off" for a rule a project turns on itself. */
   config: "recommended" | "strict" | "off"

@@ -17,7 +17,7 @@ import {
 } from "@workspace/docs-ui/brand/kirana-mark.ts"
 
 /** The vertex shader every pixel canvas shares: one triangle covering the viewport. */
-export const VERTEX = `
+const VERTEX = `
 attribute vec2 position;
 void main() { gl_Position = vec4(position, 0.0, 1.0); }
 `
@@ -28,7 +28,7 @@ void main() { gl_Position = vec4(position, 0.0, 1.0); }
  * pixel coordinate past 2048: the dither and the dissolve then fall apart into solid blocks and
  * stripes. Ask for `highp` wherever the fragment stage has it.
  */
-export const PRECISION = `
+const PRECISION = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -40,7 +40,7 @@ precision mediump float;
  * The 8 × 8 ordered-dither matrix in GLSL, built from the 2 × 2 one without a lookup table. Each
  * level reduces its cell to 0 or 1 first, so the sums stay small at any precision.
  */
-export const BAYER = `
+const BAYER = `
 float bayer2(vec2 a) { a = mod(floor(a), 2.0); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
 float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 float bayer8(vec2 a) { return bayer4(0.5 * a) * 0.25 + bayer2(a); }

@@ -106,7 +106,7 @@ pub enum InversionParent {
 impl ProjectMap {
     /// Whether a component keeps merging an incoming `className`: it is rendered through a `render`
     /// prop, or one that does passes its class on to it.
-    pub fn keeps_class(&self, file: &Path, name: &str) -> bool {
+    pub(crate) fn keeps_class(&self, file: &Path, name: &str) -> bool {
         let mut keepers = self.rendered.clone();
         loop {
             let more: Vec<(PathBuf, String)> = self
@@ -136,13 +136,13 @@ impl ProjectMap {
 
     /// Whether the rule moves to its target: the parent has a selector, and the target's elements
     /// have a class list or recipe to carry it.
-    pub fn inverts(&self, inversion: &Inversion) -> bool {
+    pub(crate) fn inverts(&self, inversion: &Inversion) -> bool {
         self.parent_selector(&inversion.parent).is_some() && self.slot_properties.contains_key(&inversion.slot)
     }
 
     /// The rules the elements with `slot` carry for their parents: condition, further conditions
     /// and utility.
-    pub fn inversions_for(&self, slot: &str) -> Vec<(String, Vec<String>, String)> {
+    pub(crate) fn inversions_for(&self, slot: &str) -> Vec<(String, Vec<String>, String)> {
         self.inversions
             .iter()
             .filter(|inversion| inversion.slot == slot && self.slot_properties.contains_key(slot))

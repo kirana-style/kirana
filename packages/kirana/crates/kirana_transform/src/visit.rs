@@ -112,7 +112,7 @@ impl<'e, 'p, 'a, 'c> Rewriter<'e, 'p, 'a, 'c> {
     }
 
     /// Edits sorted so an enclosing edit precedes the edits inside it; duplicates removed.
-    pub fn finish_edits(&mut self) -> Vec<Edit> {
+    pub(crate) fn finish_edits(&mut self) -> Vec<Edit> {
         let mut edits = std::mem::take(&mut self.edits);
         edits.sort_by(|a, b| a.start.cmp(&b.start).then(b.end.cmp(&a.end)));
         edits.dedup_by_key(|edit| (edit.start, edit.end));

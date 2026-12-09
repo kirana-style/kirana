@@ -101,7 +101,7 @@ function asChecked(
 }
 
 /** What the compiler says about one file. */
-export type Inspection = {
+type Inspection = {
   driver: Driver
   file: string
   text: string

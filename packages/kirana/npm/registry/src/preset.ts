@@ -327,7 +327,7 @@ export function documentOf(
 }
 
 /** The attribute the registry's reset reads to give enabled buttons `cursor: pointer`. */
-export const POINTER = "data-pointer"
+const POINTER = "data-pointer"
 
 /**
  * The project options on `<html>`, as shadcn/ui spells them: `--pointer` and `--rtl` set

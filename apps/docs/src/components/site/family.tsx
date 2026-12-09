@@ -29,7 +29,7 @@ const family = {
 }
 
 /** The primitives: one library of parts, an adapter per framework. */
-export function PrimitivesArt() {
+function PrimitivesArt() {
   const logos = UI_FRAMEWORKS.map(
     (framework) => (SVGL as Record<string, SvglIcon>)[framework.logo]!
   )

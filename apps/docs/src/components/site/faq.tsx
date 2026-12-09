@@ -23,9 +23,9 @@ import { fontSize, fontWeight } from "@workspace/docs-ui/kit/typography"
 import { DocsLink } from "@/components/docs-link"
 import { FAQ } from "@/data/faq"
 
-export type FaqItem = { title: string; body: React.ReactNode }
+type FaqItem = { title: string; body: React.ReactNode }
 
-export type FaqGroup = {
+type FaqGroup = {
   topic: string
   /** The group's colour; the section's accent when left out. */
   tone?: AccentName

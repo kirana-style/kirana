@@ -1,10 +1,9 @@
 /**
- * Small pieces that carry a page's hue: the framed glyph (`Keycap`), the label that names a part
- * of a page (`Eyebrow`), and the strip a page ends on (`NextStep`).
+ * Small pieces that carry a page's hue: the framed glyph (`Keycap`) and the strip a page ends on
+ * (`NextStep`).
  */
 import { css } from "@kirana-style/core"
 
-import { accent } from "@workspace/docs-ui/accent.ts"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
 import { field, pane } from "@workspace/docs-ui/kit/bloom.ts"
 import { theme } from "@workspace/docs-ui/kit/theme"
@@ -25,24 +24,6 @@ import { useScene } from "./scene-context"
 export { Keycap } from "@workspace/docs-ui/bloom/keycap.tsx"
 
 const styles = {
-  eyebrow: css({
-    display: "inline-flex",
-    alignItems: "center",
-    gap: spacing["2.5"],
-    fontFamily: fontFamily.mono,
-    fontSize: textSize.label,
-    lineHeight: textLeading.label,
-    letterSpacing: textTracking.label,
-    textTransform: "uppercase",
-    color: theme.foreground,
-  }),
-  pixel: css({
-    width: "0.5rem",
-    height: "0.5rem",
-    flexShrink: 0,
-    backgroundColor: accent.base,
-  }),
-
   // The strip a page ends on: a field in the page's colourway, and the last word on a pane.
   bandField: css({
     padding: { base: spacing[3], [breakpoint.md]: spacing[10] },
@@ -77,25 +58,6 @@ const styles = {
     color: theme.mutedForeground,
   }),
   bandActions: css({ display: "flex", flexWrap: "wrap", gap: spacing[3] }),
-}
-
-/**
- * The name of a part of a page, in small mono capitals after one pixel of the page's hue. It names
- * what the heading under it is about; it is not a badge, and it never repeats the heading.
- */
-export function Eyebrow({
-  children,
-  sx,
-}: {
-  children: React.ReactNode
-  sx?: Sx
-}) {
-  return (
-    <span sx={[styles.eyebrow, sx]}>
-      <span sx={styles.pixel} aria-hidden="true" />
-      {children}
-    </span>
-  )
 }
 
 /** The strip a page ends on: one line in the heading face, a sentence, and where to go next. */

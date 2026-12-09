@@ -193,7 +193,7 @@ export function writeExample(
 }
 
 /** What a template's root `package.json` writes for `packageManager` to be the one running `init`. */
-export const PACKAGE_MANAGER = "{packageManager}"
+const PACKAGE_MANAGER = "{packageManager}"
 
 /** A package manager a template's archive is for, and `init` can install it with. */
 type Manager = (typeof TEMPLATE_MANAGERS)[number]
@@ -327,10 +327,7 @@ async function goOn(
  * A template's files from its archive, a gzipped tar: everything under the archive's top folder, which
  * is left out as `giget` and `npm pack` leave it out. A path that would leave the project stops it.
  */
-export function unpack(
-  archive: Uint8Array,
-  source: string
-): Map<string, Uint8Array> {
+function unpack(archive: Uint8Array, source: string): Map<string, Uint8Array> {
   let tar: Uint8Array
   try {
     tar = gunzipSync(archive)
@@ -408,7 +405,7 @@ function isOptions(
 }
 
 /** Checks a template before it is written, stopping `init` with a `RegistryError`. */
-export type Vet = (unpacked: Unpacked) => Promise<void>
+type Vet = (unpacked: Unpacked) => Promise<void>
 
 /** The packages a manifest lists, development ones included; none without a manifest. */
 function listedIn(body: Uint8Array | undefined): Record<string, string> {

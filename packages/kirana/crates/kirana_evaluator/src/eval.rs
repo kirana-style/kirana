@@ -950,7 +950,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
     }
 
     /// The value a module-scope or local binding holds, or unknown.
-    pub fn symbol_value(&self, symbol: SymbolId) -> Value {
+    pub(crate) fn symbol_value(&self, symbol: SymbolId) -> Value {
         let slot = self.symbols.borrow().get(&symbol).cloned();
         if let Some(slot) = slot {
             self.replay_held(Memo::Symbol(symbol));

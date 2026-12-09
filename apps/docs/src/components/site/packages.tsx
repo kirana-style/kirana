@@ -266,7 +266,7 @@ const styles = {
 const BY_NAME = new Map(PACKAGES.map((entry) => [entry.name, entry]))
 
 /** Authoring: the API a module imports. */
-export function AuthoringArt() {
+function AuthoringArt() {
   return (
     <Card title="@kirana-style/core" icon={CodeIcon} glow sx={styles.window}>
       {(["css()", "recipe()", "defineTokens()"] as const).map((name) => (
@@ -280,7 +280,7 @@ export function AuthoringArt() {
 }
 
 /** The compiler: modules in, one stylesheet out. */
-export function CompilerArt() {
+function CompilerArt() {
   return (
     <Scene
       width={250}
@@ -319,7 +319,7 @@ const HOSTS = [
 ] as const
 
 /** The adapters: every host feeding one engine. */
-export function AdaptersArt() {
+function AdaptersArt() {
   const xs = [10, 30, 70, 90]
   const wires = HOSTS.map((_, index) => {
     const x = (xs[index % 4]! / 100) * 360
@@ -346,7 +346,7 @@ export function AdaptersArt() {
 }
 
 /** The preset: Tailwind's scales as tokens. */
-export function PresetArt() {
+function PresetArt() {
   return (
     <Card
       title="@kirana-style/preset-scales"
@@ -400,7 +400,7 @@ export function LintArt() {
 }
 
 /** Editors: four editors, one language server. */
-export function EditorsArt() {
+function EditorsArt() {
   const xs = [14, 38, 62, 86]
   const wires = xs.map((x) => {
     const from = (x / 100) * 360
@@ -426,7 +426,7 @@ export function EditorsArt() {
 }
 
 /** Agent skills: one install, read by any agent. */
-export function SkillsArt() {
+function SkillsArt() {
   const xs = [22, 50, 78]
   const wires = xs.map((x) => {
     const to = (x / 100) * 360

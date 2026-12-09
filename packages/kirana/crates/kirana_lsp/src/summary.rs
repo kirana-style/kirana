@@ -22,7 +22,7 @@ const PART: usize = 48;
 /// The inline summaries of the elements whose hint sits in the request's range: an editor asks for
 /// the lines it shows, with a margin, and only those elements are resolved. A request without a
 /// range, or with one that does not parse, gets the whole document's.
-pub fn inlay_hints(server: &Server, params: &Value) -> Result<Value, String> {
+pub(crate) fn inlay_hints(server: &Server, params: &Value) -> Result<Value, String> {
     if !server.options.summary {
         return Ok(json!([]));
     }
@@ -178,7 +178,7 @@ fn summary_parts(resolved: &model::Resolved, limit: usize) -> (&'static str, Vec
 }
 
 /// `inlayHint/resolve`: the hint's tooltip is the card of the element it summarizes.
-pub fn resolve_hint(server: &Server, params: &Value) -> Result<Value, String> {
+pub(crate) fn resolve_hint(server: &Server, params: &Value) -> Result<Value, String> {
     let mut hint = params.clone();
     let data = params.get("data").ok_or("inlay hint without data")?;
     let uri: lsp_types::Uri =
@@ -238,7 +238,7 @@ pub(crate) fn closing(text: &str, open: usize) -> Option<usize> {
     None
 }
 
-pub fn code_lenses(server: &Server, params: &Value) -> Result<Value, String> {
+pub(crate) fn code_lenses(server: &Server, params: &Value) -> Result<Value, String> {
     if !server.options.code_lens {
         return Ok(json!([]));
     }

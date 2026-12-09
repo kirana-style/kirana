@@ -18,7 +18,7 @@ import { packageSettings, SettingsError } from "./settings.ts"
 import type { ImportFile, Settings } from "./settings.ts"
 
 /** A project's files as `init` plans them: read as the planned changes leave them. */
-export type PlannedFiles = {
+type PlannedFiles = {
   readonly root: string
   readonly read: (file: string) => string | undefined
   readonly write: (file: string, text: string) => void

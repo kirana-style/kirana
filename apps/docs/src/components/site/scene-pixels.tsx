@@ -9,7 +9,7 @@ import type { Sx } from "@workspace/ui/lib/kirana/sx"
 import type { SceneId } from "@/brand/scenes"
 import { Field } from "@/components/bloom/field"
 
-export type Dissolve = "up" | "down" | "left" | "right" | "hero"
+type Dissolve = "up" | "down" | "left" | "right" | "hero"
 
 const fill = css({
   position: "absolute",

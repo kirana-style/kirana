@@ -42,7 +42,7 @@ pub fn encode_version(version: &Version) -> Option<u32> {
 }
 
 /// The default floor: Chrome 123, Safari 17.5, Firefox 120 (D-026).
-pub const FLOOR: (u32, u32, u32) = (123 << 16, (17 << 16) | (5 << 8), 120 << 16);
+pub(crate) const FLOOR: (u32, u32, u32) = (123 << 16, (17 << 16) | (5 << 8), 120 << 16);
 
 #[derive(Debug, Clone, Deserialize, PartialEq, Default)]
 #[serde(deny_unknown_fields)]
