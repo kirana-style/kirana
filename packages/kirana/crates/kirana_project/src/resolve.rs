@@ -54,16 +54,19 @@ pub(crate) fn untyped(resolver: &Resolver, pnp: Option<&Path>) -> Resolver {
 
 /// Why a resolution failed, when it failed because a tsconfig could not be loaded: one it extends
 /// that cannot be found, a file that cannot be read as one, a cycle of them. `tsconfig`
-/// names the one that governs the importer.
-pub(crate) fn unread_tsconfig(error: &ResolveError, tsconfig: &str) -> Option<String> {
+/// names the one that governs the importer, and `shown` names each other file as diagnostics do.
+pub(crate) fn unread_tsconfig(error: &ResolveError, tsconfig: &str, shown: &dyn Fn(&Path) -> String) -> Option<String> {
     match error {
         ResolveError::TsconfigNotFound(extended) => {
-            Some(format!("{tsconfig} extends \"{}\", which cannot be found", extended.display()))
+            Some(format!("{tsconfig} extends \"{}\", which cannot be found", shown(extended)))
         }
-        ResolveError::TsconfigCircularExtend(chain) => Some(format!("{tsconfig} extends itself, {chain}")),
+        ResolveError::TsconfigCircularExtend(chain) => {
+            let chain: Vec<String> = chain.paths().iter().map(|path| format!("{:?}", shown(path))).collect();
+            Some(format!("{tsconfig} extends itself, {}", chain.join(" -> ")))
+        }
         ResolveError::TsconfigSelfReference(_) => Some(format!("{tsconfig} lists itself in its references")),
         // What fails to load is a file that is not JSON (one that cannot be read is not found).
-        ResolveError::TsconfigLoadFailed { path, .. } => Some(format!("{} cannot be read as JSON", path.display())),
+        ResolveError::TsconfigLoadFailed { path, .. } => Some(format!("{} cannot be read as JSON", shown(path))),
         _ => None,
     }
 }

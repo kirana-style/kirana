@@ -483,6 +483,12 @@ and the bundler adapters print the same text through the engine (`renderDiagnost
   help: move `field.anchor` to the element that wraps both, or use `field.after(…)`
 ```
 
+A diagnostic names its file, and any other file its message names, relative to the project root:
+`src/card.tsx` inside it, `../../packages/ui/src/card.tsx` outside it, as in another package of a
+workspace. CI logs and bug reports carry these names, so they MUST NOT carry the folders above the
+project; only a file no relative path reaches, on another Windows drive, keeps its absolute path. The
+language server's locations stay absolute URIs, which editors open.
+
 ### Diagnostic catalogue
 
 | Code    | Name                            | Severity | Owner doc |

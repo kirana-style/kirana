@@ -83,7 +83,7 @@ fn location(path: &Path, text: &str, start: usize, end: usize) -> Value {
 }
 
 fn token_location(server: &Server, token: &TokenInfo) -> Option<Value> {
-    let path = server.root.join(&token.file);
+    let path = server.project.path_of(&token.file);
     let text = server.source(&path)?;
     Some(location(&path, &text, token.span.start as usize, token.span.end as usize))
 }
@@ -99,7 +99,7 @@ fn relation_named(server: &Server, path: &Path, text: &str, local: &str) -> Opti
     relations.into_iter().find(|relation| {
         relation.declared_in.iter().any(|declared| {
             server
-                .source(&server.root.join(declared))
+                .source(&server.project.path_of(declared))
                 .is_some_and(|source| declared_name(&source, local).is_some_and(|name| name == relation.name))
         })
     })
@@ -128,7 +128,7 @@ fn is_word(byte: u8) -> bool {
 
 fn declaration(server: &Server, relation: &RelationInfo) -> Option<Value> {
     for file in &relation.declared_in {
-        let path = server.root.join(file);
+        let path = server.project.path_of(file);
         let text = server.source(&path).unwrap_or_default();
         for quote in ['"', '\'', '`'] {
             let needle = format!("relation({quote}{}{quote})", relation.name);
@@ -143,7 +143,7 @@ fn declaration(server: &Server, relation: &RelationInfo) -> Option<Value> {
 /// Uses of `<local><member>` in the given project files; without a match under that name in a file,
 /// any `<identifier><member>` whose identifier is bound to the same relation there.
 fn occurrences(server: &Server, files: &[String], members: &[&str], local: Option<&str>) -> Vec<Value> {
-    let paths: Vec<PathBuf> = files.iter().map(|file| server.root.join(file)).collect();
+    let paths: Vec<PathBuf> = files.iter().map(|file| server.project.path_of(file)).collect();
     let needles: Vec<String> = members.iter().map(|member| format!("{}{member}", local.unwrap_or_default())).collect();
     let needles: Vec<&str> = needles.iter().map(String::as_str).collect();
     let documents: Vec<(PathBuf, String)> =

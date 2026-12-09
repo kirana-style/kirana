@@ -281,8 +281,8 @@ Each entry has these fields:
 | Field                  | What it holds                                                                    |
 | ---------------------- | -------------------------------------------------------------------------------- |
 | `code`, `name`         | The diagnostic's stable code and its name                                        |
-| `severity`             | `error` or `warning`                                                             |
-| `file`                 | The file, as it was given                                                        |
+| `severity`             | `error`, `warning` or `info`                                                     |
+| `file`                 | The file, relative to the project root (`../` for one outside it)                |
 | `line`, `column`       | Where the mistake starts, counted from 1                                         |
 | `endLine`, `endColumn` | Where it ends                                                                    |
 | `span`                 | The same place as byte offsets in the file                                       |

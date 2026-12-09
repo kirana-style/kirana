@@ -45,6 +45,42 @@ fn a_module_named_through_dot_dot_is_the_module_its_importers_resolve() {
     fs::remove_dir_all(root).unwrap();
 }
 
+/// A diagnostic about a file in another package of the workspace names it from the project root, as
+/// its file and in its message, in every format and in the bug report: a CI log or an issue never
+/// carries the folders above the project.
+#[test]
+fn files_outside_the_root_are_named_from_it() {
+    let root = temp(&[
+        ("app/package.json", b"{\"name\":\"app\"}"),
+        ("app/src/tokens.ts", b"import { defineTokens } from \"@kirana-style/core\"\nexport const theme = defineTokens(\"theme\", { ink: \"black\" })\n"),
+        (
+            "app/src/menu.tsx",
+            b"import { css } from \"@kirana-style/core\"\nimport { theme } from \"./tokens\"\nimport { theme as shared } from \"../../lib/tokens\"\nimport { menu } from \"../../lib/markers\"\nconst box = css({ color: theme.ink, background: shared.paper })\nexport const Menu = () => <div sx={[menu.anchor, box]} />\n",
+        ),
+        ("lib/package.json", b"{\"name\":\"@acme/lib\"}"),
+        ("lib/tokens.ts", b"import { defineTokens } from \"@kirana-style/core\"\nexport const theme = defineTokens(\"theme\", { paper: \"white\" })\n"),
+        ("lib/markers.ts", b"import { relation } from \"@kirana-style/core\"\nexport const menu = relation(\"menu\")\n"),
+    ]);
+    let root = fs::canonicalize(root).unwrap();
+    let absolute = root.to_string_lossy().into_owned();
+    let config = format!(r#"{{"root":{:?}}}"#, root.join("app").to_string_lossy());
+    let (code, human) = run(&["--config-json", &config, "check"]);
+    assert_eq!(code, 0, "{human}");
+    assert!(human.contains(" is also declared by \"@acme/lib\" in ../lib/tokens.ts: the two stay apart"), "{human}");
+    assert!(human.contains("relation \"menu\" is anchored but never read (../lib/markers.ts)\n"), "{human}");
+    let (_, json) = run(&["--config-json", &config, "check", "--format", "json"]);
+    let diagnostics: serde_json::Value = serde_json::from_str(&json).unwrap();
+    let files: Vec<&str> =
+        diagnostics.as_array().unwrap().iter().map(|diagnostic| diagnostic["file"].as_str().unwrap()).collect();
+    assert_eq!(files, ["src/tokens.ts", "../lib/markers.ts"]);
+    let (_, report) = run(&["--config-json", &config, "report"]);
+    assert!(report.contains("\"first\": \"../lib/markers.ts:"), "{report}");
+    for output in [&human, &json, &report] {
+        assert!(!output.contains(&absolute), "{output}");
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
 #[test]
 fn builds_checks_and_traces() {
     let root = temp(&[

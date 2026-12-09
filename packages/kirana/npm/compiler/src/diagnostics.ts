@@ -6,6 +6,7 @@ export type Diagnostic = {
   code: string
   name: string
   severity: "info" | "warning" | "error"
+  /** The file, relative to the project root (`../` for one outside it); empty for the project. */
   file: string
   span: { start: number; end: number }
   message: string

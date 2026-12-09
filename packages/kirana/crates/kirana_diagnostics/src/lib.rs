@@ -130,7 +130,8 @@ impl Span {
 pub struct Diagnostic {
     pub code: Code,
     pub severity: Severity,
-    /// The module the span points into; empty for project-wide diagnostics.
+    /// The module the span points into, relative to the project root (`../` for one outside it);
+    /// empty for project-wide diagnostics.
     pub file: String,
     pub span: Span,
     pub message: String,

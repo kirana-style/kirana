@@ -141,7 +141,9 @@ A report has three parts:
 - a mark for the severity (`×` an error, `⚠` a warning, `☞` an info), then the
   code, the name and the message;
 - a frame with the lines around the mistake and the mistake underlined, headed
-  `file:line:column`;
+  `file:line:column`. The file is relative to the project root, and a file outside
+  it, in another package of a workspace, reads `../../packages/ui/src/card.tsx`, so
+  a CI log or a bug report never shows the folders above your project;
 - a help line that says what to do, where the compiler knows: the unit to add,
   the nearest property, condition or keyword to a misspelt one. A code without a
   certain fix has none, and the table above says what to do about it.

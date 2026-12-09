@@ -1,9 +1,9 @@
-//! The session's paths as the keys of its maps: hashed and compared byte by byte.
+//! The session's paths: as the keys of its maps, hashed and compared byte by byte, and as reports name them.
 
 use std::borrow::{Borrow, Cow};
 use std::ffi::OsStr;
 use std::hash::{Hash, Hasher};
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 /// A module's or a directory's path as the session's maps key it. `Path` hashes and compares
 /// component by component, a walk over every byte of a path with a check at each, and a transform
@@ -77,4 +77,74 @@ pub(crate) fn key(path: &Path) -> Cow<'_, OsStr> {
         return Cow::Owned(std::ffi::OsString::from(path.to_string_lossy().replace('\\', "/")));
     }
     Cow::Borrowed(path.as_os_str())
+}
+
+/// `path` as a report names it, seen from the directory `root`: the rest of the path inside it
+/// (`src/a.ts`), and outside it one `..` for each of `root`'s folders it is not in
+/// (`../../packages/ui/a.ts`), so a log or a bug report never carries the folders above the project.
+/// `None` when no relative path reaches it: `path` is relative itself, or the two start apart, as on
+/// two Windows drives.
+pub(crate) fn relative(root: &Path, path: &Path) -> Option<PathBuf> {
+    if !path.is_absolute() || root.components().next() != path.components().next() {
+        return None;
+    }
+    let shared = root.components().zip(path.components()).take_while(|(a, b)| a == b).count();
+    let up = root.components().skip(shared).map(|_| Component::ParentDir);
+    Some(up.chain(path.components().skip(shared)).collect())
+}
+
+/// `name`, a path [`relative`] gave or one it kept, joined to `root` with each `..` taking off the
+/// folder before it: the path the session keys the file by, which `root/../x` is not.
+pub(crate) fn joined(root: &Path, name: &Path) -> PathBuf {
+    let mut out = PathBuf::new();
+    for component in root.join(name).components() {
+        match component {
+            Component::ParentDir if out.file_name().is_some() => {
+                out.pop();
+            }
+            component => out.push(component),
+        }
+    }
+    out
+}
+
+/// Whether `name`, as [`relative`] gives it, is inside the root: neither climbing out of it nor kept
+/// absolute.
+pub(crate) fn inside(name: &str) -> bool {
+    matches!(Path::new(name).components().next(), Some(Component::Normal(_)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_path_is_named_from_the_root_inside_it_and_outside() {
+        let root = Path::new("/work/apps/docs");
+        let name = |path: &str| relative(root, Path::new(path)).map(|path| path.to_string_lossy().replace('\\', "/"));
+        assert_eq!(name("/work/apps/docs/src/a.ts").as_deref(), Some("src/a.ts"));
+        assert_eq!(name("/work/apps/docs").as_deref(), Some(""));
+        assert_eq!(name("/work/packages/ui/src/a.ts").as_deref(), Some("../../packages/ui/src/a.ts"));
+        assert_eq!(name("/elsewhere/a.ts").as_deref(), Some("../../../elsewhere/a.ts"));
+        // A relative path has no place to be named from.
+        assert_eq!(name("src/a.ts"), None);
+        for path in ["/work/apps/docs/src/a.ts", "/work/packages/ui/src/a.ts", "/elsewhere/a.ts"] {
+            let shown = relative(root, Path::new(path)).unwrap();
+            assert_eq!(joined(root, &shown), Path::new(path));
+        }
+        assert!(inside("src/a.ts"));
+        assert!(!inside("../../packages/ui/src/a.ts"));
+        assert!(!inside("/elsewhere/a.ts"));
+    }
+
+    /// No relative path joins two drives: such a path keeps its absolute form.
+    #[cfg(windows)]
+    #[test]
+    fn a_path_on_another_drive_has_no_relative_form() {
+        let root = Path::new(r"C:\work\app");
+        assert_eq!(relative(root, Path::new(r"C:\work\lib\a.ts")), Some(PathBuf::from(r"..\lib\a.ts")));
+        assert_eq!(relative(root, Path::new(r"D:\lib\a.ts")), None);
+        assert_eq!(joined(root, Path::new(r"D:\lib\a.ts")), PathBuf::from(r"D:\lib\a.ts"));
+        assert!(!inside("D:/lib/a.ts"));
+    }
 }

@@ -391,10 +391,10 @@ fn relation_markers(value: &kirana_ir::Value, out: &mut BTreeSet<String>) {
 }
 
 impl Project {
-    /// The span of `relation("name")` in the project file `file`, or an empty span when it is not
+    /// The span of `relation("name")` in the file `file` names, or an empty span when it is not
     /// written that way.
     fn declaration(&self, file: &str, name: &str) -> Span {
-        let path = self.root.join(file);
+        let path = self.path_of(file);
         let source = self.fs.read_to_string(&path).unwrap_or_else(|_| self.block_source(&path));
         ["\"", "'", "`"]
             .iter()
