@@ -362,8 +362,7 @@ impl Config {
                 problems.push(invalid(format!("layers: {layer:?} is not a usable layer name")));
             }
         }
-        let retired = |name: &str| kirana_diagnostics::RETIRED.iter().any(|(_, retired)| *retired == name);
-        for name in config.diagnostics.keys().filter(|name| !retired(name)) {
+        for name in config.diagnostics.keys() {
             match validate_override(name) {
                 Ok(_) => {}
                 Err(OverrideError::UnknownName(name)) => {

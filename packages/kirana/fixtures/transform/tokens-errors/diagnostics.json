@@ -1,6 +1,6 @@
 [
   {
-    "code": "KRN1504",
+    "code": "KRN1503",
     "name": "dynamic-token",
     "severity": "error",
     "file": "input.tsx",
@@ -12,7 +12,7 @@
     "help": []
   },
   {
-    "code": "KRN1504",
+    "code": "KRN1503",
     "name": "dynamic-token",
     "severity": "error",
     "file": "input.tsx",
@@ -24,7 +24,7 @@
     "help": []
   },
   {
-    "code": "KRN1504",
+    "code": "KRN1503",
     "name": "dynamic-token",
     "severity": "error",
     "file": "input.tsx",
@@ -36,7 +36,7 @@
     "help": []
   },
   {
-    "code": "KRN1504",
+    "code": "KRN1503",
     "name": "dynamic-token",
     "severity": "error",
     "file": "input.tsx",
@@ -48,7 +48,7 @@
     "help": []
   },
   {
-    "code": "KRN1504",
+    "code": "KRN1503",
     "name": "dynamic-token",
     "severity": "error",
     "file": "input.tsx",

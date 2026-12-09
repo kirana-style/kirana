@@ -176,25 +176,25 @@ export const DIAGNOSTICS: readonly DiagnosticEntry[] = [
     "family": "Tokens"
   },
   {
-    "code": "KRN1504",
+    "code": "KRN1503",
     "name": "dynamic-token",
     "severity": "error",
     "family": "Tokens"
   },
   {
-    "code": "KRN1505",
+    "code": "KRN1504",
     "name": "unsupported-dtcg-type",
     "severity": "error",
     "family": "Tokens"
   },
   {
-    "code": "KRN1506",
+    "code": "KRN1505",
     "name": "token-not-variable",
     "severity": "error",
     "family": "Tokens"
   },
   {
-    "code": "KRN1507",
+    "code": "KRN1506",
     "name": "token-namespace-shared",
     "severity": "info",
     "family": "Tokens"

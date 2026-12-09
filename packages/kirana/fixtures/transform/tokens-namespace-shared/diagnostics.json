@@ -1,6 +1,6 @@
 [
   {
-    "code": "KRN1507",
+    "code": "KRN1506",
     "name": "token-namespace-shared",
     "severity": "info",
     "file": "tokens.ts",

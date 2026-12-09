@@ -12,7 +12,7 @@
     "help": []
   },
   {
-    "code": "KRN1506",
+    "code": "KRN1505",
     "name": "token-not-variable",
     "severity": "error",
     "file": "input.tsx",

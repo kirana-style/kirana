@@ -39,10 +39,10 @@ Full page: https://kirana.style/docs/tooling/diagnostics.md
 | KRN1405 | `relation-read-on-anchor` | info | Info: an element carries a relation's anchor and reads a state through it (`within`, `parent`), which matches only inside another element with the anchor, never on this one. For the element's own state, use the state as the condition key (`'[data-disabled="true"]'`). |
 | KRN1501 | `unknown-token` | error | The token group has no token by that name. Check the name against `kirana-style export`. |
 | KRN1502 | `token-namespace-collision` | error | Two modules declare one token namespace. Give each `defineTokens()` its own namespace. |
-| KRN1504 | `dynamic-token` | error | A token value is not known at build time. Token values must be static; bridge runtime values in the style instead. |
-| KRN1505 | `unsupported-dtcg-type` | error | Reserved, not emitted yet (DTCG import is not built): a DTCG token type the importer does not map. Convert it to a plain value. |
-| KRN1506 | `token-not-variable` | error | A theme overrides, or a style needs to vary, a token declared without `{ variable: true }`. Declare it as a variable token. |
-| KRN1507 | `token-namespace-shared` | info | Info: two packages declare a token group of one name, and the project uses both: a compiled module declares each, or imports a binding that holds its tokens. Their tokens compile apart but read alike as `group.*`; `kirana-style export` names each token's package. Rename one, or read one package's group only. |
+| KRN1503 | `dynamic-token` | error | A token value is not known at build time. Token values must be static; bridge runtime values in the style instead. |
+| KRN1504 | `unsupported-dtcg-type` | error | Reserved, not emitted yet (DTCG import is not built): a DTCG token type the importer does not map. Convert it to a plain value. |
+| KRN1505 | `token-not-variable` | error | A theme overrides, or a style needs to vary, a token declared without `{ variable: true }`. Declare it as a variable token. |
+| KRN1506 | `token-namespace-shared` | info | Info: two packages declare a token group of one name, and the project uses both: a compiled module declares each, or imports a binding that holds its tokens. Their tokens compile apart but read alike as `group.*`; `kirana-style export` names each token's package. Rename one, or read one package's group only. |
 | KRN1601 | `dynamic-bridged` | info | Info: a runtime value became a custom property and an inline `style`. Fine for continuous values; a few known values are cheaper as variants. |
 | KRN1602 | `branch-budget-exceeded` | error | Too many runtime branches in one style. Split it into separate handles, or raise `dynamic.branchBudget`. |
 | KRN1603 | `dynamic-key` | error | A property or condition key known only at runtime. Use a fixed key and put the choice in the value. |

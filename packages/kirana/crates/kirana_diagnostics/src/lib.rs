@@ -74,10 +74,10 @@ catalogue! {
     RelationReadOnAnchor = "KRN1405", "relation-read-on-anchor", Info;
     UnknownToken = "KRN1501", "unknown-token", Error;
     TokenNamespaceCollision = "KRN1502", "token-namespace-collision", Error;
-    DynamicToken = "KRN1504", "dynamic-token", Error;
-    UnsupportedDtcgType = "KRN1505", "unsupported-dtcg-type", Error;
-    TokenNotVariable = "KRN1506", "token-not-variable", Error;
-    TokenNamespaceShared = "KRN1507", "token-namespace-shared", Info;
+    DynamicToken = "KRN1503", "dynamic-token", Error;
+    UnsupportedDtcgType = "KRN1504", "unsupported-dtcg-type", Error;
+    TokenNotVariable = "KRN1505", "token-not-variable", Error;
+    TokenNamespaceShared = "KRN1506", "token-namespace-shared", Info;
     DynamicBridged = "KRN1601", "dynamic-bridged", Info;
     BranchBudgetExceeded = "KRN1602", "branch-budget-exceeded", Error;
     DynamicKey = "KRN1603", "dynamic-key", Error;
@@ -98,12 +98,6 @@ catalogue! {
     ClassesNotStatic = "KRN1904", "classes-not-static", Error;
     UnknownClassName = "KRN1905", "unknown-class-name", Error;
 }
-
-/// Codes taken out of the catalogue, by name, never to be given to another diagnostic. A
-/// configuration that still re-levels one is accepted and changes nothing: `variable-default-scope`
-/// (KRN1503) was catalogued and never reported, since where a custom property is set is decided at
-/// runtime, by the page's own CSS or a headless library, which the compiler cannot see.
-pub const RETIRED: &[(&str, &str)] = &[("KRN1503", "variable-default-scope")];
 
 impl Code {
     /// Looks a code up by its kebab-case name.
