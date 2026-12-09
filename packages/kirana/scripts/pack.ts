@@ -262,7 +262,12 @@ async function packOne(name: string): Promise<string> {
       outputOptions: {
         comments: { legal: true, annotation: true, jsdoc: false },
       },
-      dts: { tsconfig: path.join(root, "tsconfig.pack.json") },
+      // tsrs, the TypeScript 7 port Vite+ bundles, so declarations come from the compiler `vp check`
+      // type-checks with.
+      dts: {
+        tsconfig: path.join(root, "tsconfig.pack.json"),
+        generator: "tsrs",
+      },
       report: false,
       logLevel: "warn",
     })

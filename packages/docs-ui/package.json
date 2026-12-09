@@ -20,8 +20,7 @@
   },
   "devDependencies": {
     "@types/react": "catalog:",
-    "@types/react-dom": "catalog:",
-    "typescript": "catalog:"
+    "@types/react-dom": "catalog:"
   },
   "exports": {
     "./*": "./src/*"

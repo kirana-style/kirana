@@ -22,7 +22,13 @@ import {
 import type { KiranaConfig } from "@kirana-style/core/config"
 import { readFile } from "node:fs/promises"
 import path from "node:path"
-import type { OutputBundle, Plugin } from "rolldown"
+import type {
+  NormalizedOutputOptions,
+  OutputBundle,
+  Plugin,
+  PluginContext,
+  TransformPluginContext,
+} from "rolldown"
 
 /** A request for part of a Vue, Svelte or Astro component, which carries a query. */
 const COMPONENT_PART = /\.(?:vue|svelte|astro)\?/
@@ -84,13 +90,72 @@ export type Host = {
 }
 
 /**
+ * The plugin's hooks, written out so its declaration names each one: a host that extends the plugin
+ * and the tests call them directly.
+ */
+export type KiranaPlugin = {
+  name: string
+  buildStart: (this: PluginContext) => Promise<void>
+  renderChunk: (
+    this: { error: (message: string) => never },
+    code: string,
+    chunk: { fileName: string },
+    output: { sourcemap?: boolean | "inline" | "hidden" | null }
+  ) => Promise<NonNullable<ReturnType<Driver["dense"]>> | null>
+  load: {
+    filter: { id: RegExp[] }
+    handler: (
+      this: PluginContext,
+      id: string
+    ) => Promise<
+      | string
+      | {
+          code: string
+          map?: string | undefined
+          moduleType?: "js" | undefined
+        }
+      | null
+    >
+  }
+  transform: {
+    filter: { id: { include: RegExp; exclude: RegExp[] }; code: RegExp }
+    handler: (
+      this: TransformPluginContext,
+      code: string,
+      id: string
+    ) => Promise<{ code: string; map: string | undefined } | null>
+  }
+  /** A watch rebuild: modules that read the changed file's tokens or relations compile again. */
+  watchChange: (id: string) => Promise<void>
+  buildEnd: (this: PluginContext) => Promise<void>
+  generateBundle: {
+    order: "pre"
+    handler: (
+      this: PluginContext,
+      output: NormalizedOutputOptions,
+      bundle: OutputBundle
+    ) => Promise<void>
+  }
+}
+
+/**
  * The plugin, with the session and the settings a host that extends it may change (the Vite
  * adapter sets the root from Vite's resolved configuration).
  */
+export type Kirana = {
+  plugin: KiranaPlugin
+  session: () => Promise<Driver>
+  state: { root: string; stylesheetFile: string }
+  /** Stylesheet assets filled in place (`Host.renames` false), by output file name. */
+  filled: Set<string>
+  fill: (bundle: OutputBundle, context: AssetContext) => Promise<void>
+}
+
+/** The plugin, with the session and the settings a host that extends it may change ({@link Kirana}). */
 export function createKirana(
   options: KiranaRolldownOptions = {},
   host: Host = {}
-) {
+): Kirana {
   const state = { root: options.root ?? process.cwd(), stylesheetFile: "" }
   let driver: Promise<Driver> | undefined
   const reporter = createReporter(options)

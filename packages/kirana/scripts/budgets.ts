@@ -131,14 +131,14 @@ async function runtime(): Promise<Size> {
   )
 }
 
-/** `Types:` and `Instantiations:` from `tsc --extendedDiagnostics`. */
+/** `Types:` and `Instantiations:` from `tsrs --extendedDiagnostics`, as `tsc` prints them. */
 export function counts(diagnostics: string): {
   types: number
   instantiations: number
 } {
   const read = (label: string) => {
     const match = new RegExp(`^${label}:\\s+(\\d+)`, "m").exec(diagnostics)
-    if (!match) throw new Error(`tsc printed no "${label}:" line`)
+    if (!match) throw new Error(`tsrs printed no "${label}:" line`)
     return Number(match[1])
   }
   return { types: read("Types"), instantiations: read("Instantiations") }
@@ -146,12 +146,12 @@ export function counts(diagnostics: string): {
 
 function types(): Budgets["types"] {
   const directory = path.join(kirana, "budgets/types")
-  const tsc = path.join(workspace, "node_modules/.bin/tsc")
+  const tsrs = path.join(workspace, "node_modules/.bin/tsrs")
   const check = (name: string) => {
     let output: string
     try {
       output = execFileSync(
-        tsc,
+        tsrs,
         ["-p", path.join(directory, name), "--extendedDiagnostics"],
         {
           encoding: "utf8",

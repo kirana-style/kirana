@@ -14,7 +14,7 @@
     "kirana:example": "cd packages/kirana && bun run example"
   },
   "devDependencies": {
-    "typescript": "catalog:",
+    "tsrs": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },
@@ -43,9 +43,9 @@
       "@types/react-dom": "^19.3.0",
       "react": "^19.3.1",
       "react-dom": "^19.3.1",
-      "typescript": "^7.0.2",
-      "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
-      "rolldown": "^1.3.4",
+      "tsrs": "7.1.0-rc.1",
+      "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
+      "rolldown": "^1.4.0",
       "esbuild": "^0.28.2",
       "emnapi": "2.0.0-beta.3",
       "@emnapi/core": "2.0.0-beta.3",
@@ -78,8 +78,8 @@
       "@napi-rs/cli": "^3.10.9",
       "motion": "^15.0.1",
       "playwright": "1.65.2",
-      "vite-plus": "1.9.0",
-      "oxlint": "1.96.0"
+      "vite-plus": "1.10.0",
+      "oxlint": "1.97.0"
     }
   },
   "overrides": {

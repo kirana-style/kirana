@@ -4,12 +4,12 @@ import path from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
 const workspace = path.resolve(import.meta.dirname, "../../../../..")
-const tsc = path.join(workspace, "node_modules/.bin/tsc")
+const tsrs = path.join(workspace, "node_modules/.bin/tsrs")
 
 /** Type checks the project in `types/<name>`, which must pass without a word. */
 function check(name: string): void {
   const run = spawnSync(
-    tsc,
+    tsrs,
     ["-p", path.join(import.meta.dirname, "types", name)],
     {
       encoding: "utf8",

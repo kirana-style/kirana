@@ -291,8 +291,8 @@ reopened by a named experiment).
 - **Status:** Accepted.
 - **Decision:** Editor features come from a Rust language server speaking LSP. Kirana ships no
   tsserver plugin.
-- **Rationale:** TypeScript 7 (`tsgo`), which this repo already uses, does not support the classic
-  tsserver plugin API.
+- **Rationale:** TypeScript 7, which this repo uses (as tsrs, its Rust port), does not support the
+  classic tsserver plugin API.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md).
 
 ### D-031 — Lint rules come from the compiler
@@ -549,8 +549,8 @@ Decisions adopted while building M0 and M1.
 - **Status:** Accepted. Refines D-040.
 - **Decision:** The workspace keeps consuming `@kirana-style/*` as TypeScript source (D-040 stands for
   everything inside this repository). What a user installs is built at pack time by
-  `scripts/pack.ts` in a staging copy: `tsc` compiles each source file to one ESM file with its
-  declaration (`--rewriteRelativeImportExtensions`), `exports` point at `{ types, default }`,
+  `scripts/pack.ts` in a staging copy: each source file compiles to one ESM file with its
+  declaration (`vite-plus/pack`, declarations by tsrs), `exports` point at `{ types, default }`,
   `workspace:` and `catalog:` versions are resolved, development fields are dropped, and `npm pack`
   writes the tarball. Relative imports therefore carry their `.ts` extension, which is what makes
   the rewrite produce imports Node resolves (D-040's extensionless imports are withdrawn; a workspace consumer that type-checks the source sets `allowImportingTsExtensions`, as every one here does). The native
