@@ -1,4 +1,4 @@
-//! The project-backed [`Environment`](crate::tailwind::Environment) the Tailwind codemod reads.
+//! The project-backed [`Environment`](crate::tailwind::Environment) the codemods read.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -7,8 +7,8 @@ use kirana_project::Project;
 
 /// The migration engine's view of a project, from the file being migrated: what an import of it
 /// evaluates to, which specifiers are installed packages it does not compile (a listed library's
-/// components read `sx`), and how it imports another file. `kirana-style migrate tailwind` and the
-/// language server's "Convert Tailwind classes" share it.
+/// components read `sx`), and how it imports another file. Every `kirana-style migrate` codemod and
+/// the language server's "Convert Tailwind classes" share it.
 pub struct ProjectEnvironment<'p> {
     pub project: &'p Project,
     pub file: &'p Path,

@@ -460,7 +460,10 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
             code
         }
         Command::Migrate { from: From::Stylex { paths, write, report } } => {
-            migrate_files(out, &paths, &[], write, report.as_deref(), kirana_migrate::migrate)
+            migrate_files(out, &paths, &[], write, report.as_deref(), |file, source| {
+                let environment = kirana_migrate::environment::ProjectEnvironment { project: &project, file };
+                kirana_migrate::migrate(file, source, &environment)
+            })
         }
         Command::Migrate { from: From::CssModules { paths, write, report } } => {
             // First the modules, so each script knows the classes of those it imports.

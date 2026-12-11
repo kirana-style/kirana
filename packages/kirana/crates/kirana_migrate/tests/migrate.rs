@@ -1,9 +1,36 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
+use kirana_migrate::tailwind::Environment;
 use kirana_migrate::{Note, migrate};
 
+/// Imports from `@base-ui/…` stand for an installed package's, whose components do not read `sx`.
+struct Packages;
+
+impl Environment for Packages {
+    fn export(&self, _: &str, _: &str) -> kirana_ir::Value {
+        unreachable!("the codemod evaluates no import")
+    }
+
+    fn is_external(&self, specifier: &str) -> bool {
+        specifier.starts_with("@base-ui/")
+    }
+
+    fn specifier(&self, _: &Path) -> String {
+        unreachable!("the codemod writes no import of another file")
+    }
+
+    fn resolve(&self, _: &str) -> Option<PathBuf> {
+        unreachable!("the codemod resolves no import")
+    }
+
+    fn token(&self, _: &str) -> Option<Arc<kirana_ir::TokenDef>> {
+        unreachable!("the codemod reads no token")
+    }
+}
+
 fn run(name: &str, source: &str) -> kirana_migrate::Migration {
-    migrate(Path::new(name), source)
+    migrate(Path::new(name), source, &Packages)
 }
 
 fn rewritten(source: &str) -> String {
@@ -120,6 +147,50 @@ fn markers_become_anchors() {
     assert!(call.contains("{...other(1)}"), "{call}");
 }
 
+/// A component from an installed package does not read `sx`, so its spread keeps the `props` form,
+/// whatever name it is imported under and however deep the member. Elements, the project's own
+/// components (a local barrel's too, which is the project's file) and anything not imported take
+/// `sx`.
+#[test]
+fn package_components_keep_props() {
+    let source = "import * as stylex from \"@stylexjs/stylex\"
+import { Menu } from \"@base-ui/react/menu\"
+import { Popup as P } from \"@base-ui/react/popover\"
+import * as Ui from \"@base-ui/react\"
+import { Card } from \"./card\"
+import { Dialog } from \"./ui\"
+const a = <Menu.Popup {...stylex.props(s.a, fieldMarker)} />
+const b = <P {...stylex.props(s.b)} />
+const c = <Ui.Menu.Popup {...stylex.props(s.c)} />
+const d = <div {...stylex.props(s.d)} />
+const e = <Card {...stylex.props(s.e)} />
+const f = <Dialog {...stylex.props(s.f)} />
+const g = <this.Item {...stylex.props(s.g)} />
+const h = <Local {...stylex.props(s.h)} />
+";
+    let result = run("input.tsx", source);
+    let out = result.source;
+    for expected in [
+        "<Menu.Popup {...styleProps(s.a, fieldMarker.anchor)} />",
+        "<P {...styleProps(s.b)} />",
+        "<Ui.Menu.Popup {...styleProps(s.c)} />",
+        "<div sx={[s.d]} />",
+        "<Card sx={[s.e]} />",
+        "<Dialog sx={[s.f]} />",
+        "<this.Item sx={[s.g]} />",
+        "<Local sx={[s.h]} />",
+    ] {
+        assert!(out.contains(expected), "{expected}\n{out}");
+    }
+    assert!(out.starts_with("import { props as styleProps } from \"@kirana-style/core\"\n"), "{out}");
+    assert!(!out.contains("stylex"), "{out}");
+    assert!(result.notes.is_empty(), "{:?}", result.notes);
+
+    // A file with no package component imports nothing for it.
+    let own = rewritten("import * as stylex from \"@stylexjs/stylex\"\nconst a = <div {...stylex.props(s.a)} />\n");
+    assert!(!own.contains("styleProps"), "{own}");
+}
+
 /// `stylex.props` outside a spread keeps its call shape under an aliased name.
 #[test]
 fn props_outside_a_spread_is_aliased() {
@@ -142,6 +213,14 @@ fn style_types_become_sx() {
     // And a qualified name from somewhere else entirely.
     let elsewhere = rewritten("import * as stylex from \"@stylexjs/stylex\"\nlet a: other.StyleXStyles\n");
     assert!(elsewhere.contains("other.StyleXStyles"), "{elsewhere}");
+    let deeper = rewritten("import * as stylex from \"@stylexjs/stylex\"\nlet a: stylex.a.StyleXStyles\n");
+    assert!(deeper.contains("stylex.a.StyleXStyles"), "{deeper}");
+    // `Sx` takes no type arguments, so a typed style type goes whole; another generic stays.
+    let typed = rewritten(
+        "import * as stylex from \"@stylexjs/stylex\"\nlet a: stylex.StyleXStyles<{ color: string }>\nlet b: Array<stylex.StaticStyles>\n",
+    );
+    assert!(typed.contains("let a: Sx\n"), "{typed}");
+    assert!(typed.contains("let b: Array<Sx>\n"), "{typed}");
 }
 
 /// What the codemod declines to rewrite, and says so.
@@ -155,6 +234,81 @@ fn it_reports_what_it_will_not_guess() {
 
     let entry = notes("import * as stylex from \"@stylexjs/stylex\"\nconst s = stylex.create({ a: shared })\n");
     assert!(entry.iter().any(|note| note.contains("not an object")), "{entry:?}");
+}
+
+/// A typed value of `defineVars` with one literal is a registered token, with the syntax StyleX
+/// registered it with.
+#[test]
+fn typed_values_become_registered_tokens() {
+    let result = run(
+        "input.tsx",
+        "import * as stylex from \"@stylexjs/stylex\"\nexport const vars = stylex.defineVars({ size: stylex.types.length(\"4px\"), ratio: stylex.types.number(1.5), share: stylex.types.lengthPercentage(\"50%\"), plain: \"1px\", ...rest })\n",
+    );
+    assert_eq!(
+        result.source,
+        "import { defineTokens } from \"@kirana-style/core\"\nexport const vars = defineTokens(\"vars\", { size: { value: \"4px\", syntax: \"<length>\" }, ratio: { value: 1.5, syntax: \"<number>\" }, share: { value: \"50%\", syntax: \"<length-percentage>\" }, plain: \"1px\", ...rest }, { variable: true })\n"
+    );
+    assert!(result.notes.is_empty(), "{:?}", result.notes);
+}
+
+/// A StyleX name no rewrite replaces is reported where it is read, once, and StyleX's import stays
+/// for it, so the file still compiles until it is ported by hand.
+#[test]
+fn what_stylex_leaves_behind_is_reported_and_keeps_its_import() {
+    // A typed value with a mode object, several arguments, one that is not a literal, a type
+    // StyleX does not have, and one outside `defineVars`: each says why, once.
+    let source = "import * as stylex from \"@stylexjs/stylex\"\nexport const vars = stylex.defineVars({ ink: stylex.types.color({ default: \"red\", \"@media (prefers-color-scheme: dark)\": \"blue\" }), a: stylex.types.length(\"1px\", \"2px\"), b: stylex.types.length(size), c: stylex.types.foo(\"x\") })\nconst d = stylex.types.time(\"1s\")\n";
+    let result = run("input.tsx", source);
+    assert!(
+        result.source.starts_with(
+            "import { defineTokens } from \"@kirana-style/core\"\nimport * as stylex from \"@stylexjs/stylex\"\n"
+        ),
+        "{}",
+        result.source
+    );
+    let messages: Vec<&str> = result.notes.iter().map(|note| note.message.as_str()).collect();
+    assert_eq!(messages.len(), 5, "{messages:?}");
+    for name in ["color", "length", "length", "foo", "time"] {
+        assert!(
+            messages.iter().any(|message| message.starts_with(&format!("stylex.types.{name} becomes"))),
+            "{messages:?}"
+        );
+    }
+    let at = source.find("stylex.types.time").unwrap() as u32;
+    assert!(result.notes.iter().any(|note| note.offset == at), "{:?}", result.notes);
+
+    // A type it has no mapping for: reported, and the import kept with nothing of Kirana's above it.
+    let theme = run("input.tsx", "import * as stylex from \"@stylexjs/stylex\"\nlet a: stylex.Theme\n");
+    assert_eq!(theme.source, "import * as stylex from \"@stylexjs/stylex\"\nlet a: stylex.Theme\n");
+    assert_eq!(theme.notes.len(), 1, "{:?}", theme.notes);
+    assert_eq!(theme.notes[0].offset, 50);
+    assert!(theme.notes[0].message.starts_with("`stylex.Theme` has no Kirana rewrite"), "{:?}", theme.notes);
+
+    // The namespace under another name, and StyleX's names imported one by one.
+    let renamed = notes("import * as sx from \"@stylexjs/stylex\"\nconst s = sx.create({ a: { color: \"red\" } })\n");
+    assert!(renamed.iter().any(|note| note.starts_with("`sx.create` has no Kirana rewrite")), "{renamed:?}");
+    let named = run(
+        "input.tsx",
+        "import type { StyleXStyles } from \"@stylexjs/stylex\"\nimport { props } from \"@stylexjs/stylex\"\nlet a: StyleXStyles\nconst b = <div {...props(s.a)} />\n",
+    );
+    assert!(named.source.contains("import type { StyleXStyles } from \"@stylexjs/stylex\""), "{}", named.source);
+    assert!(named.source.contains("import { props } from \"@stylexjs/stylex\""), "{}", named.source);
+    assert_eq!(named.notes.len(), 2, "{:?}", named.notes);
+
+    // A read a rewrite copies into its new text is still a read; a name that merely starts with
+    // the namespace's is not.
+    let copied = run(
+        "input.tsx",
+        "import * as stylex from \"@stylexjs/stylex\"\nconst a = <div {...stylex.props(stylex.local)} />\n",
+    );
+    assert!(copied.source.contains("sx={[stylex.local]}"), "{}", copied.source);
+    assert!(copied.notes.iter().any(|note| note.message.starts_with("`stylex.local` has no")), "{:?}", copied.notes);
+    let prefixed = run(
+        "input.tsx",
+        "import * as stylex from \"@stylexjs/stylex\"\nconst a = <div {...stylex.props(stylexStyles.a)} />\n",
+    );
+    assert_eq!(prefixed.source, "\nconst a = <div sx={[stylexStyles.a]} />\n");
+    assert!(prefixed.notes.is_empty(), "{:?}", prefixed.notes);
 }
 
 /// A call with no arguments takes the paths that read one.

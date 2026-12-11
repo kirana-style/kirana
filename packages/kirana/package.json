@@ -13,7 +13,6 @@
     "check:zed": "cd editors/zed && bun ../../scripts/rust.ts \"cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test\"",
     "test:rust": "bun scripts/rust.ts \"cargo nextest run --workspace\"",
     "coverage": "bun scripts/rust.ts scripts/coverage.sh",
-    "migrate:stylex": "bun scripts/migrate-stylex.ts",
     "gen:preset-scales": "bun scripts/gen-preset-scales.ts",
     "gen:states": "bun scripts/gen-states.ts",
     "budget": "node scripts/runtime-budget.ts",

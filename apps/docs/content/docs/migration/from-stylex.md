@@ -91,7 +91,9 @@ rest spread, and a component that takes it and drops it gets `unused-sx`.
 mechanism to switch it.
 
 **Registered tokens.** A token declared with a `syntax` emits `@property`, so a
-custom property can be animated and used as a keyframe key.
+custom property can be animated and used as a keyframe key. The one exception is
+the universal syntax `*`, inheriting, with no initial value: every custom property
+already starts that way, so there is nothing to register and no rule is written.
 
 **Layers you control.** `layers.before` / `layers.after` place your reset and
 vendor CSS around Kirana's own layers, and nothing is emitted unlayered, including
@@ -163,13 +165,14 @@ kirana-style migrate stylex src --write  # apply it
 It makes the mechanical rewrites, renames `*.stylex.*` files with the imports
 of them, and prints a report of everything it would not decide:
 
-| StyleX                | Kirana         |
-| --------------------- | -------------- |
-| `create`              | `css`          |
-| `defineVars`          | `defineTokens` |
-| `createTheme`         | `defineTheme`  |
-| markers               | `relation`     |
-| `{...stylex.props()}` | `sx`           |
+| StyleX                | Kirana                                                |
+| --------------------- | ----------------------------------------------------- |
+| `create`              | `css`                                                 |
+| `defineVars`          | `defineTokens`                                        |
+| `createTheme`         | `defineTheme`                                         |
+| markers               | `relation`                                            |
+| `{...stylex.props()}` | `sx`, or `{...styleProps()}` on a package's component |
+| `stylex.types.*`      | a `syntax`                                            |
 
 Inside a style, it writes what StyleX read in the way StyleX read it, so the port
 renders the same:
@@ -188,6 +191,19 @@ renders the same:
   the file's reads of it follow.
 - **A condition block at the top of a style moves into each property it sets.**
   `":hover": { color }` joins `color` as `color: { base, ":hover" }`, the same CSS.
+- **A typed value of `defineVars` becomes a registered token.**
+  `stylex.types.length("4px")` is `{ value: "4px", syntax: "<length>" }`.
+
+`{...stylex.props(a, b)}` takes the form the element reads:
+
+- on an element, or a component of your own, `sx={[a, b]}`;
+- on a component from an installed package, which never reads `sx`,
+  `{...styleProps(a, b)}`: Kirana's `props`, imported under that name.
+
+The command reads your project to tell the two apart: a package is what an import
+resolves to under `node_modules`, and not one of the `libraries` Kirana compiles
+with your code. A package's component re-exported through a file of your own
+counts as yours, so give it the spread by hand.
 
 It reports these and leaves them as written:
 
@@ -197,12 +213,10 @@ It reports these and leaves them as written:
 - **A selector Kirana takes no condition for**, such as `":autofill + label"`.
 - **A Flow file**, which it cannot read. Strip its types first with
   `flow-remove-types`, then run it again.
-
-Two follow-up passes still live as scripts in the compiler's repository:
-
-- `{...props(a, b)}` on an element you own becomes `sx={[a, b]}`;
-- `sx` on a component from a package becomes `{...props(…)}`, because those never
-  read `sx`.
+- **A StyleX name it leaves in place**, such as `stylex.types.color` with a value
+  for each colour scheme (a registered token takes one initial value), or StyleX
+  imported under another name. The report gives its line, and the file keeps its
+  StyleX import until you port it, so it still compiles.
 
 ## After the codemod
 
