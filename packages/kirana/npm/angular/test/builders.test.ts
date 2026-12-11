@@ -258,6 +258,31 @@ describe("D-068 the Angular CLI builders", () => {
     ));
   })
 
+  it("fail a build on an error, before Angular bundles the uncompiled module", async () => {
+    const root = project({
+      // Two errors, a warning, and an info, which stays quiet.
+      "src/app/card.ts": `import { css } from "@kirana-style/core"\nexport const a = css({ color: { "[data-a]": "red", "[data-b]": "blue" }, width: 5 })\nexport const b = (w: string) => css({ height: w })\n`,
+      "src/app/other.ts": `import { css } from "@kirana-style/core"\nexport const c = css({ height: 7 })\n`,
+    })
+    const { context: fake, logged } = context(root, { root: "" })
+    angular.options.length = 0
+    const outputs: { success: boolean; error?: string }[] = []
+    for await (const output of application({} as never, fake))
+      outputs.push(output)
+    expect(outputs).toEqual([{ success: false, error: expect.any(String) }])
+    // Every error, each with its file; the CLI prints `error`, so the logger does not as well.
+    const error = outputs[0]!.error!
+    expect(error.match(/KRN1203/g)).toHaveLength(2)
+    expect(error).toContain("src/app/card.ts:2:74")
+    expect(error).toContain("src/app/other.ts:2:24")
+    expect(angular.options).toEqual([])
+    expect(logged.some((line) => line.startsWith("warn   ⚠ KRN1302"))).toBe(
+      true
+    )
+    expect(logged.some((line) => line.startsWith("error"))).toBe(false)
+    expect(logged.some((line) => line.includes("KRN1601"))).toBe(false)
+  })
+
   it("leave options without replacements or styles as Angular expects them", () => {
     const mirror = { replacements: [], update: () => false, messages: () => [] }
     expect(withMirror({}, mirror)).toEqual({

@@ -90,6 +90,9 @@ describe("KRN-INT-003 Jest", () => {
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining("ambiguous-precedence")
     )
+    // The same source again (a second project, a watch run) does not print its warnings twice.
+    jest.process(tied, path.join(root, "a.ts"), {})
+    expect(warn).toHaveBeenCalledTimes(1)
     // An info (a value bridged at runtime) is not a warning: nothing is printed.
     warn.mockClear()
     jest.process(
@@ -99,13 +102,22 @@ describe("KRN-INT-003 Jest", () => {
     )
     expect(warn).not.toHaveBeenCalled()
     warn.mockRestore()
-    expect(() =>
+    // Every error of a module fails it as one, each with its place in the file.
+    let thrown: unknown
+    try {
       jest.process(
-        'import { css } from "@kirana-style/core"\nexport const b = css({ colour: "red" })\n',
+        'import { css } from "@kirana-style/core"\nexport const b = css({ colour: "red" })\nexport const c = css({ widht: "1px" })\n',
         path.join(root, "b.ts"),
         {}
       )
-    ).toThrow("unknown-property")
+    } catch (error) {
+      thrown = error
+    }
+    expect(thrown).toBeInstanceOf(Error)
+    const message = (thrown as Error).message
+    expect(message.match(/unknown-property/g)).toHaveLength(2)
+    expect(message).toContain("[b.ts:2:")
+    expect(message).toContain("[b.ts:3:")
   })
 
   it("defaults to the working directory and babel-jest", () => {

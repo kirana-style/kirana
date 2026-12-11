@@ -9,11 +9,21 @@
  */
 import { fileURLToPath } from "node:url"
 
-import { Driver, formatDiagnostics } from "@kirana-style/compiler"
+import { Driver } from "@kirana-style/compiler"
 import type { DriverOptions } from "@kirana-style/compiler"
-import { shouldCompile } from "@kirana-style/compiler/host"
+import { createReporter, shouldCompile } from "@kirana-style/compiler/host"
+import type { ReportContext } from "@kirana-style/compiler/host"
 
 let shared: Driver | undefined
+let reporter = createReporter()
+
+/** Warnings to the console; errors thrown, which fails the module's load. */
+const REPORT: ReportContext = {
+  warn: (message) => console.warn(message),
+  error: (message) => {
+    throw new Error(message)
+  },
+}
 
 /** The process's compiler session, opened on first use in the working directory. */
 export function session(options: Partial<DriverOptions> = {}): Driver {
@@ -24,12 +34,13 @@ export function session(options: Partial<DriverOptions> = {}): Driver {
 /** Closes the session, so the next use opens a new one (tests, and a server that changes root). */
 export function resetSession(): void {
   shared = undefined
+  reporter = createReporter()
 }
 
 /**
  * A module's compiled JavaScript with its styles compiled too, or `undefined` when it has none to
- * compile: not a file, an installed package, or no style in it. An error diagnostic fails the
- * module's load, as it fails a bundler's build; a warning is printed.
+ * compile: not a file, an installed package, or no style in it. Error diagnostics fail the
+ * module's load together, as they fail a bundler's build; a warning prints once per source text.
  */
 export function compile(url: string, source: string): string | undefined {
   if (!url.startsWith("file:")) return undefined
@@ -37,11 +48,7 @@ export function compile(url: string, source: string): string | undefined {
   const driver = session()
   if (!shouldCompile(file, source, driver.libraries)) return undefined
   const result = driver.transform(file, source, { map: false })
-  const messages = formatDiagnostics(result.diagnostics, () => source)
-  for (const [index, diagnostic] of result.diagnostics.entries()) {
-    if (diagnostic.severity === "error") throw new Error(messages[index])
-    if (diagnostic.severity === "warning") console.warn(messages[index])
-  }
+  reporter.module(REPORT, file, source, result.diagnostics)
   return result.code ?? undefined
 }
 

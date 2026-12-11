@@ -193,6 +193,92 @@ describe("KRN-INT-003 webpack and Rspack", () => {
     expect(css).toContain("display: grid;")
   })
 
+  it.each(["webpack", "rspack"] as const)(
+    "%s watch rebuilds see every file changed or deleted together, not only the first",
+    async (bundler) => {
+      const root = app()
+      const file = (name: string) => path.join(root, "src", name)
+      const config = {
+        mode: "development",
+        context: root,
+        entry: "./src/main.js",
+        devtool: false as const,
+        output: { path: path.join(root, "dist") },
+        ...(bundler === "webpack" ? { experiments: { css: true } } : {}),
+        module: {
+          rules: bundler === "rspack" ? [{ test: /\.css$/, type: "css" }] : [],
+        },
+        plugins: [new KiranaPlugin({ loader: shim })],
+      }
+      const compiler = (bundler === "rspack"
+        ? rspack(config as never)
+        : webpack(config as never)) as unknown as {
+        options: {
+          module: { rules: { use?: { options?: { session?: string } }[] }[] }
+        }
+        watch: (
+          options: object,
+          callback: (error: Error | null) => void
+        ) => { close: (callback: () => void) => void }
+      }
+      const id = compiler.options.module.rules[0]!.use![0]!.options!.session!
+      const driver = await sessions.get(id)!.driver()
+      const invalidated = vi.spyOn(driver, "invalidate")
+      const removed = vi.spyOn(driver, "remove")
+      const stylesheet = () => driver.stylesheet(false)
+      // Resolves at the end of the first build after which `ready` holds.
+      let check = () => {}
+      const until = (ready: () => boolean) =>
+        new Promise<void>((resolve, reject) => {
+          const timer = setTimeout(
+            () => reject(new Error(`timed out:\n${stylesheet()}`)),
+            15_000
+          )
+          check = () => {
+            if (!ready()) return
+            clearTimeout(timer)
+            resolve()
+          }
+          check()
+        })
+      const watching = compiler.watch({ aggregateTimeout: 300 }, (error) => {
+        if (error) throw error
+        check()
+      })
+      try {
+        await until(() => /outline-offset: 3px/.test(stylesheet()))
+        // A token and a style, saved together.
+        writeFileSync(
+          file("tokens.js"),
+          'import { defineTokens } from "@kirana-style/core"\nexport const space = defineTokens("space", { 4: "2rem" })\n'
+        )
+        writeFileSync(
+          file("later.js"),
+          'import { css } from "@kirana-style/core"\nexport const later = css({ outlineOffset: "5px" })\n'
+        )
+        const called = (spy: { mock: { calls: string[][] } }, name: string) =>
+          spy.mock.calls.some(([given]) => given === file(name))
+        await until(
+          () =>
+            called(invalidated, "tokens.js") &&
+            called(invalidated, "later.js") &&
+            /outline-offset: 5px/.test(stylesheet())
+        )
+        expect(stylesheet()).toContain("2rem")
+        // A module deleted, and the one that imported it changed, in one batch: its atoms go.
+        writeFileSync(file("late.js"), "export const late = undefined\n")
+        rmSync(file("later.js"))
+        await until(
+          () =>
+            called(removed, "later.js") && !/outline-offset/.test(stylesheet())
+        )
+      } finally {
+        await new Promise<void>((resolve) => watching.close(resolve))
+      }
+    },
+    40_000
+  )
+
   it("fails on error diagnostics and warns on the rest", async () => {
     const root = app()
     writeFileSync(
@@ -318,7 +404,6 @@ describe("the loader and plugin contract", () => {
       webpack: { WebpackError: Error },
       hooks: {
         thisCompilation: tap("thisCompilation"),
-        invalid: tap("invalid"),
         watchRun: tap("watchRun"),
         done: tap("done"),
       },
@@ -356,7 +441,61 @@ describe("the loader and plugin contract", () => {
     await hooks.done!()
   })
 
-  it("forwards changed files to the Driver", async () => {
+  it("hands every file changed or deleted since the last run to the Driver, before the run", async () => {
+    const hooks: Record<string, () => Promise<void>> = {}
+    const tap = (name: string) => ({
+      tap: () => {},
+      tapPromise: (_: string, hook: () => Promise<void>) =>
+        (hooks[name] = hook),
+    })
+    const root = app()
+    const compiler: {
+      context: string
+      options: {
+        module: { rules: { use: { options: { session: string } }[] }[] }
+      }
+      modifiedFiles?: Set<string>
+      removedFiles?: Set<string>
+      [key: string]: unknown
+    } = {
+      context: root,
+      options: { module: { rules: [] } },
+      webpack: { WebpackError: Error },
+      hooks: {
+        thisCompilation: tap("thisCompilation"),
+        watchRun: tap("watchRun"),
+        done: tap("done"),
+      },
+    }
+    new KiranaPlugin({ driver: { importModule: (url) => import(url) } }).apply(
+      compiler as unknown as Compiler
+    )
+    const session = sessions.get(
+      compiler.options.module.rules[1]!.use[0]!.options.session
+    )!
+    const driver = await session.driver()
+    const invalidate = vi.spyOn(driver, "invalidate")
+    const remove = vi.spyOn(driver, "remove")
+    // The first run: neither set exists yet.
+    await hooks.watchRun!()
+    expect(invalidate).not.toHaveBeenCalled()
+    expect(remove).not.toHaveBeenCalled()
+    // A save-all: every file of the batch, not only the first, and the deleted one leaves the
+    // graph, so a later build compiles it again if it comes back.
+    const file = (name: string) => path.join(root, "src", name)
+    session.compiled.add(file("late.js"))
+    compiler.modifiedFiles = new Set([file("tokens.js"), file("later.js")])
+    compiler.removedFiles = new Set([file("late.js")])
+    await hooks.watchRun!()
+    expect(invalidate.mock.calls).toEqual([
+      [file("tokens.js")],
+      [file("later.js")],
+    ])
+    expect(remove.mock.calls).toEqual([[file("late.js")]])
+    expect(session.compiled.has(file("late.js"))).toBe(false)
+  })
+
+  it("fills the stylesheet asset that holds the placeholder", async () => {
     const hooks: Record<string, (value: unknown) => unknown> = {}
     const tap = (name: string) => ({
       tap: (_: string, hook: (value: unknown) => unknown) =>
@@ -384,7 +523,6 @@ describe("the loader and plugin contract", () => {
       },
       hooks: {
         thisCompilation: tap("thisCompilation"),
-        invalid: tap("invalid"),
         watchRun: tap("watchRun"),
         done: tap("done"),
       },
@@ -393,8 +531,6 @@ describe("the loader and plugin contract", () => {
     new KiranaPlugin().apply(compiler)
     await hooks.done!(undefined)
     expect(compiler.options.module.rules).toHaveLength(2)
-    hooks.invalid!(null)
-    hooks.invalid!(path.join(compiler.context, "src/tokens.js"))
 
     // Only a CSS asset holding the placeholder is rewritten.
     let fill: () => Promise<void> = async () => {}
