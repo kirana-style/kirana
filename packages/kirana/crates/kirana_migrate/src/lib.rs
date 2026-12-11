@@ -2,9 +2,10 @@
 //!
 //! It rewrites the mechanical half of a migration and reports the half a hand port gets wrong
 //! (`!important`, a selector Kirana takes no condition for, a `stylex.when` with no equivalent,
-//! the default marker's import). A `default: null` entry is dropped, not translated: Kirana's
-//! `base: null` removes an earlier handle's value (D-013). Inside a style, values are written as
-//! StyleX read them.
+//! the default marker's import, a StyleX name it leaves in place). A `default: null` entry is
+//! dropped, not translated: Kirana's `base: null` removes an earlier handle's value (D-013). Inside a
+//! style, values are written as StyleX read them. A component from an installed package does not
+//! read `sx`, so its `stylex.props` spread becomes a `props` spread, as the other codemods write it.
 
 pub mod css_modules;
 mod css_text;
@@ -12,19 +13,22 @@ pub mod environment;
 pub mod styled;
 pub mod tailwind;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use kirana_css_data::{accepts_number, is_known_property};
 use kirana_shared::kebab_case;
 use oxc_ast::ast::{
     Argument, ArrayExpression, ArrowFunctionBody, CallExpression, ComputedMemberExpression, Expression,
-    ImportDeclaration, JSXAttributeItem, JSXSpreadAttribute, ObjectExpression, ObjectProperty, ObjectPropertyKind,
-    PropertyKey, StaticMemberExpression, TSTypeName, VariableDeclarator,
+    IdentifierReference, ImportDeclaration, JSXAttributeItem, JSXElementName, JSXMemberExpressionObject,
+    JSXOpeningElement, JSXSpreadAttribute, ObjectExpression, ObjectProperty, ObjectPropertyKind, PropertyKey,
+    StaticMemberExpression, TSTypeName, TSTypeReference, VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::operator::UnaryOperator;
+
+use crate::tailwind::Environment;
 
 /// One thing the codemod will not decide on its own.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -106,11 +110,36 @@ const TYPESCRIPT: &[&str] = &["ts", "tsx", "mts", "cts"];
 /// The extensions a StyleX token file (`theme.stylex.js`) loses `.stylex` before.
 const SCRIPTS: &[&str] = &["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"];
 
-/// Migrates one file's source.
+/// The module StyleX's API is imported from.
+const STYLEX: &str = "@stylexjs/stylex";
+
+/// StyleX's typed values (`stylex.types.length("4px")`) and the syntax each registers its custom
+/// property with, inheriting, as a Kirana token's `syntax` does unless told otherwise.
+const TYPES: &[(&str, &str)] = &[
+    ("angle", "<angle>"),
+    ("color", "<color>"),
+    ("image", "<image>"),
+    ("integer", "<integer>"),
+    ("length", "<length>"),
+    ("lengthPercentage", "<length-percentage>"),
+    ("number", "<number>"),
+    ("percentage", "<percentage>"),
+    ("resolution", "<resolution>"),
+    ("time", "<time>"),
+    ("transformFunction", "<transform-function>"),
+    ("transformList", "<transform-list>"),
+    ("url", "<url>"),
+];
+
+/// The StyleX style types, which all become `Sx`.
+const STYLE_TYPES: &[&str] = &["StyleXStyles", "CompiledStyles", "StyleXArray", "StaticStyles"];
+
+/// Migrates one file's source. `environment` says which imports are installed packages, whose
+/// components do not read `sx`.
 ///
 /// A file that does not parse is returned unchanged with a note: a codemod that half-rewrites a
 /// file it could not read is worse than one that declines.
-pub fn migrate(path: &Path, source: &str) -> Migration {
+pub fn migrate(path: &Path, source: &str, environment: &dyn Environment) -> Migration {
     let rename = path.file_name().and_then(|name| name.to_str()).and_then(|name| {
         let (stem, extension) = name.rsplit_once(".stylex.")?;
         SCRIPTS.contains(&extension).then(|| format!("{stem}.{extension}"))
@@ -120,7 +149,7 @@ pub fn migrate(path: &Path, source: &str) -> Migration {
     let parsed = kirana_frontend::with_parsed(path, &file, source, |parsed| {
         let mut survey = Survey::default();
         survey.visit_program(parsed.program);
-        let mut walker = Walker::new(source, typescript, survey);
+        let mut walker = Walker::new(source, typescript, environment, survey);
         walker.visit_program(parsed.program);
         walker.finish()
     });
@@ -152,15 +181,30 @@ fn is_flow(source: &str) -> bool {
 }
 
 /// What the rewrite needs to know before it starts: the constants holding the dark-scheme condition
-/// (`const DARK = "@media (…dark)"`), so a theme value keyed `[DARK]` reads as dark mode, and the
-/// constants a theme's values are declared in (`createTheme(colors, systemTheme)`).
+/// (`const DARK = "@media (…dark)"`), so a theme value keyed `[DARK]` reads as dark mode, the
+/// constants a theme's values are declared in (`createTheme(colors, systemTheme)`), the module each
+/// other import comes from (whether a component reads `sx`), and the names StyleX's import binds.
 #[derive(Default)]
 struct Survey {
     dark: Vec<String>,
     themes: Vec<String>,
+    imports: BTreeMap<String, String>,
+    stylex: Vec<String>,
 }
 
 impl<'a> Visit<'a> for Survey {
+    fn visit_import_declaration(&mut self, declaration: &ImportDeclaration<'a>) {
+        let source = declaration.source.value.as_str().unwrap_or_default();
+        for specifier in declaration.specifiers.iter().flatten() {
+            let local = specifier.local().name.to_string();
+            if source == STYLEX {
+                self.stylex.push(local);
+            } else {
+                self.imports.insert(local, source.to_owned());
+            }
+        }
+    }
+
     fn visit_variable_declarator(&mut self, declarator: &VariableDeclarator<'a>) {
         if let (Some(name), Some(Expression::StringLiteral(value))) =
             (declarator.id.get_identifier_name(), &declarator.init)
@@ -316,6 +360,8 @@ enum Plan {
 
 struct Walker<'s> {
     source: &'s str,
+    /// Which imports are installed packages.
+    environment: &'s dyn Environment,
     edits: Vec<Edit>,
     notes: Vec<Note>,
     /// Imports the rewritten file needs from `@kirana-style/core`.
@@ -336,6 +382,10 @@ struct Walker<'s> {
     lifts: Vec<Lift>,
     /// The theme constants whose values became mode objects, so the file's reads of them follow.
     converted: Vec<String>,
+    /// Every read of a name StyleX's import binds, so one no rewrite replaces is reported.
+    references: Vec<(Span, String)>,
+    /// StyleX's import declarations, kept when a read of their names is left.
+    stylex_imports: Vec<Span>,
 }
 
 /// `stylex.<name>`, when the callee is exactly that.
@@ -345,21 +395,38 @@ fn member_of<'a>(expression: &'a Expression<'a>, object: &str) -> Option<&'a str
     (identifier.name.as_str() == object).then(|| member.static_property_name()).flatten().and_then(|name| name.as_str())
 }
 
-/// `stylex.when.<name>`.
-fn when_of<'a>(expression: &'a Expression<'a>) -> Option<&'a str> {
+/// `stylex.<group>.<name>`: `stylex.when.ancestor`, `stylex.types.length`.
+fn nested_of<'a>(expression: &'a Expression<'a>, group: &str) -> Option<&'a str> {
     let member = expression.as_member_expression()?;
     let inner = member.object().as_member_expression()?;
     let identifier = inner.object().get_identifier_reference()?;
-    (identifier.name.as_str() == "stylex" && inner.static_property_name().is_some_and(|name| name == "when"))
+    (identifier.name.as_str() == "stylex" && inner.static_property_name().is_some_and(|name| name == group))
         .then(|| member.static_property_name())
         .flatten()
         .and_then(|name| name.as_str())
 }
 
+/// `stylex.StyleXStyles` and the other style types: the span of the qualified name.
+fn style_type(name: &TSTypeName<'_>) -> Option<Span> {
+    let TSTypeName::QualifiedName(qualified) = name else { return None };
+    let TSTypeName::IdentifierReference(left) = &qualified.left else { return None };
+    (left.name == "stylex" && STYLE_TYPES.contains(&qualified.right.name.as_str())).then_some(qualified.span)
+}
+
+/// Whether `text` names `name` as a whole word.
+fn names(text: &str, name: &str) -> bool {
+    text.match_indices(name).any(|(at, _)| {
+        let before = text[..at].bytes().next_back().is_none_or(|byte| !is_word_byte(byte));
+        let after = text[at + name.len()..].bytes().next().is_none_or(|byte| !is_word_byte(byte));
+        before && after
+    })
+}
+
 impl<'s> Walker<'s> {
-    fn new(source: &'s str, typescript: bool, survey: Survey) -> Self {
+    fn new(source: &'s str, typescript: bool, environment: &'s dyn Environment, survey: Survey) -> Self {
         Self {
             source,
+            environment,
             edits: Vec::new(),
             notes: Vec::new(),
             used: BTreeSet::new(),
@@ -370,6 +437,8 @@ impl<'s> Walker<'s> {
             survey,
             lifts: Vec::new(),
             converted: Vec::new(),
+            references: Vec::new(),
+            stylex_imports: Vec::new(),
         }
     }
 
@@ -396,6 +465,7 @@ impl<'s> Walker<'s> {
 
     /// Applies the edits from the end, and reports any that overlap rather than corrupting the file.
     fn finish(mut self) -> (String, Vec<Note>) {
+        let keep = self.leftovers();
         // Inner styles first (a pseudo-element's block), so an outer one takes their new text.
         let mut lifts = std::mem::take(&mut self.lifts);
         lifts.sort_by_key(|lift| lift.span.end - lift.span.start);
@@ -417,11 +487,15 @@ impl<'s> Walker<'s> {
             last_start = edit.span.start;
         }
         let names: Vec<&str> = self.used.iter().copied().collect();
-        let import = if names.is_empty() {
+        let mut import = if names.is_empty() {
             String::new()
         } else {
             format!("import {{ {} }} from \"@kirana-style/core\"", names.join(", "))
         };
+        // Kirana's import goes on the line above the StyleX one it keeps.
+        if keep && !import.is_empty() {
+            import.push('\n');
+        }
         out = out.replace(IMPORT_MARKER, &import);
         if self.default_marker && !out.contains("export const peer") {
             self.notes.push(Note {
@@ -435,8 +509,73 @@ impl<'s> Walker<'s> {
         (out, self.notes)
     }
 
-    /// `{...stylex.props(a, b)}` becomes `sx={[a, b]}`; a marker argument applies its anchor.
-    fn spread(&mut self, attribute: &JSXSpreadAttribute<'_>) {
+    /// Reports each read of a StyleX name that no rewrite replaces (`stylex.types.*` outside
+    /// `defineVars`, a type it has no mapping for, a namespace imported under another name), and
+    /// keeps StyleX's import for them, so the file still compiles until they are ported by hand.
+    /// Runs before the styles are lifted, whose rewrite copies what it does not replace.
+    fn leftovers(&mut self) -> bool {
+        let source = self.source;
+        let left: Vec<(u32, String)> =
+            self.references
+                .iter()
+                .filter(|(span, name)| {
+                    // An edit that copies the read into its new text (a spread's arguments) leaves it.
+                    !self.edits.iter().any(|edit| {
+                        edit.span.start <= span.start && span.end <= edit.span.end && !names(&edit.text, name)
+                    })
+                })
+                .map(|(span, _)| {
+                    let rest = &source[span.start as usize..];
+                    let end = rest
+                        .find(|c: char| !(c.is_ascii_alphanumeric() || matches!(c, '_' | '$' | '.')))
+                        .unwrap_or(rest.len());
+                    (span.start, rest[..end].to_owned())
+                })
+                .collect();
+        for (offset, read) in &left {
+            // A rewrite that already declined says why at the same place.
+            if !self.notes.iter().any(|note| note.offset == *offset) {
+                self.note(*offset, format!("`{read}` has no Kirana rewrite and is left as written: port it by hand, then remove the StyleX import kept for it"));
+            }
+        }
+        if left.is_empty() {
+            return false;
+        }
+        for edit in &mut self.edits {
+            if self.stylex_imports.contains(&edit.span) {
+                edit.text = format!("{IMPORT_MARKER}{}", &source[edit.span.start as usize..edit.span.end as usize]);
+            }
+        }
+        true
+    }
+
+    /// Whether the element is a component from an installed package, which does not read `sx`: an
+    /// import of one, by any local name, or a member of one (`Menu.Popup`, `Ui.Menu.Popup`).
+    fn is_external(&self, element: &JSXOpeningElement<'_>) -> bool {
+        let mut object = match &element.name {
+            JSXElementName::IdentifierReference(reference) => return self.packaged(&reference.name),
+            JSXElementName::MemberExpression(member) => &member.object,
+            _ => return false,
+        };
+        loop {
+            match object {
+                JSXMemberExpressionObject::IdentifierReference(reference) => {
+                    return self.packaged(&reference.name);
+                }
+                JSXMemberExpressionObject::MemberExpression(member) => object = &member.object,
+                JSXMemberExpressionObject::ThisExpression(_) => return false,
+            }
+        }
+    }
+
+    /// Whether the name `local` is imported from an installed package.
+    fn packaged(&self, local: &str) -> bool {
+        self.survey.imports.get(local).is_some_and(|specifier| self.environment.is_external(specifier))
+    }
+
+    /// `{...stylex.props(a, b)}` becomes `sx={[a, b]}`, or `{...styleProps(a, b)}` on a component
+    /// from an installed package; a marker argument applies its anchor.
+    fn spread(&mut self, element: &JSXOpeningElement<'_>, attribute: &JSXSpreadAttribute<'_>) {
         let Expression::CallExpression(call) = &attribute.argument else { return };
         if member_of(&call.callee, "stylex") != Some("props") {
             return;
@@ -457,7 +596,13 @@ impl<'s> Walker<'s> {
                 _ => self.text(argument.span()).to_owned(),
             })
             .collect();
-        self.replace(attribute.span, format!("sx={{[{}]}}", arguments.join(", ")));
+        let text = if self.is_external(element) {
+            self.used.insert("props as styleProps");
+            format!("{{...styleProps({})}}", arguments.join(", "))
+        } else {
+            format!("sx={{[{}]}}", arguments.join(", "))
+        };
+        self.replace(attribute.span, text);
         self.claimed.push(attribute.span);
     }
 
@@ -570,8 +715,13 @@ impl<'s> Walker<'s> {
             return;
         }
         let Some(property) = member_of(&call.callee, "stylex") else {
-            if let Some(when) = when_of(&call.callee) {
+            if let Some(when) = nested_of(&call.callee, "when") {
                 self.when(call, when);
+            } else if let Some(name) = nested_of(&call.callee, "types") {
+                self.note(
+                    call.span.start,
+                    format!("stylex.types.{name} becomes a registered token only as a `defineVars` value with one literal argument: register this one by hand, `{{ value, syntax }}` in `defineTokens`"),
+                );
             }
             return;
         };
@@ -592,6 +742,7 @@ impl<'s> Walker<'s> {
                     self.insert(first.end, ", { variable: true }");
                 }
                 self.used.insert("defineTokens");
+                self.types(call.arguments.first().and_then(Argument::as_expression));
                 self.modes(call.arguments.first().and_then(Argument::as_expression));
             }
             "defineConsts" => {
@@ -824,6 +975,29 @@ impl<'s> Walker<'s> {
             converted = true;
         }
         converted
+    }
+
+    /// A typed value of `defineVars` (`size: stylex.types.length("4px")`) as Kirana's registered
+    /// token, `size: { value: "4px", syntax: "<length>" }`. One with a mode object, or any argument
+    /// but a literal, has no registered form (a registration takes one initial value) and is
+    /// reported where it is.
+    fn types(&mut self, values: Option<&Expression<'_>>) {
+        let Some(Expression::ObjectExpression(values)) = values else { return };
+        for entry in &values.properties {
+            let ObjectPropertyKind::ObjectProperty(entry) = entry else { continue };
+            let Expression::CallExpression(call) = &entry.value else { continue };
+            let syntax = nested_of(&call.callee, "types")
+                .and_then(|name| TYPES.iter().find(|(stylex, _)| *stylex == name))
+                .map(|(_, syntax)| *syntax);
+            let (Some(syntax), [argument @ (Argument::StringLiteral(_) | Argument::NumericLiteral(_))]) =
+                (syntax, call.arguments.as_slice())
+            else {
+                continue;
+            };
+            let value = self.text(argument.span());
+            self.replace(call.span, format!("{{ value: {value}, syntax: {syntax:?} }}"));
+            self.claimed.push(call.span);
+        }
     }
 
     /// `systemTheme["--accent"]`: one token's value in a theme whose values became mode objects.
@@ -1076,22 +1250,33 @@ impl<'a> Visit<'a> for Walker<'a> {
     }
 
     fn visit_import_declaration(&mut self, declaration: &ImportDeclaration<'a>) {
-        if declaration.source.value == "@stylexjs/stylex" {
+        if declaration.source.value == STYLEX {
             self.replace(declaration.span, IMPORT_MARKER);
+            self.stylex_imports.push(declaration.span);
         }
         walk::walk_import_declaration(self, declaration);
     }
 
+    fn visit_identifier_reference(&mut self, reference: &IdentifierReference<'a>) {
+        if self.survey.stylex.iter().any(|name| name == reference.name.as_str()) {
+            self.references.push((reference.span, reference.name.to_string()));
+        }
+    }
+
+    /// A style type with type arguments (`stylex.StyleXStyles<{ color: string }>`) is `Sx` whole:
+    /// `Sx` takes none.
+    fn visit_ts_type_reference(&mut self, reference: &TSTypeReference<'a>) {
+        if let (Some(arguments), Some(_)) = (&reference.type_arguments, style_type(&reference.type_name)) {
+            self.replace(Span::new(reference.span.start, arguments.span.end), "Sx");
+            self.used.insert("type Sx");
+            return;
+        }
+        walk::walk_ts_type_reference(self, reference);
+    }
+
     fn visit_ts_type_name(&mut self, name: &TSTypeName<'a>) {
-        if let TSTypeName::QualifiedName(qualified) = name
-            && let TSTypeName::IdentifierReference(left) = &qualified.left
-            && left.name == "stylex"
-            && matches!(
-                qualified.right.name.as_str(),
-                "StyleXStyles" | "CompiledStyles" | "StyleXArray" | "StaticStyles"
-            )
-        {
-            self.replace(qualified.span, "Sx");
+        if let Some(span) = style_type(name) {
+            self.replace(span, "Sx");
             self.used.insert("type Sx");
         }
         walk::walk_ts_type_name(self, name);
@@ -1118,11 +1303,13 @@ impl<'a> Visit<'a> for Walker<'a> {
         walk::walk_computed_member_expression(self, member);
     }
 
-    fn visit_jsx_attribute_item(&mut self, item: &JSXAttributeItem<'a>) {
-        if let JSXAttributeItem::SpreadAttribute(attribute) = item {
-            self.spread(attribute);
+    fn visit_jsx_opening_element(&mut self, element: &JSXOpeningElement<'a>) {
+        for item in &element.attributes {
+            if let JSXAttributeItem::SpreadAttribute(attribute) = item {
+                self.spread(element, attribute);
+            }
         }
-        walk::walk_jsx_attribute_item(self, item);
+        walk::walk_jsx_opening_element(self, element);
     }
 
     fn visit_call_expression(&mut self, call: &CallExpression<'a>) {

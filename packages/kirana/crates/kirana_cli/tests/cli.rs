@@ -308,6 +308,32 @@ fn migrates_stylex_sources() {
     fs::remove_dir_all(root).unwrap();
 }
 
+/// `kirana-style migrate stylex` reads the project: a component from an installed package, which
+/// does not read `sx`, keeps a `props` spread, and one of the project's own takes `sx`.
+#[test]
+fn migrate_stylex_reads_the_project() {
+    let menu = b"import * as stylex from \"@stylexjs/stylex\"\nimport { Menu } from \"@base-ui/react/menu\"\nimport { Card } from \"./card\"\nconst s = stylex.create({ a: { color: \"red\" } })\nexport const A = () => <Menu.Popup {...stylex.props(s.a)} />\nexport const B = () => <Card {...stylex.props(s.a)} />\n";
+    let root = temp(&[
+        (
+            "node_modules/@base-ui/react/package.json",
+            br#"{"name":"@base-ui/react","exports":{"./menu":"./menu/index.js"}}"#,
+        ),
+        ("node_modules/@base-ui/react/menu/index.js", b"export const Menu = {}\n"),
+        ("src/card.tsx", b"export const Card = () => null\n"),
+        ("src/menu.tsx", menu),
+    ]);
+    let src = root.join("src").to_string_lossy().into_owned();
+    let config = serde_json::json!({ "root": root.to_string_lossy() }).to_string();
+
+    let (code, output) = run(&["--config-json", &config, "migrate", "stylex", &src, "--write"]);
+    assert_eq!(code, 0, "{output}");
+    let rewritten = fs::read_to_string(root.join("src/menu.tsx")).unwrap();
+    assert!(rewritten.contains("<Menu.Popup {...styleProps(s.a)} />"), "{rewritten}");
+    assert!(rewritten.contains("<Card sx={[s.a]} />"), "{rewritten}");
+    assert!(rewritten.contains("import { css, props as styleProps } from \"@kirana-style/core\""), "{rewritten}");
+    fs::remove_dir_all(root).unwrap();
+}
+
 /// `kirana-style migrate css-modules`: a module becomes a module of handles beside it, the script
 /// importing it reads them, and a plain stylesheet is left alone.
 #[test]
