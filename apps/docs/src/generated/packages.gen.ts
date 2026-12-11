@@ -172,6 +172,9 @@ export const NATIVE_TARGETS: readonly string[] = [
   "win32-arm64-msvc"
 ]
 
+/** The Node.js floor every package declares in `engines` (`NODE` in `scripts/pack.ts`). */
+export const NODE_FLOOR = "22.18"
+
 /** The agent skills (`skills/*`). */
 export const SKILLS: readonly string[] = [
   "kirana",

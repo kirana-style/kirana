@@ -46,9 +46,9 @@ Until 1.0, releases come from the work below as it lands, each listed in the
   found most of the compiler's bugs.
 
 One thing in this milestone's scope is deliberately not built: a persistent cache
-on disk. The engine is 0.05 s of a 16 s build, so a cache that skips it saves
-nothing you could measure, and every key it has to get right is a way to serve
-stale CSS.
+on disk. On Vite and Rolldown a build already compiles each module once and a dev
+server reuses an unchanged one from memory, and every key a cache on disk has to
+get right is a way to serve stale CSS.
 
 ## M3: Developer experience
 
@@ -58,7 +58,7 @@ than re-implemented, so they never disagree with the build.
 - **The language server**, [`kirana-style lsp`](/docs/tooling/editor):
   diagnostics at the property, hover with the compiled CSS and the ladder step
   that won, tokens in both modes, colour swatches, a summary after every `sx`,
-  completion, navigation and quick fixes. Hover answers in 1.2 ms at the 95th
+  completion, navigation and quick fixes. Hover answers in {{fact:hover-p95}} at the 95th
   percentile on our shadcn/ui port.
 - **Editors:** the extension on the VS Code Marketplace and Open VSX, and the
   same server in Vue, Svelte and Astro files; Zed through a dev extension, and
@@ -112,8 +112,8 @@ preset declares as data.
   property test compiles every utility the grammar generates and checks that
   each gives the same atoms as its object.
 - `kirana-style migrate tailwind` is built on the same lowering. Run over the
-  Tailwind original of our shadcn/ui port, then 38 hand fixes, conformance finds
-  **zero computed-style differences** on all 189 routes of the three
+  Tailwind original of our shadcn/ui port, then {{fact:migrate-fixes}} hand fixes, conformance finds
+  **zero computed-style differences** on all {{fact:migrate-routes}} routes of the three
   applications, at three widths, in both colour schemes, at rest and with
   overlays and menus open. The [migration guide](/docs/migration/from-tailwind)
   has the numbers and every pitfall the hand fixes resolved.

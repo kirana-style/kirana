@@ -280,10 +280,11 @@ reopened by a named experiment).
 
 ### D-029 — Distribution without install scripts
 
-- **Status:** Accepted.
+- **Status:** Accepted. Amended 2026-12-09: the Node.js floor is 22.18, which every package declares
+  in `engines`, since it is the first Node.js to import a `kirana.config.ts` without a flag.
 - **Decision:** Native binaries ship as per-platform packages selected through `optionalDependencies`,
   with a WASI build as fallback. No package runs a postinstall script. npm, pnpm, Yarn and Bun are
-  supported package managers; Node.js LTS, Bun and Deno are supported runtimes.
+  supported package managers; Node.js 22.18 or later, Bun and Deno are supported runtimes.
 - **Elaborated in:** [11-integrations](./11-integrations.md), the repository notes.
 
 ### D-030 — Language-server-first editor tooling
@@ -495,7 +496,8 @@ Decisions adopted while building M0 and M1.
   not follow either; the arbiter states the goal itself — render like the port, or like the original where
   the port is wrong.
 - **Elaborated in:** [15-testing-and-conformance](./15-testing-and-conformance.md#browser-conformance-suite),
-  `conformance/README.md` in the benchmark repository.
+  [the conformance harness's README](https://github.com/kirana-style/kirana-lab/blob/main/packages/harness/conformance/README.md)
+  in kirana-lab.
 
 ### D-047 — Registered tokens and `sx` forwarding checks
 
@@ -842,10 +844,11 @@ Decisions adopted while building M0 and M1.
 
 ### D-064 — Editors live under `editors/`, and run the project's own engine
 
-- **Status:** Accepted. Settles doc 16's `packages/vscode` against doc 22's `editors/vscode`.
+- **Status:** Accepted. Settles doc 16's `packages/vscode` against doc 22's `editors/vscode`. The
+  command's name follows D-082.
 - **Decision:** the VS Code and Zed extensions live in `packages/kirana/editors/`. Neither bundles the
-  engine: both start the project's own `node_modules/.bin/kirana lsp`, falling back to a configured
-  path, so the editor runs the exact engine release the build does (KRN-DX-001).
+  engine: both start the project's own `node_modules/.bin/kirana-style lsp`, falling back to a
+  configured path, so the editor runs the exact engine release the build does (KRN-DX-001).
 - **Rationale:** an extension that bundled its engine would disagree with the build the day the
   project upgrades Kirana, which is the failure the language server exists to prevent.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md#language-server),
@@ -1077,7 +1080,7 @@ Decisions adopted while building M0 and M1.
 - **Status:** Accepted.
 - **Decision:** The command line is the unscoped npm package `kirana-style`, and its binary is
   `kirana-style`, the same name everywhere: `npx kirana-style@latest init` for a first run, then the
-  project's own install for every other command. `kirana init` adds `kirana-style` to the dev
+  project's own install for every other command. `kirana-style init` adds `kirana-style` to the dev
   dependencies; `@kirana-style/compiler` no longer declares a binary, and the Rust standalone binary
   is `kirana-style` too. The editor extensions look for `node_modules/.bin/kirana-style` and then
   `kirana`, the 0.1.0 name.
@@ -1180,7 +1183,7 @@ Decisions adopted while building M0 and M1.
     0.64×, which turns them from 1.27× StyleX's into 0.80×; builds 1.00× at 100 components to 1.04× at
     10,000. That made it the default.
 - **Elaborated in:** [10-compiler-architecture](./10-compiler-architecture.md#hashing-and-names),
-  `design-notes/dense-names.md`, `research/compiler-algorithm.md` (P3).
+  `design-notes/dense-names.md`.
 
 ### D-085 — A one-shot build compiles each module once
 
@@ -1207,8 +1210,7 @@ Decisions adopted while building M0 and M1.
   never reused, so it is on there too, where hosts sent unchanged modules again and each was a full
   compile (149.6 µs against Panda's 0.8 µs). The language server still never reuses: it
   compiles what the editor holds as it changes.
-- **Elaborated in:** [10-compiler-architecture](./10-compiler-architecture.md#parallelism-and-cache),
-  `research/compiler-algorithm.md` (P2).
+- **Elaborated in:** [10-compiler-architecture](./10-compiler-architecture.md#parallelism-and-cache).
 
 ### D-086 — A variable token is declared only where something uses it
 

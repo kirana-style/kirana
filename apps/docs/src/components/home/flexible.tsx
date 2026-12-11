@@ -279,7 +279,7 @@ const AGENT_POINTS: readonly { title: string; text: string }[] = [
   },
   {
     title: "Most wrong code does not compile",
-    text: "A misspelt property, condition or token, a keyword a property never takes, or a length without its unit is a diagnostic with a stable code, and its help names the fix where the fix is certain. A word in a property that also takes your own names passes, since it may be yours.",
+    text: "A misspelt property, condition or token, a keyword a property never takes, or a length without its unit is a diagnostic with a code and a stable name, and its help names the fix where the fix is certain. A word in a property that also takes your own names passes, since it may be yours.",
   },
   {
     title: "Feedback it can read",

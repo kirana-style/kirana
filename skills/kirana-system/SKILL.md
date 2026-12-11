@@ -126,7 +126,7 @@ runs the same commands where no project has it yet.
    Apply styles with `props(styles.root, sx)`, which compiles in plain JavaScript; `sx` on elements
    needs JSX, so ship `.tsx` or `.jsx` to keep it.
 2. `@kirana-style/core` in `peerDependencies`; export the tokens apps may use, and the
-   configuration of rule 6.
+   configuration of rule 6 (ship the configuration your styles need).
 3. In a test app, install the packed tarball (`npm pack`), add `libraries: ["@acme/ui"]` to its
    `kirana.config.ts` (with Next.js, the package in `transpilePackages` too), and run
    `kirana-style check` and the app's build. Vite needs nothing more.

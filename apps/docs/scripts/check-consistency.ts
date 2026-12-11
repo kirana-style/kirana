@@ -18,12 +18,14 @@
  *                 more than four inline code spans, which reads better as a list, a table or a
  *                 code block; a description written as metadata ("X - y"), since it is the lede
  *   npm           "not on npm" anywhere once the packages are published
- *   command name  the command written as `kirana <command>`, or run as `npx kirana`, `bunx
- *                 kirana` and the like: it is `kirana-style` (D-082), since npm does not give out
- *                 the name `kirana`, and a runner would fetch whatever has it
+ *   command name  the command written as `kirana <command>`, run as `npx kirana`, `bunx kirana`
+ *                 and the like, or started as `node_modules/.bin/kirana`: it is `kirana-style`
+ *                 (D-082), since npm does not give out the name `kirana`, and a runner would fetch
+ *                 whatever has it
  *   links         a `/docs/<page>#<heading>` link to a page or heading that does not exist, in a
  *                 page, a component or a document (README, skill, spec, design note); a document's
- *                 relative link to a file or heading that does not exist
+ *                 relative link to a file or heading that does not exist; a Markdown path a
+ *                 document names in backticks that is in no folder of this repository
  *   private ids   a consumer-feedback, tracker, experiment, risk or open-question id in a page or
  *                 a document: they resolve to nothing in this repository
  *   colours       a scales colour written flat (`color.zinc500`)
@@ -31,6 +33,9 @@
  *                 core README's subpaths
  *   examples      an example no page names, or a frameworks-table row naming one that is not there
  *   config        a key `kirana_config` reads missing from the configuration page
+ *   node          a Node.js floor other than the packages' `engines`, or the installation page
+ *                 without `{{fact:node-floor}}`
+ *   figures       a developer-machine figure in `NOTED` that the benchmark-results note does not hold
  *   editors       an editor window's hint the formatter moved onto a line of its own
  *   groups        a package in no group of `/ecosystem`'s cards, or in two
  *   addresses     a site's address written outside `src/data/links.ts` (a `workers.dev` one, or
@@ -45,6 +50,7 @@
  *
  *   bun scripts/check-consistency.ts
  */
+import { execFileSync } from "node:child_process"
 import { readdir, readFile } from "node:fs/promises"
 import { join, relative } from "node:path"
 
@@ -54,6 +60,7 @@ import { PACKAGES } from "../src/generated/packages.gen.ts"
 import { COUNTS, LISTS, PUBLISHED } from "../src/data/facts.ts"
 import { LINT_RULES } from "../src/data/tooling.ts"
 import { SITES } from "../src/data/links.ts"
+import { NOTED, NOTES } from "../src/data/benchmarks.ts"
 import { SCENES } from "../src/brand/scenes.ts"
 import type { SceneId } from "../src/brand/scenes.ts"
 
@@ -525,13 +532,14 @@ const SUBCOMMAND =
   "(?:init|doctor|dev|build|check|analyze|export|trace|migrate|lsp|report)\\b"
 
 /**
- * The command under its old name: `kirana <command>`, or a runner (`npx`, `bunx`, `pnpm dlx`,
- * `yarn dlx`) given a bare `kirana`. The command is `kirana-style` (D-082). Commands live in code
- * blocks, which the prose checks skip, so this reads the raw text.
+ * The command under its old name: `kirana <command>`, a runner (`npx`, `bunx`, `pnpm dlx`,
+ * `yarn dlx`) given a bare `kirana`, or the bin as `node_modules/.bin/kirana`. The command is
+ * `kirana-style` (D-082). Commands live in code blocks, which the prose checks skip, so this reads
+ * the raw text.
  */
 function checkCommandName(path: string, text: string) {
   const stale = new RegExp(
-    `\\b(?:npx|bunx|pnpx|pnpm dlx|yarn dlx) kirana(?:@\\S+)?(?= )|(?<![\\w@/.-])kirana (?=${SUBCOMMAND})`,
+    `\\b(?:npx|bunx|pnpx|pnpm dlx|yarn dlx) kirana(?:@\\S+)?(?= )|(?<![\\w@/.-])kirana (?=${SUBCOMMAND})|\\.bin/kirana(?![\\w-])`,
     "g"
   )
   for (const match of text.matchAll(stale))
@@ -564,11 +572,13 @@ checkStyle(
   "CONTRIBUTING.md",
   await readFile(join(repository, "CONTRIBUTING.md"), "utf8")
 )
-// The homepage's and the Quick start's terminal snippets, and the agent skills, outside src and
-// content.
+// The homepage's and the Quick start's terminal snippets, the agent skills, the specification and
+// the design notes, outside src and content.
 for (const path of [
   ...(await files(join(app, "showcase"), /\.txt$/)),
   ...(await files(join(repository, "skills"), /\.md$/)),
+  ...(await files(join(repository, "spec"), /\.md$/)),
+  ...(await files(join(repository, "packages/kirana/design-notes"), /\.md$/)),
 ])
   checkCommandName(relativePath(path), await readFile(path, "utf8"))
 // The examples' commands, which the runner starts as JSON arrays (`["kirana-style", "dev", …]`):
@@ -865,6 +875,44 @@ for (const path of DOCUMENTS) {
 }
 
 /**
+ * A Markdown file a document names in backticks with its folder (`design-notes/dense-names.md`)
+ * is in this repository: beside the document, from the root, or as the end of a path here. A note
+ * that lives in another repository is named in words or linked in full, so no reader looks here
+ * for a file they cannot open. A bare name is left alone: it is as often a file a command writes
+ * (`kirana-report.md`) or a token (`breakpoint.md`).
+ */
+const MARKDOWN = execFileSync(
+  "git",
+  ["ls-files", "--cached", "--others", "--exclude-standard", "*.md"],
+  { cwd: repository, encoding: "utf8" }
+)
+  .split("\n")
+  .filter(Boolean)
+for (const path of DOCUMENTS) {
+  const text = await readFile(path, "utf8")
+  const here = relative(repository, join(path, ".."))
+  for (const match of text.matchAll(
+    /`((?:\.{1,2}\/)?[\w.-]+\/[\w./-]+\.md)(?:#[\w-]+)?`/g
+  )) {
+    const cited = match[1]!
+    const beside = join(here, cited)
+    if (
+      !MARKDOWN.some(
+        (file) =>
+          file === beside ||
+          file === cited ||
+          file.endsWith(`/${cited.replace(/^(?:\.{1,2}\/)+/, "")}`)
+      )
+    )
+      report(
+        relativePath(path),
+        lineOf(text, match.index ?? 0),
+        `\`${cited}\` is in no folder of this repository: name it in words, or link it in full`
+      )
+  }
+}
+
+/**
  * No private id in a public document: consumer feedback (`KF-`, `UF-` or `PF-` and a number), a
  * tracker item (a sprint's code, its area and a number), or an experiment, risk or open question
  * (`E-`, `R-` or `Q-` and two digits). They resolve to nothing in this repository a reader can
@@ -887,7 +935,8 @@ for (const path of [
 
 /**
  * The Node.js floor a page states is the one every package declares in `engines` (`NODE` in
- * `scripts/pack.ts`): "Node.js ≥ 22.18", or "`node` (22.18 or later)".
+ * `scripts/pack.ts`): "Node.js ≥ 22.18", "Node.js 22.18 or later", or "`node` (22.18 or later)".
+ * A page writes it as `{{fact:node-floor}}`, and the installation page must.
  */
 const packer = await readFile(
   join(repository, "packages/kirana/scripts/pack.ts"),
@@ -902,9 +951,9 @@ for (const path of [
 ]) {
   const text = await readFile(path, "utf8")
   for (const match of text.matchAll(
-    /Node(?:\.js)?\s+≥\s+(\d+\.\d+)|`node`\s+\((\d+\.\d+) or later\)/g
+    /Node(?:\.js)?\s+≥\s+(\d+\.\d+)|`node`\s+\((\d+\.\d+) or later\)|Node(?:\.js)?\s+(\d+\.\d+) or later/g
   )) {
-    const stated = match[1] ?? match[2]
+    const stated = match[1] ?? match[2] ?? match[3]
     if (floor && stated !== floor)
       report(
         relativePath(path),
@@ -913,6 +962,29 @@ for (const path of [
       )
   }
 }
+// Where people install, the floor is said, from its fact.
+for (const page of ["start/installation.md"]) {
+  const text = await readFile(join(app, "content/docs", page), "utf8")
+  if (!text.includes("{{fact:node-floor}}"))
+    report(
+      `apps/docs/content/docs/${page}`,
+      1,
+      "the Node.js floor is not stated: write `Node.js {{fact:node-floor}} or later`"
+    )
+}
+
+/**
+ * The developer-machine figures the site shows (`NOTED`) are the design note's: each is found in
+ * it as written, so a figure is changed in the note and here together.
+ */
+const notes = await readFile(join(repository, NOTES), "utf8")
+for (const [name, value] of Object.entries(NOTED))
+  if (!notes.includes(value))
+    report(
+      "apps/docs/src/data/benchmarks.ts",
+      1,
+      `NOTED.${name} (${value}) is not in ${NOTES}`
+    )
 
 /** The scales preset nests colours by hue: `color.zinc[500]`, never `color.zinc500`. */
 for (const path of [

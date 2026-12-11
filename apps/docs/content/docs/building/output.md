@@ -71,10 +71,12 @@ tested on.
 
 ### Dense names
 
-A production build goes further, unless told not to
-([`names: "hashed"`](/docs/integrations/vite#dense-names)). After every module has
-compiled, the compiler knows every condition set and every value in the
-application, so it can number them instead of hashing them:
+A production build with Vite or Rolldown, and so with every framework that builds
+with Vite, goes further, unless told not to
+([`names: "hashed"`](/docs/integrations/vite#dense-names)); the other hosts and
+`kirana-style build` keep the names above. After every module has compiled, the
+compiler knows every condition set and every value in the application, so it can
+number them instead of hashing them:
 
 - **Each condition hash becomes a code of one or two characters**, never three, so
   it is never mistaken for a target.
@@ -103,6 +105,10 @@ numbered the same way: `--kvD9ur` becomes `--kv0` and `kfA2b9` becomes `kf0`.
   with it.
 - **A token declared [`runtime: true`](/docs/tokens/overview#tokens-nothing-uses)
   keeps its name**, since code the compiler never sees reads it.
+- **Any other file the bundle names by its content hash, not a stylesheet, that
+  names one by its full name stops the build**, since its name could not follow
+  its new content. The error names the file; declare the token it reads
+  `runtime: true`, or build with `names: "hashed"`.
 - **Relation markers and theme classes keep theirs too.** Elements carry them.
 
 The engine in a web page writes the same names, for a playground that shows

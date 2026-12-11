@@ -27,6 +27,9 @@ keywords:
 
 # Installation
 
+The compiler and its command run on Node.js {{fact:node-floor}} or later, Bun or
+Deno.
+
 ## Let `kirana-style init` do it
 
 In your project's root, through your package manager's runner. It fetches the

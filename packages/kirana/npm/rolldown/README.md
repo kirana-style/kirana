@@ -22,4 +22,7 @@ export default defineConfig({
   yields that name. Link it from your HTML.
 
 Options: `root` (default: the working directory), `config` (overrides `kirana.config.*` key by key),
-`reportInfo`, `fileName`. `@kirana-style/vite` is this plugin plus Vite's dev server.
+`reportInfo` (reports `info` diagnostics such as `dynamic-bridged` as warnings), `fileName`, and
+`names`: a build writes short class names (`"dense"`, the default unless the project has a class
+map), and `names: "hashed"` keeps the structured ones. `@kirana-style/vite` is this plugin
+plus Vite's dev server.

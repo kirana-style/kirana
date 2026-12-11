@@ -413,9 +413,10 @@ thread.
 extraction results keyed by compiler version, configuration hash, module content hash and provenance
 hashes, in a compact binary encoding. Deleting the cache MUST only cost time, never change output.
 
-**Deferred (D-049).** The engine is 0.05 s of a 16.2 s build of the three applications, so a cache
-that skips that work saves nothing measurable, while every key it has to get right is a way to serve
-stale CSS. The in-memory incremental graph, which is what the dev server uses, is unaffected.
+**Deferred (D-049).** Every key a cache on disk has to get right is a way to serve stale CSS. The
+measurement it was first deferred on (0.05 s of a 16.2 s build, 2026-09-22) no longer describes the
+engine at scale (D-085); the work it would save within one session is reused in memory instead
+(below). The in-memory incremental graph, which is what the dev server uses, is unaffected.
 
 **Within one session (D-085).** A bundler session reuses a module's transform when its source and
 every file its evaluation read are unchanged, so the SSR build does not compile again what the client

@@ -3,9 +3,11 @@ Source: https://site.kirana-style.workers.dev/docs/tooling/diagnostics
 
 # Diagnostics reference
 
-Every diagnostic has a stable code and a kebab-case name. Neither changes meaning
+Every diagnostic has a code and a kebab-case name. A name never changes meaning
 once released, so you can suppress or raise one by name and trust it to keep
-meaning the same thing.
+meaning the same thing; the configuration takes names, never codes. Codes can
+move before 1.0: a code taken out of the catalogue gives its number to the next
+one in its part, so a part's codes run without gaps. From 1.0 a code never moves.
 
 A diagnostic about one property points at that property (`width: 5` in
 `css({ display: "grid", width: 5 })`), not at the whole `css()` call, even when

@@ -420,7 +420,38 @@ function multiple(
 
 const SCHEME = BROWSER[0]!
 const LAB_SOURCE = `kirana-lab, Kirana ${BENCH.meta.kirana}, ${BENCH_DATE}`
-const NOTES = "packages/kirana/design-notes/benchmark-results.md"
+export const NOTES = "packages/kirana/design-notes/benchmark-results.md"
+
+/**
+ * Figures from one developer machine, advisory, copied from the design note `NOTES`, where the
+ * method is written down; the lab does not measure them yet. The consistency check finds each in
+ * the note.
+ */
+export const NOTED = {
+  /** The note's "Work is proportional to styling": a production build of the three apps. */
+  date: "2026-09-22",
+  modules: "7,747",
+  rejected: "99.3 %",
+  engine: "0.05 s",
+  engineModules: "370",
+  memory: "44 MB",
+  edit: "36.8 ms",
+  /** The language server's benchmark, a later run: a hover, at the 95th percentile. */
+  hover: "1.2 ms",
+} as const
+
+/**
+ * `kirana-style migrate tailwind` over the Tailwind original of our shadcn/ui port, then conformance
+ * against the original: the Tailwind migration guide's "Measured" section reads these.
+ */
+export const MIGRATION = {
+  /** Report items from the codemod, unedited. */
+  items: 199,
+  /** Hand fixes, as patches. */
+  fixes: 38,
+  /** Routes with no computed-style difference, by application, in the guide's order. */
+  routes: [1, 64, 124],
+} as const
 const bytes = (tool: Tool) =>
   formatValue(row("total", "build", "totalGzip", tool).median, "bytes")
 
@@ -469,14 +500,14 @@ export const HEADLINES: readonly {
   },
   {
     id: "edit",
-    value: "36.8 ms",
+    value: NOTED.edit,
     label: "from saving a file to the updated stylesheet, median",
     source: "One developer machine",
     link: NOTES,
   },
   {
     id: "hover",
-    value: "1.2 ms",
+    value: NOTED.hover,
     label: "for a hover in the editor, at the 95th percentile",
     source: "One developer machine",
     link: NOTES,

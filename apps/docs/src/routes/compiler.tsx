@@ -17,7 +17,7 @@ import { DocsLink } from "@/components/docs-link"
 import { QuickStart, SecondaryCta } from "@/components/site/cta"
 import { NextStep } from "@/components/site/accents"
 import { BenchChart } from "@/components/site/bench-chart"
-import { RUNTIME_SIZE } from "@/data/benchmarks"
+import { NOTED, NOTES, RUNTIME_SIZE } from "@/data/benchmarks"
 import { chapter } from "@/components/site/chapter"
 import { DiagnosticFamilies } from "@/components/site/evidence"
 import { Tools } from "@/components/site/tools"
@@ -226,27 +226,26 @@ function CompilerPage() {
         <Figures
           items={[
             {
-              value: "99.3 %",
-              label:
-                "of 7,747 modules in the demo's build rejected before parsing",
+              value: NOTED.rejected,
+              label: `of ${NOTED.modules} modules in the demo's build rejected before parsing`,
             },
             {
-              value: "0.05 s",
-              label: "engine time over 370 modules: packages/ui and three apps",
+              value: NOTED.engine,
+              label: `engine time over ${NOTED.engineModules} modules: packages/ui and three apps`,
             },
-            { value: "44 MB", label: "peak engine memory over that build" },
             {
-              value: "36.8 ms",
+              value: NOTED.memory,
+              label: "peak engine memory over that build",
+            },
+            {
+              value: NOTED.edit,
               label: "median from saving a file to the updated stylesheet",
             },
           ]}
         />
         <p sx={styles.note}>
-          One developer machine, advisory. From{" "}
-          <InlineCode>
-            packages/kirana/design-notes/benchmark-results.md
-          </InlineCode>
-          , where the method is written down.
+          One developer machine, {NOTED.date}, advisory. From{" "}
+          <InlineCode>{NOTES}</InlineCode>, where the method is written down.
         </p>
       </PageSection>
 
@@ -264,7 +263,7 @@ function CompilerPage() {
         number="05"
         label="Diagnostics"
         title="Mistakes that used to be silent"
-        lede={`${DIAGNOSTICS.length} diagnostics with stable codes and help text, and kirana-style trace to ask which declaration wins a property and which rule decided it.`}
+        lede={`${DIAGNOSTICS.length} diagnostics with codes, stable names and help text, and kirana-style trace to ask which declaration wins a property and which rule decided it.`}
         aside={
           <DocsLink href="/docs/tooling/diagnostics" sx={chapter.aside}>
             Every diagnostic

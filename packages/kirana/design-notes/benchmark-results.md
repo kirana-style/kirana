@@ -175,7 +175,7 @@ later style replaces the entries it names — and it is the same trade recorded 
 
 `apps/web`, `apps/blocks` and `apps/examples`, each built three ways: with Kirana, as the StyleX port,
 and as the Tailwind original: the same pages in all three, and every one of
-them passes conformance (`conformance/README.md`). Median of 5 interleaved `vite build` runs;
+them passes conformance ([the harness's README](https://github.com/kirana-style/kirana-lab/blob/main/packages/harness/conformance/README.md)). Median of 5 interleaved `vite build` runs;
 `bun run kirana:bench kirana=$PWD stylex=<stylex-port> tailwind=<tailwind-original> --apps web,blocks,examples --rounds 5`.
 
 | App      | Implementation | Build  | CSS raw  | CSS gzip | Client JS gzip | CSS + JS gzip |

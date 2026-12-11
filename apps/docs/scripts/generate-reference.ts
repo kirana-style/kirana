@@ -144,6 +144,10 @@ const nativeTargets = [...targetTable.matchAll(/^\s+"([\w-]+)": \{ os:/gm)].map(
 if (nativeTargets.length < 2)
   throw new Error("the native targets were not found")
 
+/** The Node.js floor every package declares in `engines`, as `major.minor` (`NODE`). */
+const nodeFloor = /export const NODE = ">=(\d+\.\d+)\.\d+"/.exec(pack)?.[1]
+if (!nodeFloor) throw new Error("the Node.js floor was not found")
+
 /** The agent skills, one folder each under `skills/`. */
 const skills = []
 for (const entry of await readdir(join(root, "../../skills"), {
@@ -276,6 +280,9 @@ export const PACKAGES: readonly PackageEntry[] = ${JSON.stringify(packages, null
 
 /** The native engine's targets (\`scripts/pack.ts\`); the WASI build is not one of them. */
 export const NATIVE_TARGETS: readonly string[] = ${JSON.stringify(nativeTargets, null, 2)}
+
+/** The Node.js floor every package declares in \`engines\` (\`NODE\` in \`scripts/pack.ts\`). */
+export const NODE_FLOOR = ${JSON.stringify(nodeFloor)}
 
 /** The agent skills (\`skills/*\`). */
 export const SKILLS: readonly string[] = ${JSON.stringify(skills, null, 2)}

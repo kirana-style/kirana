@@ -3,6 +3,9 @@ Source: https://site.kirana-style.workers.dev/docs/start/installation
 
 # Installation
 
+The compiler and its command run on Node.js 22.18 or later, Bun or
+Deno.
+
 ## Let `kirana-style init` do it
 
 In your project's root, through your package manager's runner. It fetches the

@@ -167,6 +167,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "Set a project up with kirana-style init or your framework's guide, see what every setup has, and try unreleased changes from a checkout. "
   },
   {
+    "id": "/docs/start/installation#installation",
+    "href": "/docs/start/installation#installation",
+    "page": "Installation",
+    "section": "start",
+    "heading": "Installation",
+    "text": "The compiler and its command run on Node.js 22.18 or later, Bun or Deno."
+  },
+  {
     "id": "/docs/start/installation#let-kirana-style-init-do-it",
     "href": "/docs/start/installation#let-kirana-style-init-do-it",
     "page": "Installation",
@@ -1407,7 +1415,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Tokens",
     "section": "tokens",
     "heading": "Tokens nothing uses",
-    "text": "A production build writes a variable token's declaration only when something uses it. That means a rule that reads it, or the finished JavaScript still naming it, as does. A design system can define a hundred variable tokens, and a page that reads ten ships ten. A token read by code the compiler never sees needs saying so. Examples: a plain script, a server-only template, a third party. Declare it , for one token or the whole group, and it is always written: implies , and in a production build the token keeps its full name, which that code reads, where others get a short code . If code rendered after the stylesheet names a token it left out, as a server-only component can, the build stops and names the token, so a missing declaration never reaches a page. The dev server, and bundlers other than Vite and Rolldown write every variable token, as before."
+    "text": "A production build with Vite or Rolldown writes a variable token's declaration only when something uses it. That means a rule that reads it, or the finished JavaScript still naming it, as does. A design system can define a hundred variable tokens, and a page that reads ten ships ten. The other hosts, the development server and write them all. A token read by code the compiler never sees needs saying so. Examples: a plain script, a server-only template, a third party. Declare it , for one token or the whole group, and it is always written: implies , and in a production build the token keeps its full name, which that code reads, where others get a short code . If code rendered after the stylesheet names a token it left out, as a server-only component can, the build stops and names the token, so a missing declaration never reaches a page. The dev server, and bundlers other than Vite and Rolldown write every variable token, as before."
   },
   {
     "id": "/docs/tokens/overview#a-token-as-a-style-key",
@@ -3742,6 +3750,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "Importing from a module gives you the stylesheet's file name, by default ( changes it); the build writes it as ."
   },
   {
+    "id": "/docs/integrations/rolldown#options",
+    "href": "/docs/integrations/rolldown#options",
+    "page": "Rolldown",
+    "section": "bundlers",
+    "heading": "Options",
+    "text": "All are optional. A build writes short class names, as the Vite plugin's production build does ( , the default unless the project has a class map); keeps the structured names."
+  },
+  {
     "id": "/docs/integrations/rolldown#next",
     "href": "/docs/integrations/rolldown#next",
     "page": "Rolldown",
@@ -4562,7 +4578,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The output",
     "section": "building",
     "heading": "Dense names",
-    "text": "A production build goes further, unless told not to ( ). After every module has compiled, the compiler knows every condition set and every value in the application, so it can number them instead of hashing them: Each condition hash becomes a code of one or two characters , never three, so it is never mistaken for a target. Each value hash becomes a code of one or two characters from one numbering per property family: a shorthand and the longhands it can unfold into. A runtime merge that unfolds a shorthand builds a longhand's name from the shorthand's value, so a value has to mean the same thing under both keys; a property no shorthand reaches numbers its own values, so most codes are one character. The property code and the target stay. They are what the runtime reads to merge, so merging works exactly as before and no lookup table ships. The most used segments get the shortest codes, and segments used as often are numbered in the order the stylesheet writes them, so one property's rules carry codes in sequence. A code, once given, never changes for the rest of the build, so a chunk renamed early stays valid while later modules compile. The stylesheet keeps its rules in the same o"
+    "text": "A production build with Vite or Rolldown, and so with every framework that builds with Vite, goes further, unless told not to ( ); the other hosts and keep the names above. After every module has compiled, the compiler knows every condition set and every value in the application, so it can number them instead of hashing them: Each condition hash becomes a code of one or two characters , never three, so it is never mistaken for a target. Each value hash becomes a code of one or two characters from one numbering per property family: a shorthand and the longhands it can unfold into. A runtime merge that unfolds a shorthand builds a longhand's name from the shorthand's value, so a value has to mean the same thing under both keys; a property no shorthand reaches numbers its own values, so most codes are one character. The property code and the target stay. They are what the runtime reads to merge, so merging works exactly as before and no lookup table ships. The most used segments get the shortest codes, and segments used as often are numbered in the order the stylesheet writes them, so one property's rules carry codes in sequence. A code, once given, never changes for the rest of the b"
   },
   {
     "id": "/docs/building/output#conditions-in-the-selector",
@@ -5491,7 +5507,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Diagnostics reference",
     "section": "tooling",
     "heading": "Diagnostics reference",
-    "text": "Every diagnostic has a stable code and a kebab-case name. Neither changes meaning once released, so you can suppress or raise one by name and trust it to keep meaning the same thing. A diagnostic about one property points at that property ( in ), not at the whole call, even when the style object is declared in one place and passed to somewhere else in the same module. The editor underlines exactly that property, and the lint plugin reports it there. The table below is generated from the compiler's own catalogue at build time, so it cannot drift from what the compiler actually emits."
+    "text": "Every diagnostic has a code and a kebab-case name. A name never changes meaning once released, so you can suppress or raise one by name and trust it to keep meaning the same thing; the configuration takes names, never codes. Codes can move before 1.0: a code taken out of the catalogue gives its number to the next one in its part, so a part's codes run without gaps. From 1.0 a code never moves. A diagnostic about one property points at that property ( in ), not at the whole call, even when the style object is declared in one place and passed to somewhere else in the same module. The editor underlines exactly that property, and the lint plugin reports it there. The table below is generated from the compiler's own catalogue at build time, so it cannot drift from what the compiler actually emits."
   },
   {
     "id": "/docs/tooling/diagnostics#severities",
@@ -5822,7 +5838,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "What works today",
     "section": "project",
     "heading": "Built",
-    "text": ", , , , , , , , , , , , , , , , , and The prop in React, Preact, Solid, Qwik, Vue, Svelte, Astro, Angular and Ember (as in Angular templates and the helper in Ember's); see supported frameworks Conditions: pseudo-classes, attributes, compounds, at-rules, nesting The precedence ladder, layers, and the ambiguity diagnostic Tokens: inlined, variable, per-mode, registered ( ) Themes and colour modes Dynamic values: class expressions, the custom-property bridge, the runtime of under 1.1 kB 51 diagnostics with stable codes for Vite 8, with hot updates An adapter package for every other bundler, and one for Jest; see bundlers and : Next.js on Turbopack and on webpack; see Next.js : the directive, builders for the Angular CLI, and a Vite plugin for Analog; see Angular React Router, Gatsby ( ), Ember ( ), Meteor and Parcel ( ), each with a tested example Server templates: the class map and write, and helpers for Laravel and Symfony (PHP), Rails (Ruby), Phoenix (Elixir) and AdonisJS; see server templates Desktop and mobile apps on Electron, Tauri, Electrobun and Capacitor: their frontends build with the Vite plugin, each with a tested example; see desktop and mobile apps The command line: se"
+    "text": ", , , , , , , , , , , , , , , , , and The prop in React, Preact, Solid, Qwik, Vue, Svelte, Astro, Angular and Ember (as in Angular templates and the helper in Ember's); see supported frameworks Conditions: pseudo-classes, attributes, compounds, at-rules, nesting The precedence ladder, layers, and the ambiguity diagnostic Tokens: inlined, variable, per-mode, registered ( ) Themes and colour modes Dynamic values: class expressions, the custom-property bridge, the runtime of under 1.1 kB 51 diagnostics, each with a code and a stable name for Vite 8, with hot updates An adapter package for every other bundler, and one for Jest; see bundlers and : Next.js on Turbopack and on webpack; see Next.js : the directive, builders for the Angular CLI, and a Vite plugin for Analog; see Angular React Router, Gatsby ( ), Ember ( ), Meteor and Parcel ( ), each with a tested example Server templates: the class map and write, and helpers for Laravel and Symfony (PHP), Rails (Ruby), Phoenix (Elixir) and AdonisJS; see server templates Desktop and mobile apps on Electron, Tauri, Electrobun and Capacitor: their frontends build with the Vite plugin, each with a tested example; see desktop and mobile apps Th"
   },
   {
     "id": "/docs/project/status#partial",
@@ -5838,7 +5854,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "What works today",
     "section": "project",
     "heading": "Not built",
-    "text": "The and animations, and gradients ( and its stops), in the scales preset A persistent cache on disk: deliberately not built, because the engine is 0.05 s of a 16 s build and a cache that skips it would save nothing"
+    "text": "The and animations, and gradients ( and its stops), in the scales preset A persistent cache on disk: deliberately not built. On Vite and Rolldown a build already compiles each module once and a dev server reuses an unchanged one from memory, and every key a cache on disk has to get right is a way to serve stale CSS"
   },
   {
     "id": "/docs/project/status#known-rough-edges",
@@ -5885,7 +5901,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Roadmap",
     "section": "project",
     "heading": "M2: Recipes and dynamic styles",
-    "text": "Done. Styles that depend on props and state: with slots, and finite and open dynamic values; the private runtime, incremental rebuilds and hot updates; ; the full component set of our shadcn/ui port built on it, which is what found most of the compiler's bugs. One thing in this milestone's scope is deliberately not built: a persistent cache on disk. The engine is 0.05 s of a 16 s build, so a cache that skips it saves nothing you could measure, and every key it has to get right is a way to serve stale CSS."
+    "text": "Done. Styles that depend on props and state: with slots, and finite and open dynamic values; the private runtime, incremental rebuilds and hot updates; ; the full component set of our shadcn/ui port built on it, which is what found most of the compiler's bugs. One thing in this milestone's scope is deliberately not built: a persistent cache on disk. On Vite and Rolldown a build already compiles each module once and a dev server reuses an unchanged one from memory, and every key a cache on disk has to get right is a way to serve stale CSS."
   },
   {
     "id": "/docs/project/roadmap#m3-developer-experience",
@@ -5964,7 +5980,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Releases and upgrading",
     "section": "project",
     "heading": "What counts as breaking",
-    "text": "Removing or renaming an export, or changing what it returns. Changing which style wins: the ladder, merge semantics, layer order. Changing a diagnostic's meaning. (Codes and names are stable once released; a code may gain a better message, never a different subject.) Changing generated class names in a way that breaks a shared page, other than through the configured prefix. What is not breaking: new diagnostics, new API, better messages, smaller output."
+    "text": "Removing or renaming an export, or changing what it returns. Changing which style wins: the ladder, merge semantics, layer order. Changing a diagnostic's meaning. (A name is stable once released; it may gain a better message, never a different subject. Before 1.0 a code taken out of the catalogue gives its number to the next one in its part; from 1.0 a code never moves. Configure diagnostics by name.) Changing generated class names in a way that breaks a shared page, other than through the configured prefix. What is not breaking: new diagnostics, new API, better messages, smaller output."
   },
   {
     "id": "/docs/project/releases#when-you-upgrade",

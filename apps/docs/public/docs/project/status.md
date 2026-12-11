@@ -20,7 +20,7 @@ own test suite keeps 100 % line coverage. The [changelog](/changelog) lists ever
 - Tokens: inlined, variable, per-mode, registered (`@property`)
 - Themes and colour modes
 - Dynamic values: class expressions, the custom-property bridge, the runtime of under 1.1 kB
-- 51 diagnostics with stable codes
+- 51 diagnostics, each with a code and a stable name
 - `@kirana-style/vite` for Vite 8, with hot updates
 - An adapter package for every other bundler, and one for Jest; see
   [bundlers](/docs/integrations/bundlers)
@@ -86,8 +86,10 @@ own test suite keeps 100 % line coverage. The [changelog](/changelog) lists ever
 
 - The `slide-in-from-start` and `-end` animations, and gradients (`bg-linear-*`
   and its stops), in the scales preset
-- A persistent cache on disk: deliberately not built, because the engine is
-  0.05 s of a 16 s build and a cache that skips it would save nothing
+- A persistent cache on disk: deliberately not built. On Vite and Rolldown a build
+  already compiles each module once and a dev server reuses an unchanged one from
+  memory, and every key a cache on disk has to get right is a way to serve stale
+  CSS
 
 ## Known rough edges
 
