@@ -386,7 +386,10 @@ A change to a file the session has not read (a file created since, a `tsconfig.j
 gone can change what an import resolves to, which the resolver caches. The engine then resolves every
 import again, and the modules whose last compile had an import that did not resolve are affected, at
 each such change until they compile again: an import written before its file exists resolves once it
-does.
+does. A component's script block (`Card.vue.setup.ts`) is never on disk and counts as there while its
+component is, so saving a component is a change to a known file, as saving a module is; and an import
+from a module the bundler provides (`externals`) never resolves from disk, so it is not an import that
+did not resolve.
 
 ## Parallelism and cache
 

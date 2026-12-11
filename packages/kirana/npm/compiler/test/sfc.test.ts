@@ -531,7 +531,7 @@ describe("components", () => {
     )
     const driver = await Driver.create({ root, importModule: load })
     const file = path.join(root, "Card.vue")
-    // Registered first, so looking a block's component up passes over one that does not own it.
+    // Registered first: a block is named by its own component, not the first one registered.
     await driver.transformComponent(
       path.join(root, "Other.svelte"),
       "<script>\nconst a = 1\n</script>\n"
@@ -550,6 +550,54 @@ describe("components", () => {
     expect(driver.stylesheet(true)).not.toContain("gap:")
     expect(driver.remove(file)).toBe(false)
     expect(driver.remove(path.join(root, "tokens.ts"))).toBe(false)
+  })
+
+  it("names a block by its component as its blocks change, and forgets them when it goes", async () => {
+    const root = project()
+    const tokens = path.join(root, "tokens.ts")
+    writeFileSync(
+      tokens,
+      'import { defineTokens } from "@kirana-style/core"\nexport const space = defineTokens("space", { 4: "1rem" })\n'
+    )
+    const driver = await Driver.create({ root, importModule: load })
+    const file = path.join(root, "Card.vue")
+    const block = `${file}.setup.js`
+    const script = `import { css } from "@kirana-style/core"\nimport { space } from "./tokens.ts"\nconst card = css({ gap: space[4] })\n`
+    const plain = "<script>\nexport default {}\n</script>\n"
+    const withSetup = `${plain}<script setup>\n${script}</script>\n`
+    // No block reads the tokens yet; then a saved setup block does, and is named by its component.
+    await driver.transformComponent(file, plain)
+    expect(driver.invalidate(tokens)).toEqual([])
+    await driver.transformComponent(file, withSetup)
+    expect(driver.invalidate(tokens)).toEqual([file])
+    // The setup block is gone. A module compiled under its id afterwards is no block of the
+    // component's, and is named by itself.
+    await driver.transformComponent(file, plain)
+    driver.transform(block, script)
+    expect(driver.invalidate(tokens)).toEqual([block])
+    // The same once the whole component is removed.
+    await driver.transformComponent(file, withSetup)
+    expect(driver.invalidate(tokens)).toEqual([file])
+    driver.remove(file)
+    driver.transform(block, script)
+    expect(driver.invalidate(tokens)).toEqual([block])
+  })
+
+  it("keeps the session's caches when a component is saved, as a module's save does", async () => {
+    const root = project()
+    const missing = path.join(root, "missing.ts")
+    const source = `import { css } from "@kirana-style/core"\nimport { space } from "./nowhere"\nexport const box = css({ gap: space[4] })\n`
+    const driver = await Driver.create({ root, importModule: load })
+    driver.transform(missing, source)
+    const file = path.join(root, "Card.vue")
+    const component = `<script setup>\nimport { css } from "@kirana-style/core"\nconst card = css({ gap: "1rem" })\n</script>\n`
+    writeFileSync(file, component)
+    await driver.transformComponent(file, component)
+    // Its blocks are never on disk, but the component is: nothing is resolved again, and the module
+    // that missed an import is not reported.
+    expect(driver.invalidate(file)).toEqual([])
+    rmSync(file)
+    expect(driver.invalidate(file)).toEqual([missing])
   })
 
   it("compiles through an injected compile function", async () => {

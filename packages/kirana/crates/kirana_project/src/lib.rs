@@ -741,7 +741,14 @@ impl Project {
     /// depend on it, transitively (KRN-INT-009).
     pub fn invalidate(&self, path: &Path) -> Vec<PathBuf> {
         let file = self.display_name(path);
-        let exists = self.fs.read_to_string(path).is_ok();
+        // A component's script block (`Card.vue.setup.ts`) is never on disk: it is there while its
+        // component is. A block the component no longer has leaves through `remove`, and no other
+        // module imports one, so saving a component reshapes nothing.
+        let exists = if kirana_frontend::sfc::is_block_id(path) {
+            self.fs.read_to_string(&path.with_extension("").with_extension("")).is_ok()
+        } else {
+            self.fs.read_to_string(path).is_ok()
+        };
         let mut state = self.state.write().expect("not poisoned");
         // A file the session never read may be new, and one it read may be gone: either can change
         // what an import resolves to, which the resolver caches. Every resolution is made again, and

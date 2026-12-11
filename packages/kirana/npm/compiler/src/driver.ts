@@ -145,6 +145,8 @@ export class Driver {
   readonly #import: ImportFile
   /** Each component's block modules, by component file (Vue, Svelte, Astro). */
   readonly #components = new Map<string, string[]>()
+  /** The component of each block module: `invalidate` names a block by it without a scan. */
+  readonly #owners = new Map<string, string>()
   /**
    * The answers the engine would give again, by module (`reuseTransforms`). Asking the engine
    * copies the whole module across Node-API and its result back, the diagnostics through JSON: an
@@ -438,9 +440,11 @@ export class Driver {
       if (!result.modules.includes(id)) {
         this.#changed()
         this.#compiler.remove(id)
+        this.#owners.delete(id)
       }
     }
     this.#components.set(file, result.modules)
+    for (const id of result.modules) this.#owners.set(id, file)
     const { modules: _, ...rest } = result
     return rest
   }
@@ -644,7 +648,9 @@ export class Driver {
     const affected = (this.#components.get(id) ?? [id]).flatMap((module) =>
       this.#compiler.invalidate(module)
     )
-    return [...new Set(affected.map((module) => this.#owner(module)))]
+    return [
+      ...new Set(affected.map((module) => this.#owners.get(module) ?? module)),
+    ]
   }
 
   /** A module (or component) left the build graph; returns whether the stylesheet changed. */
@@ -652,14 +658,7 @@ export class Driver {
     this.#changed()
     const modules = this.#components.get(id) ?? [id]
     this.#components.delete(id)
+    for (const module of modules) this.#owners.delete(module)
     return modules.map((module) => this.#compiler.remove(module)).some(Boolean)
-  }
-
-  /** The component a block module belongs to, or the module itself. */
-  #owner(module: string): string {
-    for (const [component, modules] of this.#components) {
-      if (modules.includes(module)) return component
-    }
-    return module
   }
 }

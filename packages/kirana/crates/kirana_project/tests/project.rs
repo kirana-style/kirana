@@ -1088,6 +1088,67 @@ fn a_transform_that_missed_an_import_is_never_reused() {
     fs::remove_dir_all(root).unwrap();
 }
 
+/// Saving a component invalidates its script blocks (`Card.vue.setup.ts`), which are never on disk:
+/// a block is there while its component is, so the save keeps the session's resolutions, cached
+/// exports and other modules' transforms, as saving a `.ts` file does, and reports no module that
+/// missed an import. A block whose component is gone still reshapes the session.
+#[test]
+fn saving_a_component_keeps_the_caches() {
+    let tokens = "import { defineTokens } from \"@kirana-style/core\"\nexport const space = defineTokens(\"space\", { 1: \"1px\" })\n";
+    let other = "import { css } from \"@kirana-style/core\"\nimport { space } from \"./tokens\"\nexport const row = css({ padding: space[1] })\n";
+    let missing = "import { css } from \"@kirana-style/core\"\nimport { space } from \"./nowhere\"\nexport const box = css({ gap: space[1] })\n";
+    let setup = "import { css } from \"@kirana-style/core\"\nimport { space } from \"./tokens\"\nconst card = css({ gap: space[1] })\n";
+    let (root, project) = temp_project(&[
+        ("package.json", "{\"name\":\"app\"}"),
+        ("tokens.ts", tokens),
+        ("other.ts", other),
+        ("missing.ts", missing),
+        ("Card.vue", &format!("<script setup lang=\"ts\">\n{setup}</script>\n")),
+    ]);
+    project.reuse_transforms();
+    let block = root.join("Card.vue.setup.ts");
+    project.transform(&root.join("other.ts"), other);
+    project.transform(&root.join("missing.ts"), missing);
+    project.transform(&block, setup);
+    assert_eq!(project.work().resolved, 1, "tokens evaluated once");
+
+    assert_eq!(project.invalidate(&block), Vec::<PathBuf>::new());
+    // The other module is reused, and the block compiles again from the tokens' cached exports.
+    assert!(project.transform(&root.join("other.ts"), other).reused);
+    assert!(!project.transform(&block, setup).reused);
+    assert_eq!((project.work().reused, project.work().resolved), (1, 1));
+
+    // The component is deleted: its block reshapes the session like a deleted module.
+    fs::remove_file(root.join("Card.vue")).unwrap();
+    assert_eq!(project.invalidate(&block), [root.join("missing.ts")]);
+    assert!(!project.transform(&root.join("other.ts"), other).reused);
+    assert_eq!(project.work().resolved, 2);
+    fs::remove_dir_all(root).unwrap();
+}
+
+/// An import from a module the bundler provides (`externals`) is no miss: the module importing it is
+/// reused, and a new or deleted file elsewhere does not report it.
+#[test]
+fn an_import_the_bundler_provides_keeps_the_module_reused() {
+    let page = "import { css } from \"@kirana-style/core\"\nimport { accent } from \"@theme/colors\"\nexport const title = css({ color: accent })\n";
+    let root = std::env::temp_dir().join(format!("kirana-project-{}-{}", std::process::id(), rand_suffix()));
+    fs::create_dir_all(&root).unwrap();
+    fs::write(root.join("package.json"), "{\"name\":\"app\"}").unwrap();
+    fs::write(root.join("page.ts"), page).unwrap();
+    let config = format!(r#"{{"root":{:?},"externals":["@theme/"]}}"#, root.to_string_lossy());
+    let project = Project::new(&config, Arc::new(OsFs)).unwrap();
+    project.reuse_transforms();
+    let path = root.join("page.ts");
+    let first = project.transform(&path, page);
+    assert!(!first.diagnostics.iter().any(|d| d.code == Code::UnresolvedImport), "{:?}", first.diagnostics);
+    assert!(first.reusable);
+    assert!(project.transform(&path, page).reused);
+    assert_eq!(project.work().reused, 1);
+    // A file the session never read: every resolution is made again, and only misses are reported.
+    assert_eq!(project.invalidate(&root.join("new.ts")), Vec::<PathBuf>::new());
+    fs::remove_dir_all(root).unwrap();
+}
+
 /// An import the compiler folded away goes when compiling the module it names adds nothing to the
 /// build (D-118), so the build is the same whether the bundler would have compiled that module or never
 /// loaded it. Nothing is recorded for the answer, and an edit there asks again.
