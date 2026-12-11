@@ -516,9 +516,6 @@ function DesktopNav() {
       />
       <NavigationMenu
         popupSx={styles.glass}
-        // Time to cross the gap from a trigger to its panel: Kirana Primitives closes 50ms after the
-        // pointer leaves, with no safe area towards the popup as Base UI keeps.
-        closeDelay={300}
         value={open}
         onValueChange={(value) => setOpen((value as string | null) ?? null)}
       >

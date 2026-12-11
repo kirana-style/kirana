@@ -73,6 +73,8 @@ export const navigationMenu = {
         ":focus": theme.muted,
       },
     },
+    paddingInline: { "*": null, base: "0.625rem" },
+    paddingBlock: { "*": null, base: "0.375rem" },
   }),
   triggerIcon: css({
     position: "relative",
@@ -89,16 +91,9 @@ export const navigationMenu = {
     },
   }),
   content: css(navigationMenuContentScope.anchor, {
-    // Sized by what it holds: the popup's `--popup-width` and `--popup-height` are measured from it,
-    // and a content that filled the popup would measure the popup, keeping the first item's size for
-    // every other.
-    height: "auto",
-    width: "max-content",
-    // The content leaving is taken out of the flow, at the top and, with no inset across, at the
-    // start edge in either direction. Both sit in the viewport while they cross; in the flow the
-    // new one would stack under the old, below the popup's clipped edge, and the panel would stand
-    // empty until the old one unmounts, 350ms after the switch.
-    position: { "[data-closed]": "absolute" },
+    height: "100%",
+    width: "auto",
+    position: { "[data-ending-style]": "absolute" },
     top: 0,
     transitionDuration: "0.35s",
     transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
@@ -119,6 +114,7 @@ export const navigationMenu = {
     },
     padding: "0.25rem",
   }),
+  contentBits: css({ width: "max-content", height: "max-content" }),
   positioner: css({
     isolation: "isolate",
     zIndex: "50",
