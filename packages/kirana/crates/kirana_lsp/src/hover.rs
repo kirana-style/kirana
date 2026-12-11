@@ -23,26 +23,25 @@ pub fn hover(server: &Server, params: &Value) -> Result<Value, String> {
     }
     let Some((span, atoms)) = site_at(server, &path, &text, offset) else { return Ok(Value::Null) };
     let site_text = &text[span.0..span.1];
-    let Some(focus) = key_at(&text, offset) else {
+    let focused = key_at(&text, offset).map(|focus| {
+        let shown: Vec<&SiteAtom> = match &focus {
+            Focus::Property(property) => atoms.iter().filter(|atom| covers(atom, property)).collect(),
+            Focus::Condition(condition) => {
+                atoms.iter().filter(|atom| atom.conditions.iter().any(|written| written == condition)).collect()
+            }
+        };
+        (focus, shown)
+    });
+    // A key no rule answers to (a recipe's `variants`, a variant's name, one of its options) is
+    // answered with the style's card, as the style itself is.
+    let Some((focus, shown)) = focused.filter(|(_, shown)| !shown.is_empty()) else {
         let card = crate::card::card(server, &path, &text, span, &atoms);
         return Ok(markdown(card, Some(index.range(span.0, span.1))));
     };
     let mut out = String::new();
     let kind = site_kind(site_text);
-    let shown: Vec<&SiteAtom> = match &focus {
-        Focus::Property(property) => atoms.iter().filter(|atom| covers(atom, property)).collect(),
-        Focus::Condition(condition) => {
-            atoms.iter().filter(|atom| atom.conditions.iter().any(|written| written == condition)).collect()
-        }
-    };
-    let shown = if shown.is_empty() { atoms.iter().collect() } else { shown };
-    out.push_str(&format!("**Kirana** · {kind} · {}\n", count(shown.len(), "declaration")));
-    out.push_str("\n```css\n");
-    for atom in &shown {
-        out.push_str(&pretty_rule(atom));
-        out.push('\n');
-    }
-    out.push_str("```\n");
+    out.push_str(&format!("**Kirana** · {kind} · {}\n\n", count(shown.len(), "declaration")));
+    crate::card::rules(&mut out, server, &path, span, &shown);
     if let Focus::Property(property) = &focus {
         let line = index.position(offset).line as usize + 1;
         let trace = server.trace(&path, &text, line, property);
@@ -53,14 +52,22 @@ pub fn hover(server: &Server, params: &Value) -> Result<Value, String> {
                 out.push_str(&format!("- `{}` at `{}`{why}\n", entry.value, entry.context()));
             }
         }
-        if !server.is_component(&path) {
+        // The command traces a CSS property; a custom property would read as one of its flags.
+        if !server.is_component(&path) && kirana_css_data::is_known_property(property) {
             out.push_str(&format!(
                 "\n`kirana-style trace {}:{line} {property}` explains it from the command line.",
                 server.project.display_name(&path)
             ));
         }
     }
-    let tokens: Vec<&str> = shown.iter().flat_map(|atom| atom.tokens.iter().map(String::as_str)).collect();
+    // Each token once, in the order the rules read it: a value under several conditions reads one
+    // token in each of their rules.
+    let mut tokens: Vec<&str> = Vec::new();
+    for token in shown.iter().flat_map(|atom| atom.tokens.iter()) {
+        if !tokens.contains(&token.as_str()) {
+            tokens.push(token);
+        }
+    }
     if !tokens.is_empty() {
         out.push_str(&format!("\n\nReads {}.", tokens.iter().map(|t| format!("`{t}`")).collect::<Vec<_>>().join(", ")));
     }

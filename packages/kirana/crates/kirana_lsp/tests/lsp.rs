@@ -589,6 +589,59 @@ fn completion_offers_conditions_values_targets_and_utilities() {
 }
 
 #[test]
+fn completion_is_offered_only_inside_styles() {
+    let mut f = fixture(json!({}));
+    let uri = f.uri();
+    let labels = |f: &mut Fixture, text: &str, needle: &str| -> Option<Vec<String>> {
+        let offset = text.find(needle).unwrap_or_else(|| panic!("{needle}")) + needle.len();
+        let position = LineIndex::new(text).position(offset);
+        let value = f.ok("textDocument/completion", json!({ "textDocument": { "uri": uri }, "position": position }));
+        let items = value.as_array()?;
+        Some(items.iter().map(|item| item["label"].as_str().unwrap().to_owned()).collect())
+    };
+    // Text being typed, which does not compile: the style calls are read from the text.
+    let draft = [
+        "import { css, keyframes, recipe, \"",
+        "import { t } from \"./i18n\"",
+        "export const label = t(\"a\", \"",
+        "export const list = [\"x\", \"",
+        "export const options = { position: \"\", \"\": 1 }",
+        "export const inner = css({ width: t(\"a\", \"\") })",
+        "export const Field = () => <input style={{ position: \"\" }} data-list={[\"a\", \"\"]} />",
+        "export const fade = keyframes({ from: { visibility: \"\" } })",
+        "export const sized = recipe({ variants: { size: { sm: { alignItems: \"\" } } } })",
+        "export const pseudo = css({ \"::before\": \"\" })",
+        "export const draft = css({ color: { \"\": 1 }, display: \"",
+    ]
+    .join("\n");
+    f.open(&draft);
+    for outside in [
+        "import { css, keyframes, recipe, \"",
+        "t(\"a\", \"",
+        "[\"x\", \"",
+        "{ position: \"",
+        "\"\", \"",
+        "width: t(\"a\", \"",
+        "style={{ position: \"",
+        "data-list={[\"a\", \"",
+        // In a style, but a pseudo-element's value is a style object, not a string.
+        "\"::before\": \"",
+    ] {
+        assert_eq!(labels(&mut f, &draft, outside), None, "{outside}");
+    }
+    let has = |found: Option<Vec<String>>, label: &str| found.is_some_and(|found| found.iter().any(|l| l == label));
+    assert!(has(labels(&mut f, &draft, "visibility: \""), "hidden"));
+    assert!(has(labels(&mut f, &draft, "alignItems: \""), "center"));
+    assert!(has(labels(&mut f, &draft, "color: { \""), "base"));
+    assert!(has(labels(&mut f, &draft, "display: \""), "grid"));
+    // A style the compiler recorded under another name; a plain call beside it is still not one.
+    let aliased = "import { css as style } from \"@kirana-style/core\"\nimport { t } from \"./i18n\"\nexport const a = style({ display: \"g\" })\nexport const b = t(\"a\", \"b\")\n";
+    f.open(aliased);
+    assert!(has(labels(&mut f, aliased, "display: \""), "grid"));
+    assert_eq!(labels(&mut f, aliased, "t(\"a\", \""), None);
+}
+
+#[test]
 fn utilities_need_a_grammar() {
     let root = std::env::temp_dir().join(format!("kirana-lsp-nogrammar-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();
@@ -1047,6 +1100,40 @@ fn a_large_style_hover_shows_the_first_rules_and_conditions() {
     assert!(one.contains("*1 more conditional value*\n\n") && one.contains("*34 more rules*"), "{one}");
 }
 
+#[test]
+fn a_variant_hover_shows_the_card_and_a_property_hover_its_first_rules() {
+    let mut f = fixture(json!({ "commandLinks": true }));
+    let widths: Vec<String> = (1..=40).map(|i| format!("\"@media (width >= {i}rem)\": \"{i}px\"")).collect();
+    let text = format!(
+        "import {{ css, recipe }} from \"@kirana-style/core\"\nimport {{ color }} from \"./tokens\"\nexport const button = recipe({{\n  base: {{ color: \"blue\" }},\n  variants: {{ size: {{ sm: {{ paddingTop: \"1px\" }} }} }},\n}})\nexport const wide = css({{ width: {{ base: \"0px\", {} }} }})\nexport const tinted = css({{ outlineColor: {{ base: color.wash, \":hover\": color.wash }}, \"--gutter\": \"1px\" }})\n",
+        widths.join(", ")
+    );
+    f.open(&text);
+    let hover = |f: &mut Fixture, needle: &str| {
+        let offset = text.find(needle).unwrap() + 1;
+        let position = LineIndex::new(&text).position(offset);
+        let params = json!({ "textDocument": { "uri": f.uri() }, "position": position });
+        hover_text(&f.ok("textDocument/hover", params))
+    };
+    // A recipe's `variants`, a variant and one of its options set no property of their own name:
+    // each shows the recipe's card, and no trace of a property that does not exist.
+    for key in ["variants:", "size:", "sm:"] {
+        let shown = hover(&mut f, key);
+        assert!(shown.contains("**Compiled CSS** · 2 rules") && !shown.contains("kirana-style trace"), "{shown}");
+    }
+    // A property in more rules than the cut shows the first and counts the rest, as the card does.
+    let wide = hover(&mut f, "width: {");
+    assert!(wide.contains("41 declarations") && wide.contains("kirana-style trace card.tsx:7 width"), "{wide}");
+    let css = &wide[wide.find("```css\n").unwrap()..];
+    assert_eq!(css[..css.find("\n```").unwrap()].matches(" { ").count(), 32, "{css}");
+    assert!(wide.contains("*9 more rules — [open the inspector](command:kirana.inspect?"), "{wide}");
+    // A token two of the rules read is named once; a custom property is not traced.
+    let tinted = hover(&mut f, "outlineColor");
+    assert!(tinted.contains("2 declarations") && tinted.ends_with("Reads `color.wash`."), "{tinted}");
+    let custom = hover(&mut f, "\"--gutter\"");
+    assert!(custom.contains("--gutter: 1px") && !custom.contains("kirana-style trace"), "{custom}");
+}
+
 /// A keystroke's burst, handled as one: the changes collapse to the last text, a request the burst
 /// cancels is answered as cancelled without being computed, the others are answered in order, and
 /// the documents' diagnostics come once, after.
@@ -1449,6 +1536,34 @@ fn lenses_count_bridged_values_and_singulars() {
     let lenses = f.ok("textDocument/codeLens", json!({ "textDocument": { "uri": uri } }));
     let titles: Vec<&str> = lenses.as_array().unwrap().iter().filter_map(|l| l["command"]["title"].as_str()).collect();
     assert!(titles.contains(&"css() · 1 declaration · 1 bridged"), "{titles:?}");
+}
+
+/// The lenses a keystroke is followed by count bridged values from the module's own diagnostics:
+/// the project-wide check runs once, in the publish after the pause.
+#[test]
+fn lenses_are_answered_before_the_project_is_checked() {
+    let mut f = fixture(json!({}));
+    let (connection, client) = Connection::memory();
+    let uri = f.uri();
+    let open = Message::Notification(Notification::new(
+        "textDocument/didOpen".to_owned(),
+        json!({ "textDocument": { "uri": uri, "languageId": "typescriptreact", "version": 1, "text": CARD } }),
+    ));
+    let lenses = Message::Request(Request::new(
+        RequestId::from(1),
+        "textDocument/codeLens".to_owned(),
+        json!({ "textDocument": { "uri": uri } }),
+    ));
+    assert!(!kirana_lsp::handle_burst(&mut f.server, &connection, vec![open, lenses]).unwrap());
+    let Ok(Message::Response(answered)) = client.receiver.try_recv() else { panic!("no lenses") };
+    let titles = answered.response_result.unwrap();
+    assert!(titles.to_string().contains("css() · 1 declaration · 1 bridged"), "{titles}");
+    assert_eq!(kirana_lsp::project_checks(&f.server), 0);
+    assert!(!kirana_lsp::handle_messages(&mut f.server, &connection, Vec::new()).unwrap());
+    assert_eq!(kirana_lsp::project_checks(&f.server), 1);
+    assert!(
+        matches!(client.receiver.try_recv(), Ok(Message::Notification(published)) if published.method == "textDocument/publishDiagnostics")
+    );
 }
 
 #[test]

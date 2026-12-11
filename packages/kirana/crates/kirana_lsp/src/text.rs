@@ -193,6 +193,31 @@ pub fn slot_of(text: &str, quote: usize) -> Slot {
     }
 }
 
+/// The innermost call whose arguments hold `at`, through the objects, arrays and computed keys
+/// between: its callee as written (`css`, `k.css`, empty for a parenthesised expression) and where
+/// the callee starts. `None` when `at` is in no call's arguments. Read from the text alone, which
+/// mid-edit often does not compile.
+pub fn enclosing_call(text: &str, at: usize) -> Option<(&str, usize)> {
+    let bytes = text.as_bytes();
+    let mut depth = 0usize;
+    let mut index = at.min(bytes.len());
+    while index > 0 {
+        index -= 1;
+        match bytes[index] {
+            b')' | b']' | b'}' => depth += 1,
+            b'(' | b'[' | b'{' if depth > 0 => depth -= 1,
+            b'(' => {
+                let before = text[..index].trim_end();
+                let is_part = |byte: &u8| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'$' | b'.');
+                let start = before.len() - before.bytes().rev().take_while(is_part).count();
+                return Some((&before[start..], start));
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
 /// A key that names a condition rather than a property.
 fn is_condition(key: &str) -> bool {
     key == "base"
