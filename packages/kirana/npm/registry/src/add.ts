@@ -617,11 +617,28 @@ export function installBoth(
  * specially escaped with `^`. The quotes keep it whole through a `.cmd` shim's `%*` as well; what
  * no escape keeps whole there (`"`, `%`, `!`) an item cannot hold (`schema.ts`).
  */
-export const cmdWord = (word: string): string =>
-  `"${word.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, "$1$1")}"`.replace(
+export const cmdWord = (word: string): string => {
+  // One pass, counting the backslashes met: a pattern for "backslashes, then a quote" tries every
+  // run of them again from each of its backslashes, which a long run in a path makes slow.
+  let quoted = ""
+  let backslashes = 0
+  for (const character of word) {
+    if (character === "\\") {
+      backslashes += 1
+      continue
+    }
+    quoted +=
+      character === '"'
+        ? `${"\\".repeat(backslashes * 2 + 1)}"`
+        : "\\".repeat(backslashes) + character
+    backslashes = 0
+  }
+  // The ones that end the word stand before the closing quote, so they are doubled as well.
+  return `"${quoted}${"\\".repeat(backslashes * 2)}"`.replace(
     /[()[\]%!^"`<>&|;, *?]/g,
     "^$&"
   )
+}
 
 /**
  * Runs a program with its arguments, its output shown; a signal or a program that cannot start

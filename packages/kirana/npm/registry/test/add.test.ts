@@ -1663,6 +1663,9 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     expect(cmdWord('a\\"b')).toBe('^"a\\\\\\^"b^"')
     expect(cmdWord("a\\b\\")).toBe('^"a\\b\\\\^"')
     expect(cmdWord("%PATH%!x!&(y)")).toBe('^"^%PATH^%^!x^!^&^(y^)^"')
+    // A long run of backslashes no quote follows is copied as it is, read once.
+    const run = "\\".repeat(20_000)
+    expect(cmdWord(`${run}x`)).toBe(`^"${run}x^"`)
   })
 
   it("refuses an item whose package name, range or path holds a character a shell reads, before anything runs", async () => {
