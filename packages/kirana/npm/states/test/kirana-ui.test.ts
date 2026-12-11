@@ -124,6 +124,31 @@ describe("kirana-ui", () => {
     })
   })
 
+  it("follows the library's releases: 0.4.4's six components and their exclusive groups", () => {
+    expect(kiranaUi.SegmentedControl.Root.activationDirection.left).toBe(
+      '[data-activation-direction="left"]'
+    )
+    expect(kiranaUi.SortableList.Item.dropTarget).toBe("[data-drop-target]")
+    expect(kiranaUi.DataGrid.Row.selected).toBe("[data-selected]")
+    for (const component of [
+      "DataGrid",
+      "MonthPicker",
+      "SegmentedControl",
+      "SortableList",
+      "TriggerMenu",
+      "YearPicker",
+    ])
+      expect(kiranaUi, component).toHaveProperty(component)
+    expect(kiranaUi.exclusive).toContainEqual([
+      '[data-sort-direction="ascending"]',
+      '[data-sort-direction="descending"]',
+    ])
+    expect(kiranaUi.exclusive).toContainEqual([
+      "[data-dragging]",
+      "[data-drop-target]",
+    ])
+  })
+
   it("names a value with a hyphen in camel case, as every vocabulary here does", () => {
     expect(kiranaUi.Popover.Positioner.side.inlineStart).toBe(
       '[data-side="inline-start"]'

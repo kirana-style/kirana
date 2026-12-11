@@ -89,10 +89,14 @@ type Module = {
   exported: Map<string, () => Binding | undefined>
 }
 
-/** What a name stands for: an expression in its scope, a member of another binding, or nothing known. */
+/**
+ * What a name stands for: an expression in its scope, a member of another binding, a module's
+ * exports, or nothing known.
+ */
 type Binding =
   | { node: Node; env: Env }
   | { of: Binding; key: string }
+  | { namespace: string }
   | { opaque: string }
   | { link: () => Binding | undefined }
 
@@ -209,6 +213,33 @@ function load(file: string): Module {
           module.exported.set(declared, () => module.env.vars.get(declared))
     }
   }
+  // Code loaded when it is first needed: `let sheet; import("./sheet.js").then((code) => {
+  // sheet = code })` makes `sheet` that module's exports, as a static import would.
+  walk(program, (node) => {
+    const callee =
+      node.type === "CallExpression" ? (node.callee as Node) : undefined
+    const loaded =
+      callee?.type === "MemberExpression" ? (callee.object as Node) : undefined
+    if (loaded?.type !== "ImportExpression" || memberKey(callee!) !== "then")
+      return
+    const from = local(
+      ((loaded.source as Node).value as string | undefined) ?? ""
+    )
+    const callback = (node.arguments as Node[])[0]
+    const parameter = isFunction(callback)
+      ? name((callback!.params as Node[])[0])
+      : undefined
+    if (!from || !parameter || !existsSync(from)) return
+    walk(callback!.body, (assignment) => {
+      if (
+        assignment.type === "AssignmentExpression" &&
+        name(assignment.right) === parameter &&
+        (assignment.left as Node).type === "Identifier" &&
+        !module.env.vars.has(name(assignment.left)!)
+      )
+        module.env.vars.set(name(assignment.left)!, { namespace: from })
+    })
+  })
   return module
 }
 
@@ -312,6 +343,16 @@ function valueOf(binding: Binding | undefined, depth: number): Value {
   const settled = settle(binding)
   if (!settled || "opaque" in settled) return UNKNOWN
   if ("node" in settled) return evaluate(settled.node, settled.env, depth)
+  if ("namespace" in settled) {
+    // Each export that is an expression in its module, as `import * as code` would hold them.
+    const exports: Entry[] = []
+    for (const [key, exported] of load(settled.namespace).exported) {
+      const target = settle(exported())
+      if (target && "node" in target)
+        exports.push({ key, node: target.node, env: target.env })
+    }
+    return { kind: "object", entries: exports }
+  }
   return member(valueOf(settled.of, depth + 1), settled.key, depth + 1)
 }
 
@@ -1005,6 +1046,27 @@ function collect(raw: Node, env: Env, collected: Collected, depth = 0) {
     default:
       collected.unread.push(source(node, env))
   }
+}
+
+/**
+ * Whether a part's `connect` registers its element in the popup layer: it is `registerPopupElement`,
+ * or calls it, itself or through what it calls (`connect(el) { const unregister =
+ * registerPopupElement(el) … }`, or another part's `connect`).
+ */
+function registers(
+  fn: { node: Node; env: Env },
+  registerPopupElement: Node,
+  depth = 0
+): boolean {
+  if (fn.node === registerPopupElement) return true
+  if (depth > 3) return false
+  let found = false
+  walk(fn.node.body, (node) => {
+    if (found || node.type !== "CallExpression") return
+    for (const callee of functions(evaluate(node.callee as Node, fn.env)))
+      if (registers(callee, registerPopupElement, depth + 1)) found = true
+  })
+  return found
 }
 
 function functions(value: Value): { node: Node; env: Env }[] {
@@ -2028,6 +2090,12 @@ function methodIndex(roots: readonly Module[], exclude: ReadonlySet<Node>) {
   return (method: string) => index.get(method) ?? []
 }
 
+/**
+ * The primitive a feature belongs to when no primitive's export name starts it: the toasts are
+ * rendered by `toastRegion`, so `toastProgress` is its.
+ */
+const OWNERS: Readonly<Record<string, string>> = { toast: "toastRegion" }
+
 /** What ui-sdk's renderer hands a primitive to `use`: `menuCheckable` adds Menu's checkable items. */
 function features(core: string, primitives: ReadonlyMap<string, Primitive>) {
   const renderer = load(path.join(core, "renderer.js"))
@@ -2041,14 +2109,16 @@ function features(core: string, primitives: ReadonlyMap<string, Primitive>) {
     if (slots.kind !== "object") continue
     // `menuCheckable` belongs to `menu`, `comboboxChips` to `combobox`: the longest export that
     // starts it, at a word boundary.
-    const owner = [...primitives.keys()]
-      .filter(
-        (candidate) =>
-          exported.startsWith(candidate) &&
-          /^[A-Z]/.test(exported.slice(candidate.length))
-      )
-      .sort((a, b) => b.length - a.length)[0]
-    if (!owner)
+    const owner =
+      [...primitives.keys()]
+        .filter(
+          (candidate) =>
+            exported.startsWith(candidate) &&
+            /^[A-Z]/.test(exported.slice(candidate.length))
+        )
+        .sort((a, b) => b.length - a.length)[0] ??
+      OWNERS[/^[a-z]+/.exec(exported)![0]]
+    if (!owner || !primitives.has(owner))
       throw new Error(
         `renderer.js exports ${exported}, of no primitive this reads`
       )
@@ -2210,7 +2280,7 @@ export function uiSdk(): {
       adopt(collected, placed.popup)
     }
     const connect = functions(member(definition, "connect", 0))
-    if (connect.some((fn) => fn.node === layer.connect)) {
+    if (connect.some((fn) => registers(fn, layer.connect))) {
       entry.layered = true
       adopt(collected, layer.collected)
     }

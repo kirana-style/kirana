@@ -62,7 +62,7 @@ describe("ui-sdk vocabulary", () => {
   })
 
   it("reads the pinned release, every expression of every part", () => {
-    expect(result.version).toBe("0.1.0-beta.24")
+    expect(result.version).toBe("0.1.0-beta.25")
     expect(result.unread).toEqual([])
   })
 
@@ -193,6 +193,23 @@ describe("ui-sdk vocabulary", () => {
         part: "Host",
         attribute: "data-token-id",
       })
+    )
+  })
+
+  it("follows a module loaded when first needed, a wrapped connect and a feature named otherwise", () => {
+    // The drawer loads its sheet with `import("…/sheet.js").then((code) => { sheetCode = code })`
+    // and calls `sheetCode.attachSheet(el)`, which writes `data-driver`.
+    expect(part("Drawer", "Content").get("driver")?.values).toEqual([
+      "scroll-snap",
+      "pointer",
+    ])
+    // The date picker's `connect` calls `registerPopupElement` inside a function of its own, and
+    // the combobox's through another part's `connect`: both are popups the layer animates.
+    expect(part("DatePicker", "Content").get("startingStyle")).toBeDefined()
+    expect(part("Combobox", "Content").get("startingStyle")).toBeDefined()
+    // `toastProgress` is the toast region's feature, though no primitive is exported as `toast`.
+    expect(part("Toast", "Progress").get("paused")?.attribute).toBe(
+      "data-paused"
     )
   })
 

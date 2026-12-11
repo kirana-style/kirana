@@ -152,6 +152,13 @@ describe("@kirana-style/states/ark-ui", () => {
     expect(Tabs).not.toHaveProperty("RootProvider")
   })
 
+  it("follows Zag's releases: 1.49.2's invalid and read-only rating, signature and slider parts", () => {
+    expect(states.RatingGroup.Root.invalid).toBe("[data-invalid]")
+    expect(states.RatingGroup.Item.readonly).toBe("[data-readonly]")
+    expect(states.SignaturePad.ClearTrigger.readonly).toBe("[data-readonly]")
+    expect(states.Slider.Marker.inRange).toBe("[data-in-range]")
+  })
+
   it("compiles as condition keys", () => {
     const thumb = css({
       translate: { base: "0", [Switch.Thumb.state.checked]: "1rem" },

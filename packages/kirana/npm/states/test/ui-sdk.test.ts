@@ -20,6 +20,15 @@ describe("ui-sdk", () => {
     expect(uiSdk.SegmentedControl.Indicator.visible).toBe("[data-visible]")
     expect(uiSdk.Dialog.Backdrop.endingStyle).toBe("[data-ending-style]")
     expect(uiSdk.Popover.Content.endingStyle).toBe("[data-ending-style]")
+    // beta.25: a toast's progress bar, a menu's arrow, a dialog's viewport as a sheet, and the
+    // modality a listbox tracks itself where a combobox's or a select's content did.
+    expect(uiSdk.Toast.Progress.paused).toBe("[data-paused]")
+    expect(uiSdk.Menu.Arrow.side.top).toBe('[data-side="top"]')
+    expect(uiSdk.Dialog.Viewport.presentation.sheet).toBe(
+      '[data-presentation="sheet"]'
+    )
+    expect(uiSdk.Listbox.Root.modality).toBe("[data-modality]")
+    expect(uiSdk.Toggle.Root.mixed).toBe("[data-mixed]")
   })
 
   it("holds only attribute selectors, and the pairs ui-sdk never sets together", () => {
