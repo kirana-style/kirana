@@ -867,7 +867,6 @@ dependencies = [
 name = "kirana_cascade"
 version = "0.4.6"
 dependencies = [
- "insta",
  "kirana_css_data",
  "kirana_ir",
  "kirana_shared",
@@ -882,7 +881,6 @@ dependencies = [
  "clap",
  "insta",
  "kirana_diagnostics",
- "kirana_ir",
  "kirana_lsp",
  "kirana_migrate",
  "kirana_project",
@@ -935,7 +933,6 @@ dependencies = [
 name = "kirana_evaluator"
 version = "0.4.6"
 dependencies = [
- "insta",
  "kirana_cascade",
  "kirana_config",
  "kirana_css_data",
@@ -988,7 +985,6 @@ dependencies = [
  "kirana_migrate",
  "kirana_project",
  "kirana_shared",
- "kirana_utility",
  "lightningcss",
  "lsp-server",
  "lsp-types",
@@ -1039,7 +1035,6 @@ dependencies = [
 name = "kirana_project"
 version = "0.4.6"
 dependencies = [
- "insta",
  "kirana_cascade",
  "kirana_config",
  "kirana_css_data",

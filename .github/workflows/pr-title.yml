@@ -22,6 +22,7 @@ permissions:
 jobs:
   title:
     runs-on: ubuntu-26.04
+    timeout-minutes: 5
     steps:
       - if: github.event_name == 'merge_group'
         run: echo "Checked on the pull request before it was queued."
