@@ -189,13 +189,22 @@ export async function main(
   if (command === undefined || asksHelp(argv))
     return emit(write, binding.runCli(["kirana-style", ...argv], colour))
   try {
-    // The language server owns stdin and stdout until the editor shuts it down (KRN-DX-001).
-    if (command === "lsp")
-      return binding.runLsp((await resolveConfig(cwd)).json)
+    // The language server owns stdin and stdout until the editor shuts it down (KRN-DX-001). It
+    // reads the nearest configuration at or above the folder it starts in, as `check` does: an
+    // editor may start it from a folder under the project's root.
+    if (command === "lsp") {
+      const found = findConfigAbove(cwd)
+      const root = found === undefined ? cwd : path.dirname(found)
+      return binding.runLsp((await resolveConfig(root)).json)
+    }
     return await runGrouped(argv, cwd, write, binding, colour)
   } catch (error) {
     if (!(error instanceof ConfigLoadError)) throw error
-    write(`${error.message}\n`)
+    // Under `lsp`, standard output is the protocol's stream, where any other text breaks the
+    // editor's reading of it; editors show what the server writes on standard error in its log.
+    if (command === "lsp")
+      process.stderr.write(`kirana-style lsp: ${error.message}\n`)
+    else write(`${error.message}\n`)
     return 2
   }
 }

@@ -61,6 +61,49 @@ export function locateServer(
   }
 }
 
+/** How the server is spawned: the command, its arguments and whether through a shell. */
+export type Spawn = { command: string; args: string[]; shell: boolean }
+
+/**
+ * The server command as `child_process.spawn` takes it. On Windows the project's binary is a `.cmd`
+ * file, which Node.js runs only through cmd.exe, and with a shell Node.js joins the command and its
+ * arguments with spaces as they are: each is quoted here, so `C:\Users\First Last\…` stays one word,
+ * and `&`, `^`, `|`, `<`, `>` and parentheses are taken literally inside the quotes. cmd.exe still
+ * expands `%NAME%` inside them and has no way to escape a `"`: a word with either is refused, with
+ * the reason.
+ */
+export function spawnOf(
+  server: ServerCommand,
+  platform: NodeJS.Platform
+): Spawn | { refused: string } {
+  if (platform !== "win32") return { ...server, shell: false }
+  const words = [server.command, ...server.args]
+  const unsafe = words.find((word) => /[%"\r\n]/.test(word))
+  if (unsafe !== undefined)
+    return {
+      refused: `cmd.exe cannot run ${unsafe}: rename the folder or set kirana.server.path to a path without %, " or a line break.`,
+    }
+  const [command, ...args] = words.map((word) => `"${word}"`)
+  return { command: command!, args, shell: true }
+}
+
+/**
+ * Whether a `package.json` lists Kirana among its dependencies or dev dependencies: `kirana-style`,
+ * or any `@kirana-style/*` package.
+ */
+export function listsKirana(manifest: string): boolean {
+  try {
+    const parsed = JSON.parse(manifest) as Record<string, unknown>
+    return ["dependencies", "devDependencies"].some((field) =>
+      Object.keys((parsed[field] ?? {}) as object).some(
+        (name) => name === "kirana-style" || name.startsWith("@kirana-style/")
+      )
+    )
+  } catch {
+    return false
+  }
+}
+
 /** What the server lets a client turn off or tune (its `initializationOptions`). */
 export function initializationOptions(
   get: <T>(key: string, fallback: T) => T,

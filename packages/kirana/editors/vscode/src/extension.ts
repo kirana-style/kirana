@@ -5,7 +5,8 @@
  * views the server's answers feed: the Style Inspector, Style Fold and the status bar's stylesheet
  * size.
  */
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
+import path from "node:path"
 
 import * as vscode from "vscode"
 import { LanguageClient } from "vscode-languageclient/node"
@@ -18,7 +19,13 @@ import type { HintOptions } from "./hints-view.ts"
 import { FOLD_DEFAULTS, StyleFold } from "./fold-view.ts"
 import type { FoldOptions } from "./fold-view.ts"
 import { Inspector, VIEW, schemeOf } from "./inspector/view.ts"
-import { LANGUAGES, initializationOptions, locateServer } from "./server.ts"
+import {
+  LANGUAGES,
+  initializationOptions,
+  listsKirana,
+  locateServer,
+  spawnOf,
+} from "./server.ts"
 
 let client: LanguageClient | undefined
 let status: vscode.StatusBarItem
@@ -26,6 +33,9 @@ let inspector: Inspector
 let fold: StyleFold
 let hints: ColouredHints
 let documents: Documents
+
+/** The client, while its server runs: one that failed to start or has crashed answers nothing. */
+const live = () => (client?.isRunning() ? client : undefined)
 
 /** Settings the views read; changing them needs no server restart. */
 const VIEW_SETTINGS = ["kirana.fold", "kirana.inspector"]
@@ -77,12 +87,9 @@ export async function activate(
   )
   status.command = "kirana.restartServer"
   const settings = vscode.workspace.getConfiguration("kirana")
-  inspector = new Inspector(
-    () => client,
-    schemeOf(vscode.window.activeColorTheme.kind)
-  )
-  fold = new StyleFold(() => client, foldOptions(settings))
-  hints = new ColouredHints(() => client, hintOptions(settings))
+  inspector = new Inspector(live, schemeOf(vscode.window.activeColorTheme.kind))
+  fold = new StyleFold(live, foldOptions(settings))
+  hints = new ColouredHints(live, hintOptions(settings))
   documents = new Documents()
   const follow = debounced(() => {
     if (
@@ -94,8 +101,19 @@ export async function activate(
     void fold.update(vscode.window.activeTextEditor)
   }, 150)
   const stats = debounced(() => void showStats(), 500)
+  // A running server asks for its own restart when `kirana.config.*` changes (`kirana/restart`); one
+  // that did not start, or stopped after crashing, is started again here, so fixing the file that
+  // kept it from loading brings it back.
+  const configs = vscode.workspace.createFileSystemWatcher("**/kirana.config.*")
+  const revive = () => {
+    if (!client?.isRunning()) void restart()
+  }
   context.subscriptions.push(
     status,
+    configs,
+    configs.onDidCreate(revive),
+    configs.onDidChange(revive),
+    configs.onDidDelete(revive),
     fold,
     vscode.commands.registerCommand("kirana.restartServer", restart),
     vscode.window.registerWebviewViewProvider(VIEW, inspector),
@@ -126,7 +144,9 @@ export async function activate(
     vscode.window.onDidChangeActiveColorTheme((theme) => {
       inspector.scheme = schemeOf(theme.kind)
       void inspector.draw()
-      void client?.sendNotification("kirana/theme", { theme: inspector.scheme })
+      void live()?.sendNotification("kirana/theme", {
+        theme: inspector.scheme,
+      })
     }),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration("kirana.fold")) {
@@ -144,8 +164,9 @@ export async function activate(
 
 /** The status bar: the server, and the size of the stylesheet it compiles. */
 async function showStats(): Promise<void> {
-  if (!client) return
-  const { bytes, rules } = (await client.sendRequest("kirana/stats", {})) as {
+  const running = live()
+  if (!running) return
+  const { bytes, rules } = (await running.sendRequest("kirana/stats", {})) as {
     bytes: number
     rules: number
   }
@@ -177,7 +198,29 @@ async function stop(): Promise<void> {
   const running = client
   client = undefined
   hints?.clear()
-  await running?.stop()
+  // A client whose start failed refuses to stop ("Client is not running and can't be stopped"); its
+  // process has exited, and the client logs any other failure to stop in its output channel.
+  await running?.stop().catch(() => undefined)
+}
+
+/**
+ * Whether the workspace uses Kirana: a `kirana.config.*` anywhere outside `node_modules`, or a
+ * workspace folder whose `package.json` lists `kirana-style` or an `@kirana-style/*` package. The
+ * extension activates on every script and template, so a missing server is reported only here.
+ */
+async function usesKirana(): Promise<boolean> {
+  const configs = await vscode.workspace.findFiles(
+    "**/kirana.config.*",
+    "**/node_modules/**",
+    1
+  )
+  return (
+    configs.length > 0 ||
+    (vscode.workspace.workspaceFolders ?? []).some((folder) => {
+      const manifest = path.join(folder.uri.fsPath, "package.json")
+      return existsSync(manifest) && listsKirana(readFileSync(manifest, "utf8"))
+    })
+  )
 }
 
 async function start(): Promise<void> {
@@ -191,9 +234,20 @@ async function start(): Promise<void> {
     existsSync
   )
   if (!server) {
+    if (!(await usesKirana())) {
+      status.hide()
+      return
+    }
     status.text = "$(warning) Kirana"
     status.tooltip =
-      "No kirana binary: install @kirana-style/compiler in this project, or set kirana.server.path."
+      "No kirana-style binary: install kirana-style in this project, or set kirana.server.path."
+    status.show()
+    return
+  }
+  const spawn = spawnOf(server, process.platform)
+  if ("refused" in spawn) {
+    status.text = "$(warning) Kirana"
+    status.tooltip = spawn.refused
     status.show()
     return
   }
@@ -269,15 +323,25 @@ async function start(): Promise<void> {
     "kirana",
     "Kirana",
     {
-      command: server.command,
-      args: server.args,
-      options: { cwd: folder, shell: process.platform === "win32" },
+      command: spawn.command,
+      args: spawn.args,
+      options: { cwd: folder, shell: spawn.shell },
     },
     options
   )
   // `kirana.config.*` is evaluated in JavaScript when the server starts, so a change restarts it.
   client.onNotification("kirana/restart", () => void restart())
-  await client.start()
+  try {
+    await client.start()
+  } catch {
+    // The reason, the server's own standard error among it, is in the Kirana output channel; the
+    // status item restarts the server, and so does a change to `kirana.config.*`.
+    status.text = "$(error) Kirana"
+    status.tooltip =
+      "The Kirana language server did not start: see the Kirana output channel. Click to restart it."
+    status.show()
+    return
+  }
   status.text = "$(symbol-color) Kirana"
   status.tooltip = `Kirana language server: ${server.command}`
   status.show()

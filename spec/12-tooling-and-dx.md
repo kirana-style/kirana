@@ -45,7 +45,11 @@ since it does not index `node_modules`); Neovim and Helix configurations are doc
 The server answers for TypeScript and JavaScript; Vue, Svelte and Astro components compile through the
 Driver's masking, which it does not run yet.
 
-Server behaviour: discovers `kirana.config.*` per workspace folder, keeps an in-memory project updated
+Server behaviour: reads the nearest `kirana.config.*` at or above the folder it starts in, as `check` does
+(KRN-DX-019), and takes that file's directory as the project's root, else the folder itself; a
+configuration that fails to load is written to standard error, never to the protocol's standard output,
+and the server exits with code 2 (the VS Code extension starts it again when a `kirana.config.*`
+changes). It keeps an in-memory project updated
 from open-document changes plus file-watch events, and publishes the same diagnostics as `kirana-style check`
 ([10](./10-compiler-architecture.md#diagnostics)).
 It handles the messages a client sent in one burst as one (D-124): a request the burst also cancels is
