@@ -1,10 +1,11 @@
 /**
  * Checks a document against one of `schema.ts`'s schemas, in the subset of JSON Schema they use:
- * `type`, `properties`, `patternProperties`, `additionalProperties`, `required`,
+ * `type`, `properties`, `patternProperties`, `propertyNames`, `additionalProperties`, `required`,
  * `dependentRequired`, `minProperties`, `items`, `minItems`, `enum`, `const`, `pattern`, `minLength`,
  * `anyOf`, and `$ref` into the root's `$defs`.
  * A keyword outside it throws, so a schema cannot say more than this checks.
  */
+import { CHARACTERS } from "./schema.ts"
 import type { Schema } from "./schema.ts"
 
 /** One thing wrong with a document: where (a JSON pointer, `""` for the root) and what. */
@@ -21,6 +22,7 @@ const KEYWORDS = new Set([
   "type",
   "properties",
   "patternProperties",
+  "propertyNames",
   "additionalProperties",
   "required",
   "dependentRequired",
@@ -54,6 +56,19 @@ export const escape = (key: string) =>
 
 const plural = (count: number, noun: string, nouns = `${noun}s`) =>
   `${count} ${count === 1 ? noun : nouns}`
+
+/**
+ * What a string that fails `pattern` is told: the first character it holds that the pattern's
+ * characters leave out (`CHARACTERS`), else the pattern.
+ */
+function mismatch(value: string, pattern: string): string {
+  const allowed = CHARACTERS.get(pattern)
+  if (allowed !== undefined)
+    for (const character of value)
+      if (!allowed.test(character))
+        return `must not hold ${JSON.stringify(character)}`
+  return `must match ${pattern}`
+}
 
 export function validate(document: unknown, root: Schema): Problem[] {
   const problems: Problem[] = []
@@ -106,7 +121,7 @@ export function validate(document: unknown, root: Schema): Problem[] {
         schema.pattern !== undefined &&
         !new RegExp(schema.pattern).test(value)
       )
-        report(pointer, `must match ${schema.pattern}`)
+        report(pointer, mismatch(value, schema.pattern))
     } else if (Array.isArray(value)) {
       if (schema.minItems !== undefined && value.length < schema.minItems)
         report(pointer, `must have at least ${plural(schema.minItems, "item")}`)
@@ -177,6 +192,12 @@ export function validate(document: unknown, root: Schema): Problem[] {
       )
     for (const key of keys) {
       const at = `${pointer}/${escape(key)}`
+      if (schema.propertyNames !== undefined)
+        for (const problem of validate(key, {
+          $defs: root.$defs,
+          ...schema.propertyNames,
+        }))
+          report(at, `its name ${problem.message}`)
       const own = schema.properties?.[key]
       const patterns = Object.entries(schema.patternProperties ?? {}).filter(
         ([pattern]) => new RegExp(pattern).test(key)

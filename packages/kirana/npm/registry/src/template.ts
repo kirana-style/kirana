@@ -669,7 +669,7 @@ export async function startTemplate(
     write(`template: with ${name}, ${optional[name]!.files.join(", ")}\n`)
   const install = `${manager} install`
   write(`packages: ${install}\n`)
-  if (runOf(options)(install, directory) !== 0)
+  if (runOf(options)([manager, "install"], directory) !== 0)
     throw new RegistryError(
       `${install} failed: the template is in ${directory}, Kirana is not set up in it\n${await goOn(
         manager,

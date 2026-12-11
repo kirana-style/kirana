@@ -17,6 +17,8 @@ import { compiled, runDev } from "../src/dev.ts"
 import {
   adapterOf,
   detect,
+  commandLine,
+  installArgs,
   installCommand,
   packageManagerOf,
   readPackage,
@@ -155,6 +157,19 @@ describe("KRN-DX-008 detecting a project", () => {
     expect(installCommand("bun", [], ["b@1.0.0"], { exact: true })).toEqual([
       "bun add --exact -d b@1.0.0",
     ])
+    // Run without a shell: each package one argument, whatever its range holds.
+    expect(installArgs("pnpm", ["a@>=1 <2"], ["b@^1"])).toEqual([
+      ["pnpm", "add", "a@>=1 <2"],
+      ["pnpm", "add", "-D", "b@^1"],
+    ])
+    expect(installArgs("npm", [], [])).toEqual([])
+    // Printed, a word a shell would split or expand is quoted, a quote in it closed and reopened.
+    expect(installCommand("npm", ["a@>=1 <2", "b@~1.2.0", "c@^1"], [])).toEqual(
+      ["npm install 'a@>=1 <2' b@~1.2.0 c@^1"]
+    )
+    expect(commandLine(["echo", "it's", "$x", "a,b=c:d"])).toBe(
+      "echo 'it'\\''s' '$x' a,b=c:d"
+    )
     expect(
       (["npm", "pnpm", "yarn", "bun", "deno"] as const).map((manager) =>
         runCommand(manager, "kirana-style doctor")

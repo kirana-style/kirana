@@ -15,9 +15,10 @@ import path from "node:path"
 
 import {
   addImport,
+  commandLine,
   findConfigAbove,
   readJsonc,
-  installCommand,
+  installArgs,
   planInit,
   REGISTRY,
 } from "@kirana-style/compiler"
@@ -1799,8 +1800,9 @@ export async function runInit(
           fontPackages,
           versioned
         )
-  for (const command of commands) write(`packages: ${command}\n`)
-  for (const command of appCommands) write(`packages: app: ${command}\n`)
+  for (const command of commands) write(`packages: ${commandLine(command)}\n`)
+  for (const command of appCommands)
+    write(`packages: app: ${commandLine(command)}\n`)
   if (refuses(placed, parsed.flags.has("--overwrite"), write)) return 1
   if (parsed.flags.has("--dry-run")) {
     write("dry run: nothing written\n")
@@ -1850,7 +1852,7 @@ function installCommands(
   development: readonly string[],
   versioned: readonly string[],
   versions: readonly string[] = versioned
-): string[] {
+): string[][] {
   const named = (entry: string) => entry.replace(/(?<=.)@.*$/, "")
   const ours = (entry: string) =>
     named(entry) === "kirana-style" || named(entry).startsWith("@kirana-style/")
@@ -1863,13 +1865,13 @@ function installCommands(
   const others = (names: readonly string[]) =>
     unnamed(names.filter((name) => !ours(name)))
   return [
-    ...installCommand(
+    ...installArgs(
       manager,
       [...pinned(dependencies), ...versioned.filter(ours)],
       pinned(development),
       { exact: true }
     ),
-    ...installCommand(
+    ...installArgs(
       manager,
       [...others(dependencies), ...versioned.filter((entry) => !ours(entry))],
       others(development)

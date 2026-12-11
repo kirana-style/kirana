@@ -205,7 +205,7 @@ async function init(cwd: string, ...argv: string[]) {
     ["init", "--no-check", ...argv],
     cwd,
     (chunk) => void (text += chunk),
-    { run: (command) => (commands.push(command), 0), load }
+    { run: (words) => (commands.push(words.join(" ")), 0), load }
   )
   return { code, text, commands }
 }
@@ -251,9 +251,13 @@ describe("KRN-DX-029 kirana-style ui init", () => {
       command.startsWith("npx prettier")
     )!
     // The design system's files and the ones init edited, as the project names them.
-    expect(prettier).toContain('"src/lib/kit/document.ts"')
-    expect(prettier).toContain('"kirana.config.ts"')
-    expect(prettier).toContain('"src/main.tsx"')
+    expect(prettier.split(" ")).toEqual(
+      expect.arrayContaining([
+        "src/lib/kit/document.ts",
+        "kirana.config.ts",
+        "src/main.tsx",
+      ])
+    )
     expect(text).toMatch(
       /\nformat: npx prettier --write --ignore-unknown on \d+ file\(s\)\nkirana-style\.lock\.json/
     )
@@ -1532,7 +1536,10 @@ describe("ui init where the tsconfig compiles one folder, or the framework gener
         ["add", "@acme/kit", "--no-check", "--overwrite"],
         cwd,
         (chunk) => void (text += chunk),
-        { run: (command) => (commands.push(command), 0), load: configured }
+        {
+          run: (words) => (commands.push(words.join(" ")), 0),
+          load: configured,
+        }
       )
     expect(await add()).toBe(0)
     expect(commands).toEqual([
@@ -1553,7 +1560,7 @@ describe("ui init where the tsconfig compiles one folder, or the framework gener
         svelteKit(),
         (chunk) => void (failed += chunk),
         {
-          run: (command) => (command === "npm run prepare" ? 1 : 0),
+          run: (words) => (words.join(" ") === "npm run prepare" ? 1 : 0),
           load,
         }
       )
@@ -2089,7 +2096,7 @@ describe("ui init in a workspace (D-129)", () => {
       ],
       app,
       (chunk) => void (text += chunk),
-      { run: (command, cwd) => (ran.push([command, cwd]), 0), load }
+      { run: (words, cwd) => (ran.push([words.join(" "), cwd]), 0), load }
     )
     expect(code).toBe(0)
     expect(text).toContain(

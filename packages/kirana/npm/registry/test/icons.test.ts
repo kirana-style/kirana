@@ -637,7 +637,7 @@ class Spinner {`)
     expect(checkedNames(SPINNER, "angular", "lucide")).toEqual([])
   })
 
-  it("keeps a host's @Component, escapes the template, and keeps Directive while it is used", () => {
+  it("keeps a host's @Component, escapes the template and the host's values, and keeps Directive while it is used", () => {
     const component = `import { Component, Directive } from "@angular/core"
 @Component({ selector: "svg[a]", host: { iconPlaceholder: "", lucide: "AIcon" } })
 class A {}
@@ -645,7 +645,10 @@ class A {}
 class B {}
 `
     const odd: InlineIcon = {
-      attributes: [["viewBox", "0 0 1 1"]],
+      attributes: [
+        ["viewBox", "0 0 1 1"],
+        ["data-x", "a\\"],
+      ],
       inner: "<text>`${a}\\</text>",
     }
     const { content } = resolveIcons(
@@ -656,7 +659,7 @@ class B {}
       new Map([["AIcon", odd]])
     )
     expect(content).toContain(
-      '@Component({ selector: "svg[a]", host: { viewBox: "0 0 1 1", "aria-hidden": "true" }, template: `<svg:text>\\`\\${a}\\\\</svg:text>` })'
+      '@Component({ selector: "svg[a]", host: { viewBox: "0 0 1 1", "data-x": "a\\\\", "aria-hidden": "true" }, template: `<svg:text>\\`\\${a}\\\\</svg:text>` })'
     )
     expect(content).toContain(
       'import { Component, Directive } from "@angular/core"'

@@ -14,6 +14,8 @@ export {
 } from "./init.ts"
 export { sources } from "./host.ts"
 export {
+  commandLine,
+  installArgs,
   installCommand,
   packageManagerOf,
   readPackage,
