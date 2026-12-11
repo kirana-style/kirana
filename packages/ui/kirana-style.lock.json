@@ -503,14 +503,14 @@
       "design": "style=nova",
       "files": {
         "src/components/navigation-menu.styles.ts": {
-          "source": "sha256-lHNloo3dxtLkRzvcHJ1gIB6m1BOEznaRCR7cPhu4yDE=",
-          "written": "sha256-1u+3UnFuJ5BoVs77mQLCU6pDbQHJpSQCKQurUVYSEOw=",
-          "code": "sha256-+DbjGrXbS7WigrDgWF4CVhLBVFsBwfI18lFV4TFEZ3k="
+          "source": "sha256-Zf2icWP0NNxhMvOLPoCfQr/sLIZTc42hyWzqZMorpfY=",
+          "written": "sha256-Nsgf3EHnx/XNuwOgNQDPnw2uH9TFcjZtlK6Qwe2+zZA=",
+          "code": "sha256-gSwi2DTOZA9E97fFqi3P9doo7Fz11XSF9tS0GSJQmSc="
         },
         "src/components/navigation-menu.tsx": {
-          "source": "sha256-fzFSIFfafsuJRkI30ik5ukz+KLtSo45VPjpfb7Cx2B0=",
-          "written": "sha256-/F9Dtc52b+cizwn50qibox5+YrAOGjsFDnPIaUHkQIs=",
-          "code": "sha256-2EchRJBvFqAVFlyk5QRvptlhT6ii15uqJsXZ4loE6Yo="
+          "source": "sha256-sPbBsw06/ss/to/pes8CLXuUxLDDeM/of86PGI3scZc=",
+          "written": "sha256-UD6cwOLdR2ipZiddYSgSgT2xCOHk6hqoNHNWeUjT3Pc=",
+          "code": "sha256-/5H/D40VpZms/KKfHhW795vssHoPkqBH8LFsSle2wQQ="
         }
       }
     },

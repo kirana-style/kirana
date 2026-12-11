@@ -23,7 +23,6 @@ function NavigationMenu({
     "align"
   > & {
     sx?: Sx
-    /** The popup's own style, merged over the menu's. */
     popupSx?: Sx
   }) {
   return (
@@ -112,7 +111,7 @@ function NavigationMenuContent({
     <NavigationMenuPrimitive.Content
       data-slot="navigation-menu-content"
       {...props}
-      {...styleProps(navigationMenu.content, sx)}
+      {...styleProps(navigationMenu.content, navigationMenu.contentBits, sx)}
     />
   )
 }
@@ -143,7 +142,6 @@ function NavigationMenuPositioner({
         {...styleProps(navigationMenu.positioner, sx)}
       >
         <NavigationMenuPrimitive.Popup
-          render={(drawn) => <HoverPopup {...drawn} />}
           {...styleProps(navigationMenu.popup, popupSx)}
         >
           <NavigationMenuPrimitive.Viewport
@@ -153,53 +151,6 @@ function NavigationMenuPositioner({
       </NavigationMenuPrimitive.Positioner>
     </NavigationMenuPrimitive.Portal>
   )
-}
-
-/**
- * The popup's element, its hover handlers listening on the DOM. Each content is portaled into the
- * viewport from its item, so React reports the pointer entering it to the item and never to the
- * popup: the close the trigger schedules on leaving would run out under the pointer, and the menu
- * could not be clicked. A DOM `pointerenter` fires for whatever is inside.
- */
-function HoverPopup({
-  ref,
-  onPointerEnter,
-  onPointerLeave,
-  ...props
-}: React.ComponentProps<"div">) {
-  const handlers = React.useRef({ onPointerEnter, onPointerLeave })
-  React.useLayoutEffect(() => {
-    handlers.current = { onPointerEnter, onPointerLeave }
-  })
-  const listen = React.useCallback(
-    (element: HTMLDivElement | null) => {
-      give(ref, element)
-      if (!element) return
-      const enter = (event: PointerEvent) =>
-        handlers.current.onPointerEnter?.(
-          event as unknown as React.PointerEvent<HTMLDivElement>
-        )
-      const leave = (event: PointerEvent) =>
-        handlers.current.onPointerLeave?.(
-          event as unknown as React.PointerEvent<HTMLDivElement>
-        )
-      element.addEventListener("pointerenter", enter)
-      element.addEventListener("pointerleave", leave)
-      return () => {
-        element.removeEventListener("pointerenter", enter)
-        element.removeEventListener("pointerleave", leave)
-        // A ref that returns a cleanup is not called with `null`: the part still needs it.
-        give(ref, null)
-      }
-    },
-    [ref]
-  )
-  return <div {...props} ref={listen} />
-}
-
-function give<T>(ref: React.Ref<T> | undefined, value: T | null) {
-  if (typeof ref === "function") ref(value)
-  else if (ref) ref.current = value
 }
 
 function NavigationMenuLink({
