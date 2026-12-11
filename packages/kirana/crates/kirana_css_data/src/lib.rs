@@ -8,6 +8,7 @@
 #[rustfmt::skip]
 pub mod generated;
 pub mod grammar;
+pub mod media;
 
 use std::borrow::Cow;
 use std::sync::OnceLock;
@@ -15,8 +16,8 @@ use std::sync::OnceLock;
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use generated::{
-    COLOUR_KEYWORDS, FAMILY_2_END, FAMILY_4_END, KEYWORDS, NUMERIC, PROPERTIES, PROPERTY_INDEX, PSEUDO_CLASSES,
-    PSEUDO_ELEMENTS, SHORTHANDS,
+    COLOUR_KEYWORDS, FAMILY_2_END, FAMILY_4_END, KEYWORDS, NUMERIC, OBSOLETE, PROPERTIES, PROPERTY_INDEX,
+    PSEUDO_CLASSES, PSEUDO_ELEMENTS, SHORTHANDS,
 };
 
 /// Every shorthand property in the data, sorted.
@@ -128,6 +129,36 @@ fn is_vendor(name: &str, colons: &str) -> bool {
 /// Colours and the CSS-wide keywords are not included.
 pub fn keywords(kebab: &str) -> &'static [&'static str] {
     KEYWORDS.binary_search_by(|(name, _)| name.cmp(&kebab)).map_or(&[], |found| KEYWORDS[found].1)
+}
+
+/// What an obsolete property is written as today.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Replacement {
+    /// The property that replaces it, kebab case.
+    pub property: &'static str,
+    /// What changes in the value, when something does.
+    pub value: Option<&'static str>,
+}
+
+/// The one property that replaces an obsolete one (kebab case) and means the same, when MDN marks
+/// it obsolete and there is one: `grid-gap` is `gap`, `page-break-before` is `break-before`. An
+/// obsolete property without an exact replacement is `None`: `clip` (`clip-path` reads its shape
+/// differently, and the visually-hidden pattern still writes both), `font-stretch` (browsers do not
+/// take its new name, `font-width`, yet), the old scroll-snap properties and `ime-mode`.
+pub fn obsolete(kebab: &str) -> Option<Replacement> {
+    let replacement = |property, value| Some(Replacement { property, value });
+    if OBSOLETE.binary_search(&kebab).is_err() {
+        return None;
+    }
+    match kebab {
+        "grid-gap" => replacement("gap", None),
+        "grid-row-gap" => replacement("row-gap", None),
+        "grid-column-gap" => replacement("column-gap", None),
+        "page-break-before" => replacement("break-before", Some("`always` is `page` there")),
+        "page-break-after" => replacement("break-after", Some("`always` is `page` there")),
+        "page-break-inside" => replacement("break-inside", None),
+        _ => None,
+    }
 }
 
 /// The known property nearest to a misspelt one ([`kirana_shared::nearest`]), written as the name
@@ -377,6 +408,20 @@ pub fn competes(a: &str, b: &str) -> bool {
     }
     let ((first, first_logical), (second, second_logical)) = (flow_key(a), flow_key(b));
     first == second && (first_logical || second_logical)
+}
+
+/// The colour keywords a misspelt word may have been meant to be ([`grammar::near_miss`]), each
+/// lowercase and as the grammar spells it (`canvastext`, `CanvasText`): the named colours, the system
+/// colours, `currentColor` and `transparent`. The deprecated system colours are not offered.
+pub fn colour_names() -> &'static [(String, &'static str)] {
+    static NAMES: OnceLock<Vec<(String, &'static str)>> = OnceLock::new();
+    NAMES.get_or_init(|| {
+        let listed = ["named-color", "system-color"].into_iter().flat_map(|name| {
+            let found = generated::SYNTAXES.binary_search_by(|(key, _)| (*key).cmp(name)).expect("mdn-data names it");
+            generated::SYNTAXES[found].1.split('|').map(str::trim)
+        });
+        listed.chain(["currentColor", "transparent"]).map(|name| (name.to_ascii_lowercase(), name)).collect()
+    })
 }
 
 /// Whether a value is a colour keyword: a named colour or a system colour (`CanvasText`), in any case.

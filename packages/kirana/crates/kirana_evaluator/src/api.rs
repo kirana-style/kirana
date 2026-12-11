@@ -81,6 +81,9 @@ impl<'a> Evaluator<'_, 'a, '_> {
             Api::DefineTheme => self.define_theme(&arguments, span),
             Api::Media | Api::Supports => match arguments.first() {
                 Some((Value::Str(query), _)) if !query.trim().is_empty() => {
+                    if api == Api::Media {
+                        self.check_features(&format!("@media {query}"), span);
+                    }
                     Value::Conditions(Arc::new(vec![if api == Api::Media {
                         Condition::Media(query_form(query))
                     } else {
@@ -91,6 +94,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
             },
             Api::Container => match arguments.as_slice() {
                 [(Value::Str(query), _), rest @ ..] if !query.trim().is_empty() => {
+                    self.check_features(&format!("@container {query}"), span);
                     let name = match rest.first() {
                         Some((Value::Str(name), _)) => Some(name.to_string()),
                         _ => None,

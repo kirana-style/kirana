@@ -1536,6 +1536,25 @@ pub static SHORTHANDS: &[&str] = &[
     "view-timeline",
 ];
 
+/// Properties MDN marks obsolete.
+pub static OBSOLETE: &[&str] = &[
+    "clip",
+    "font-stretch",
+    "grid-column-gap",
+    "grid-gap",
+    "grid-row-gap",
+    "ime-mode",
+    "page-break-after",
+    "page-break-before",
+    "page-break-inside",
+    "scroll-snap-coordinate",
+    "scroll-snap-destination",
+    "scroll-snap-points-x",
+    "scroll-snap-points-y",
+    "scroll-snap-type-x",
+    "scroll-snap-type-y",
+];
+
 /// Pseudo-classes, without `()`.
 pub static PSEUDO_CLASSES: &[&str] = &[
     ":active",

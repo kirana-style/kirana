@@ -40,7 +40,9 @@ const FIXES: Record<string, string> = {
   "invalid-value":
     "The value does not fit the property's grammar: a keyword it does not take (`padding: \"red\"`), a negative size, or a token of the wrong kind (a colour token on `padding`). The message gives the grammar. Words the data does not know, function arguments and `var()` are never judged, except a token's own values and the end of a `fallback()` chain.",
   "unknown-keyword":
-    'A word the CSS data does not list for a property whose values are a fixed set of keywords (`display: "flx"`). Its help names the nearest keyword: write that, or the keyword you meant. It is a warning, so CSS newer than the data still builds.',
+    'A word the CSS data does not list for a property whose values are a fixed set of keywords (`display: "flx"`), or a misspelt colour where the property takes one (`color: "gren"`). Its help names the nearest keyword: write that, or the keyword you meant. It is a warning, so CSS newer than the data still builds.',
+  "obsolete-property":
+    "A property MDN marks obsolete that one current property replaces exactly (`gridGap`, `pageBreakBefore`). Its help names the replacement: write `gap`, or `breakBefore` with `page` for `always`. The old name still works in browsers, so it is a warning.",
   "unitless-length":
     'A bare number on a length property. Write the unit: `width: "5px"`, or a token.',
   "unsplittable-shorthand":
@@ -66,7 +68,9 @@ const FIXES: Record<string, string> = {
   "select-state-on-parent":
     'Info: a pseudo-class nested under a `select` target is the state of the element carrying the style, not the target\'s. For the target\'s own, put it in the target: `select.child("a:hover")`; for the element\'s own, write the key with `&` before it: `"&:hover"`.',
   "unreachable-entry":
-    "Info: a nested condition key can never match together with the one around it (two values of one attribute, a `conditions.exclusive` group). Its entries are left out of the stylesheet; write each state's value under its own key. Two libraries' states kept apart by `exclusiveAcross` are left out too, without the info.",
+    "Info: a nested condition key can never match together with the one around it (two values of one attribute, a `conditions.exclusive` group, two ranges of one media feature no width meets). Its entries are left out of the stylesheet; write each state's value under its own key. Two libraries' states kept apart by `exclusiveAcross` are left out too, without the info.",
+  "unknown-media-feature":
+    "A media or container feature the browser does not know (`(widht >= 40rem)`), or a keyword its feature does not take (`(hover: hovr)`): the browser reads it as false, so the rule never applies. Its help names the nearest feature or keyword: write that. A warning, so a feature newer than Kirana's table still builds.",
   "relation-without-anchor":
     "A style reads a relation whose `anchor` is never applied, so it can never match. Apply `rel.anchor` on the element whose state is read, or declare the relation `{ optional: true }` when its anchor's component may not be installed.",
   "relation-unused":

@@ -293,6 +293,80 @@ fn exclusivity() {
     assert!(!mutually_exclusive(&one("[data-starting-style]"), &one("[data-ending-style]"), Declared::default()));
 }
 
+/// Two ranges of one media feature in one unit that no value meets never match together; anything
+/// the comparison cannot prove stays possible.
+#[test]
+fn media_ranges_no_value_meets_are_exclusive() {
+    let apart = |a: &str, b: &str| mutually_exclusive(&one(a), &one(b), Declared::default());
+    assert!(apart("@media (width < 400px)", "@media (width >= 800px)"));
+    assert!(apart("@media (min-width: 800px)", "@media (max-width: 400px)"));
+    assert!(apart("@media (40rem > width)", "@media (width >= 40rem)"));
+    assert!(apart("@media (width <= 40rem)", "@media (width > 40rem)"));
+    assert!(apart("@media (width = 30rem)", "@media (width = 40rem)"));
+    assert!(apart("@media (resolution >= 2dppx)", "@media (resolution < 1dppx)"));
+    // Ranges that meet, at a point or along a stretch.
+    assert!(!apart("@media (width <= 40rem)", "@media (width >= 40rem)"));
+    assert!(!apart("@media (width < 800px)", "@media (width >= 400px)"));
+    assert!(!apart("@media (width >= 400px)", "@media (width >= 800px)"));
+    assert!(!apart("@media (width < 400px)", "@media (width < 800px)"));
+    // Another feature or unit, or a query that is not one plain range.
+    assert!(!apart("@media (width < 400px)", "@media (height >= 800px)"));
+    assert!(!apart("@media (width < 30rem)", "@media (width >= 800px)"));
+    assert!(!apart("@media (width < 400px)", "@media screen and (width >= 800px)"));
+    assert!(!apart("@media (width < 400px), print", "@media (width >= 800px)"));
+    assert!(!apart("@media (width < 400px)", "@media (800px <= width < 900px)"));
+    assert!(!apart("@media (width < 400px)", "@media (width >= calc(800px))"));
+    assert!(!apart("@media (width < 400px)", "@media (width >= 8e2px)"));
+    assert!(!apart("@media (width < 400px)", "@media (width: 800px)"));
+    assert!(!apart("@media (width < 400px)", "@media (aspect-ratio >= 16/9)"));
+    assert!(!apart("@media (width < 400px)", "@media (hover)"));
+    assert!(!apart("@media (width < 400px)", "@media (16 >= 9)"));
+    assert!(!apart("@media (aspect-ratio < 16/9)", "@media (aspect-ratio > 2)"));
+    // Container queries may be answered by different containers.
+    assert!(!apart("@container (width < 400px)", "@container (width >= 800px)"));
+}
+
+/// A misspelt feature or keyword of a media or container key, read as written; functions, other
+/// keys and what cannot be told apart are left alone.
+#[test]
+fn finds_misspelt_media_features() {
+    use kirana_css_data::media::FeatureMiss;
+    let names = |key: &str| -> Vec<String> {
+        misspelt_features(key)
+            .into_iter()
+            .map(|miss| match miss {
+                FeatureMiss::Name { written, meant } => format!("{written}>{meant}"),
+                FeatureMiss::Value { feature, written, meant } => format!("{feature}:{written}>{meant}"),
+            })
+            .collect()
+    };
+    assert_eq!(names("@media (widht >= 40rem)"), ["widht>width"]);
+    assert_eq!(names("@media (40rem <= widht < 60rem)"), ["widht>width"]);
+    assert_eq!(names("@media(prefers-color-schem: dark)"), ["prefers-color-schem>prefers-color-scheme"]);
+    assert_eq!(names("@media (hover: hovr)"), ["hover:hovr>hover"]);
+    assert_eq!(names("@media screen and ((hovr) or (min-widht: 30rem))"), ["hovr>hover", "min-widht>min-width"]);
+    assert_eq!(names("@container card (min-widht: 30rem)"), ["min-widht>min-width"]);
+    assert_eq!(names("@container (orientation: portrat)"), ["orientation:portrat>portrait"]);
+    for key in [
+        "@media (width >= 40rem)",
+        "@media (prefers-reduced-motion: no-preference) and (hover)",
+        "@media (-webkit-min-device-pixel-ratio: 2)",
+        "@media (--narrow)",
+        "@media (resolution >= infinte)",
+        "@media (1px < widht < 2px < 3px)",
+        "@media ()",
+        "@media (width: calc(1px + 2px))",
+        "@media (hover: hovr",
+        "@container style(--widht: 1)",
+        "@container scroll-state(stuck: tpo)",
+        "@container (inline-size > 30rem) and style(--x)",
+        "@supports (display: gird)",
+        ":hover",
+    ] {
+        assert_eq!(names(key), Vec::<String>::new(), "{key}");
+    }
+}
+
 /// A parent read ranks with the pseudo-classes (D-104); the other reads keep the relation class.
 #[test]
 fn a_parent_read_ranks_as_a_pseudo_class() {

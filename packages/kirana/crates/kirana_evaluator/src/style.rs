@@ -8,6 +8,7 @@ use kirana_cascade::{
     inset_beside_translate, joint_removal, longhands_of, mixed_logical_physical, prepare_set, removal, write_plan,
 };
 use kirana_css_data::PropertyRank::Shorthand;
+use kirana_css_data::media::FeatureMiss;
 use kirana_diagnostics::Code;
 use kirana_ir::{
     AtomValue, Condition, ConditionSet, Dep, Dynamic, EntryKey, Handle, Key, Op, Property, StylePart, Target, Value,
@@ -565,8 +566,47 @@ impl<'a> Evaluator<'_, 'a, '_> {
                     "conditions nest inside property values",
                     Some("write `property: { [condition]: value }`"),
                 ),
-                Key::Str(name) => self.property(name, value, target, conditions, true, span, parts),
+                Key::Str(name) => {
+                    self.check_obsolete(name, span);
+                    self.property(name, value, target, conditions, true, span, parts)
+                }
             }
+        }
+    }
+
+    /// `obsolete-property` for a property MDN marks obsolete that one current property replaces
+    /// exactly (`gridGap`, `gap`), named as the key was written, camel or kebab case. The declaration
+    /// is still written: browsers still apply the old name.
+    fn check_obsolete(&self, name: &str, span: (u32, u32)) {
+        let Some(replacement) = kirana_css_data::obsolete(&kirana_shared::kebab_case(name)) else { return };
+        let written = if name.contains('-') {
+            replacement.property.to_owned()
+        } else {
+            kirana_shared::camel_case(replacement.property)
+        };
+        let help = match replacement.value {
+            Some(value) => format!("write `{written}`: {value}"),
+            None => format!("write `{written}`, which means the same"),
+        };
+        self.report(Code::ObsoleteProperty, span, format!("{name} is obsolete, replaced by {written}"), Some(&help));
+    }
+
+    /// `unknown-media-feature` for each feature of a `@media` or `@container` condition key the
+    /// browser would not know, or keyword its feature does not take, when one it knows is an edit or
+    /// two away ([`kirana_ir::misspelt_features`]): the browser reads it as false, so the query never
+    /// matches. A warning, since the feature may be newer than the table; the rule is still written.
+    pub(crate) fn check_features(&self, key: &str, span: (u32, u32)) {
+        let kind = if key.trim_start().starts_with("@container") { "container" } else { "media" };
+        for miss in kirana_ir::misspelt_features(key) {
+            let (message, meant) = match miss {
+                FeatureMiss::Name { written, meant } => {
+                    (format!("`{written}` is not a {kind} feature, so the query never matches"), meant)
+                }
+                FeatureMiss::Value { feature, written, meant } => {
+                    (format!("`{written}` is not a value of `{feature}`, so the query never matches"), meant)
+                }
+            };
+            self.report(Code::UnknownMediaFeature, span, message, Some(&kirana_shared::did_you_mean(meant)));
         }
     }
 
@@ -643,6 +683,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                                     if own.is_none() {
                                         self.check_select_state(&parsed, target, span);
                                     }
+                                    self.check_features(key, span);
                                     self.nested(name, inner, target, &conditions.with(&parsed), span, parts)
                                 }
                                 Err(error) => {

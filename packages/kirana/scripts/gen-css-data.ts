@@ -102,6 +102,9 @@ const numeric = names.filter((name) =>
 const shorthands = names.filter((name) =>
   Array.isArray(properties[name]!.computed)
 )
+// Properties MDN marks obsolete: what an `obsolete-property` warning may name, with the replacement
+// `kirana_css_data::obsolete` gives the ones that have one.
+const obsolete = names.filter((name) => properties[name]!.status === "obsolete")
 const unique = (keys: string[]) =>
   [...new Set(keys.map((key) => key.replace(/\(\)$/, "")))].sort()
 const pseudoClasses = unique(
@@ -254,6 +257,11 @@ ${list(numeric)}
 /// Properties MDN documents as shorthands.
 pub static SHORTHANDS: &[&str] = &[
 ${list(shorthands)}
+];
+
+/// Properties MDN marks obsolete.
+pub static OBSOLETE: &[&str] = &[
+${list(obsolete)}
 ];
 
 /// Pseudo-classes, without \`()\`.

@@ -392,7 +392,10 @@ impl Evaluator<'_, '_, '_> {
         for (key, inner) in entries.iter() {
             let conditions = match key {
                 Key::Str(text) if &**text == "base" => Some(Vec::new()),
-                Key::Str(text) => parse_condition_key(text).ok(),
+                Key::Str(text) => {
+                    self.check_features(text, span);
+                    parse_condition_key(text).ok()
+                }
                 Key::Conditions(list) => Some(list.to_vec()),
                 Key::Select(_) | Key::Token(_) => None,
             };

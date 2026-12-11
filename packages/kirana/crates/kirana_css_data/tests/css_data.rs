@@ -1,11 +1,12 @@
 use kirana_css_data::generated::{
-    FAMILY_2_END, FAMILY_4_END, NUMERIC, PROPERTIES, PROPERTY_INDEX, PSEUDO_CLASSES, PSEUDO_ELEMENTS, SHORTHANDS,
+    FAMILY_2_END, FAMILY_4_END, NUMERIC, OBSOLETE, PROPERTIES, PROPERTY_INDEX, PSEUDO_CLASSES, PSEUDO_ELEMENTS,
+    SHORTHANDS,
 };
 use kirana_css_data::*;
 
 #[test]
 fn generated_lists_are_sorted_and_unique() {
-    for list in [NUMERIC, SHORTHANDS, PSEUDO_CLASSES, PSEUDO_ELEMENTS] {
+    for list in [NUMERIC, SHORTHANDS, OBSOLETE, PSEUDO_CLASSES, PSEUDO_ELEMENTS] {
         assert!(list.windows(2).all(|pair| pair[0] < pair[1]), "unsorted or duplicate list");
     }
     assert!(PROPERTY_INDEX.windows(2).all(|pair| pair[0].0 < pair[1].0), "unsorted property index");
@@ -163,6 +164,36 @@ fn colour_keywords_are_named_and_system_colours_in_any_case() {
     assert!(kirana_css_data::is_colour_keyword("CanvasText"));
     assert!(kirana_css_data::is_colour_keyword("ButtonHighlight"));
     assert!(!kirana_css_data::is_colour_keyword("sm"));
+    // What a misspelt colour may have meant: lowercase beside the grammar's spelling, without the
+    // deprecated system colours.
+    let names = colour_names();
+    assert!(names.contains(&("green".to_owned(), "green")));
+    assert!(names.contains(&("canvastext".to_owned(), "CanvasText")));
+    assert!(names.contains(&("currentcolor".to_owned(), "currentColor")));
+    assert!(!names.iter().any(|(name, _)| name == "buttonhighlight"));
+}
+
+/// An obsolete property with one exact replacement names it; one without, or a current property,
+/// names none.
+#[test]
+fn obsolete_properties_and_their_replacements() {
+    assert_eq!(obsolete("grid-gap"), Some(Replacement { property: "gap", value: None }));
+    assert_eq!(obsolete("grid-row-gap").map(|found| found.property), Some("row-gap"));
+    assert_eq!(obsolete("grid-column-gap").map(|found| found.property), Some("column-gap"));
+    assert_eq!(obsolete("page-break-inside").map(|found| found.property), Some("break-inside"));
+    for (property, replacement) in [("page-break-before", "break-before"), ("page-break-after", "break-after")] {
+        let found = obsolete(property).unwrap();
+        assert_eq!((found.property, found.value), (replacement, Some("`always` is `page` there")));
+    }
+    for property in ["clip", "font-stretch", "scroll-snap-coordinate", "ime-mode", "gap", "box-flex", "word-wrap"] {
+        assert_eq!(obsolete(property), None, "{property}");
+    }
+    // Every replacement is a current property.
+    for property in OBSOLETE {
+        if let Some(found) = obsolete(property) {
+            assert!(property_index(found.property).is_some() && obsolete(found.property).is_none());
+        }
+    }
 }
 
 #[test]

@@ -2579,7 +2579,8 @@ Decisions adopted while building M0 and M1.
 
 ### D-131 — A word an edit or two from a keyword is a warning with the keyword, when the grammar takes no other word there
 
-- **Status:** Accepted (2026-11-26).
+- **Status:** Accepted (2026-11-26). Amended 2026-12-11: colours, media and container features,
+  obsolete properties.
 - **Decision:** a value the grammar check leaves unjudged (D-089) because of one word the data does not
   know is `unknown-keyword` (KRN1211, a warning) when the word is one or two edits from a keyword the
   property's grammar names, and putting that keyword in its place makes the value fit (KRN-CAS-011).
@@ -2600,6 +2601,31 @@ Decisions adopted while building M0 and M1.
   registry and apps, or kirana-lab's apps and packages.
 - **Trade-off:** a misspelt keyword more than two edits away, or one among two unknown words, still
   passes; so does a misspelt name the grammar takes as the author's own.
+- **Amended (2026-12-11):** the same rule, a name the browser does not know that is an edit or two from
+  one it does, reaches three more mistakes, each a warning:
+  - **Colours.** The keywords a word the data does not know is compared with include the named and
+    system colours, `currentColor` and `transparent` (`color: "gren"`, did you mean `green`?). The
+    grammar still decides, so a colour is offered only where the property takes one. The completion
+    list (`keywords()`) still leaves colours out, and a known word the grammar rejects is offered none
+    (`color: "bold"` stays `invalid-value` without `gold`). The deprecated system colours are never
+    offered.
+  - **Media and container features** (`unknown-media-feature`, KRN1306): a feature of a `@media` or
+    `@container` key, `media()` or `container()` the browser does not know (`(widht >= 40rem)`), or a
+    keyword its feature does not take (`(hover: hovr)`), when one it knows is near. The browser reads
+    the feature as false, so the rule never applies. `mdn-data` lists no media features, so the table is
+    Kirana's own, written from Media Queries 4 and 5 and CSS Conditional 5. It only ever silences: a
+    feature it lacks is reported only when it is near one it has. A vendor-prefixed or custom name, a
+    function (`style()`, `scroll-state()`) and `@supports` are not looked at. It is a code of its own
+    because `unknown-condition` is an error, which a feature newer than the table must never be.
+  - **Obsolete properties** (`obsolete-property`, KRN1212): a property MDN marks obsolete that one
+    current property replaces exactly (`gridGap`, `gap`; `pageBreakBefore`, `breakBefore`). The
+    declaration is still written, since browsers still apply the old name. An obsolete property with
+    no exact replacement (`clip`, which the visually-hidden pattern still writes; `font-stretch`, whose
+    new name browsers do not take yet) and every nonstandard one are not reported.
+  - Two ranges of one media feature in one unit that no value meets (`(width < 400px)` around
+    `(width >= 800px)`) never match together, so an entry under both is `unreachable-entry` (D-105).
+  - **Measured:** none of the new warnings on the golden fixtures, the examples, the docs site with
+    its UI packages, kirana-ui's registry and apps, or kirana-lab's Kirana corpus.
 - **Elaborated in:** [08-conditions-and-cascade](./08-conditions-and-cascade.md#value-normalization),
   [10-compiler-architecture](./10-compiler-architecture.md#diagnostic-catalogue).
 
