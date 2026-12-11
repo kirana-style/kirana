@@ -72,7 +72,7 @@ Every framework has a guide and a tested example; the
 
 | What runs it                                     | Detail                                                                                                                                                                |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Node.js ≥ 22.18, Bun, Deno                       | Any of them runs the compiler and the command line                                                                                                                    |
+| Node.js ≥ {{fact:node-floor}}, Bun, Deno         | Any of them runs the compiler and the command line                                                                                                                    |
 | Native engine (Node-API)                         | A prebuilt package per platform on npm, {{fact:native-targets-word}} in all, install-tested in CI                                                                     |
 | WASI fallback (WebContainers, no native addon)   | `@kirana-style/compiler-wasm32-wasi`, with byte-identical output                                                                                                      |
 | A browser page (playgrounds, editors on the web) | `@kirana-style/compiler-browser`: the WASI engine with an in-memory project and its language server, byte-identical in Chromium, and a production build's dense names |

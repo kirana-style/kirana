@@ -29,6 +29,7 @@ import { Accent, Page, PageHero, PageSection } from "@/components/site/page"
 import { SHOWCASE } from "@/generated/showcase.gen"
 import { ShowcaseScene } from "@/components/home/showcase"
 import { Terminal } from "@/components/bloom/terminal"
+import { MIGRATION } from "@/data/benchmarks"
 
 export const Route = createFileRoute("/migrate")({
   component: MigratePage,
@@ -369,11 +370,17 @@ const SOURCES = [
 
 /** What the codemod left to a person on the shadcn/ui port, and what was left after. */
 const FUNNEL = [
-  { value: "199", label: "report items from the codemod, unedited" },
-  { value: "38", label: "hand patches, each resolving report items" },
+  {
+    value: String(MIGRATION.items),
+    label: "report items from the codemod, unedited",
+  },
+  {
+    value: String(MIGRATION.fixes),
+    label: "hand patches, each resolving report items",
+  },
   {
     value: "0",
-    label: "computed-style differences at rest, on 189 routes",
+    label: `computed-style differences at rest, on ${MIGRATION.routes.reduce((sum, routes) => sum + routes, 0)} routes`,
     done: true,
   },
   {

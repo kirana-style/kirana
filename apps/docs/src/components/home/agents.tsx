@@ -527,7 +527,7 @@ const STEPS: readonly {
   {
     title: "Check what it wrote",
     note: "check",
-    text: "A misspelt property or condition, a length without its unit or a relation read without its anchor fails with a stable code and the line; a misspelt keyword is a warning. Where the fix is certain, help names it, the nearest valid name for a misspelling.",
+    text: "A misspelt property or condition, a length without its unit or a relation read without its anchor fails with its code and the line; a misspelt keyword is a warning. Where the fix is certain, help names it, the nearest valid name for a misspelling.",
     art: <DiagnosticArt />,
     links: [
       { title: "Diagnostics", href: "/docs/tooling/diagnostics" },

@@ -9,6 +9,7 @@ import {
   FileScriptIcon,
 } from "@hugeicons/core-free-icons"
 
+import { NOTED } from "@/data/benchmarks"
 import { At, Pill, Scene, Stage, Tag, Tile } from "@/components/site/visuals"
 
 /** Modules in, most set aside unread, the rest compiled into one stylesheet. */
@@ -29,8 +30,8 @@ export function PipelineArt() {
         </At>
         <At x={34} y={14}>
           <Pill mono>
-            <Tag tone="muted">7,747</Tag>
-            99.3 % never parsed
+            <Tag tone="muted">{NOTED.modules}</Tag>
+            {NOTED.rejected} never parsed
           </Pill>
         </At>
         <At x={62} y={50}>

@@ -114,7 +114,8 @@ css({ [select.child("a")]: { color: { "&:hover": "red" } } }) // a link while th
 ## Tokens, themes and modes
 
 ```ts
-defineTokens(namespace, values, options?: { variable?: boolean }): Tokens
+defineTokens(namespace, values, options?: { variable?: boolean, runtime?: boolean }): Tokens
+                                                 // runtime: the custom properties are always written, for code the compiler never sees
 defineTheme(tokens, overrides): StyleHandle
 mode.system · mode.light · mode.dark   // handles that set color-scheme; put one on <html>
 ```
@@ -140,7 +141,8 @@ is declared again on the theme's element, so it follows the theme; a token assig
 (`{ [color.primary]: "navy" }`) does the same. A token the theme sets itself keeps its value.
 
 A token value may also be `{ light, dark }` (a non-colour per mode), `{ value, variable }`, or
-`{ value, syntax, inherits? }` to register an animatable custom property (`@property`).
+`{ value, syntax, inherits? }` to register an animatable custom property (`@property`). Any of
+them may say `runtime: true`, as the group's options may.
 `@kirana-style/preset-scales` provides Tailwind v4's scales as tokens (`space[4]`, `color.zinc[500]`,
 `breakpoint.md`); a token nothing reads emits nothing. Its utility grammar, which lets `sx` take a
 string (`sx="px-4 text-sm"`), is the default export of the `/preset` entry:

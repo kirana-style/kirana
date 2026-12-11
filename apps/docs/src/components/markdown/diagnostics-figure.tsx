@@ -119,7 +119,7 @@ export function DiagnosticsFigure() {
       </div>
       <figcaption sx={styles.caption}>
         kirana-style check reads every module; a relation read without its
-        anchor is an error with a stable code, in the file that has it.
+        anchor is an error with its code, in the file that has it.
       </figcaption>
     </figure>
   )

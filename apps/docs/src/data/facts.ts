@@ -8,8 +8,20 @@
 import { API, COMMANDS } from "../generated/cli.gen.ts"
 import { DIAGNOSTICS } from "../generated/diagnostics.gen.ts"
 import { LINT } from "../generated/lint.gen.ts"
-import { NATIVE_TARGETS, PACKAGES, SKILLS } from "../generated/packages.gen.ts"
-import { BENCH, CLAIMS, DENSE, RUNTIME_SIZE } from "./benchmarks.ts"
+import {
+  NATIVE_TARGETS,
+  NODE_FLOOR,
+  PACKAGES,
+  SKILLS,
+} from "../generated/packages.gen.ts"
+import {
+  BENCH,
+  CLAIMS,
+  DENSE,
+  MIGRATION,
+  NOTED,
+  RUNTIME_SIZE,
+} from "./benchmarks.ts"
 import { FRAMEWORK_GUIDES } from "./frameworks.ts"
 import type { GuideGroup } from "./frameworks.ts"
 import { PUBLISHED, VERSION } from "./release.ts"
@@ -151,6 +163,8 @@ export const FACTS: Readonly<Record<string, string>> = {
   // The compiler's default targets (`FLOOR` in kirana_config, D-026), the first versions with
   // `light-dark()`; the site's Vite config holds its build to the same floor.
   "browser-floor": "Chrome 123, Safari 17.5, Firefox 120",
+  // The Node.js every package declares in `engines` (`NODE` in packages/kirana/scripts/pack.ts).
+  "node-floor": NODE_FLOOR,
   "runtime-size": RUNTIME_SIZE,
   // kirana-lab's newest run (data/benchmarks.ts): each claim worded from its comparison's verdict.
   "bench-version": BENCH.meta.kirana,
@@ -164,6 +178,15 @@ export const FACTS: Readonly<Record<string, string>> = {
   "bench-dense-css": DENSE.css,
   "bench-dense-bytes": DENSE.bytes,
   "bench-dense-build": DENSE.build,
+  // `migrate tailwind` over the shadcn/ui port's Tailwind original, and the conformance after it.
+  "migrate-items": String(MIGRATION.items),
+  "migrate-fixes": String(MIGRATION.fixes),
+  "migrate-routes": String(
+    MIGRATION.routes.reduce((sum, routes) => sum + routes, 0)
+  ),
+  "migrate-routes-split": MIGRATION.routes.join(" + "),
+  // One developer machine, from the benchmark-results design note.
+  "hover-p95": NOTED.hover,
   /** The release every package is at. */
   version: VERSION,
   // The family's docs, on Kirana UI's site, at the address `links.ts` says a link uses today.

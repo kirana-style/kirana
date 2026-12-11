@@ -2,10 +2,12 @@
 
 # Diagnostics
 
-Every code the compiler reports, and what to do about it. `kirana-style check` prints
-`severity[CODE] name: message` with the location and a `help:` line; the help line is
-specific to the case and wins over this table. Errors fail the build; warnings and infos
-can be re-levelled in `kirana.config.*` under `diagnostics` (errors cannot).
+Every code the compiler reports, and what to do about it. `kirana-style check` prints a
+mark for the severity (`×` error, `⚠` warning, `☞` info), then `CODE name: message`,
+the location and a `help:` line; the help line is specific to the case and wins over this
+table. Errors fail the build; warnings and infos can be re-levelled in `kirana.config.*`
+under `diagnostics`, by name (errors cannot). Names are stable; before 1.0 a code taken out
+of the catalogue gives its number to the next one in its part, so never key anything on a code.
 
 Full page: https://kirana.style/docs/tooling/diagnostics.md
 

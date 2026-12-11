@@ -355,7 +355,7 @@ export const ROWS: readonly Row[] = [
       kirana: {
         short: `${DIAGNOSTICS.length} diagnostics`,
         tone: "good",
-        text: `${DIAGNOSTICS.length} diagnostics from the compiler itself, with stable codes`,
+        text: `${DIAGNOSTICS.length} diagnostics from the compiler itself, each with a code and a stable name`,
         source: "/docs/tooling/diagnostics",
       },
     },

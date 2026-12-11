@@ -25,6 +25,9 @@ Every one of those happened. This file is how the site keeps from saying two thi
 | The sites' addresses                            | `SITES` in `src/data/links.ts`: each site's Worker and its domain, and whether the domain is live                                    | `SITE_URL`, `PLAYGROUND`, `UI_SITE`, `UI_PAGES`                                                                             |
 | Kirana UI's frameworks and bases                | kirana-ui's `FRAMEWORK_BASES` (`packages/builder/src/items.ts`), copied in its order into `UI_FRAMEWORKS` in `src/data/kirana-ui.ts` | `UiFrameworks`, `UI_STATUS`                                                                                                 |
 | The examples                                    | the folders of `packages/kirana/examples`                                                                                            | each named on its guide (the frameworks table's last column, a bundler's page)                                              |
+| The Node.js floor                               | `NODE` in `packages/kirana/scripts/pack.ts` → `NODE_FLOOR` in `src/generated/packages.gen.ts`                                        | `{{fact:node-floor}}`                                                                                                       |
+| Developer-machine figures                       | `packages/kirana/design-notes/benchmark-results.md`, copied into `NOTED` in `src/data/benchmarks.ts`                                 | `NOTED`; `{{fact:hover-p95}}`                                                                                               |
+| The Tailwind codemod's measurement              | `MIGRATION` in `src/data/benchmarks.ts`                                                                                              | `MIGRATION`; `{{fact:migrate-items}}`, `{{fact:migrate-fixes}}`, `{{fact:migrate-routes}}`, `{{fact:migrate-routes-split}}` |
 
 `src/data/facts.ts` gathers the counts and lists. Components import `COUNTS`, `LISTS` and
 `sentence()`; markdown writes `{{fact:name}}`, which the content generator fills in from `FACTS` —
@@ -52,9 +55,10 @@ on:
   table or a code block;
 - **a description written as metadata** ("X - y"): it is the page's lede, shown under its title;
 - **the command under its old name** in pages, components, showcase snippets, READMEs, the agent
-  skills and the examples' commands (their `package.json` scripts and `kirana-example` arrays, each
-  array read as the command line it starts): a subcommand after a bare `kirana`, or `npx`, `bunx`, `pnpm dlx` or `yarn dlx` given a bare
-  `kirana`. The command is `kirana-style` everywhere (D-082): npm does not give out `kirana`, so a
+  skills, the specification, the design notes and the examples' commands (their `package.json`
+  scripts and `kirana-example` arrays, each array read as the command line it starts): a subcommand
+  after a bare `kirana`, `npx`, `bunx`, `pnpm dlx` or `yarn dlx` given a bare `kirana`, or
+  `node_modules/.bin/kirana`. The command is `kirana-style` everywhere (D-082): npm does not give out `kirana`, so a
   runner would fetch whatever has that name;
 - **a partial list that reads as complete** — half or more of the frameworks, component layers,
   server frameworks, bundlers, linters or `@kirana-style/core` exports, but not all of them;
@@ -71,6 +75,10 @@ on:
   domain); in markdown, a `/docs/<page>` link with no heading to a page that does not exist;
 - **a document's relative link** (`[decisions](./20-decisions.md#d-054)`) to a file or a heading
   that does not exist;
+- **a Markdown path in backticks with its folder** (`` `design-notes/dense-names.md` ``) in a
+  document that is in no folder of this repository: beside the document, from the root, or as the
+  end of a path here. A note in another repository is named in words or linked in full. A bare name
+  is left alone, since it is as often a file a command writes (`kirana-report.md`) or a token;
 - **a private id** in a page or a document: consumer feedback, a tracker item, or an experiment,
   risk or open question. They resolve to nothing in this repository, so the sentence says what was
   decided, and "after consumer feedback" where the provenance
@@ -82,8 +90,11 @@ on:
   `packages/kirana/examples` (the fixture registry, `examples/registry`, is not an app);
 - **a configuration key** `kirana_config` reads with no section on the configuration page, or a
   nested key its parent's section does not name;
-- **a Node.js floor** ("Node.js ≥ 22.18", "`node` (22.18 or later)") other than the one every package
-  declares in `engines` (`NODE` in `packages/kirana/scripts/pack.ts`);
+- **a Node.js floor** ("Node.js ≥ 22.18", "Node.js 22.18 or later", "`node` (22.18 or later)") other
+  than the one every package declares in `engines` (`NODE` in `packages/kirana/scripts/pack.ts`), and
+  **the installation page without it** (`{{fact:node-floor}}`);
+- **a developer-machine figure** in `NOTED` (`src/data/benchmarks.ts`) that the benchmark-results
+  design note does not hold as written;
 - **an editor window's hint** (`//:`) on a line of its own, or a lone `{" "}`: the formatter's damage
   when the block has no `<!-- prettier-ignore -->`;
 - **a package in no group** of `/ecosystem`'s cards, or in two, or a group naming no package;
@@ -250,3 +261,33 @@ The causes: ids that resolve outside this repository, written as provenance (71)
 changed the code and left the package's notes describing the old site (72, 73); a list typed when a
 feature landed (74, 75, 79); a flag withdrawn in one spec document and kept in two others (80); and
 a rule whose file list missed some of the files it was meant for (83). Rules now catch 71, 82 and 83.
+
+## What was found, 2026-12-11: codes before 1.0, dense names by host, and the Node floor
+
+An audit read the docs, the skills and the spec against the code and against each other after
+0.4.x renumbered the token codes (D-132), dense names became the default and the packages declared
+their Node.js floor.
+
+| #   | Where                                                                                                    | What it said                                                                                      | What was true                                                                                                                            |
+| --- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 85  | Diagnostics reference, release policy; "stable codes" on status, `/compiler`, `/compare`, the home cards | codes and names never change once released                                                        | names are stable; before 1.0 a code taken out gives its number to the next in its part (D-132 moved four); the configuration takes names |
+| 86  | The `kirana` skill, its generated diagnostics reference                                                  | `check` prints `severity[KRN1234] name: message`                                                  | a severity mark (`×`, `⚠`, `☞`), then `KRN1234 name: message`, as `render_human` writes it                                               |
+| 87  | The `kirana` skill, step 6                                                                               | a bridged value is a candidate for rule 6                                                         | the finite-set rule is 7; rule 6 is dark mode                                                                                            |
+| 88  | The `kirana` skill's API reference                                                                       | `defineTokens` options without `runtime`                                                          | `runtime?: boolean` on the group and on a token (D-086)                                                                                  |
+| 89  | Status, roadmap M2, spec 10                                                                              | no persistent cache because the engine is 0.05 s of a 16 s build                                  | D-085 superseded that figure (581 ms of a 2.4 s profile at 1,000 components); the reason left is stale CSS, and a session reuses         |
+| 90  | Design note on dense names                                                                               | opt-in; a class map with dense names fails                                                        | the default since 2026-11-03 (D-084), on Vite and Rolldown; a class map builds hashed unless `names: "dense"` asks; definitions too      |
+| 91  | D-029                                                                                                    | Node.js LTS                                                                                       | 22.18 or later, which every package declares in `engines`                                                                                |
+| 92  | D-064, D-082                                                                                             | editors start `node_modules/.bin/kirana lsp`; `kirana init`                                       | the bin is `kirana-style`; `kirana-style init`                                                                                           |
+| 93  | D-084, D-085, spec 15, D-046's harness pointer, the benchmark-results note                               | `research/compiler-algorithm.md`, `conformance/README.md`                                         | neither is in this repository: the first dropped, the second linked in full in kirana-lab                                                |
+| 94  | Build output, dense names                                                                                | nothing on a non-CSS asset named by its content hash that names a token in full                   | it stops the build; `runtime: true` or `names: "hashed"` resolves it                                                                     |
+| 95  | Build output, tokens: dense names and pruning                                                            | "a production build"                                                                              | a production build with Vite or Rolldown; the other hosts and `kirana-style build` keep the names and write every token                  |
+| 96  | The Rolldown page and README                                                                             | options without `names` (the page with none but `fileName`)                                       | `root`, `config`, `reportInfo`, `fileName` and `names`                                                                                   |
+| 97  | Installation                                                                                             | no Node.js floor                                                                                  | `{{fact:node-floor}}`, from `NODE`                                                                                                       |
+| 98  | Status, roadmap, `/migrate`, the Tailwind guide; `/compiler` and its scene; roadmap M3                   | 38, 189 and 199 typed in four places; 99.3 %, 7,747, 0.05 s, 370, 44 MB, 36.8 ms and 1.2 ms typed | `MIGRATION` and `NOTED` in `src/data/benchmarks.ts`, the figures the design note holds, dated                                            |
+
+The causes: a promise written before the catalogue first changed (85), a format described from memory
+(86), a list renumbered under its references (87, now caught by `generate-skills.ts --check`), a
+measurement superseded in the spec and kept in the summaries (89), a default changed in the decision
+and not in its note (90), and figures typed where data had them (98). Rules now catch 92 (the bin's
+name, in the spec and the design notes too), 93 (a path in backticks that is in no folder here), 97,
+and a figure in `NOTED` the design note does not hold.

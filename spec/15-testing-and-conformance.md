@@ -91,7 +91,7 @@ the project used to verify the StyleX port, extended with every gap that let a b
 | Colour comparison | Every colour normalised through a probe element set to `color-mix(in srgb, <colour> 100%, transparent)`, compared with a tolerance of 2/255 per channel.                                                                                           |
 | Documents         | Root element computed `color-scheme`, and the documents inside iframes (block viewers).                                                                                                                                                            |
 
-Implementation (`conformance/README.md` in the benchmark repository):
+Implementation ([the conformance harness's README](https://github.com/kirana-style/kirana-lab/blob/main/packages/harness/conformance/README.md), in kirana-lab):
 
 - **Routes** are discovered, never hand-kept: every same-origin link on an app's index page and every
   iframe those pages embed. `--shard i/n` splits the sorted list for parallel CI jobs.

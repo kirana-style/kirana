@@ -3446,6 +3446,11 @@ export const PAGES: readonly PageMeta[] = [
         "level": 2
       },
       {
+        "id": "options",
+        "text": "Options",
+        "level": 2
+      },
+      {
         "id": "next",
         "text": "Next",
         "level": 2

@@ -49,9 +49,9 @@ Until 1.0, releases come from the work below as it lands, each listed in the
   found most of the compiler's bugs.
 
 One thing in this milestone's scope is deliberately not built: a persistent cache
-on disk. The engine is 0.05 s of a 16 s build, so a cache that skips it saves
-nothing you could measure, and every key it has to get right is a way to serve
-stale CSS.
+on disk. On Vite and Rolldown a build already compiles each module once and a dev
+server reuses an unchanged one from memory, and every key a cache on disk has to
+get right is a way to serve stale CSS.
 
 ## M3: Developer experience
 

@@ -98,8 +98,9 @@ an error diagnostic, 2 a bad configuration or argument.
    `positionTry`, `viewTransition` and `counterStyle` names (`--definitions` adds what each exported style
    and recipe evaluates to, with each entry's keys and value as written). Use the tokens and recipes that exist instead of inventing values. `kirana-style doctor` says whether the engine, packages and wiring are right.
 2. **Write the style** with the API below. Look up a signature in `references/api.md`.
-3. **Check it.** `kirana-style check src` prints every diagnostic as `severity[KRN1234] name: message`,
-   with the location and a `help:` line; `--format json` gives you
+3. **Check it.** `kirana-style check src` prints every diagnostic as a severity mark (`×` error,
+   `⚠` warning, `☞` info) and `KRN1234 name: message`, with the location and a `help:` line;
+   `--format json` gives you
    `{ code, name, severity, file, line, column, endLine, endColumn, span, message, help }` to act
    on, and `--max-warnings 0` fails on any warning. For a misspelt name, `help` is the fix: the
    nearest valid property, condition, token, recipe variant or keyword (``did you mean `color`?``);
@@ -119,7 +120,7 @@ an error diagnostic, 2 a bad configuration or argument.
 6. **After a refactor, or before adding a token:** `kirana-style analyze src` reports the stylesheet by
    layer, the most reused atoms, what each module costs, values bridged to runtime, and tokens
    nothing reads (`--json` for all of it). Delete the dead tokens; a bridged value that could be a
-   finite set is a candidate for rule 6.
+   finite set is a candidate for rule 7 (prefer a finite set).
 7. **When it looks like a Kirana bug:** `kirana-style doctor --report` writes `kirana-report.md`, a redacted
    issue body (versions, environment, diagnostics by code, configuration; no source text, no paths
    or user names). Add `--trace file:line property` for the trace. Ask the user before filing it.

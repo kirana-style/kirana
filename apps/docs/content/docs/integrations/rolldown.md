@@ -42,6 +42,28 @@ build writes it as `dist/kirana.css`.
 <link rel="stylesheet" href="/kirana.css" />
 ```
 
+## Options
+
+```ts
+kirana({
+  // Where kirana.config.* and @kirana-style/core are found; the working directory by default.
+  root: import.meta.dirname,
+  // Overrides kirana.config.ts, key by key.
+  config: { names: { prefix: "app" } },
+  // Surface info-level diagnostics (bridged values, lowered targets) as warnings.
+  reportInfo: true,
+  // The stylesheet's file name in the output; kirana.css by default.
+  fileName: "styles.css",
+  // Keep the structured class names in a production build too.
+  names: "hashed",
+})
+```
+
+All are optional. A build writes short class names, as
+[the Vite plugin's](/docs/integrations/vite#dense-names) production build does
+(`names: "dense"`, the default unless the project has a class map);
+`names: "hashed"` keeps the structured names.
+
 ## Next
 
 - [Styles](/docs/styling/styles) and [conditions](/docs/styling/conditions).

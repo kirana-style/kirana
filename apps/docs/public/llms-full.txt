@@ -330,6 +330,9 @@ same first run for pnpm, Yarn and Bun.
 Source: https://site.kirana-style.workers.dev/docs/start/installation
 # Installation
 
+The compiler and its command run on Node.js 22.18 or later, Bun or
+Deno.
+
 ## Let `kirana-style init` do it
 
 In your project's root, through your package manager's runner. It fetches the
@@ -3410,10 +3413,11 @@ sets none, chain them with
 
 ## Tokens nothing uses
 
-A production build writes a variable token's declaration only when something uses
-it. That means a rule that reads it, or the finished JavaScript still naming it, as
-`el.style.color = theme.text` does. A design system can define a hundred variable
-tokens, and a page that reads ten ships ten.
+A production build with Vite or Rolldown writes a variable token's declaration only
+when something uses it. That means a rule that reads it, or the finished
+JavaScript still naming it, as `el.style.color = theme.text` does. A design system
+can define a hundred variable tokens, and a page that reads ten ships ten. The
+other hosts, the development server and `kirana-style build` write them all.
 
 A token read by code the compiler never sees needs saying so. Examples: a plain
 script, a server-only template, a third party. Declare it `runtime: true`, for one
@@ -8131,6 +8135,28 @@ build writes it as `dist/kirana.css`.
 <link rel="stylesheet" href="/kirana.css" />
 ```
 
+## Options
+
+```ts
+kirana({
+  // Where kirana.config.* and @kirana-style/core are found; the working directory by default.
+  root: import.meta.dirname,
+  // Overrides kirana.config.ts, key by key.
+  config: { names: { prefix: "app" } },
+  // Surface info-level diagnostics (bridged values, lowered targets) as warnings.
+  reportInfo: true,
+  // The stylesheet's file name in the output; kirana.css by default.
+  fileName: "styles.css",
+  // Keep the structured class names in a production build too.
+  names: "hashed",
+})
+```
+
+All are optional. A build writes short class names, as
+[the Vite plugin's](/docs/integrations/vite#dense-names) production build does
+(`names: "dense"`, the default unless the project has a class map);
+`names: "hashed"` keeps the structured names.
+
 ## Next
 
 - [Styles](/docs/styling/styles) and [conditions](/docs/styling/conditions).
@@ -8771,25 +8797,25 @@ We ran the codemod over the whole Tailwind original (`packages/ui`, the shared
 shell, and the demo, blocks and examples applications) and compared the result
 with the original, element by element.
 
-| Step                            | Result                                                                                  |
-| ------------------------------- | --------------------------------------------------------------------------------------- |
-| The codemod, unedited           | 199 report items                                                                        |
-| Hand fixes                      | 38 patches, each resolving report items or a difference conformance found               |
-| Conformance, at rest            | **0 differences** on 1 + 64 + 124 routes, three widths, light and dark                  |
-| Conformance, interactive states | **0 differences**: dialogs, menus with a highlighted row, selects, tabs, hover, focus … |
+| Step                            | Result                                                                                        |
+| ------------------------------- | --------------------------------------------------------------------------------------------- |
+| The codemod, unedited           | 199 report items                                                           |
+| Hand fixes                      | 38 patches, each resolving report items or a difference conformance found |
+| Conformance, at rest            | **0 differences** on 1 + 64 + 124 routes, three widths, light and dark       |
+| Conformance, interactive states | **0 differences**: dialogs, menus with a highlighted row, selects, tabs, hover, focus …       |
 
 "Conformance" is the computed style of every `[data-slot]` element, including
 `::before` and `::after`, diffed against the Tailwind build. What it does not
 prove: right-to-left layouts, focus rings and states outside the harness's list,
 and elements without a `data-slot`. Check those by reading or by hand.
 
-The 199 items, by reason: 39 `!important` under a variant, 35 class strings built
-at runtime (they stay classes), 33 contextual targets under a condition, 20
-targets that are class names or siblings, 16 contextual rules the target
-outranks, 13 arbitrary selectors, 12 utilities the preset lacks (gradients,
-`container`, and a few misspelt classes that render nothing in Tailwind either),
-9 `dark:` values on non-colours, and 22 informational. Most need no change; the
-38 patches are the ones that did.
+The 199 items, by reason: 39 `!important` under a variant, 35
+class strings built at runtime (they stay classes), 33 contextual targets under a
+condition, 20 targets that are class names or siblings, 16 contextual rules the
+target outranks, 13 arbitrary selectors, 12 utilities the preset lacks
+(gradients, `container`, and a few misspelt classes that render nothing in
+Tailwind either), 9 `dark:` values on non-colours, and 22 informational. Most need
+no change; the 38 patches are the ones that did.
 
 ## Pitfalls we hit
 
@@ -9917,10 +9943,12 @@ tested on.
 
 ### Dense names
 
-A production build goes further, unless told not to
-([`names: "hashed"`](/docs/integrations/vite#dense-names)). After every module has
-compiled, the compiler knows every condition set and every value in the
-application, so it can number them instead of hashing them:
+A production build with Vite or Rolldown, and so with every framework that builds
+with Vite, goes further, unless told not to
+([`names: "hashed"`](/docs/integrations/vite#dense-names)); the other hosts and
+`kirana-style build` keep the names above. After every module has compiled, the
+compiler knows every condition set and every value in the application, so it can
+number them instead of hashing them:
 
 - **Each condition hash becomes a code of one or two characters**, never three, so
   it is never mistaken for a target.
@@ -9949,6 +9977,10 @@ numbered the same way: `--kvD9ur` becomes `--kv0` and `kfA2b9` becomes `kf0`.
   with it.
 - **A token declared [`runtime: true`](/docs/tokens/overview#tokens-nothing-uses)
   keeps its name**, since code the compiler never sees reads it.
+- **Any other file the bundle names by its content hash, not a stylesheet, that
+  names one by its full name stops the build**, since its name could not follow
+  its new content. The error names the file; declare the token it reads
+  `runtime: true`, or build with `names: "hashed"`.
 - **Relation markers and theme classes keep theirs too.** Elements carry them.
 
 The engine in a web page writes the same names, for a playground that shows
@@ -12271,9 +12303,11 @@ could not be split, and 21 unused styles.
 Source: https://site.kirana-style.workers.dev/docs/tooling/diagnostics
 # Diagnostics reference
 
-Every diagnostic has a stable code and a kebab-case name. Neither changes meaning
+Every diagnostic has a code and a kebab-case name. A name never changes meaning
 once released, so you can suppress or raise one by name and trust it to keep
-meaning the same thing.
+meaning the same thing; the configuration takes names, never codes. Codes can
+move before 1.0: a code taken out of the catalogue gives its number to the next
+one in its part, so a part's codes run without gaps. From 1.0 a code never moves.
 
 A diagnostic about one property points at that property (`width: 5` in
 `css({ display: "grid", width: 5 })`), not at the whole `css()` call, even when
@@ -13637,7 +13671,7 @@ own test suite keeps 100 % line coverage. The [changelog](/changelog) lists ever
 - Tokens: inlined, variable, per-mode, registered (`@property`)
 - Themes and colour modes
 - Dynamic values: class expressions, the custom-property bridge, the runtime of under 1.1 kB
-- 51 diagnostics with stable codes
+- 51 diagnostics, each with a code and a stable name
 - `@kirana-style/vite` for Vite 8, with hot updates
 - An adapter package for every other bundler, and one for Jest; see
   [bundlers](/docs/integrations/bundlers)
@@ -13703,8 +13737,10 @@ own test suite keeps 100 % line coverage. The [changelog](/changelog) lists ever
 
 - The `slide-in-from-start` and `-end` animations, and gradients (`bg-linear-*`
   and its stops), in the scales preset
-- A persistent cache on disk: deliberately not built, because the engine is
-  0.05 s of a 16 s build and a cache that skips it would save nothing
+- A persistent cache on disk: deliberately not built. On Vite and Rolldown a build
+  already compiles each module once and a dev server reuses an unchanged one from
+  memory, and every key a cache on disk has to get right is a way to serve stale
+  CSS
 
 ## Known rough edges
 
@@ -13764,9 +13800,9 @@ Until 1.0, releases come from the work below as it lands, each listed in the
   found most of the compiler's bugs.
 
 One thing in this milestone's scope is deliberately not built: a persistent cache
-on disk. The engine is 0.05 s of a 16 s build, so a cache that skips it saves
-nothing you could measure, and every key it has to get right is a way to serve
-stale CSS.
+on disk. On Vite and Rolldown a build already compiles each module once and a dev
+server reuses an unchanged one from memory, and every key a cache on disk has to
+get right is a way to serve stale CSS.
 
 ## M3: Developer experience
 
@@ -13910,8 +13946,10 @@ moved and what to do.
 
 - Removing or renaming an export, or changing what it returns.
 - Changing which style wins: the ladder, merge semantics, layer order.
-- Changing a diagnostic's meaning. (Codes and names are stable once released;
-  a code may gain a better message, never a different subject.)
+- Changing a diagnostic's meaning. (A name is stable once released; it may gain a
+  better message, never a different subject. Before 1.0 a code taken out of the
+  catalogue gives its number to the next one in its part; from 1.0 a code never
+  moves. Configure diagnostics by name.)
 - Changing generated class names in a way that breaks a shared page, other than
   through the configured prefix.
 
@@ -14332,7 +14370,7 @@ Every framework has a guide and a tested example; the
 
 | What runs it                                     | Detail                                                                                                                                                                |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Node.js ≥ 22.18, Bun, Deno                       | Any of them runs the compiler and the command line                                                                                                                    |
+| Node.js ≥ 22.18, Bun, Deno         | Any of them runs the compiler and the command line                                                                                                                    |
 | Native engine (Node-API)                         | A prebuilt package per platform on npm, eight in all, install-tested in CI                                                                     |
 | WASI fallback (WebContainers, no native addon)   | `@kirana-style/compiler-wasm32-wasi`, with byte-identical output                                                                                                      |
 | A browser page (playgrounds, editors on the web) | `@kirana-style/compiler-browser`: the WASI engine with an in-memory project and its language server, byte-identical in Chromium, and a production build's dense names |

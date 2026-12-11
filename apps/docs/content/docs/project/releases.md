@@ -35,8 +35,10 @@ moved and what to do.
 
 - Removing or renaming an export, or changing what it returns.
 - Changing which style wins: the ladder, merge semantics, layer order.
-- Changing a diagnostic's meaning. (Codes and names are stable once released;
-  a code may gain a better message, never a different subject.)
+- Changing a diagnostic's meaning. (A name is stable once released; it may gain a
+  better message, never a different subject. Before 1.0 a code taken out of the
+  catalogue gives its number to the next one in its part; from 1.0 a code never
+  moves. Configure diagnostics by name.)
 - Changing generated class names in a way that breaks a shared page, other than
   through the configured prefix.
 

@@ -121,10 +121,11 @@ sets none, chain them with
 
 ## Tokens nothing uses
 
-A production build writes a variable token's declaration only when something uses
-it. That means a rule that reads it, or the finished JavaScript still naming it, as
-`el.style.color = theme.text` does. A design system can define a hundred variable
-tokens, and a page that reads ten ships ten.
+A production build with Vite or Rolldown writes a variable token's declaration only
+when something uses it. That means a rule that reads it, or the finished
+JavaScript still naming it, as `el.style.color = theme.text` does. A design system
+can define a hundred variable tokens, and a page that reads ten ships ten. The
+other hosts, the development server and `kirana-style build` write them all.
 
 A token read by code the compiler never sees needs saying so. Examples: a plain
 script, a server-only template, a third party. Declare it `runtime: true`, for one

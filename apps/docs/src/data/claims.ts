@@ -101,7 +101,7 @@ export const FEATURES: WithIcon[] = [
   {
     icon: Alert02Icon,
     title: `${DIAGNOSTICS.length} diagnostics`,
-    text: "Stable codes and help text for the mistakes that used to be silent.",
+    text: "Codes, stable names and help text for the mistakes that used to be silent.",
     href: "/docs/tooling/diagnostics",
   },
   {

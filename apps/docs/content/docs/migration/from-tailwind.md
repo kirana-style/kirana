@@ -245,25 +245,25 @@ We ran the codemod over the whole Tailwind original (`packages/ui`, the shared
 shell, and the demo, blocks and examples applications) and compared the result
 with the original, element by element.
 
-| Step                            | Result                                                                                  |
-| ------------------------------- | --------------------------------------------------------------------------------------- |
-| The codemod, unedited           | 199 report items                                                                        |
-| Hand fixes                      | 38 patches, each resolving report items or a difference conformance found               |
-| Conformance, at rest            | **0 differences** on 1 + 64 + 124 routes, three widths, light and dark                  |
-| Conformance, interactive states | **0 differences**: dialogs, menus with a highlighted row, selects, tabs, hover, focus … |
+| Step                            | Result                                                                                        |
+| ------------------------------- | --------------------------------------------------------------------------------------------- |
+| The codemod, unedited           | {{fact:migrate-items}} report items                                                           |
+| Hand fixes                      | {{fact:migrate-fixes}} patches, each resolving report items or a difference conformance found |
+| Conformance, at rest            | **0 differences** on {{fact:migrate-routes-split}} routes, three widths, light and dark       |
+| Conformance, interactive states | **0 differences**: dialogs, menus with a highlighted row, selects, tabs, hover, focus …       |
 
 "Conformance" is the computed style of every `[data-slot]` element, including
 `::before` and `::after`, diffed against the Tailwind build. What it does not
 prove: right-to-left layouts, focus rings and states outside the harness's list,
 and elements without a `data-slot`. Check those by reading or by hand.
 
-The 199 items, by reason: 39 `!important` under a variant, 35 class strings built
-at runtime (they stay classes), 33 contextual targets under a condition, 20
-targets that are class names or siblings, 16 contextual rules the target
-outranks, 13 arbitrary selectors, 12 utilities the preset lacks (gradients,
-`container`, and a few misspelt classes that render nothing in Tailwind either),
-9 `dark:` values on non-colours, and 22 informational. Most need no change; the
-38 patches are the ones that did.
+The {{fact:migrate-items}} items, by reason: 39 `!important` under a variant, 35
+class strings built at runtime (they stay classes), 33 contextual targets under a
+condition, 20 targets that are class names or siblings, 16 contextual rules the
+target outranks, 13 arbitrary selectors, 12 utilities the preset lacks
+(gradients, `container`, and a few misspelt classes that render nothing in
+Tailwind either), 9 `dark:` values on non-colours, and 22 informational. Most need
+no change; the {{fact:migrate-fixes}} patches are the ones that did.
 
 ## Pitfalls we hit
 

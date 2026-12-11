@@ -2,16 +2,17 @@
 
 ## Summary
 
-With `names: "dense"`, a production build through the Vite or Rolldown host gives the condition and
-value hashes in every class name codes of one or two characters. The codes are assigned from the
-whole build:
+A production build through the Vite or Rolldown host gives the condition and value hashes in every
+class name codes of one or two characters. The codes are assigned from the whole build:
 
 - `k50-KFHz_D9ur` becomes `k50-b_a`;
 - the property code and the target segment stay, so the runtime merges exactly as before and no
   table ships;
 - only names the compiler wrote are renamed.
 
-It is opt-in (D-084).
+It is `names: "dense"`, the default of a production build since 2026-11-03 (D-084); `names: "hashed"`
+keeps the structured names, and so does a project with a class map. The other hosts always write the
+structured names.
 
 ## Context <!-- requirements and decisions implemented: KRN-CMP-006, D-037, D-084 -->
 
@@ -63,7 +64,30 @@ Dense names avoid both:
   (`stylesheet(true, dense)`). Its rules keep their order: the ladder's last tie-break uses the hashed
   name, and renaming happens after the stylesheet is written.
 - **Not with a class map.** The server-template helpers (D-069) carry their own copy of the merge
-  rules and read hashed names, so a dense build with `classes` configured fails at `buildStart`.
+  rules and read hashed names, so a project with `classes` configured builds hashed names by
+  default, and `names: "dense"` with it fails at `buildStart`.
+
+## Definitions
+
+Amended 2026-11-03 and 2026-12-09 (D-084).
+
+- **Codes.** Variable tokens (`--kv`), position-try fallbacks (`--kp`), keyframes (`kf`) and counter
+  styles (`kc`) get codes of 1–2 characters after the kind letter, one numbering per kind, in the
+  same order of use as class names.
+- **Given before any chunk is renamed**, with the class codes, to the definitions the stylesheet
+  names and those the modules' code names: transforms mark a definition name they write into code
+  (a token object's values, a keyframes name), as they mark class names. A chunk renames every
+  definition that has a code wherever it names it, and the finished stylesheet does too.
+- **Other files of the bundle.** One that names a coded definition in full is renamed with it: a
+  stylesheet named by its content takes a name of its new content, as Kirana's does; any other file
+  named by its content fails the build, which `runtime: true` on the token or `names: "hashed"`
+  resolves; one whose plugin chose its name keeps it.
+- **What keeps its name.** A token declared `runtime: true`, since code the compiler never sees
+  reads it; a definition once a chunk or a finished stylesheet has written it in full, so nothing
+  written earlier changes; relation markers, theme classes and view-transition classes.
+- **Before 2026-12-09** a definition any chunk named kept its name, which on the docs site was nearly
+  every token, since its theme object is read at runtime. Giving codes first took the docs site's
+  stylesheet from 24,089 to 23,667 bytes in gzip (−1.8 %) and 19,441 to 18,987 in brotli (−2.3 %).
 
 ## Rejected
 
