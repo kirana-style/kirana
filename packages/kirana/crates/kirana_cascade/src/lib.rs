@@ -401,7 +401,8 @@ pub fn normalize_text(text: &str) -> String {
     out
 }
 
-/// Problems no CSS value can have: unbalanced brackets, declaration separators, `!important`.
+/// Problems no CSS value can have: unbalanced brackets, a declaration separator outside brackets,
+/// `!important`.
 fn structural_problem(text: &str) -> Option<String> {
     let mut stack = Vec::new();
     let mut quote: Option<char> = None;
@@ -425,7 +426,8 @@ fn structural_problem(text: &str) -> Option<String> {
                     return Some(format!("unbalanced {character:?}"));
                 }
             }
-            ';' => return Some("a value cannot contain ';'".to_owned()),
+            // Inside brackets a semicolon belongs to the value: `if()` separates its branches with one.
+            ';' if stack.is_empty() => return Some("a value cannot contain ';'".to_owned()),
             _ => {}
         }
     }

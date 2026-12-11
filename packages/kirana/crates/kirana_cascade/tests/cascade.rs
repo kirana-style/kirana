@@ -162,11 +162,22 @@ fn rejections() {
     assert_eq!(invalid("a}"), "unbalanced '}'");
     assert_eq!(invalid("[a}"), "unbalanced '}'");
     assert_eq!(invalid("red; color: blue"), "a value cannot contain ';'");
+    assert_eq!(invalid("rgb(1 2 3); color: blue"), "a value cannot contain ';'");
     assert_eq!(invalid("\"abc"), "unterminated string");
     assert!(invalid("red !important").contains("!important"));
     // Brackets inside strings do not count.
     assert_eq!(expand("content", "\")(\""), ["content=\")(\""]);
     assert_eq!(expand("gridTemplateAreas", "'a b' 'c d'"), ["grid-template-areas='a b' 'c d'"]);
+}
+
+#[test]
+fn semicolons_inside_brackets_belong_to_the_value() {
+    // `if()` separates its branches with `;`; only a semicolon outside every bracket ends a declaration.
+    assert_eq!(expand("lineHeight", "if(style(--x: 1): 2; else: 3)"), ["line-height=if(style(--x: 1): 2; else: 3)"]);
+    assert_eq!(
+        expand("color", "if(media(width >= 40rem): red; else: blue)"),
+        ["color=if(media(width >= 40rem): red; else: blue)"]
+    );
 }
 
 #[test]

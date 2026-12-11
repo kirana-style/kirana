@@ -342,6 +342,9 @@ fn an_own_attribute_is_no_vocabulary_key() {
     assert!(!apart(&set(&[":hover", "[data-entering]"]), &own));
 }
 
+const DEFAULT_HELP: &str =
+    "the unconditional value's key is `base`; `:default` is the pseudo-class for a form's default control";
+
 /// A rejected condition key names its fix when one can be named: the nearest at-rule or
 /// pseudo-class, the colon a pseudo-class was written without, the selector without nested CSS's
 /// `&`; a key with nothing near says nothing.
@@ -364,6 +367,9 @@ fn a_rejected_condition_names_its_fix() {
             "& [data-open]",
             "write `[data-open]`: a condition key is the selector alone, without `&`, except under a `select` target",
         ),
+        // StyleX's `default` and Tailwind's `DEFAULT` are the unconditional value, not `:default`.
+        ("default", DEFAULT_HELP),
+        ("DEFAULT", DEFAULT_HELP),
     ] {
         assert!(parse_condition_key(key).is_err(), "{key}");
         assert_eq!(condition_help(key).as_deref(), Some(help), "{key}");
@@ -393,6 +399,7 @@ fn a_key_with_ampersand_under_a_target_is_the_elements_own_state() {
         ("&[data-open]:focus-visble", "did you mean `&:focus-visible`?"),
         ("& hovr", "did you mean `&:hover`?"),
         ("& :hover", "write `&:hover`, with no space after `&`"),
+        ("default", DEFAULT_HELP),
         ("&  [data-open]", "write `&[data-open]`, with no space after `&`"),
         (":hovr", "did you mean `:hover`?"),
     ] {

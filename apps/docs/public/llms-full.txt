@@ -1406,6 +1406,7 @@ an array do. A template literal works only without substitutions:
 | Negative       | `-mt-2`, `-inset-x-1`              | `calc(<value> * -1)`                             |
 | Number         | `w-50`, `z-1`, `duration-450`      | 50 × `0.25rem`, `1`, `450ms`                     |
 | Variable       | `w-(--sidebar-width)`              | `var(--sidebar-width)`                           |
+| Typed          | `text-(length:--size)`             | `var(--size)`, as a font size                    |
 | Colour + alpha | `bg-blue-600/50`                   | `color-mix(in oklab, <colour> 50%, transparent)` |
 | Fraction       | `w-1/2`                            | `calc(1/2 * 100%)`                               |
 
@@ -1424,6 +1425,17 @@ Tailwind infers its type:
 | `text-[#0af]`                                 | the colour          |
 | `bg-[url(/a.png)]`, `bg-[linear-gradient(…)]` | a background image  |
 | `bg-[var(--x)]`, any other bracketed value    | a background colour |
+
+A value can name its type instead, in parentheses or brackets, as Tailwind 4
+writes it: the rule whose properties take that type sets it.
+
+| Utility                                          | Sets               |
+| ------------------------------------------------ | ------------------ |
+| `text-(length:--size)`, `text-[length:var(--s)]` | the font size      |
+| `bg-(image:--hero)`, `bg-[url:var(--hero)]`      | a background image |
+| `font-(family-name:--brand)`                     | the font family    |
+
+A type no rule of the root takes (`w-(color:--x)`) is `unknown-utility`.
 
 `text-sm` also sets its line height, and a `leading-*` replaces it wherever that
 applies: `text-sm leading-relaxed` has one line height, and

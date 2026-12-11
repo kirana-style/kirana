@@ -639,6 +639,19 @@ fn a_bracketed_image_is_a_background_image() {
     assert!(source.contains(r#"backgroundColor: "var(--border)""#), "{source}");
 }
 
+/// Tailwind 4's `(type:--var)` is one value, its type picking the property it sets.
+#[test]
+fn a_value_that_names_its_type_is_one_value() {
+    let (source, report) = snippet(
+        "a.tsx",
+        "export const A = () => <p className=\"text-(length:--size) bg-(color:--brand) supports-(display:grid):p-2\" />\n",
+    );
+    assert!(report.is_empty(), "{report:#?}");
+    assert!(source.contains(r#"fontSize: "var(--size)""#), "{source}");
+    assert!(source.contains(r#"backgroundColor: "var(--brand)""#), "{source}");
+    assert!(source.contains(r#"padding: { "@supports (display:grid)": space[2] }"#), "{source}");
+}
+
 /// The style lowered for one element, by its key in `styles`.
 fn style_of<'s>(source: &'s str, key: &str) -> &'s str {
     let start = source.find(&format!("  {key}: css({{")).unwrap_or_else(|| panic!("{key}: {source}"));

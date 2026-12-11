@@ -12,6 +12,7 @@ kirana_config = { workspace = true }
 kirana_css_data = { workspace = true }
 kirana_diagnostics = { workspace = true }
 kirana_ir = { workspace = true }
+kirana_shared = { workspace = true }
 
 [lints]
 workspace = true
