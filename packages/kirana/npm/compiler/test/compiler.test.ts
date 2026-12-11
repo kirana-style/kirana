@@ -1,5 +1,11 @@
 import { spawn, spawnSync } from "node:child_process"
-import { existsSync, mkdtempSync, mkdirSync, writeFileSync } from "node:fs"
+import {
+  existsSync,
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
@@ -1153,6 +1159,13 @@ describe("kirana command", () => {
       )
     ).toBe(0)
     expect(output).toContain("✓ red")
+    // No path builds and analyzes the project root, as `check` checks it.
+    output = ""
+    expect(await main(["build", "--out", out], root, write)).toBe(0)
+    expect(readFileSync(out, "utf8")).toContain("color: black")
+    output = ""
+    expect(await main(["analyze"], root, write)).toBe(0)
+    expect(output).toMatch(/^1 module\(s\)/)
     output = ""
     expect(await main(["--version"], root, write)).toBe(0)
     expect(output).toContain("kirana")
@@ -1272,8 +1285,42 @@ describe("kirana command", () => {
     expect(
       await run("export", "apps/web/src", "--out", path.join(root, "out.json"))
     ).toBe(0)
-    // A path that does not exist is looked up from its parent, and the engine fails on it.
-    expect(await run("check", "apps/web/missing.tsx")).toBe(1)
+    // A path that does not exist is looked up from its parent, and the engine refuses it.
+    expect(await run("check", "apps/web/missing.tsx")).toBe(2)
+    expect(output).toMatch(
+      /\nkirana-style check: .*missing\.tsx does not exist\n$/
+    )
+    // Under JSON, a group that prints something else stops the run with what it printed.
+    expect(
+      await run("check", "packages/ui/src", "apps/web/scr", "--format", "json")
+    ).toBe(2)
+    expect(output).toMatch(
+      /^.*kirana\.config\.json: apps\/web\/scr: kirana-style check printed this instead of JSON:\nkirana-style check: .*scr does not exist\n$/
+    )
+    output = ""
+    const printsAnObject = {
+      runCli: () => [0, "{}"],
+    } as unknown as Parameters<typeof main>[3]
+    expect(
+      await main(
+        ["check", "packages/ui/src", "apps/web/src", "--format=json"],
+        root,
+        write,
+        printsAnObject
+      )
+    ).toBe(2)
+    expect(output).toBe(
+      "no kirana.config: packages/ui/src: kirana-style check printed this instead of JSON:\n{}"
+    )
+    // `--config` with no file is refused, whatever follows it.
+    for (const argv of [
+      ["--config"],
+      ["--config="],
+      ["--config", "--format", "json"],
+    ]) {
+      expect(await run("check", "packages/ui/src", ...argv)).toBe(2)
+      expect(output).toBe("kirana-style check: --config needs a file\n")
+    }
   })
 
   it("says which configuration failed to load, and why", async () => {
@@ -1318,6 +1365,65 @@ describe("kirana command", () => {
       } as unknown as Parameters<typeof main>[3])
     ).rejects.toThrow()
     expect(findConfigAbove(path.parse(root).root)).toBeUndefined()
+  })
+
+  it("keeps `check --format json` and `github` to their format when the configuration fails", async () => {
+    const root = project({
+      "package.json": '{"name":"workspace"}',
+      "apps/web/kirana.config.json": "{}",
+      "apps/web/src/a.tsx": INPUT,
+      "apps/typo/kirana.config.json": '{"diagnositcs":{}}',
+      "apps/typo/src/a.tsx": INPUT,
+      "apps/broken/kirana.config.ts": "export default {,}\n",
+      "apps/broken/src/a.tsx": INPUT,
+    })
+    let output = ""
+    const write = (text: string) => (output += text)
+    const run = async (...argv: string[]) => {
+      output = ""
+      return main(argv, root, write)
+    }
+    type Entry = { code: string; file: string; message: string }
+    // A configuration that loads and does not validate, in a group of its own: one array.
+    expect(
+      await run("check", "apps/web/src", "apps/typo/src", "--format", "json")
+    ).toBe(2)
+    const entries = JSON.parse(output) as Entry[]
+    expect(entries.map((entry) => entry.code)).toEqual(["KRN1601", "KRN1901"])
+    expect(entries[1]!.message).toContain("unknown field `diagnositcs`")
+    // A configuration file that does not load: the same entry, naming the file.
+    const broken = path.join("apps", "broken", "kirana.config.ts")
+    for (const paths of [
+      ["apps/broken/src"],
+      ["apps/web/src", "apps/broken/src"],
+    ]) {
+      expect(await run("check", ...paths, "--format", "json")).toBe(2)
+      const [entry, ...more] = JSON.parse(output) as Entry[]
+      expect([entry!.code, entry!.file, more.length]).toEqual([
+        "KRN1901",
+        broken,
+        0,
+      ])
+      expect(entry!.message).toMatch(/^loading .*kirana\.config\.ts: /)
+    }
+    expect(await run("check", "apps/broken/src", "--format", "github")).toBe(2)
+    expect(output).toMatch(
+      /^::error file=apps.broken.kirana\.config\.ts,title=KRN1901 invalid-config::loading [^\n]*\n$/
+    )
+    // Other commands, and the human format, print the failure as text.
+    expect(await run("check", "apps/broken/src")).toBe(2)
+    expect(output).toMatch(/^loading .*kirana\.config\.ts: /)
+    expect(
+      await run("trace", "apps/broken/src/a.tsx:2", "color", "--format", "json")
+    ).toBe(2)
+    expect(output).toMatch(/^loading .*kirana\.config\.ts: /)
+    // `--stats` under JSON goes to standard error: the output is the array alone.
+    expect(
+      await run("check", "apps/web/src", "--format", "json", "--stats")
+    ).toBe(0)
+    expect((JSON.parse(output) as Entry[]).map((entry) => entry.code)).toEqual([
+      "KRN1601",
+    ])
   })
 
   it("reads the package root's configuration from a folder of the package that has none", async () => {

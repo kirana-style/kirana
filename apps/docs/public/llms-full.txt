@@ -10908,7 +10908,9 @@ It walks the paths you give it, skipping `node_modules`, `dist`, dotfiles and
   that has one (`apps/web`, `packages/ui`), each read with its own.
 
 A check that finds no script or component to compile says so above its count,
-so a check of nothing never reads as a clean project. It compiles:
+so a check of nothing never reads as a clean project. A path that does not
+exist fails with exit code 2 and its name, so a misspelt `scr` never passes CI.
+It compiles:
 
 - each script as a module;
 - each Vue, Svelte and Astro component as the build does: every script block,
@@ -10960,7 +10962,10 @@ Each entry has these fields:
 | `message`              | What is wrong                                                                    |
 | `help`                 | What to do: for a misspelt property, condition or keyword, the nearest valid one |
 
-A diagnostic that belongs to no place in a file has no position fields.
+A diagnostic that belongs to no place in a file has no position fields. A
+configuration that does not validate, or a `kirana.config.*` that fails to load,
+is one `KRN1901` entry of the array, with exit code 2; `--format github` gives it
+as one annotation.
 
 `--format github` prints one GitHub Actions workflow command per diagnostic, which
 annotates the line in the pull request's diff: errors as errors, warnings as
@@ -10973,7 +10978,8 @@ configuration.
 
 `--stats` adds a line saying how much work the engine did: the modules it saw,
 those its prefilter rejected, those it parsed, and those it parsed only for their
-imports.
+imports. Under `--format json` the line goes to standard error, so the output
+stays one array.
 
 ```yaml
 # .github/workflows/ci.yml
@@ -11013,9 +11019,10 @@ kirana-style build src --out dist/kirana.css
 kirana-style build src --out dist/kirana.css --minify
 ```
 
-Useful when a bundler is not in the picture: a library build, a check in CI, or
-looking at the CSS for yourself. Applications normally let the
-[Vite plugin](/docs/integrations/vite) do this.
+With no paths it compiles the project root, as `check` does; a path that does
+not exist fails with exit code 2. Useful when a bundler is not in the picture: a
+library build, a check in CI, or looking at the CSS for yourself. Applications
+normally let the [Vite plugin](/docs/integrations/vite) do this.
 
 ## `kirana-style analyze`
 
@@ -11052,8 +11059,9 @@ bytes of their rules, and of the rules only they use, which is what deleting the
 would save), then values bridged to runtime, recipes resolved at runtime,
 themes and the tokens they override, relation reads no anchor proves, and tokens
 your project declares that nothing reads. `--json` prints all of it;
-`--html` writes one self-contained page, readable in light and dark. The exit
-code is the same as `check`'s.
+`--html` writes one self-contained page, readable in light and dark. With no
+paths it reads the project root, and a path that does not exist fails, as with
+`check`. The exit code is the same as `check`'s.
 
 ## `kirana-style export`
 
@@ -11130,7 +11138,8 @@ recipes that exist, by their real names), and what a design tool or a review nee
 to see what a change did to the system. Names, values and project-relative
 locations only, never source text; everything is sorted, so the file diffs cleanly
 when it is committed. `schema` changes only when a field does. The exit code is
-1 when the project has errors, as for `check`.
+1 when the project has errors, as for `check`, and 2 for a path that does not
+exist.
 
 A token's identity is what code writes (`color.brand`), and `package` names the
 package that declares it, left out for a file outside any package. Packages may
@@ -11296,6 +11305,7 @@ Nothing has to be parsed out of a line of text:
 | 1    | `doctor`: something failed; `init`: you said no                    |
 | 1    | `check --max-warnings n`: more than `n` warnings                   |
 | 2    | Bad configuration, one that fails to load, or a malformed argument |
+| 2    | A path that does not exist, or an option without its value         |
 
 `kirana-style ui` exits with its package's code, or 1 when the project does not
 have that package.

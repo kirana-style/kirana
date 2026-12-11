@@ -1244,6 +1244,17 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     expect(text).toMatch(
       /kirana-style check could not run on what was written \(above\)\n$/
     )
+    expect(text).not.toContain("found errors in what was written")
+    // A configuration file above the files written that does not load: the same, naming it.
+    const broken = project({}, [KIT], {
+      "src/kirana.config.ts": "export default {,}\n",
+    })
+    const loaded = await add(broken, "@acme/kit")
+    expect(loaded.code).toBe(1)
+    expect(loaded.text).toMatch(
+      /× KRN1901 invalid-config: loading .*kirana\.config\.ts: [^\n]*\n[\s\S]*kirana-style check could not run on what was written \(above\)\n$/
+    )
+    expect(loaded.text).not.toContain("found errors in what was written")
   })
 
   it("reads a dependency named in full, and an item asked for twice once", async () => {

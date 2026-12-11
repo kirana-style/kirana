@@ -110,7 +110,10 @@ text names a requirement or decision id of this specification. A test holds the 
 equal to the commands the CLI dispatches, so a new command cannot be left out of it. `check
 --format json` writes each diagnostic as `{ code, name, severity, file, span, message, help }`, and
 `line`, `column`, `endLine` and `endColumn` (1-based, in characters, as the terminal report counts
-them) for one with a span in a file.
+them) for one with a span in a file; its output is that array alone, a configuration that fails
+being a KRN1901 entry of it and `--stats` going to standard error. A path given to `check`, `build`,
+`analyze` or `export` that does not exist exits 2, naming it; `build` and `analyze` without paths
+read the project root, as `check` and `export` do.
 
 **KRN-DX-019** — `check`, `trace` and `export` MUST read, for each path, the nearest `kirana.config.*` above
 it, or the working directory's when there is none, and `--config <file>` MUST make every path read that

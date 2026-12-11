@@ -99,6 +99,14 @@ fn builds_checks_and_traces() {
     assert_eq!(code, 0, "{output}");
     assert!(fs::read_to_string(&out).unwrap().contains("color:black"));
     assert!(output.contains("0 diagnostic(s)"));
+    // No path builds the project root, as `check` checks it; a path that does not exist fails.
+    fs::remove_file(&out).unwrap();
+    let (code, output) = run(&["--config-json", &config, "build", "--out", &out]);
+    assert_eq!(code, 0, "{output}");
+    assert!(fs::read_to_string(&out).unwrap().contains("color: black"));
+    let missing = root.join("scr").to_string_lossy().into_owned();
+    let (code, output) = run(&["--config-json", &config, "build", &src, &missing, "--out", &out]);
+    assert_eq!((code, output), (2, format!("kirana-style build: {missing} does not exist\n")));
 
     let (code, output) = run(&["--config-json", &config, "check", &src, "--format", "json"]);
     assert_eq!((code, output.trim()), (0, "[]"));
@@ -265,6 +273,21 @@ fn rejects_bad_invocations() {
     let (code, output) = run(&["--config-json", r#"{"names":{"prefix":"X"}}"#, "check"]);
     assert_eq!(code, 2);
     assert!(output.contains("invalid-config"));
+    // A configuration that does not validate is a diagnostic in the format asked for.
+    let (code, output) = run(&["--config-json", r#"{"diagnositcs":{}}"#, "check", "--format", "json"]);
+    assert_eq!(code, 2);
+    let entries: serde_json::Value = serde_json::from_str(&output).unwrap();
+    assert_eq!((entries[0]["code"].as_str(), entries.as_array().unwrap().len()), (Some("KRN1901"), 1), "{output}");
+    let (code, output) = run(&["--config-json", r#"{"diagnositcs":{}}"#, "check", "--format", "github"]);
+    assert_eq!(code, 2);
+    assert!(output.starts_with("::error title=KRN1901 invalid-config::unknown field"), "{output}");
+    let (code, output) = run(&["--config-json", r#"{"diagnositcs":{}}"#, "analyze", "--json"]);
+    assert_eq!(code, 2);
+    assert!(output.contains("  × KRN1901 invalid-config: unknown field"), "other commands report it as text: {output}");
+    // An option that takes a value refuses to go without one.
+    let (code, output) = run(&["check", ".", "--config"]);
+    assert_eq!(code, 2);
+    assert!(output.contains("a value is required for '--config <FILE>'"), "{output}");
     // Without a root in the configuration, the working directory is the root.
     let (code, output) = run(&["check"]);
     assert_eq!(code, 0, "{output}");
@@ -593,6 +616,10 @@ fn check_without_a_path_checks_the_project_and_says_when_it_checked_nothing() {
     // JSON stays a list.
     let (_, output) = run(&["--config-json", &config, "check", "--format", "json"]);
     assert_eq!(output.trim(), "[]");
+    // A path that does not exist is a mistake, not an empty project: a misspelt folder fails CI.
+    let missing = empty.join("scr").to_string_lossy().into_owned();
+    let (code, output) = run(&["--config-json", &config, "check", &named, &missing, "--max-warnings", "0"]);
+    assert_eq!((code, output), (2, format!("kirana-style check: {missing} does not exist\n")));
     fs::remove_dir_all(root).unwrap();
     fs::remove_dir_all(empty).unwrap();
 }
@@ -619,6 +646,17 @@ fn check_reports_how_much_work_it_did() {
     let (code, output) = run(&["--config-json", &config, "check", &empty, "--stats"]);
     assert_eq!(code, 0, "{output}");
     assert!(output.contains("0 module(s) seen, 0 rejected by the prefilter (0.0 %)"), "{output}");
+
+    // Under `--format json` the output is the array alone, and the line goes to standard error.
+    let (code, output) = run(&["--config-json", &config, "check", &src, "--format", "json", "--stats"]);
+    assert_eq!(code, 0, "{output}");
+    assert_eq!(serde_json::from_str::<serde_json::Value>(&output).unwrap(), serde_json::json!([]));
+    let binary = std::process::Command::new(env!("CARGO_BIN_EXE_kirana-style"))
+        .args(["--config-json", &config, "check", &src, "--format", "json", "--stats"])
+        .output()
+        .unwrap();
+    assert_eq!(String::from_utf8_lossy(&binary.stdout).trim(), "[]");
+    assert!(String::from_utf8_lossy(&binary.stderr).starts_with("3 module(s) seen"), "{binary:?}");
     fs::remove_dir_all(root).unwrap();
 }
 
@@ -744,6 +782,12 @@ fn analyzes_a_project_as_a_summary_json_and_a_page() {
     assert!(output.starts_with("cannot write"));
     let (code, _) = run(&["--config-json", &config, "analyze", &src, "--json", "--html", "x.html"]);
     assert_eq!(code, 2, "--json and --html are one or the other");
+    // No path analyzes the project root; a path that does not exist fails.
+    let (_, json) = run(&["--config-json", &config, "analyze", "--json"]);
+    assert_eq!(serde_json::from_str::<serde_json::Value>(&json).unwrap()["modules"], 2, "{json}");
+    let missing = root.join("scr").to_string_lossy().into_owned();
+    let (code, output) = run(&["--config-json", &config, "analyze", &missing]);
+    assert_eq!((code, output), (2, format!("kirana-style analyze: {missing} does not exist\n")));
     fs::remove_dir_all(root).unwrap();
 }
 
@@ -860,6 +904,9 @@ fn exports_the_design_system() {
     let (code, output) = run(&["--config-json", &config, "export", "--out", &blocked]);
     assert_eq!(code, 1);
     assert!(output.starts_with("cannot write"));
+    let missing = root.join("scr").to_string_lossy().into_owned();
+    let (code, output) = run(&["--config-json", &config, "export", &missing]);
+    assert_eq!((code, output), (2, format!("kirana-style export: {missing} does not exist\n")));
     fs::remove_dir_all(root).unwrap();
 
     // A file that cannot be read exports nothing; the exit code says the project has an error.
