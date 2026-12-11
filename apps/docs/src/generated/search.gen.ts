@@ -5006,7 +5006,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "kirana-style check",
-    "text": "Report diagnostics without writing anything. It walks the paths you give it, skipping , , dotfiles and files. With none, it walks the project: the folder runs in, with the configuration there or the nearest one above it; at a workspace's root, which has no configuration of its own, each package that has one ( , ), each read with its own. A check that finds no script or component to compile says so above its count, so a check of nothing never reads as a clean project. It compiles: each script as a module; each Vue, Svelte and Astro component as the build does: every script block, the one the template sees with the template's ; each Angular component's script with its template's , written inline or in its own file. A component's diagnostics are reported in it, at their line, and a relation anchored or read only in a component counts. Human output is the report Oxlint prints: the code and the message, the lines around the mistake with it underlined, and the help line. In a terminal it is in colour; turns colour off, and turns it on where the output is not a terminal. prints the same diagnostics as one array, for an agent, an editor or a script. The exit code is 1 when anything is an e"
+    "text": "Report diagnostics without writing anything. It walks the paths you give it, skipping , , dotfiles and files. With none, it walks the project: the folder runs in, with the configuration there or the nearest one above it; at a workspace's root, which has no configuration of its own, each package that has one ( , ), each read with its own. A check that finds no script or component to compile says so above its count, so a check of nothing never reads as a clean project. A path that does not exist fails with exit code 2 and its name, so a misspelt never passes CI. It compiles: each script as a module; each Vue, Svelte and Astro component as the build does: every script block, the one the template sees with the template's ; each Angular component's script with its template's , written inline or in its own file. A component's diagnostics are reported in it, at their line, and a relation anchored or read only in a component counts. Human output is the report Oxlint prints: the code and the message, the lines around the mistake with it underlined, and the help line. In a terminal it is in colour; turns colour off, and turns it on where the output is not a terminal. prints the same diagnost"
   },
   {
     "id": "/docs/tooling/cli#which-configuration",
@@ -5022,7 +5022,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "kirana-style build",
-    "text": "Compile files and write the stylesheet. Useful when a bundler is not in the picture: a library build, a check in CI, or looking at the CSS for yourself. Applications normally let the Vite plugin do this."
+    "text": "Compile files and write the stylesheet. With no paths it compiles the project root, as does; a path that does not exist fails with exit code 2. Useful when a bundler is not in the picture: a library build, a check in CI, or looking at the CSS for yourself. Applications normally let the Vite plugin do this."
   },
   {
     "id": "/docs/tooling/cli#kirana-style-analyze",
@@ -5030,7 +5030,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "kirana-style analyze",
-    "text": "What the stylesheet holds, and why. That is this documentation site. The report goes on with the largest modules (the bytes of their rules, and of the rules only they use, which is what deleting them would save), then values bridged to runtime, recipes resolved at runtime, themes and the tokens they override, relation reads no anchor proves, and tokens your project declares that nothing reads. prints all of it; writes one self-contained page, readable in light and dark. The exit code is the same as 's."
+    "text": "What the stylesheet holds, and why. That is this documentation site. The report goes on with the largest modules (the bytes of their rules, and of the rules only they use, which is what deleting them would save), then values bridged to runtime, recipes resolved at runtime, themes and the tokens they override, relation reads no anchor proves, and tokens your project declares that nothing reads. prints all of it; writes one self-contained page, readable in light and dark. With no paths it reads the project root, and a path that does not exist fails, as with . The exit code is the same as 's."
   },
   {
     "id": "/docs/tooling/cli#kirana-style-export",
@@ -5038,7 +5038,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "kirana-style export",
-    "text": "The design system, as JSON: every token with its value (and both halves of a pair), each theme and the tokens it overrides, each recipe with its variant groups, options and defaults, every relation and where it is anchored and read, and the keyframes, , and names. Each comes with the file and line that declares it. It is what a coding agent should read before writing a style (the tokens and recipes that exist, by their real names), and what a design tool or a review needs to see what a change did to the system. Names, values and project-relative locations only, never source text; everything is sorted, so the file diffs cleanly when it is committed. changes only when a field does. The exit code is 1 when the project has errors, as for . A token's identity is what code writes ( ), and names the package that declares it, left out for a file outside any package. Packages may each declare a group of one name: their tokens compile apart, and tells them apart here. The compiler points such a pair out with an info, ."
+    "text": "The design system, as JSON: every token with its value (and both halves of a pair), each theme and the tokens it overrides, each recipe with its variant groups, options and defaults, every relation and where it is anchored and read, and the keyframes, , and names. Each comes with the file and line that declares it. It is what a coding agent should read before writing a style (the tokens and recipes that exist, by their real names), and what a design tool or a review needs to see what a change did to the system. Names, values and project-relative locations only, never source text; everything is sorted, so the file diffs cleanly when it is committed. changes only when a field does. The exit code is 1 when the project has errors, as for , and 2 for a path that does not exist. A token's identity is what code writes ( ), and names the package that declares it, left out for a file outside any package. Packages may each declare a group of one name: their tokens compile apart, and tells them apart here. The compiler points such a pair out with an info, ."
   },
   {
     "id": "/docs/tooling/cli#definitions",

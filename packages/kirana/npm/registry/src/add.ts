@@ -742,13 +742,13 @@ export async function checkWritten(
     root,
     (text) => (output += text)
   )
-  let diagnostics: Diagnostic[]
-  try {
-    diagnostics = parseDiagnostics(output)
-  } catch {
-    // Not the engine's answer: the configuration could not be loaded, and the message says why.
-    write(output)
-    write("kirana-style check could not run on what was written (above)\n")
+  // `check --format json` answers with the array even when the configuration fails to validate or
+  // to load: the configuration is to blame then, not the files written.
+  const diagnostics: Diagnostic[] = parseDiagnostics(output)
+  const config = diagnostics.filter(({ name }) => name === "invalid-config")
+  if (config.length > 0) {
+    for (const report of formatDiagnostics(config)) write(`\n${report}\n`)
+    write("\nkirana-style check could not run on what was written (above)\n")
     return false
   }
   const quiet = new Set(

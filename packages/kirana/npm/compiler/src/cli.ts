@@ -213,12 +213,9 @@ const VALUED = new Set([
 const PER_PATH = new Set(["check", "trace", "export"])
 
 /**
- * Runs a native command. `check`, `trace` and `export` read, for each path, the nearest
- * `kirana.config.*` above it, as TypeScript finds a `tsconfig.json`, so a command at a workspace
- * root reads each app's own; paths with no configuration above them read the working directory's.
- * `--config <file>` makes every path read that file. Paths that share a configuration run together;
- * when that is not the working directory's, or there are several, the human output names which
- * configuration each group read.
+ * Runs a native command as {@link runGroups} does. A configuration file that fails to load stops
+ * `check --format json` or `github` with the failure as a KRN1901 diagnostic in that format, so a
+ * tool reading the output still reads it; other commands and formats print it as text.
  */
 async function runGrouped(
   argv: readonly string[],
@@ -227,8 +224,76 @@ async function runGrouped(
   binding: NativeBinding,
   colour: boolean
 ): Promise<number> {
+  try {
+    return await runGroups(argv, cwd, write, binding, colour)
+  } catch (error) {
+    const format = argv[0] === "check" ? valueOf(argv, "--format") : undefined
+    if (
+      !(error instanceof ConfigLoadError) ||
+      (format !== "json" && format !== "github")
+    )
+      throw error
+    write(`${configFailure(error, format, cwd)}\n`)
+    return 2
+  }
+}
+
+/**
+ * A configuration that failed to load as `check` prints a diagnostic: one KRN1901 entry of the
+ * JSON array, or one GitHub workflow command, naming the file from `cwd`.
+ */
+function configFailure(
+  error: ConfigLoadError,
+  format: "json" | "github",
+  cwd: string
+): string {
+  const file = path.relative(cwd, error.file)
+  if (format === "json")
+    return JSON.stringify([
+      {
+        code: "KRN1901",
+        name: "invalid-config",
+        severity: "error",
+        file,
+        span: { start: 0, end: 0 },
+        message: error.message,
+        help: [],
+      },
+    ])
+  // A workflow command escapes `%` and line breaks, and in a property also `:` and `,`.
+  const data = (text: string) =>
+    text.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A")
+  const property = (text: string) =>
+    data(text).replaceAll(":", "%3A").replaceAll(",", "%2C")
+  return `::error file=${property(file)},title=KRN1901 invalid-config::${data(error.message)}`
+}
+
+/**
+ * Runs a native command. `check`, `trace` and `export` read, for each path, the nearest
+ * `kirana.config.*` above it, as TypeScript finds a `tsconfig.json`, so a command at a workspace
+ * root reads each app's own; paths with no configuration above them read the working directory's.
+ * `--config <file>` makes every path read that file. Paths that share a configuration run together;
+ * when that is not the working directory's, or there are several, the human output names which
+ * configuration each group read.
+ */
+async function runGroups(
+  argv: readonly string[],
+  cwd: string,
+  write: (text: string) => void,
+  binding: NativeBinding,
+  colour: boolean
+): Promise<number> {
   const [command = "", ...rest] = argv
   const forced = valueOf(rest, "--config")
+  // `--config` with no file after it would otherwise read each path's own configuration unasked.
+  if (
+    (forced === undefined && rest.includes("--config")) ||
+    forced === "" ||
+    forced?.startsWith("-")
+  ) {
+    write(`kirana-style ${command}: --config needs a file\n`)
+    return 2
+  }
   const args = withoutOption(rest, "--config")
   const run = (json: string, commandArgs: readonly string[]) =>
     binding.runCli(
@@ -283,7 +348,7 @@ async function runGrouped(
     )
     return 2
   }
-  const asJson = /--format(=|\s+)json/.test(args.join(" "))
+  const asJson = valueOf(args, "--format") === "json"
   const answers: unknown[] = []
   let code = 0
   for (const [file, indices] of groups) {
@@ -291,16 +356,23 @@ async function runGrouped(
       file === undefined ? own : await resolveConfigFile(file)
     const [status, output] = run(config, withPaths(args, paths, indices, cwd))
     code = Math.max(code, status)
+    const shown = indices.map((index) => paths[index]!.file).join(", ")
+    const source = file ?? own.file
+    const label = `${source === undefined ? "no kirana.config" : path.relative(cwd, source)}: ${shown}`
     if (asJson && groups.size > 1) {
-      answers.push(...(JSON.parse(output) as unknown[]))
+      const answer = parsedArray(output)
+      if (answer === undefined) {
+        // The arrays are printed as one, so a group that printed something else stops the run.
+        write(
+          `${label}: kirana-style ${command} printed this instead of JSON:\n${output}`
+        )
+        return Math.max(status, 2)
+      }
+      answers.push(...answer)
       continue
     }
     if (!asJson) {
-      const shown = indices.map((index) => paths[index]!.file).join(", ")
-      const source = file ?? own.file
-      write(
-        `${source === undefined ? "no kirana.config" : path.relative(cwd, source)}: ${shown}\n`
-      )
+      write(`${label}\n`)
     }
     write(output)
   }
@@ -331,6 +403,16 @@ function configuredBelow(root: string, depth = 4): string[] {
   }
   walk(root, depth)
   return found.sort()
+}
+
+/** `text` as the JSON array it should be, or undefined when it is not one. */
+function parsedArray(text: string): unknown[] | undefined {
+  try {
+    const value: unknown = JSON.parse(text)
+    return Array.isArray(value) ? value : undefined
+  } catch {
+    return undefined
+  }
 }
 
 function emit(

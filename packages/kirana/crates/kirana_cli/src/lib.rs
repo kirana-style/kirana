@@ -66,6 +66,7 @@ enum Command {
     },
     /// Compile files and directories and write the stylesheet.
     Build {
+        /// Files and directories to compile; the project root when none are given.
         paths: Vec<PathBuf>,
         /// Where to write the stylesheet.
         #[arg(long)]
@@ -86,6 +87,7 @@ enum Command {
     /// Atoms and reuse, bytes by layer and by module, runtime values and recipes, themes, unproven
     /// relation reads, tokens nothing reads.
     Analyze {
+        /// Files and directories to compile; the project root when none are given.
         paths: Vec<PathBuf>,
         /// Print JSON instead of the summary.
         #[arg(long, conflicts_with = "html")]
@@ -255,7 +257,12 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
     let project = match Project::new(&config.to_string(), Arc::new(OsFs)) {
         Ok(project) => project,
         Err(diagnostics) => {
-            print_diagnostics(out, &diagnostics, Format::Human, &[], colour);
+            // `check --format json` and `github` stay readable by the tool that asked for them.
+            let format = match cli.command {
+                Command::Check { format, .. } => format,
+                _ => Format::Human,
+            };
+            print_diagnostics(out, &diagnostics, format, &[], colour);
             return 2;
         }
     };
@@ -266,7 +273,13 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
         Command::Doctor { .. } => node_only(out, "doctor"),
         // The server owns stdin and stdout, and opens its own session; `out` stays empty.
         Command::Lsp => kirana_lsp::serve_stdio(&config.to_string(), None),
-        Command::Build { paths, out: target, minify } => {
+        Command::Build { mut paths, out: target, minify } => {
+            if let Some(code) = missing_path(out, "build", &paths) {
+                return code;
+            }
+            if paths.is_empty() {
+                paths.push(project.root().to_path_buf());
+            }
             let (mut diagnostics, mut sources) = project.compile_paths(&paths);
             // The class map compiles its modules first, so the stylesheet holds their atoms (D-069).
             let map = project.class_map();
@@ -295,6 +308,9 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
         Command::Check { mut paths, format, max_warnings, stats, .. } => {
             // No path checks the project, as `report` does: checking nothing would print what a clean
             // project prints.
+            if let Some(code) = missing_path(out, "check", &paths) {
+                return code;
+            }
             let given = !paths.is_empty();
             if !given {
                 paths.push(project.root().to_path_buf());
@@ -318,11 +334,16 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
                     f64::from(u32::try_from(work.prefiltered).unwrap_or(u32::MAX)) * 100.0
                         / f64::from(u32::try_from(work.seen).unwrap_or(u32::MAX))
                 };
-                let _ = writeln!(
-                    out,
+                let line = format!(
                     "{} module(s) seen, {} rejected by the prefilter ({share:.1} %), {} parsed, {} parsed for imports",
                     work.seen, work.prefiltered, work.parsed, work.resolved
                 );
+                // JSON is the array alone, so the line goes to standard error there.
+                if format == Format::Json {
+                    eprintln!("{line}");
+                } else {
+                    let _ = writeln!(out, "{line}");
+                }
             }
             let warnings = diagnostics.iter().filter(|diagnostic| diagnostic.severity == Severity::Warning).count();
             match max_warnings {
@@ -335,7 +356,13 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
                 _ => exit_code(&diagnostics),
             }
         }
-        Command::Analyze { paths, json, html } => {
+        Command::Analyze { mut paths, json, html } => {
+            if let Some(code) = missing_path(out, "analyze", &paths) {
+                return code;
+            }
+            if paths.is_empty() {
+                paths.push(project.root().to_path_buf());
+            }
             let (diagnostics, _) = project.compile_paths(&paths);
             let analysis = project.analyze(&diagnostics);
             if json {
@@ -355,6 +382,9 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
             exit_code(&diagnostics)
         }
         Command::Export { paths, out: target, definitions, .. } => {
+            if let Some(code) = missing_path(out, "export", &paths) {
+                return code;
+            }
             let (description, diagnostics) = project.export(&paths, definitions);
             let text = format!("{}\n", serde_json::to_string_pretty(&description).expect("serializable"));
             match target {
@@ -495,6 +525,14 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
             })
         }
     }
+}
+
+/// A path that does not exist is a malformed argument, exit 2: a misspelt `src` would otherwise
+/// compile nothing and pass. A path that exists and holds no source is not one.
+fn missing_path(out: &mut dyn Write, command: &str, paths: &[PathBuf]) -> Option<i32> {
+    let path = paths.iter().find(|path| !path.exists())?;
+    let _ = writeln!(out, "kirana-style {command}: {} does not exist", path.display());
+    Some(2)
 }
 
 /// A command the `kirana-style` package runs in Node.js ([`NODE_COMMANDS`]), reached through the
