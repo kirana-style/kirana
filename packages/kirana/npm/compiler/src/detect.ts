@@ -416,15 +416,16 @@ const EXACT: Record<PackageManager, string> = {
 }
 
 /**
- * The command that installs runtime and development dependencies; with `exact`, each is recorded
- * at the version it names (`kirana-style@0.3.3` as `0.3.3`, not `^0.3.3`).
+ * The commands that install runtime and development dependencies, each as the program and its
+ * arguments, run without a shell; with `exact`, each is recorded at the version it names
+ * (`kirana-style@0.3.3` as `0.3.3`, not `^0.3.3`).
  */
-export function installCommand(
+export function installArgs(
   manager: PackageManager,
   dependencies: readonly string[],
   development: readonly string[],
   { exact = false }: { exact?: boolean } = {}
-): string[] {
+): string[][] {
   const add = [
     manager === "npm" ? "install" : "add",
     ...(exact ? [EXACT[manager]] : []),
@@ -434,11 +435,27 @@ export function installCommand(
   const names = (list: readonly string[]) =>
     manager === "deno" ? list.map((name) => `npm:${name}`) : list
   return [
-    dependencies.length
-      ? [manager, ...add, ...names(dependencies)].join(" ")
-      : "",
-    development.length
-      ? [manager, ...add, dev, ...names(development)].join(" ")
-      : "",
-  ].filter(Boolean)
+    ...(dependencies.length ? [[manager, ...add, ...names(dependencies)]] : []),
+    ...(development.length
+      ? [[manager, ...add, dev, ...names(development)]]
+      : []),
+  ]
 }
+
+/** `installArgs` as the lines a user reads and could paste into a shell. */
+export const installCommand = (
+  ...args: Parameters<typeof installArgs>
+): string[] => installArgs(...args).map(commandLine)
+
+/**
+ * A program and its arguments as one line a POSIX shell reads back as the same words: a word with
+ * anything but plain characters is quoted, so `pkg@>=1 <2` stays one argument when pasted.
+ */
+export const commandLine = (words: readonly string[]): string =>
+  words
+    .map((word) =>
+      /^[\w@%+=:,./^~-]+$/.test(word)
+        ? word
+        : `'${word.replaceAll("'", "'\\''")}'`
+    )
+    .join(" ")

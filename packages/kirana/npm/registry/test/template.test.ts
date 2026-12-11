@@ -399,7 +399,7 @@ async function initIn(
       env: options.env ?? {},
       ...(options.fetch ? { fetch: options.fetch } : {}),
       load: (url) => import(url),
-      run: (command, where) => {
+      run: (words, where, command = words.join(" ")) => {
         ran.push([command, path.relative(cwd, where)])
         // The install writes the lockfile the package manager is then read from.
         if (command === "pnpm install") {

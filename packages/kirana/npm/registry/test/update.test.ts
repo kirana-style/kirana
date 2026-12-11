@@ -76,7 +76,7 @@ async function run(cwd: string, ...argv: string[]) {
   let text = ""
   const commands: string[] = []
   const code = await main(argv, cwd, (chunk) => void (text += chunk), {
-    run: (command) => (commands.push(command), 0),
+    run: (words) => (commands.push(words.join(" ")), 0),
   })
   return { code, text, commands }
 }
@@ -251,7 +251,10 @@ describe("KRN-DX-031 kirana-style ui update", () => {
     // Missing from the app: installed there, not in the package.
     let ran: [string, string][] = []
     const options = {
-      run: (command: string, where: string) => (ran.push([command, where]), 0),
+      run: (words: readonly string[], where: string) => (
+        ran.push([words.join(" "), where]),
+        0
+      ),
     }
     const update = () => main(["update", "--no-check"], app, () => {}, options)
     expect(await update()).toBe(0)
@@ -511,11 +514,11 @@ describe("kirana-style ui update runs the project's formatter on what it wrote",
       cwd,
       (chunk) => void (text += chunk),
       {
-        run: (command, where) => {
+        run: (words, where, command = words.join(" ")) => {
           ran.push(command)
           if (command.includes("prettier"))
-            for (const [, name] of command.matchAll(/"([^"]+)"/g)) {
-              const at = path.join(where, name!)
+            for (const name of words.filter((word) => /\.\w+$/.test(word))) {
+              const at = path.join(where, name)
               writeFileSync(at, readFileSync(at, "utf8").replaceAll("'", '"'))
             }
           return 0
@@ -547,7 +550,7 @@ describe("kirana-style ui update runs the project's formatter on what it wrote",
     const { code, text, ran } = await formatting(cwd, "--no-check")
     expect(code).toBe(0)
     expect(ran).toContain(
-      'npx prettier --write --ignore-unknown "src/lib/util/a.ts" "src/lib/util/c.ts"'
+      "npx prettier --write --ignore-unknown src/lib/util/a.ts src/lib/util/c.ts"
     )
     expect(text).toContain(
       "format: npx prettier --write --ignore-unknown on 2 file(s)\nkirana-style.lock.json: 1 item(s) recorded\n"

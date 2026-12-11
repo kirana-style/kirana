@@ -362,6 +362,201 @@ describe("KRN-DX-021 an item", () => {
   })
 })
 
+describe("an item's package names, ranges and paths, which reach a command line", () => {
+  const item = (
+    dependencies: Record<string, string>,
+    files: RegistryFile[] = []
+  ): Item => ({
+    name: "card",
+    type: "component",
+    version: "1.0.0",
+    dependencies,
+    files,
+  })
+  const problems = (document: Item) => check(document).problems
+
+  it("takes a name as npm takes a new one, and refuses any other, naming the character", () => {
+    const names = [
+      "react",
+      "@base-ui/react",
+      "@fontsource-variable/lora",
+      "react-aria-components",
+      "solid-sonner",
+      "@kirana-ui/react",
+      "date-fns",
+      "lodash.debounce",
+      "a_b~c",
+      "3d",
+      "x".repeat(214),
+    ]
+    expect(
+      problems(item(Object.fromEntries(names.map((name) => [name, "1.0.0"]))))
+    ).toEqual([])
+    for (const character of [
+      ";",
+      "$",
+      "`",
+      "'",
+      '"',
+      " ",
+      "&",
+      "|",
+      ">",
+      "(",
+      "\\",
+      "\n",
+      "A",
+    ])
+      expect(problems(item({ [`x${character}y`]: "1.0.0" }))).toEqual([
+        {
+          pointer: `/dependencies/x${character}y`,
+          message: `its name must not hold ${JSON.stringify(character)}`,
+        },
+      ])
+    // Characters it may hold, where it may not: a name starts with a letter or a digit, has one
+    // scope, and is at most 214 characters.
+    for (const name of [".x", "_x", "-x", "@x", "@a/b/c", "x".repeat(215), ""])
+      expect(problems(item({ [name]: "1.0.0" }))[0]!.message).toMatch(
+        /^its name must match \^/
+      )
+  })
+
+  it("takes the ranges registries write, and refuses a character a shell reads beyond the range operators", () => {
+    const ranges = [
+      "^1.9.0",
+      "1.0.0",
+      "0.1.0-beta.3",
+      "~1.2",
+      ">=1.2.0 <2",
+      "1.x || 2.x",
+      "*",
+      "latest",
+      "workspace:*",
+      "workspace:^",
+      "catalog:",
+      "catalog:solid2",
+      "npm:typescript@6.0.3",
+      "npm:@scope/name@^1",
+      "1.0.0+build.5",
+    ]
+    expect(
+      problems(
+        item(
+          Object.fromEntries(ranges.map((range, index) => [`p${index}`, range]))
+        )
+      )
+    ).toEqual([])
+    for (const character of [
+      "$",
+      "`",
+      ";",
+      "&",
+      '"',
+      "'",
+      "\\",
+      "(",
+      ")",
+      "!",
+      "%",
+      "#",
+      "\n",
+    ])
+      expect(problems(item({ x: `1.0.0${character}` }))).toEqual([
+        {
+          pointer: "/dependencies/x",
+          message: `must not hold ${JSON.stringify(character)}`,
+        },
+      ])
+    expect(problems(item({ x: "" }))[0]!.message).toMatch(/^must match /)
+  })
+
+  it("takes the paths of route folders, and refuses a character a shell reads, an option, and a way out", () => {
+    const paths = [
+      "button.tsx",
+      "kit/axes.ts",
+      "button/Button.vue",
+      "app/[slug]/page.tsx",
+      "app/[[...slug]]/page.tsx",
+      "app/(marketing)/layout.tsx",
+      "routes/(app)/[id]/+layout.ts",
+      "routes/+page.svelte",
+      "app/@modal/default.tsx",
+      "_components/a-b_c.d+e.ts",
+    ]
+    const at = (where: string, target?: string) =>
+      file(
+        where,
+        target === undefined ? "ui" : "file",
+        "x",
+        target === undefined ? {} : { target }
+      )
+    expect(
+      problems(
+        item(
+          {},
+          paths.map((where) => at(where))
+        )
+      )
+    ).toEqual([])
+    expect(
+      problems(
+        item(
+          {},
+          paths.map((where) => at("x.ts", where))
+        )
+      )
+    ).toEqual([])
+    for (const character of [
+      "$",
+      "`",
+      '"',
+      "'",
+      ";",
+      " ",
+      "&",
+      "|",
+      "<",
+      "\\",
+      "*",
+      "?",
+      "{",
+      "%",
+      "!",
+      "=",
+      "~",
+      "#",
+      "\n",
+    ]) {
+      expect(problems(item({}, [at(`a${character}b.ts`)]))).toEqual([
+        {
+          pointer: "/files/0/path",
+          message: `must not hold ${JSON.stringify(character)}`,
+        },
+      ])
+      expect(problems(item({}, [at("x.ts", `src/a${character}b.ts`)]))).toEqual(
+        [
+          {
+            pointer: "/files/0/target",
+            message: `must not hold ${JSON.stringify(character)}`,
+          },
+        ]
+      )
+    }
+    for (const where of [
+      "-x.ts",
+      "--plugin",
+      "/etc/x",
+      "../x",
+      "a/../../x",
+      "a/..",
+    ])
+      expect(problems(item({}, [at(where)]))[0]).toMatchObject({
+        pointer: "/files/0/path",
+        message: expect.stringMatching(/^must match \^/),
+      })
+  })
+})
+
 describe("an item's icon placeholders", () => {
   const spread =
     'import { IconPlaceholder } from "@/registry/lib/icons/icon-placeholder"\nexport const M = () => <IconPlaceholder {...item.icon} />\n'

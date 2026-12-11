@@ -16,6 +16,7 @@ export type Schema = {
   type?: "object" | "array" | "string" | "integer" | "boolean"
   properties?: Record<string, Schema>
   patternProperties?: Record<string, Schema>
+  propertyNames?: Schema
   additionalProperties?: false | Schema
   required?: readonly string[]
   /** Each property's companions: when it is present, they must be too. */
@@ -35,8 +36,35 @@ const BASE = "https://kirana.style/schema"
 
 /** A lower-case, hyphenated name: an item's, a base's, a namespace's after its `@`. */
 const NAME = "[a-z0-9]+(-[a-z0-9]+)*"
-/** A path inside the project: relative, and never above where it starts. */
-const RELATIVE_PATH = "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+$"
+/**
+ * A path inside the project: relative, never above where it starts, and not read as an option
+ * (`-`), in characters no shell expands, with the brackets and parentheses of route folders
+ * (`[slug]`, `(group)`) and SvelteKit's `+page`. `ui add` passes it to the project's formatter.
+ */
+const RELATIVE_PATH =
+  "^(?![/-])(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9@._+()\\[\\]/-]+$"
+/**
+ * An npm package's name as npm takes a new one (validate-npm-package-name): an optional scope, lower
+ * case, at most 214 characters, starting with a letter or a digit.
+ */
+const PACKAGE_NAME =
+  "^(?=.{1,214}$)(@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*$"
+/**
+ * A version range: a semver range (`^1.2.0`, `>=1 <2 || 3.x`), a tag, or a protocol's
+ * (`workspace:*`, `catalog:`, `npm:other@^1`), with no character a shell reads but the range
+ * operators, which `ui add` passes as one argument.
+ */
+const RANGE = "^[A-Za-z0-9.+^~*:@/<>=| -]+$"
+
+/**
+ * The characters each pattern above is built of: a value that fails one is told the first
+ * character it holds outside them (`validate.ts`).
+ */
+export const CHARACTERS: ReadonlyMap<string, RegExp> = new Map([
+  [RELATIVE_PATH, /[A-Za-z0-9@._+()[\]/-]/],
+  [PACKAGE_NAME, /[a-z0-9@/._~-]/],
+  [RANGE, /[A-Za-z0-9.+^~*:@/<>=| -]/],
+])
 
 /** The frameworks an item can carry markup for. */
 export const FRAMEWORKS = [
@@ -125,10 +153,8 @@ const definitions: Record<string, Schema> = {
     type: "object",
     description:
       "npm packages, by name, and the version ranges the item was built with.",
-    patternProperties: {
-      "^(@[^/\\s]+/)?[^/\\s]+$": { type: "string", minLength: 1 },
-    },
-    additionalProperties: false,
+    propertyNames: { pattern: PACKAGE_NAME },
+    additionalProperties: { type: "string", pattern: RANGE },
   },
   file: {
     type: "object",

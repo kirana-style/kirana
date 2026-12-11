@@ -869,7 +869,9 @@ function hostDrawn(
     ...(NAMED_ATTRIBUTES.some(sets) ? [] : [["aria-hidden", "true"] as const]),
   ]
     .filter(([name]) => name !== "xmlns" && !sets(name))
-    .map(([name, value]) => `${keyOf(name)}: "${value}"`)
+    // A value as a string literal: the icon's data comes over the network, and a backslash in it
+    // must not end the string early.
+    .map(([name, value]) => `${keyOf(name)}: ${JSON.stringify(value)}`)
   const kept = entries.flatMap((entry) =>
     entry.key === "iconPlaceholder"
       ? attributes

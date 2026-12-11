@@ -6,12 +6,14 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs"
+import type { spawnSync } from "node:child_process"
 import { tmpdir } from "node:os"
 import path from "node:path"
+import { pathToFileURL } from "node:url"
 
-import { afterAll, describe, expect, it } from "vite-plus/test"
+import { afterAll, describe, expect, it, vi } from "vite-plus/test"
 
-import { runInShell } from "../src/add.ts"
+import { cmdWord, runProgram } from "../src/add.ts"
 import { buildRegistry } from "../src/build.ts"
 import { check, hashOf } from "../src/check.ts"
 import { main } from "../src/index.ts"
@@ -133,7 +135,7 @@ async function add(cwd: string, ...argv: string[]) {
     cwd,
     (chunk) => void (text += chunk),
     {
-      run: (command, where) => (
+      run: (words, where, command = words.join(" ")) => (
         commands.push(command),
         ran.push([command, where]),
         0
@@ -170,12 +172,12 @@ describe("the project's formatter, run on what was written", () => {
       cwd,
       (chunk) => void (text += chunk),
       {
-        run: (command, where) => {
+        run: (words, where, command = words.join(" ")) => {
           ran.push([command, where])
           if (!/prettier|format/.test(command)) return 0
-          for (const [, name] of command.matchAll(/"([^"]+)"/g)) {
-            const at = path.join(where, name!)
-            writeFileSync(at, format(name!, readFileSync(at, "utf8")))
+          for (const name of words.filter((word) => /\.\w+$/.test(word))) {
+            const at = path.join(where, name)
+            writeFileSync(at, format(name, readFileSync(at, "utf8")))
           }
           return status
         },
@@ -196,7 +198,7 @@ describe("the project's formatter, run on what was written", () => {
     expect(code).toBe(0)
     const command = ran.find(([run]) => run.includes("prettier"))!
     expect(command).toEqual([
-      'npx prettier --write --ignore-unknown "src/lib/kit/axes.ts" "app/globals.css" "src/lib/sx.ts" "src/components/ui/button.styles.ts" "src/components/ui/button.tsx"',
+      "npx prettier --write --ignore-unknown src/lib/kit/axes.ts app/globals.css src/lib/sx.ts src/components/ui/button.styles.ts src/components/ui/button.tsx",
       cwd,
     ])
     const at = lines.indexOf(
@@ -274,7 +276,7 @@ describe("the project's formatter, run on what was written", () => {
         manager,
         listed,
         packageJson: scripts === undefined ? {} : { scripts },
-      })?.command
+      })?.command.join(" ")
     expect(of("pnpm", {}, { format: "x" })).toBe("pnpm run format")
     expect(of("deno", {}, { format: "x" })).toBe("deno task format")
     // The formatter it lists comes before its script.
@@ -352,7 +354,7 @@ describe("the formatter the workspace's root lists", () => {
       "\nformat: bunx vp fmt --no-error-on-unmatched-pattern on 5 file(s)\n"
     )
     expect(ran).toContainEqual([
-      'bunx vp fmt --no-error-on-unmatched-pattern "packages/ui/src/lib/kit/axes.ts" "packages/ui/app/globals.css" "packages/ui/src/lib/sx.ts" "packages/ui/src/components/button.styles.ts" "packages/ui/src/components/button.tsx"',
+      "bunx vp fmt --no-error-on-unmatched-pattern packages/ui/src/lib/kit/axes.ts packages/ui/app/globals.css packages/ui/src/lib/sx.ts packages/ui/src/components/button.styles.ts packages/ui/src/components/button.tsx",
       top,
     ])
   })
@@ -969,7 +971,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
       angular,
       (chunk) => void (text += chunk),
       {
-        run: (command) => (commands.push(command), 0),
+        run: (words) => (commands.push(words.join(" ")), 0),
         fetch: (async (input: string | URL | Request) => {
           seen.push(String(input))
           const body = served[String(input)]
@@ -1610,9 +1612,118 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     expect(commands).toEqual(["npm install clsx@^2.1.1 solid-sonner@0.3.3"])
   })
 
-  it("runs the package manager in a shell, a signal as a failure", () => {
-    expect(runInShell("exit 3", root)).toBe(3)
-    expect(runInShell("kill -9 $$", root)).toBe(1)
+  it("runs the package manager without a shell, a signal or a missing program as a failure", () => {
+    const node = process.execPath
+    expect(runProgram([node, "-e", "process.exit(3)"], root)).toBe(3)
+    expect(
+      runProgram([node, "-e", "process.kill(process.pid, 'SIGKILL')"], root)
+    ).toBe(1)
+    const said: string[] = []
+    const stderr = vi
+      .spyOn(process.stderr, "write")
+      .mockImplementation((text) => (said.push(String(text)), true))
+    expect(runProgram(["kirana-no-such-program"], root)).toBe(1)
+    stderr.mockRestore()
+    expect(said.join("")).toMatch(/^kirana-no-such-program: .*ENOENT/)
+  })
+
+  it("passes a name or a path as one argument, which no shell reads", () => {
+    const at = mkdtempSync(path.join(root, "argv-"))
+    const proof = path.join(at, "proof")
+    const hostile = `x$(touch ${proof})\`touch ${proof}\`;touch ${proof}`
+    const received = path.join(at, "received.json")
+    const script = `require("fs").writeFileSync(${JSON.stringify(received)}, JSON.stringify(process.argv.slice(1)))`
+    expect(runProgram([process.execPath, "-e", script, hostile], at)).toBe(0)
+    expect(JSON.parse(readFileSync(received, "utf8"))).toEqual([hostile])
+    expect(existsSync(proof)).toBe(false)
+  })
+
+  it("runs a .cmd shim on Windows through cmd.exe, each argument quoted and escaped", () => {
+    const calls: unknown[][] = []
+    const spawn = ((...args: unknown[]) => (
+      calls.push(args),
+      { status: 0 }
+    )) as unknown as typeof spawnSync
+    const command = ["npm", "install", "@base-ui/react@^1.9.0", "a@>=1 <2 || 3"]
+    expect(runProgram(command, root, "win32", spawn)).toBe(0)
+    expect(calls).toEqual([
+      [
+        'npm ^"install^" ^"@base-ui/react@^^1.9.0^" ^"a@^>=1^ ^<2^ ^|^|^ 3^"',
+        { cwd: root, shell: true, stdio: "inherit" },
+      ],
+    ])
+    expect(runProgram(["npm"], root, "linux", spawn)).toBe(0)
+    expect(calls[1]).toEqual(["npm", [], { cwd: root, stdio: "inherit" }])
+  })
+
+  it("writes a word for cmd.exe as the program's parser reads it back", () => {
+    expect(cmdWord("plain")).toBe('^"plain^"')
+    // A quote is escaped for the program, the backslashes before it doubled; so are the ones
+    // before the closing quote, and no others.
+    expect(cmdWord('a\\"b')).toBe('^"a\\\\\\^"b^"')
+    expect(cmdWord("a\\b\\")).toBe('^"a\\b\\\\^"')
+    expect(cmdWord("%PATH%!x!&(y)")).toBe('^"^%PATH^%^!x^!^&^(y^)^"')
+  })
+
+  it("refuses an item whose package name, range or path holds a character a shell reads, before anything runs", async () => {
+    const card = (
+      dependencies: Record<string, string>,
+      where = "card.tsx"
+    ): Item => ({
+      name: "card",
+      type: "component",
+      version: "1.0.0",
+      dependencies,
+      files: [file(where, "ui", "export const Card = 1\n")],
+    })
+    const refused = async (item: Item) => {
+      const cwd = project({ base: "base" }, [item])
+      const result = await add(cwd, "@acme/card", "--no-check")
+      expect(result).toMatchObject({ code: 1, commands: [] })
+      expect(existsSync(path.join(cwd, "src/components/ui"))).toBe(false)
+      return result.text.replace(`${pathToFileURL(cwd).href}/`, "")
+    }
+    expect(await refused(card({ "x$(touch proof)": "1.0.0" }))).toBe(
+      'acme/card.json: /dependencies/x$(touch proof) its name must not hold "$"\n'
+    )
+    expect(await refused(card({ "left-pad": "1.0.0; touch proof" }))).toBe(
+      'acme/card.json: /dependencies/left-pad must not hold ";"\n'
+    )
+    expect(await refused(card({}, "card-`touch proof`.tsx"))).toBe(
+      'acme/card.json: /files/0/path must not hold "`"\n'
+    )
+  })
+
+  it("installs a range with spaces and operators as one argument, and prints it quoted", async () => {
+    const item: Item = {
+      name: "card",
+      type: "component",
+      version: "1.0.0",
+      dependencies: {
+        "left-pad": ">=1.2.0 <2",
+        "@scope/x.y_z": "npm:other@^1",
+      },
+      files: [file("(group)/[slug]/+page.tsx", "ui", "export {}\n")],
+    }
+    const cwd = project({ base: "base" }, [item])
+    let text = ""
+    const ran: (readonly string[])[] = []
+    const code = await main(
+      ["add", "@acme/card", "--no-check"],
+      cwd,
+      (chunk) => void (text += chunk),
+      { run: (words) => (ran.push(words), 0) }
+    )
+    expect(code).toBe(0)
+    expect(ran).toEqual([
+      ["npm", "install", "@scope/x.y_z@npm:other@^1", "left-pad@>=1.2.0 <2"],
+    ])
+    expect(text).toContain(
+      "\npackages: npm install @scope/x.y_z@npm:other@^1 'left-pad@>=1.2.0 <2'\n"
+    )
+    expect(
+      existsSync(path.join(cwd, "src/components/ui/(group)/[slug]/+page.tsx"))
+    ).toBe(true)
   })
 
   it("keeps the files when a package fails to install, and says the lockfile is not written", async () => {

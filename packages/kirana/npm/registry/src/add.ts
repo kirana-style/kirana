@@ -10,8 +10,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
 import {
+  commandLine,
   formatDiagnostics,
-  installCommand,
+  installArgs,
   main as kirana,
   parseDiagnostics,
 } from "@kirana-style/compiler"
@@ -567,8 +568,8 @@ export function splitPackages(
   }
 }
 
-/** Install commands: the project's, and the app's in a workspace. */
-export type Commands = { own: string[]; app: string[] }
+/** Install commands, each a program and its arguments: the project's, and the app's in a workspace. */
+export type Commands = { own: string[][]; app: string[][] }
 
 /** The install commands of `splitPackages`' two lists, each with its project's package manager. */
 export function packageCommands(
@@ -579,8 +580,8 @@ export function packageCommands(
 ): Commands {
   const packages = splitPackages(planned, project, placed, app)
   return {
-    own: installCommand(project.manager, packages.own, []),
-    app: installCommand(app.manager, packages.app, []),
+    own: installArgs(project.manager, packages.own, []),
+    app: installArgs(app.manager, packages.app, []),
   }
 }
 
@@ -589,8 +590,10 @@ export function writeCommands(
   commands: Commands,
   write: (text: string) => void
 ): void {
-  for (const command of commands.own) write(`packages: ${command}\n`)
-  for (const command of commands.app) write(`packages: app: ${command}\n`)
+  for (const command of commands.own)
+    write(`packages: ${commandLine(command)}\n`)
+  for (const command of commands.app)
+    write(`packages: app: ${commandLine(command)}\n`)
 }
 
 /** `installPackages` in the project with its commands, then in the app with the app's, if any. */
@@ -608,12 +611,46 @@ export function installBoth(
   )
 }
 
-/** The package manager's command in a shell, its output shown; a signal counts as a failure. */
-export const runInShell: Run = (command, cwd) =>
-  spawnSync(command, { cwd, shell: true, stdio: "inherit" }).status ?? 1
+/**
+ * A word as cmd.exe passes it on unchanged, as cross-spawn writes one: quoted for the program's own
+ * reading of its command line (a backslash doubled before a quote), then every character cmd reads
+ * specially escaped with `^`. The quotes keep it whole through a `.cmd` shim's `%*` as well; what
+ * no escape keeps whole there (`"`, `%`, `!`) an item cannot hold (`schema.ts`).
+ */
+export const cmdWord = (word: string): string =>
+  `"${word.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, "$1$1")}"`.replace(
+    /[()[\]%!^"`<>&|;, *?]/g,
+    "^$&"
+  )
 
-/** How the commands run package managers: the tests' `run`, else a shell. */
-export const runOf = (options: Options): Run => options.run ?? runInShell
+/**
+ * Runs a program with its arguments, its output shown; a signal or a program that cannot start
+ * counts as a failure. No shell reads the arguments, which hold names and paths from a registry.
+ * On Windows the package managers are `.cmd` shims, which Node starts only through cmd.exe
+ * (CVE-2024-27980): there each argument is escaped for it (`cmdWord`).
+ */
+export function runProgram(
+  command: readonly string[],
+  cwd: string,
+  platform: NodeJS.Platform = process.platform,
+  spawn: typeof spawnSync = spawnSync
+): number {
+  const [program, ...args] = command as [string, ...string[]]
+  const result =
+    platform === "win32"
+      ? spawn([program, ...args.map(cmdWord)].join(" "), {
+          cwd,
+          shell: true,
+          stdio: "inherit",
+        })
+      : spawn(program, args, { cwd, stdio: "inherit" })
+  if (result.error)
+    process.stderr.write(`${program}: ${result.error.message}\n`)
+  return result.status ?? 1
+}
+
+/** How the commands run package managers: the tests' `run`, else `runProgram`. */
+export const runOf = (options: Options): Run => options.run ?? runProgram
 
 /**
  * `add <item…>`: plans, refuses or writes, installs packages, records the lockfile. Exit 1 when an
@@ -888,28 +925,30 @@ export function formatWritten(
   const { command, files: takesFiles, installed } = formatterOf(project)!
   if (!installed) {
     write(
-      `format: ${command} lays out what was written as the project's formatter does; ui add keeps a file that differs only in formatting\n`
+      `format: ${commandLine(command)} lays out what was written as the project's formatter does; ui add keeps a file that differs only in formatting\n`
     )
     return
   }
-  write(
-    `format: ${command}${takesFiles ? ` on ${files.length} file(s)` : ""}\n`
-  )
+  const line = commandLine(command)
+  write(`format: ${line}${takesFiles ? ` on ${files.length} file(s)` : ""}\n`)
   const run = runOf(options)
-  const relative = files.map(
-    (file) => `"${path.relative(project.root, file).split(path.sep).join("/")}"`
+  const relative = files.map((file) =>
+    path.relative(project.root, file).split(path.sep).join("/")
   )
   const batches = takesFiles
     ? Array.from(
         { length: Math.ceil(relative.length / FILES_PER_COMMAND) },
-        (_, index) =>
-          `${command} ${relative
-            .slice(index * FILES_PER_COMMAND, (index + 1) * FILES_PER_COMMAND)
-            .join(" ")}`
+        (_, index) => [
+          ...command,
+          ...relative.slice(
+            index * FILES_PER_COMMAND,
+            (index + 1) * FILES_PER_COMMAND
+          ),
+        ]
       )
     : [command]
   if (!batches.every((batch) => run(batch, project.root) === 0))
-    write(`format: ${command} failed: the files stay as they were written\n`)
+    write(`format: ${line} failed: the files stay as they were written\n`)
   for (const file of written) {
     const now = readFileSync(file.destination, "utf8")
     if (now !== file.content && sameCode(file.relative, file.content, now))
@@ -961,22 +1000,24 @@ export function writePlaced(placed: readonly Placed[]): void {
  * missing; false, said, when one fails, since the lockfile is then not written.
  */
 export function installPackages(
-  commands: readonly string[],
+  commands: readonly (readonly string[])[],
   project: Project,
   write: (text: string) => void,
   options: Options
 ): boolean {
   const run = runOf(options)
-  const ran = (command: string) => {
+  const ran = (command: readonly string[]) => {
     if (run(command, project.root) === 0) return true
-    write(`${command} failed: the files are written, the lockfile is not\n`)
+    write(
+      `${commandLine(command)} failed: the files are written, the lockfile is not\n`
+    )
     return false
   }
   if (!commands.every(ran)) return false
   // Once the packages are in, which may have removed the tsconfig the generator writes.
   const generate = generateCommand(project.root, project.manager)
   if (generate === undefined) return true
-  write(`packages: ${generate}\n`)
+  write(`packages: ${commandLine(generate)}\n`)
   return ran(generate)
 }
 

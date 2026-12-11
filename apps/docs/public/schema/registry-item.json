@@ -343,13 +343,13 @@
     "packages": {
       "type": "object",
       "description": "npm packages, by name, and the version ranges the item was built with.",
-      "patternProperties": {
-        "^(@[^/\\s]+/)?[^/\\s]+$": {
-          "type": "string",
-          "minLength": 1
-        }
+      "propertyNames": {
+        "pattern": "^(?=.{1,214}$)(@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*$"
       },
-      "additionalProperties": false
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9.+^~*:@/<>=| -]+$"
+      }
     },
     "file": {
       "type": "object",
@@ -363,7 +363,7 @@
         "path": {
           "type": "string",
           "description": "Relative to the place `type` names: `button.tsx` under the `ui` alias.",
-          "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+$"
+          "pattern": "^(?![/-])(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9@._+()\\[\\]/-]+$"
         },
         "type": {
           "type": "string",
@@ -379,7 +379,7 @@
         "target": {
           "type": "string",
           "description": "A `file`'s place in the project, relative to its root.",
-          "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+$"
+          "pattern": "^(?![/-])(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9@._+()\\[\\]/-]+$"
         },
         "content": {
           "type": "string"

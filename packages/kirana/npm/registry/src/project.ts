@@ -71,28 +71,37 @@ export function readProject(root: string): Project {
  * Formatters a project may list, first found first: the package, its binary, and how it writes the
  * files it is given in place, quietly passing over one it cannot format or ignores.
  */
-const FORMATTERS: [string, string, string][] = [
-  ["vite-plus", "vp", "fmt --no-error-on-unmatched-pattern"],
+const FORMATTERS: [string, string, string[]][] = [
+  ["vite-plus", "vp", ["fmt", "--no-error-on-unmatched-pattern"]],
   [
     "@biomejs/biome",
     "biome",
-    "format --write --no-errors-on-unmatched --files-ignore-unknown=true",
+    [
+      "format",
+      "--write",
+      "--no-errors-on-unmatched",
+      "--files-ignore-unknown=true",
+    ],
   ],
-  ["oxfmt", "oxfmt", "--no-error-on-unmatched-pattern"],
-  ["prettier", "prettier", "--write --ignore-unknown"],
+  ["oxfmt", "oxfmt", ["--no-error-on-unmatched-pattern"]],
+  ["prettier", "prettier", ["--write", "--ignore-unknown"]],
 ]
 
 /** The formatters' packages, in the order they are looked for. */
 export const FORMATTER_NAMES = FORMATTERS.map(([name]) => name)
 
 /** How each package manager runs a binary the project installed. */
-const EXEC: Record<PackageManager, string> = {
-  npm: "npx ",
-  pnpm: "pnpm exec ",
-  yarn: "yarn ",
-  bun: "bunx ",
-  deno: "deno run -A npm:",
+const EXEC: Record<PackageManager, (binary: string) => string[]> = {
+  npm: (binary) => ["npx", binary],
+  pnpm: (binary) => ["pnpm", "exec", binary],
+  yarn: (binary) => ["yarn", binary],
+  bun: (binary) => ["bunx", binary],
+  deno: (binary) => ["deno", "run", "-A", `npm:${binary}`],
 }
+
+/** How a package manager runs one of the project's scripts. */
+const script = (manager: PackageManager, name: string) =>
+  manager === "deno" ? ["deno", "task", name] : [manager, "run", name]
 
 /** Whether `name` is installed where `root` resolves packages: in a `node_modules` at or above it. */
 function installedFrom(root: string, name: string): boolean {
@@ -111,20 +120,20 @@ function installedFrom(root: string, name: string): boolean {
  */
 export function formatterOf(
   project: Project
-): { command: string; files: boolean; installed: boolean } | undefined {
+): { command: string[]; files: boolean; installed: boolean } | undefined {
   const { manager, packageJson, listed, root } = project
   const found = FORMATTERS.find(([name]) => name in listed)
   if (found !== undefined) {
     const [name, binary, args] = found
     return {
-      command: `${EXEC[manager]}${binary} ${args}`,
+      command: [...EXEC[manager](binary), ...args],
       files: true,
       installed: installedFrom(root, name),
     }
   }
   if (packageJson.scripts?.format === undefined) return undefined
   return {
-    command: `${manager === "deno" ? "deno task" : `${manager} run`} format`,
+    command: script(manager, "format"),
     files: false,
     installed: true,
   }
@@ -396,7 +405,7 @@ export function generatorOf(
 export function generateCommand(
   root: string,
   manager: PackageManager
-): string | undefined {
+): string[] | undefined {
   const packageJson = readPackage(root)
   const generator = generatorOf(root, {
     ...packageJson.dependencies,
@@ -410,5 +419,5 @@ export function generateCommand(
     )
   )
     return undefined
-  return `${manager === "deno" ? "deno task" : `${manager} run`} ${generator.script.name}`
+  return script(manager, generator.script.name)
 }

@@ -160,7 +160,7 @@ async function run(cwd: string, ...argv: string[]) {
   const commands: string[] = []
   const ran: [string, string][] = []
   const exit = await main(argv, cwd, (chunk) => void (text += chunk), {
-    run: (command, where) => (
+    run: (words, where, command = words.join(" ")) => (
       commands.push(command),
       ran.push([command, where]),
       0
@@ -1352,11 +1352,11 @@ describe("kirana-style ui preset runs the project's formatter on what it wrote",
       cwd,
       (chunk) => void (text += chunk),
       {
-        run: (command, where) => {
+        run: (words, where, command = words.join(" ")) => {
           ran.push(command)
           if (command.includes("prettier"))
-            for (const [, name] of command.matchAll(/"([^"]+)"/g)) {
-              const at = path.join(where, name!)
+            for (const name of words.filter((word) => /\.\w+$/.test(word))) {
+              const at = path.join(where, name)
               writeFileSync(at, readFileSync(at, "utf8").replaceAll("'", '"'))
             }
           return 0
@@ -1396,9 +1396,13 @@ describe("kirana-style ui preset runs the project's formatter on what it wrote",
     const { code: exit, text, ran } = await formatting(cwd, code(1, 1))
     expect(exit).toBe(0)
     const prettier = ran.find((command) => command.includes("prettier"))!
-    expect(prettier).toContain('"src/components/ui/button.styles.ts"')
-    expect(prettier).toContain('"kirana.config.json"')
-    expect(prettier).toContain('"index.html"')
+    expect(prettier.split(" ")).toEqual(
+      expect.arrayContaining([
+        "src/components/ui/button.styles.ts",
+        "kirana.config.json",
+        "index.html",
+      ])
+    )
     expect(text).toMatch(
       /\nformat: npx prettier --write --ignore-unknown on \d+ file\(s\)\nkirana-style\.lock\.json/
     )
@@ -1461,7 +1465,7 @@ async function init(cwd: string, argv: string[], install = 0) {
     cwd,
     (chunk) => void (text += chunk),
     {
-      run: (command) => (commands.push(command), install),
+      run: (words) => (commands.push(words.join(" ")), install),
       load: (url) => import(url),
     }
   )

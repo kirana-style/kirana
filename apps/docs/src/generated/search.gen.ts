@@ -5688,7 +5688,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a registry",
     "section": "tooling",
     "heading": "An item",
-    "text": "An item is one document, valid against its schema . Its style modules are written once, for every framework, and its markup is given per framework and base: List every framework and base the item supports, and only those. A base names the packages and items only it needs beside its files."
+    "text": "An item is one document, valid against its schema . Its style modules are written once, for every framework, and its markup is given per framework and base: List every framework and base the item supports, and only those. A base names the packages and items only it needs beside its files. , , and hand an item's packages to the project's package manager and its files to the project's formatter, so these fields are held to what those commands take: An item that breaks one is refused by name, with the field and the character: . Neither the package manager nor the formatter runs through a shell, except cmd.exe on Windows, where each argument is quoted and escaped."
   },
   {
     "id": "/docs/tooling/registries#files-and-imports",

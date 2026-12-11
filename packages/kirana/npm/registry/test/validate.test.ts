@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { ITEM_SCHEMA } from "../src/schema.ts"
 import type { Schema } from "../src/schema.ts"
 import { validate } from "../src/validate.ts"
 
@@ -95,6 +96,22 @@ describe("validate: the JSON Schema subset the registry's schemas use", () => {
       validate({ a: 1 }, { additionalProperties: { type: "string" } })
     ).toEqual([{ pointer: "/a", message: "must be a string" }])
     expect(validate({ a: 1 }, {})).toEqual([])
+  })
+
+  it("checks each key against propertyNames, and names the first character a pattern's set leaves out", () => {
+    const schema: Schema = {
+      propertyNames: { pattern: "^[a-z]+$" },
+      additionalProperties: { type: "string" },
+    }
+    expect(validate({ ok: "1", "a-b": 2 }, schema)).toEqual([
+      { pointer: "/a-b", message: "its name must match ^[a-z]+$" },
+      { pointer: "/a-b", message: "must be a string" },
+    ])
+    // The item schema's package names, ranges and paths are each one set of characters.
+    const path = ITEM_SCHEMA.$defs!.file!.properties!.path!
+    expect(validate("a$b", path)).toEqual([
+      { pointer: "", message: 'must not hold "$"' },
+    ])
   })
 
   it("wants a key's companions beside it", () => {

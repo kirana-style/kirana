@@ -5,8 +5,8 @@
 import type { Io } from "./read.ts"
 import type { ImportFile } from "./settings.ts"
 
-/** Runs a shell command in a directory, its output shown; the exit code. */
-export type Run = (command: string, cwd: string) => number
+/** Runs a program with its arguments (no shell) in a directory, its output shown; the exit code. */
+export type Run = (command: readonly string[], cwd: string) => number
 
 /**
  * Everything `main` needs from outside: tests replace the network, the environment, the loader, and
