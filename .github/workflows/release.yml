@@ -139,11 +139,16 @@ jobs:
           bun run --cwd apps/docs generate:skills
 
       # Release-please links a squash-merged pull request's `(#N)` as `/issues/N`; the changelog, and
-      # the site's changelog page read from it, link the pull request itself.
-      - name: Link pull requests, not issues, in the changelog
+      # the site's changelog page read from it, link the pull request itself. It also links every
+      # `@name` in a title to that GitHub account, and a title's `@property` or `@layer` is CSS: the
+      # at-rule is written as code, which links nowhere and notifies no one.
+      - name: Link pull requests, not issues, and no at-rule to an account, in the changelog
         if: steps.pr.outputs.branch != ''
         run: |
-          sed -E -i "s#(https://github\.com/$GITHUB_REPOSITORY)/issues/([0-9]+)#\1/pull/\2#g" CHANGELOG.md
+          sed -E -i \
+            -e "s#(https://github\.com/$GITHUB_REPOSITORY)/issues/([0-9]+)#\1/pull/\2#g" \
+            -e 's#\[@([A-Za-z0-9-]+)\]\(https://github\.com/\1\)#`@\1`#g' \
+            CHANGELOG.md
 
       - name: Commit them to the Release PR
         if: steps.pr.outputs.branch != ''
@@ -156,7 +161,8 @@ jobs:
           git push
 
   # A release's notes come from the Release PR's description, where release-please links each
-  # pull request as `/issues/N`. Every published release's notes link the pull request instead,
+  # pull request as `/issues/N` and a title's `@property` to an account of that name. Every
+  # published release's notes link the pull request and write the at-rule as code instead,
   # rewritten on each run, so a release is corrected as soon as it is created and an older one on the
   # next run.
   release-notes:
@@ -168,17 +174,20 @@ jobs:
       contents: write
 
     steps:
-      - name: Link pull requests, not issues, in every release's notes
+      - name: Link pull requests, not issues, and no at-rule to an account, in every release's notes
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '.[].tagName' |
             while read -r tag; do
               gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json body --jq .body > notes.md
-              sed -E "s#(https://github\.com/$GITHUB_REPOSITORY)/issues/([0-9]+)#\1/pull/\2#g" notes.md > fixed.md
+              sed -E \
+                -e "s#(https://github\.com/$GITHUB_REPOSITORY)/issues/([0-9]+)#\1/pull/\2#g" \
+                -e 's#\[@([A-Za-z0-9-]+)\]\(https://github\.com/\1\)#`@\1`#g' \
+                notes.md > fixed.md
               if ! cmp -s notes.md fixed.md; then
                 gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file fixed.md > /dev/null
-                echo "$tag: pull request links"
+                echo "$tag: links rewritten"
               fi
             done
 

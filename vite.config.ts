@@ -47,6 +47,8 @@ const sourcesIn = (...folders: string[]) => [
   "package.json",
   "tsconfig.json",
   "vite.config.ts",
+  // Read by `packages/kirana/scripts/test/release-config.test.ts`: every package is in the release.
+  "release-please-config.json",
 ]
 
 export default defineConfig({

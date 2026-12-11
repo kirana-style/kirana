@@ -1,8 +1,11 @@
 # Updates arrive as pull requests, grouped so a week's updates are one review, not twenty.
 version: 2
 updates:
+  # `/` is the workflows; the composite actions are folders of their own, which `/` does not reach.
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /.github/actions/*
     schedule:
       interval: weekly
     commit-message:

@@ -17,7 +17,6 @@ path = "src/lib.rs"
 [dependencies]
 clap = { workspace = true }
 kirana_diagnostics = { workspace = true }
-kirana_ir = { workspace = true }
 kirana_lsp = { workspace = true }
 kirana_migrate = { workspace = true }
 kirana_project = { workspace = true }
