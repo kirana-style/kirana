@@ -28,21 +28,29 @@ pub fn lists_kirana(package_json: &str) -> bool {
     })
 }
 
+/// A command's file in `node_modules/.bin`: on Windows, npm, pnpm and Yarn write it as `<name>.cmd`
+/// beside a shell script of the bare name, which Windows cannot run.
+pub fn executable(name: &str, windows: bool) -> String {
+    if windows { format!("{name}.cmd") } else { name.to_owned() }
+}
+
 /// Chooses the server command: the configured binary (with its arguments, or `lsp`), the
-/// worktree's `node_modules/.bin/<local>` when its `package.json` lists [`PACKAGE`], else one of
-/// [`NAMES`] on `PATH`.
+/// worktree's `node_modules/.bin/<local>` (its [`executable`] on Windows) when its `package.json`
+/// lists [`PACKAGE`], else one of [`NAMES`] on `PATH`.
 pub fn locate(
     root: &str,
     configured: Option<(String, Option<Vec<String>>)>,
     local: Option<&str>,
     on_path: Option<String>,
+    windows: bool,
 ) -> std::result::Result<Found, String> {
     let lsp = || vec!["lsp".to_owned()];
     if let Some((command, args)) = configured {
         return Ok(Found { command, args: args.unwrap_or_else(lsp) });
     }
     if let Some(name) = local {
-        return Ok(Found { command: format!("{}/node_modules/.bin/{name}", root.trim_end_matches('/')), args: lsp() });
+        let file = executable(name, windows);
+        return Ok(Found { command: format!("{}/node_modules/.bin/{file}", root.trim_end_matches('/')), args: lsp() });
     }
     on_path.map(|command| Found { command, args: lsp() }).ok_or_else(|| {
         "kirana-style not found: install kirana-style in this project, or set lsp.kirana.binary.path".to_owned()
@@ -62,7 +70,8 @@ impl zed::Extension for Kirana {
         let local =
             worktree.read_text_file("package.json").is_ok_and(|manifest| lists_kirana(&manifest)).then_some(PACKAGE);
         let on_path = NAMES.into_iter().find_map(|name| worktree.which(name));
-        let found = locate(&worktree.root_path(), configured, local, on_path)?;
+        let windows = matches!(zed::current_platform().0, zed::Os::Windows);
+        let found = locate(&worktree.root_path(), configured, local, on_path, windows)?;
         Ok(zed::Command { command: found.command, args: found.args, env: worktree.shell_env() })
     }
 }

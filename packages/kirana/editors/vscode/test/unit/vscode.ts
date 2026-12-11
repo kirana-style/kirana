@@ -21,9 +21,17 @@ export const state = {
   listeners: new Map<string, Listener>(),
   /** The webview view providers registered, by view id. */
   views: new Map<string, unknown>(),
+  /** What `workspace.findFiles` finds. */
+  found: [] as string[],
 }
 
-export const status = { text: "", tooltip: "", command: "", show: vi.fn() }
+export const status = {
+  text: "",
+  tooltip: "",
+  command: "",
+  show: vi.fn(),
+  hide: vi.fn(),
+}
 
 export const StatusBarAlignment = { Right: 2 }
 export const ViewColumn = { Beside: -2 }
@@ -159,7 +167,15 @@ export const workspace = {
   ),
   onDidSaveTextDocument: event("save"),
   registerTextDocumentContentProvider: vi.fn(() => ({ dispose() {} })),
-  createFileSystemWatcher: vi.fn((pattern: string) => ({ pattern })),
+  // A watcher's events are registered as `<pattern>:create`, `:change` and `:delete`.
+  createFileSystemWatcher: vi.fn((pattern: string) => ({
+    pattern,
+    onDidCreate: event(`${pattern}:create`),
+    onDidChange: event(`${pattern}:change`),
+    onDidDelete: event(`${pattern}:delete`),
+    dispose() {},
+  })),
+  findFiles: vi.fn(async () => state.found),
   openTextDocument: vi.fn(async (options: unknown) => ({
     options,
     getText: () => "é = 1",

@@ -12,7 +12,7 @@ Astro and Angular templates.
 ![Kirana, and the editors its language server runs in: VS Code, Cursor, Windsurf, Antigravity, Zed, Neovim, Helix and any LSP editor](https://raw.githubusercontent.com/kirana-style/kirana/main/packages/kirana/editors/vscode/images/banner.webp)
 
 Every editor picture below is the language server's real output for one file, rendered as VS Code shows it
-with the GitHub Dark theme. The answers come from your project's own compiler (`kirana-style lsp`, from `@kirana-style/compiler`), so
+with the GitHub Dark theme. The answers come from your project's own compiler (`kirana-style lsp`, from the `kirana-style` package), so
 the editor sees exactly what your build does. Upgrading Kirana upgrades the editor with it.
 
 ## Installation
@@ -209,7 +209,16 @@ Log the messages between the editor and the language server in the **Kirana** ou
 ## Troubleshooting
 
 - **The status bar shows Kirana with a warning sign.** No server was found: install
-  `@kirana-style/compiler` in the project, or set `kirana.server.path`.
+  `kirana-style` in the project, or set `kirana.server.path`. The sign shows only in a project
+  that uses Kirana, one with a `kirana.config.*` or a `package.json` that lists `kirana-style` or an
+  `@kirana-style/*` package.
+- **The status bar shows Kirana with an error sign.** The server did not start, most often because
+  `kirana.config.*` failed to load: the **Kirana** output channel names the file and what failed in
+  it. Saving a fix to the file starts the server again, as does clicking the item.
+- **The server reads no configuration.** It reads the nearest `kirana.config.*` at or above the
+  workspace folder, as `kirana-style check` does, and indexes the project from that file's folder.
+  Opened above it, at a monorepo's root when only `apps/web` has one, it reads none: open the app's
+  folder instead.
 - **No summary after any `sx`.** Inlay hints are off or cut short: see the recommended settings
   above.
 - **No summary after one `sx`.** The summary shows what the compiler knows when it builds:

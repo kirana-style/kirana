@@ -1353,6 +1353,61 @@ describe("kirana command", () => {
     } as unknown as Parameters<typeof main>[3]
     expect(await main(["lsp"], root, () => {}, native)).toBe(7)
     expect(JSON.parse(received).names.prefix).toBe("q")
+    // An editor that starts it from a folder under the project (Neovim's `cmd_cwd`, a package of a
+    // monorepo): the configuration above, whose directory is the root, as for `check`.
+    const below = path.join(root, "packages", "app", "src")
+    mkdirSync(below, { recursive: true })
+    expect(await main(["lsp"], below, () => {}, native)).toBe(7)
+    expect(JSON.parse(received)).toMatchObject({
+      root,
+      names: { prefix: "q" },
+    })
+    // No configuration anywhere above: the folder it starts in.
+    const bare = project({ "package.json": '{"name":"bare"}' })
+    expect(await main(["lsp"], bare, () => {}, native)).toBe(7)
+    expect(JSON.parse(received).root).toBe(bare)
+  })
+
+  it("reports a configuration the language server cannot load on standard error alone", async () => {
+    const root = project({ "kirana.config.json": "{ not json" })
+    const runLsp = vi.fn(() => 0)
+    const native = { runLsp } as unknown as Parameters<typeof main>[3]
+    let output = ""
+    const stderr = vi
+      .spyOn(process.stderr, "write")
+      .mockImplementation(() => true)
+    try {
+      const below = path.join(root, "src")
+      mkdirSync(below)
+      expect(
+        await main(["lsp"], below, (text) => (output += text), native)
+      ).toBe(2)
+      // Nothing on standard output, the protocol's stream: the editor would read it as a header.
+      expect(output).toBe("")
+      expect(runLsp).not.toHaveBeenCalled()
+      expect(stderr).toHaveBeenCalledWith(
+        expect.stringMatching(
+          /^kirana-style lsp: loading .*kirana\.config\.json: .*\n$/
+        )
+      )
+    } finally {
+      stderr.mockRestore()
+    }
+  })
+
+  it("leaves standard output empty when the Node entry cannot load the configuration", async () => {
+    const root = project({ "kirana.config.json": "{ not json" })
+    const bin = path.join(import.meta.dirname, "../../cli/bin/kirana-style.ts")
+    const child = spawnSync(process.execPath, [bin, "lsp"], {
+      cwd: root,
+      input: "",
+      encoding: "utf8",
+    })
+    expect(child.stdout).toBe("")
+    expect(child.stderr).toMatch(
+      /kirana-style lsp: loading .*kirana\.config\.json/
+    )
+    expect(child.status).toBe(2)
   })
 
   it("serves LSP over stdio from the Node entry", async () => {

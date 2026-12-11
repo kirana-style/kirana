@@ -16,7 +16,9 @@ import {
 import {
   LANGUAGES,
   initializationOptions,
+  listsKirana,
   locateServer,
+  spawnOf,
 } from "../../src/server.ts"
 import {
   commands,
@@ -38,6 +40,10 @@ const clients: Array<{
 
 /** Clients started and not yet stopped, and the most ever alive at once. */
 const alive = { now: 0, peak: 0 }
+/** How many of the next starts fail, as a server that exits before it answers does. */
+const failing = vi.hoisted(() => ({ starts: 0 }))
+/** Files the extension reads, beside the project's binary. */
+const files = vi.hoisted(() => new Map<string, string>())
 const tick = () => new Promise((resolve) => setTimeout(resolve, 1))
 
 vi.mock("vscode-languageclient/node", () => ({
@@ -45,15 +51,23 @@ vi.mock("vscode-languageclient/node", () => ({
     args: unknown[]
     notifications = new Map<string, () => void>()
     running = false
-    // Starting and stopping take time, as a real server's do; stopping twice stops once.
+    failed = false
+    // Starting and stopping take time, as a real server's do; stopping twice stops once. A client
+    // whose start failed refuses to stop, as vscode-languageclient's does.
     start = vi.fn(async () => {
       await tick()
+      if (failing.starts > 0) {
+        failing.starts -= 1
+        this.failed = true
+        throw new Error("Connection to server got closed.")
+      }
       this.running = true
       alive.now += 1
       alive.peak = Math.max(alive.peak, alive.now)
     })
     stop = vi.fn(async () => {
       await tick()
+      if (this.failed) throw new Error("Client is not running")
       if (this.running) alive.now -= 1
       this.running = false
     })
@@ -81,13 +95,18 @@ vi.mock("vscode-languageclient/node", () => ({
     onNotification(method: string, handler: () => void) {
       this.notifications.set(method, handler)
     }
+    isRunning() {
+      return this.running
+    }
   },
 }))
 
 vi.mock("node:fs", async (original) => ({
   ...(await original<typeof fs>()),
   existsSync: (file: string) =>
-    file === path.join("/project", "node_modules", ".bin", "kirana"),
+    file === path.join("/project", "node_modules", ".bin", "kirana") ||
+    files.has(file),
+  readFileSync: (file: string) => files.get(file),
 }))
 
 describe("locating the server", () => {
@@ -128,6 +147,58 @@ describe("locating the server", () => {
     expect(locateServer(undefined, "/usr/bin/kirana", "linux", exists)).toEqual(
       { command: "/usr/bin/kirana", args: ["lsp"] }
     )
+  })
+
+  it("quotes the command and its arguments for cmd.exe on Windows", () => {
+    const bin =
+      "C:\\Users\\First Last\\app\\node_modules\\.bin\\kirana-style.cmd"
+    expect(spawnOf({ command: bin, args: ["lsp"] }, "win32")).toEqual({
+      command: `"${bin}"`,
+      args: ['"lsp"'],
+      shell: true,
+    })
+    // A script set in `kirana.server.path` runs with Node, its path quoted too; `&` and `^` are
+    // literal inside the quotes.
+    expect(
+      spawnOf(
+        { command: "node", args: ["D:\\R&D ^1\\kirana-style.ts", "lsp"] },
+        "win32"
+      )
+    ).toEqual({
+      command: '"node"',
+      args: ['"D:\\R&D ^1\\kirana-style.ts"', '"lsp"'],
+      shell: true,
+    })
+    // cmd.exe expands `%NAME%` inside quotes and cannot escape a quote: refused, with the reason.
+    for (const command of ["C:\\100%\\kirana-style.cmd", 'C:\\a"b.cmd'])
+      expect(spawnOf({ command, args: ["lsp"] }, "win32")).toEqual({
+        refused: expect.stringContaining(`cmd.exe cannot run ${command}`),
+      })
+    // Elsewhere no shell runs, and the words go to the process as they are.
+    expect(
+      spawnOf(
+        { command: "/home/first last/kirana-style", args: ["lsp"] },
+        "linux"
+      )
+    ).toEqual({
+      command: "/home/first last/kirana-style",
+      args: ["lsp"],
+      shell: false,
+    })
+  })
+
+  it("tells a project that uses Kirana by its package.json", () => {
+    expect(listsKirana('{"devDependencies":{"kirana-style":"^0.4.0"}}')).toBe(
+      true
+    )
+    expect(listsKirana('{"dependencies":{"@kirana-style/core":"0.4.0"}}')).toBe(
+      true
+    )
+    expect(listsKirana('{"dependencies":{"react":"19.2.0"}}')).toBe(false)
+    expect(listsKirana('{"peerDependencies":{"kirana-style":"*"}}')).toBe(false)
+    expect(listsKirana('{"name":"kirana-styles"}')).toBe(false)
+    expect(listsKirana("null")).toBe(false)
+    expect(listsKirana("not json")).toBe(false)
   })
 
   it("passes the settings a client may turn off", () => {
@@ -216,6 +287,9 @@ describe("the extension", () => {
     state.settings = {}
     state.folders = [{ uri: { fsPath: "/project" } }]
     state.editor = undefined
+    state.found = []
+    failing.starts = 0
+    files.clear()
     vi.clearAllMocks()
   })
 
@@ -349,11 +423,109 @@ describe("the extension", () => {
 
   it("explains itself when there is no server to start", async () => {
     state.folders = undefined
+    state.found = ["/project/apps/web/kirana.config.ts"]
     const extension = await import("../../src/extension.ts")
     await extension.activate({ subscriptions: [] } as never)
     expect(clients).toHaveLength(0)
     expect(status.text).toBe("$(warning) Kirana")
-    expect(status.tooltip).toMatch(/install @kirana-style\/compiler/)
+    // The binary is the `kirana-style` package's.
+    expect(status.tooltip).toMatch(/install kirana-style in this project/)
+    await extension.deactivate()
+  })
+
+  it("says nothing about a missing server in a project that does not use Kirana", async () => {
+    // A window with no folder, then a folder with no configuration and no Kirana in package.json.
+    state.folders = undefined
+    status.text = ""
+    const extension = await import("../../src/extension.ts")
+    await extension.activate({ subscriptions: [] } as never)
+    state.folders = [{ uri: { fsPath: "/other" } }]
+    files.set(path.join("/other", "package.json"), '{"name":"other"}')
+    await state.commands.get("kirana.restartServer")!()
+    expect(clients).toHaveLength(0)
+    expect(status.hide).toHaveBeenCalledTimes(2)
+    expect(status.show).not.toHaveBeenCalled()
+    expect(workspace.findFiles).toHaveBeenCalledWith(
+      "**/kirana.config.*",
+      "**/node_modules/**",
+      1
+    )
+    // A package.json that lists Kirana is enough, before any configuration exists.
+    files.set(
+      path.join("/other", "package.json"),
+      '{"dependencies":{"@kirana-style/core":"0.4.0"}}'
+    )
+    await state.commands.get("kirana.restartServer")!()
+    expect(status.text).toBe("$(warning) Kirana")
+    expect(status.show).toHaveBeenCalled()
+    await extension.deactivate()
+  })
+
+  it("refuses a server path cmd.exe cannot run, saying why", async () => {
+    const platform = Object.getOwnPropertyDescriptor(process, "platform")!
+    Object.defineProperty(process, "platform", { value: "win32" })
+    try {
+      state.settings = { "server.path": "C:\\100%\\kirana-style.cmd" }
+      const extension = await import("../../src/extension.ts")
+      await extension.activate({ subscriptions: [] } as never)
+      expect(clients).toHaveLength(0)
+      expect(status.text).toBe("$(warning) Kirana")
+      expect(status.tooltip).toMatch(/^cmd\.exe cannot run /)
+      // A path it can run starts through the shell, quoted.
+      state.settings = { "server.path": "C:\\First Last\\kirana-style.cmd" }
+      await state.commands.get("kirana.restartServer")!()
+      const server = clients[0]!.args[2] as {
+        command: string
+        args: string[]
+        options: { shell: boolean }
+      }
+      expect(server.command).toMatch(/^".*kirana-style\.cmd"$/)
+      expect(server.args).toEqual(['"lsp"'])
+      expect(server.options.shell).toBe(true)
+      await extension.deactivate()
+    } finally {
+      Object.defineProperty(process, "platform", platform)
+    }
+  })
+
+  it("starts the server again when kirana.config.* changes after it failed or crashed", async () => {
+    failing.starts = 1
+    const extension = await import("../../src/extension.ts")
+    // A configuration that fails to load: the server exits before it answers, and activation goes on.
+    await extension.activate({ subscriptions: [] } as never)
+    expect(clients).toHaveLength(1)
+    expect(status.text).toBe("$(error) Kirana")
+    expect(status.tooltip).toMatch(/Kirana output channel/)
+    // The views ask nothing of a client that is not running.
+    const [, provider] = languages.registerHoverProvider.mock.calls.at(
+      -1
+    )! as unknown as [
+      unknown,
+      { provideHover: (...args: unknown[]) => Promise<unknown> },
+    ]
+    expect(
+      await provider.provideHover(
+        { uri: { toString: () => "file:///project/a.tsx" } },
+        { line: 0, character: 0 }
+      )
+    ).toBeUndefined()
+    expect(clients[0]!.sendRequest).not.toHaveBeenCalled()
+    // Fixing the file starts it again, though the failed client refuses to stop.
+    state.listeners.get("**/kirana.config.*:change")!()
+    await vi.waitFor(() => expect(clients).toHaveLength(2))
+    await vi.waitFor(() =>
+      expect(status.text).toBe("$(symbol-color) Kirana · 1,234 rules · 2.0 KB")
+    )
+    // A running server restarts itself (`kirana/restart`): the extension leaves it alone.
+    state.listeners.get("**/kirana.config.*:create")!()
+    await tick()
+    expect(clients).toHaveLength(2)
+    // A server that crashed for good starts again too.
+    ;(clients[1] as unknown as { running: boolean }).running = false
+    alive.now -= 1
+    state.listeners.get("**/kirana.config.*:delete")!()
+    await vi.waitFor(() => expect(clients).toHaveLength(3))
+    await extension.deactivate()
   })
 })
 
@@ -453,6 +625,7 @@ describe("the views", () => {
 
   it("leaves the status alone while no server runs", async () => {
     state.folders = undefined
+    state.found = ["/project/kirana.config.ts"]
     const extension = await import("../../src/extension.ts")
     await extension.activate({ subscriptions: [] } as never)
     vi.useFakeTimers()
