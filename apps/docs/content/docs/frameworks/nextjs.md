@@ -61,6 +61,17 @@ export default withKirana(nextConfig)
 scripts, and the webpack plugin for `next build --webpack`. Rules you already have
 for the same files are kept.
 
+`withKirana(nextConfig, options)` takes these options:
+
+| Option       | Default               | What it does                                                                                                             |
+| ------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `root`       | the working directory | Where `kirana.config.*` and the project are.                                                                             |
+| `reportInfo` | `false`               | Reports infos as warnings, under either bundler. The PostCSS plugin takes its own `reportInfo` for the project's.        |
+| `config`     | none                  | Overrides `kirana.config.*` key by key, under `next build --webpack` only. For Turbopack, write it in `kirana.config.*`. |
+
+Turbopack hands its loader options as JSON and runs the PostCSS plugin in another
+session, so both read the configuration from `kirana.config.*`.
+
 ## 3. Add the PostCSS plugin
 
 ```js file="postcss.config.mjs"

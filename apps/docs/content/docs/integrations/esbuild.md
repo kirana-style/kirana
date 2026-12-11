@@ -33,7 +33,17 @@ await esbuild.build({
 ```
 
 With `context().watch()` and `serve()` the stylesheet follows every edit,
-delivered by esbuild's live reload.
+delivered by esbuild's live reload. Each rebuild hands the compiler the files
+changed since the last one, so a style reads a token's new value, and an edited
+`kirana.config.*` takes effect at the next rebuild
+([when the configuration changes](/docs/config/file#when-it-changes)).
+
+## Diagnostics
+
+Warnings and errors are esbuild's own messages, placed in the file and line they
+are about. esbuild prints them as its own, by its `logLevel`, and returns them in
+`result.warnings` and `result.errors`, so tools built on esbuild show them too.
+An error fails the build.
 
 ## 3. Import the stylesheet
 

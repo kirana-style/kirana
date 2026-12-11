@@ -47,7 +47,12 @@ change batching and affected-module tracking. A host adapter MUST only:
 3. serve the stylesheet entry (below) in development and emit it in production;
 4. register reported dependencies and file changes with the host's watcher, when the host watches (a dev
    server, a watch build): a one-off build registers none;
-5. map host lifecycle hooks (build start/end, HMR) to Driver calls.
+5. map host lifecycle hooks (build start/end, HMR) to Driver calls, handing the Driver every file that
+   changed or was deleted before a module that read it compiles again. A host that names them does so
+   (Vite's `hotUpdate`, Rolldown's `watchChange`, webpack's and Rspack's `modifiedFiles` and
+   `removedFiles` at `watchRun`); where none does (esbuild, Bun, Parcel, Turbopack's loader), the adapter
+   compares the modification time of each file a module's last transform read before compiling it
+   again, and esbuild's every one at `onStart`, as the PostCSS plugin compares the project's sources.
 
 An adapter MUST NOT interpret styles, decide rewrites, or merge classes (D-028).
 
@@ -56,11 +61,21 @@ An adapter MUST NOT interpret styles, decide rewrites, or merge classes (D-028).
 `kirana.config.ts` (or `.mts`, `.js`, `.mjs`, `.json`) at the project root. A host root with none, inside
 a package whose root has one (Vite's `root` set to a folder of the package), reads the package root's,
 which becomes the project root (D-097). The Driver loads it — a
-TypeScript config is imported natively (Node.js type stripping, Bun, Deno) once per session — and hands
+TypeScript config is imported natively (Node.js type stripping, Bun, Deno) once per session, and again
+when it changes (below), — and hands
 the engine resolved data (KRN-CMP-013). Options passed to a host adapter override the file key by key.
 A `.ts` configuration, and each `.ts` file it imports, loads as an ES module when it holds `import` or
 `export` statements, even in a package whose `"type"` is `"commonjs"` (which `npm init` writes), where
 Node.js alone would read it as CommonJS and fail.
+
+A host session opens its Driver again when the configuration file it read was edited or deleted (its
+modification time), and after an opening that failed, so fixing a broken file recovers a running session.
+Every watching host watches the file. Vite restarts its dev server; Rolldown's watch mode, webpack and
+Rspack in watch mode, esbuild at `onStart`, the PostCSS plugin, Parcel's transformer and Turbopack's
+loader open a new Driver at their next build or transform, and compile every module again. Bun's dev
+server keeps its session, so it needs a restart, and so does every host but Vite after a configuration is
+created where there was none. The file is imported under a URL carrying its modification time, since Node.js keeps a module,
+and a module's error, by URL; a module it imports is not followed.
 
 ```ts
 import { defineConfig } from "@kirana-style/core/config"

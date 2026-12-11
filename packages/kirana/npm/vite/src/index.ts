@@ -6,7 +6,14 @@
 import { createRequire } from "node:module"
 import path from "node:path"
 
-import { cleanId, stylesheetPath } from "@kirana-style/compiler/host"
+import {
+  cleanId,
+  configFileOf,
+  configVersion,
+  fsUrl,
+  slashed,
+  stylesheetPath,
+} from "@kirana-style/compiler/host"
 import { createKirana } from "@kirana-style/rolldown"
 import type { KiranaRolldownOptions } from "@kirana-style/rolldown"
 import type { Plugin, ViteDevServer } from "vite"
@@ -206,7 +213,7 @@ export default function kirana(
       }
       if (!hot) environment.hot.send(CURRENT, revision)
       const urls = new Set(modules.map((module) => module.url))
-      if (urls.size === 0) urls.add(`/@fs${stylesheetFile}`)
+      if (urls.size === 0) urls.add(fsUrl(stylesheetFile))
       server.ws.send({
         type: "update",
         updates: [...urls].map((url) => ({
@@ -283,7 +290,10 @@ export default function kirana(
 
     configResolved(config) {
       state.root = config.root
-      stylesheetFile = state.stylesheetFile = stylesheetPath(config.root)
+      // As Vite writes ids, which the module graph and the hooks below compare it with.
+      stylesheetFile = state.stylesheetFile = slashed(
+        stylesheetPath(config.root)
+      )
     },
 
     configureServer(devServer) {
@@ -303,6 +313,19 @@ export default function kirana(
       // while the page is still loading its modules.
       devServer.environments.client.hot.on(HELD, (held: number) => {
         if (held < revision) push()
+      })
+      // An edited, created or deleted `kirana.config.*` restarts the server, which opens a new
+      // Driver on it and compiles every module again. Vite watches its root; the file may be in a
+      // folder above it (`hostRoot`).
+      const configured = configVersion(state.root)
+      const configFile = configFileOf(state.root)
+      if (configFile) devServer.watcher.add(configFile)
+      devServer.watcher.on("all", (_event, file) => {
+        if (
+          path.basename(file).startsWith("kirana.config.") &&
+          configVersion(state.root) !== configured
+        )
+          void devServer.restart()
       })
     },
 

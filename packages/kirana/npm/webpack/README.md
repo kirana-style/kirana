@@ -30,4 +30,6 @@ export default withKirana({})
 
 Options: `root` (default: the compiler's context), `config`, `reportInfo`. Under a dev server or a
 watch build the plugin rewrites a live stylesheet file on every change, so webpack rebuilds the
-stylesheet and sends it as a CSS hot update.
+stylesheet and sends it as a CSS hot update. A module whose source and what it read are unchanged
+is answered from its first transform, across rebuilds and compilers, and an edited `kirana.config.*`
+opens a new compiler session that compiles every module again.

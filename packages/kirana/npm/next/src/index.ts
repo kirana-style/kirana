@@ -10,6 +10,8 @@ import { STYLE_BEARING } from "@kirana-style/compiler/host"
 import { withKirana as withWebpack } from "@kirana-style/webpack/next"
 import type { KiranaWebpackOptions } from "@kirana-style/webpack"
 
+import type { LoaderOptions } from "./loader.ts"
+
 /** The loader, next to this file with the same extension (TypeScript in the workspace, JavaScript when packed). */
 export const LOADER = fileURLToPath(
   new URL(
@@ -21,9 +23,16 @@ export const LOADER = fileURLToPath(
 /** The script extensions Turbopack hands to the loader. */
 export const SCRIPTS = ["js", "jsx", "mjs", "cjs", "ts", "tsx", "mts", "cts"]
 
-export type KiranaNextOptions = KiranaWebpackOptions & {
+export type KiranaNextOptions = Omit<KiranaWebpackOptions, "config"> & {
   /** The project root; defaults to the working directory, which is the project's for `next`. */
   root?: string
+  /**
+   * Options that override `kirana.config.*`, under `next build --webpack` only: Turbopack's loader
+   * and `@kirana-style/postcss` read `kirana.config.*` alone, so set them there for Turbopack.
+   */
+  config?: KiranaWebpackOptions["config"]
+  /** Report `info` diagnostics (such as `dynamic-bridged`) as warnings, under either bundler. */
+  reportInfo?: boolean
 }
 
 type RuleItem =
@@ -43,10 +52,11 @@ type NextConfig = {
 }
 
 /** The rule that runs the loader: on the project's own scripts that can hold styles. */
-export function rule(root: string) {
+export function rule(root: string, reportInfo?: boolean) {
+  const options: LoaderOptions = reportInfo ? { root, reportInfo } : { root }
   return {
     condition: { all: [{ not: "foreign" }, { content: STYLE_BEARING }] },
-    loaders: [{ loader: LOADER, options: { root } }],
+    loaders: [{ loader: LOADER, options }],
   }
 }
 
@@ -55,6 +65,7 @@ export function withKirana<Config extends NextConfig>(
   options: KiranaNextOptions = {}
 ) {
   const root = options.root ?? process.cwd()
+  const kirana = rule(root, options.reportInfo)
   const rules: Record<string, RuleItem | RuleItem[]> = {
     ...nextConfig.turbopack?.rules,
   }
@@ -64,8 +75,8 @@ export function withKirana<Config extends NextConfig>(
     // A project's own rule for the same files keeps running; Kirana's is added after it.
     rules[glob] =
       existing === undefined
-        ? rule(root)
-        : [...(Array.isArray(existing) ? existing : [existing]), rule(root)]
+        ? kirana
+        : [...(Array.isArray(existing) ? existing : [existing]), kirana]
   }
   return {
     ...withWebpack(nextConfig, options),

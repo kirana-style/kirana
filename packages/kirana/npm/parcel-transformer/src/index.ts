@@ -10,7 +10,12 @@
  *   .postcssrc  { "plugins": { "@kirana-style/postcss": {} } }
  */
 import { Driver } from "@kirana-style/compiler"
-import { createReporter, shouldCompile } from "@kirana-style/compiler/host"
+import {
+  HostSession,
+  createReporter,
+  importCurrent,
+  shouldCompile,
+} from "@kirana-style/compiler/host"
 import { Transformer } from "@parcel/plugin"
 
 /** The part of Parcel's mutable asset the transformer uses. */
@@ -24,16 +29,27 @@ export type Asset = {
 /** The part of Parcel's plugin logger the transformer uses. */
 export type Logger = { warn: (diagnostic: { message: string }) => void }
 
-const drivers = new Map<string, Promise<Driver>>()
+const sessions = new Map<string, HostSession>()
 
-/** The session for a project root, opened once per worker. */
-export function driverFor(root: string): Promise<Driver> {
-  let driver = drivers.get(root)
-  if (!driver) {
-    driver = Driver.create({ root })
-    drivers.set(root, driver)
+/**
+ * The session for a project root, one per worker. Its Driver opens again when `kirana.config.*`
+ * changed, which Parcel answers by transforming every script again.
+ */
+export function sessionFor(root: string): HostSession {
+  let session = sessions.get(root)
+  if (!session) {
+    session = new HostSession(root, () =>
+      Driver.create({ root, importModule: importCurrent() })
+    )
+    sessions.set(root, session)
   }
-  return driver
+  session.refresh()
+  return session
+}
+
+/** The session's Driver for a project root. */
+export function driverFor(root: string): Promise<Driver> {
+  return sessionFor(root).driver()
 }
 
 const reporter = createReporter()
@@ -48,12 +64,16 @@ export async function transform({
   options: { projectRoot: string }
   logger: Logger
 }): Promise<Asset[]> {
-  const driver = await driverFor(options.projectRoot)
-  if (driver.configFile) asset.invalidateOnFileChange(driver.configFile)
+  const session = sessionFor(options.projectRoot)
+  // Watched before the Driver opens, so fixing a configuration that failed to load runs this again.
+  const configFile = session.configFile
+  if (configFile) asset.invalidateOnFileChange(configFile)
+  const driver = await session.driver()
   const source = await asset.getCode()
   if (!shouldCompile(asset.filePath, source, driver.libraries)) return [asset]
-  // The engine compiles off Parcel's thread, so its other work goes on meanwhile.
-  const result = await driver.transformAsync(asset.filePath, source, {
+  // The engine compiles off Parcel's thread, so its other work goes on meanwhile, and each script
+  // as the files it reads are now: the worker's engine keeps what it read until told.
+  const result = await session.transform(asset.filePath, source, {
     map: false,
   })
   for (const dependency of result.dependencies)

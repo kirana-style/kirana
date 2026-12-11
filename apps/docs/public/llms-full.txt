@@ -4134,6 +4134,26 @@ The project root comes from the adapter (Vite's `root`, or the package root abov
 it that holds the configuration; for the CLI, the directory of the configuration a
 path reads, or the working directory) and cannot be set in the file.
 
+## When it changes
+
+A running dev server or watch build reads the file again when you save it, and
+a file that failed to load is read again once you fix it, without a restart:
+
+| Host                                | After you save `kirana.config.*`                    |
+| ----------------------------------- | --------------------------------------------------- |
+| Vite and the frameworks on it       | The dev server restarts.                            |
+| Rolldown, `--watch`                 | The rebuild it starts compiles every module again.  |
+| webpack, Rspack, Next.js on webpack | The rebuild it starts compiles every module again.  |
+| Next.js on Turbopack, Parcel        | The modules compile again, and the stylesheet too.  |
+| PostCSS                             | The next run compiles the project again.            |
+| esbuild, watching or serving        | The rebuild it starts compiles every module again.  |
+| Bun's dev server                    | Restart it. `Bun.build` reads the file every build. |
+| Angular's builders, Remix           | Restart them.                                       |
+
+Node.js loads a module the configuration imports once per process, so after
+editing one of those, restart. Restart too after creating a configuration where
+there was none.
+
 ## Unknown keys are errors
 
 The validator rejects keys it does not know (`invalid-config`), rather than
@@ -4609,6 +4629,17 @@ export default withKirana(nextConfig)
 `withKirana` configures both bundlers: a Turbopack rule that compiles your
 scripts, and the webpack plugin for `next build --webpack`. Rules you already have
 for the same files are kept.
+
+`withKirana(nextConfig, options)` takes these options:
+
+| Option       | Default               | What it does                                                                                                             |
+| ------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `root`       | the working directory | Where `kirana.config.*` and the project are.                                                                             |
+| `reportInfo` | `false`               | Reports infos as warnings, under either bundler. The PostCSS plugin takes its own `reportInfo` for the project's.        |
+| `config`     | none                  | Overrides `kirana.config.*` key by key, under `next build --webpack` only. For Turbopack, write it in `kirana.config.*`. |
+
+Turbopack hands its loader options as JSON and runs the PostCSS plugin in another
+session, so both read the configuration from `kirana.config.*`.
 
 ## 3. Add the PostCSS plugin
 
@@ -8385,6 +8416,10 @@ A `naming` pattern that hashes CSS assets keeps the placeholder's hash, and a
 build with `write: false` keeps the placeholder, because there is no file to
 finish.
 
+`Bun.build` reads `kirana.config.*` at every build, but the dev server reads it
+once: restart it after editing the file
+([when the configuration changes](/docs/config/file#when-it-changes)).
+
 ## Next
 
 - [Styles](/docs/styling/styles) and [conditions](/docs/styling/conditions).
@@ -8422,7 +8457,17 @@ await esbuild.build({
 ```
 
 With `context().watch()` and `serve()` the stylesheet follows every edit,
-delivered by esbuild's live reload.
+delivered by esbuild's live reload. Each rebuild hands the compiler the files
+changed since the last one, so a style reads a token's new value, and an edited
+`kirana.config.*` takes effect at the next rebuild
+([when the configuration changes](/docs/config/file#when-it-changes)).
+
+## Diagnostics
+
+Warnings and errors are esbuild's own messages, placed in the file and line they
+are about. esbuild prints them as its own, by its `logLevel`, and returns them in
+`result.warnings` and `result.errors`, so tools built on esbuild show them too.
+An error fails the build.
 
 ## 3. Import the stylesheet
 

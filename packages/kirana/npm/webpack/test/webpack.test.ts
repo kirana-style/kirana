@@ -5,6 +5,7 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs"
 import { createRequire } from "node:module"
@@ -222,7 +223,12 @@ describe("KRN-INT-003 webpack and Rspack", () => {
         ) => { close: (callback: () => void) => void }
       }
       const id = compiler.options.module.rules[0]!.use![0]!.options!.session!
+      // Unchanged modules are answered from their first transform (D-085), and every file the
+      // watcher batched reaches the engine first, so nothing is answered stale.
+      const reuse = vi.spyOn(Driver.prototype, "reuseTransforms")
       const driver = await sessions.get(id)!.driver()
+      expect(reuse).toHaveBeenCalledTimes(1)
+      reuse.mockRestore()
       const invalidated = vi.spyOn(driver, "invalidate")
       const removed = vi.spyOn(driver, "remove")
       const stylesheet = () => driver.stylesheet(false)
@@ -264,7 +270,8 @@ describe("KRN-INT-003 webpack and Rspack", () => {
             called(invalidated, "later.js") &&
             /outline-offset: 5px/.test(stylesheet())
         )
-        expect(stylesheet()).toContain("2rem")
+        expect(stylesheet()).toContain("gap: 2rem")
+        expect(stylesheet()).not.toContain("gap: 1rem")
         // A module deleted, and the one that imported it changed, in one batch: its atoms go.
         writeFileSync(file("late.js"), "export const late = undefined\n")
         rmSync(file("later.js"))
@@ -493,6 +500,118 @@ describe("the loader and plugin contract", () => {
     ])
     expect(remove.mock.calls).toEqual([[file("late.js")]])
     expect(session.compiled.has(file("late.js"))).toBe(false)
+  })
+
+  it("opens a new Driver for every compiler of the project once kirana.config.* changes", async () => {
+    const root = app()
+    const config = path.join(root, "kirana.config.json")
+    writeFileSync(config, "{}")
+    // Two compilers of one project, as Next.js's server and client are.
+    const compilers = [0, 1].map(() => {
+      const hooks: Record<string, () => Promise<void>> = {}
+      const tap = (name: string) => ({
+        tap: () => {},
+        tapPromise: (_: string, hook: () => Promise<void>) =>
+          (hooks[name] = hook),
+      })
+      const compiler = {
+        context: root,
+        options: {
+          module: {
+            rules: [] as { use: { options: { session: string } }[] }[],
+          },
+        },
+        webpack: { WebpackError: Error },
+        hooks: {
+          thisCompilation: tap("thisCompilation"),
+          watchRun: tap("watchRun"),
+          done: tap("done"),
+        },
+      }
+      new KiranaPlugin().apply(compiler as unknown as Compiler)
+      const session = sessions.get(
+        compiler.options.module.rules[1]!.use[0]!.options.session
+      )!
+      return { hooks, session }
+    })
+    const [server, client] = compilers as [
+      (typeof compilers)[0],
+      (typeof compilers)[0],
+    ]
+    const first = await server.session.driver()
+    expect(await client.session.driver()).toBe(first)
+    expect(first.prefix).toBe("k")
+    server.session.compiled.add(path.join(root, "src/main.js"))
+    writeFileSync(config, '{ "names": { "prefix": "ds" } }')
+    const later = new Date(Date.now() + 5000)
+    utimesSync(config, later, later)
+    await server.hooks.watchRun!()
+    // The second compiler finds the Driver opened on the new configuration, and keeps it.
+    await client.hooks.watchRun!()
+    const second = await server.session.driver()
+    expect(second).not.toBe(first)
+    expect(second.prefix).toBe("ds")
+    expect(await client.session.driver()).toBe(second)
+    // Its modules compile again: none counts as compiled by the old Driver.
+    expect(server.session.compiled.size).toBe(0)
+  })
+
+  it("depends on kirana.config.*, and recovers once a configuration that failed to load is fixed", async () => {
+    const hooks: Record<string, () => Promise<void>> = {}
+    const tap = (name: string) => ({
+      tap: () => {},
+      tapPromise: (_: string, hook: () => Promise<void>) =>
+        (hooks[name] = hook),
+    })
+    const root = app()
+    const config = path.join(root, "kirana.config.json")
+    writeFileSync(config, "{ not json")
+    const compiler = {
+      context: root,
+      options: {
+        module: { rules: [] as { use: { options: { session: string } }[] }[] },
+      },
+      webpack: { WebpackError: Error },
+      hooks: {
+        thisCompilation: tap("thisCompilation"),
+        watchRun: tap("watchRun"),
+        done: tap("done"),
+      },
+    }
+    new KiranaPlugin().apply(compiler as unknown as Compiler)
+    const id = compiler.options.module.rules[1]!.use[0]!.options.session
+    const main = path.join(root, "src/main.js")
+    const load = () => {
+      const dependencies: string[] = []
+      return new Promise<{ error: Error | null; dependencies: string[] }>(
+        (resolve) =>
+          kiranaLoader.call(
+            {
+              resourcePath: main,
+              resourceQuery: "",
+              getOptions: () => ({ session: id }),
+              async: () => (error: Error | null) =>
+                resolve({ error, dependencies }),
+              addDependency: (file: string) => void dependencies.push(file),
+              emitWarning: () => {},
+            },
+            readFileSync(main, "utf8")
+          )
+      )
+    }
+    // A watch run and its end with the configuration broken: the loader says why, and the build
+    // watches the file.
+    await hooks.watchRun!()
+    const failed = await load()
+    expect(failed.error?.message).toContain("kirana.config.json")
+    expect(failed.dependencies).toEqual([config])
+    await hooks.done!()
+    writeFileSync(config, "{}")
+    await hooks.watchRun!()
+    const fixed = await load()
+    expect(fixed.error).toBeNull()
+    expect(fixed.dependencies).toContain(config)
+    await hooks.done!()
   })
 
   it("fills the stylesheet asset that holds the placeholder", async () => {

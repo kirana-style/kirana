@@ -118,11 +118,18 @@ export class KiranaPlugin {
       // or a branch switch changes many at once (`invalid` names only the first, and may fire
       // mid-compile). A module that read a changed file's tokens or relations depends on it (the
       // loader adds it), so the bundler compiles it again; a deleted file's atoms leave the
-      // stylesheet. Both sets are unset on the first run.
-      const driver = await session.driver()
-      for (const file of compiler.modifiedFiles ?? []) driver.invalidate(file)
+      // stylesheet. Both sets are unset on the first run. An edited `kirana.config.*`, which every
+      // module depends on (the loader adds it), opens a new Driver instead, which compiles them all
+      // again; the other compilers that share the project find it already opened on the new
+      // configuration. A Driver that failed to open is opened again by the loader, which says why.
+      const reopened = session.hosted.refresh()
+      if (reopened) session.compiled.clear()
+      const driver = reopened
+        ? undefined
+        : await session.driver().catch(() => undefined)
+      for (const file of compiler.modifiedFiles ?? []) driver?.invalidate(file)
       for (const file of compiler.removedFiles ?? []) {
-        driver.remove(file)
+        driver?.remove(file)
         session.compiled.delete(file)
       }
       // Watching: the stylesheet entry follows a file the plugin rewrites whenever the stylesheet
@@ -136,7 +143,10 @@ export class KiranaPlugin {
     })
     compiler.hooks.done.tapPromise(NAME, async () => {
       if (!session.live) return
-      const css = (await session.driver()).stylesheet(false)
+      // A configuration that failed to load failed the build already.
+      const driver = await session.driver().catch(() => undefined)
+      if (!driver) return
+      const css = driver.stylesheet(false)
       if ((await readFile(session.live, "utf8")) !== css)
         await writeFile(session.live, css)
     })

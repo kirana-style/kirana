@@ -6,6 +6,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs"
 import { tmpdir } from "node:os"
@@ -120,16 +121,74 @@ describe("KRN-INT-009 several dev servers", () => {
     const httpServer = new EventEmitter()
     const environments = { client: { hot: { on() {} } } }
     const close = async () => {}
-    ;(plugin.configureServer as Hook)({ httpServer, environments, close })
+    const watcher = { add() {}, on() {} }
+    ;(plugin.configureServer as Hook)({
+      httpServer,
+      environments,
+      close,
+      watcher,
+    })
     expect(await load()).toContain("@layer kirana")
     httpServer.emit("close")
     expect(await load()).toBe(PLACEHOLDER)
     // In middleware mode there is no `httpServer`: closing the server forgets it.
-    const middleware = { httpServer: null, environments, close }
+    const middleware = { httpServer: null, environments, close, watcher }
     ;(plugin.configureServer as Hook)(middleware)
     expect(await load()).toContain("@layer kirana")
     await middleware.close()
     expect(await load()).toBe(PLACEHOLDER)
+  })
+})
+
+describe("a changed kirana.config.*", () => {
+  it("restarts the dev server, which opens a new Driver on it", async () => {
+    type Hook = (this: unknown, ...args: unknown[]) => unknown
+    // Vite's root is a folder of the package; the configuration is beside package.json, outside
+    // what Vite watches.
+    const root = app()
+    const config = path.join(root, "kirana.config.json")
+    writeFileSync(config, "{}")
+    const [plugin] = kirana()
+    ;(plugin.configResolved as Hook)({ root: path.join(root, "src") })
+    const watcher = Object.assign(new EventEmitter(), { add: vi.fn() })
+    const restart = vi.fn(async () => {})
+    ;(plugin.configureServer as Hook)({
+      httpServer: null,
+      environments: { client: { hot: { on() {} } } },
+      close: async () => {},
+      watcher,
+      restart,
+    })
+    expect(watcher.add).toHaveBeenCalledWith(config)
+    // Another file, or the configuration saved unchanged: nothing to do.
+    watcher.emit("all", "change", path.join(root, "src/main.ts"))
+    watcher.emit("all", "change", config)
+    expect(restart).not.toHaveBeenCalled()
+    writeFileSync(config, '{ "names": { "prefix": "ds" } }')
+    const later = new Date(Date.now() + 5000)
+    utimesSync(config, later, later)
+    watcher.emit("all", "change", config)
+    expect(restart).toHaveBeenCalledTimes(1)
+  })
+
+  it("restarts the dev server when a configuration is created in its root", async () => {
+    type Hook = (this: unknown, ...args: unknown[]) => unknown
+    const root = app()
+    const [plugin] = kirana()
+    ;(plugin.configResolved as Hook)({ root })
+    const watcher = Object.assign(new EventEmitter(), { add: vi.fn() })
+    const restart = vi.fn(async () => {})
+    ;(plugin.configureServer as Hook)({
+      httpServer: null,
+      environments: { client: { hot: { on() {} } } },
+      close: async () => {},
+      watcher,
+      restart,
+    })
+    expect(watcher.add).not.toHaveBeenCalled()
+    writeFileSync(path.join(root, "kirana.config.json"), "{}")
+    watcher.emit("all", "add", path.join(root, "kirana.config.json"))
+    expect(restart).toHaveBeenCalledTimes(1)
   })
 })
 

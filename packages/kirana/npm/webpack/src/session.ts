@@ -5,7 +5,11 @@
  */
 import { Driver } from "@kirana-style/compiler"
 import type { DriverOptions } from "@kirana-style/compiler"
-import { createReporter } from "@kirana-style/compiler/host"
+import {
+  HostSession,
+  createReporter,
+  importCurrent,
+} from "@kirana-style/compiler/host"
 import type { KiranaConfig } from "@kirana-style/core/config"
 
 export type KiranaWebpackOptions = {
@@ -27,6 +31,11 @@ export type Session = {
   stylesheetFile: string
   minify: boolean
   driver: () => Promise<Driver>
+  /**
+   * The project's Driver, which opens again after `kirana.config.*` changed (`refresh`) or failed to
+   * load; `driver` opens it.
+   */
+  hosted: HostSession
   reporter: ReturnType<typeof createReporter>
   /**
    * The scripts this process's loader compiled. A persistent cache (`cache: { type: "filesystem" }`,
@@ -57,7 +66,7 @@ export const sessions: Map<string, Session> = registry("sessions")
  */
 const projects: Map<
   string,
-  Pick<Session, "driver" | "reporter" | "compiled">
+  Pick<Session, "driver" | "hosted" | "reporter" | "compiled">
 > = registry("projects")
 
 function registry<Value>(name: string): Map<string, Value> {
@@ -81,14 +90,22 @@ export function createSession(
   // Injected engines (tests) are never shared, in either direction.
   let project = options.driver ? undefined : projects.get(key)
   if (!project) {
-    let driver: Promise<Driver> | undefined
+    const hosted = new HostSession(root, async () => {
+      const driver = await Driver.create({
+        root,
+        config: options.config,
+        importModule: importCurrent(),
+        ...options.driver,
+      })
+      // Every file a watch rebuild changed or deleted reaches the engine before it compiles
+      // (`watchRun`), so a module whose source and what it read are unchanged is answered from its
+      // first transform: again in the next rebuild, and in Next.js's other compilers (D-085).
+      driver.reuseTransforms()
+      return driver
+    })
     project = {
-      driver: () =>
-        (driver ??= Driver.create({
-          root,
-          config: options.config,
-          ...options.driver,
-        })),
+      driver: () => hosted.driver(),
+      hosted,
       reporter: createReporter(options),
       compiled: new Set(),
     }

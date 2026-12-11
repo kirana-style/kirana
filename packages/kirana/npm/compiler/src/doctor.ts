@@ -5,13 +5,12 @@
  * (by running `kirana-style init`'s plan without writing), and the cache: there is none (D-049). It exits
  * with 1 when something fails. `--report` writes a bug report instead (`report.ts`).
  */
-import { existsSync, readFileSync } from "node:fs"
-import { createRequire } from "node:module"
+import { readFileSync } from "node:fs"
 import path from "node:path"
 
 import { jsxDetection } from "./config.ts"
 import { Driver } from "./driver.ts"
-import { KIRANA_LIBRARIES } from "./host.ts"
+import { KIRANA_LIBRARIES, packageDirectory } from "./host.ts"
 import type { NativeBinding } from "./native.ts"
 import { engineOf, loadNative } from "./native.ts"
 import { packageManagerOf, readPackage, runCommand } from "./detect.ts"
@@ -35,7 +34,6 @@ export function installedVersions(
   root: string
 ): Record<string, string | undefined> {
   const pkg = readPackage(root)
-  const require = createRequire(path.join(root, "package.json"))
   const names = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })
     .filter(
       (name) => name === "kirana-style" || name.startsWith("@kirana-style/")
@@ -43,26 +41,16 @@ export function installedVersions(
     .sort()
   return Object.fromEntries(
     names.map((name) => {
-      try {
-        const file = require.resolve(`${name}/package.json`)
-        return [name, (require(file) as { version: string }).version]
-      } catch {
-        // A package whose `exports` hides its package.json cannot be resolved by that path.
-        return [name, nodeModulesVersion(root, name)]
-      }
+      // Found even when the package's `exports` leave out its package.json (`packageDirectory`).
+      const directory = packageDirectory(name, root)
+      if (directory === undefined) return [name, undefined]
+      const manifest = readFileSync(
+        path.join(directory, "package.json"),
+        "utf8"
+      )
+      return [name, (JSON.parse(manifest) as { version: string }).version]
     })
   )
-}
-
-/** An installed package's version, from the nearest `node_modules` that has it. */
-function nodeModulesVersion(root: string, name: string): string | undefined {
-  for (let directory = root; ; directory = path.dirname(directory)) {
-    const file = path.join(directory, "node_modules", name, "package.json")
-    if (existsSync(file))
-      return (JSON.parse(readFileSync(file, "utf8")) as { version: string })
-        .version
-    if (path.dirname(directory) === directory) return undefined
-  }
 }
 
 /**

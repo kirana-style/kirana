@@ -1,4 +1,10 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs"
 import path from "node:path"
 
 import { STYLE_BEARING } from "@kirana-style/compiler/host"
@@ -7,7 +13,7 @@ import { Driver } from "@kirana-style/compiler"
 import { afterAll, describe, expect, it, vi } from "vite-plus/test"
 
 import { LOADER, SCRIPTS, rule, withKirana } from "../src/index.ts"
-import kiranaLoader, { driverFor } from "../src/loader.ts"
+import kiranaLoader, { driverFor, sessionFor } from "../src/loader.ts"
 import type { LoaderContext } from "../src/loader.ts"
 
 const created: string[] = []
@@ -54,6 +60,15 @@ describe("KRN-INT-010 Next.js with Turbopack", () => {
       loaders: [{ loader: LOADER, options: { root: "/app" } }],
     })
     expect(LOADER).toMatch(/loader\.ts$/)
+    // `reportInfo` reaches the loader too; `config` is for webpack alone.
+    expect(
+      withKirana({}, { root: "/app", reportInfo: true }).turbopack.rules["*.ts"]
+    ).toEqual({
+      condition: { all: [{ not: "foreign" }, { content: STYLE_BEARING }] },
+      loaders: [
+        { loader: LOADER, options: { root: "/app", reportInfo: true } },
+      ],
+    })
     // The webpack half is the webpack adapter's, for `next build --webpack`.
     const webpack = config.webpack!({}, { dir: "/app" })
     expect(webpack.plugins).toEqual([expect.any(KiranaPlugin)])
@@ -89,14 +104,21 @@ describe("KRN-INT-010 Next.js with Turbopack", () => {
 
 /** Runs the loader as Turbopack would; resolves with what it called back. */
 function load(
-  context: Partial<LoaderContext> & { root: string; resourcePath: string },
+  context: Partial<LoaderContext> & {
+    root: string
+    resourcePath: string
+    reportInfo?: boolean
+  },
   source: string
 ) {
   return new Promise<{ error: Error | null; code?: string; map?: unknown }>(
     (resolve) => {
       kiranaLoader.call(
         {
-          getOptions: () => ({ root: context.root }),
+          getOptions: () => ({
+            root: context.root,
+            reportInfo: context.reportInfo,
+          }),
           async: () => (error, code, map) => resolve({ error, code, map }),
           ...context,
         } as LoaderContext,
@@ -105,6 +127,14 @@ function load(
       )
     }
   )
+}
+
+/** Writes a file with a modification time later than any before, whatever the file system's resolution. */
+let edits = 0
+function edit(file: string, text: string) {
+  writeFileSync(file, text)
+  const later = new Date(Date.now() + 5000 + edits++ * 1000)
+  utimesSync(file, later, later)
 }
 
 describe("the Turbopack loader", () => {
@@ -155,6 +185,61 @@ describe("the Turbopack loader", () => {
       untouched
     )
     expect(typed).toEqual({ error: null, code: untouched, map: "input-map" })
+  })
+
+  it("compiles a module again with the files it read as they are now", async () => {
+    const root = project({ "sizes.js": 'export const wide = "10px"\n' })
+    const file = path.join(root, "card.tsx")
+    const source = `import { css } from "@kirana-style/core"\nimport { wide } from "./sizes.js"\nexport const card = css({ width: wide })\n`
+    await load({ root, resourcePath: file }, source)
+    expect((await driverFor(root)).stylesheet(false)).toContain("width: 10px")
+    edit(path.join(root, "sizes.js"), 'export const wide = "20px"\n')
+    await load({ root, resourcePath: file }, source)
+    const css = (await driverFor(root)).stylesheet(false)
+    expect(css).toContain("width: 20px")
+    expect(css).not.toContain("width: 10px")
+  })
+
+  it("depends on the configuration, and opens a new Driver when it changes or after it failed", async () => {
+    const root = project({ "kirana.config.json": "{ not json" })
+    const config = path.join(root, "kirana.config.json")
+    const addDependency = vi.fn()
+    const file = path.join(root, "card.tsx")
+    const source = `import { css } from "@kirana-style/core"\nexport const card = css({ order: 3 })\n`
+    const failed = await load(
+      { root, resourcePath: file, addDependency },
+      source
+    )
+    expect(failed.error?.message).toContain("kirana.config.json")
+    expect(addDependency).toHaveBeenCalledWith(config)
+    edit(config, "{}")
+    expect((await load({ root, resourcePath: file }, source)).error).toBeNull()
+    edit(config, '{ "names": { "prefix": "ds" } }')
+    expect((await load({ root, resourcePath: file }, source)).code).toMatch(
+      /"ds/
+    )
+    expect(sessionFor(root)).toBe(sessionFor(root))
+  })
+
+  it("reports infos when the rule asks", async () => {
+    const root = project({})
+    const emitWarning = vi.fn()
+    const bridged = `import { css } from "@kirana-style/core"\nexport const make = (color: string) => css({ color })\n`
+    await load(
+      {
+        root,
+        resourcePath: path.join(root, "i.tsx"),
+        emitWarning,
+        reportInfo: true,
+      },
+      bridged
+    )
+    await load(
+      { root, resourcePath: path.join(root, "j.tsx"), emitWarning },
+      bridged
+    )
+    expect(emitWarning).toHaveBeenCalledTimes(1)
+    expect(emitWarning.mock.calls[0]![0].message).toContain("dynamic")
   })
 
   it("warns where the host can, and fails on an error", async () => {

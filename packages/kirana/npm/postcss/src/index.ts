@@ -6,14 +6,16 @@
  * the files whose modification time changed, and what they invalidated.
  */
 import { readFileSync, statSync } from "node:fs"
-import { createRequire } from "node:module"
 import path from "node:path"
 
 import { Driver } from "@kirana-style/compiler"
 import {
+  HostSession,
   KIRANA_LIBRARIES,
   PLACEHOLDER_RULE,
   createReporter,
+  importCurrent,
+  packageDirectory,
   sources,
 } from "@kirana-style/compiler/host"
 import postcss from "postcss"
@@ -33,40 +35,46 @@ export const WATCHED = "**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}"
 
 export { sources }
 
-/** One project's compiled state, kept across runs in a process. */
+/**
+ * One project's compiled state, kept across runs in a process. A run after `kirana.config.*`
+ * changed, or after it failed to load, opens a new Driver and compiles everything again.
+ */
 export class Project {
   readonly root: string
-  readonly #driver: Promise<Driver>
+  readonly #session: HostSession
   /** Each compiled file's modification time at its last transform. */
   readonly #seen = new Map<string, number>()
 
   constructor(root: string, driver?: Promise<Driver>) {
     this.root = root
-    this.#driver = driver ?? Driver.create({ root })
+    this.#session = new HostSession(
+      root,
+      () => driver ?? Driver.create({ root, importModule: importCurrent() })
+    )
   }
 
   driver(): Promise<Driver> {
-    return this.#driver
+    return this.#session.driver()
   }
 
   /** The directories compiled: the project, and the packages it compiles as its own. */
   directories(driver: Driver): string[] {
-    const require = createRequire(path.join(this.root, "package.json"))
     const libraries = driver.libraries.flatMap((name) => {
-      try {
-        return [path.dirname(require.resolve(`${name}/package.json`))]
-      } catch (error) {
-        // Kirana's own are compiled when the project has them; a listed library must resolve.
-        if (KIRANA_LIBRARIES.includes(name)) return []
-        throw error
-      }
+      const directory = packageDirectory(name, this.root)
+      if (directory !== undefined) return [directory]
+      // Kirana's own are compiled when the project has them; a listed library must resolve.
+      if (KIRANA_LIBRARIES.includes(name)) return []
+      throw new Error(
+        `kirana: "${name}" is in \`libraries\` but is not installed where ${this.root} finds its packages; install it, or take it out of \`libraries\``
+      )
     })
     return [this.root, ...libraries]
   }
 
   /** Compiles what changed since the last run; returns the stylesheet. */
   async stylesheet(minify: boolean): Promise<string> {
-    const driver = await this.#driver
+    if (this.#session.refresh()) this.#seen.clear()
+    const driver = await this.#session.driver()
     const files = this.directories(driver).flatMap((directory) =>
       sources(directory)
     )

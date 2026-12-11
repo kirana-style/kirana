@@ -28,5 +28,6 @@ export default { plugins: { "@kirana-style/postcss": {} } }
   plugin agree on class names without talking, because a name is a hash of what it styles.
 - **webpack.** The same configuration adds `@kirana-style/webpack`'s plugin for `next build --webpack`.
 
-Options: `root` (default: the working directory), and the webpack plugin's `config`, `reportInfo`.
+Options: `root` (default: the working directory) and `reportInfo`, for both bundlers, and `config`,
+for `next build --webpack` only: Turbopack's loader and `@kirana-style/postcss` read `kirana.config.*`.
 `kirana-style init` writes all three files. How it works and what it costs: `design-notes/turbopack.md`.
