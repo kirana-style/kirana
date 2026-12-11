@@ -109,9 +109,20 @@ describe("validate: the JSON Schema subset the registry's schemas use", () => {
     ])
     // The item schema's package names, ranges and paths are each one set of characters.
     const path = ITEM_SCHEMA.$defs!.file!.properties!.path!
-    expect(validate("a$b", path)).toEqual([
-      { pointer: "", message: 'must not hold "$"' },
+    expect(validate("a%b", path)).toEqual([
+      { pointer: "", message: 'must not hold "%"' },
     ])
+  })
+
+  it("says why a value of a pattern's characters fails it, from the pattern's reasons", () => {
+    const path = ITEM_SCHEMA.$defs!.file!.properties!.path!
+    expect(validate("a/../b", path)).toEqual([
+      {
+        pointer: "",
+        message: "must not have a segment ending in a dot, such as . or ..",
+      },
+    ])
+    expect(validate("a/b", path)).toEqual([])
   })
 
   it("wants a key's companions beside it", () => {

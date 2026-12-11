@@ -6,14 +6,14 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs"
-import type { spawnSync } from "node:child_process"
+import { spawnSync } from "node:child_process"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
 
 import { afterAll, describe, expect, it, vi } from "vite-plus/test"
 
-import { cmdWord, runProgram } from "../src/add.ts"
+import { cmdWord, pathArgument, runProgram } from "../src/add.ts"
 import { buildRegistry } from "../src/build.ts"
 import { check, hashOf } from "../src/check.ts"
 import { main } from "../src/index.ts"
@@ -214,6 +214,64 @@ describe("the project's formatter, run on what was written", () => {
         "src/components/ui/button.tsx"
       ]!.written
     ).toBe(hashOf(button))
+  })
+
+  it("hands the formatter a route file whose path starts with - as a path, not an option", async () => {
+    const routes: Item = {
+      name: "routes",
+      type: "block",
+      version: "1.0.0",
+      files: [
+        file("posts.$postId.tsx", "page", "export default 1\n"),
+        file("{-$locale}/[id=integer]/~x.tsx", "page", "export default 2\n"),
+        file("card.tsx", "file", "export default 3\n", "-components/card.tsx"),
+      ],
+    }
+    const cwd = project({ aliases: { page: "@/routes" } }, [routes], {
+      "package.json": JSON.stringify({
+        devDependencies: { prettier: "^3" },
+        dependencies: CORE,
+      }),
+      "node_modules/prettier/package.json": "{}",
+    })
+    let text = ""
+    const ran: (readonly string[])[] = []
+    const code = await main(
+      ["add", "@acme/routes", "--no-check"],
+      cwd,
+      (chunk) => void (text += chunk),
+      { run: (words) => (ran.push(words), 0) }
+    )
+    expect({ code, text }).toMatchObject({ code: 0 })
+    expect(text).toContain("  + -components/card.tsx\n")
+    expect(ran).toEqual([
+      [
+        "npx",
+        "prettier",
+        "--write",
+        "--ignore-unknown",
+        "src/routes/posts.$postId.tsx",
+        "src/routes/{-$locale}/[id=integer]/~x.tsx",
+        "./-components/card.tsx",
+      ],
+    ])
+    expect(read(cwd, "-components/card.tsx")).toBe("export default 3\n")
+    expect(Object.keys(readLockfile(cwd).items["@acme/routes"]!.files)).toEqual(
+      [
+        "-components/card.tsx",
+        "src/routes/posts.$postId.tsx",
+        "src/routes/{-$locale}/[id=integer]/~x.tsx",
+      ]
+    )
+  })
+
+  it("writes a relative path that starts with - as ./-…, and any other as it is", () => {
+    expect(pathArgument("-components/card.tsx")).toBe("./-components/card.tsx")
+    expect(pathArgument("--plugin")).toBe("./--plugin")
+    expect(pathArgument("src/-components/card.tsx")).toBe(
+      "src/-components/card.tsx"
+    )
+    expect(pathArgument("../app/src/main.tsx")).toBe("../app/src/main.tsx")
   })
 
   it("records a file the formatter changed beyond its layout as written, and goes on when it fails", async () => {
@@ -1202,6 +1260,35 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     )
   })
 
+  it("checks a file whose path starts with -, run from the project's root, as a path", async () => {
+    const routes: Item = {
+      name: "routes",
+      type: "block",
+      version: "1.0.0",
+      files: [
+        file(
+          "card.tsx",
+          "file",
+          'import { css } from "@kirana-style/core"\nexport const x = css({ colour: "red" })\n',
+          "-components/card.tsx"
+        ),
+      ],
+    }
+    const cwd = project({}, [routes])
+    // From the root, the path reaches the engine as `-components/card.tsx`. The engine resolves it
+    // against the process's own directory, so the command runs in a process started there.
+    const bin = path.join(import.meta.dirname, "../bin/kirana-style-ui.ts")
+    const { status, stdout } = spawnSync(
+      process.execPath,
+      [bin, "add", "@acme/routes"],
+      { cwd, encoding: "utf8" }
+    )
+    expect(stdout).toContain("check: kirana-style check on 1 file(s)\n")
+    expect(stdout).toContain("╭─[-components/card.tsx:2:")
+    expect(stdout).toContain("\n1 diagnostic(s), 1 error(s)\n")
+    expect(status).toBe(1)
+  })
+
   it("counts an info in the project's own file, not in the files it just wrote", async () => {
     const group = (name: string) =>
       `import { defineTokens } from "@kirana-style/core"\nexport const ${name} = defineTokens("theme", { brand: "red" })\n`
@@ -1665,6 +1752,14 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     ])
     expect(runProgram(["npm"], root, "linux", spawn)).toBe(0)
     expect(calls[1]).toEqual(["npm", [], { cwd: root, stdio: "inherit" }])
+    // A formatter on route files: each path one quoted word, `./` before a leading `-`.
+    const format = ["npx", "prettier", "--write", "routes/$id.tsx"]
+    expect(
+      runProgram([...format, "./-components/a=b~c.tsx"], root, "win32", spawn)
+    ).toBe(0)
+    expect(calls[2]![0]).toBe(
+      'npx ^"prettier^" ^"--write^" ^"routes/$id.tsx^" ^"./-components/a=b~c.tsx^"'
+    )
   })
 
   it("writes a word for cmd.exe as the program's parser reads it back", () => {
@@ -1674,6 +1769,17 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     expect(cmdWord('a\\"b')).toBe('^"a\\\\\\^"b^"')
     expect(cmdWord("a\\b\\")).toBe('^"a\\b\\\\^"')
     expect(cmdWord("%PATH%!x!&(y)")).toBe('^"^%PATH^%^!x^!^&^(y^)^"')
+    // The characters of route files: cmd.exe reads none of `$ = ~ { } @ + -` (cross-spawn leaves
+    // them too), so they stay as they are inside the quotes; brackets and parentheses are escaped.
+    for (const character of ["$", "=", "~", "{", "}", "@", "+", "-", "."])
+      expect(cmdWord(`a${character}b`)).toBe(`^"a${character}b^"`)
+    expect(cmdWord("src/routes/{-$locale}/[id=integer]/~x.tsx")).toBe(
+      '^"src/routes/{-$locale}/^[id=integer^]/~x.tsx^"'
+    )
+    expect(cmdWord("app/@modal/(..)photo/+page.tsx")).toBe(
+      '^"app/@modal/^(..^)photo/+page.tsx^"'
+    )
+    expect(cmdWord("./-components/card.tsx")).toBe('^"./-components/card.tsx^"')
     // A long run of backslashes no quote follows is copied as it is, read once.
     const run = "\\".repeat(20_000)
     expect(cmdWord(`${run}x`)).toBe(`^"${run}x^"`)

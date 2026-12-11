@@ -37,12 +37,32 @@ const BASE = "https://kirana.style/schema"
 /** A lower-case, hyphenated name: an item's, a base's, a namespace's after its `@`. */
 const NAME = "[a-z0-9]+(-[a-z0-9]+)*"
 /**
- * A path inside the project: relative, never above where it starts, and not read as an option
- * (`-`), in characters no shell expands, with the brackets and parentheses of route folders
- * (`[slug]`, `(group)`) and SvelteKit's `+page`. `ui add` passes it to the project's formatter.
+ * The characters a path's segment holds: those of the routers' file names, Next's `[slug]`,
+ * `(group)` and `@slot`, SvelteKit's `+page` and `[id=matcher]`, React Router's and TanStack
+ * Router's `$id` and TanStack's `{-$locale}` and `-components`. No program `ui add` starts reads
+ * them through a shell but cmd.exe, which `cmdWord` quotes them for; the characters it cannot keep
+ * whole (`"`, `%`, `!`) are left out with the rest.
  */
-const RELATIVE_PATH =
-  "^(?![/-])(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9@._+()\\[\\]/-]+$"
+const PATH_CHARACTERS = "A-Za-z0-9@._+()\\[\\]{}$=~-"
+/** A segment, which does not end in a dot: Windows drops one, and `.` and `..` are not files. */
+const SEGMENT = `[${PATH_CHARACTERS}]*[${PATH_CHARACTERS.replace(".", "")}]`
+/** A word as any case writes it, for a pattern, which has no flags. */
+const anyCase = (word: string) =>
+  word.replace(/[a-z]/g, (letter) => `[${letter.toUpperCase()}${letter}]`)
+/** The names Windows keeps for its devices, with any extension: `nul.tsx` is the device too. */
+const DEVICE = `(${[
+  ...["con", "prn", "aux", "nul", "conin$", "conout$", "clock$"].map(anyCase),
+  `${anyCase("com")}[0-9]`,
+  `${anyCase("lpt")}[0-9]`,
+]
+  .join("|")
+  .replaceAll("$", "\\$")})(\\.[^/]*)?(/|$)`
+/**
+ * A path inside the project: relative, segment by segment (`SEGMENT`, so never above where it
+ * starts), and naming no Windows device or short name (`~1`). It does not start with `~`, a home
+ * folder to a person reading it. One that starts with `-` reaches a program as `./-…`.
+ */
+const RELATIVE_PATH = `^(?!~)(?!.*~[0-9])(?!(.*/)?${DEVICE})${SEGMENT}(/${SEGMENT})*$`
 /**
  * An npm package's name as npm takes a new one (validate-npm-package-name): an optional scope, lower
  * case, at most 214 characters, starting with a letter or a digit.
@@ -61,9 +81,30 @@ const RANGE = "^[A-Za-z0-9.+^~*:@/<>=| -]+$"
  * character it holds outside them (`validate.ts`).
  */
 export const CHARACTERS: ReadonlyMap<string, RegExp> = new Map([
-  [RELATIVE_PATH, /[A-Za-z0-9@._+()[\]/-]/],
+  [RELATIVE_PATH, new RegExp(`[/${PATH_CHARACTERS}]`)],
   [PACKAGE_NAME, /[a-z0-9@/._~-]/],
   [RANGE, /[A-Za-z0-9.+^~*:@/<>=| -]/],
+])
+
+/**
+ * What a value that holds only a pattern's characters is told when it still fails it: the first
+ * reason it matches, else the pattern (`validate.ts`).
+ */
+export const REASONS: ReadonlyMap<
+  string,
+  readonly (readonly [RegExp, string])[]
+> = new Map([
+  [
+    RELATIVE_PATH,
+    [
+      [/^\//, "must be relative, not start with /"],
+      [/(^|\/)(\/|$)/, "must not have an empty segment"],
+      [/\.(\/|$)/, "must not have a segment ending in a dot, such as . or .."],
+      [/^~/, "must not start with ~"],
+      [/~[0-9]/, "must not hold ~ before a digit, a Windows short name"],
+      [new RegExp(`(^|/)${DEVICE}`), "must not name a Windows device"],
+    ],
+  ],
 ])
 
 /** The frameworks an item can carry markup for. */
