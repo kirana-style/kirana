@@ -355,6 +355,13 @@ async function publish(tarball: Tarball, tag: string, together: boolean) {
     }
     publishedHere.set(tarball.name, Date.now())
     console.log(`done     ${spec(tarball)} (${tag})`)
+    // Every package this run uploaded, for `verify` to compare with the tarballs built: written
+    // after each upload, since a step's outputs are kept when it fails and the last line wins.
+    if (process.env.GITHUB_OUTPUT)
+      appendFileSync(
+        process.env.GITHUB_OUTPUT,
+        `published=${[...publishedHere.keys()].sort().join(" ")}\n`
+      )
     return
   }
 }

@@ -23,7 +23,7 @@ on:
         required: false
         default: ""
       tag:
-        description: "The release tag those targets publish, e.g. v0.1.0 (the files on main must carry that version)."
+        description: "The release tag those targets publish, e.g. v0.1.0: what they build and publish is that tag's tree."
         required: false
         default: ""
 
@@ -198,6 +198,10 @@ jobs:
     needs: release-please
     if: needs.release-please.outputs.created == 'true' || contains(inputs.publish, 'npm')
     uses: ./.github/workflows/packages.yml
+    # A re-publish builds the release tag's tree; a release, the commit that started the run, which
+    # release-please has just tagged.
+    with:
+      ref: ${{ inputs.publish != '' && inputs.tag != '' && format('refs/tags/{0}', inputs.tag) || '' }}
     permissions:
       contents: read
 
@@ -208,17 +212,21 @@ jobs:
       !failure() && !cancelled() &&
       (needs.release-please.outputs.created == 'true' || contains(inputs.publish, 'npm'))
     runs-on: ubuntu-26.04
-    timeout-minutes: 45
+    # Above publish-npm.ts's own worst case: four waits of at most 20 minutes each before a level, and
+    # up to 225 s of retries per level of uploads.
+    timeout-minutes: 120
     environment: release
     permissions:
       contents: read
       id-token: write
     outputs:
       served-at: ${{ steps.publish.outputs.served-at }}
+      published: ${{ steps.publish.outputs.published }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.publish != '' && inputs.tag != '' && format('refs/tags/{0}', inputs.tag) || '' }}
           persist-credentials: false
 
       - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
@@ -234,7 +242,7 @@ jobs:
           node-version-file: .node-version
 
       # Trusted publishing needs npm 11.5.1 or later.
-      - run: npm install --global npm@12
+      - run: npm install --global npm@12.2.3
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -245,7 +253,8 @@ jobs:
       # if one is refused. Then every package under its final tag, a dependency level at a time,
       # each level once no CDN edge can serve the one before it without its new version, and with
       # no wait after the last (the script's header says why). `served-at` is when no edge can serve
-      # the last level without the release, for `bench`.
+      # the last level without the release, for `bench`; `published`, the packages this run uploaded,
+      # for `verify`. A re-run skips what is published.
       - name: Publish, a dependency level at a time
         id: publish
         run: bun packages/kirana/scripts/publish-npm.ts dist-packages
@@ -269,6 +278,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.publish != '' && inputs.tag != '' && format('refs/tags/{0}', inputs.tag) || '' }}
           persist-credentials: false
 
       - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
@@ -277,9 +287,18 @@ jobs:
 
       - uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
 
+      # RubyGems refuses a version twice, so a re-run after a half-finished release skips it.
       - name: Build and push the gem
         run: |
           gem build kirana.gemspec
+          gem=$(echo kirana-*.gem)
+          version=${gem#kirana-}
+          version=${version%.gem}
+          if curl -fs --max-time 30 "https://rubygems.org/api/v2/rubygems/kirana/versions/$version.json" |
+            grep -qF "\"version\":\"$version\""; then
+            echo "::notice::RubyGems already has kirana $version: not pushed again"
+            exit 0
+          fi
           gem push kirana-*.gem
 
   hex:
@@ -298,6 +317,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.publish != '' && inputs.tag != '' && format('refs/tags/{0}', inputs.tag) || '' }}
           persist-credentials: false
 
       - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
@@ -305,10 +325,17 @@ jobs:
           otp-version: "28"
           elixir-version: "1.20"
 
+      # Hex refuses a version it holds without `--replace`, so a re-run skips it.
       - name: Publish to Hex
         env:
           HEX_API_KEY: ${{ secrets.HEX_API_KEY }}
         run: |
+          version=$(sed -n 's/^ *version: "\([^"]*\)".*/\1/p' mix.exs)
+          if curl -fs --max-time 30 "https://hex.pm/api/packages/kirana/releases/$version" |
+            grep -qF "\"version\":\"$version\""; then
+            echo "::notice::Hex already has kirana $version: not published again"
+            exit 0
+          fi
           mix deps.get
           mix hex.publish --yes
 
@@ -329,6 +356,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.publish != '' && inputs.tag != '' && format('refs/tags/{0}', inputs.tag) || '' }}
           persist-credentials: false
 
       - uses: ./.github/actions/setup
@@ -356,13 +384,31 @@ jobs:
             echo "::notice::No VSCE_PAT: upload kirana.vsix from the GitHub release to the Marketplace by hand."
             exit 0
           fi
-          bunx @vscode/vsce publish --packagePath kirana.vsix
+          # The Marketplace refuses a version twice, so a re-run skips it.
+          version=$(node -p 'require("./package.json").version')
+          if curl -fs --max-time 30 -X POST https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery \
+            -H "Content-Type: application/json" -H "Accept: application/json;api-version=7.2-preview.1" \
+            -d '{"filters":[{"criteria":[{"filterType":7,"value":"kirana-style.kirana"}]}],"flags":1}' |
+            grep -qF "\"version\":\"$version\""; then
+            echo "::notice::The VS Code Marketplace already has kirana-style.kirana $version: not published again"
+            exit 0
+          fi
+          # The vsce bun.lock holds, installed by the setup step: --no-install never fetches another.
+          bunx --no-install @vscode/vsce publish --packagePath kirana.vsix
 
       # Trusted publishing (no stored token): Open VSX accepts this repository's release.yml in the
-      # `release` environment for the kirana-style namespace (open-vsx.org → Trusted Publishers).
+      # `release` environment for the kirana-style namespace (open-vsx.org → Trusted Publishers). It
+      # refuses a version twice, so a re-run skips one it serves.
       - name: Publish to Open VSX
         working-directory: packages/kirana/editors/vscode
-        run: bunx ovsx@1.2.0 publish kirana.vsix --trusted-publishing
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          if curl -fs --max-time 30 "https://open-vsx.org/api/kirana-style/kirana/$version" |
+            grep -qF "\"version\":\"$version\""; then
+            echo "::notice::Open VSX already has kirana-style.kirana $version: not published again"
+            exit 0
+          fi
+          bunx ovsx@1.2.0 publish kirana.vsix --trusted-publishing
 
   # Packagist reads packages from Git tags: the PHP helper is split out of this repository into the
   # read-only kirana-php mirror (kirana-style/kirana), and the kirana/kirana alias gets the same tag.
@@ -379,16 +425,23 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.publish != '' && inputs.tag != '' && format('refs/tags/{0}', inputs.tag) || '' }}
           fetch-depth: 0
           persist-credentials: false
 
       # One fine-grained token (PHP_MIRROR_TOKEN: Contents read and write on kirana-php and
-      # kirana-php-alias only); the organization disables deploy keys.
+      # kirana-php-alias only); the organization disables deploy keys. A mirror that has the tag
+      # already (a re-run) is left as it is: the tag is pushed after the mirror's main.
       - name: Push the split and the tag to kirana-php
         env:
           TOKEN: ${{ secrets.PHP_MIRROR_TOKEN }}
           TAG: ${{ needs.release-please.outputs.tag || inputs.tag }}
         run: |
+          if timeout 60 git ls-remote --tags https://github.com/kirana-style/kirana-php.git "refs/tags/$TAG" |
+            awk -v ref="refs/tags/$TAG" '$2 == ref { found = 1 } END { exit !found }'; then
+            echo "::notice::kirana-php already has $TAG: not pushed again"
+            exit 0
+          fi
           git subtree split --prefix=packages/kirana/helpers/php -b php
           git push --force "https://x-access-token:${TOKEN}@github.com/kirana-style/kirana-php.git" php:main
           # Pushed straight to the mirror's tag ref: a local tag of that name already exists, this
@@ -400,6 +453,11 @@ jobs:
           TOKEN: ${{ secrets.PHP_MIRROR_TOKEN }}
           TAG: ${{ needs.release-please.outputs.tag || inputs.tag }}
         run: |
+          if timeout 60 git ls-remote --tags https://github.com/kirana-style/kirana-php-alias.git "refs/tags/$TAG" |
+            awk -v ref="refs/tags/$TAG" '$2 == ref { found = 1 } END { exit !found }'; then
+            echo "::notice::kirana-php-alias already has $TAG: not tagged again"
+            exit 0
+          fi
           git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/kirana-style/kirana-php-alias.git" "$RUNNER_TEMP/alias"
           cd "$RUNNER_TEMP/alias"
           git tag "$TAG"
@@ -525,6 +583,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.publish != '' && inputs.tag != '' && format('refs/tags/{0}', inputs.tag) || '' }}
           persist-credentials: false
 
       - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
@@ -532,10 +591,20 @@ jobs:
           node-version-file: .node-version
           run-install: false
 
+      # The tarballs the npm job uploaded, which npm must hold byte for byte. A failed download
+      # leaves the folder empty, and the script reports each of those packages with the rest.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.npm.outputs.published != ''
+        continue-on-error: true
+        with:
+          name: kirana-packages
+          path: dist-packages
+
       - name: Ask every registry for the release
         env:
           TAG: ${{ needs.release-please.outputs.tag || inputs.tag }}
-        run: bun packages/kirana/scripts/verify-release.ts "$TAG"
+          PUBLISHED: ${{ needs.npm.outputs.published }}
+        run: bun packages/kirana/scripts/verify-release.ts "$TAG" --tarballs dist-packages --published "$PUBLISHED"
 
   # Once every npm edge serves the release, kirana-lab measures it against StyleX and Tailwind (its
   # bench workflow, about three hours); the `benchmarks` workflow then takes the results into the
