@@ -136,7 +136,7 @@ under the MIT License:
 > OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 > CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-The Ark UI vocabulary's component and part names, state names and descriptions come from Zag 1.49.0
+The Ark UI vocabulary's component and part names, state names and descriptions come from Zag 1.49.2
 (`@zag-js/docs` and the `@zag-js/*` machines Ark UI depends on), used under the MIT License:
 
 > MIT License
@@ -158,7 +158,7 @@ The Ark UI vocabulary's component and part names, state names and descriptions c
 > OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 > CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-The Ark UI vocabulary also reads Ark UI's own components (`@ark-ui/react` 5.40.1, Copyright (c) 2024
+The Ark UI vocabulary also reads Ark UI's own components (`@ark-ui/react` 5.40.3, Copyright (c) 2024
 Chakra UI, under the same MIT License): its part names, the states of its Field and Fieldset, the
 getters each part merges and the `open` and `closed` its presence writes.
 
