@@ -9,7 +9,7 @@ const reader = "k50-BMRq_D9ur"
 const factory = () => () => root
 
 function Wrapper({ sx }: { sx?: unknown }) {
-  return <section {...__k.sx([(sx)], [], [])} />
+  return <section {...__k.sx([(sx)])} />
 }
 
 export function A() {

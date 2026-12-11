@@ -10,6 +10,6 @@ export function Primitive({ sx, on }: { sx?: string; on: boolean }) {
     ({"className": "k5P_23ai"}),
     ({}),
     ({}),
-    /* @__PURE__ */ __k.sx(["k5P_23ai", (on && /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("kaG_5ath", "--kaG", (`${Number(on)}px`)))), (sx), ("foreign")], [], []),
+    /* @__PURE__ */ __k.sx(["k5P_23ai", (on && /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("kaG_5ath", "--kaG", (`${Number(on)}px`)))), (sx), ("foreign")]),
   ]
 }

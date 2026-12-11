@@ -36,7 +36,7 @@ export const folded = "k0_HV2H kJ_ASX8 ka_zgUg k50_D9ur k44_LB88 kk_SiD8 k8c_49o
 // Read at runtime: `./base` stays. Read in a style that a runtime call is handed, which compiles to
 // its classes inside the call: `./branch` goes.
 export function Box({ wide, choose }: { wide: number; choose: (style: unknown) => unknown }) {
-  return <div {...__k.sx([/* @__PURE__ */ __k.b("kaG_5ath", "--kaG", (wide * base)), (choose("k50_wB7n"))], [], [])} />
+  return <div {...__k.sx([/* @__PURE__ */ __k.b("kaG_5ath", "--kaG", (wide * base)), (choose("k50_wB7n"))])} />
 }
 
 // Read as a type: kept, for the type checker. Never read (`reads`): left as written.

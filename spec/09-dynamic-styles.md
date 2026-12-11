@@ -50,11 +50,12 @@ precomputed class string:
 // source
 <p sx={css({ color: isError ? "red" : "black", fontWeight: 500 })} />
 // output
-<p {...__k.sx([isError ? "k50_9ur" : "k50_0yl", "k6y_7Fq"], [], [])} />
+<p {...__k.sx([isError ? "k50_9ur" : "k50_0yl", "k6y_7Fq"])} />
 ```
 
 On a host element the runtime `sx` call also merges the element's `className`, `style` and spreads
-(KRN-API-014); a site with nothing to merge at runtime compiles to a plain `className` string.
+(KRN-API-014), given as two more lists, each left out when it and the one after it are empty; a site
+with nothing to merge at runtime compiles to a plain `className` string.
 
 - Conditional **values** lower per property: independent conditionals concatenate linearly and never
   form a cross product.
@@ -92,14 +93,10 @@ a runtime assignment of that property on the same element:
 ```tsx
 // output
 <div
-  {...__k.sx(
-    [
-      __k.b("k60_4ko", "--k60", `${value}%`),
-      __k.b("k60-0w85_zMA", "--k60-0w85", `${wide}%`),
-    ],
-    [],
-    []
-  )}
+  {...__k.sx([
+    __k.b("k60_4ko", "--k60", `${value}%`),
+    __k.b("k60-0w85_zMA", "--k60-0w85", `${wide}%`),
+  ])}
 />
 // renders className="k60_4ko k60-0w85_zMA" style={{ "--k60": "40%", "--k60-0w85": "80%" }}
 ```

@@ -14,7 +14,7 @@ export function Button({ tone, disabled }: { tone: "primary" | "ghost"; disabled
     <div className="k5P_fqMV kJ_pnCg">
       <button className="k5P_Kh8G k44_FThQ k6W_Imrn k50_jWjM" />
       <button className="k5P_Kh8G k50_4U33 k44_LB88 k6W_5QUl" />
-      <button {...__k.sx([(button({ tone, disabled }))], [], [])} />
+      <button {...__k.sx([(button({ tone, disabled }))])} />
       <button className="k5P_Kh8G k50_4U33 k44_LB88 k6W_5QUl k88_ufrO k5K_Gcl3" />
       <h2 className="k6z_vXXk" />
       <p  />

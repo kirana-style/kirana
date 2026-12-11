@@ -2,16 +2,16 @@
 @layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
 @layer kirana.tokens {
   :root {
-    --kv5uDs: oklch(0.7 0 0);
-    --kv84SH: color-mix(in oklab, var(--kvu89v) 50%, transparent);
-    --kvMRAO: color-mix(in oklab, var(--kvXtQS) 80%, transparent);
-    --kvXtQS: oklch(0.2 0 0);
     --kvdNeK: 0 0 0 1px var(--kvXtQS);
-    --kvdbW3: oklch(0.9 0 0);
-    --kvmjsR: light-dark(transparent, var(--kvwqq1));
-    --kvsJDF: oklch(1 0 0);
-    --kvu89v: oklch(0.5 0 0);
+    --kvMRAO: color-mix(in oklab, var(--kvXtQS) 80%, transparent);
     --kvwqq1: color-mix(in oklab, var(--kvdbW3) 30%, transparent);
+    --kv84SH: color-mix(in oklab, var(--kvu89v) 50%, transparent);
+    --kvmjsR: light-dark(transparent, var(--kvwqq1));
+    --kvXtQS: oklch(0.2 0 0);
+    --kvu89v: oklch(0.5 0 0);
+    --kv5uDs: oklch(0.7 0 0);
+    --kvdbW3: oklch(0.9 0 0);
+    --kvsJDF: oklch(1 0 0);
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -30,34 +30,19 @@
     --kvmjsR: light-dark(transparent, var(--kvwqq1));
     --kvwqq1: color-mix(in oklab, var(--kvdbW3) 30%, transparent);
   }
-  .kmVGMd-7Hh_mjaJ :where(a) {
+  .kmVGMd-7Hh_mjaJ :where(a), .kmVGMd_eHyR {
     --kvMRAO: color-mix(in oklab, var(--kvXtQS) 80%, transparent);
     --kvdNeK: 0 0 0 1px var(--kvXtQS);
   }
   @media (prefers-color-scheme: dark) {
-    .kmVGMd-7Hh_mjaJ :where(a) {
+    .kmVGMd-7Hh_mjaJ :where(a), .kmVGMd_eHyR {
       --kvdNeK: 0 0 0 2px var(--kvXtQS);
     }
   }
-  :where(.km-light) .kmVGMd-7Hh_mjaJ :where(a), :where(.km-light).kmVGMd-7Hh_mjaJ :where(a) {
+  :where(.km-light) .kmVGMd-7Hh_mjaJ :where(a), :where(.km-light).kmVGMd-7Hh_mjaJ :where(a), :where(.km-light) .kmVGMd_eHyR, :where(.km-light).kmVGMd_eHyR {
     --kvdNeK: 0 0 0 1px var(--kvXtQS);
   }
-  :where(.km-dark) .kmVGMd-7Hh_mjaJ :where(a), :where(.km-dark).kmVGMd-7Hh_mjaJ :where(a) {
-    --kvdNeK: 0 0 0 2px var(--kvXtQS);
-  }
-  .kmVGMd_eHyR {
-    --kvMRAO: color-mix(in oklab, var(--kvXtQS) 80%, transparent);
-    --kvdNeK: 0 0 0 1px var(--kvXtQS);
-  }
-  @media (prefers-color-scheme: dark) {
-    .kmVGMd_eHyR {
-      --kvdNeK: 0 0 0 2px var(--kvXtQS);
-    }
-  }
-  :where(.km-light) .kmVGMd_eHyR, :where(.km-light).kmVGMd_eHyR {
-    --kvdNeK: 0 0 0 1px var(--kvXtQS);
-  }
-  :where(.km-dark) .kmVGMd_eHyR, :where(.km-dark).kmVGMd_eHyR {
+  :where(.km-dark) .kmVGMd-7Hh_mjaJ :where(a), :where(.km-dark).kmVGMd-7Hh_mjaJ :where(a), :where(.km-dark) .kmVGMd_eHyR, :where(.km-dark).kmVGMd_eHyR {
     --kvdNeK: 0 0 0 2px var(--kvXtQS);
   }
   @media (width >= 40rem) {

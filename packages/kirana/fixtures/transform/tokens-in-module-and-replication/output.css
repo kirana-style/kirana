@@ -2,9 +2,9 @@
 @layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
 @layer kirana.tokens {
   :root {
+    --kvXoi2: 0.5rem;
     --kv0Qrm: 1px 2px;
     --kvUhsq: 1rem;
-    --kvXoi2: 0.5rem;
   }
   @media (prefers-color-scheme: dark) {
     :root {

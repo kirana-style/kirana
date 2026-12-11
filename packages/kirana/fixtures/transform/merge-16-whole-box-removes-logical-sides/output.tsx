@@ -19,5 +19,5 @@ export const oneSide = "kP_2Xcz kS_Ms6K k0/1.3.4*_ k2*_"
 export const hovered = "kP_2Xcz kS_Ms6K k0-KFHz_ k1-KFHz_ k2-KFHz_ k3-KFHz_ k4-KFHz_"
 
 export function Card({ wide }: { wide: boolean }) {
-  return <div {...__k.sx(["kP_2Xcz kS_Ms6K", (wide) ? "k0*_ k1*_ k2*_ k3*_ k4*_ kS*_ kP*_ kQ*_ kR*_ kT*_ kU*_ k0_wwfA" : ""], [], [])} />
+  return <div {...__k.sx(["kP_2Xcz kS_Ms6K", (wide) ? "k0*_ k1*_ k2*_ k3*_ k4*_ kS*_ kP*_ kQ*_ kR*_ kT*_ kU*_ k0_wwfA" : ""])} />
 }
