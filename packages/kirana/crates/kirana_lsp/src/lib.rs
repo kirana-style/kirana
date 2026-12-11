@@ -111,6 +111,8 @@ pub struct Server {
     epoch: u64,
     /// Whether a message since the last publish may have changed the documents' diagnostics.
     publish_needed: bool,
+    /// How many times the project-wide diagnostics were asked for ([`project_checks`]).
+    project_checks: std::cell::Cell<usize>,
 }
 
 /// What a notification sends back around the diagnostics it may have changed: the notifications
@@ -471,6 +473,7 @@ impl Server {
             generation: 0,
             epoch: 0,
             publish_needed: false,
+            project_checks: std::cell::Cell::new(0),
         })
     }
 
@@ -839,13 +842,22 @@ impl Server {
         out
     }
 
-    /// The diagnostics of one file: its own and the project-wide ones that name it.
-    pub(crate) fn diagnostics_of(&self, path: &Path) -> Vec<Diagnostic> {
-        self.diagnostics_with(path, &self.project.diagnostics())
+    /// A file's own diagnostics from its last transform (a component's mapped from its blocks),
+    /// without the project-wide ones: a request answered between a change and the publish after the
+    /// pause reads these, and leaves the walk over every module to that publish.
+    pub(crate) fn own_diagnostics(&self, path: &Path) -> &[Diagnostic] {
+        self.module_diagnostics.get(path).map_or(&[], Vec::as_slice)
     }
 
-    /// [`Self::diagnostics_of`] with the project-wide diagnostics already computed: they walk every
-    /// module, so a publish to every open document computes them once.
+    /// The project-wide diagnostics (relations, collisions, token namespaces, target lowering): they
+    /// walk every module.
+    fn project_diagnostics(&self) -> Vec<Diagnostic> {
+        self.project_checks.set(self.project_checks.get() + 1);
+        self.project.diagnostics()
+    }
+
+    /// The diagnostics of one file: its own, and those of the project-wide diagnostics, computed
+    /// once for a publish to every open document, that name it.
     fn diagnostics_with(&self, path: &Path, project: &[Diagnostic]) -> Vec<Diagnostic> {
         let file = self.project.display_name(path);
         let mut out = self.module_diagnostics.get(path).cloned().unwrap_or_default();
@@ -857,7 +869,7 @@ impl Server {
     }
 
     fn publish_all(&mut self) -> Vec<Notification> {
-        let project = self.project.diagnostics();
+        let project = self.project_diagnostics();
         let out: Vec<Notification> = self
             .documents
             .iter()
@@ -932,6 +944,13 @@ pub fn sites_kept(server: &Server, path: &Path, kept: usize) -> Arc<Vec<Site>> {
 #[doc(hidden)]
 pub fn owner_of(server: &Server, path: &Path) -> PathBuf {
     server.owner(path)
+}
+
+/// Test support: how many times the session asked for the project-wide diagnostics, which only a
+/// publish does.
+#[doc(hidden)]
+pub fn project_checks(server: &Server) -> usize {
+    server.project_checks.get()
 }
 
 /// Test support: the untruncated summary of the site starting at byte `start` of `path`.

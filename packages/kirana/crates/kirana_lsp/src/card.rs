@@ -84,14 +84,7 @@ pub(crate) fn render(
     sorted.sort_by_key(|(index, entry)| (entry.group, *index));
     let sorted: Vec<&Entry> = sorted.into_iter().map(|(_, entry)| entry).collect();
     let rows = rows(&sorted, images, theme);
-    let more = |shown: usize| {
-        let link = if server.options.commands {
-            format!(" — [open the inspector]({})", inspect_link(path, span))
-        } else {
-            String::new()
-        };
-        format!("*{} more{link}*", rows.len() - shown)
-    };
+    let more = |shown: usize| format!("*{} more{}*", rows.len() - shown, inspector(server, path, span));
     if beside {
         let mut lines: Vec<String> = rows
             .iter()
@@ -128,14 +121,6 @@ pub(crate) fn render(
             conditional.entry(when.join(" ")).or_default().push(entry);
         }
     }
-    let inspector = |what: String| {
-        let link = if server.options.commands {
-            format!(" — [open the inspector]({})", inspect_link(path, span))
-        } else {
-            String::new()
-        };
-        format!("*{what}{link}*\n\n")
-    };
     if !conditional.is_empty() {
         out.push_str("**When**\n\n| Condition | Property | Value |\n|:--|:--|:--|\n");
         let rows = conditional.iter().flat_map(|(when, entries)| {
@@ -151,22 +136,12 @@ pub(crate) fn render(
         out.push('\n');
         let rest = rows.count() - shown;
         if rest > 0 {
-            out.push_str(&inspector(plural(rest, "more conditional value")));
+            let _ = write!(out, "*{}{}*\n\n", plural(rest, "more conditional value"), inspector(server, path, span));
         }
     }
-    let rules: Vec<&str> = atoms.iter().map(|atom| atom.rule.as_str()).collect();
-    let bytes: usize = rules.iter().map(|rule| rule.len() + 1).sum();
-    let _ =
-        write!(out, "**Compiled CSS** · {} · {:.2} kB\n\n```css\n", plural(rules.len(), "rule"), bytes as f64 / 1024.0);
-    for atom in atoms.iter().take(RULES) {
-        out.push_str(&crate::hover::pretty_rule(atom));
-        out.push('\n');
-    }
-    out.push_str("```\n");
-    if atoms.len() > RULES {
-        out.push('\n');
-        out.push_str(&inspector(plural(atoms.len() - RULES, "more rule")));
-    }
+    let bytes: usize = atoms.iter().map(|atom| atom.rule.len() + 1).sum();
+    let _ = write!(out, "**Compiled CSS** · {} · {:.2} kB\n\n", plural(atoms.len(), "rule"), bytes as f64 / 1024.0);
+    rules(&mut out, server, path, span, &atoms.iter().collect::<Vec<_>>());
     if server.options.commands {
         let uri = path_to_uri(path);
         let _ = write!(
@@ -177,6 +152,30 @@ pub(crate) fn render(
         );
     }
     out
+}
+
+/// Compiled rules as a `css` block: the first [`RULES`] of them, then how many more, which the
+/// inspector shows. The card's and a property hover's.
+pub(crate) fn rules(out: &mut String, server: &Server, path: &Path, span: (usize, usize), atoms: &[&SiteAtom]) {
+    out.push_str("```css\n");
+    for atom in atoms.iter().take(RULES) {
+        out.push_str(&crate::hover::pretty_rule(atom));
+        out.push('\n');
+    }
+    out.push_str("```\n");
+    if atoms.len() > RULES {
+        let _ = write!(out, "\n*{}{}*\n\n", plural(atoms.len() - RULES, "more rule"), inspector(server, path, span));
+    }
+}
+
+/// ` — [open the inspector](…)` after a count of what a cut left out, for a client that runs
+/// `command:` links; nothing for one that does not.
+fn inspector(server: &Server, path: &Path, span: (usize, usize)) -> String {
+    if server.options.commands {
+        format!(" — [open the inspector]({})", inspect_link(path, span))
+    } else {
+        String::new()
+    }
 }
 
 /// The resolved table's rows: one per property, and one for padding or margin set on all four

@@ -11741,10 +11741,12 @@ A large recipe can run to hundreds of conditional values and rules: the card sho
 the first 32 of each and counts the rest, with a link to the Style Inspector, which
 lists them all.
 
-Hover a **property** instead and you get its entries in precedence order, with the
-ladder step that put each one where it is: the answer
-[`kirana-style trace`](/docs/tooling/cli) gives on the command line. Hover a **token** for
-its value in both colour modes, and whether a theme can reassign it.
+Hover a **property** instead and you get its rules, cut at 32 as in the card, and
+its entries in precedence order, with the ladder step that put each one where it
+is: the answer [`kirana-style trace`](/docs/tooling/cli) gives on the command line.
+A key no rule is written for, such as a recipe's `variants`, a variant's name or
+one of its options, shows the card. Hover a **token** for its value in both colour
+modes, and whether a theme can reassign it.
 
 VS Code draws the box model as a picture in your theme's colours, with the
 properties beside it, each property name in its group's colour: layout blue, box
@@ -11812,6 +11814,11 @@ Where TypeScript cannot help:
   `center`), from the CSS specification's own grammar.
 - **Utility strings** in `sx="…"`: your grammar's variants, roots and scale keys,
   each with its value.
+
+Keys and values are offered only inside a style, in the arguments of `css()`,
+`recipe()` or another call that takes style objects, even while the file does not
+compile yet. Any other string, such as another call's argument, an array item or a
+`style` prop, is left to TypeScript.
 
 ### Diagnostics, fixes and refactorings
 

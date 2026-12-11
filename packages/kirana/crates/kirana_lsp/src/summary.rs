@@ -249,8 +249,10 @@ pub(crate) fn code_lenses(server: &Server, params: &Value) -> Result<Value, Stri
     let index = LineIndex::new(&text);
     let sites = server.sites(&path);
     let spans: BTreeSet<(u32, u32)> = sites.iter().map(|site| (site.span.start, site.span.end)).collect();
+    // The evaluator reports a bridged value in the module's own diagnostics, never in the
+    // project-wide check, which the lenses therefore do not wait for.
     let bridged: Vec<u32> = server
-        .diagnostics_of(&path)
+        .own_diagnostics(&path)
         .iter()
         .filter(|diagnostic| diagnostic.code == Code::DynamicBridged)
         .map(|diagnostic| diagnostic.span.start)

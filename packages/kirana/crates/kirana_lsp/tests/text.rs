@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 
-use kirana_lsp::text::{LineIndex, Slot, chain_at, path_to_uri, slot_of, string_at, uri_to_path};
+use kirana_lsp::text::{LineIndex, Slot, chain_at, enclosing_call, path_to_uri, slot_of, string_at, uri_to_path};
 use lsp_types::{Position, Uri};
 
 #[test]
@@ -85,6 +85,20 @@ fn slots_tell_keys_from_values() {
     assert_eq!(slot(r#"css({ ': ""#), Slot::Other);
     assert_eq!(slot(r#"css({ [x]]: ""#), Slot::Other);
     assert_eq!(slot(r#"""#), Slot::Other);
+}
+
+#[test]
+fn the_call_around_a_string() {
+    fn call(text: &str) -> Option<(&str, usize)> {
+        enclosing_call(text, text.len())
+    }
+    // Through objects, arrays and computed keys, past the calls closed before it.
+    assert_eq!(call(r#"x = css({ a: f(1), b: [{ ""#), Some(("css", 4)));
+    assert_eq!(call(r#"k.css({ [card.within(":hover")]: { ""#), Some(("k.css", 0)));
+    // The innermost call, a parenthesised expression, and no call at all.
+    assert_eq!(call(r#"css({ width: t("a", ""#), Some(("t", 13)));
+    assert_eq!(call(r#"a — ( ["#), Some(("", 5)));
+    assert_eq!(call(r#"const o = { a: [""#), None);
 }
 
 #[test]

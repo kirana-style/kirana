@@ -5,10 +5,10 @@
 use std::path::Path;
 
 use kirana_config::{ExportSource, Grammar, Rule, Variant};
-use kirana_ir::{Key, Value as IrValue};
+use kirana_ir::{Api, Key, Value as IrValue};
 use serde_json::{Value, json};
 
-use crate::text::{LineIndex, Slot, slot_of, string_at};
+use crate::text::{LineIndex, Slot, enclosing_call, slot_of, string_at};
 use crate::{Server, document_position};
 
 /// LSP completion item kinds used here.
@@ -47,6 +47,10 @@ pub(crate) fn complete(server: &Server, params: &Value) -> Result<Value, String>
             Some(grammar) => utilities(server, &path, grammar, typed, &index, offset),
             None => Value::Null,
         });
+    }
+    // The trigger characters fire in every string: only a style's are completed.
+    if !in_style(server, &path, &text, start - 1) {
+        return Ok(Value::Null);
     }
     Ok(match slot_of(&text, start - 1) {
         Slot::Key { nested } => conditions(nested, &range),
@@ -88,6 +92,20 @@ fn is_utility_string(text: &str, quote: usize) -> bool {
         }
         found
     }
+}
+
+/// Whether the string opened at `quote` is in a style: in the arguments of a call that takes style
+/// objects (`css()`, `recipe()`, `keyframes()`, `positionTry()`, `viewTransition()`), through the
+/// objects and arrays between, and not inside another call (`css({ width: t("a", "…") })`). The
+/// call is read from the text, which mid-edit often does not compile; one the compiler recorded as
+/// a site under another name (`import { css as style }`) counts too.
+fn in_style(server: &Server, path: &Path, text: &str, quote: usize) -> bool {
+    let Some((callee, start)) = enclosing_call(text, quote) else { return false };
+    let name = callee.rsplit('.').next().unwrap_or(callee);
+    matches!(
+        Api::from_export(name),
+        Some(Api::Css | Api::Recipe | Api::Keyframes | Api::PositionTry | Api::ViewTransition)
+    ) || server.sites(path).iter().any(|site| site.span.start as usize == start)
 }
 
 /// Condition keys, ordered as the precedence ladder ranks them (D-014): pseudo-classes by
