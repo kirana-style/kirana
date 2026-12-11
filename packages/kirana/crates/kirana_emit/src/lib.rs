@@ -225,7 +225,15 @@ fn push_selector(out: &mut String, atom: &Atom) {
     };
     if relations == 0 && has_compound() {
         out.push_str(":where(");
+        let start = out.len();
         compound(out);
+        // A compound that is one `:is()` is written as the `:where()` of its list: the same
+        // elements, both forgiving, and no specificity either way.
+        if let Some(list) = is_list(&out[start..]) {
+            let list = list.to_owned();
+            out.truncate(start);
+            out.push_str(&list);
+        }
         out.push(')');
     }
     match &atom.key.target {
@@ -238,6 +246,38 @@ fn push_selector(out: &mut String, atom: &Atom) {
             out.push_str(pseudo_element.as_deref().unwrap_or(""));
         }
     }
+}
+
+/// The selector list inside `text` when the whole of `text` is one `:is(…)`: the parenthesis `:is(`
+/// opens closes at its last character. A parenthesis in a string or escaped closes nothing.
+fn is_list(text: &str) -> Option<&str> {
+    let list = text.strip_prefix(":is(")?;
+    let bytes = list.as_bytes();
+    let mut depth = 1;
+    let mut quote = None;
+    let mut index = 0;
+    while index < bytes.len() {
+        let byte = bytes[index];
+        if byte == b'\\' {
+            index += 2;
+            continue;
+        }
+        match quote {
+            Some(open) if byte == open => quote = None,
+            Some(_) => {}
+            None if byte == b'"' || byte == b'\'' => quote = Some(byte),
+            None if byte == b'(' => depth += 1,
+            None if byte == b')' => {
+                depth -= 1;
+                if depth == 0 {
+                    return (index == bytes.len() - 1).then(|| &list[..index]);
+                }
+            }
+            None => {}
+        }
+        index += 1;
+    }
+    None
 }
 
 /// The at-rule preludes wrapping an atom, outermost first.
@@ -497,24 +537,29 @@ fn write_block(writer: &mut Writer, block: &mut Vec<&Atom>, own: bool) {
     }
 }
 
+/// Writes token declarations: a rule of every value as it stands without a mode (a pair's light
+/// one), then the pairs' dark values under the dark scheme and each mode marker's values.
+///
+/// `by_value` writes each rule's declarations in the order of their values, the name breaking ties,
+/// where they are otherwise in the order of their names, which hash them (and which a dense build
+/// renames): like values side by side compress better. Only a rule whose names are all distinct may
+/// be reordered, since for one name declared twice the last declaration wins.
 fn write_modes(
     writer: &mut Writer,
     selector_for: impl Fn(Option<&str>) -> String,
     declarations: &[(String, &TokenValue)],
     prefix: &str,
+    by_value: bool,
 ) {
-    let plain: Vec<_> = declarations
+    let rule = |writer: &mut Writer, selector: &str, pairs| write_rule(writer, selector, pairs, by_value);
+    let plain = declarations
         .iter()
         .map(|(name, value)| match value {
             TokenValue::Plain(text) => (name.as_str(), text.as_str()),
             TokenValue::Modes { light, .. } => (name.as_str(), light.as_str()),
         })
         .collect();
-    writer.open(&selector_for(None));
-    for (name, value) in &plain {
-        writer.declaration(name, value);
-    }
-    writer.close();
+    rule(writer, &selector_for(None), plain);
     let modes: Vec<_> = declarations
         .iter()
         .filter_map(|(name, value)| match value {
@@ -526,20 +571,26 @@ fn write_modes(
         return;
     }
     writer.open("@media (prefers-color-scheme: dark)");
-    writer.open(&selector_for(None));
-    for (name, _, dark) in &modes {
-        writer.declaration(name, dark);
-    }
-    writer.close();
+    rule(writer, &selector_for(None), modes.iter().map(|&(name, _, dark)| (name, dark)).collect());
     writer.close();
     for (mode, pick_dark) in [("light", false), ("dark", true)] {
         let marker = format!("{prefix}m-{mode}");
-        writer.open(&selector_for(Some(&marker)));
-        for (name, light, dark) in &modes {
-            writer.declaration(name, if pick_dark { dark } else { light });
-        }
-        writer.close();
+        let pairs = modes.iter().map(|&(name, light, dark)| (name, if pick_dark { dark } else { light })).collect();
+        rule(writer, &selector_for(Some(&marker)), pairs);
     }
+}
+
+/// One rule of [`write_modes`], its declarations in the order of their values when `by_value` says
+/// so. Not generic, unlike its caller, so every caller runs the same code.
+fn write_rule(writer: &mut Writer, selector: &str, mut pairs: Vec<(&str, &str)>, by_value: bool) {
+    if by_value {
+        pairs.sort_unstable_by(|a, b| a.1.cmp(b.1).then_with(|| a.0.cmp(b.0)));
+    }
+    writer.open(selector);
+    for (name, value) in pairs {
+        writer.declaration(name, value);
+    }
+    writer.close();
 }
 
 /// A view-transition class (KRN-API-019): the class names itself as the element's
@@ -730,12 +781,15 @@ pub fn emit_with_body(
         || !deps.view_transitions.is_empty()
     {
         writer.open("@layer kirana.tokens");
+        // One declaration per token, each name once (`deps.tokens` is keyed by it), so they can go
+        // in the order of their values.
         if !declarations.is_empty() {
             write_modes(
                 &mut writer,
                 |marker| marker.map_or_else(|| ":root".to_owned(), |marker| format!(".{marker}")),
                 &declarations,
                 &options.prefix,
+                true,
             );
         }
         for frames in deps.keyframes.values() {
@@ -771,15 +825,14 @@ pub fn emit_with_body(
 
     // A token assigned as a key leaves its readers mixed from the root's value too: each
     // such atom declares them again on its own box, under its own conditions.
+    // Atoms under the same at-rules that declare the same readers share one rule, a selector list in
+    // ladder order, where the first of them stands (see `keyed_groups`).
     let readers = Readers::of(&deps.tokens);
-    let keyed: Vec<(&Atom, Vec<(String, &TokenValue)>)> = atoms
-        .iter()
-        .filter_map(|(_, atom)| {
-            let name = atom.key.property.name.as_ref();
-            let derived = readers.derived(&deps.tokens, &[name]);
-            (!derived.is_empty()).then_some((*atom, derived))
-        })
-        .collect();
+    let keyed = keyed_groups(atoms.iter().filter_map(|(_, atom)| {
+        let name = atom.key.property.name.as_ref();
+        let derived = readers.derived(&deps.tokens, &[name]);
+        (!derived.is_empty()).then_some((*atom, derived))
+    }));
 
     if !deps.themes.is_empty() || !keyed.is_empty() {
         writer.open("@layer kirana.themes");
@@ -788,28 +841,32 @@ pub fn emit_with_body(
         // box, as it was declared, to mix from the new value. These come first, and their mode
         // markers weigh nothing, so a value a theme on the same element states is kept; and they sit
         // below `kirana.atoms`, so is a token the element assigns as a key.
-        let derived_rule = |writer: &mut Writer, own: &str, declarations: &[(String, &TokenValue)]| {
+        let derived_rule = |writer: &mut Writer, own: &[String], declarations: &[(String, &TokenValue)]| {
             write_modes(
                 writer,
                 |marker| match marker {
-                    None => own.to_owned(),
-                    Some(marker) => format!(":where(.{marker}) {own}{separator}:where(.{marker}){own}"),
+                    None => own.join(separator),
+                    Some(marker) => own
+                        .iter()
+                        .map(|own| format!(":where(.{marker}) {own}{separator}:where(.{marker}){own}"))
+                        .collect::<Vec<_>>()
+                        .join(separator),
                 },
                 declarations,
                 &options.prefix,
+                false,
             );
         };
-        for (atom, declarations) in &keyed {
-            let preludes = at_rules(atom);
+        for KeyedGroup { preludes, declarations, selectors } in &keyed {
             preludes.iter().for_each(|prelude| writer.open(prelude));
-            derived_rule(&mut writer, &selector(atom), declarations);
+            derived_rule(&mut writer, selectors, declarations);
             preludes.iter().for_each(|_| writer.close());
         }
         for theme in deps.themes.values() {
             let overridden: Vec<&str> = theme.declarations.iter().map(|(name, _)| name.as_str()).collect();
             let declarations = readers.derived(&deps.tokens, &overridden);
             if !declarations.is_empty() {
-                derived_rule(&mut writer, &format!(".{}", theme.class), &declarations);
+                derived_rule(&mut writer, &[format!(".{}", theme.class)], &declarations);
             }
         }
         for theme in deps.themes.values() {
@@ -824,6 +881,7 @@ pub fn emit_with_body(
                 },
                 &declarations,
                 &options.prefix,
+                false,
             );
         }
         writer.close();
@@ -838,6 +896,46 @@ pub fn emit_with_body(
         Some(targets) => lower(css, *targets, options.minify),
     };
     EmitOutput { pruned, written, ..output }
+}
+
+/// Token declarations, each a variable and its value.
+type Declarations<'a> = Vec<(String, &'a TokenValue)>;
+
+/// One derived rule of keyed atoms: the at-rules around it, what it declares, and its selectors.
+struct KeyedGroup<'a> {
+    preludes: Vec<String>,
+    declarations: Declarations<'a>,
+    selectors: Vec<String>,
+}
+
+/// The atoms whose keyed tokens are read by other tokens, as one [`KeyedGroup`] per rule: atoms under
+/// the same at-rules that declare the same readers share one, which stands where the first of them
+/// did, its selectors in the order the atoms came in.
+///
+/// This moves an atom's derived rules up to its group's first, past other derived rules, and no
+/// value changes for it. Each derived declaration, keyed or a theme's, states the token's declared
+/// value (`Readers::derived`), so for one custom property every derived rule writes the same text in
+/// each of `write_modes`' places: the plain rule, the dark scheme, the light marker and the dark
+/// marker; a mode pair is in all four in every rule that declares it, a plain value in the first
+/// only. Which of those places applies to an element depends on its scheme and the markers around
+/// it, not on the rule, so whichever of the matching derived rules wins, by specificity and then
+/// order, gives the same value. The derived rules stay before every theme's stated values, which
+/// follow in their place, and below `kirana.atoms`, a later layer.
+fn keyed_groups<'a>(keyed: impl Iterator<Item = (&'a Atom, Declarations<'a>)>) -> Vec<KeyedGroup<'a>> {
+    let mut groups: Vec<KeyedGroup<'a>> = Vec::new();
+    let mut index: FxHashMap<(Vec<String>, Declarations<'a>), usize> = FxHashMap::default();
+    for (atom, declarations) in keyed {
+        let key = (at_rules(atom), declarations);
+        match index.get(&key) {
+            Some(&at) => groups[at].selectors.push(selector(atom)),
+            None => {
+                index.insert(key.clone(), groups.len());
+                let (preludes, declarations) = key;
+                groups.push(KeyedGroup { preludes, declarations, selectors: vec![selector(atom)] });
+            }
+        }
+    }
+    groups
 }
 
 /// Which written tokens read each written token, directly.

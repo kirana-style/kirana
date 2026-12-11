@@ -61,7 +61,11 @@ A shorthand whose longhands are not all known (`border`, which also resets `bord
 vendor-prefixed property, compete with every property. A merge that could reorder two competing
 declarations is forbidden, because within a layer source order is the ladder (D-036). The writer MAY
 likewise fold a rule's condition compound into a relation's `:where()` when the two match the same
-elements at the same specificity.
+elements at the same specificity, and write a compound that is exactly one `:is()` as the `:where()`
+of its list. In `kirana.themes`, the rules that declare a keyed token's readers again (D-134) MAY share
+one rule when they declare the same readers under the same at-rules: every such declaration states
+the token's declared value, so which of them wins never changes a value. The declarations of `:root`
+MAY go in the order of their values, since each names a different custom property.
 
 **KRN-OUT-010 — Order within a conflict key.** In `kirana.atoms`, the writer MAY order the atoms that
 share a conflict key in any way, since a merge leaves an element at most one of them (D-087), and

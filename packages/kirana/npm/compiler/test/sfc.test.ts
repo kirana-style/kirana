@@ -109,11 +109,9 @@ describe("KRN-INT-004 Vue", () => {
     expect(result.code).toContain('const card = "k0_HV2H"')
     expect(result.code).toContain('__kirana_runtime_sfc("k", "class")')
     expect(result.code).toContain(
-      'class="own" v-bind="__kirana_sfc.sx([[card, on && card]], [], [])"'
+      'class="own" v-bind="__kirana_sfc.sx([[card, on && card]])"'
     )
-    expect(result.code).toContain(
-      `v-bind='__kirana_sfc.sx([card["x"]], [], [])'`
-    )
+    expect(result.code).toContain(`v-bind='__kirana_sfc.sx([card["x"]])'`)
     expect(result.code).toContain('sx="static"')
     expect(result.map).toContain('"sources"')
     expect(result.cssChanged).toBe(true)
@@ -125,7 +123,7 @@ describe("KRN-INT-004 Vue", () => {
       `<script setup lang="ts">\nimport { useSx } from "@kirana-style/core/vue"\ndefineOptions({ inheritAttrs: false })\nconst { sx, attrs } = useSx()\n${SCRIPT}</script>\n<template>\n  <button v-bind="attrs" :sx="[card, sx]"><slot /></button>\n</template>\n`
     )
     expect(result.code).toContain(
-      '<button  v-bind="__kirana_merge(attrs, __kirana_sfc.sx([[card, sx]], [], []))">'
+      '<button  v-bind="__kirana_merge(attrs, __kirana_sfc.sx([[card, sx]]))">'
     )
     expect(result.code).toContain(
       'import { mergeProps as __kirana_merge } from "vue";'
@@ -148,7 +146,7 @@ describe("KRN-INT-004 Vue", () => {
     )
     expect(bare.result.code).toContain("<script setup>\n")
     expect(bare.result.code).toContain(
-      `v-bind="__kirana_sfc.sx([x + &quot;y&quot; + 'z'], [], [])"`
+      `v-bind="__kirana_sfc.sx([x + &quot;y&quot; + 'z'])"`
     )
   })
 
@@ -193,7 +191,7 @@ describe("KRN-INT-004 Vue", () => {
       `<script setup lang="ts">\n${SCRIPT}</script>\n<template>\n  <Label :sx="card"><p :sx="card" /></Label><component :is="x" :sx="card" />\n</template>\n`
     )
     expect(result.code).toContain(
-      '<Label v-bind="__kirana_sfc.sx([card], [], [], true)"><p v-bind="__kirana_sfc.sx([card], [], [])" /></Label>'
+      '<Label v-bind="__kirana_sfc.sx([card], [], [], true)"><p v-bind="__kirana_sfc.sx([card])" /></Label>'
     )
     expect(result.code).toContain(
       '<component :is="x" v-bind="__kirana_sfc.sx([card], [], [], true)" />'
@@ -630,7 +628,7 @@ describe("props() and cx() called in a template", () => {
       'const __kirana_props = __kirana_runtime_sfc("k", "className");'
     )
     expect(result.code).toContain(
-      "const styleProps = (...handles) => __kirana_props.sx(handles, [], []);"
+      "const styleProps = (...handles) => __kirana_props.sx(handles);"
     )
     expect(result.code).toContain("const cx = __kirana_props.cx;")
     // Imported but never called in the template: nothing to define.
@@ -649,14 +647,14 @@ describe("props() and cx() called in a template", () => {
       `<script lang="ts">\n${helpers}\n</script>\n<span class={styleProps (booked).className}></span>\n`
     )
     expect(svelte.result.code).toContain(
-      "const styleProps = (...handles) => __kirana_props.sx(handles, [], []);"
+      "const styleProps = (...handles) => __kirana_props.sx(handles);"
     )
     const astro = await compile(
       "Day.astro",
       `---\n${helpers}\n---\n<span class={styleProps(booked).className} />\n`
     )
     expect(astro.result.code).toContain(
-      "const styleProps = (...handles) => __kirana_props.sx(handles, [], []);"
+      "const styleProps = (...handles) => __kirana_props.sx(handles);"
     )
   })
 

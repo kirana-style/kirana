@@ -2,8 +2,8 @@
 @layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
 @layer kirana.tokens {
   :root {
-    --kv8752: oklch(0.7 0 0);
     --kvNETw: darken;
+    --kv8752: oklch(0.7 0 0);
   }
   @media (prefers-color-scheme: dark) {
     :root {

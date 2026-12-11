@@ -650,3 +650,121 @@ fn a_theme_or_a_keyed_token_declares_its_readers_again() {
     assert!(!themes.contains(".ktC{--kvEdge"), "{themes}");
     assert_eq!(themes.matches("--kvLone").count(), 1, "{themes}");
 }
+
+/// A compound that is exactly one `:is()` is written as the `:where()` of its list, which matches the
+/// same elements with the same zero specificity; anything else keeps the `:is()`.
+#[test]
+fn a_compound_of_one_is_list_drops_the_is() {
+    let compound = |text: &str| {
+        let written = selector(&atom(Target::Element, "color", vec![Condition::Pseudo(text.into())], "red", vec![]));
+        written[written.find(":where(").expect("a compound")..].to_owned()
+    };
+    // Unwrapped: the parenthesis `:is(` opens closes at the end.
+    assert_eq!(compound(":is([aria-expanded=true] *)"), ":where([aria-expanded=true] *)");
+    assert_eq!(compound(":is([data-a],[data-b=\"\"])"), ":where([data-a],[data-b=\"\"])");
+    assert_eq!(compound(":is(:has(> [data-x]), :not(:has(*)))"), ":where(:has(> [data-x]), :not(:has(*)))");
+    // A parenthesis in a string, of either quote, or escaped, closes nothing.
+    assert_eq!(compound(":is([title=\")\"] *)"), ":where([title=\")\"] *)");
+    assert_eq!(compound(":is([title='(\"'] *)"), ":where([title='(\"'] *)");
+    assert_eq!(compound(":is(.a\\)b)"), ":where(.a\\)b)");
+    // Kept: the `:is()` closes before the end, never closes, or is not first.
+    assert_eq!(compound(":is(a):hover"), ":where(:is(a):hover)");
+    assert_eq!(compound(":is(a):is(b)"), ":where(:is(a):is(b))");
+    assert_eq!(compound(":is(a"), ":where(:is(a)");
+    assert_eq!(compound(":is(a\\"), ":where(:is(a\\)");
+    assert_eq!(compound(":hover:is(a)"), ":where(:hover:is(a))");
+    // A compound that rides a relation is left as it is.
+    let within = Condition::Relation { marker: "krA".into(), kind: RelationKind::Within, state: String::new() };
+    let related = atom(Target::Element, "color", vec![Condition::Pseudo(":is(a *)".into()), within], "red", vec![]);
+    assert!(selector(&related).ends_with(":where(.krA *:is(a *))"), "{}", selector(&related));
+}
+
+fn plain_token(variable: &str, value: TokenValue, deps: Vec<Dep>) -> Arc<TokenDef> {
+    Arc::new(TokenDef {
+        variable: variable.into(),
+        value,
+        identity: variable.into(),
+        deps,
+        registration: None,
+        runtime: false,
+    })
+}
+
+/// `:root` writes its declarations in the order of their values, each rule of a mode pair in the
+/// order of its own values, the name breaking ties: like values side by side compress better.
+#[test]
+fn root_declarations_go_in_the_order_of_their_values() {
+    let tokens = [
+        plain_token("--kvA", TokenValue::Plain("2px".into()), vec![]),
+        plain_token("--kvB", TokenValue::Modes { light: "white".into(), dark: "black".into() }, vec![]),
+        plain_token("--kvC", TokenValue::Plain("1px".into()), vec![]),
+        plain_token("--kvD", TokenValue::Modes { light: "gray".into(), dark: "silver".into() }, vec![]),
+        plain_token("--kvE", TokenValue::Plain("1px".into()), vec![]),
+    ];
+    let atoms: Vec<Atom> = tokens
+        .iter()
+        .enumerate()
+        .map(|(index, token)| {
+            let property = ["width", "color", "height", "background-color", "margin-top"][index];
+            atom(
+                Target::Element,
+                property,
+                vec![],
+                &format!("var({})", token.variable),
+                vec![Dep::Token(token.clone())],
+            )
+        })
+        .collect();
+    let css = emit(&atoms, &[], &EmitOptions { minify: true, prefix: "k".into(), ..EmitOptions::default() }).css;
+    assert!(css.contains(":root{--kvC:1px;--kvE:1px;--kvA:2px;--kvD:gray;--kvB:white}"), "{css}");
+    assert!(css.contains("@media (prefers-color-scheme:dark){:root{--kvB:black;--kvD:silver}}"), "{css}");
+    assert!(css.contains(".km-light{--kvD:gray;--kvB:white}"), "{css}");
+    assert!(css.contains(".km-dark{--kvB:black;--kvD:silver}"), "{css}");
+}
+
+/// Atoms under the same at-rules that assign tokens with the same readers share one derived rule,
+/// a selector list in ladder order where the first stood; others keep their own.
+#[test]
+fn keyed_atoms_with_the_same_readers_share_a_derived_rule() {
+    let base = plain_token("--kvBase", TokenValue::Plain("black".into()), vec![]);
+    let edge = plain_token(
+        "--kvEdge",
+        TokenValue::Modes { light: "0 0 0 1px var(--kvBase)".into(), dark: "0 0 0 2px var(--kvBase)".into() },
+        vec![Dep::Token(base.clone())],
+    );
+    let other = plain_token("--kvOther", TokenValue::Plain("red".into()), vec![]);
+    let tint = plain_token("--kvTint", TokenValue::Plain("var(--kvOther)".into()), vec![Dep::Token(other.clone())]);
+    let atoms = vec![
+        atom(Target::Element, "box-shadow", vec![], "var(--kvEdge)", vec![Dep::Token(edge)]),
+        atom(Target::Element, "color", vec![], "var(--kvTint)", vec![Dep::Token(tint)]),
+        atom(Target::Element, "--kvBase", cond("[data-size=large]"), "blue", vec![]),
+        atom(Target::Element, "--kvBase", cond("[data-size=small]"), "green", vec![]),
+        atom(Target::Element, "--kvOther", cond("[data-size=small]"), "pink", vec![]),
+        atom(Target::Element, "--kvBase", cond(":hover"), "navy", vec![]),
+        atom(Target::Element, "--kvBase", cond("@media (width >= 40rem)"), "teal", vec![]),
+    ];
+    let css = emit(&atoms, &[], &EmitOptions { minify: true, prefix: "k".into(), ..EmitOptions::default() }).css;
+    let themes =
+        &css[css.find("@layer kirana.themes{").expect("a themes layer")..css.find("@layer kirana.atoms").unwrap()];
+    let selectors: Vec<String> = atoms[2..].iter().map(selector).collect();
+    let [large, small, other_small, hover, wide] = &selectors[..] else { unreachable!() };
+    // The three `--kvBase` atoms with no at-rule, in one list each time `--kvEdge` is declared.
+    // In ladder order, the class breaking ties, as `emit` orders atoms.
+    let mut ladder = [&atoms[2], &atoms[3], &atoms[5]];
+    ladder.sort_by(|a, b| ladder_rank(a).cmp(&ladder_rank(b)).then_with(|| a.class.cmp(&b.class)));
+    let ladder: Vec<String> = ladder.into_iter().map(selector).collect();
+    assert!([large, small, hover].iter().all(|own| ladder.contains(own)));
+    let list = ladder.join(",");
+    assert!(themes.contains(&format!("}}{list}{{--kvEdge:0 0 0 1px var(--kvBase)}}")), "{themes}");
+    assert!(themes.contains(&format!("{{{list}{{--kvEdge:0 0 0 2px var(--kvBase)}}}}")), "{themes}");
+    let marked: Vec<String> =
+        ladder.iter().map(|selector| format!(":where(.km-dark) {selector},:where(.km-dark){selector}")).collect();
+    assert!(themes.contains(&format!("{}{{--kvEdge:0 0 0 2px var(--kvBase)}}", marked.join(","))), "{themes}");
+    // Two groups, each with its plain rule and its light marker.
+    assert_eq!(themes.matches("--kvEdge:0 0 0 1px").count(), 4, "{themes}");
+    // Other readers, or other at-rules, keep a rule of their own.
+    assert!(themes.contains(&format!("{other_small}{{--kvTint:var(--kvOther)}}")), "{themes}");
+    assert!(themes.contains(&format!("@media (width>=40rem){{{wide}{{--kvEdge:0 0 0 1px var(--kvBase)}}")), "{themes}");
+    // Written the same however often.
+    assert_eq!(css, emit(&atoms, &[], &EmitOptions { minify: true, prefix: "k".into(), ..EmitOptions::default() }).css);
+}

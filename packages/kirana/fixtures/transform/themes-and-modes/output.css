@@ -2,9 +2,9 @@
 @layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
 @layer kirana.tokens {
   :root {
-    --kvHzaz: oklch(0.6 0.2 260);
     --kvlGrq: 1px;
     --kvtETN: darken;
+    --kvHzaz: oklch(0.6 0.2 260);
   }
   @media (prefers-color-scheme: dark) {
     :root {

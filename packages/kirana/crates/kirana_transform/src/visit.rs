@@ -246,11 +246,8 @@ impl<'e, 'p, 'a, 'c> Rewriter<'e, 'p, 'a, 'c> {
         code.runtime = true;
         code.text("{...__k.sx([");
         code.parts(names, &parts.0);
-        code.text("], [");
-        join(&mut code, class_sources);
-        code.text("], [");
-        join(&mut code, style_sources);
-        code.text("])}");
+        sx_lists(&mut code, class_sources, style_sources);
+        code.text("}");
         self.push((first, last), code);
     }
 
@@ -367,11 +364,8 @@ impl<'e, 'p, 'a, 'c> Rewriter<'e, 'p, 'a, 'c> {
         code.runtime = true;
         code.text("...__k.sx([");
         code.parts(names, &parts.0);
-        code.text("], [");
-        join(&mut code, class_sources);
-        code.text("], [");
-        join(&mut code, style_sources);
-        code.text("]) }");
+        sx_lists(&mut code, class_sources, style_sources);
+        code.text(" }");
         self.push(sp(object.span), code);
     }
 
@@ -431,7 +425,7 @@ impl<'e, 'p, 'a, 'c> Rewriter<'e, 'p, 'a, 'c> {
                 code.text(crate::codegen::PURE);
                 code.text("__k.sx([");
                 code.parts(names, &parts.0);
-                code.text("], [], [])");
+                sx_lists(&mut code, Vec::new(), Vec::new());
             }
         }
         self.push(sp(call.span), code);
@@ -490,6 +484,23 @@ const TYPE_EXPORTS: &[&str] = &[
     "Register",
     "ClassAttribute",
 ];
+
+/// Closes a runtime `sx` call after its handles: the element's classes, then its styles, each list
+/// left out when it and the one after it are empty, as the runtime defaults them (`__k.sx([…])`).
+fn sx_lists(code: &mut Code, class_sources: Vec<Vec<Piece>>, style_sources: Vec<Vec<Piece>>) {
+    code.text("]");
+    if !class_sources.is_empty() || !style_sources.is_empty() {
+        code.text(", [");
+        join(code, class_sources);
+        code.text("]");
+    }
+    if !style_sources.is_empty() {
+        code.text(", [");
+        join(code, style_sources);
+        code.text("]");
+    }
+    code.text(")");
+}
 
 fn join(code: &mut Code, sources: Vec<Vec<Piece>>) {
     for (index, pieces) in sources.into_iter().enumerate() {
@@ -728,7 +739,26 @@ impl<'a> Visit<'a> for Rewriter<'_, '_, 'a, '_> {
 
 #[cfg(test)]
 mod tests {
-    use super::TYPE_EXPORTS;
+    use super::{Code, Piece, TYPE_EXPORTS, sx_lists};
+
+    /// What an `sx` call's lists close with, given its class and style sources: one text, since
+    /// adjacent text joins.
+    fn closed(classes: &[&str], styles: &[&str]) -> Vec<Piece> {
+        let sources = |texts: &[&str]| texts.iter().map(|text| vec![Piece::Text((*text).into())]).collect();
+        let mut code = Code::default();
+        sx_lists(&mut code, sources(classes), sources(styles));
+        code.pieces
+    }
+
+    /// The runtime defaults both lists to empty, so a call leaves out the empty ones at its end.
+    #[test]
+    fn an_sx_call_leaves_out_its_empty_trailing_lists() {
+        let text = |text: &str| vec![Piece::Text(text.into())];
+        assert_eq!(closed(&[], &[]), text("])"));
+        assert_eq!(closed(&["(own)"], &[]), text("], [(own)])"));
+        assert_eq!(closed(&[], &["(style)"]), text("], [], [(style)])"));
+        assert_eq!(closed(&["(a)", "(b)"], &["(c)"]), text("], [(a), (b)], [(c)])"));
+    }
 
     /// Every type `@kirana-style/core` exports may be imported without `type`, so the list follows
     /// the package's own declarations.

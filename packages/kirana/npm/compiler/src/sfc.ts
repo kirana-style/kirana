@@ -154,7 +154,7 @@ function helperDefinitions(
   for (const { local, api } of helpers) {
     text +=
       api === "props"
-        ? `const ${local} = (...handles) => __kirana_props.sx(handles, [], []);\n`
+        ? `const ${local} = (...handles) => __kirana_props.sx(handles);\n`
         : `const ${local} = __kirana_props.cx;\n`
   }
   return text
@@ -901,7 +901,7 @@ export async function compileComponent(options: {
 
   for (const binding of parsed.bindings) {
     if (framework === "vue") {
-      const props = `__kirana_sfc.sx([${binding.expression}], [], []${binding.component ? ", true" : ""})`
+      const props = `__kirana_sfc.sx([${binding.expression}]${binding.component ? ", [], [], true" : ""})`
       if (binding.spread) magic.remove(binding.spread.start, binding.spread.end)
       magic.overwrite(
         binding.start,

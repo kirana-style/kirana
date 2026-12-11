@@ -24,7 +24,7 @@ export function Elements(props) {
       _jsx("div", { className: undefined, id: "empty" }),
       _jsx("div", { ...__k.sx(["k5P_23ai"], [("a")], [({ color: "red" })]) }),
       _jsx("div", { "data-x": "1", ...__k.sx(["k5P_23ai"], [(props.className)], [(props.style)]) }),
-      _jsx("div", { onClick() {}, ...__k.sx(["k5P_23ai"], [("m")], []) }),
+      _jsx("div", { onClick() {}, ...__k.sx(["k5P_23ai"], [("m")]) }),
       _jsx("div", { ...props, ...__k.sx(["k5P_23ai"], [(props)?.className, ("late")], [(props)?.style]) }),
       _jsx("svg", { className: "k5U_D9ur" }),
       jsxDEV("p", { className: "k5P_23ai", children: "dev" }, undefined, false, {}, this),

@@ -16,8 +16,8 @@ export const aliases = ({"a": "var(--kvHzaz)", "b": "var(--kvHzaz)"})
 export function Root({ current }: { current: "system" | "light" | "dark" }) {
   return (
     <html className="km-dark ktbTwq k53_ap5c">
-      <body {...__k.sx([(({"system": "k53_f6nz", "light": "km-light k53_purd", "dark": "km-dark k53_ap5c"})[current])], [], [])} />
-      <header {...__k.sx([(current === "dark") ? "ktbTwq" : "", "ktbTwq"], [], [])} />
+      <body {...__k.sx([(({"system": "k53_f6nz", "light": "km-light k53_purd", "dark": "km-dark k53_ap5c"})[current])])} />
+      <header {...__k.sx([(current === "dark") ? "ktbTwq" : "", "ktbTwq"])} />
       <main className="k53_f6nz" data-unknown={String(({"system": "k53_f6nz", "light": "km-light k53_purd", "dark": "km-dark k53_ap5c"}).nope)} />
     </html>
   )

@@ -116,9 +116,9 @@
           "brotli": 154
         },
         "js": {
-          "raw": 372,
-          "gzip": 276,
-          "brotli": 241
+          "raw": 364,
+          "gzip": 271,
+          "brotli": 225
         }
       },
       "constants-folded": {
@@ -176,9 +176,9 @@
           "brotli": 98
         },
         "js": {
-          "raw": 325,
-          "gzip": 246,
-          "brotli": 197
+          "raw": 317,
+          "gzip": 242,
+          "brotli": 220
         }
       },
       "dynamic-branch-budget": {
@@ -188,9 +188,9 @@
           "brotli": 125
         },
         "js": {
-          "raw": 303,
-          "gzip": 234,
-          "brotli": 190
+          "raw": 295,
+          "gzip": 228,
+          "brotli": 188
         }
       },
       "dynamic-edge-cases": {
@@ -200,9 +200,9 @@
           "brotli": 219
         },
         "js": {
-          "raw": 1274,
-          "gzip": 497,
-          "brotli": 430
+          "raw": 1194,
+          "gzip": 491,
+          "brotli": 420
         }
       },
       "dynamic-runtime-objects": {
@@ -224,9 +224,9 @@
           "brotli": 238
         },
         "js": {
-          "raw": 1354,
-          "gzip": 536,
-          "brotli": 480
+          "raw": 1282,
+          "gzip": 529,
+          "brotli": 465
         }
       },
       "evaluator-edges": {
@@ -320,8 +320,8 @@
           "brotli": 394
         },
         "js": {
-          "raw": 1977,
-          "gzip": 949,
+          "raw": 1969,
+          "gzip": 945,
           "brotli": 844
         }
       },
@@ -356,9 +356,9 @@
           "brotli": 231
         },
         "js": {
-          "raw": 761,
-          "gzip": 426,
-          "brotli": 372
+          "raw": 753,
+          "gzip": 421,
+          "brotli": 381
         }
       },
       "jsx-compiled": {
@@ -368,9 +368,9 @@
           "brotli": 116
         },
         "js": {
-          "raw": 1941,
-          "gzip": 682,
-          "brotli": 580
+          "raw": 1937,
+          "gzip": 680,
+          "brotli": 584
         }
       },
       "jsx-compiled-utilities": {
@@ -392,9 +392,9 @@
           "brotli": 165
         },
         "js": {
-          "raw": 917,
-          "gzip": 443,
-          "brotli": 385
+          "raw": 909,
+          "gzip": 440,
+          "brotli": 386
         }
       },
       "jsx-qwik": {
@@ -404,9 +404,9 @@
           "brotli": 130
         },
         "js": {
-          "raw": 774,
-          "gzip": 459,
-          "brotli": 383
+          "raw": 762,
+          "gzip": 455,
+          "brotli": 382
         }
       },
       "jsx-solid": {
@@ -416,9 +416,9 @@
           "brotli": 130
         },
         "js": {
-          "raw": 628,
-          "gzip": 386,
-          "brotli": 316
+          "raw": 616,
+          "gzip": 379,
+          "brotli": 318
         }
       },
       "keyframes-and-animation": {
@@ -656,9 +656,9 @@
           "brotli": 156
         },
         "js": {
-          "raw": 1253,
-          "gzip": 598,
-          "brotli": 492
+          "raw": 1245,
+          "gzip": 593,
+          "brotli": 499
         }
       },
       "merge-17-skipped-inputs": {
@@ -800,9 +800,9 @@
           "brotli": 157
         },
         "js": {
-          "raw": 1911,
-          "gzip": 856,
-          "brotli": 723
+          "raw": 1895,
+          "gzip": 850,
+          "brotli": 719
         }
       },
       "position-try": {
@@ -824,9 +824,9 @@
           "brotli": 115
         },
         "js": {
-          "raw": 496,
-          "gzip": 305,
-          "brotli": 261
+          "raw": 488,
+          "gzip": 300,
+          "brotli": 257
         }
       },
       "props-inlined-object": {
@@ -848,9 +848,9 @@
           "brotli": 261
         },
         "js": {
-          "raw": 1736,
-          "gzip": 664,
-          "brotli": 576
+          "raw": 1728,
+          "gzip": 660,
+          "brotli": 577
         }
       },
       "relations-declared-outside-build": {
@@ -1040,21 +1040,21 @@
           "brotli": 311
         },
         "js": {
-          "raw": 1257,
-          "gzip": 712,
-          "brotli": 607
+          "raw": 1249,
+          "gzip": 708,
+          "brotli": 604
         }
       },
       "smoke": {
         "css": {
           "raw": 829,
-          "gzip": 406,
-          "brotli": 374
+          "gzip": 402,
+          "brotli": 361
         },
         "js": {
-          "raw": 798,
-          "gzip": 440,
-          "brotli": 379
+          "raw": 786,
+          "gzip": 438,
+          "brotli": 382
         }
       },
       "spans-computed-keys": {
@@ -1132,20 +1132,20 @@
       "themes-and-modes": {
         "css": {
           "raw": 932,
-          "gzip": 340,
-          "brotli": 286
+          "gzip": 343,
+          "brotli": 295
         },
         "js": {
-          "raw": 1073,
-          "gzip": 525,
-          "brotli": 439
+          "raw": 1057,
+          "gzip": 520,
+          "brotli": 436
         }
       },
       "themes-derived-tokens": {
         "css": {
-          "raw": 4950,
-          "gzip": 888,
-          "brotli": 797
+          "raw": 4649,
+          "gzip": 871,
+          "brotli": 775
         },
         "js": {
           "raw": 1407,
@@ -1156,7 +1156,7 @@
       "tokens-definitions": {
         "css": {
           "raw": 1108,
-          "gzip": 501,
+          "gzip": 498,
           "brotli": 433
         },
         "js": {
@@ -1193,7 +1193,7 @@
         "css": {
           "raw": 670,
           "gzip": 324,
-          "brotli": 279
+          "brotli": 284
         },
         "js": {
           "raw": 276,
@@ -1256,8 +1256,8 @@
           "brotli": 125
         },
         "js": {
-          "raw": 670,
-          "gzip": 392,
+          "raw": 662,
+          "gzip": 388,
           "brotli": 320
         }
       },
@@ -1328,9 +1328,9 @@
           "brotli": 626
         },
         "js": {
-          "raw": 1141,
-          "gzip": 551,
-          "brotli": 502
+          "raw": 1125,
+          "gzip": 547,
+          "brotli": 499
         }
       },
       "utility-surface-exports": {
@@ -1397,57 +1397,57 @@
     "libraries": {
       "ui": {
         "css": {
-          "raw": 78314,
-          "gzip": 17194,
-          "brotli": 14898
+          "raw": 75621,
+          "gzip": 17072,
+          "brotli": 14678
         },
         "js": {
-          "raw": 197754,
-          "gzip": 39066,
-          "brotli": 31320
+          "raw": 197058,
+          "gzip": 39036,
+          "brotli": 31264
         },
         "dense": {
           "css": {
-            "raw": 71232,
-            "gzip": 13885,
-            "brotli": 11749
+            "raw": 69042,
+            "gzip": 13766,
+            "brotli": 11570
           },
           "js": {
-            "raw": 179236,
-            "gzip": 34444,
-            "brotli": 28085
+            "raw": 178540,
+            "gzip": 34425,
+            "brotli": 28082
           }
         }
       },
       "docs-ui": {
         "css": {
-          "raw": 42201,
-          "gzip": 10629,
-          "brotli": 9220
+          "raw": 42121,
+          "gzip": 10610,
+          "brotli": 9181
         },
         "js": {
-          "raw": 280437,
-          "gzip": 74171,
-          "brotli": 60315
+          "raw": 279917,
+          "gzip": 74094,
+          "brotli": 60313
         },
         "dense": {
           "css": {
-            "raw": 38622,
-            "gzip": 8652,
-            "brotli": 7180
+            "raw": 38542,
+            "gzip": 8627,
+            "brotli": 7127
           },
           "js": {
-            "raw": 263361,
-            "gzip": 70307,
-            "brotli": 57771
+            "raw": 262841,
+            "gzip": 70272,
+            "brotli": 57761
           }
         }
       }
     },
     "runtime": {
-      "raw": 2029,
-      "gzip": 1093,
-      "brotli": 1007
+      "raw": 2035,
+      "gzip": 1099,
+      "brotli": 1015
     }
   },
   "types": {

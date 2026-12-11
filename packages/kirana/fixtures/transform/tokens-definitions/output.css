@@ -3,9 +3,9 @@
 @layer kirana.tokens {
   :root {
     --kv5O4F: 0px;
-    --kvBG1M: oklch(0.7 0 0);
     --kvWoxh: 1rem;
     --kvw250: darken;
+    --kvBG1M: oklch(0.7 0 0);
   }
   @media (prefers-color-scheme: dark) {
     :root {

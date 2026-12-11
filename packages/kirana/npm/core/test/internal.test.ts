@@ -2,7 +2,7 @@ import { gzipSync } from "node:zlib"
 import { readFileSync } from "node:fs"
 import { transformSync } from "oxc-transform"
 import { minifySync } from "oxc-minify"
-import { describe, expect, it } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { runtime } from "../src/internal.ts"
 
@@ -129,6 +129,35 @@ describe("KRN-DYN-005 private runtime", () => {
       className: "k3T_var",
       style: { "--k1": "3" },
     })
+  })
+
+  it("defaults the lists a compiled call leaves out, under the same cache key", () => {
+    const fresh = runtime("k", "className")
+    const stringify = JSON.stringify
+    const keys: string[] = []
+    const spy = vi.spyOn(JSON, "stringify").mockImplementation((value) => {
+      const key = stringify(value)
+      keys.push(key)
+      return key
+    })
+    try {
+      expect(fresh.sx(["k3T_aaa k3T_bbb"])).toStrictEqual({
+        className: "k3T_bbb",
+      })
+      expect(fresh.sx(["k3T_aaa k3T_bbb"], [], [])).toStrictEqual({
+        className: "k3T_bbb",
+      })
+      expect(fresh.sx(["k3T_aaa"], ["own"])).toStrictEqual({
+        className: "k3T_aaa own",
+      })
+      expect(fresh.sx(["k3T_aaa"], ["own"], [])).toStrictEqual({
+        className: "k3T_aaa own",
+      })
+    } finally {
+      spy.mockRestore()
+    }
+    expect(keys[1]).toBe(keys[0])
+    expect(keys[3]).toBe(keys[2])
   })
 
   it("starts its cache over past a bound, so runtime values cannot grow it without end", () => {

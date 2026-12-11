@@ -168,12 +168,13 @@ export function runtime(prefix: string, attribute: string) {
    * from an attribute or a spread), which merge per entry after its own as a caller's `sx` does,
    * the way Vue's `class` reaches `sx` (D-122); bridged variables last. For a component's template
    * binding (`component`), the class keeps the merge's removals, so the component's own merge of its
-   * caller's `sx` applies them; an element renders none.
+   * caller's `sx` applies them; an element renders none. The compiler leaves out the lists when
+   * they are empty, and the defaults give the same props and the same cache key.
    */
   const sx = (
     handles: readonly Handle[],
-    classNames: readonly unknown[],
-    styles: readonly unknown[],
+    classNames: readonly unknown[] = [],
+    styles: readonly unknown[] = [],
     component?: boolean
   ): Props => {
     const key = JSON.stringify([handles, classNames, styles, component])
