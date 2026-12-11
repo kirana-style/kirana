@@ -470,11 +470,12 @@ impl Host for ModuleHost<'_> {
         }
         // `resolve_file`, not `resolve`: only it finds the importer's tsconfig, so `paths` aliases apply.
         let Some(path) = self.project.resolved(from, specifier) else {
-            self.missed.set(true);
-            // A module the bundler provides (`externals`) is a runtime value, as a Node.js built-in is.
+            // A module the bundler provides (`externals`) is a runtime value, as a Node.js built-in is,
+            // and no miss: it is never on disk, so the module is reused and no new file is waited for.
             if self.project.config.externals.iter().any(|prefix| specifier.starts_with(prefix.as_str())) {
                 return Value::unknown("external module");
             }
+            self.missed.set(true);
             // Why the importer's tsconfig could not be read goes with it: its `paths` may be what
             // was missing.
             let from = match self.project.unread_tsconfig(from) {
