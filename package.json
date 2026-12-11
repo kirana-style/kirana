@@ -55,7 +55,7 @@
       "vue": "^3.5.47",
       "svelte": "^5.60.2",
       "@astrojs/compiler": "^4.0.0",
-      "@astrojs/compiler-rs": "^0.5.3",
+      "@astrojs/compiler-rs": "^0.6.0",
       "webpack": "^5.113.0",
       "@rspack/core": "^2.3.7",
       "@rsbuild/core": "^2.3.10",
