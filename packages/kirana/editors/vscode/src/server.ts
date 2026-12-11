@@ -104,20 +104,50 @@ export function listsKirana(manifest: string): boolean {
   }
 }
 
+/**
+ * The settings the server reads, as its options: a change to one reaches the running server as the
+ * `kirana/options` notification, with no restart (`SERVER_SETTINGS`).
+ */
+export function serverOptions(get: <T>(key: string, fallback: T) => T) {
+  return {
+    summary: get("inlayHints.enabled", true),
+    codeLens: get("codeLens.enabled", true),
+    // VS Code renders `data:` images in hovers.
+    images: get("hover.diagrams", true),
+    summaryLength: get("inlayHints.maxLength", 100),
+    rootFontSize: get("rootFontSize", 16),
+  }
+}
+
+/** The settings `serverOptions` reads. */
+export const SERVER_SETTINGS = [
+  "kirana.inlayHints.enabled",
+  "kirana.codeLens.enabled",
+  "kirana.hover.diagrams",
+  "kirana.inlayHints.maxLength",
+  "kirana.rootFontSize",
+]
+
+/** The settings only the extension's drawing of the summaries reads. */
+export const HINT_SETTINGS = [
+  "kirana.inlayHints.colors",
+  "kirana.inlayHints.icon",
+  "kirana.inlayHints.opacity",
+]
+
 /** What the server lets a client turn off or tune (its `initializationOptions`). */
 export function initializationOptions(
   get: <T>(key: string, fallback: T) => T,
   theme: "light" | "dark"
 ) {
   return {
-    summary: get("inlayHints.enabled", true),
-    codeLens: get("codeLens.enabled", true),
-    // VS Code renders `data:` images, trusted `command:` links and its safe HTML in hovers.
-    images: get("hover.diagrams", true),
+    ...serverOptions(get),
+    // VS Code runs trusted `command:` links and renders its safe HTML in hovers, shows what a
+    // command returns (a document, a list of locations), and restarts the server on `kirana/restart`.
     commandLinks: true,
     html: true,
-    summaryLength: get("inlayHints.maxLength", 100),
+    commandResults: true,
+    restart: true,
     theme,
-    rootFontSize: get("rootFontSize", 16),
   }
 }

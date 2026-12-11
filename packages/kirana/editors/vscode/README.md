@@ -44,8 +44,9 @@ kind: layout, box, size, colour, type, border. Conditions lead their values (`md
 Hover an element's `sx`, a `css()` or a recipe: the handles it merges, the box model as DevTools
 draws it, every property with pixel equivalents and the token it reads, the values under
 breakpoints, states and guards, what is overridden, and the compiled CSS (the first 32 values and
-rules of each, the rest in the Style Inspector). Hover a single property
-for which entry wins and why; hover a token for its value in light and dark.
+rules of each, the rest in the Style Inspector). Hover a single property or its value for which
+entry wins and why, its `rem` values in pixels, the tokens it reads and its MDN page; hover a token
+for its value in light and dark, its swatch and where it is defined.
 
 ![Style card](https://raw.githubusercontent.com/kirana-style/kirana/main/packages/kirana/editors/vscode/images/style-card.webp)
 
@@ -74,8 +75,9 @@ colour picker edits literals; a token keeps pointing at its definition.
 
 ### Diagnostics, fixes and refactorings
 
-The compiler's diagnostics as you type, each with its code, and a quick fix where one exists.
-Refactorings: **Extract to `css()`**, **Inline style handle**, **Vary at md**, **Add a :hover
+The compiler's diagnostics as you type, each with its code, and a quick fix wherever a diagnostic
+names one: the name a misspelling meant (`colr` → `color`, `hover:` → `":hover":`), written over
+that word alone, and the unit a length lacks. Refactorings: **Extract to `css()`**, **Inline style handle**, **Vary at md**, **Add a :hover
 value** and **Convert Tailwind classes to `css()`**.
 
 ![Diagnostics](https://raw.githubusercontent.com/kirana-style/kirana/main/packages/kirana/editors/vscode/images/diagnostics.webp)
@@ -87,7 +89,10 @@ value** and **Convert Tailwind classes to `css()`**.
 - **Completion** for condition keys (in precedence order), `select.*` targets, keyword values and
   utility strings.
 - **Navigation**: outline, highlights, go to definition and find references for tokens, recipes,
-  relations and keyframes.
+  relations and keyframes; go to definition from an element's `sx`, or a name in a server
+  template, to the handles it merges.
+- **Files changed outside the editor**: the server watches what it reads, so a git checkout or a
+  regenerated token file reaches the open files' answers.
 - **Components and templates**: Vue, Svelte and Astro components, Angular `[sx]` bindings, and the
   Blade, ERB, Twig, HEEx and Edge templates that read Kirana's class map.
 - **Status bar**: the stylesheet's rules and size.
@@ -133,9 +138,12 @@ Style Fold for one-line objects, and folding for the multi-line ones.
 
 ### `Kirana: Restart Language Server`
 
-After changing `kirana.config.*`, or when answers look stale.
+When answers look stale. Saving `kirana.config.*` restarts the server on its own.
 
 ## Extension settings
+
+A change to a setting applies at once, without restarting the server; only `kirana.server.path`
+starts another one.
 
 ### `kirana.server.path`
 

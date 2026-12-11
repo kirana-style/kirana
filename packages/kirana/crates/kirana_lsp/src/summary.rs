@@ -284,29 +284,29 @@ pub(crate) fn code_lenses(server: &Server, params: &Value) -> Result<Value, Stri
             title.push(format!("{bridges} bridged"));
         }
         let start = index.position(span.0 as usize);
-        out.push(json!({
-            "range": { "start": start, "end": start },
-            "command": {
-                "title": format!("{} · {}", site_kind(site).trim_matches('`'), title.join(" · ")),
-                "command": SHOW_CSS,
-                "arguments": [uri, span.0],
-            },
-        }));
+        let title = format!("{} · {}", site_kind(site).trim_matches('`'), title.join(" · "));
+        out.push(lens(server, start, title, SHOW_CSS, &json!([uri, span.0])));
         let uses = uses.of(&path, (span.0 as usize, span.1 as usize), &atoms).len();
         if uses > 0 {
-            out.push(json!({
-                "range": { "start": start, "end": start },
-                "command": {
-                    "title": format!("used by {}", plural(uses, "element")),
-                    "command": crate::actions::SHOW_USES,
-                    "arguments": [uri, span.0],
-                },
-            }));
+            let title = format!("used by {}", plural(uses, "element"));
+            out.push(lens(server, start, title, crate::actions::SHOW_USES, &json!([uri, span.0])));
         }
     }
     let lenses = Value::Array(out);
     server.keep(&path, |answers| answers.lenses = Some(lenses.clone()));
     Ok(lenses)
+}
+
+/// A code lens at `start`. Its command's result (a document, a list of locations) is shown only by a
+/// client that says it shows command results; for another the lens is its title alone, which an
+/// editor shows and runs nothing for.
+fn lens(server: &Server, start: Position, title: String, command: &str, arguments: &Value) -> Value {
+    let command = if server.options.command_results {
+        json!({ "title": title, "command": command, "arguments": arguments })
+    } else {
+        json!({ "title": title, "command": "" })
+    };
+    json!({ "range": { "start": start, "end": start }, "command": command })
 }
 
 /// Whether a site's text is an element's `sx`, as opposed to a `css()` or `recipe()` definition.

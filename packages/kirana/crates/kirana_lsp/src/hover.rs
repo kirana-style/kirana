@@ -1,6 +1,7 @@
-//! Hover (KRN-DX-002): on a style, its card; on one property or condition, the CSS it compiles to
-//! and, for a property, its entries in ladder order with why the first wins; on a token, its value
-//! in both modes.
+//! Hover (KRN-DX-002): on a style, its card; on one property, condition or a property's value, the
+//! CSS it compiles to and, for a property, its entries in ladder order with why the first wins, its
+//! `rem` values in pixels, the tokens it reads with their values and its MDN page; on a token, its
+//! value in both modes, in pixels and as a swatch, and where it is defined.
 
 use std::path::Path;
 
@@ -17,13 +18,14 @@ pub fn hover(server: &Server, params: &Value) -> Result<Value, String> {
     if let Some((chain, start, end)) = chain_at(&text, offset) {
         let tokens = tokens_for(server, chain, &text);
         if !tokens.is_empty() {
-            let value = tokens.iter().map(token_markdown).collect::<Vec<_>>().join("\n\n---\n\n");
+            let value =
+                tokens.iter().map(|token| token_markdown(server, token)).collect::<Vec<_>>().join("\n\n---\n\n");
             return Ok(markdown(value, Some(index.range(start, end))));
         }
     }
     let Some((span, atoms)) = site_at(server, &path, &text, offset) else { return Ok(Value::Null) };
     let site_text = &text[span.0..span.1];
-    let focused = key_at(&text, offset).map(|focus| {
+    let focused = focus_at(&text, offset).map(|focus| {
         let shown: Vec<&SiteAtom> = match &focus {
             Focus::Property(property) => atoms.iter().filter(|atom| covers(atom, property)).collect(),
             Focus::Condition(condition) => {
@@ -42,8 +44,8 @@ pub fn hover(server: &Server, params: &Value) -> Result<Value, String> {
     let kind = site_kind(site_text);
     out.push_str(&format!("**Kirana** · {kind} · {}\n\n", count(shown.len(), "declaration")));
     crate::card::rules(&mut out, server, &path, span, &shown);
+    let line = index.position(offset).line as usize + 1;
     if let Focus::Property(property) = &focus {
-        let line = index.position(offset).line as usize + 1;
         let trace = server.trace(&path, &text, line, property);
         if trace.len() > 1 {
             out.push_str("\n**Precedence**, strongest first:\n\n");
@@ -52,13 +54,20 @@ pub fn hover(server: &Server, params: &Value) -> Result<Value, String> {
                 out.push_str(&format!("- `{}` at `{}`{why}\n", entry.value, entry.context()));
             }
         }
-        // The command traces a CSS property; a custom property would read as one of its flags.
-        if !server.is_component(&path) && kirana_css_data::is_known_property(property) {
-            out.push_str(&format!(
-                "\n`kirana-style trace {}:{line} {property}` explains it from the command line.",
-                server.project.display_name(&path)
-            ));
+    }
+    // Each `rem` value once, in pixels at the client's root font size.
+    let root = server.options.root_font_size;
+    let mut lengths: Vec<String> = Vec::new();
+    for atom in &shown {
+        if let Some(pixels) = crate::model::pixels(&atom.value, root) {
+            let length = format!("`{}` is {pixels}", atom.value.trim());
+            if !lengths.contains(&length) {
+                lengths.push(length);
+            }
         }
+    }
+    if !lengths.is_empty() {
+        out.push_str(&format!("\n{}.\n", listed(&lengths)));
     }
     // Each token once, in the order the rules read it: a value under several conditions reads one
     // token in each of their rules.
@@ -69,9 +78,56 @@ pub fn hover(server: &Server, params: &Value) -> Result<Value, String> {
         }
     }
     if !tokens.is_empty() {
-        out.push_str(&format!("\n\nReads {}.", tokens.iter().map(|t| format!("`{t}`")).collect::<Vec<_>>().join(", ")));
+        let session = server.tokens();
+        let read: Vec<String> = tokens
+            .iter()
+            .map(|identity| {
+                // Every token an atom reads is one the session evaluated; its first, as the card reads it.
+                let values = session.named(identity).next().map(|token| format!(" ({})", token_values(token, root)));
+                format!("`{identity}`{}", values.unwrap_or_default())
+            })
+            .collect();
+        out.push_str(&format!("\nReads {}.\n", listed(&read)));
+    }
+    if let Focus::Property(property) = &focus
+        && kirana_css_data::is_known_property(property)
+    {
+        out.push_str(&format!("\n[MDN: {property}](https://developer.mozilla.org/docs/Web/CSS/{property})"));
+        // The command traces a CSS property; a custom property would read as one of its flags.
+        if !server.is_component(&path) {
+            out.push_str(&format!(
+                " · `kirana-style trace {}:{line} {property}` explains it from the command line.",
+                server.project.display_name(&path)
+            ));
+        }
     }
     Ok(markdown(out, Some(index.range(span.0, span.1))))
+}
+
+/// The most lengths or tokens a property hover lists before it counts the rest, as the rules are cut
+/// (D-125).
+const LISTED: usize = 32;
+
+/// `a, b and 3 more`: the first [`LISTED`] items, then how many more there are.
+fn listed(items: &[String]) -> String {
+    let mut out = items.iter().take(LISTED).cloned().collect::<Vec<_>>().join(", ");
+    if items.len() > LISTED {
+        out.push_str(&format!(" and {} more", items.len() - LISTED));
+    }
+    out
+}
+
+/// A token's value as a hover shows it: `` `1rem`, 16px ``, or its light and dark values.
+fn token_values(token: &TokenInfo, root: f64) -> String {
+    let one = |value: &str| match crate::model::pixels(value, root) {
+        Some(pixels) => format!("`{value}`, {pixels}"),
+        None => format!("`{value}`"),
+    };
+    match (&token.light, &token.dark) {
+        (Some(light), Some(dark)) if light != dark => format!("{} / {}", one(light), one(dark)),
+        (Some(light), _) => one(light),
+        _ => one(&token.value),
+    }
 }
 
 /// A `command:` link a client runs when the hover is trusted.
@@ -232,13 +288,36 @@ fn imported(text: &str, name: &str) -> bool {
     false
 }
 
-fn token_markdown(token: &TokenInfo) -> String {
-    let mut out = format!("**token** `{}` · {}\n\n", token.identity, token.file);
-    match (&token.light, &token.dark) {
-        (Some(light), Some(dark)) => {
-            out.push_str(&format!("| light | dark |\n| --- | --- |\n| `{light}` | `{dark}` |\n"))
-        }
-        _ => out.push_str(&format!("`{}`\n", token.value)),
+fn token_markdown(server: &Server, token: &TokenInfo) -> String {
+    // Its entry in `defineTokens`, as a link a client opens.
+    let place = crate::navigation::token_place(server, token).map_or_else(
+        || token.file.clone(),
+        |(uri, line)| format!("[{}:{}]({uri}#L{})", token.file, line + 1, line + 1),
+    );
+    let mut out = format!("**Kirana** · token `{}` · {place}\n\n", token.identity);
+    let root = server.options.root_font_size;
+    let (light, dark) = match (&token.light, &token.dark) {
+        (Some(light), Some(dark)) => (light.as_str(), Some(dark.as_str())),
+        _ => (token.value.as_str(), None),
+    };
+    if server.options.images
+        && let Some(swatch) = crate::diagram::hex(light)
+    {
+        let dark = dark.and_then(crate::diagram::hex);
+        out.push_str(&format!(
+            "{} ",
+            crate::diagram::image(&crate::diagram::swatch(&swatch, dark.as_deref(), server.options.theme))
+        ));
+    }
+    let pixels =
+        |value: &str| crate::model::pixels(value, root).map(|pixels| format!(" · {pixels}")).unwrap_or_default();
+    match dark {
+        Some(dark) => out.push_str(&format!(
+            "| light | dark |\n| --- | --- |\n| `{light}`{} | `{dark}`{} |\n",
+            pixels(light),
+            pixels(dark)
+        )),
+        None => out.push_str(&format!("`{light}`{}\n", pixels(light))),
     }
     out.push_str(if token.variable {
         "\nA custom property: themes and `{ [token]: value }` can assign it."
@@ -255,6 +334,18 @@ pub(crate) enum Focus {
     Property(String),
     /// A condition key as written (`:hover`).
     Condition(String),
+}
+
+/// What the cursor is on: a key ([`key_at`]), or a string holding a property's value, which is
+/// answered as its property is.
+pub(crate) fn focus_at(text: &str, offset: usize) -> Option<Focus> {
+    key_at(text, offset).or_else(|| {
+        let (start, _, _) = crate::text::string_at(text, offset)?;
+        match crate::text::slot_of(text, start - 1) {
+            crate::text::Slot::Value { property } => Some(Focus::Property(property)),
+            _ => None,
+        }
+    })
 }
 
 /// The key under the cursor: an identifier or string followed by `:`.

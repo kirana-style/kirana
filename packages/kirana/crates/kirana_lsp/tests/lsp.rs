@@ -788,14 +788,14 @@ fn navigation_through_imported_relations_and_aliased_tokens() {
 
 #[test]
 fn code_actions_fix_explain_show_and_convert() {
-    let mut f = fixture(json!({}));
+    let mut f = fixture(json!({ "commandResults": true }));
     f.open(CARD);
     let uri = f.uri();
     let unitless_range = f.range("width: 5");
     let unknown_range = f.range("colr: \"red\"");
     let diagnostics = json!([
         { "range": unitless_range, "message": "m", "data": { "code": "KRN1203" } },
-        { "range": unknown_range, "message": "m", "data": { "code": "KRN1201" } },
+        { "range": unknown_range, "message": "colr is not a CSS property", "data": { "code": "KRN1201", "help": ["did you mean `color`?"] } },
         { "range": unknown_range, "message": "m", "data": { "code": "KRN1202" } },
         { "range": unknown_range, "message": "m" },
     ]);
@@ -1129,7 +1129,11 @@ fn a_variant_hover_shows_the_card_and_a_property_hover_its_first_rules() {
     assert!(wide.contains("*9 more rules — [open the inspector](command:kirana.inspect?"), "{wide}");
     // A token two of the rules read is named once; a custom property is not traced.
     let tinted = hover(&mut f, "outlineColor");
-    assert!(tinted.contains("2 declarations") && tinted.ends_with("Reads `color.wash`."), "{tinted}");
+    assert!(
+        tinted.contains("2 declarations") && tinted.contains("Reads `color.wash` (`rgb(0 0 0 / 0.5)`)."),
+        "{tinted}"
+    );
+    assert_eq!(tinted.matches("`color.wash`").count(), 1, "{tinted}");
     let custom = hover(&mut f, "\"--gutter\"");
     assert!(custom.contains("--gutter: 1px") && !custom.contains("kirana-style trace"), "{custom}");
 }
@@ -1509,8 +1513,12 @@ fn edge_paths_of_hover_colours_and_navigation() {
     assert!(hover_text(&f.ok("textDocument/hover", f.at("css({\n  display", 0, 5))).contains("`css()`"));
     assert_eq!(f.ok("textDocument/definition", f.at("return (", 0, 7)), Value::Null);
     assert_eq!(f.ok("textDocument/references", f.at("return (", 0, 7)), Value::Null);
-    // A local that is not a relation, and a symbol query that matches nothing.
-    assert_eq!(f.ok("textDocument/definition", f.at("sx={[box", 0, 6)), Value::Null);
+    // A handle's name in an element's `sx` goes to where it is defined, and a symbol query that
+    // matches nothing finds nothing.
+    let defined = f.ok("textDocument/definition", f.at("sx={[box", 0, 6));
+    let line = CARD[..CARD.find("display: \"grid\"").unwrap()].lines().count() - 1;
+    assert_eq!(defined.as_array().unwrap().len(), 1, "{defined}");
+    assert_eq!(defined[0]["range"]["start"]["line"], line, "{defined}");
     assert_eq!(f.ok("workspace/symbol", json!({ "query": "zzz" })), json!([]));
     // `currentcolor` and a mode token that is not a colour have no swatch.
     let uri = f.uri();
@@ -1633,7 +1641,7 @@ fn watched_changes_reach_modules_that_are_not_open() {
 
 #[test]
 fn conversion_adds_missing_imports_and_skips_anchors() {
-    let mut f = fixture(json!({}));
+    let mut f = fixture(json!({ "commandResults": true }));
     let uri = f.uri();
     let without = CARD.replace("import { color, space } from \"./tokens\"\n", "");
     f.open(&without);
@@ -1679,7 +1687,7 @@ fn conversion_adds_missing_imports_and_skips_anchors() {
     let fix = f.ok(
         "textDocument/codeAction",
         json!({ "textDocument": { "uri": uri }, "range": f.range("import"), "context": { "diagnostics": [
-            { "range": f.range("backgroundColr: \"red\""), "message": "m", "data": { "code": "KRN1201" } },
+            { "range": f.range("backgroundColr: \"red\""), "message": "backgroundColr is not a CSS property", "data": { "code": "KRN1201", "help": ["did you mean `backgroundColor`?"] } },
             { "message": "no range", "data": { "code": "KRN1201" } },
         ] } }),
     );

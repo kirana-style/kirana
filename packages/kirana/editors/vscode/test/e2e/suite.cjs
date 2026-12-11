@@ -158,7 +158,70 @@ exports.run = async function run() {
       )
   )
 
+  // Go to definition on the element's handle lands on where `box` is defined.
+  await eventually(
+    "the definition of the element's handle",
+    () => command("vscode.executeDefinitionProvider", uri, at("sx={box}", 5)),
+    (locations) =>
+      locations.some(
+        (location) =>
+          (location.uri ?? location.targetUri).fsPath === uri.fsPath &&
+          (location.range ?? location.targetRange).start.line ===
+            document.positionAt(text.indexOf("export const box")).line
+      )
+  )
+
+  // A setting reaches the running server without a restart: without colours, VS Code draws the
+  // server's hints itself, which it asks for again when the server says so.
+  const settings = vscode.workspace.getConfiguration("kirana")
+  await settings.update(
+    "inlayHints.colors",
+    false,
+    vscode.ConfigurationTarget.Global
+  )
+  await eventually(
+    "VS Code's own hints once the summary is not coloured",
+    () =>
+      command(
+        "vscode.executeInlayHintProvider",
+        uri,
+        new vscode.Range(0, 0, document.lineCount, 0)
+      ),
+    (hints) => Array.isArray(hints) && hints.length > 0
+  )
+  await settings.update(
+    "inlayHints.colors",
+    undefined,
+    vscode.ConfigurationTarget.Global
+  )
+
+  // A module rewritten outside the editor reaches the server through the watchers it registered.
+  const fs = require("node:fs")
+  const watched = path.join(folder, "src/watched.ts")
+  const symbols = (query) =>
+    command("vscode.executeWorkspaceSymbolProvider", query)
+  try {
+    await eventually(
+      "the indexed token",
+      () => symbols("watched.first"),
+      (found) => found.some((symbol) => symbol.name === "watched.first")
+    )
+    fs.writeFileSync(
+      watched,
+      fs.readFileSync(watched, "utf8").replace("first", "second")
+    )
+    await eventually(
+      "the token renamed on disk",
+      () => symbols("watched."),
+      (found) =>
+        found.some((symbol) => symbol.name === "watched.second") &&
+        !found.some((symbol) => symbol.name === "watched.first")
+    )
+  } finally {
+    fs.rmSync(watched, { force: true })
+  }
+
   console.log(
-    "kirana e2e: diagnostics, hover, colours, summary, lens, quick fix and completion pass"
+    "kirana e2e: diagnostics, hover, colours, summary, lens, quick fix, completion, definition, settings and file watching pass"
   )
 }

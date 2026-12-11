@@ -4783,6 +4783,11 @@ export const PAGES: readonly PageMeta[] = [
         "level": 2
       },
       {
+        "id": "files-changed-outside-the-editor",
+        "text": "Files changed outside the editor",
+        "level": 2
+      },
+      {
         "id": "how-fast",
         "text": "How fast",
         "level": 2
