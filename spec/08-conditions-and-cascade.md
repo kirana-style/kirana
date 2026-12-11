@@ -144,8 +144,8 @@ may print as `#0000`), and a component the shorthand does not carry is reset wit
 shorthand itself resets it. Colours are never converted between colour functions or spaces, and `calc()`
 is never simplified. Equal normalized atoms are one rule project-wide.
 
-Values are checked for structure — empty values, unbalanced brackets, `;`, unterminated strings and
-`!important` are `invalid-value`.
+Values are checked for structure — empty values, unbalanced brackets, a `;` outside brackets (`if()`
+separates its branches with one), unterminated strings and `!important` are `invalid-value`.
 
 **KRN-CAS-010** — A value MUST also fit its property's grammar as `mdn-data` writes it
 (`kirana_css_data::grammar`), or it is `invalid-value`, naming the syntax it does not fit. The check never

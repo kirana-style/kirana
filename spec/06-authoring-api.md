@@ -412,8 +412,9 @@ Values: a scale key (`p-4`, `bg-blue-600`), a number of the rule's steps (`w-50`
 (`items-center`), a bracketed value used as written (`p-[3px]`, spaces allowed inside brackets) and
 routed by its shape as Tailwind infers its type (a colour to a root's colour rules, an image such as
 `bg-[url(…)]` or `bg-[linear-gradient(…)]` to its image rule), a
-variable (`w-(--x)`), a negative (`-mt-2`), a colour with alpha (`bg-blue-600/50`, mixed with
-`transparent`), a fraction (`w-1/2`). Variants: the grammar's names (`hover:`, `md:`, `@md:`), each
+variable (`w-(--x)`), either led by the data type Tailwind lets it name (`text-(length:--size)`,
+`bg-[image:var(--x)]`), which goes to the rule whose properties take that type, a negative
+(`-mt-2`), a colour with alpha (`bg-blue-600/50`, mixed with `transparent`), a fraction (`w-1/2`). Variants: the grammar's names (`hover:`, `md:`, `@md:`), each
 a condition key or the export holding one (`breakpoint.md`, D-115), and Tailwind's built-in forms —
 `data-*`, `aria-*`, `has-*`, `not-*`, `nth-*`, `supports-*`, `[&…]` on the element itself, named and
 arbitrary container queries. A variant whose condition is a pseudo-element

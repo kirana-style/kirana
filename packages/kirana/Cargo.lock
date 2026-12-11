@@ -1091,6 +1091,7 @@ dependencies = [
  "kirana_css_data",
  "kirana_diagnostics",
  "kirana_ir",
+ "kirana_shared",
  "serde_json",
 ]
 

@@ -89,6 +89,8 @@ fn grammar() -> Grammar {
             "ease": [{"properties": ["ease"], "scale": "space", "aliases": {"one": "1"}}],
             "leading": [{"properties": ["lineHeight"], "scale": "leading"}, {"properties": ["lineHeight"], "values": {"none": "1"}}],
             "z": [{"properties": ["zIndex"], "number": {}}],
+            "font": [{"properties": ["fontWeight"], "values": {"bold": "700"}},
+                     {"properties": ["fontFamily"], "values": {"sans": "sans-serif"}}],
             "bg": [{"properties": ["backgroundColor"], "scale": "color", "alpha": true},
                    {"properties": ["backgroundColor"], "values": {"current": "currentColor"}},
                    {"properties": ["backgroundImage"], "values": {"none": "none"}}],
@@ -173,6 +175,10 @@ fn a_utility_is_taken_apart() {
     assert!(kirana_utility::parse("!p-4").important);
     assert!(kirana_utility::parse("p-4!").important);
     assert_eq!(kirana_utility::parse("data-[a=b:c]:p-4").variants, ["data-[a=b:c]"]);
+    // Tailwind 4's `(type:--var)` is one value: its colon names the type, not a variant.
+    let parsed = kirana_utility::parse("supports-(display:grid):text-(length:--size)");
+    assert_eq!(parsed.variants, ["supports-(display:grid)"]);
+    assert_eq!(parsed.name, "text-(length:--size)");
 }
 
 #[test]
@@ -181,6 +187,8 @@ fn utilities_are_split_on_whitespace_outside_brackets() {
     assert_eq!(found, ["p-4", "bg-[rgb(1, 2, 3)]", "]x"]);
     assert_eq!(kirana_utility::split_outside_brackets("a/[b/c]/d", '/'), ["a", "[b/c]", "d"]);
     assert_eq!(kirana_utility::split_outside_brackets("]a/b", '/'), ["]a", "b"]);
+    assert_eq!(kirana_utility::split_outside_brackets("a-(b:c):d", ':'), ["a-(b:c)", "d"]);
+    assert_eq!(kirana_utility::split_outside_brackets(")a:b", ':'), [")a", "b"]);
     assert_eq!(kirana_utility::arbitrary("[a_b]").as_deref(), Some("a b"));
     assert_eq!(kirana_utility::arbitrary("[]"), None);
     assert_eq!(kirana_utility::arbitrary("a"), None);
@@ -243,7 +251,7 @@ fn values_a_rule_does_not_take_fall_through() {
         ("text-blue-700", "`text-blue-700`: no such value"),
         ("@container/", "`@container/` is not a utility | did you mean `@container`?"),
         ("qqq", "`qqq` is not a utility"),
-        ("fle", "`fle` is not a utility | did you mean `flex`?"),
+        ("fle", "`fle` is not a utility | did you mean `flex`, `font`?"),
     ] {
         let (code, text) = failure(utility);
         assert_eq!(code, Code::UnknownUtility, "{utility}");
@@ -283,6 +291,8 @@ fn tailwind_builtin_variants() {
         ("supports-[display:grid]", "@supports (display:grid)"),
         ("supports-[selector(:has(a))]", "@supports (selector(:has(a)))"),
         ("supports-backdrop-filter", "@supports (backdrop-filter: var(--tw))"),
+        ("supports-(display:grid)", "@supports (display:grid)"),
+        ("supports-[(display:grid)_and_(gap:1px)]", "@supports (display:grid) and (gap:1px)"),
         ("data-[state=open]", "[data-state=\"open\"]"),
         ("data-[state='open']", "[data-state=\"open\"]"),
         ("data-[open]", "[data-open]"),
@@ -456,6 +466,45 @@ fn a_bracketed_image_is_a_background_image() {
         ("bg-blue-600", "backgroundColor: color.blue.600"),
     ] {
         assert_eq!(text(utility), [expected], "{utility}");
+    }
+}
+
+#[test]
+fn a_value_that_names_its_type_goes_to_the_rule_that_takes_it() {
+    // Tailwind 4's `type:` hint, in parentheses or brackets, picks the rule whose properties take a
+    // value of that type, where an unhinted value is told apart by its shape.
+    for (utility, expected) in [
+        ("text-(length:--size)", "fontSize: var(--size)"),
+        ("text-[length:var(--size)]", "fontSize: var(--size)"),
+        ("text-[absolute-size:var(--size)]", "fontSize: var(--size)"),
+        ("text-(relative-size:--size)", "fontSize: var(--size)"),
+        ("text-(color:--fg)", "color: var(--fg)"),
+        ("text-(--fg)", "color: var(--fg)"),
+        ("bg-(color:--brand)", "backgroundColor: var(--brand)"),
+        ("bg-(color:--brand)/50", "backgroundColor: var(--brand)/50"),
+        ("bg-(image:--x)", "backgroundImage: var(--x)"),
+        ("bg-[url:var(--x)]", "backgroundImage: var(--x)"),
+        ("font-(--x)", "fontWeight: var(--x)"),
+        ("font-(number:--x)", "fontWeight: var(--x)"),
+        ("font-(family-name:--x)", "fontFamily: var(--x)"),
+        ("font-(generic-name:--x)", "fontFamily: var(--x)"),
+        ("w-(length:--x)", "width: var(--x)"),
+        ("w-(percentage:--x)", "width: var(--x)"),
+        ("z-(integer:--x)", "zIndex: var(--x)"),
+    ] {
+        assert_eq!(text(utility), [expected], "{utility}");
+    }
+    // A type no rule of the root takes, a type Tailwind does not have, or no value after the type.
+    for utility in [
+        "w-(color:--x)",
+        "w-(angle:--x)",
+        "w-(line-width:--x)",
+        "bg-(length:--x)",
+        "text-(foo:--x)",
+        "p-(length:)",
+        "bg-[color:]",
+    ] {
+        assert_eq!(failure(utility), (Code::UnknownUtility, format!("`{utility}`: no such value")), "{utility}");
     }
 }
 

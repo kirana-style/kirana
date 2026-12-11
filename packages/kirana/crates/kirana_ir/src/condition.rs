@@ -249,7 +249,7 @@ pub fn own_state(key: &str) -> Option<&str> {
 /// (`@meda` → `@media`) or pseudo-class (`:hovr` → `:hover`) nearest to a misspelt one
 /// ([`kirana_shared::nearest`]), a pseudo-class written without its colon (`hover`), or the selector
 /// without the `&` that nested CSS writes before it (`&:hover`), which only a key under a `select`
-/// target takes ([`target_condition_help`]).
+/// target takes ([`target_condition_help`]), or `base` for a `default` key.
 pub fn condition_help(key: &str) -> Option<String> {
     let trimmed = key.trim();
     if let Some(rest) = trimmed.strip_prefix('&') {
@@ -259,6 +259,14 @@ pub fn condition_help(key: &str) -> Option<String> {
                 "write `{rest}`: a condition key is the selector alone, without `&`, except under a `select` target"
             )
         });
+    }
+    // StyleX's (and Tailwind's `DEFAULT`) spelling of the unconditional value, which as a pseudo-class
+    // would select a form's default control instead.
+    if trimmed.eq_ignore_ascii_case("default") {
+        return Some(
+            "the unconditional value's key is `base`; `:default` is the pseudo-class for a form's default control"
+                .to_owned(),
+        );
     }
     meant_condition(trimmed).map(|meant| kirana_shared::did_you_mean(&meant))
 }

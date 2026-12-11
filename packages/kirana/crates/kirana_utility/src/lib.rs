@@ -157,15 +157,16 @@ pub fn group<T>(declarations: impl IntoIterator<Item = (Vec<String>, String, T)>
     properties
 }
 
-/// `text` split on `separator` outside `[…]`.
+/// `text` split on `separator` outside `[…]` and `(…)`: Tailwind 4's `text-(length:--size)` is one
+/// utility, its colon the value's type.
 pub fn split_outside_brackets(text: &str, separator: char) -> Vec<&str> {
     let mut parts = Vec::new();
     let mut depth = 0usize;
     let mut start = 0;
     for (index, character) in text.char_indices() {
         match character {
-            '[' => depth += 1,
-            ']' => depth = depth.saturating_sub(1),
+            '[' | '(' => depth += 1,
+            ']' | ')' => depth = depth.saturating_sub(1),
             _ if character == separator && depth == 0 => {
                 parts.push(&text[start..index]);
                 start = index + character.len_utf8();
@@ -246,11 +247,56 @@ fn spaced_math(text: &str) -> String {
     out
 }
 
-/// A value written as is: `[3px]`, or Tailwind 4's `(--gap)` for `var(--gap)`.
-fn written(value: &str) -> Option<String> {
-    arbitrary(value).or_else(|| {
-        let inner = value.strip_prefix("(--")?.strip_suffix(')')?;
-        (!inner.is_empty()).then(|| format!("var(--{inner})"))
+/// A value written as is, and the data type it names, if any.
+struct Written {
+    text: String,
+    /// A value of the named type that a property's grammar can judge ([`hint_sample`]).
+    sample: Option<&'static str>,
+}
+
+/// A value written as is: `[3px]`, or Tailwind 4's `(--gap)` for `var(--gap)`, either led by the
+/// data type Tailwind lets it name (`[length:var(--x)]`, `(color:--brand)`).
+fn written(value: &str) -> Option<Written> {
+    if let Some(text) = arbitrary(value) {
+        let written = match hinted(&text) {
+            Some((sample, rest)) => Written { text: rest.trim().to_owned(), sample: Some(sample) },
+            None => Written { text, sample: None },
+        };
+        return (!written.text.is_empty()).then_some(written);
+    }
+    let inner = value.strip_prefix('(')?.strip_suffix(')')?;
+    let (sample, name) = match hinted(inner) {
+        Some((sample, rest)) => (Some(sample), rest),
+        None => (None, inner),
+    };
+    let name = name.strip_prefix("--").filter(|name| !name.is_empty())?;
+    Some(Written { text: format!("var(--{name})"), sample })
+}
+
+/// `length:var(--x)` → the sample of `length` and `var(--x)`, when the word before the colon is one
+/// of Tailwind's data types.
+fn hinted(text: &str) -> Option<(&'static str, &str)> {
+    let (word, rest) = text.split_once(':')?;
+    Some((hint_sample(word)?, rest))
+}
+
+/// A value of the data type a Tailwind `type:` hint names, for a property's grammar to judge: a
+/// hinted value goes to the rule whose properties take its type (`text-(length:--x)` is a font size,
+/// `font-(family-name:--x)` a font family), where an unhinted one is told apart by its shape.
+fn hint_sample(word: &str) -> Option<&'static str> {
+    Some(match word {
+        "color" => "red",
+        "length" => "1px",
+        "percentage" => "1%",
+        "number" | "integer" => "1",
+        "angle" => "1deg",
+        "image" | "url" => "url(a)",
+        "family-name" => "\"a\"",
+        "generic-name" => "serif",
+        "absolute-size" => "small",
+        "relative-size" => "larger",
+        "line-width" => "thin",
+        _ => return None,
     })
 }
 
@@ -356,9 +402,19 @@ struct Shapes {
 }
 
 impl Shapes {
-    fn takes(self, colour_rule: bool, properties: &[String], value: &str) -> bool {
-        (!self.mixed || colour_rule == looks_like_colour(value))
-            && (!self.images || sets_image(properties) == looks_like_image(value))
+    /// A value that names its type goes by the type alone: every property the rule sets must take a
+    /// value of it.
+    fn takes(self, colour_rule: bool, properties: &[String], value: &Written) -> bool {
+        if let Some(sample) = value.sample {
+            return properties.iter().all(|property| {
+                !matches!(
+                    kirana_css_data::grammar::check(&kirana_shared::kebab_case(property), sample),
+                    kirana_css_data::grammar::Verdict::Rejected { .. }
+                )
+            });
+        }
+        (!self.mixed || colour_rule == looks_like_colour(&value.text))
+            && (!self.images || sets_image(properties) == looks_like_image(&value.text))
     }
 }
 
@@ -485,9 +541,13 @@ pub fn variant(grammar: &Grammar, scales: &dyn Scales, variant: &str, utility: &
         }
     }
     if let Some(rest) = variant.strip_prefix("supports-") {
-        // `supports-[display:grid]` as written; `supports-backdrop-filter` asks for the property.
+        // `supports-[display:grid]` as written; `supports-backdrop-filter` asks for the property; a
+        // query already in parentheses (`supports-(display:grid)`) is not wrapped again, as
+        // Tailwind wraps it.
         let query = arbitrary(rest).unwrap_or_else(|| rest.to_owned());
-        return Ok(if query.contains(':') || query.contains('(') {
+        return Ok(if query.starts_with('(') && query.ends_with(')') {
+            format!("@supports {query}")
+        } else if query.contains(':') || query.contains('(') {
             format!("@supports ({query})")
         } else {
             format!("@supports ({query}: var(--tw))")
@@ -756,7 +816,7 @@ fn apply(
                 None => written_expr(
                     grammar,
                     scales,
-                    written(value).filter(|value| shapes.takes(false, &rule.properties, value))?,
+                    written(value).filter(|value| shapes.takes(false, &rule.properties, value))?.text,
                 ),
             };
             let mut declarations: Vec<(String, Expr)> =
@@ -764,9 +824,9 @@ fn apply(
             declarations.extend(written_declarations(grammar, scales, &rule.also)?);
             Some(declarations)
         }
-        Rule::Scale(rule) => {
-            apply_scale(grammar, scales, rule, value, negative, |text| shapes.takes(rule.alpha, &rule.properties, text))
-        }
+        Rule::Scale(rule) => apply_scale(grammar, scales, rule, value, negative, |written| {
+            shapes.takes(rule.alpha, &rule.properties, written)
+        }),
     }
 }
 
@@ -776,7 +836,7 @@ fn apply_scale(
     rule: &ScaleRule,
     value: &str,
     negative: bool,
-    takes: impl Fn(&str) -> bool,
+    takes: impl Fn(&Written) -> bool,
 ) -> Option<Vec<(String, Expr)>> {
     if value.is_empty() || (negative && !rule.negative) {
         return None;
@@ -788,11 +848,11 @@ fn apply_scale(
         _ => (value, None, None),
     };
     let key_written = written(key);
-    let mut resolved = if let Some(text) = key_written.clone() {
-        if !takes(&text) {
+    let mut resolved = if let Some(written) = &key_written {
+        if !takes(written) {
             return None;
         }
-        written_expr(grammar, scales, text)
+        written_expr(grammar, scales, written.text.clone())
     } else if let Some(fraction) = rule.fractions.then(|| fraction(value)).flatten() {
         Expr::Text(fraction)
     } else if let Some(found) = rule

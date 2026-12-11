@@ -669,7 +669,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Utility strings",
     "section": "writing",
     "heading": "What a utility can say",
-    "text": "Spaces inside brackets are fine ( is one utility), and Tailwind's for a space works too. Tailwind's inside brackets counts steps of the space scale, so is the scale's first step times . A root that sets more than one property reads the bracketed value's shape, as Tailwind infers its type: also sets its line height, and a replaces it wherever that applies: has one line height, and keeps the size's own at rest. Variants go before the utility and stack, in Tailwind's own forms. There is no : every colour token is already a pair. A pseudo-element variant becomes a block of its own, and and get , as Tailwind gives them."
+    "text": "Spaces inside brackets are fine ( is one utility), and Tailwind's for a space works too. Tailwind's inside brackets counts steps of the space scale, so is the scale's first step times . A root that sets more than one property reads the bracketed value's shape, as Tailwind infers its type: A value can name its type instead, in parentheses or brackets, as Tailwind 4 writes it: the rule whose properties take that type sets it. A type no rule of the root takes ( ) is . also sets its line height, and a replaces it wherever that applies: has one line height, and keeps the size's own at rest. Variants go before the utility and stack, in Tailwind's own forms. There is no : every colour token is already a pair. A pseudo-element variant becomes a block of its own, and and get , as Tailwind gives them."
   },
   {
     "id": "/docs/styling/utilities#composed-utilities",
