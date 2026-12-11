@@ -54,6 +54,9 @@ type Compilation = {
 /** The part of webpack's and Rspack's compiler the plugin uses. */
 export type Compiler = {
   context: string
+  /** While watching, the files changed and deleted since the last run, set before `watchRun`. */
+  modifiedFiles?: ReadonlySet<string>
+  removedFiles?: ReadonlySet<string>
   options: {
     mode?: string
     module: { rules: unknown[] }
@@ -66,9 +69,6 @@ export type Compiler = {
   hooks: {
     thisCompilation: {
       tap: (name: string, hook: (compilation: Compilation) => void) => void
-    }
-    invalid: {
-      tap: (name: string, hook: (file: string | null) => void) => void
     }
     watchRun: { tapPromise: (name: string, hook: () => Promise<void>) => void }
     done: { tapPromise: (name: string, hook: () => Promise<void>) => void }
@@ -113,14 +113,20 @@ export class KiranaPlugin {
       }
     )
 
-    // A watch rebuild: modules that read the changed file's tokens or relations compile again.
-    compiler.hooks.invalid.tap(NAME, (file) => {
-      if (file) void session.driver().then((driver) => driver.invalidate(file))
-    })
-
-    // Watching: the stylesheet entry follows a file the plugin rewrites whenever the stylesheet
-    // changes, outside `node_modules`, which bundlers treat as immutable and do not watch.
     compiler.hooks.watchRun.tapPromise(NAME, async () => {
+      // A watch rebuild, before any module compiles: every file the watcher batched, as a save-all
+      // or a branch switch changes many at once (`invalid` names only the first, and may fire
+      // mid-compile). A module that read a changed file's tokens or relations depends on it (the
+      // loader adds it), so the bundler compiles it again; a deleted file's atoms leave the
+      // stylesheet. Both sets are unset on the first run.
+      const driver = await session.driver()
+      for (const file of compiler.modifiedFiles ?? []) driver.invalidate(file)
+      for (const file of compiler.removedFiles ?? []) {
+        driver.remove(file)
+        session.compiled.delete(file)
+      }
+      // Watching: the stylesheet entry follows a file the plugin rewrites whenever the stylesheet
+      // changes, outside `node_modules`, which bundlers treat as immutable and do not watch.
       if (session.live) return
       session.live = path.join(
         tmpdir(),

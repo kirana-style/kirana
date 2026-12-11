@@ -74,20 +74,37 @@ describe("Remix 3", () => {
     expect(compile(installed, COMPILED)).toBeUndefined()
   })
 
-  it("prints a warning and fails the load on an error", () => {
+  it("prints a warning once and fails the load on every error", () => {
     const root = project()
     const url = pathToFileURL(path.join(root, "app/probe.tsx")).href
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
-    compile(
-      url,
+    const unresolved =
       'import { css } from "@kirana-style/core"\nimport { x } from "./missing"\nexport const a = css({ width: x })\n'
-    )
+    compile(url, unresolved)
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining("unresolved-import")
     )
+    // The same source loaded again (the server's and the browser's copy) warns once.
+    compile(url, unresolved)
+    expect(warn).toHaveBeenCalledTimes(1)
     expect(() =>
       compile(url, 'import { css } from "@kirana-style/core"\nconst = \n')
     ).toThrow(/parse-error/)
+    // Every error of a module fails its load as one, each with its place in the file.
+    let thrown: unknown
+    try {
+      compile(
+        url,
+        'import { css } from "@kirana-style/core"\nexport const b = css({ colour: "red" })\nexport const c = css({ widht: "1px" })\n'
+      )
+    } catch (error) {
+      thrown = error
+    }
+    expect(thrown).toBeInstanceOf(Error)
+    const message = (thrown as Error).message
+    expect(message.match(/unknown-property/g)).toHaveLength(2)
+    expect(message).toContain("[app/probe.tsx:2:")
+    expect(message).toContain("[app/probe.tsx:3:")
   })
 
   it("loads through the next loader, as Node's hooks and the asset server call it", () => {

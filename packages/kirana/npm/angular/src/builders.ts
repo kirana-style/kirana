@@ -85,11 +85,18 @@ export function withMirror<
   }
 }
 
-/** Prints the mirror's warnings and errors through the builder's logger (infos stay quiet). */
-function report(context: BuilderContext, mirror: Mirror) {
+/** Prints the mirror's warnings through the builder's logger (infos stay quiet); returns its errors. */
+function report(context: BuilderContext, mirror: Mirror): string[] {
+  const errors: string[] = []
   for (const { severity, text } of mirror.messages())
-    if (severity === "error") context.logger.error(text)
+    if (severity === "error") errors.push(text)
     else if (severity === "warning") context.logger.warn(text)
+  return errors
+}
+
+/** Prints the mirror's errors too: while watching, the next save may fix them. */
+function log(context: BuilderContext, mirror: Mirror) {
+  for (const error of report(context, mirror)) context.logger.error(error)
 }
 
 export async function* application(
@@ -100,16 +107,22 @@ export async function* application(
   const mirror = await createMirror(context.workspaceRoot, sourceRoot, {
     minify: options.optimization !== false,
   })
-  report(context, mirror)
-  const watcher = options.watch
-    ? watchMirror(context.workspaceRoot, sourceRoot, mirror, () =>
-        report(context, mirror)
-      )
-    : undefined
+  if (!options.watch) {
+    // A build fails on an error, as every other adapter's does, before Angular bundles the
+    // uncompiled source the mirror holds for that module. The CLI prints `error`.
+    const errors = report(context, mirror)
+    if (errors.length) yield { success: false, error: errors.join("\n\n") }
+    else yield* buildApplication(withMirror(options, mirror), context)
+    return
+  }
+  log(context, mirror)
+  const watcher = watchMirror(context.workspaceRoot, sourceRoot, mirror, () =>
+    log(context, mirror)
+  )
   try {
     yield* buildApplication(withMirror(options, mirror), context)
   } finally {
-    watcher?.close()
+    watcher.close()
   }
 }
 
@@ -119,9 +132,9 @@ export async function* devServer(
 ): AsyncIterable<BuilderOutput> {
   const sourceRoot = await sourceRootOf(context)
   const mirror = await createMirror(context.workspaceRoot, sourceRoot)
-  report(context, mirror)
+  log(context, mirror)
   const watcher = watchMirror(context.workspaceRoot, sourceRoot, mirror, () =>
-    report(context, mirror)
+    log(context, mirror)
   )
   // Angular reads the build target's options through the context; these carry the mirror.
   const getTargetOptions = context.getTargetOptions.bind(context)
