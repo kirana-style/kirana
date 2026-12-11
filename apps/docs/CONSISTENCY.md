@@ -103,7 +103,12 @@ on:
   it is, one `live` in `SITES` changes every link, and an address written anywhere else would still
   point at the Worker (or, written early, at a domain nothing answers yet);
 - **the docs site's domain routed while its links are not**: `wrangler.jsonc`'s `routes` added with
-  `SITES.docs.live` still false, or the other way round.
+  `SITES.docs.live` still false, or the other way round;
+- **a peer range an example contradicts**: a range in a package's `peerDependencies` that shares no
+  version with the range an example installs that peer at, for every Kirana package the example
+  lists and every sibling those depend on (`examples/meteor` reaches the Rspack peer of
+  `@kirana-style/webpack` through `@kirana-style/rspack`). The examples install without a lockfile,
+  so their range is what they run on.
 
 A list that is deliberately partial (the frameworks with single-file components, the hosts with hot
 updates) is marked on the line before it: `<!-- consistency: subset -->` in markdown,
@@ -291,3 +296,18 @@ measurement superseded in the spec and kept in the summaries (89), a default cha
 and not in its note (90), and figures typed where data had them (98). Rules now catch 92 (the bin's
 name, in the spec and the design notes too), 93 (a path in backticks that is in no folder here), 97,
 and a figure in `NOTED` the design note does not hold.
+
+## What was found, 2026-12-11: peer ranges against what the packages run on
+
+An audit of the npm packages read every peer range against the package's own dependencies and the
+examples that build with it.
+
+| #   | Where                                   | What it said                                                              | What was true                                                                                                                            |
+| --- | --------------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 99  | `@kirana-style/webpack`, `@rspack/core` | `^2.2.8`                                                                  | Meteor's example builds with Rspack 1.7 through `@kirana-style/rspack`, whose own peer admits it: `^1.7.0 \|\| ^2.2.8` in both           |
+| 100 | `@kirana-style/astro`, `astro`          | `>=5.0.0`                                                                 | it gives Astro's Vite the plugin of `@kirana-style/vite`, which peers Vite 8; Astro 5 depends on Vite 6 and Astro 6 on Vite 7: `>=7.0.0` |
+| 101 | `@kirana-style/states`                  | optional peers on three of its eight libraries, behind the generated pins | the tables are strings that import nothing from any library, so no version of one is needed: no peers                                    |
+
+The causes: a sibling's peer narrowed without the package that re-exports it (99), a floor written
+before the Vite adapter moved to Vite 8 (100), and peers that described the generator's inputs, not
+what the package needs (101). The rule above catches 99.

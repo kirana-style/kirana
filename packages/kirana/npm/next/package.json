@@ -2,6 +2,13 @@
   "name": "@kirana-style/next",
   "version": "0.4.6",
   "description": "Kirana for Next.js: one `withKirana` for Turbopack (a loader, with the stylesheet from @kirana-style/postcss) and webpack.",
+  "keywords": [
+    "kirana",
+    "css",
+    "css-in-js",
+    "next",
+    "nextjs"
+  ],
   "license": "MIT",
   "author": "The Kirana authors",
   "homepage": "https://kirana.style",

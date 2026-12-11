@@ -2,6 +2,12 @@
   "name": "@kirana-style/core",
   "version": "0.4.6",
   "description": "Kirana authoring API: typed styles, tokens, recipes and relations, compiled away at build time.",
+  "keywords": [
+    "kirana",
+    "css",
+    "css-in-js",
+    "design-tokens"
+  ],
   "license": "MIT",
   "author": "The Kirana authors",
   "homepage": "https://kirana.style",

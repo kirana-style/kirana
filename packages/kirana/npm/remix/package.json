@@ -2,6 +2,12 @@
   "name": "@kirana-style/remix",
   "version": "0.4.6",
   "description": "Kirana for Remix 3: compiles components after node-tsx and the asset server, and serves the stylesheet as middleware.",
+  "keywords": [
+    "kirana",
+    "css",
+    "css-in-js",
+    "remix"
+  ],
   "license": "MIT",
   "author": "The Kirana authors",
   "homepage": "https://kirana.style",

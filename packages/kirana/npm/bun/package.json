@@ -2,6 +2,12 @@
   "name": "@kirana-style/bun",
   "version": "0.4.6",
   "description": "Kirana for Bun's bundler: compiles modules and finishes the stylesheet.",
+  "keywords": [
+    "kirana",
+    "css",
+    "css-in-js",
+    "bun"
+  ],
   "license": "MIT",
   "author": "The Kirana authors",
   "homepage": "https://kirana.style",

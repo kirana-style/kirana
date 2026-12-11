@@ -2,6 +2,13 @@
   "name": "@kirana-style/biome-plugin",
   "version": "0.4.6",
   "description": "Kirana's lint rules for Biome, as GritQL plugins: a forwarded sx that is not last, className next to styleProps(), dark mode written as prefers-color-scheme or dark:, and class-string helpers.",
+  "keywords": [
+    "kirana",
+    "css",
+    "css-in-js",
+    "biome",
+    "linter"
+  ],
   "license": "MIT",
   "author": "The Kirana authors",
   "homepage": "https://kirana.style/docs/tooling/lint#biome",

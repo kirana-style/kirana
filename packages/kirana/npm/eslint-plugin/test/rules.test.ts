@@ -1035,4 +1035,16 @@ describe("plugin", () => {
       plugin.configs.recommended.rules["kirana/sort-properties"]
     ).toBeUndefined()
   })
+
+  it("reports its package's name and version", async () => {
+    const { expect } = await import("vite-plus/test")
+    const { readFileSync } = await import("node:fs")
+    const manifest = JSON.parse(
+      readFileSync(path.join(import.meta.dirname, "../package.json"), "utf8")
+    ) as { name: string; version: string }
+    expect(plugin.meta).toEqual({
+      name: manifest.name,
+      version: manifest.version,
+    })
+  })
 })

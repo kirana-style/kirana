@@ -2,6 +2,13 @@
   "name": "@kirana-style/adonis",
   "version": "0.4.6",
   "description": "Kirana for AdonisJS: the kirana() Edge global, reading the class map of a server app's styles.",
+  "keywords": [
+    "kirana",
+    "css",
+    "css-in-js",
+    "adonisjs",
+    "edge"
+  ],
   "license": "MIT",
   "author": "The Kirana authors",
   "homepage": "https://kirana.style",

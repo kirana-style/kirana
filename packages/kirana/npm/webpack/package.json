@@ -2,6 +2,14 @@
   "name": "@kirana-style/webpack",
   "version": "0.4.6",
   "description": "Kirana for webpack 5 and Rspack: a loader that compiles modules and a plugin that finishes the stylesheet.",
+  "keywords": [
+    "kirana",
+    "css",
+    "css-in-js",
+    "webpack",
+    "webpack-plugin",
+    "rspack"
+  ],
   "license": "MIT",
   "author": "The Kirana authors",
   "homepage": "https://kirana.style",
@@ -30,7 +38,7 @@
   },
   "peerDependencies": {
     "webpack": "^5.90.0",
-    "@rspack/core": "^2.2.8"
+    "@rspack/core": "^1.7.0 || ^2.2.8"
   },
   "peerDependenciesMeta": {
     "webpack": {

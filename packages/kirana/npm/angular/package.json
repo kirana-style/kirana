@@ -2,6 +2,12 @@
   "name": "@kirana-style/angular",
   "version": "0.4.6",
   "description": "Kirana for Angular: the [sx] directive, the Analog (Vite) plugin and Angular CLI builders.",
+  "keywords": [
+    "kirana",
+    "css",
+    "css-in-js",
+    "angular"
+  ],
   "license": "MIT",
   "author": "The Kirana authors",
   "homepage": "https://kirana.style",

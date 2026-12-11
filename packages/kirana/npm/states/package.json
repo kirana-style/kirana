@@ -2,6 +2,13 @@
   "name": "@kirana-style/states",
   "version": "0.4.6",
   "description": "Component states as Kirana condition keys: each part's data attributes, typed, generated from the UI library's own declarations, for Base UI, Ark UI, React Aria, Reka UI, Bits UI, Angular Primitives, ui-sdk and Kirana UI Primitives.",
+  "keywords": [
+    "kirana",
+    "css",
+    "css-in-js",
+    "headless",
+    "data-attributes"
+  ],
   "license": "MIT",
   "author": "The Kirana authors",
   "homepage": "https://kirana.style",
@@ -33,21 +40,5 @@
   },
   "dependencies": {
     "@kirana-style/core": "workspace:*"
-  },
-  "peerDependencies": {
-    "@ark-ui/react": ">=5.39.3",
-    "@base-ui/react": ">=1.9.0",
-    "react-aria-components": ">=1.22.1"
-  },
-  "peerDependenciesMeta": {
-    "@ark-ui/react": {
-      "optional": true
-    },
-    "@base-ui/react": {
-      "optional": true
-    },
-    "react-aria-components": {
-      "optional": true
-    }
   }
 }

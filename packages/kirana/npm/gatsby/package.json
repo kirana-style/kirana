@@ -2,6 +2,13 @@
   "name": "@kirana-style/gatsby",
   "version": "0.4.6",
   "description": "Kirana for Gatsby: a plugin that adds Kirana's webpack plugin to every stage of the build.",
+  "keywords": [
+    "kirana",
+    "css",
+    "css-in-js",
+    "gatsby",
+    "gatsby-plugin"
+  ],
   "license": "MIT",
   "author": "The Kirana authors",
   "homepage": "https://kirana.style",
