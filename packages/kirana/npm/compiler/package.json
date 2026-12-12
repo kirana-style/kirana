@@ -2,6 +2,12 @@
   "name": "@kirana-style/compiler",
   "version": "0.4.6",
   "description": "The Kirana Driver: configuration, the native compiler session and the commands kirana-style runs.",
+  "keywords": [
+    "kirana",
+    "css",
+    "css-in-js",
+    "compiler"
+  ],
   "license": "MIT",
   "author": "The Kirana authors",
   "homepage": "https://kirana.style",

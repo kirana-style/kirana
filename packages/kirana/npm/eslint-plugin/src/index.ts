@@ -3,6 +3,8 @@
  * (`jsPlugins`). Rules read the compiler's inspection API — its diagnostics, sites, tokens and
  * resolution — instead of re-implementing it, so lint and build never disagree.
  */
+import { createRequire } from "node:module"
+
 import diagnostics from "./rules/diagnostics.ts"
 import finiteBridge from "./rules/finite-bridge.ts"
 import noClassHelpers from "./rules/no-class-helpers.ts"
@@ -62,8 +64,18 @@ const strict: Record<string, Level> = {
   "kirana/no-class-helpers": "error",
 }
 
+/**
+ * The package's own manifest, read at run time: `src/index.ts` and the published `src/index.js` both
+ * sit one folder below it, and the release bumps only `package.json`. ESLint keys its cache and
+ * `--print-config` on this version.
+ */
+const manifest = createRequire(import.meta.url)("../package.json") as {
+  name: string
+  version: string
+}
+
 const plugin = {
-  meta: { name: "@kirana-style/eslint-plugin", version: "0.1.0" },
+  meta: { name: manifest.name, version: manifest.version },
   rules,
   configs: {} as Record<
     "recommended" | "strict",

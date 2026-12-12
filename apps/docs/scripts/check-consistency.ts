@@ -41,6 +41,7 @@
  *   addresses     a site's address written outside `src/data/links.ts` (a `workers.dev` one, or
  *                 `play.`/`ui.kirana.style`), or this site's `wrangler.jsonc` routing its domain
  *                 while `SITES.docs.live` still sends links to the Worker
+ *   peers         a package's peer range that admits no version of what an example installs with it
  *
  * A passage that records history (a sprint) is exempt when the line before it is
  * `<!-- consistency: history -->`, and a list that is a deliberate subset (the frameworks with
@@ -1230,6 +1231,82 @@ if (routed !== SITES.docs.live)
       ? "wrangler.jsonc routes kirana.style, but SITES.docs.live is false: links still go to the Worker"
       : "SITES.docs.live is true, but wrangler.jsonc routes no domain: links go to an address nothing answers"
   )
+
+/**
+ * A package's peer range admits the version an example installs with it: the example's own range
+ * for that peer shares a version with the peer range of every Kirana package it installs, siblings
+ * pulled in by `dependencies` included (Meteor's Rspack 1 reaches `@kirana-style/webpack` through
+ * `@kirana-style/rspack`). The examples install without a lockfile, so their range is what they get.
+ */
+type Manifest = Record<string, Record<string, string> | undefined> & {
+  name: string
+}
+const npmFolder = join(repository, "packages/kirana/npm")
+const manifests = new Map<
+  string,
+  { manifest: Manifest; text: string; file: string }
+>()
+for (const name of await readdir(npmFolder)) {
+  const file = join(npmFolder, name, "package.json")
+  const text = await readFile(file, "utf8")
+  const manifest = JSON.parse(text) as Manifest
+  manifests.set(manifest.name, { manifest, text, file })
+}
+/** Each alternative's lowest version (`^1.7.0 || >=2.5` → 1.7.0, 2.5.0); `0.0.0` for one with none. */
+const floors = (range: string) =>
+  range.split("||").map((alternative) => {
+    const lowest = alternative.match(
+      /(?:^|\s)(?:\^|~|>=|=)?v?(\d+(?:\.\d+){0,2})(-[\w.]+)?(?=\s|$)/
+    )
+    if (!lowest) return "0.0.0"
+    const parts = lowest[1]!.split(".")
+    while (parts.length < 3) parts.push("0")
+    return parts.join(".") + (lowest[2] ?? "")
+  })
+/** Bun's semver: the script runs on Bun, which the site's types (a browser's) do not declare. */
+const { semver } = (
+  globalThis as unknown as {
+    Bun: { semver: { satisfies: (version: string, range: string) => boolean } }
+  }
+).Bun
+/** Two ranges of inclusive intervals share a version when the higher floor of some pair is in both. */
+const overlap = (a: string, b: string) =>
+  [...floors(a), ...floors(b), "0.0.0"].some(
+    (version) => semver.satisfies(version, a) && semver.satisfies(version, b)
+  )
+const examplesFolder = join(repository, "packages/kirana/examples")
+for (const entry of await readdir(examplesFolder, { withFileTypes: true })) {
+  // The fixture registry (`examples/registry`) is not an app and has no manifest.
+  const source = entry.isDirectory()
+    ? await readFile(
+        join(examplesFolder, entry.name, "package.json"),
+        "utf8"
+      ).catch(() => undefined)
+    : undefined
+  if (!source) continue
+  const example = JSON.parse(source) as Manifest
+  const installs = { ...example.dependencies, ...example.devDependencies }
+  const kirana = Object.keys(installs).filter((name) => manifests.has(name))
+  // Siblings a package depends on join the list as it is walked, and are walked in turn.
+  for (const name of kirana) {
+    const { manifest, text, file } = manifests.get(name)!
+    for (const sibling of Object.keys(manifest.dependencies ?? {}))
+      if (manifests.has(sibling) && !kirana.includes(sibling))
+        kirana.push(sibling)
+    for (const [peer, range] of Object.entries(
+      manifest.peerDependencies ?? {}
+    )) {
+      const wanted = installs[peer]
+      if (!wanted || range.startsWith("workspace:") || overlap(range, wanted))
+        continue
+      report(
+        relativePath(file),
+        lineOf(text, text.indexOf(`"${peer}": "${range}"`)),
+        `${manifest.name} peers ${peer} ${range}, which admits no version of the ${wanted} examples/${entry.name} installs`
+      )
+    }
+  }
+}
 
 if (problems.length) {
   console.error(problems.join("\n"))

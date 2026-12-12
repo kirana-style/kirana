@@ -2,6 +2,12 @@
   "name": "@kirana-style/parcel-transformer",
   "version": "0.4.6",
   "description": "Kirana for Parcel: a transformer that compiles styles in scripts, with the stylesheet from @kirana-style/postcss.",
+  "keywords": [
+    "kirana",
+    "css",
+    "css-in-js",
+    "parcel"
+  ],
   "license": "MIT",
   "author": "The Kirana authors",
   "homepage": "https://kirana.style",

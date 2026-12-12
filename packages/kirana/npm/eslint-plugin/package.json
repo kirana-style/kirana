@@ -2,6 +2,15 @@
   "name": "@kirana-style/eslint-plugin",
   "version": "0.4.6",
   "description": "Kirana's lint rules for ESLint and Oxlint, read from the compiler: its diagnostics, property order, tokens, forwarded sx, and the overrides that silently lose.",
+  "keywords": [
+    "kirana",
+    "css",
+    "css-in-js",
+    "eslint",
+    "eslint-plugin",
+    "eslintplugin",
+    "oxlint"
+  ],
   "license": "MIT",
   "author": "The Kirana authors",
   "homepage": "https://kirana.style",

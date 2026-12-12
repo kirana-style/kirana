@@ -2,6 +2,13 @@
   "name": "@kirana-style/vite",
   "version": "0.4.6",
   "description": "Kirana for Vite: the Rolldown adapter plus the dev server, with the live stylesheet and CSS hot updates.",
+  "keywords": [
+    "kirana",
+    "css",
+    "css-in-js",
+    "vite",
+    "vite-plugin"
+  ],
   "license": "MIT",
   "author": "The Kirana authors",
   "homepage": "https://kirana.style",

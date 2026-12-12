@@ -2,6 +2,13 @@
   "name": "@kirana-style/rolldown",
   "version": "0.4.6",
   "description": "Kirana for Rolldown: compiles modules and emits the stylesheet.",
+  "keywords": [
+    "kirana",
+    "css",
+    "css-in-js",
+    "rolldown",
+    "rolldown-plugin"
+  ],
   "license": "MIT",
   "author": "The Kirana authors",
   "homepage": "https://kirana.style",

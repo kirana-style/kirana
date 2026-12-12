@@ -2,6 +2,13 @@
   "name": "@kirana-style/astro",
   "version": "0.4.6",
   "description": "Kirana for Astro: the integration that compiles .astro components and finishes the stylesheet.",
+  "keywords": [
+    "kirana",
+    "css",
+    "css-in-js",
+    "astro",
+    "astro-integration"
+  ],
   "license": "MIT",
   "author": "The Kirana authors",
   "homepage": "https://kirana.style",
@@ -28,6 +35,6 @@
     "@kirana-style/vite": "workspace:*"
   },
   "peerDependencies": {
-    "astro": ">=5.0.0"
+    "astro": ">=7.0.0"
   }
 }
