@@ -10,13 +10,15 @@ import path from "node:path"
 import { runAdd } from "./add.ts"
 import { runBuild } from "./build.ts"
 import { runInit } from "./init.ts"
+import { INSTALLED_FLAGS, INSTALLED_VALUES, runInstalled } from "./installed.ts"
 import { runMcp } from "./mcp.ts"
 import { runDiff, runOutdated } from "./status.ts"
 import { runPreset } from "./preset.ts"
 import { runRemove, runUpdate } from "./update.ts"
 import { version } from "./version.ts"
 import { check } from "./check.ts"
-import { failureLine, isSettingsError } from "./command.ts"
+import type { Kind } from "./check.ts"
+import { failureLine, isSettingsError, parseArgs } from "./command.ts"
 import type { Options } from "./command.ts"
 import {
   expectation,
@@ -28,6 +30,7 @@ import { REFERENCE_PATTERN } from "./schema.ts"
 import { runSearch } from "./search.ts"
 import { loadSettings } from "./settings.ts"
 import type { Settings } from "./settings.ts"
+import type { Index, Item } from "./types.ts"
 import { runView } from "./view.ts"
 
 export { check, hashOf, kindOf } from "./check.ts"
@@ -63,6 +66,13 @@ export type {
   Versions,
 } from "./build.ts"
 export { inlineNames, resolveIcons } from "./icons.ts"
+export { checkInstalled, installedLine } from "./installed.ts"
+export type {
+  InstalledOptions,
+  InstalledProblem,
+  InstalledReport,
+  InstalledWhere,
+} from "./installed.ts"
 export { fetchInlineIcons } from "./inline-icons.ts"
 export type { InlineIcon } from "./inline-icons.ts"
 export { LOCKFILE, readLockfile, writeLockfile } from "./lockfile.ts"
@@ -208,7 +218,8 @@ const COMMANDS: readonly (readonly [string, readonly string[]])[] = [
     [
       "check registry items, indexes and lockfiles: their schema, and every file's",
       "hash; a document is a file, a URL, or an item of the project's registries",
-      "(@acme/card, button for @kirana's, @acme/index for an index)",
+      "(@acme/card, button for @kirana's, @acme/index for an index); --installed",
+      "also checks the valid items as ui add installs them, as build's does",
     ],
   ],
   [
@@ -217,7 +228,13 @@ const COMMANDS: readonly (readonly [string, readonly string[]])[] = [
       "build a registry from its source: each item's files read, their imports",
       "between the registry's files written as an installed project names them,",
       "their packages and the items they need found, hashed and checked, into",
-      "--out <dir> (public/r): one document per item and index.json",
+      "--out <dir> (public/r): one document per item and index.json; --installed",
+      "also compiles each item as ui add installs it, on each framework and base",
+      "and each design its flattenings give, with the items it needs and the",
+      "design system, an error stopping the build: --item <name> and",
+      "--on <framework[/base]> (repeatable) limit it, --as-written checks the",
+      "files as written alone, --namespace <@ns> is the one its items name",
+      "each other by",
     ],
   ],
   [
@@ -290,15 +307,23 @@ async function documentOf(
 
 /**
  * `validate <document…>`: each document's kind, or every problem with it, and for a reference
- * whether it is what was asked for. Exit 1 when one has a problem or cannot be read, 2 without a
- * document or when the project's `ui` settings cannot be used.
+ * whether it is what was asked for; with `--installed` (or `--item`, `--on`), the items among valid
+ * documents checked as `ui add` installs them, the index's `requires` read for their bases. Exit 1
+ * when one has a problem, cannot be read or has an error as installed, 2 without a document, for an
+ * unknown option or when the project's `ui` settings cannot be used.
  */
 async function runValidate(
-  targets: readonly string[],
+  args: readonly string[],
   cwd: string,
   write: (text: string) => void,
   options: Options
 ): Promise<number> {
+  const parsed = parseArgs("validate", args, INSTALLED_FLAGS, INSTALLED_VALUES)
+  if (typeof parsed === "string") {
+    write(`${parsed}\n`)
+    return 2
+  }
+  const targets = parsed.rest
   if (targets.length === 0) {
     write("kirana-style ui validate needs at least one document\n")
     return 2
@@ -306,6 +331,7 @@ async function runValidate(
   let loaded: Promise<Settings> | undefined
   const settings = () => (loaded ??= loadSettings(cwd, options.load))
   let failed = false
+  const documents: { kind: Kind; document: unknown }[] = []
   for (const target of targets) {
     let found: { document: unknown; reference?: string }
     try {
@@ -332,8 +358,21 @@ async function runValidate(
     for (const problem of problems)
       write(`${target}: ${problem.pointer || "/"} ${problem.message}\n`)
     failed ||= problems.length > 0
+    documents.push({ kind, document: found.document })
   }
-  return failed ? 1 : 0
+  if (failed) return 1
+  const index = documents.find(({ kind }) => kind === "index")?.document as
+    | Index
+    | undefined
+  const errors = await runInstalled(
+    parsed,
+    documents
+      .filter(({ kind }) => kind === "item")
+      .map(({ document }) => document as Item),
+    { root: cwd, requires: index?.requires },
+    write
+  )
+  return errors > 0 ? 1 : 0
 }
 
 /** `kirana-style ui <argv…>`: returns the exit code (0, 1 for findings, 2 for a malformed command). */

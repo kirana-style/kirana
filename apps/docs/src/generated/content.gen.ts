@@ -5160,6 +5160,11 @@ export const PAGES: readonly PageMeta[] = [
         "level": 2
       },
       {
+        "id": "as-installed",
+        "text": "As installed",
+        "level": 3
+      },
+      {
         "id": "two-bases-on-two-majors",
         "text": "Two bases on two majors",
         "level": 3

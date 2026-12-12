@@ -60,6 +60,7 @@ these fields are held to what those commands take:
 | Its range                    | A semver range (`^1.9.0`, `>=1.2.0 <2`, `1.x \|\| 2.x`), a tag, or a protocol's (`workspace:*`, `catalog:`, `npm:other@^1`): letters, digits, spaces and `. + ^ ~ * : @ / < > = \|`              |
 | A file's `path` and `target` | Letters, digits and `@ . _ + - = ~ $ / ( ) [ ] { }`: the file names routers read, such as `app/[slug]`, `(group)`, `+page.svelte`, `[id=integer]`, `$postId.tsx`, `{-$locale}` and `-components` |
 | Never in a path              | An empty segment, a segment that ends in a dot (`.` and `..` too), a leading `/` or `~`, or a name Windows keeps: a device (`con`, `nul.tsx`) or a short name (`PROGRA~1`)                       |
+| Never a segment              | `.git` or `node_modules`, in any letter case. A file there runs unseen: git reads a folder's config and hooks, and Node takes a module for the package                                           |
 
 An item that breaks one is refused by name, with the field and the character
 or the rule: `/dependencies/left-pad must not hold ";"`. Neither the package
@@ -600,6 +601,95 @@ menu: src/ui/menu.tsx:12: an <IconPlaceholder> names its icons at run time: writ
 build: 1 problem(s), nothing written
 ```
 
+### As installed
+
+A flattened build of a style module keeps only its base's entry of an object
+that holds one per base. Markup copied from another base that reads that base's
+entry (`OPEN.base` in a `uisdk` file) compiles from the module as written, and
+stops `ui add` on the base whose build lacks it. With `--installed`, the build
+compiles each item as it installs, so such a key is your build's error, not your
+reader's:
+
+```bash
+npx kirana-style ui build --installed
+npx kirana-style ui build --installed --item nav --on react/aria   # one item, one base
+```
+
+For each framework and base an item lists (an item that lists none: each one
+your registry has), the check plans the files `ui add` would write, with the
+items it needs and your design system, as `ui add` plans them. It compiles them
+with `kirana-style check` in a project of their own, in each design a project can
+have:
+
+- with no `ui.design`, and with `ui.allDesigns`: the files as written;
+- each value of each axis that the item, or an item it needs, is flattened for
+  (`style=nova`);
+- each value of each axis the item builds files for itself (`flattened.axes`).
+
+Projects whose files are the same are compiled once. An error stops the build,
+and nothing is written:
+
+```console
+$ npx kirana-style ui build --installed
+installed: nav: src/components/nav.tsx:4:41: error KRN1603 dynamic-key: a property or condition key must be known at build time [react/aria (style=plain, style=bold)]
+installed: 20 install(s), 9 project(s) compiled, 1 error(s), 0 warning(s)
+build: 1 error(s) as installed, nothing written
+```
+
+Each finding is said once, with the item whose file it is in (and the item being
+installed, when that is another), the file as the project has it, and every
+framework, base and design it was found in; one found in every design checked
+names none. Errors stop the build; warnings are printed and do not; infos are
+not printed, since your own `kirana-style check` on the sources shows them. An
+install that stops (an item needs one with no markup for the base) is an error
+too.
+
+The check fetches nothing and installs nothing:
+
+- the projects are assembled in a folder beside `registry.json`, removed
+  afterwards, so the packages their files import resolve from your registry's
+  `node_modules`, as your own build resolves them. Install there every package
+  your items import: one that is not installed is a warning,
+  `KRN1103 unresolved-import`, and a value read from it compiles as a runtime
+  value, which can then be an error (a key read from it);
+- icons are drawn as with Lucide, without its data;
+- an item that needs another registry's item is skipped, and said.
+
+Each project has these files of its own, beside the ones placed under
+shadcn/ui's aliases:
+
+| File               | Holds                                                                              |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| `tsconfig.json`    | `@/` mapped to `src/`                                                              |
+| `package.json`     | its framework, on Solid 2 where your index's `requires` names it for the base      |
+| `kirana.config.ts` | your first `design-system` item's `setup.config`, spread into it as `ui init` does |
+
+A project is compiled for each item, framework, base and design, so the check is
+off unless asked, and these options limit it:
+
+| Option                                        | Checks                                                                    |
+| --------------------------------------------- | ------------------------------------------------------------------------- |
+| `--item <name>`                               | that item alone (repeatable, or a comma list)                             |
+| `--on <framework>`, `--on <framework>/<base>` | those frameworks or bases alone (repeatable, or a comma list)             |
+| `--as-written`                                | the files as written alone, in no flattened design                        |
+| `--namespace <@ns>`                           | with your items naming one another in full by it (`@registry` by default) |
+
+A builder of your own calls the same check, with the items it built:
+
+```ts
+import { checkInstalled, installedLine } from "@kirana-style/registry"
+
+const report = await checkInstalled(items, {
+  root: "registry", // where its packages are installed
+  namespace: "@acme",
+  requires: index.requires,
+  items: ["nav"], // optional, as --item
+  combinations: ["react/aria"], // optional, as --on
+  designs: "written", // optional, as --as-written
+})
+for (const problem of report.problems) console.log(installedLine(problem))
+```
+
 ### Two bases on two majors
 
 Two bases of one framework can need two majors of one package: a Solid base on
@@ -641,3 +731,11 @@ npx kirana-style ui validate public/r/button.json public/r/index.json
 item's icon placeholders as `build` does, by file content and line. Run it
 in your registry's CI before you publish, on what `build` wrote or on documents
 you write yourself.
+
+With `--installed`, and the options [`build`'s](#as-installed) takes, it then
+compiles the valid items as they install, from the folder it runs in, with the
+`requires` of an index among them:
+
+```bash
+npx kirana-style ui validate public/r/*.json --installed --on react/aria
+```

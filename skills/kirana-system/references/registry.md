@@ -310,6 +310,10 @@ project set up already, `init --base <base>` switches its base, every installed 
 @ns=<template>`, `--design`, `--framework`, `--base`, `--preset`, `--all-designs`, `--template`,
 `--workspace`, `--pointer` and `--rtl`. Each command's own help: `kirana-style ui <command> --help`.
 
+`ui build --installed` and `ui validate --installed` also compile each item as `ui add` installs
+it, on each framework and base it lists and in each design it is flattened for; `--item <name>`
+and `--on <framework[/base]>` limit the check and `--as-written` keeps to the files as written.
+
 ## The consumer's settings
 
 ```ts
