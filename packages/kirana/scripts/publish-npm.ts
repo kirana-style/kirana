@@ -11,13 +11,15 @@
  * writes no `.npmrc`, where npm would fall back to a placeholder token after a refused exchange. A
  * level waits until npm's CDN can no longer serve the one before it without the release (its
  * `max-age`); `dependencyLevels` (`npm-release.ts`) says why the levels are five. Run again, it
- * skips what is published and waits only for what is left.
+ * skips what is published and waits only for what is left. Once everything is out, a run in the
+ * workflow asks npm to put a tag of its own on one package and take it off (`probeReport`).
  */
 import { spawn, spawnSync } from "node:child_process"
 import { appendFileSync, readdirSync } from "node:fs"
 import path from "node:path"
 
 import {
+  PROBE_TAG,
   REGISTRY,
   dependencyLevels,
   escapedName,
@@ -27,6 +29,7 @@ import {
   later,
   listedTarball,
   maxAgeOf,
+  probeReport,
   publishArgs,
   publishedTime,
   retryDelay,
@@ -465,6 +468,22 @@ console.log(
 )
 if (process.env.GITHUB_OUTPUT)
   appendFileSync(process.env.GITHUB_OUTPUT, `served-at=${servedAt}\n`)
+
+// The release is out. Whether npm moves a tag for the workflow is asked on one package this run
+// uploaded, and only reported (`probeReport`): the answer never fails the release.
+const probed = token ? uploads[0]?.tarball : undefined
+if (probed) {
+  const distTag = (...rest: string[]) =>
+    spawnSync("npm", ["dist-tag", ...rest], {
+      encoding: "utf8",
+      timeout: 60_000,
+    })
+  const added = distTag("add", spec(probed), PROBE_TAG)
+  const removed =
+    added.status === 0 ? distTag("rm", probed.name, PROBE_TAG) : undefined
+  const { level, message } = probeReport(probed.name, added, removed)
+  console.log(`::${level} title=npm dist-tag by trusted publishing::${message}`)
+}
 
 if (unmoved.length > 0) {
   console.error(

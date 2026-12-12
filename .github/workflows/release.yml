@@ -586,7 +586,8 @@ jobs:
   # tag) shows as a failed job instead of being found later. Open VSX holding the upload for review
   # is a warning and a missing hand upload to the Marketplace a notice, so neither keeps the release
   # waiting. It runs after the publish jobs even when one failed, so the summary is complete; public
-  # APIs only.
+  # APIs only. After a failed publish job it asks once and waits for nothing: no wait brings what
+  # was not published, and the failed jobs can be run again only once this run has ended.
   verify:
     needs: [release-please, npm, rubygems, hex, editors, php]
     if: >-
@@ -620,7 +621,11 @@ jobs:
         env:
           TAG: ${{ needs.release-please.outputs.tag || inputs.tag }}
           PUBLISHED: ${{ needs.npm.outputs.published }}
-        run: bun packages/kirana/scripts/verify-release.ts "$TAG" --tarballs dist-packages --published "$PUBLISHED"
+          PUBLISH_FAILED: ${{ contains(needs.*.result, 'failure') }}
+        run: |
+          arguments=("$TAG" --tarballs dist-packages --published "$PUBLISHED")
+          if [ "$PUBLISH_FAILED" = true ]; then arguments+=(--once); fi
+          bun packages/kirana/scripts/verify-release.ts "${arguments[@]}"
 
   # Once every npm edge serves the release, kirana-lab measures it against StyleX and Tailwind (its
   # bench workflow, about three hours); the `benchmarks` workflow then takes the results into the
