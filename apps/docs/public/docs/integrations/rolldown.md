@@ -30,6 +30,13 @@ export default defineConfig({
 })
 ```
 
+With `rolldown --watch` or `watch()`, each rebuild compiles the modules that
+read a changed file's tokens or relations again. An edited or deleted
+`kirana.config.*`, or one that failed to load, opens the compiler again at the
+next rebuild, which compiles every module. After creating a configuration where
+there was none, restart the watch
+([when the configuration changes](/docs/config/file#when-it-changes)).
+
 ## 3. Link the stylesheet
 
 Importing `@kirana-style/core/stylesheet.css` from a module gives you the stylesheet's

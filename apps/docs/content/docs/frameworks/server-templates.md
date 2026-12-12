@@ -87,6 +87,7 @@ change. Nothing about a style is decided in the template.
   `kirana('button.base', $primary ? 'button.primary' : null)`.
 - **An unknown name fails loudly**: at runtime in the helper, and in the editor,
   where the [language server](/docs/tooling/editor) underlines it
-  (`unknown-class-name`) and hovers a known one with its styles.
+  (`unknown-class-name`), hovers a known one with its styles and goes from it
+  to the handle it names.
 - **The stylesheet holds every style the modules export**, used or not: no
   template is read at build time.

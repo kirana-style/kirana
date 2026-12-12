@@ -42,7 +42,8 @@ own test suite keeps 100 % line coverage. The [changelog](/changelog) lists ever
   codemods; see [the CLI](/docs/tooling/cli)
 - `kirana-style ui` with `@kirana-style/registry`: components installed from a
   registry into your project on every framework it supports, updated and diffed
-  later; a registry built from its sources (`ui build`); and an MCP server for AI
+  later; a registry built from its sources (`ui build`), each item compiled as it
+  installs when asked; and an MCP server for AI
   assistants (`ui mcp`); see [the CLI](/docs/tooling/cli#kirana-style-ui)
 - CSS helpers, each checked at build time:
   - `firstThatWorks()`: [fallback values](/docs/styling/fallbacks)
@@ -60,8 +61,18 @@ own test suite keeps 100 % line coverage. The [changelog](/changelog) lists ever
   see [the guide](/docs/migration/from-css-modules)
 
 - `kirana-style lsp`, the language server, with VS Code and Zed extensions, in
-  TypeScript, Vue, Svelte and Astro files and Angular templates; see
-  [editor support](/docs/tooling/editor)
+  TypeScript, Vue, Svelte and Astro files, Angular templates and server
+  templates; see [editor support](/docs/tooling/editor):
+  - the style card on hover, and on a property its `rem` values in pixels, the
+    tokens it reads in both colour modes and its page on MDN
+  - a quick fix wherever a diagnostic names its fix: the name a misspelling
+    meant, the unit a length lacks
+  - go to definition from an element's `sx`, or a name in a server template, to
+    the handles it merges
+  - the files it reads watched through the editor, so a git checkout or a
+    regenerated token file reaches the open files, in every editor that offers
+    file watching
+  - settings that apply without restarting the server
 - `@kirana-style/eslint-plugin` under Oxlint and ESLint, identical results, and
   `@kirana-style/biome-plugin` with the five rules Biome can run; see
   [lint](/docs/tooling/lint)

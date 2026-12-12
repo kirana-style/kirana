@@ -3208,7 +3208,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Server templates",
     "section": "server",
     "heading": "Limits",
-    "text": "Only styles known at build time. A recipe, an array, or a value from a variable has no class string a template can use; the build reports it as . Pick between variants in the template instead: . An unknown name fails loudly : at runtime in the helper, and in the editor, where the language server underlines it ( ) and hovers a known one with its styles. The stylesheet holds every style the modules export , used or not: no template is read at build time."
+    "text": "Only styles known at build time. A recipe, an array, or a value from a variable has no class string a template can use; the build reports it as . Pick between variants in the template instead: . An unknown name fails loudly : at runtime in the helper, and in the editor, where the language server underlines it ( ), hovers a known one with its styles and goes from it to the handle it names. The stylesheet holds every style the modules export , used or not: no template is read at build time."
   },
   {
     "id": "/docs/frameworks/laravel",
@@ -3700,7 +3700,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vite",
     "section": "bundlers",
     "heading": "The stylesheet",
-    "text": "Import the entry once, in your entry; a framework that renders the document as a component imports it as a URL for its : In development the plugin serves the live stylesheet and pushes updates over Vite's hot channel, so a style change restyles the page without a reload. A page that is still loading its modules on a cold start cannot take an update yet; when the stylesheet runs, it tells the server which one it holds, and the server sends a newer one. With Vite delivers no update, so the server tells the page the stylesheet changed and the stylesheet fetches itself again ( Vitest below). In a build it replaces the placeholder rule with the real stylesheet and renames the asset to a content hash. One plugin serves every environment, and the stylesheet holds what has compiled when its build writes it. A framework that builds the client before the server (SolidStart) writes it before the modules only the server compiles: when the server build then needs styles the stylesheet lacks, the plugin warns and names those modules. Import the modules their styles come from where the client builds them too. returns two plugins, which Vite flattens, so it is still one entry in . The second, , ru"
+    "text": "Import the entry once, in your entry; a framework that renders the document as a component imports it as a URL for its : In development the plugin serves the live stylesheet and pushes updates over Vite's hot channel, so a style change restyles the page without a reload. A page that is still loading its modules on a cold start cannot take an update yet; when the stylesheet runs, it tells the server which one it holds, and the server sends a newer one. With Vite delivers no update, so the server tells the page the stylesheet changed and the stylesheet fetches itself again ( Vitest below). Editing, creating or deleting restarts the dev server, which compiles every module with the new configuration ( when the configuration changes ). In a build it replaces the placeholder rule with the real stylesheet and renames the asset to a content hash. One plugin serves every environment, and the stylesheet holds what has compiled when its build writes it. A framework that builds the client before the server (SolidStart) writes it before the modules only the server compiles: when the server build then needs styles the stylesheet lacks, the plugin warns and names those modules. Import the modules"
   },
   {
     "id": "/docs/integrations/vite#vitest",
@@ -3750,6 +3750,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "Rolldown on its own does not bundle CSS, so the adapter writes the stylesheet itself and your HTML links it. On Vite, which is Rolldown-backed and does bundle CSS, use the Vite plugin instead. Tested by ."
   },
   {
+    "id": "/docs/integrations/rolldown#2-add-the-plugin",
+    "href": "/docs/integrations/rolldown#2-add-the-plugin",
+    "page": "Rolldown",
+    "section": "bundlers",
+    "heading": "2. Add the plugin",
+    "text": "With or , each rebuild compiles the modules that read a changed file's tokens or relations again. An edited or deleted , or one that failed to load, opens the compiler again at the next rebuild, which compiles every module. After creating a configuration where there was none, restart the watch ( when the configuration changes )."
+  },
+  {
     "id": "/docs/integrations/rolldown#3-link-the-stylesheet",
     "href": "/docs/integrations/rolldown#3-link-the-stylesheet",
     "page": "Rolldown",
@@ -3794,7 +3802,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "webpack",
     "section": "bundlers",
     "heading": "3. Import the stylesheet",
-    "text": "The stylesheet entry is ordinary CSS to webpack: it names, links and minifies it like any other. The plugin fills it in before the minifier runs and before names the file after its real content, which is on by default in production; turn it off and the file name stops tracking the styles."
+    "text": "The stylesheet entry is ordinary CSS to webpack: it names, links and minifies it like any other. The plugin fills it in before the minifier runs and before names the file after its real content, which is on by default in production; turn it off and the file name stops tracking the styles. Under a dev server or a watch build, an edited or deleted , or one that failed to load, opens the compiler again at the rebuild it starts, which compiles every module. After creating a configuration where there was none, restart it ( when the configuration changes )."
   },
   {
     "id": "/docs/integrations/webpack#next",
@@ -3818,6 +3826,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "section": "bundlers",
     "heading": "Rspack and Rsbuild",
     "text": "Rspack runs webpack's plugins unchanged, so Kirana's webpack plugin is its plugin too; Rsbuild gets a one-line . Tested by and ."
+  },
+  {
+    "id": "/docs/integrations/rspack#3-import-the-stylesheet",
+    "href": "/docs/integrations/rspack#3-import-the-stylesheet",
+    "page": "Rspack and Rsbuild",
+    "section": "bundlers",
+    "heading": "3. Import the stylesheet",
+    "text": "Under a dev server or a watch build, an edited or deleted , or one that failed to load, opens the compiler again at the rebuild it starts, which compiles every module. After creating a configuration where there was none, restart it ( when the configuration changes )."
   },
   {
     "id": "/docs/integrations/rspack#next",
@@ -4106,7 +4122,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from Tailwind",
     "section": "migration",
     "heading": "Utility strings or objects?",
-    "text": "The codemod writes objects, because an object is what the rest of these docs describe and what the language server will explain. But with the scales preset, is valid Kirana too, and compiles to the same atoms. A reasonable split: strings for short layout lines, objects for anything with states or tokens of your own. See why vertical styles read well ."
+    "text": "The codemod writes objects, because an object is what the rest of these docs describe and what the language server explains. But with the scales preset, is valid Kirana too, and compiles to the same atoms. A reasonable split: strings for short layout lines, objects for anything with states or tokens of your own. See why vertical styles read well ."
   },
   {
     "id": "/docs/migration/from-tailwind#migrating-by-hand",
@@ -5933,7 +5949,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Roadmap",
     "section": "project",
     "heading": "M3: Developer experience",
-    "text": "Done, and published. Editor and lint support, read from the compiler rather than re-implemented, so they never disagree with the build. The language server , : diagnostics at the property, hover with the compiled CSS and the ladder step that won, tokens in both modes, colour swatches, a summary after every , completion, navigation and quick fixes. Hover answers in 1.2 ms at the 95th percentile on our shadcn/ui port. Editors: the extension on the VS Code Marketplace and Open VSX, and the same server in Vue, Svelte and Astro files; Zed through a dev extension, and Neovim and Helix through their own LSP configuration. Lint: under Oxlint and ESLint, and with the five rules Biome can run. The command line: setting a project up and checking it, with a redacted bug report; compiling without a bundler; sizing the stylesheet; the design system as JSON; and reports for CI with GitHub annotations. The CLI page has every command. CSS helpers checked at build time: , , and . Agent skills , , and . Still to do: publishing the Zed extension to Zed's registry."
+    "text": "Done, and published. Editor and lint support, read from the compiler rather than re-implemented, so they never disagree with the build. The language server , : diagnostics at the property, with a quick fix wherever one names its fix; hover with the compiled CSS and the ladder step that won, and on a property its pixels, its tokens and its page on MDN; tokens in both modes, colour swatches, a summary after every , completion, and navigation: to a token's definition, to a relation's anchor, and from an element's or a server template to the handles it merges. It asks the editor to watch the files it reads, so a git checkout reaches the open files, and takes a changed setting without restarting. Hover answers in 1.2 ms at the 95th percentile on our shadcn/ui port. Editors: the extension on the VS Code Marketplace and Open VSX, and the same server in Vue, Svelte and Astro files; Zed through a dev extension, and Neovim and Helix through their own LSP configuration. Lint: under Oxlint and ESLint, and with the five rules Biome can run. The command line: setting a project up and checking it, with a redacted bug report; compiling without a bundler; sizing the stylesheet; the design system as"
   },
   {
     "id": "/docs/project/roadmap#m4-ecosystem",

@@ -332,7 +332,7 @@ the wrong meaning.
 ## Utility strings or objects?
 
 The codemod writes objects, because an object is what the rest of these docs
-describe and what the [language server](/docs/project/roadmap) will explain. But
+describe and what the [language server](/docs/tooling/editor) explains. But
 with the scales preset, `sx="flex items-center gap-2"` is valid Kirana too, and
 compiles to the same atoms. A reasonable split: strings for short layout lines,
 objects for anything with states or tokens of your own. See

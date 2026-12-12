@@ -59,10 +59,15 @@ get right is a way to serve stale CSS.
 than re-implemented, so they never disagree with the build.
 
 - **The language server**, [`kirana-style lsp`](/docs/tooling/editor):
-  diagnostics at the property, hover with the compiled CSS and the ladder step
-  that won, tokens in both modes, colour swatches, a summary after every `sx`,
-  completion, navigation and quick fixes. Hover answers in 1.2 ms at the 95th
-  percentile on our shadcn/ui port.
+  diagnostics at the property, with a quick fix wherever one names its fix; hover
+  with the compiled CSS and the ladder step that won, and on a property its
+  pixels, its tokens and its page on MDN; tokens in both modes, colour swatches,
+  a summary after every `sx`, completion, and navigation: to a token's
+  definition, to a relation's anchor, and from an element's `sx` or a server
+  template to the handles it merges. It asks the editor to watch the files it
+  reads, so a git checkout reaches the open files, and takes a changed setting
+  without restarting. Hover answers in 1.2 ms at the
+  95th percentile on our shadcn/ui port.
 - **Editors:** the extension on the VS Code Marketplace and Open VSX, and the
   same server in Vue, Svelte and Astro files; Zed through a dev extension, and
   Neovim and Helix through their own LSP configuration.

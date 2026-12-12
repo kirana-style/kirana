@@ -56,6 +56,12 @@ export default defineConfig({
 import "@kirana-style/core/stylesheet.css"
 ```
 
+Under a dev server or a watch build, an edited or deleted `kirana.config.*`, or
+one that failed to load, opens the compiler again at the rebuild it starts,
+which compiles every module. After creating a configuration where there was
+none, restart it
+([when the configuration changes](/docs/config/file#when-it-changes)).
+
 ## Next
 
 - [Styles](/docs/styling/styles) and [conditions](/docs/styling/conditions).

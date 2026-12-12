@@ -16,7 +16,9 @@ export default defineConfig({
 
 - **Transform.** Modules that mention `@kirana-style/`, an `sx` attribute, or a relation's read or
   `.anchor` are compiled; errors fail the build with the source line, warnings are printed. A watch rebuild re-runs the importers of changed
-  tokens and relations.
+  tokens and relations, and after `kirana.config.*` was edited, deleted or failed to load, opens a new
+  compiler session that compiles every module. A configuration created where there was none needs a
+  restart.
 - **Stylesheet.** Rolldown does not bundle CSS, so the plugin emits the finished stylesheet as
   `kirana.css` (`kirana({ fileName })` to change it) and importing `@kirana-style/core/stylesheet.css`
   yields that name. Link it from your HTML.
