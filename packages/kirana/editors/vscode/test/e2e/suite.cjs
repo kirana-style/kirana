@@ -206,16 +206,20 @@ exports.run = async function run() {
       () => symbols("watched.first"),
       (found) => found.some((symbol) => symbol.name === "watched.first")
     )
-    fs.writeFileSync(
-      watched,
-      fs.readFileSync(watched, "utf8").replace("first", "second")
-    )
+    const renamed = fs.readFileSync(watched, "utf8").replace("first", "second")
+    // VS Code starts watching the folder a while after the window opens, and never reports a
+    // change made before that: the module is saved again, with another last line each time, until
+    // the server has read it.
+    let saves = 0
     await eventually(
       "the token renamed on disk",
-      () => symbols("watched."),
-      (found) =>
-        found.some((symbol) => symbol.name === "watched.second") &&
-        !found.some((symbol) => symbol.name === "watched.first")
+      async () => {
+        fs.writeFileSync(watched, `${renamed}// saved ${++saves} times\n`)
+        const found = await symbols("watched.")
+        return found.map((symbol) => symbol.name)
+      },
+      (names) =>
+        names.includes("watched.second") && !names.includes("watched.first")
     )
   } finally {
     fs.rmSync(watched, { force: true })
