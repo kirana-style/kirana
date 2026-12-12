@@ -4,7 +4,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use kirana_diagnostics::Diagnostic;
+use kirana_diagnostics::{Diagnostic, Span};
 use kirana_frontend::sfc::{COMPONENT_EXTENSIONS, framework_of};
 use kirana_shared::FxHashSet;
 
@@ -56,7 +56,8 @@ pub fn collect_sources(path: &Path, files: &mut Vec<PathBuf>, extensions: &[&str
 pub struct Tree {
     /// Every diagnostic, project-wide ones included; a component's are placed in the component.
     pub diagnostics: Vec<Diagnostic>,
-    /// The source of each file that has any.
+    /// The text of each file that has a diagnostic: every module that reported one, and every file a
+    /// project-wide diagnostic has a span in. No other file's text is held.
     pub sources: Vec<(String, String)>,
     /// Each Vue, Svelte or Astro component: its block modules and its own diagnostics.
     pub components: Vec<(PathBuf, Vec<Module>, Vec<Diagnostic>)>,
@@ -70,8 +71,8 @@ pub struct Tree {
 
 impl Project {
     /// Compiles every source file under `paths` (files or directories); returns every diagnostic,
-    /// project-wide ones included, and the source of each file that has any. `kirana-style check`, the
-    /// lint plugin's project pass and `Driver.check()` share it.
+    /// project-wide ones included, and the text of each file that has one ([`Tree::sources`]).
+    /// `kirana-style check`, the lint plugin's project pass and `Driver.check()` share it.
     pub fn compile_paths(&self, paths: &[PathBuf]) -> (Vec<Diagnostic>, Vec<(String, String)>) {
         let tree = self.compile_tree(paths);
         (tree.diagnostics, tree.sources)
@@ -95,27 +96,31 @@ impl Project {
         let mut tree = Tree { checked: files.len() + components.len(), ..Tree::default() };
         // Only each module's diagnostics are kept: its code and source map, which a check never
         // reads, would otherwise be held for every module until the last compiles, and the map is
-        // not written at all.
+        // not written at all. Its text is kept only when it reported something.
         let compiled = self.each(&files, |path| {
             let result = self
                 .fs
                 .read_to_string(path)
-                .map(|source| self.transform_with(path, &source, false).diagnostics)
+                .map(|source| {
+                    let diagnostics = self.transform_with(path, &source, false).diagnostics;
+                    let source = (!diagnostics.is_empty()).then_some(source);
+                    (diagnostics, source)
+                })
                 .map_err(|error| error.to_string());
             (path.clone(), result)
         });
         for (path, result) in compiled {
             match result {
-                Ok(diagnostics) => {
-                    if !diagnostics.is_empty() {
-                        tree.sources.push((self.display_name(&path), fs::read_to_string(&path).unwrap_or_default()));
+                Ok((diagnostics, source)) => {
+                    if let Some(source) = source {
+                        tree.sources.push((self.display_name(&path), source));
                     }
                     tree.diagnostics.extend(diagnostics);
                 }
                 Err(error) => tree.diagnostics.push(Diagnostic::new(
                     kirana_diagnostics::Code::ParseError,
                     self.display_name(&path),
-                    kirana_diagnostics::Span::default(),
+                    Span::default(),
                     error,
                 )),
             }
@@ -159,6 +164,27 @@ impl Project {
         }
         tree.diagnostics.extend(all.into_iter().filter(|diagnostic| !blocks.contains(&diagnostic.file)));
         tree.diagnostics.extend(placed);
+        // A project-wide diagnostic (a relation read and never anchored, or anchored and never read)
+        // points into a module that may have reported nothing itself: that module's text is read
+        // now, so every report locates it, and no other module's text is held.
+        let held: FxHashSet<&str> = tree.sources.iter().map(|(file, _)| file.as_str()).collect();
+        let mut missing: Vec<String> = tree
+            .diagnostics
+            .iter()
+            .filter(|diagnostic| {
+                diagnostic.span != Span::default()
+                    && !diagnostic.file.is_empty()
+                    && !held.contains(diagnostic.file.as_str())
+            })
+            .map(|diagnostic| diagnostic.file.clone())
+            .collect();
+        missing.sort_unstable();
+        missing.dedup();
+        for file in missing {
+            if let Ok(text) = self.fs.read_to_string(&self.path_of(&file)) {
+                tree.sources.push((file, text));
+            }
+        }
         tree
     }
 }

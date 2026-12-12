@@ -1625,6 +1625,58 @@ fn a_check_compiles_components_as_the_build_does() {
     fs::remove_dir_all(root).unwrap();
 }
 
+/// A project-wide diagnostic with a span gets its file's text even when the module reported nothing
+/// itself, so every report can show where it is; a file whose diagnostics have no span, and a file
+/// with none, keep theirs unread.
+#[test]
+fn a_project_wide_diagnostic_has_the_text_of_its_file() {
+    let files = [
+        (
+            "menu.tsx",
+            "import { css, relation } from \"@kirana-style/core\"\nconst menu = relation(\"menu\")\nexport const chevron = css({ rotate: { base: \"0deg\", [menu.within(\"[data-open]\")]: \"180deg\" } })\n",
+        ),
+        ("field.ts", "import { relation } from \"@kirana-style/core\"\nexport const field = relation(\"field\")\n"),
+        ("anchor.tsx", "import { field } from \"./field\"\nexport const A = () => <div sx={field.anchor} />\n"),
+        ("broken.tsx", "import { css } from \"@kirana-style/core\"\nexport const box = css({ colour: \"red\" })\n"),
+        ("clean.tsx", "import { css } from \"@kirana-style/core\"\nexport const box = css({ color: \"red\" })\n"),
+        (
+            "a.tokens.ts",
+            "import { defineTokens } from \"@kirana-style/core\"\nexport const color = defineTokens(\"color\", { x: \"red\" })\n",
+        ),
+        (
+            "b.tokens.ts",
+            "import { defineTokens } from \"@kirana-style/core\"\nexport const color = defineTokens(\"color\", { y: \"blue\" })\n",
+        ),
+    ];
+    let (root, project) = temp_project(&files);
+    // A module the session holds and the disk does not, as an editor's unsaved file is: it is
+    // reported all the same, with no text to show.
+    project.transform(
+        &root.join("unsaved.tsx"),
+        "import { css, relation } from \"@kirana-style/core\"\nconst tabs = relation(\"tabs\")\nexport const tab = css({ color: { [tabs.within(\"[data-on]\")]: \"red\" } })\n",
+    );
+    let (diagnostics, sources) = project.compile_paths(std::slice::from_ref(&root));
+    let mut found: Vec<(Code, &str)> =
+        diagnostics.iter().map(|diagnostic| (diagnostic.code, diagnostic.file.as_str())).collect();
+    found.sort_unstable_by_key(|(_, file)| *file);
+    assert_eq!(
+        found,
+        [
+            (Code::TokenNamespaceCollision, "b.tokens.ts"),
+            (Code::UnknownProperty, "broken.tsx"),
+            (Code::RelationUnused, "field.ts"),
+            (Code::RelationWithoutAnchor, "menu.tsx"),
+            (Code::RelationWithoutAnchor, "unsaved.tsx"),
+        ]
+    );
+    let named: Vec<&str> = sources.iter().map(|(name, _)| name.as_str()).collect();
+    assert_eq!(named, ["broken.tsx", "field.ts", "menu.tsx"]);
+    for (name, text) in &sources {
+        assert_eq!(text, files.iter().find(|(file, _)| file == name).unwrap().1);
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
 /// A relation kept private whose readers leave its module inside an exported object is exported all
 /// the same: a build that reaches the anchor and no reader says nothing. One whose anchor
 /// alone leaves is read nowhere else, and a report names where it is declared.

@@ -67,14 +67,14 @@ fn files_outside_the_root_are_named_from_it() {
     let (code, human) = run(&["--config-json", &config, "check"]);
     assert_eq!(code, 0, "{human}");
     assert!(human.contains(" is also declared by \"@acme/lib\" in ../lib/tokens.ts: the two stay apart"), "{human}");
-    assert!(human.contains("relation \"menu\" is anchored but never read (../lib/markers.ts)\n"), "{human}");
+    assert!(human.contains("relation \"menu\" is anchored but never read\n   ╭─[../lib/markers.ts:2:21]\n"), "{human}");
     let (_, json) = run(&["--config-json", &config, "check", "--format", "json"]);
     let diagnostics: serde_json::Value = serde_json::from_str(&json).unwrap();
     let files: Vec<&str> =
         diagnostics.as_array().unwrap().iter().map(|diagnostic| diagnostic["file"].as_str().unwrap()).collect();
     assert_eq!(files, ["src/tokens.ts", "../lib/markers.ts"]);
     let (_, report) = run(&["--config-json", &config, "report"]);
-    assert!(report.contains("\"first\": \"../lib/markers.ts:"), "{report}");
+    assert!(report.contains("\"first\": \"../lib/markers.ts:2:21\""), "{report}");
     for output in [&human, &json, &report] {
         assert!(!output.contains(&absolute), "{output}");
     }
@@ -221,6 +221,40 @@ fn reports_errors_with_source_excerpts() {
     let (code, output) = run(&["--config-json", &config, "build", &broken, "--out", &out]);
     assert_eq!(code, 1);
     assert!(output.contains("cannot write"));
+    fs::remove_dir_all(root).unwrap();
+}
+
+/// A diagnostic of the project check, raised in a module that reported nothing itself, is located as
+/// a module's own is: in the terminal's frame, in JSON's lines and columns, in a CI annotation, in a
+/// build and in a bug report.
+#[test]
+fn a_project_wide_diagnostic_is_located_in_every_format() {
+    let menu = b"import { css, relation } from \"@kirana-style/core\"\n\nconst menu = relation(\"menu\")\n\nexport const chevron = css({\n  rotate: { base: \"0deg\", [menu.within(\"[data-open]\")]: \"180deg\" },\n})\n";
+    let root = temp(&[("src/menu.tsx", menu)]);
+    let config = format!(r#"{{"root":{:?}}}"#, root.to_string_lossy());
+    let src = root.join("src").to_string_lossy().into_owned();
+    let (code, output) = run(&["--config-json", &config, "check", &src]);
+    assert_eq!(code, 1, "{output}");
+    assert!(output.contains("  × KRN1401 relation-without-anchor: relation \"menu\" is read but its anchor is never applied\n   ╭─[src/menu.tsx:6:3]\n"), "{output}");
+    let (_, output) = run(&["--config-json", &config, "check", &src, "--format", "json"]);
+    let found: serde_json::Value = serde_json::from_str(&output).unwrap();
+    assert_eq!(
+        [&found[0]["line"], &found[0]["column"], &found[0]["endLine"], &found[0]["endColumn"]],
+        [6, 3, 6, 9],
+        "{output}"
+    );
+    let (_, output) = run(&["--config-json", &config, "check", &src, "--format", "github"]);
+    assert!(output.starts_with("::error file=src/menu.tsx,line=6,col=3,title=KRN1401 "), "{output}");
+    // Named from where a workspace check ran, as the group's other files are.
+    let base = root.join("src").to_string_lossy().into_owned();
+    let (_, output) = run(&["--config-json", &config, "check", &src, "--grouped-from", &base]);
+    assert!(output.contains("╭─[menu.tsx:6:3]"), "{output}");
+    let out = root.join("out.css").to_string_lossy().into_owned();
+    let (_, output) = run(&["--config-json", &config, "build", &src, "--out", &out]);
+    assert!(output.contains("╭─[src/menu.tsx:6:3]"), "{output}");
+    let (_, json) = run(&["--config-json", &config, "report"]);
+    let value: serde_json::Value = serde_json::from_str(&json).unwrap();
+    assert_eq!(value["diagnostics"][0]["first"], "src/menu.tsx:6:3", "{json}");
     fs::remove_dir_all(root).unwrap();
 }
 
