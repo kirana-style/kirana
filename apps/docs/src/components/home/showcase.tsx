@@ -547,13 +547,18 @@ function Terminal({
   )
 }
 
+/** The line `build` and `check` end with: the warnings only when there are some. */
+function summary(diagnostics: readonly { severity: string }[]): string {
+  const count = (severity: string) =>
+    diagnostics.filter((diagnostic) => diagnostic.severity === severity).length
+  const warnings = count("warning")
+  return `${diagnostics.length} diagnostic(s), ${count("error")} error(s)${warnings > 0 ? `, ${warnings} warning(s)` : ""}`
+}
+
 function BuildWindow({ name }: { name: string }) {
   const example = EXAMPLES[name]!
   const file = `src/examples/${name}.tsx`
   const commands = [`kirana-style build ${file} --out kirana.css`]
-  const errors = example.diagnostics.filter(
-    (diagnostic) => diagnostic.severity === "error"
-  ).length
   return (
     <div sx={[styles.window, LAYOUT.build]}>
       <Pane tabs={[`${name}.tsx`]} area="source">
@@ -569,9 +574,7 @@ function BuildWindow({ name }: { name: string }) {
       </Pane>
       <Pane tabs={["Terminal"]} area="terminal">
         <Terminal commands={commands}>
-          <span sx={styles.muted}>
-            {example.diagnostics.length} diagnostic(s), {errors} error(s)
-          </span>
+          <span sx={styles.muted}>{summary(example.diagnostics)}</span>
         </Terminal>
       </Pane>
     </div>
@@ -601,10 +604,7 @@ function CheckWindow() {
               {"\n"}
             </span>
           ))}
-          <span sx={styles.muted}>
-            {snippet.diagnostics.length} diagnostic(s),{" "}
-            {snippet.diagnostics.length} error(s)
-          </span>
+          <span sx={styles.muted}>{summary(snippet.diagnostics)}</span>
         </Terminal>
       </Pane>
     </div>

@@ -1319,6 +1319,64 @@ describe("kirana command", () => {
     }
   })
 
+  it("hands a path that starts with - to the engine as a path, typed ./-… or after --", async () => {
+    const quiet = '{"diagnostics":{"dynamic-bridged":"off"}}'
+    const root = project({
+      "package.json": '{"name":"workspace"}',
+      "-components/a.tsx": INPUT,
+      "apps/web/kirana.config.json": quiet,
+      "apps/web/-c/a.tsx": INPUT,
+    })
+    let output = ""
+    const write = (text: string) => (output += text)
+    // The engine reads paths from the process's directory; from the project's, `./-components`
+    // must not reach it as `-components`, an option.
+    const seen: string[][] = []
+    const recording = {
+      runCli: (argv: string[]) => {
+        seen.push(argv.slice(argv.indexOf("--config-json") + 2))
+        return [0, "kirana-style counts: 0 0 0\n"]
+      },
+    } as unknown as Parameters<typeof main>[3]
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(root)
+    const own = `.${path.sep}${path.join("-components", "a.tsx")}`
+    for (const argv of [
+      ["check", "./-components/a.tsx"],
+      ["check", "--", "-components/a.tsx"],
+      ["check", "--", "./-components/a.tsx"],
+      ["export", "./-components/a.tsx"],
+    ])
+      expect(await main(argv, root, write, recording)).toBe(0)
+    await main(
+      ["trace", "./-components/a.tsx:2", "color"],
+      root,
+      write,
+      recording
+    )
+    cwd.mockRestore()
+    expect(seen).toEqual([
+      ["check", own],
+      ["check", "--", own],
+      ["check", "--", own],
+      ["export", own],
+      ["trace", `${own}:2`, "color"],
+    ])
+    // After `--`, a path that starts with - reads its own configuration, and the options the run
+    // adds go before the `--`, where the engine still reads them as options.
+    output = ""
+    expect(
+      await main(
+        ["check", "--", "-components/a.tsx", "apps/web/-c/a.tsx"],
+        root,
+        write
+      )
+    ).toBe(0)
+    expect(output).toContain(
+      `${path.join("apps", "web", "kirana.config.json")}: apps/web/-c/a.tsx\n0 diagnostic(s)`
+    )
+    expect(output).toContain("1 diagnostic(s), 0 error(s) in 2 configurations")
+  })
+
   it("says which configuration failed to load, and why", async () => {
     const root = project({
       "package.json": '{"name":"app","type":"module"}',

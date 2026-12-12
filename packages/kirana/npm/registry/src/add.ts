@@ -791,7 +791,7 @@ export async function checkWritten(
   if (scripts.length === 0) return true
   write(`check: kirana-style check on ${scripts.length} file(s)\n`)
   let output = ""
-  // `./-…` is a path to the command, which hands it on to the engine as `-…`, after `--`.
+  // A name that starts with `-` goes as `./-…`, after `--`: a path to the command and to the engine.
   await kirana(
     ["check", "--format", "json", "--", ...scripts.map(pathArgument)],
     root,
@@ -838,13 +838,15 @@ export async function checkWritten(
       `${infos.length} info(s) not shown; kirana-style check ${files} shows them\n`
     )
   }
-  const errors = reported.filter(
-    (diagnostic) => diagnostic.severity === "error"
-  )
+  const count = (severity: Diagnostic["severity"]) =>
+    reported.filter((diagnostic) => diagnostic.severity === severity).length
+  const errors = count("error")
+  const warnings = count("warning")
+  // As `kirana-style check` sums it up: its warnings only when there are some.
   write(
-    `${reported.length + infos.length} diagnostic(s), ${errors.length} error(s)\n`
+    `${reported.length + infos.length} diagnostic(s), ${errors} error(s)${warnings > 0 ? `, ${warnings} warning(s)` : ""}\n`
   )
-  if (errors.length === 0) return true
+  if (errors === 0) return true
   write("kirana-style check found errors in what was written (above)\n")
   return false
 }

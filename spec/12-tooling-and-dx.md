@@ -185,8 +185,11 @@ values. A package's name is one npm takes for a new package; its range is a semv
 protocol's (`workspace:`, `catalog:`, `npm:`), in letters, digits, `. + ^ ~ * : @ / < > = |` and
 spaces; a file's `path` and `target` are in letters, digits and `@ . _ + - = ~ $ / ( ) [ ] { }`
 (the routers' file names: `[id=integer]`, `$postId`, `{-$locale}`, `-components`), segment by
-segment, none empty or ending in a dot, not starting with `/` or `~`, and naming no Windows device
-(`con`, `nul.tsx`) or short name (`~1`). The commands pass these to the package manager, the
+segment, none empty or ending in a dot, not starting with `/` or `~`, naming no Windows device
+(`con`, `nul.tsx`) or short name (`~1`), and with no segment `.git` or `node_modules` in any letter
+case: a file there runs with nobody looking (git reads a `.git` folder's `config` and `hooks` on its
+next command, and Node takes a module in `node_modules` for the package of that name), and neither
+shows in the diff a person reviews. The commands pass these to the package manager, the
 formatter and `kirana-style check` as arguments, with no shell between (on Windows cmd.exe, each
 argument quoted and escaped), and a path that starts with `-` as `./-…`.
 

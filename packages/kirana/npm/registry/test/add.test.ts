@@ -1164,7 +1164,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
       '  ⚠ KRN1402 relation-unused: relation "orphan" is anchored but never read\n'
     )
     expect(text).toContain("╭─[src/lib/orphan/relation.ts:2:")
-    expect(text).toMatch(/1 diagnostic\(s\), 0 error\(s\)\n$/)
+    expect(text).toMatch(/1 diagnostic\(s\), 0 error\(s\), 1 warning\(s\)\n$/)
     expect(text).not.toContain("info(s)")
     // A relation read with no anchor points at the property that reads it.
     const reader: Item = {
@@ -1247,7 +1247,7 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     expect(text).not.toContain("src/lib/links.ts:")
     // The infos are in files just written from the item: its author's, not counted.
     expect(text).not.toContain("info(s) not shown")
-    expect(text).toContain("\n2 diagnostic(s), 1 error(s)\n")
+    expect(text).toContain("\n2 diagnostic(s), 1 error(s), 1 warning(s)\n")
     expect(text).toMatch(
       /kirana-style check found errors in what was written \(above\)\n$/
     )

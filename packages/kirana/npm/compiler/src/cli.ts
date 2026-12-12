@@ -383,9 +383,10 @@ async function runGroups(
   let code = 0
   for (const [file, indices] of groups) {
     const config = file === undefined ? own : await resolveConfigFile(file)
+    // The engine's own options go first: after a `--`, it reads every argument as a path.
     const [status, printed] = run(config, [
-      ...withPaths(args, paths, indices, cwd),
       ...grouped,
+      ...withPaths(args, paths, indices, cwd),
     ])
     const { output, counts } = countsOf(printed)
     for (const [index, count] of counts.entries()) total[index]! += count
@@ -491,13 +492,16 @@ type PathArgument = { at: number; file: string }
 
 /**
  * The paths among a command's arguments: every positional of `check` and `export`, and the
- * `file` of each `file:line property` pair of `trace`.
+ * `file` of each `file:line property` pair of `trace`. Everything after `--` is positional, `-x`
+ * too.
  */
 function pathsOf(command: string, args: readonly string[]): PathArgument[] {
   const positional: PathArgument[] = []
+  const end = args.indexOf("--")
   for (let at = 0; at < args.length; at++) {
     const arg = args[at]!
-    if (VALUED.has(arg)) at++
+    if (end !== -1 && at > end) positional.push({ at, file: arg })
+    else if (VALUED.has(arg)) at++
     else if (!arg.startsWith("-")) positional.push({ at, file: arg })
   }
   if (command !== "trace") return positional
@@ -508,7 +512,8 @@ function pathsOf(command: string, args: readonly string[]): PathArgument[] {
 
 /**
  * `args` with only the paths at `keep` (a `trace` pair keeps its property), each written from the
- * process's directory, which the engine resolves them against: the same text when that is `cwd`.
+ * process's directory, which the engine resolves them against: the same text when that is `cwd`. A
+ * path that would start with `-` keeps a leading `./`, so the engine does not read it as an option.
  */
 function withPaths(
   args: readonly string[],
@@ -521,9 +526,10 @@ function withPaths(
   for (const [index, { at, file }] of paths.entries()) {
     if (keep.includes(index)) {
       // `join` writes the directory itself as `.`, where `relative` gives "".
-      const written = path.join(
+      const joined = path.join(
         path.relative(process.cwd(), path.resolve(cwd, file))
       )
+      const written = joined.startsWith("-") ? `.${path.sep}${joined}` : joined
       out[at] = written + args[at]!.slice(file.length)
       continue
     }

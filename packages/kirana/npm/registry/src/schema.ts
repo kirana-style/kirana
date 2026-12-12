@@ -58,11 +58,19 @@ const DEVICE = `(${[
   .join("|")
   .replaceAll("$", "\\$")})(\\.[^/]*)?(/|$)`
 /**
- * A path inside the project: relative, segment by segment (`SEGMENT`, so never above where it
- * starts), and naming no Windows device or short name (`~1`). It does not start with `~`, a home
- * folder to a person reading it. One that starts with `-` reaches a program as `./-…`.
+ * The folders whose files run with nobody looking, in any case, as macOS and Windows fold it: in
+ * `.git` (its `config` and `hooks`, at the root or in a folder of its own) on the next git command,
+ * and in `node_modules` in place of a package's code for every module beside it. Neither shows in
+ * the diff a person reviews.
  */
-const RELATIVE_PATH = `^(?!~)(?!.*~[0-9])(?!(.*/)?${DEVICE})${SEGMENT}(/${SEGMENT})*$`
+const UNSEEN = `(${anyCase("\\.git")}|${anyCase("node_modules")})(/|$)`
+/**
+ * A path inside the project: relative, segment by segment (`SEGMENT`, so never above where it
+ * starts), naming no Windows device or short name (`~1`), and never into `UNSEEN`'s folders. It does
+ * not start with `~`, a home folder to a person reading it. One that starts with `-` reaches a
+ * program as `./-…`.
+ */
+const RELATIVE_PATH = `^(?!~)(?!.*~[0-9])(?!(.*/)?${DEVICE})(?!(.*/)?${UNSEEN})${SEGMENT}(/${SEGMENT})*$`
 /**
  * An npm package's name as npm takes a new one (validate-npm-package-name): an optional scope, lower
  * case, at most 214 characters, starting with a letter or a digit.
@@ -103,6 +111,10 @@ export const REASONS: ReadonlyMap<
       [/^~/, "must not start with ~"],
       [/~[0-9]/, "must not hold ~ before a digit, a Windows short name"],
       [new RegExp(`(^|/)${DEVICE}`), "must not name a Windows device"],
+      [
+        new RegExp(`(^|/)${UNSEEN}`),
+        "must not reach into .git or node_modules, whose files run unseen",
+      ],
     ],
   ],
 ])
