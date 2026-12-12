@@ -54,16 +54,18 @@ the packages and items only it needs beside its files.
 the project's package manager and its files to the project's formatter, so
 these fields are held to what those commands take:
 
-| Field                        | Holds                                                                                                                                                                               |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A package's name             | What npm takes for a new package: lower-case letters, digits, `-`, `.`, `_` and `~`, an optional `@scope/`, at most 214 characters                                                  |
-| Its range                    | A semver range (`^1.9.0`, `>=1.2.0 <2`, `1.x \|\| 2.x`), a tag, or a protocol's (`workspace:*`, `catalog:`, `npm:other@^1`): letters, digits, spaces and `. + ^ ~ * : @ / < > = \|` |
-| A file's `path` and `target` | Letters, digits and `@ . _ + - / ( ) [ ]`, never starting with `-`. That covers route folders such as `app/[slug]` and `(group)`, and SvelteKit's `+page.svelte`                    |
+| Field                        | Holds                                                                                                                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A package's name             | What npm takes for a new package: lower-case letters, digits, `-`, `.`, `_` and `~`, an optional `@scope/`, at most 214 characters                                                               |
+| Its range                    | A semver range (`^1.9.0`, `>=1.2.0 <2`, `1.x \|\| 2.x`), a tag, or a protocol's (`workspace:*`, `catalog:`, `npm:other@^1`): letters, digits, spaces and `. + ^ ~ * : @ / < > = \|`              |
+| A file's `path` and `target` | Letters, digits and `@ . _ + - = ~ $ / ( ) [ ] { }`: the file names routers read, such as `app/[slug]`, `(group)`, `+page.svelte`, `[id=integer]`, `$postId.tsx`, `{-$locale}` and `-components` |
+| Never in a path              | An empty segment, a segment that ends in a dot (`.` and `..` too), a leading `/` or `~`, or a name Windows keeps: a device (`con`, `nul.tsx`) or a short name (`PROGRA~1`)                       |
 
-An item that breaks one is refused by name, with the field and the character:
-`/dependencies/left-pad must not hold ";"`. Neither the package manager nor the
-formatter runs through a shell, except cmd.exe on Windows, where each argument
-is quoted and escaped.
+An item that breaks one is refused by name, with the field and the character
+or the rule: `/dependencies/left-pad must not hold ";"`. Neither the package
+manager nor the formatter runs through a shell, except cmd.exe on Windows, where
+each argument is quoted and escaped. A path that starts with `-` reaches the
+formatter and `kirana-style check` as `./-components/…`, never as an option.
 
 ## Files and imports
 

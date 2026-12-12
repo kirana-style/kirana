@@ -470,44 +470,74 @@ describe("an item's package names, ranges and paths, which reach a command line"
     expect(problems(item({ x: "" }))[0]!.message).toMatch(/^must match /)
   })
 
-  it("takes the paths of route folders, and refuses a character a shell reads, an option, and a way out", () => {
-    const paths = [
-      "button.tsx",
-      "kit/axes.ts",
-      "button/Button.vue",
+  const at = (where: string, target?: string) =>
+    file(
+      where,
+      target === undefined ? "ui" : "file",
+      "x",
+      target === undefined ? {} : { target }
+    )
+  /** Each path's problem as a `path` and as a `target`, or "ok". */
+  const pathProblems = (paths: readonly string[]) =>
+    paths.map((where) => [
+      where,
+      problems(item({}, [at(where)]))[0]?.message ?? "ok",
+      problems(item({}, [at("x.ts", where)]))[0]?.message ?? "ok",
+    ])
+
+  it("takes the file names of every router's conventions, as a path and as a target", () => {
+    const routes = [
+      // Next.js: dynamic, catch-all and optional segments, groups, slots, intercepting routes.
       "app/[slug]/page.tsx",
+      "app/[...all]/page.tsx",
       "app/[[...slug]]/page.tsx",
       "app/(marketing)/layout.tsx",
-      "routes/(app)/[id]/+layout.ts",
-      "routes/+page.svelte",
       "app/@modal/default.tsx",
+      "app/@modal/(..)photo/[id]/page.tsx",
+      "app/(...)login/page.tsx",
+      "app/_components/nav.tsx",
+      // React Router and Remix's flat routes: params, splats, optional segments, escapes.
+      "routes/concerts.$city.tsx",
+      "routes/files.$.tsx",
+      "routes/($lang)._index.tsx",
+      "routes/concerts_.mine.tsx",
+      "routes/[sitemap.xml].tsx",
+      // TanStack Router: params, optional params, ignored folders, pathless layouts.
+      "routes/posts.$postId.tsx",
+      "routes/{-$locale}/about.tsx",
+      "routes/file{$id}.txt.tsx",
+      "routes/-components/post-card.tsx",
+      "-components/post-card.tsx",
+      "routes/_layout/route.tsx",
+      "routes/__root.tsx",
+      // SvelteKit: matchers, optional params, rest params, layout resets, escapes.
+      "routes/[id=integer]/+page.svelte",
+      "routes/[[lang]]/+layout.ts",
+      "routes/[...rest]/+page.svelte",
+      "routes/(app)/+page@.svelte",
+      "routes/[x+2e]well-known/+server.ts",
+      // Nuxt: params, optional params, catch-all, groups.
+      "pages/[id].vue",
+      "pages/[[slug]].vue",
+      "pages/users-[group]/[id].vue",
+      "pages/[...slug].vue",
+      "pages/(admin)/index.vue",
+      // Astro: rest params and ignored files.
+      "pages/[...slug].astro",
+      "pages/[lang]/_partial.astro",
+      // Other names: a tilde inside a name, a dot folder, a plus in a name.
+      "styles/theme~dark.css",
+      ".well-known/security.txt",
       "_components/a-b_c.d+e.ts",
+      "button.tsx",
     ]
-    const at = (where: string, target?: string) =>
-      file(
-        where,
-        target === undefined ? "ui" : "file",
-        "x",
-        target === undefined ? {} : { target }
-      )
-    expect(
-      problems(
-        item(
-          {},
-          paths.map((where) => at(where))
-        )
-      )
-    ).toEqual([])
-    expect(
-      problems(
-        item(
-          {},
-          paths.map((where) => at("x.ts", where))
-        )
-      )
-    ).toEqual([])
+    expect(pathProblems(routes)).toEqual(
+      routes.map((where) => [where, "ok", "ok"])
+    )
+  })
+
+  it("refuses a character no router names a file with, naming it", () => {
     for (const character of [
-      "$",
       "`",
       '"',
       "'",
@@ -516,44 +546,68 @@ describe("an item's package names, ranges and paths, which reach a command line"
       "&",
       "|",
       "<",
+      ">",
       "\\",
+      ":",
       "*",
       "?",
-      "{",
       "%",
       "!",
-      "=",
-      "~",
+      "^",
+      ",",
       "#",
       "\n",
-    ]) {
-      expect(problems(item({}, [at(`a${character}b.ts`)]))).toEqual([
-        {
-          pointer: "/files/0/path",
-          message: `must not hold ${JSON.stringify(character)}`,
-        },
-      ])
-      expect(problems(item({}, [at("x.ts", `src/a${character}b.ts`)]))).toEqual(
-        [
-          {
-            pointer: "/files/0/target",
-            message: `must not hold ${JSON.stringify(character)}`,
-          },
-        ]
-      )
-    }
-    for (const where of [
-      "-x.ts",
-      "--plugin",
-      "/etc/x",
-      "../x",
-      "a/../../x",
-      "a/..",
+      "\u0000",
     ])
-      expect(problems(item({}, [at(where)]))[0]).toMatchObject({
-        pointer: "/files/0/path",
-        message: expect.stringMatching(/^must match \^/),
-      })
+      expect(pathProblems([`src/a${character}b.ts`])).toEqual([
+        [
+          `src/a${character}b.ts`,
+          `must not hold ${JSON.stringify(character)}`,
+          `must not hold ${JSON.stringify(character)}`,
+        ],
+      ])
+  })
+
+  it("refuses a way out of the project, a name Windows reads otherwise, and an empty segment, saying which", () => {
+    const relative = "must be relative, not start with /"
+    const empty = "must not have an empty segment"
+    const dot = "must not have a segment ending in a dot, such as . or .."
+    const short = "must not hold ~ before a digit, a Windows short name"
+    const device = "must not name a Windows device"
+    const refused = [
+      ["/etc/passwd", relative],
+      ["../x.ts", dot],
+      ["a/../../x.ts", dot],
+      ["a/..", dot],
+      [".", dot],
+      ["./x.ts", dot],
+      ["a/.../x.ts", dot],
+      ["name./x.ts", dot],
+      ["x.ts.", dot],
+      ["", empty],
+      ["a//b.ts", empty],
+      ["a/", empty],
+      ["~/x.ts", "must not start with ~"],
+      ["~user/x.ts", "must not start with ~"],
+      ["PROGRA~1/x.ts", short],
+      ["a/NODE_M~2/x.js", short],
+      ["con", device],
+      ["CON.tsx", device],
+      ["a/nul.d.ts", device],
+      ["a/Aux/x.ts", device],
+      ["prn.ts", device],
+      ["com1.ts", device],
+      ["LPT9/x.ts", device],
+      ["a/conin$.ts", device],
+      ["CONOUT$", device],
+      ["clock$", device],
+    ]
+    expect(pathProblems(refused.map(([where]) => where!))).toEqual(
+      refused.map(([where, message]) => [where, message, message])
+    )
+    // Names that only start like a device's are files.
+    const kept = ["console.tsx", "com10.ts", "auxiliary/x.ts", "nul-state.ts"]
+    expect(pathProblems(kept)).toEqual(kept.map((where) => [where, "ok", "ok"]))
   })
 })
 
@@ -799,6 +853,23 @@ describe("the schemas", () => {
       expect(JSON.parse(JSON.stringify(schema))).toEqual(schema)
       expect(schema.$id).toMatch(/^https:\/\/kirana\.style\/schema\/.+\.json$/)
     }
+  })
+
+  it("hold patterns that compile with the u flag, as Ajv compiles them", () => {
+    const patterns: string[] = []
+    const collect = (value: unknown, key?: string) => {
+      if (typeof value === "string" && key === "pattern") patterns.push(value)
+      else if (value && typeof value === "object")
+        for (const [name, inner] of Object.entries(value)) {
+          if (name === "patternProperties")
+            patterns.push(...Object.keys(inner as object))
+          collect(inner, name)
+        }
+    }
+    collect([ITEM_SCHEMA, INDEX_SCHEMA, LOCKFILE_SCHEMA])
+    expect(patterns.length).toBeGreaterThan(5)
+    for (const pattern of patterns)
+      expect(() => new RegExp(pattern, "u")).not.toThrow()
   })
 
   it("name namespaces and references as the commands read them", () => {

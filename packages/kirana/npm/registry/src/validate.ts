@@ -5,7 +5,7 @@
  * `anyOf`, and `$ref` into the root's `$defs`.
  * A keyword outside it throws, so a schema cannot say more than this checks.
  */
-import { CHARACTERS } from "./schema.ts"
+import { CHARACTERS, REASONS } from "./schema.ts"
 import type { Schema } from "./schema.ts"
 
 /** One thing wrong with a document: where (a JSON pointer, `""` for the root) and what. */
@@ -59,7 +59,8 @@ const plural = (count: number, noun: string, nouns = `${noun}s`) =>
 
 /**
  * What a string that fails `pattern` is told: the first character it holds that the pattern's
- * characters leave out (`CHARACTERS`), else the pattern.
+ * characters leave out (`CHARACTERS`), else the first of the pattern's `REASONS` it meets, else
+ * the pattern.
  */
 function mismatch(value: string, pattern: string): string {
   const allowed = CHARACTERS.get(pattern)
@@ -67,6 +68,8 @@ function mismatch(value: string, pattern: string): string {
     for (const character of value)
       if (!allowed.test(character))
         return `must not hold ${JSON.stringify(character)}`
+  for (const [test, reason] of REASONS.get(pattern) ?? [])
+    if (test.test(value)) return reason
   return `must match ${pattern}`
 }
 

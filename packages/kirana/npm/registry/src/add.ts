@@ -791,8 +791,9 @@ export async function checkWritten(
   if (scripts.length === 0) return true
   write(`check: kirana-style check on ${scripts.length} file(s)\n`)
   let output = ""
+  // `./-…` is a path to the command, which hands it on to the engine as `-…`, after `--`.
   await kirana(
-    ["check", "--format", "json", ...scripts],
+    ["check", "--format", "json", "--", ...scripts.map(pathArgument)],
     root,
     (text) => (output += text)
   )
@@ -870,6 +871,13 @@ export function writeEdits(
 ): void {
   for (const [file, text] of edits) writeFileSync(path.join(root, file), text)
 }
+
+/**
+ * A relative path as a program's argument: one that starts with `-` (TanStack Router's
+ * `-components`) as `./-…`, which no program reads as an option.
+ */
+export const pathArgument = (file: string): string =>
+  file.startsWith("-") ? `./${file}` : file
 
 /** The most files one formatter command takes, so a long list stays under Windows' command length. */
 const FILES_PER_COMMAND = 50
@@ -950,7 +958,7 @@ export function formatWritten(
   write(`format: ${line}${takesFiles ? ` on ${files.length} file(s)` : ""}\n`)
   const run = runOf(options)
   const relative = files.map((file) =>
-    path.relative(project.root, file).split(path.sep).join("/")
+    pathArgument(path.relative(project.root, file).split(path.sep).join("/"))
   )
   const batches = takesFiles
     ? Array.from(
