@@ -2625,7 +2625,7 @@ Decisions adopted while building M0 and M1.
 ### D-131 — A word an edit or two from a keyword is a warning with the keyword, when the grammar takes no other word there
 
 - **Status:** Accepted (2026-11-26). Amended 2026-12-11: colours, media and container features,
-  obsolete properties.
+  obsolete properties. Amended 2026-12-12: `@supports` features.
 - **Decision:** a value the grammar check leaves unjudged (D-089) because of one word the data does not
   know is `unknown-keyword` (KRN1211, a warning) when the word is one or two edits from a keyword the
   property's grammar names, and putting that keyword in its place makes the value fit (KRN-CAS-011).
@@ -2671,6 +2671,24 @@ Decisions adopted while building M0 and M1.
     `(width >= 800px)`) never match together, so an entry under both is `unreachable-entry` (D-105).
   - **Measured:** none of the new warnings on the golden fixtures, the examples, the docs site with
     its UI packages, kirana-ui's registry and apps, or kirana-lab's Kirana corpus.
+- **Amended (2026-12-12):** `@supports` conditions, which the amendment before left out, are read the
+  same way (KRN-CAS-014), in a key and in `supports()`:
+  - **What is looked at.** A declaration's property the data does not know, near one it does
+    (`(dispaly: grid)`); a word of a known property's value, through the search a style's value goes
+    through (`(display: gird)`); and a function the grammar does not name, near `selector()`,
+    `font-tech()`, `font-format()` or `at-rule()` (`selctor(:has(a))`). `mdn-data` names
+    `selector()` only, so the functions are Kirana's own list, from CSS Conditional 4 and 5. `not`,
+    `and`, `or` and nested groups are read as written; a function's arguments, a custom or
+    vendor-prefixed property and a group that is not a declaration are not.
+  - **The same code.** The grammar calls a declaration or a function in a supports condition a
+    feature, and the mistake is the one `unknown-media-feature` (KRN1306) reports: a feature the
+    browser reads as false, so the rule never applies. `unknown-property` is an error, which a
+    property newer than the data must never be in a condition written to test for it, and
+    `unknown-keyword` is about a declaration that is written, not a condition. A known word the grammar
+    rejects is reported here too, where in a style it is `invalid-value`: a declaration that does not
+    fit makes the condition false the same way.
+  - **Measured:** none of the new warnings on the other golden fixtures, the examples, the docs site
+    with its UI packages, kirana-ui's registry or kirana-lab's Kirana corpus.
 - **Elaborated in:** [08-conditions-and-cascade](./08-conditions-and-cascade.md#value-normalization),
   [10-compiler-architecture](./10-compiler-architecture.md#diagnostic-catalogue).
 

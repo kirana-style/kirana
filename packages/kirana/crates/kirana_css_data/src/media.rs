@@ -96,15 +96,21 @@ const CONTAINER: &[(&str, Takes)] = &[
     ("width", Takes::Range),
 ];
 
-/// A feature of a media or container query the browser does not know, or a keyword its feature does
-/// not take, and what it was most likely meant to be. The browser reads an unknown feature as false,
-/// so the query never matches.
+/// A feature of a media or container query, or of a `@supports` condition ([`crate::supports`]), the
+/// browser does not know, or a keyword its feature does not take, and what it was most likely meant
+/// to be. The browser reads an unknown feature as false, so the query never matches.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FeatureMiss {
-    /// A feature name: `widht` for `width`.
+    /// A media or container feature's name: `widht` for `width`.
     Name { written: String, meant: &'static str },
-    /// A keyword of a feature whose values are a fixed list: `hovr` for `hover` in `(hover: hovr)`.
+    /// A keyword of a media or container feature whose values are a fixed list (`hovr` for `hover` in
+    /// `(hover: hovr)`), or of a property in a `@supports` declaration (`gird` for `grid` in
+    /// `(display: gird)`), which is the `feature` then.
     Value { feature: String, written: String, meant: &'static str },
+    /// The property of a `@supports` declaration: `dispaly` for `display`.
+    Property { written: String, meant: &'static str },
+    /// A function of a `@supports` condition: `selctor` for `selector`.
+    Function { written: String, meant: &'static str },
 }
 
 /// Every name a query of the kind takes: each feature, and a range feature with `min-` and `max-`.

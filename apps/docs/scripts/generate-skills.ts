@@ -70,7 +70,7 @@ const FIXES: Record<string, string> = {
   "unreachable-entry":
     "Info: a nested condition key can never match together with the one around it (two values of one attribute, a `conditions.exclusive` group, two ranges of one media feature no width meets). Its entries are left out of the stylesheet; write each state's value under its own key. Two libraries' states kept apart by `exclusiveAcross` are left out too, without the info.",
   "unknown-media-feature":
-    "A media or container feature the browser does not know (`(widht >= 40rem)`), or a keyword its feature does not take (`(hover: hovr)`): the browser reads it as false, so the rule never applies. Its help names the nearest feature or keyword: write that. A warning, so a feature newer than Kirana's table still builds.",
+    "A media or container feature the browser does not know (`(widht >= 40rem)`), or a keyword its feature does not take (`(hover: hovr)`); in a `@supports` condition, a misspelt property (`(dispaly: grid)`), keyword (`(display: gird)`) or function (`selctor(:has(img))`). The browser reads it as false, so the rule never applies. Its help names the nearest name: write that. A warning, so CSS newer than Kirana's data still builds.",
   "relation-without-anchor":
     "A style reads a relation whose `anchor` is never applied, so it can never match. Apply `rel.anchor` on the element whose state is read, or declare the relation `{ optional: true }` when its anchor's component may not be installed.",
   "relation-unused":

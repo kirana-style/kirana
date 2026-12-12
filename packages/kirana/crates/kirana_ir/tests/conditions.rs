@@ -326,20 +326,27 @@ fn media_ranges_no_value_meets_are_exclusive() {
     assert!(!apart("@container (width < 400px)", "@container (width >= 800px)"));
 }
 
+/// Each miss of a condition key as `written>meant`, a keyword after its feature or property and a
+/// function with its parentheses.
+fn misses(key: &str) -> Vec<String> {
+    use kirana_css_data::media::FeatureMiss;
+    misspelt_features(key)
+        .into_iter()
+        .map(|miss| match miss {
+            FeatureMiss::Name { written, meant } | FeatureMiss::Property { written, meant } => {
+                format!("{written}>{meant}")
+            }
+            FeatureMiss::Value { feature, written, meant } => format!("{feature}:{written}>{meant}"),
+            FeatureMiss::Function { written, meant } => format!("{written}()>{meant}()"),
+        })
+        .collect()
+}
+
 /// A misspelt feature or keyword of a media or container key, read as written; functions, other
 /// keys and what cannot be told apart are left alone.
 #[test]
 fn finds_misspelt_media_features() {
-    use kirana_css_data::media::FeatureMiss;
-    let names = |key: &str| -> Vec<String> {
-        misspelt_features(key)
-            .into_iter()
-            .map(|miss| match miss {
-                FeatureMiss::Name { written, meant } => format!("{written}>{meant}"),
-                FeatureMiss::Value { feature, written, meant } => format!("{feature}:{written}>{meant}"),
-            })
-            .collect()
-    };
+    let names = misses;
     assert_eq!(names("@media (widht >= 40rem)"), ["widht>width"]);
     assert_eq!(names("@media (40rem <= widht < 60rem)"), ["widht>width"]);
     assert_eq!(names("@media(prefers-color-schem: dark)"), ["prefers-color-schem>prefers-color-scheme"]);
@@ -360,10 +367,54 @@ fn finds_misspelt_media_features() {
         "@container style(--widht: 1)",
         "@container scroll-state(stuck: tpo)",
         "@container (inline-size > 30rem) and style(--x)",
-        "@supports (display: gird)",
+        "@media (dispaly: grid)",
         ":hover",
     ] {
         assert_eq!(names(key), Vec::<String>::new(), "{key}");
+    }
+}
+
+/// A misspelt property, keyword or function of a `@supports` key, read through `not`, `and`, `or`
+/// and nested groups; a function's arguments, custom and prefixed properties, names nothing is near
+/// and what is not a declaration are left alone.
+#[test]
+fn finds_misspelt_supports_features() {
+    assert_eq!(misses("@supports (dispaly: grid)"), ["dispaly>display"]);
+    assert_eq!(misses("  @supports (display:gird)"), ["display:gird>grid"]);
+    assert_eq!(misses("@supports selctor(:has(a))"), ["selctor()>selector()"]);
+    assert_eq!(misses("@supports not (dispaly: grid)"), ["dispaly>display"]);
+    assert_eq!(
+        misses("@supports (display: grid) and ((gap: 1px) or (not (backdrop-filtre: blur(1px))))"),
+        ["backdrop-filtre>backdrop-filter"]
+    );
+    assert_eq!(
+        misses("@supports (font-tec(color-COLRv1)) or font-fromat(woff2) or (display: flx)"),
+        ["font-tec()>font-tech()", "font-fromat()>font-format()", "display:flx>flex"]
+    );
+    for key in [
+        "@supports (display: grid)",
+        "@supports (Display: Grid) and (not (display: inline-grid))",
+        "@supports (backdrop-filter: blur(1px))",
+        "@supports not (animation-timeline: scroll())",
+        "@supports (color: color-mix(in lab, red, red))",
+        "@supports (content: counter(line) / \"\")",
+        "@supports (--accent: gird)",
+        "@supports (-webkit-touch-callout: none)",
+        "@supports (-webkit-dispaly: grid)",
+        "@supports (brand-new-property: auto)",
+        "@supports (display: var(--gird))",
+        "@supports selector(:has(> img:hovr))",
+        "@supports selector([data-x=\"(dispaly: grid)\"])",
+        "@supports font-tech(color-colrv1) and font-format(woff2) and at-rule(@position-try)",
+        "@supports brand-new(dispaly)",
+        "@supports (display)",
+        "@supports ()",
+        "@supports (width >= 40rem)",
+        "@supports (dispaly: grid",
+        "@supports display: gird",
+        "@supports",
+    ] {
+        assert_eq!(misses(key), Vec::<String>::new(), "{key}");
     }
 }
 

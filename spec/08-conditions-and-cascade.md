@@ -198,9 +198,23 @@ MUST a keyword a feature with a fixed list of values does not take, near one it 
 (`(hover: hovr)`, `hover`): the browser reads either as false, so the rule never applies. The features
 are Kirana's own table, from Media Queries 4 and 5 and CSS Conditional 5, with `min-` and `max-` for
 the range features; a feature the table lacks and nothing in it is near is never reported, nor is a
-vendor-prefixed or custom name, a function's arguments (`style()`, `scroll-state()`) or `@supports`.
-The rule is still written (D-131). Two ranges of one media feature in one unit that no value meets
-(`(width < 400px)` and `(width >= 800px)`) never match one element together (D-105).
+vendor-prefixed or custom name or a function's arguments (`style()`, `scroll-state()`); a `@supports`
+condition is KRN-CAS-014. The rule is still written (D-131). Two ranges of one media feature in one
+unit that no value meets (`(width < 400px)` and `(width >= 800px)`) never match one element together
+(D-105).
+
+**KRN-CAS-014** — A feature of a `@supports` condition, in a `@supports` key or in `supports()`, that
+the browser does not know MUST be `unknown-media-feature` (a warning) when a name it knows is within
+one or two edits: a declaration's property the data does not know, near one it does
+(`(dispaly: grid)`, did you mean `display`?); a word of a known property's value that the search of
+KRN-CAS-011 replaces with a keyword that fits (`(display: gird)`, `grid`), which here includes a known
+word the grammar rejects, since a declaration that does not fit never holds either; and a function the
+grammar does not name, near one it does (`selector()`, and from CSS Conditional 5 `font-tech()`,
+`font-format()` and `at-rule()`: `selctor(:has(a))`, `selector`). The condition is read through `not`,
+`and`, `or` and nested groups as written. A function's arguments, a custom or vendor-prefixed
+property, a property or function nothing known is near, and a group that is not a declaration are
+never reported. The browser reads an unknown feature as false, so the rule never applies; the rule is
+still written (D-131).
 
 ## The precedence ladder
 

@@ -638,7 +638,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Conditions",
     "section": "writing",
     "heading": "What the compiler checks",
-    "text": "An unrecognised condition is an error ( ), including the common mistake of writing a condition as a top-level key. Two values that could both apply, with nothing to separate them, get . Fix it by nesting, or by declaring that the two conditions never hold together; see . Next: precedence , the ladder that decides which condition wins."
+    "text": "An unrecognised condition is an error ( ), including the common mistake of writing a condition as a top-level key. A misspelt name inside an at-rule is a warning ( ), with the name it was most likely meant to be in its help. The browser reads the name as false, so the value never applies. A name nothing is near, which may be newer CSS, is left alone. Two values that could both apply, with nothing to separate them, get . Fix it by nesting, or by declaring that the two conditions never hold together; see . The misspelt names the warning reports: Next: precedence , the ladder that decides which condition wins."
   },
   {
     "id": "/docs/styling/utilities",

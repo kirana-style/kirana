@@ -1,0 +1,100 @@
+[
+  {
+    "code": "KRN1306",
+    "name": "unknown-media-feature",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 288,
+      "end": 323
+    },
+    "message": "`dispaly` is not a CSS property, so the condition never matches",
+    "help": [
+      "did you mean `display`?"
+    ]
+  },
+  {
+    "code": "KRN1306",
+    "name": "unknown-media-feature",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 336,
+      "end": 371
+    },
+    "message": "`gird` is not a value of `display`, so the condition never matches",
+    "help": [
+      "did you mean `grid`?"
+    ]
+  },
+  {
+    "code": "KRN1306",
+    "name": "unknown-media-feature",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 386,
+      "end": 425
+    },
+    "message": "`selctor` is not a supports function, so the condition never matches",
+    "help": [
+      "did you mean `selector`?"
+    ]
+  },
+  {
+    "code": "KRN1306",
+    "name": "unknown-media-feature",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 442,
+      "end": 470
+    },
+    "message": "`heigth` is not a CSS property, so the condition never matches",
+    "help": [
+      "did you mean `height`?"
+    ]
+  },
+  {
+    "code": "KRN1306",
+    "name": "unknown-media-feature",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 554,
+      "end": 625
+    },
+    "message": "`backdrop-filtre` is not a CSS property, so the condition never matches",
+    "help": [
+      "did you mean `backdrop-filter`?"
+    ]
+  },
+  {
+    "code": "KRN1306",
+    "name": "unknown-media-feature",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 641,
+      "end": 706
+    },
+    "message": "`font-tec` is not a supports function, so the condition never matches",
+    "help": [
+      "did you mean `font-tech`?"
+    ]
+  },
+  {
+    "code": "KRN1306",
+    "name": "unknown-media-feature",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 740,
+      "end": 857
+    },
+    "message": "`animation-timline` is not a CSS property, so the condition never matches",
+    "help": [
+      "did you mean `animation-timeline`?"
+    ]
+  }
+]

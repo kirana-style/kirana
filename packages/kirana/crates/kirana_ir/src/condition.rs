@@ -4,6 +4,7 @@ use std::cmp::Ordering;
 use std::fmt;
 
 use kirana_css_data::media::{FeatureMiss, misspelt_feature};
+use kirana_css_data::supports::{misspelt_declaration, misspelt_function};
 use kirana_css_data::{is_pseudo_class, nearest_pseudo_class, pseudo_class_rank};
 
 /// How a relation reader is placed relative to the anchor.
@@ -237,18 +238,20 @@ fn is_feature_name(text: &str) -> bool {
         && text.chars().all(|character| character.is_ascii_alphanumeric() || character == '-')
 }
 
-/// The features of a `@media` or `@container` condition key the browser would not know, each with
-/// the name or keyword it was most likely meant to be ([`misspelt_feature`]): `(widht >= 40rem)`,
-/// `(hover: hovr)`. A browser reads an unknown feature as false, so the query never matches. The key
-/// is read as written, before [`query_form`] turns `min-widht` into a range of `widht`. Only a group
-/// holding no other is a feature; a function's arguments (`style(--x: 1)`,
-/// `scroll-state(stuck: top)`) are not looked at, and nor is any other key.
+/// The features of a `@media`, `@container` or `@supports` condition key the browser would not know,
+/// each with the name or keyword it was most likely meant to be ([`misspelt_feature`], and for
+/// `@supports` [`misspelt_declaration`] and [`misspelt_function`]): `(widht >= 40rem)`,
+/// `(hover: hovr)`, `(dispaly: grid)`. A browser reads an unknown feature as false, so the query never
+/// matches. The key is read as written, before [`query_form`] turns `min-widht` into a range of
+/// `widht`. Only a group holding no other is a media or container feature; a function's arguments
+/// (`style(--x: 1)`, `scroll-state(stuck: top)`, `selector(:has(a))`) are not looked at, and nor is
+/// any other key.
 pub fn misspelt_features(key: &str) -> Vec<FeatureMiss> {
     let key = key.trim();
     let (query, container) = match (key.strip_prefix("@media"), key.strip_prefix("@container")) {
         (Some(query), _) => (query, false),
         (_, Some(query)) => (query, true),
-        _ => return Vec::new(),
+        _ => return key.strip_prefix("@supports").map(misspelt_supports).unwrap_or_default(),
     };
     let bytes = query.as_bytes();
     let mut misses = Vec::new();
@@ -268,6 +271,47 @@ pub fn misspelt_features(key: &str) -> Vec<FeatureMiss> {
         at = close + 1;
     }
     misses
+}
+
+/// The features of a `@supports` condition the browser would not know, each with the name it was most
+/// likely meant to be: a declaration's property or keyword (`(dispaly: grid)`, `(display: gird)`,
+/// [`misspelt_declaration`]) and a function's name (`selctor(:has(a))`, [`misspelt_function`]). A
+/// group written `name: value` is a declaration; any other group is a condition of its own (`(not
+/// (a: b))`, `((a: b) or (c: d))`), read the same way, so `not`, `and` and `or` nest as written. A
+/// function's arguments are never looked at, and what is not one of these is left alone.
+fn misspelt_supports(condition: &str) -> Vec<FeatureMiss> {
+    let bytes = condition.as_bytes();
+    let mut misses = Vec::new();
+    let mut at = 0;
+    while let Some(offset) = condition[at..].find('(') {
+        let open = at + offset;
+        let Some(close) = find_closing(bytes, open, b'(', b')') else { break };
+        let inner = &condition[open + 1..close];
+        let name = condition[..open].rsplit(|c: char| !is_name_character(c)).next().unwrap_or_default();
+        if !name.is_empty() {
+            misses.extend(misspelt_function(name));
+        } else if let Some((property, value)) = declaration_parts(inner) {
+            misses.extend(misspelt_declaration(property, value));
+        } else {
+            misses.extend(misspelt_supports(inner));
+        }
+        at = close + 1;
+    }
+    misses
+}
+
+/// A character of a name: a property's, a function's or a keyword's.
+fn is_name_character(character: char) -> bool {
+    character.is_ascii_alphanumeric() || character == '-' || character == '_'
+}
+
+/// A supports declaration's property and value, `(display: grid)`: the group's text up to its first
+/// colon is one name. `None` for a group that holds a condition, whose text before any colon is not
+/// (`not (a: b)`, `selector(a:hover)`).
+fn declaration_parts(group: &str) -> Option<(&str, &str)> {
+    let (property, value) = group.split_once(':')?;
+    let property = property.trim();
+    (!property.is_empty() && property.chars().all(is_name_character)).then_some((property, value))
 }
 
 /// A feature's name, and its value when written `name: value`: `(hover)`, `(hover: none)`,

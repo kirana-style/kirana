@@ -591,22 +591,30 @@ impl<'a> Evaluator<'_, 'a, '_> {
         self.report(Code::ObsoleteProperty, span, format!("{name} is obsolete, replaced by {written}"), Some(&help));
     }
 
-    /// `unknown-media-feature` for each feature of a `@media` or `@container` condition key the
-    /// browser would not know, or keyword its feature does not take, when one it knows is an edit or
-    /// two away ([`kirana_ir::misspelt_features`]): the browser reads it as false, so the query never
-    /// matches. A warning, since the feature may be newer than the table; the rule is still written.
+    /// `unknown-media-feature` for each feature of a `@media`, `@container` or `@supports` condition
+    /// key the browser would not know, or keyword its feature does not take, when one it knows is an
+    /// edit or two away ([`kirana_ir::misspelt_features`]): the browser reads it as false, so the
+    /// query never matches. A warning, since the feature may be newer than the data; the rule is
+    /// still written.
     pub(crate) fn check_features(&self, key: &str, span: (u32, u32)) {
-        let kind = if key.trim_start().starts_with("@container") { "container" } else { "media" };
+        let key = key.trim_start();
+        let (kind, query) = if key.starts_with("@container") {
+            ("container", "query")
+        } else if key.starts_with("@supports") {
+            ("supports", "condition")
+        } else {
+            ("media", "query")
+        };
         for miss in kirana_ir::misspelt_features(key) {
-            let (message, meant) = match miss {
-                FeatureMiss::Name { written, meant } => {
-                    (format!("`{written}` is not a {kind} feature, so the query never matches"), meant)
-                }
-                FeatureMiss::Value { feature, written, meant } => {
-                    (format!("`{written}` is not a value of `{feature}`, so the query never matches"), meant)
-                }
+            let (written, meant, what) = match miss {
+                FeatureMiss::Name { written, meant } => (written, meant, format!("a {kind} feature")),
+                FeatureMiss::Value { feature, written, meant } => (written, meant, format!("a value of `{feature}`")),
+                FeatureMiss::Property { written, meant } => (written, meant, "a CSS property".to_owned()),
+                FeatureMiss::Function { written, meant } => (written, meant, format!("a {kind} function")),
             };
-            self.report(Code::UnknownMediaFeature, span, message, Some(&kirana_shared::did_you_mean(meant)));
+            let message = format!("`{written}` is not {what}, so the {query} never matches");
+            let help = kirana_shared::did_you_mean(meant);
+            self.report(Code::UnknownMediaFeature, span, message, Some(&help));
         }
     }
 

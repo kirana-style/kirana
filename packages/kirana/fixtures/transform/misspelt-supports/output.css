@@ -1,0 +1,82 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.tokens {
+  .kwOhBo {
+    view-transition-class: kwOhBo;
+  }
+  ::view-transition-old(*.kwOhBo) {
+    animation-duration: 150ms;
+  }
+  @supports (animation-timline: scroll()) {
+    ::view-transition-old(*.kwOhBo) {
+      animation-duration: 0s;
+    }
+  }
+}
+@layer kirana.atoms {
+  @supports (-webkit-touch-callout: none) {
+    .k5-xjvQ_8bbU {
+      margin: 2px;
+    }
+  }
+  @supports selector(:has(> img:hovr)) {
+    .k0-JF2T_pq3K {
+      padding: 3px;
+    }
+  }
+  @supports (display: gird) {
+    .kJ-JmJP_iExv {
+      gap: 1rem;
+    }
+  }
+  @supports (--accnt: gird) {
+    .kaG-S2hn_eK8R {
+      width: 1px;
+    }
+  }
+  @supports (brand-new-property: auto) {
+    .k88-tRwq_ufrO {
+      opacity: 0.5;
+    }
+  }
+  @supports (dispaly: grid) {
+    .k5P-g4DR_fqMV {
+      display: grid;
+    }
+  }
+  @supports (display: grid) and (not (backdrop-filtre: blur(1px))) {
+    .k88-6oHh_ufrO {
+      opacity: 0.5;
+    }
+  }
+  @supports (display: grid) and (not (display: inline-grid)) {
+    .k5P-20zx_fqMV {
+      display: grid;
+    }
+  }
+  @supports (height: 100dvh) {
+    .k6W-Shsi_NyFX {
+      height: 100dvh;
+    }
+  }
+  @supports (heigth: 100dvh) {
+    .k6W-XlB7_NyFX {
+      height: 100dvh;
+    }
+  }
+  @supports font-tec(color-COLRv1) or (font-format(woff2)) {
+    .kK-QtZe_kbjD {
+      row-gap: 2px;
+    }
+  }
+  @supports font-tech(color-COLRv1) and at-rule(@position-try) {
+    .kK-dtGG_vqnf {
+      row-gap: 4px;
+    }
+  }
+  @supports selctor(:has(> img)) {
+    .kaG-LiJm_odPr {
+      width: 50%;
+    }
+  }
+}
