@@ -7,6 +7,7 @@ import {
   ɵINJECTOR_SCOPE as INJECTOR_SCOPE,
   ɵgetDirectiveDef as getDirectiveDef,
 } from "@angular/core"
+import { kClassName } from "@kirana-style/core/internal"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import {
@@ -76,6 +77,23 @@ describe("D-068 [sx] for Angular", () => {
     expect([...classes]).toEqual(["own"])
     expect(styles.size).toBe(0)
     expect(runtimeFor("k")).toBe(runtimeFor("k"))
+  })
+
+  it("merges the default prefix with the instance compiled modules import (D-083)", () => {
+    // An Angular project has no JSX, so its compiled modules import `kClassName`.
+    expect(runtimeFor("k")).toBe(kClassName)
+    expect(runtimeFor("q")).not.toBe(kClassName)
+    expect(runtimeFor("q")).toBe(runtimeFor("q"))
+    const merge = vi.spyOn(kClassName, "sx")
+    try {
+      applySx(renderer().fake, {}, EMPTY, "k50_aaaa", "k")
+      partSx("k50_aaaa", undefined)
+      expect(merge).toHaveBeenCalledTimes(2)
+      applySx(renderer().fake, {}, EMPTY, "q50_aaaa", "q")
+      expect(merge).toHaveBeenCalledTimes(2)
+    } finally {
+      merge.mockRestore()
+    }
   })
 
   it("is a standalone directive Angular can compile, with `sx` as its input", () => {

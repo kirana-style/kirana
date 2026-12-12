@@ -5,7 +5,7 @@
  * element's own `class` and `style` stay.
  */
 import type { Sx } from "@kirana-style/core"
-import { runtime } from "@kirana-style/core/internal"
+import { kClassName, runtime } from "@kirana-style/core/internal"
 import type { Handle } from "@kirana-style/core/internal"
 
 /**
@@ -33,13 +33,20 @@ export type Applied = { classes: Set<string>; styles: Set<string> }
 /** `RendererStyleFlags2.DashCase`: the name is a custom property, set as written. */
 const DASH_CASE = 2
 
-const runtimes = new Map<string, ReturnType<typeof runtime>>()
+/**
+ * The default prefix's is the instance the app's compiled modules import (D-083): an Angular project
+ * has no JSX, so they take React's `className`, and the page holds one instance and one merge cache.
+ * The attribute only names the key `sx()` returns the classes under.
+ */
+const runtimes = new Map<string, ReturnType<typeof runtime>>([
+  ["k", kClassName],
+])
 
-/** One runtime per class-name prefix, as each compiled module creates one. */
+/** One runtime per class-name prefix, each writing the classes under `className`. */
 export function runtimeFor(prefix: string): ReturnType<typeof runtime> {
   let created = runtimes.get(prefix)
   if (!created) {
-    created = runtime(prefix, "class")
+    created = runtime(prefix, "className")
     runtimes.set(prefix, created)
   }
   return created
@@ -56,7 +63,7 @@ export function partSx(
   prefix = "k"
 ): { class: string; style: Record<string, string> } {
   const props = runtimeFor(prefix).sx([own, sx] as Handle[], [], [])
-  return { class: props.class ?? "", style: props.style ?? {} }
+  return { class: props.className ?? "", style: props.style ?? {} }
 }
 
 /** Applies `value` (a handle, or an array of handles and falsy guards); returns what is applied now. */
@@ -69,7 +76,7 @@ export function applySx(
 ): Applied {
   const handles = (Array.isArray(value) ? value : [value]) as Handle[]
   const props = runtimeFor(prefix).sx(handles, [], [])
-  const classes = new Set((props.class ?? "").split(" ").filter(Boolean))
+  const classes = new Set((props.className ?? "").split(" ").filter(Boolean))
   const styles = props.style ?? {}
   for (const name of previous.classes)
     if (!classes.has(name)) renderer.removeClass(element, name)

@@ -28,8 +28,10 @@ framework Kirana already supported:
 
 - **The directive** (`src/fesm2022/directive.ts`): `SxDirective`, standalone, selector `[sx]`, input
   `sx: Sx | Handle` (the CLI type-checks the compiled copy, where a handle is a class string). On each
-  change it calls `applySx` (`src/sx.ts`), which merges with `runtime(prefix, "class")` from
-  `@kirana-style/core/internal` and diffs against what it applied last: `Renderer2.addClass`/`removeClass`
+  change it calls `applySx` (`src/sx.ts`), which merges with the runtime from
+  `@kirana-style/core/internal` (for the default prefix `kClassName`, the instance the project's
+  compiled modules import, since Angular has no JSX; for another, `runtime(prefix, "className")`, one
+  per prefix; D-083) and diffs against what it applied last: `Renderer2.addClass`/`removeClass`
   for classes and `setStyle`/`removeStyle` with the dash-case flag for bridged custom properties. The
   element's own `class` and `style` are never touched. `KIRANA_PREFIX` (root-provided, `"k"`) and
   `provideKirana({ prefix })` carry `names.prefix`.

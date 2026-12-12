@@ -10138,8 +10138,9 @@ the same rule, so an imported preset costs nothing until it is used.
 - Class strings in your JavaScript.
 - The private runtime (under 1.1 kB, gzipped) **only** in modules that merge at
   runtime or bridge a value. Every such module of a build shares one copy of it,
-  with one cache; the part that resolves a recipe's options at runtime comes in
-  only with a module that does that.
+  with one cache, and so do Angular's `[sx]` directive and Ember's `sx` helper;
+  the part that resolves a recipe's options at runtime comes in only with a
+  module that does that.
 
 There is no style engine, no CSS-in-JS injection, and no rule generation at
 runtime.
