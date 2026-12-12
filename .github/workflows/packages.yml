@@ -178,7 +178,10 @@ jobs:
           name: kirana-packages
           path: packages/kirana/dist-packages/*.tgz
           if-no-files-found: error
-          retention-days: 3
+          # Called by release.yml, the publishing jobs download these after the `release`
+          # environment's approval, which GitHub waits up to 30 days for: kept a day past that, as
+          # the matrix runs between the upload and the wait. Three days on every other run.
+          retention-days: ${{ github.workflow != 'packages' && 31 || 3 }}
 
   # The installation matrix: vite-react, because it isolates the package manager (and angular-cli
   # under Plug'n'Play). Installs, builds, checks the stylesheet, then reads a probe's computed style
@@ -577,10 +580,10 @@ jobs:
 
       - name: vite-react with ${{ matrix.pm }}
         run: >-
-          docker run --rm -v "$PWD:/repo" -w /repo node:24-alpine sh -euc "
+          docker run --rm -v "$PWD:/repo" -w /repo node:24.24.0-alpine3.25 sh -euc "
           apk add --no-cache bash libstdc++ libgcc;
           corepack enable; corepack prepare pnpm@12 --activate;
-          npm install --global bun;
+          npm install --global bun@1.4.3;
           node packages/kirana/examples/run.ts vite-react --pm ${{ matrix.pm }} --no-browser"
 
   # Debian 12 (glibc 2.36): the gnu platform packages on a glibc older than the runner's. The engines
@@ -608,8 +611,8 @@ jobs:
 
       - name: vite-react with npm
         run: >-
-          docker run --rm -v "$PWD:/repo" -w /repo node:24-bookworm-slim bash -euc "
-          npm install --global bun;
+          docker run --rm -v "$PWD:/repo" -w /repo node:24.24.0-bookworm-slim bash -euc "
+          npm install --global bun@1.4.3;
           node packages/kirana/examples/run.ts vite-react --pm npm --no-browser"
 
   # The one check branch protection requires from this workflow. A skipped matrix job reports a

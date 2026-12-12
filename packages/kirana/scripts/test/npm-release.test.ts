@@ -9,7 +9,9 @@ import {
   exchangeRequest,
   finalTag,
   identityRequest,
+  integrity,
   later,
+  listedFaults,
   listedTarball,
   maxAgeOf,
   publishArgs,
@@ -225,6 +227,9 @@ describe("uploads", () => {
     expect(later("0.5.0-rc.10", "0.5.0-rc.2")).toBe(true)
     expect(later("0.5.0-rc.1", "0.5.0")).toBe(false)
     expect(later("0.5.0", "0.5.0")).toBe(false)
+    // A missing part counts as 0.
+    expect(later("0.5", "0.5.0")).toBe(false)
+    expect(later("0.5.1", "0.5")).toBe(true)
   })
 })
 
@@ -255,5 +260,57 @@ describe("what the registry serves", () => {
     expect(publishedTime(metadata, "0.4.2")).toBeUndefined()
     expect(publishedTime(metadata, "0.5.0")).toBeUndefined()
     expect(publishedTime({}, "0.4.1")).toBeUndefined()
+  })
+})
+
+describe("what verify requires of a published version", () => {
+  // `printf 'kirana' | openssl dgst -sha512 -binary | base64`
+  const built =
+    "sha512-Fp/EQMovAtaBgzTl9dn6PvmdzazLkUoWo4wmfXFsOFTW0udc7WulbxBjW7kun16OTsTcBWoQ/Iu06Jp23K8mdA=="
+  const listing = (dist: object) => ({ versions: { "0.5.0": { dist } } })
+  const provenance = {
+    attestations: {
+      url: "https://registry.npmjs.org/-/npm/v1/attestations/@kirana-style%2fcore@0.5.0",
+      provenance: { predicateType: "https://slsa.dev/provenance/v1" },
+    },
+  }
+
+  it("writes a tarball's integrity as npm does", () => {
+    expect(integrity(new TextEncoder().encode("kirana"))).toBe(built)
+  })
+
+  it("requires the provenance attestation of a trusted publisher", () => {
+    expect(listedFaults(listing(provenance), "0.5.0")).toBeUndefined()
+    expect(listedFaults(listing({ integrity: built }), "0.5.0")).toBe(
+      "it has no provenance attestation"
+    )
+    expect(listedFaults(listing(provenance), "0.5.1")).toBe(
+      "it has no provenance attestation"
+    )
+  })
+
+  it("requires the tarball built, when this run published it", () => {
+    expect(
+      listedFaults(listing({ ...provenance, integrity: built }), "0.5.0", built)
+    ).toBeUndefined()
+    expect(
+      listedFaults(
+        listing({ ...provenance, integrity: "sha512-other" }),
+        "0.5.0",
+        built
+      )
+    ).toBe(`its tarball (sha512-other) is not the one built (${built})`)
+    expect(listedFaults(listing(provenance), "0.5.0", built)).toBe(
+      `its tarball (no integrity) is not the one built (${built})`
+    )
+    expect(listedFaults(listing(provenance), "0.5.0", null)).toBe(
+      "no tarball built for it was found"
+    )
+  })
+
+  it("names every fault at once", () => {
+    expect(listedFaults(undefined, "0.5.0", null)).toBe(
+      "it has no provenance attestation; no tarball built for it was found"
+    )
   })
 })

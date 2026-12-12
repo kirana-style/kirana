@@ -1,8 +1,11 @@
 /**
  * What the npm release (`publish-npm.ts`) decides, apart from the requests it sends, so each
  * decision is tested on its own (`test/npm-release.test.ts`): the dependency levels, how long a
- * level waits, the token exchange it asks npm before any upload, and when an upload is tried again.
+ * level waits, the token exchange it asks npm before any upload, and when an upload is tried again;
+ * and what `verify-release.ts` requires of a published version.
  */
+import { createHash } from "node:crypto"
+
 import { RETRY_DELAYS, transientNpmError } from "./registry-retry.ts"
 
 export const REGISTRY = "https://registry.npmjs.org"
@@ -211,6 +214,46 @@ export function listedTarball(
     listing as { versions?: Record<string, { dist?: { tarball?: string } }> }
   )?.versions
   return versions?.[version]?.dist?.tarball
+}
+
+/** A tarball's integrity as npm writes it in `dist.integrity`: the SHA-512 of its bytes. */
+export function integrity(bytes: Uint8Array): string {
+  return `sha512-${createHash("sha512").update(bytes).digest("base64")}`
+}
+
+/**
+ * What is wrong with a version an edge lists, or `undefined`. Every version this workflow publishes
+ * carries a provenance attestation, which npm adds to a trusted publisher's upload. Given `built`,
+ * the integrity of the tarball this run built and published, the registry must hold that tarball;
+ * `null` when the run published the package but no tarball was found for it.
+ */
+export function listedFaults(
+  listing: unknown,
+  version: string,
+  built?: string | null
+): string | undefined {
+  const dist = (
+    listing as {
+      versions?: Record<
+        string,
+        {
+          dist?: {
+            integrity?: string
+            attestations?: { provenance?: unknown }
+          }
+        }
+      >
+    }
+  )?.versions?.[version]?.dist
+  const faults: string[] = []
+  if (!dist?.attestations?.provenance)
+    faults.push("it has no provenance attestation")
+  if (built === null) faults.push("no tarball built for it was found")
+  else if (built !== undefined && dist?.integrity !== built)
+    faults.push(
+      `its tarball (${dist?.integrity ?? "no integrity"}) is not the one built (${built})`
+    )
+  return faults.length > 0 ? faults.join("; ") : undefined
 }
 
 /** The registry's date for a version, from a package's full metadata (`time`), in ms. */
