@@ -40,6 +40,11 @@ updates:
       - dependency-name: "rolldown"
       # The parity test runs Oxlint itself; it stays at the version Vite+ bundles.
       - dependency-name: "oxlint"
+      # The type checker Vite+ runs: `vite-plus` and its core depend on one exact version, so a newer
+      # one in the catalog installs a second copy beside theirs, and the packages' declarations
+      # would be written by another version than the one that checked them. It moves with
+      # `vite-plus`.
+      - dependency-name: "tsrs"
       # The WASI engine (KRN-INT-006) is linked against emnapi and loaded by @napi-rs/wasm-runtime,
       # whose peer range on emnapi 2 names one prerelease; an install that mixes two prereleases
       # cannot load the engine ("this.bridge.setLastError is not a function"). All five move
