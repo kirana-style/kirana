@@ -82,7 +82,7 @@ jobs:
 
       # A token other than GITHUB_TOKEN, so the Release PR's commits start CI like any other PR's.
       - id: release
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        uses: googleapis/release-please-action@21a2b05a5faf3c5fea4996318c611f7d506ce848 # v5.0.1
         with:
           token: ${{ secrets.RELEASE_TOKEN }}
           config-file: release-please-config.json
@@ -301,7 +301,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: "4.0"
 
