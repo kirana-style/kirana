@@ -240,18 +240,18 @@ leave the stylesheet. Reads (emit, hover, analyze) borrow the registry without c
 **KRN-CMP-006** — Names MUST be deterministic, path-independent and fixed-width (D-037). With the default
 prefix `k`, development and production use the same names:
 
-| Output             | Name                                                                                                    | Example        |
-| ------------------ | ------------------------------------------------------------------------------------------------------- | -------------- |
-| Atom class         | `k` + property code + `-` target (3, if not the element) + `-` conditions (4, if any) + `_` + value (3) | `k50-KFHz_0yl` |
-| Entry tombstone    | the atom class without its value: removes one entry in a runtime merge                                  | `k50-KFHz_`    |
-| Property tombstone | `k` + property code + target + `*_`: removes every entry of the property                                | `k50*_`        |
-| Unfold             | `k` + shorthand code + `/` + kept longhand codes joined by `.` + target + `-` conditions or `*` + `_`   | `k0/1.2.3*_`   |
-| Bridged variable   | `--k` + conflict-key segment                                                                            | `--k50-KFHz`   |
-| Variable token     | `--kv` + hash (5) of package, namespace and key                                                         | `--kvHHzaz`    |
-| Relation marker    | `kr` + hash (5) of package and relation name                                                            | `krAbc12`      |
-| Theme              | `kt` + hash (5) of package and overrides                                                                | `ktJrGI3`      |
-| Keyframes          | `kf` + hash (5) of package and frames                                                                   | `kfPvE9N`      |
-| Mode marker        | `km-` + mode                                                                                            | `km-dark`      |
+| Output             | Name                                                                                                    | Example                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Atom class         | `k` + property code + `-` target (3, if not the element) + `-` conditions (4, if any) + `_` + value (4) | `k50-KFHz_D9ur`           |
+| Entry tombstone    | the atom class without its value: removes one entry in a runtime merge                                  | `k50-KFHz_`               |
+| Property tombstone | `k` + property code + target + `*_`: removes every entry of the property                                | `k50*_`                   |
+| Unfold             | `k` + shorthand code + `/` + kept longhand codes joined by `.` + target + `-` conditions or `*` + `_`   | `k0/1.2.3*_`              |
+| Bridged variable   | `--k` + conflict-key segment                                                                            | `--k50-KFHz`              |
+| Variable token     | `--kv` + hash (4) of package, namespace and key; in a dense build a code (1–2)                          | `--kvD9ur`, dense `--kv0` |
+| Relation marker    | `kr` + hash (4) of package and relation name; in a dense build a code (1–2)                             | `krNMqW`, dense `kr0`     |
+| Theme              | `kt` + hash (4) of package and overrides; in a dense build a code (1–2)                                 | `ktqFjY`, dense `kt0`     |
+| Keyframes          | `kf` + hash (4) of package and frames; in a dense build a code (1–2)                                    | `kfA2b9`, dense `kf0`     |
+| Mode marker        | `km-` + mode                                                                                            | `km-dark`                 |
 
 - The property code is the base-62 index of the property in the table generated from `mdn-data`. The
   31 box families come first — each shorthand followed by its longhands, four-longhand families in
@@ -280,13 +280,18 @@ prefix `k`, development and production use the same names:
   characters, assigned from the whole build in order of use (ties in the order the stylesheet writes
   them) and kept for the session: condition codes from one space, value codes from one space per
   property family (the properties an unfold can carry a value segment between, D-045), so most
-  value codes in an application are one character. The property
-  code and the target stay, so merging is unchanged. Transforms write a `^~` mark before each name, so
+  value codes in an application are one character. The target stays, and so does the property
+  code of a known property, so merging is unchanged; a custom property's five-character code
+  becomes a code of three characters from a space of its own, so the runtime's box-family test,
+  which reads a code of one or two, never meets it, unless it starts with a definition's kind
+  letter (`v`, `p`, `f`, `c`, `r`, `t`): written bare, it would read as that definition, so it keeps
+  its hash. Transforms write a `^~` mark before each name, so
   only those are renamed; renaming runs in the host's `renderChunk`. A build that writes source maps
   renames from the engine's edits, so the map follows them; one that writes none has the engine
   rename the chunk in one pass.
-  - **Definitions.** Variable tokens, position-try fallbacks, keyframes and counter styles get
-    codes too (`--kv0`, `kf0`, one numbering per kind), before any chunk is renamed: those the
+  - **Definitions.** Variable tokens, position-try fallbacks, keyframes, counter styles, relation
+    markers and theme classes get codes too (`--kv0`, `kf0`, `kr0`, one numbering per kind), before
+    any chunk is renamed: those the
     stylesheet names and those the modules' code names, marked as class names are, the most used
     first (ties in the order the stylesheet writes them, then the modules' by path). A chunk renames
     every definition that has a code wherever it names it, and so does the finished stylesheet,
@@ -296,7 +301,8 @@ prefix `k`, development and production use the same names:
     build if not; one whose plugin chose its name keeps it. A token declared `runtime: true`,
     which code the compiler never sees reads, keeps its name, and so does a definition once a chunk
     or a finished stylesheet has written it in full, so nothing written earlier needs renaming.
-    Relation markers, themes and view transitions are classes on elements and keep their names.
+    A relation's object names its anchor marked, as a class string does. View transitions keep
+    their names.
 
 ## Source rewrite
 
@@ -313,7 +319,9 @@ every other module it MUST return "unchanged" so the host keeps the original byt
    `{` would open a block, after `=>` or at the start of a statement; at the start of a statement in a
    list it also opens with `;`, so the parenthesis does not call the statement before;
 3. removes Kirana authoring imports whose uses were all erased, and adds `@kirana-style/core/internal`
-   imports only for runtime functions the module still uses. It also removes an import every read of
+   imports only for runtime functions the module still uses: for the default prefix, the instance of the
+   class attribute every module shares (`kClassName` or `kClass`), for another a `runtime(prefix,
+   attribute)` call of its own, and `recipe` only when it resolves a recipe at runtime (D-083). It also removes an import every read of
    whose bindings it folded away, when the module it names can go unloaded (D-118): loading it and
    what it loads does nothing but declare values (a call or `new` its author marked
    `/* @__PURE__ */` among them, when its callee and arguments do not act), and compiling each adds

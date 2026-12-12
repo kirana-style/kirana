@@ -377,9 +377,13 @@ describe("KRN-INT-002 production build", () => {
 
   it("gives the client and the server bundle the same dense names (D-084)", async () => {
     const root = app()
+    // A relation's marker, a theme's class and a custom property's key take codes too.
     const shared = [
-      'import { css } from "@kirana-style/core"',
-      'export const card = css({ display: "grid", color: { base: "red", ":hover": "blue" }, padding: "1rem" })',
+      'import { css, defineTheme, defineTokens, relation } from "@kirana-style/core"',
+      'const group = relation("group")',
+      'const tone = defineTokens("tone", { ink: "red" }, { variable: true })',
+      'const dark = defineTheme(tone, { ink: "blue" })',
+      'export const card = [dark, css(group.anchor, { display: "grid", color: { base: "red", ":hover": "blue" }, padding: "1rem", "--gap": "2px" }), css({ opacity: { [group.within(":hover")]: 0.5 } })]',
       "",
     ].join("\n")
     writeFileSync(path.join(root, "src/card.ts"), shared)
@@ -431,6 +435,13 @@ describe("KRN-INT-002 production build", () => {
     expect(fromServer).toEqual(fromClient)
     for (const atom of fromServer) expect(css).toContain("." + atom)
     expect(css).not.toMatch(/_[0-9A-Za-z]{4}\b/)
+    const markers = (code: string) =>
+      [...code.matchAll(/\bk[rt][0-9A-Za-z]{1,2}\b/g)].map(([name]) => name)
+    expect(new Set(markers(chunk(server)))).toEqual(new Set(["kr0", "kt0"]))
+    expect(markers(chunk(client))).toEqual(markers(chunk(server)))
+    for (const name of markers(chunk(server))) expect(css).toContain("." + name)
+    expect(fromServer.some((atom) => /^k[0-9A-Za-z]{3}_/.test(atom))).toBe(true)
+    expect(css).not.toMatch(/\.k(?:[rt][0-9A-Za-z]{4}|[0-9A-Za-z]{5}[-_])/)
   })
 
   it("names tokens by one short code in the client, the server and every stylesheet (D-084)", async () => {

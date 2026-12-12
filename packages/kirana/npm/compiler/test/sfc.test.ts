@@ -108,7 +108,9 @@ describe("KRN-INT-004 Vue", () => {
       `<script setup lang="ts">\n${SCRIPT}</script>\n<template>\n  <div class="own" :sx="[card, on && card]"><p v-if="on" v-bind:sx='card["x"]' title="t">t</p><i sx="static" /></div>\n</template>\n`
     )
     expect(result.code).toContain('const card = "k0_HV2H"')
-    expect(result.code).toContain('__kirana_runtime_sfc("k", "class")')
+    expect(result.code).toContain(
+      'import { kClass as __kirana_sfc } from "@kirana-style/core/internal";'
+    )
     expect(result.code).toContain(
       'class="own" v-bind="__kirana_sfc.sx([[card, on && card]])"'
     )
@@ -169,7 +171,7 @@ describe("KRN-INT-004 Vue", () => {
       `<script lang="ts">\nexport default {}\n</script>\n<template><p :sx="x"></p></template>\n`
     )
     expect(withScript.result.code).toMatch(
-      /<script setup lang="ts">\n\nimport \{ runtime/
+      /<script setup lang="ts">\n\nimport \{ kClass as __kirana_sfc/
     )
     const bare = await compile(
       "B.vue",
@@ -292,13 +294,13 @@ describe("KRN-INT-004 Svelte", () => {
 
   it("adds an instance script when there is none, and fills an empty one", async () => {
     const { result } = await compile("A.svelte", "<p sx={x}>t</p>\n")
-    expect(result.code).toMatch(/^<script>\n\nimport \{ runtime/)
+    expect(result.code).toMatch(/^<script>\n\nimport \{ kClass as __kirana_sfc/)
     const empty = await compile(
       "B.svelte",
       "<script></script>\n<p sx={x}>t</p>\n"
     )
     expect(empty.result.code).toMatch(
-      /^<script>\nimport \{ runtime[\s\S]*<\/script>\n<p \{\.\.\./
+      /^<script>\nimport \{ kClass as __kirana_sfc[\s\S]*<\/script>\n<p \{\.\.\./
     )
   })
 
@@ -412,7 +414,7 @@ describe("KRN-INT-004 Astro", () => {
       "Card.astro",
       `---\n${SCRIPT}---\n<div class="own" style={s} sx={[card]}>{on && <p sx={card} hidden>t</p>}<i sx={} /><b class sx={card} /></div>\n`
     )
-    expect(result.code).toMatch(/^---\nimport \{ runtime/)
+    expect(result.code).toMatch(/^---\nimport \{ kClass as __kirana_sfc/)
     expect(result.code).toContain('const card = "k0_HV2H"')
     expect(result.code).toContain(
       '{...__kirana_attrs([[card]], ["own"], [(s)])}'
@@ -477,7 +479,7 @@ describe("KRN-INT-004 Astro", () => {
   it("adds a frontmatter when there is none", async () => {
     const { result } = await compile("A.astro", "<p sx={x}>t</p>\n")
     expect(result.code).toMatch(
-      /^---\n\nimport \{ runtime[\s\S]*---\n<p \{\.\.\./
+      /^---\n\nimport \{ kClass as __kirana_sfc[\s\S]*---\n<p \{\.\.\./
     )
   })
 
@@ -499,7 +501,7 @@ describe("KRN-INT-004 Astro", () => {
       "<b class {...__kirana_attrs([card], [], [])} />"
     )
     const bare = await compile("B.astro", "<p sx={x}>t</p>\n", legacy)
-    expect(bare.result.code).toMatch(/^---\n\nimport \{ runtime/)
+    expect(bare.result.code).toMatch(/^---\n\nimport \{ kClass as __kirana_sfc/)
     const nested = isolated({
       astro: {
         "package.json": '{"name":"astro"}',
@@ -656,7 +658,7 @@ describe("props() and cx() called in a template", () => {
       `<script setup lang="ts">\n${helpers}\n</script>\n<template>\n  <Day :classes="{ booked: styleProps(booked).className, all: cx(booked) }" />\n</template>\n`
     )
     expect(result.code).toContain(
-      'const __kirana_props = __kirana_runtime_sfc("k", "className");'
+      'import { kClassName as __kirana_props } from "@kirana-style/core/internal";'
     )
     expect(result.code).toContain(
       "const styleProps = (...handles) => __kirana_props.sx(handles);"
@@ -700,7 +702,27 @@ describe("props() and cx() called in a template", () => {
       `<script setup lang="ts">\n${helpers}\n</script>\n<template>\n  <i :class="styleProps(booked).class" />\n</template>\n`,
       root
     )
-    expect(result.code).toContain('__kirana_runtime_sfc("k", "class");')
+    expect(result.code).toContain(
+      'import { kClass as __kirana_props } from "@kirana-style/core/internal";'
+    )
+
+    // Another prefix: the component creates its runtimes, as a module with that prefix does.
+    const other = project()
+    writeFileSync(
+      path.join(other, "kirana.config.mjs"),
+      'export default { names: { prefix: "ds" } }\n'
+    )
+    const prefixed = await compile(
+      "Day.vue",
+      `<script setup lang="ts">\n${helpers}\n</script>\n<template>\n  <i :class="styleProps(booked).className" :sx="booked" />\n</template>\n`,
+      other
+    )
+    expect(prefixed.result.code).toContain(
+      'import { runtime as __kirana_sfc_runtime } from "@kirana-style/core/internal";\nconst __kirana_sfc = __kirana_sfc_runtime("ds", "class");'
+    )
+    expect(prefixed.result.code).toContain(
+      'import { runtime as __kirana_props_runtime } from "@kirana-style/core/internal";\nconst __kirana_props = __kirana_props_runtime("ds", "className");'
+    )
 
     // A name only read in the script, a member that shares it, and a template with no script.
     const quiet = await compile(

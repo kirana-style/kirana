@@ -1,7 +1,9 @@
 /**
  * Where the private runtime's 1,100 bytes go (KRN-DYN-005), each part measured by removing it and
- * re-minifying, so the parts do not add up to the whole. The budget is a hard test
- * (`npm/core/test/internal.test.ts`).
+ * re-minifying, so the parts do not add up to the whole. `recipe()` is outside the budget, in its own
+ * file that only a module resolving a recipe at runtime imports (D-083): it is measured by what it
+ * adds when inlined in place of its re-export, as a bundle that uses it does. The budget is a hard
+ * test (`npm/core/test/internal.test.ts`).
  *
  *   bun run budget
  *
@@ -38,9 +40,19 @@ console.log(
   `runtime: ${compile(source).length} B minified, ${whole} B gzip of 1100, ${1100 - whole} to spare\n`
 )
 
+const recipe = readFileSync(new URL("recipe.ts", root), "utf8").replace(
+  /import type .*\n/,
+  ""
+)
+const reexport = 'export { recipe } from "./recipe.ts"\n'
+console.log(
+  source.includes(reexport)
+    ? `${"recipe()".padEnd(16)} ${String(size(source.replace(reexport, recipe)) - whole).padStart(4)} B gzip more, when a module imports it\n`
+    : `${"recipe()".padEnd(16)} (not found — the source moved)\n`
+)
+
 const parts: [string, string | undefined][] = [
-  ["recipe()", between("  const recipe", "\n  return {")],
-  ["the bridge b()", between("  const b = (", "  const recipe")],
+  ["the bridge b()", between("  const b = (", "\n  return {")],
   ["cx() and sx()", between("  const cx = (", "  const b = (")],
   ["the merge core", between("  const add = (", "  const merge = (")],
 ]

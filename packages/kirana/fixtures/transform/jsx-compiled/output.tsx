@@ -1,5 +1,4 @@
-import { runtime as __kirana_runtime } from "@kirana-style/core/internal";
-const __k = /* @__PURE__ */ __kirana_runtime("k", "className");
+import { kClassName as __k } from "@kirana-style/core/internal";
 // JSX compiled before Kirana sees the module, as Remix's asset server and node-tsx hand it over:
 // the automatic runtime's calls, under any local name.
 

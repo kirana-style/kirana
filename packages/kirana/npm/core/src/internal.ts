@@ -10,6 +10,8 @@
 
 import { FOUR, TWO } from "./families.generated.ts"
 
+export { recipe } from "./recipe.ts"
+
 /** A base-62 property code (`0-9a-zA-Z`) for an index, as class names spell them (D-037). */
 const code = (index: number): string =>
   (index > 61 ? code((index / 62) | 0) : "") +
@@ -211,33 +213,13 @@ export function runtime(prefix: string, attribute: string) {
     v: { [variable]: value == null ? "initial" : String(value) },
   })
 
-  /** A recipe resolved at runtime from its compiled table. */
-  const recipe =
-    (table: Recipe) => (options?: Readonly<Record<string, unknown>>) => {
-      const pick = (group: string) => {
-        const value = options?.[group] ?? table.d[group]
-        return value == null ? undefined : String(value)
-      }
-      const slots = (table.s ?? [""]).map((_, index) => {
-        const parts: Handle[] = [table.b[index]]
-        for (const group in table.v) {
-          parts.push(table.v[group]![pick(group)!]?.[index])
-        }
-        for (const [selection, handles] of table.c) {
-          if (
-            Object.keys(selection).every(
-              (group) => pick(group) === selection[group]
-            )
-          ) {
-            parts.push(handles[index])
-          }
-        }
-        return cx(parts)
-      })
-      return table.s
-        ? Object.fromEntries(table.s.map((name, index) => [name, slots[index]]))
-        : slots[0]
-    }
-
-  return { cx, sx, b, recipe }
+  return { cx, sx, b }
 }
+
+/**
+ * The runtime of the default prefix, one per class attribute. A compiled module imports the one its
+ * attribute takes instead of creating its own, so a build carries one instance and one cache
+ * (D-083); a module with another prefix still calls `runtime`.
+ */
+export const kClassName = /* @__PURE__ */ runtime("k", "className")
+export const kClass = /* @__PURE__ */ runtime("k", "class")

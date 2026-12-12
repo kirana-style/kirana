@@ -4,7 +4,7 @@ import { transformSync } from "oxc-transform"
 import { minifySync } from "oxc-minify"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { runtime } from "../src/internal.ts"
+import { kClass, kClassName, recipe, runtime } from "../src/internal.ts"
 
 const k = runtime("k", "className")
 
@@ -131,6 +131,16 @@ describe("KRN-DYN-005 private runtime", () => {
     })
   })
 
+  it("shares one instance per class attribute for the default prefix (D-083)", () => {
+    expect(kClassName.sx(["k3T_aaa k3T_bbb", "x"])).toStrictEqual({
+      className: "k3T_bbb x",
+    })
+    expect(kClass.sx(["k3T_aaa k3T_bbb", "x"])).toStrictEqual({
+      class: "k3T_bbb x",
+    })
+    expect(kClass.cx("k3T_aaa", "k3T_")).toBe("k3T_")
+  })
+
   it("defaults the lists a compiled call leaves out, under the same cache key", () => {
     const fresh = runtime("k", "className")
     const stringify = JSON.stringify
@@ -170,7 +180,7 @@ describe("KRN-DYN-005 private runtime", () => {
   })
 
   it("resolves recipes with defaults, booleans and compound variants", () => {
-    const button = k.recipe({
+    const button = recipe(k, {
       s: null,
       b: ["k4I_aaa"],
       v: {
@@ -183,7 +193,7 @@ describe("KRN-DYN-005 private runtime", () => {
     expect(button()).toBe("k4I_aaa k3T_blu")
     expect(button({ tone: "red", flag: true })).toBe("k4I_aaa k7o_hal k3T_pnk")
     expect(button({ tone: undefined, flag: false })).toBe("k4I_aaa k3T_blu")
-    const card = k.recipe({
+    const card = recipe(k, {
       s: ["root", "title"],
       b: ["k4I_grd", "k7F_600"],
       v: { size: { sm: ["k8n_sm", ""] } },
@@ -237,8 +247,22 @@ describe("KRN-DYN-005 private runtime", () => {
       families
     )
     expect(source).not.toContain("families.generated")
-    const javascript = transformSync("internal.ts", source).code
-    const minified = minifySync("internal.js", javascript).code
-    expect(gzipSync(minified).length).toBeLessThanOrEqual(1100)
+    const size = (text: string) =>
+      gzipSync(
+        minifySync("internal.js", transformSync("internal.ts", text).code).code
+      ).length
+    expect(size(source)).toBeLessThanOrEqual(1100)
+    // `recipe()` comes in only with a module that resolves a recipe at runtime, inlined in place of
+    // its re-export as a bundle that uses it does.
+    const recipeSource = readFileSync(
+      new URL("../src/recipe.ts", import.meta.url),
+      "utf8"
+    ).replace(/import type .*\n/, "")
+    const withRecipe = source.replace(
+      /export \{ recipe \} from "\.\/recipe\.ts"\n/,
+      recipeSource
+    )
+    expect(withRecipe).not.toContain("./recipe.ts")
+    expect(size(withRecipe) - size(source)).toBeLessThanOrEqual(150)
   })
 })

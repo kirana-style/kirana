@@ -99,8 +99,13 @@ describe("KRN-INT-002 Rolldown on its own", () => {
   it("gives a production build dense names, the same in its chunks and its stylesheet (D-084)", async () => {
     const source = [
       'import "@kirana-style/core/stylesheet.css"',
-      'import { css, cx, recipe } from "@kirana-style/core"',
-      "const box = css({",
+      'import { css, cx, defineTheme, defineTokens, recipe, relation } from "@kirana-style/core"',
+      // A relation's marker, a theme's class and a custom property's key take codes too.
+      'const group = relation("group")',
+      'const ink = defineTokens("ink", { main: "red" }, { variable: true })',
+      'export const dark = defineTheme(ink, { main: "blue" })',
+      'export const label = css({ opacity: { [group.within(":hover")]: 0.5 }, "--gap": "2px" })',
+      "const box = css(group.anchor, {",
       '  display: "grid",',
       '  color: { base: "red", ":hover": "blue", "@media (width >= 48rem)": "green" },',
       '  padding: "1rem",',
@@ -144,7 +149,8 @@ describe("KRN-INT-002 Rolldown on its own", () => {
     expect(dense.js.code).not.toMatch(hash)
     expect(dense.css.length).toBeLessThan(hashed.css.length)
     // The same rules in the same order: only names changed.
-    const rules = (css: string) => css.replace(/\.k[^{,:]*/g, ".k")
+    const rules = (css: string) =>
+      css.replace(/\.k[^{,:]*/g, ".k").replace(/--kv[0-9A-Za-z]+/g, "--kv")
     expect(rules(dense.css)).toBe(rules(hashed.css))
     // Every atom a chunk names has its rule.
     const atoms = [
@@ -154,6 +160,19 @@ describe("KRN-INT-002 Rolldown on its own", () => {
     ]
     expect(atoms.length).toBeGreaterThan(5)
     for (const [atom] of atoms) expect(dense.css).toContain("." + atom)
+    const markers = (code: string) =>
+      [...code.matchAll(/\bk[rt][0-9A-Za-z]{1,4}\b/g)].map(([name]) => name)
+    expect(new Set(markers(dense.js.code))).toEqual(new Set(["kr0", "kt0"]))
+    for (const name of markers(dense.js.code))
+      expect(dense.css).toContain("." + name)
+    expect(markers(hashed.js.code).every((name) => name.length === 6)).toBe(
+      true
+    )
+    expect(atoms.some(([atom]) => /^k[0-9A-Za-z]{3}_/.test(atom))).toBe(true)
+    expect(hashed.css).toMatch(/\.k[0-9A-Za-z]{5}_/)
+    expect(dense.css).not.toMatch(
+      /\.k(?:[rt][0-9A-Za-z]{4}|[0-9A-Za-z]{5}[-_])/
+    )
     // The renaming is in the chunk's source map.
     expect(
       dense.js.map?.sources.some((file) => file?.endsWith("main.ts"))
@@ -301,6 +320,53 @@ describe("KRN-INT-002 Rolldown on its own", () => {
           .source
       )
     ).toMatch(/^\["--kv[0-9A-Za-z]{1,2}"\]$/)
+  })
+
+  it("has another file of the bundle follow a relation marker's code, as it does a token's (D-084)", async () => {
+    const root = app()
+    writeFileSync(
+      path.join(root, "src/main.ts"),
+      'import "@kirana-style/core/stylesheet.css"\nimport { css, relation } from "@kirana-style/core"\nconst group = relation("group")\nexport const anchor = css(group.anchor, { display: "grid" })\nexport const reader = css({ opacity: { [group.within()]: 0.5 } })\n'
+    )
+    const [marker] = (await bundle(root, undefined, "hashed"))
+      .filter((file) => file.type === "chunk")
+      .flatMap(
+        (chunk) => (chunk as OutputChunk).code.match(/kr[0-9A-Za-z]{4}/g) ?? []
+      )
+    expect(marker).toBeDefined()
+    // A page another plugin adds, written by hand with the marker's full name.
+    const pages = (file: object) => ({
+      name: "pages",
+      renderStart(this: { emitFile: (file: object) => string }) {
+        this.emitFile({ type: "asset", ...file })
+      },
+    })
+    const build = async (file: object) => {
+      const built = await rolldown({
+        input: path.join(root, "src/main.ts"),
+        cwd: root,
+        logLevel: "silent",
+        plugins: [kirana({ root }), pages(file)],
+      })
+      return (await built.generate({ dir: "dist" })).output
+    }
+    const page = `<div class="${marker}"><p></p></div>`
+    const output = await build({ fileName: "page.html", source: page })
+    const html = String(
+      (output.find((file) => file.fileName === "page.html") as OutputAsset)
+        .source
+    )
+    const css = String(
+      (output.find((file) => file.fileName === "kirana.css") as OutputAsset)
+        .source
+    )
+    expect(html).toBe('<div class="kr0"><p></p></div>')
+    expect(css).toContain(".kr0 ")
+    expect(css).not.toContain(marker)
+    // Named by its content, it cannot follow: the build stops.
+    await expect(build({ name: "page.html", source: page })).rejects.toThrow(
+      /page-[\w-]{8}\.html names definitions/
+    )
   })
 
   it("forgets a token a rebuild no longer names (D-086)", async () => {

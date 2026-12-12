@@ -497,7 +497,7 @@ export function createKirana(
         }
         if (!asset.fileName.endsWith(".css")) {
           context.error(
-            `kirana: ${asset.fileName} names definitions by their full names, which this dense build shortened (D-084), and only a stylesheet's name can follow its content here. Declare a token it reads \`runtime: true\` in defineTokens to keep its name, or build with \`names: "hashed"\`.`
+            `kirana: ${asset.fileName} names definitions by their full names, which this dense build shortened (D-084), and only a stylesheet's name can follow its content here. Declare a token it reads \`runtime: true\` in defineTokens to keep its name, or build with \`names: "hashed"\`, which a relation marker or a theme class it names needs.`
           )
         }
       }

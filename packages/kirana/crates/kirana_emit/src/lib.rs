@@ -88,6 +88,8 @@ impl Writer {
         for value in members.into_iter().rev() {
             self.indent();
             if self.minify {
+                let folded = minify::fold_calc(property, value);
+                let value = folded.as_deref().unwrap_or(value);
                 let _ = write!(self.out, "{property}:{};", minify::compact(value, minify::Kind::Value));
             } else {
                 let _ = writeln!(self.out, "{property}: {value};");

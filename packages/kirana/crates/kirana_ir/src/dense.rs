@@ -3,8 +3,11 @@
 //! for a target segment. Condition codes are one space; value codes are one space per property
 //! family, the properties a runtime unfold can carry a value segment between when it builds a
 //! longhand's name from a shorthand atom's (D-045): which family a property is in, the caller says
-//! (`kirana_cascade::value_family`), since the unfold table is the cascade's. In a chunk only names
-//! after a [`MARK`] are renamed; a stylesheet is renamed unmarked. Codes never change once assigned.
+//! (`kirana_cascade::value_family`), since the unfold table is the cascade's. A custom property's
+//! five-character code becomes a code of three characters, a space of its own: a known property's
+//! code has one or two, which the runtime decodes to find a box family, so the two never meet. In a
+//! chunk only names after a [`MARK`] are renamed; a stylesheet is renamed unmarked. Codes never
+//! change once assigned.
 
 use kirana_shared::{FxHashMap, base62};
 
@@ -24,11 +27,27 @@ fn code(rank: usize) -> Option<String> {
     }
 }
 
+/// How many three-character codes a custom property's code can take.
+const PROPERTY_CAPACITY: usize = 62 * 62 * 62;
+
+/// The three-character code at a rank, or `None` past [`PROPERTY_CAPACITY`].
+fn property_code(rank: usize) -> Option<String> {
+    (rank < PROPERTY_CAPACITY).then(|| base62(rank as u64, 3))
+}
+
 /// Gives `hash` the next code of its space, or leaves it its hash once the space is full.
-fn give(map: &mut FxHashMap<String, String>, hash: &str) {
+fn give(map: &mut FxHashMap<String, String>, hash: &str, code: fn(usize) -> Option<String>) {
     if let Some(code) = code(map.len()) {
         map.insert(hash.to_owned(), code);
     }
+}
+
+/// Whether a property code (a custom property's, five characters) can take a dense code. One that
+/// starts with a definition's kind letter keeps its hash: written bare, `{prefix}{code}` or
+/// `--{prefix}{code}`, it is spelt as that definition would be, and only one of the two may be
+/// renamed there.
+fn codes_property(code: &str) -> bool {
+    code.len() == 5 && !DEFINITIONS.iter().any(|&(_, letter)| code.starts_with(letter))
 }
 
 /// Which hash segment a use counts.
@@ -77,10 +96,18 @@ pub enum Use<'a> {
         family: Family,
         hash: &'a str,
     },
+    /// A custom property's code, the property segment of its classes and bridged variables. One
+    /// that [`codes_property`] refuses is passed over.
+    Property(&'a str),
 }
 
-/// A space a hash is counted in: `None` for the conditions', a family for a value's.
-type SpaceKey = Option<Family>;
+/// A space a hash is counted in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+enum SpaceKey {
+    Condition,
+    Value(Family),
+    Property,
+}
 
 /// The codes of one build.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -88,6 +115,8 @@ pub struct DenseNames {
     conditions: FxHashMap<String, String>,
     /// By family, then hash.
     values: FxHashMap<Family, FxHashMap<String, String>>,
+    /// A custom property's code → its code of three characters.
+    properties: FxHashMap<String, String>,
 }
 
 impl DenseNames {
@@ -97,36 +126,39 @@ impl DenseNames {
     /// order it writes them gets a property's rules with codes in sequence, which compresses better
     /// than codes in the order of their hashes.
     pub fn extend<'a>(&mut self, uses: impl IntoIterator<Item = (Use<'a>, usize)>) {
-        // Each hash's count and where it was first named, by space: `None` is the conditions'.
+        // Each hash's count and where it was first named, by space.
         let mut counts: FxHashMap<(SpaceKey, &str), (usize, usize)> = FxHashMap::default();
         for (seen, (use_, count)) in uses.into_iter().enumerate() {
             let key = match use_ {
-                Use::Condition(hash) => (None, hash),
-                Use::Value { family, hash } => (Some(family), hash),
+                Use::Condition(hash) => (SpaceKey::Condition, hash),
+                Use::Value { family, hash } => (SpaceKey::Value(family), hash),
+                Use::Property(code) if codes_property(code) => (SpaceKey::Property, code),
+                Use::Property(_) => continue,
             };
             counts.entry(key).or_insert((0, seen)).0 += count;
         }
         let mut fresh: Vec<(SpaceKey, &str, usize, usize)> = counts
             .into_iter()
-            .filter(|((family, hash), _)| match family {
-                None => !self.conditions.contains_key(*hash),
-                Some(family) => !self.values.get(family).is_some_and(|codes| codes.contains_key(*hash)),
+            .filter(|((space, hash), _)| match space {
+                SpaceKey::Condition => !self.conditions.contains_key(*hash),
+                SpaceKey::Value(family) => !self.values.get(family).is_some_and(|codes| codes.contains_key(*hash)),
+                SpaceKey::Property => !self.properties.contains_key(*hash),
             })
-            .map(|((family, hash), (count, seen))| (family, hash, count, seen))
+            .map(|((space, hash), (count, seen))| (space, hash, count, seen))
             .collect();
         fresh.sort_by(|a, b| b.2.cmp(&a.2).then(a.3.cmp(&b.3)));
-        for (family, hash, _, _) in fresh {
-            let map = match family {
-                None => &mut self.conditions,
-                Some(family) => self.values.entry(family).or_default(),
-            };
-            give(map, hash);
+        for (space, hash, _, _) in fresh {
+            match space {
+                SpaceKey::Condition => give(&mut self.conditions, hash, code),
+                SpaceKey::Value(family) => give(self.values.entry(family).or_default(), hash, code),
+                SpaceKey::Property => give(&mut self.properties, hash, property_code),
+            }
         }
     }
 
     /// Whether no code has been assigned.
     pub fn is_empty(&self) -> bool {
-        self.conditions.is_empty() && self.values.is_empty()
+        self.conditions.is_empty() && self.values.is_empty() && self.properties.is_empty()
     }
 
     /// The edits that rename every Kirana name in `text` written with `prefix`; with `marked`, only
@@ -175,12 +207,15 @@ impl DenseNames {
             if let Some((start, end)) = name.mark {
                 replace(start, end, "");
             }
+            let (from, to) = name.property;
+            if let Some(code) = self.properties.get(&text[from..to]) {
+                replace(from, to, code);
+            }
             if let Some((start, end)) = name.condition
                 && let Some(code) = self.conditions.get(&text[start..end])
             {
                 replace(start, end, code);
             }
-            let (from, to) = name.property;
             if let Some((start, end)) = name.value
                 && let Some(code) =
                     self.values.get(&family(&text[from..to])).and_then(|codes| codes.get(&text[start..end]))
@@ -341,10 +376,10 @@ fn parse(bytes: &[u8], at: usize, bridged: bool) -> Option<(Name, usize)> {
 }
 
 /// Definitions a dense build names by code (D-084): variable tokens (`--{prefix}v`), position-try
-/// fallbacks (`--{prefix}p`), keyframes (`{prefix}f`) and counter styles (`{prefix}c`), each with
-/// its kind letter and [`crate::NAME_HASH`] characters. Relation markers, themes and view
-/// transitions are classes on elements and keep their names.
-const DEFINITIONS: [(&str, char); 4] = [("--", 'v'), ("--", 'p'), ("", 'f'), ("", 'c')];
+/// fallbacks (`--{prefix}p`), keyframes (`{prefix}f`), counter styles (`{prefix}c`), relation
+/// markers (`{prefix}r`) and theme classes (`{prefix}t`), each with its kind letter and
+/// [`crate::NAME_HASH`] characters. A view transition's class keeps its name (D-084).
+const DEFINITIONS: [(&str, char); 6] = [("--", 'v'), ("--", 'p'), ("", 'f'), ("", 'c'), ("", 'r'), ("", 't')];
 
 /// Codes for definition names (D-084), given before any chunk is renamed: the definitions the
 /// modules write into code and the stylesheet's rules read, the most used first, and then those only
@@ -622,6 +657,32 @@ mod tests {
     }
 
     #[test]
+    fn a_custom_property_code_takes_three_characters_in_every_form() {
+        let mut dense = DenseNames::default();
+        // `vAbCd` starts with a definition's kind letter, and `50` is a known property's code.
+        let uses = [(Use::Property("F1EjK"), 1), (Use::Property("Q2zzz"), 3), (Use::Property("vAbCd"), 9)];
+        dense.extend(uses.into_iter().chain([(Use::Property("50"), 9), c("KFHz"), v("F1EjK", "D9ur", 1)]));
+        let text = ".kF1EjK-KFHz_D9ur{--x:var(--kF1EjK-KFHz)} kF1EjK_ kF1EjK*_ kQ2zzz-abc_x --kvAbCd kvAbCd_x k50_x";
+        assert_eq!(
+            dense.rename_plain("k", text),
+            ".k001-0_0{--x:var(--k001-0)} k001_ k001*_ k000-abc_x --kvAbCd kvAbCd_x k50_x"
+        );
+        // In a chunk, a marked bridged variable too.
+        assert_eq!(
+            dense.rename("k", r#"b("^~kF1EjK_D9ur", "^~--kF1EjK")"#, true, &own_family),
+            r#"b("k001_0", "--k001")"#
+        );
+        let once = dense.rename_plain("k", text);
+        assert_eq!(dense.rename_plain("k", &once), once);
+        assert_eq!(property_code(0).as_deref(), Some("000"));
+        assert_eq!(property_code(PROPERTY_CAPACITY - 1).as_deref(), Some("ZZZ"));
+        assert_eq!(property_code(PROPERTY_CAPACITY), None);
+        let mut only = DenseNames::default();
+        only.extend([(Use::Property("F1EjK"), 1)]);
+        assert!(!only.is_empty());
+    }
+
+    #[test]
     fn a_renamed_name_still_parses_and_is_left_alone() {
         let mut dense = DenseNames::default();
         dense.extend([c("KFHz"), v("50", "D9ur", 1)]);
@@ -695,6 +756,18 @@ mod tests {
         ] {
             assert!(definitions("k", text).is_empty(), "{text}");
         }
+    }
+
+    #[test]
+    fn relation_markers_and_theme_classes_are_definitions_and_view_transitions_are_not() {
+        let sheet = ".k50_D9ur:where(.krAbCd[data-on] *){}.ktQrSt{--kvAbCd:1}.kwAbCd{}";
+        let found: Vec<_> = definitions("k", sheet).iter().map(|&(a, b, kind)| (&sheet[a..b], kind)).collect();
+        assert_eq!(found, [("krAbCd", 4), ("ktQrSt", 5), ("--kvAbCd", 0)]);
+        let mut dense = DenseDefinitions::default();
+        dense.extend("k", sheet, &Default::default());
+        assert_eq!(apply(sheet, &dense.edits("k", sheet)), ".k50_D9ur:where(.kr0[data-on] *){}.kt0{--kv0:1}.kwAbCd{}");
+        // In a chunk, where the compiler marked them.
+        assert_eq!(marked_definitions("k", r#"x("^~krAbCd ^~ktQrSt ^~kwAbCd")"#), ["krAbCd", "ktQrSt"]);
     }
 
     #[test]

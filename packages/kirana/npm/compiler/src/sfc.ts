@@ -84,9 +84,18 @@ type Parsed = {
   target: Block | undefined
 }
 
-/** The runtime the template's spreads call, created with the `class` attribute. */
+/**
+ * `local`, the runtime for `attribute`: for the default prefix, the instance every compiled module
+ * of the build shares (D-083); for another, one of the component's own.
+ */
+const runtimeInstance = (prefix: string, attribute: string, local: string) =>
+  prefix === "k"
+    ? `import { ${attribute === "class" ? "kClass" : "kClassName"} as ${local} } from "@kirana-style/core/internal";\n`
+    : `import { runtime as ${local}_runtime } from "@kirana-style/core/internal";\nconst ${local} = ${local}_runtime(${JSON.stringify(prefix)}, ${JSON.stringify(attribute)});\n`
+
+/** The runtime the template's spreads call, with the `class` attribute. */
 const runtime = (prefix: string) =>
-  `\nimport { runtime as __kirana_runtime_sfc } from "@kirana-style/core/internal";\nconst __kirana_sfc = __kirana_runtime_sfc(${JSON.stringify(prefix)}, "class");\n`
+  "\n" + runtimeInstance(prefix, "class", "__kirana_sfc")
 
 /** Kirana's imports in a block: `import { props as styleProps, cx } from "@kirana-style/core"`. */
 const CORE_IMPORT = /import\s*\{([^}]*)\}\s*from\s*["']@kirana-style\/core["']/g
@@ -150,7 +159,7 @@ function helperDefinitions(
   classAttribute: string
 ): string {
   if (helpers.length === 0) return ""
-  let text = `\nconst __kirana_props = __kirana_runtime_sfc(${JSON.stringify(prefix)}, ${JSON.stringify(classAttribute)});\n`
+  let text = "\n" + runtimeInstance(prefix, classAttribute, "__kirana_props")
   for (const { local, api } of helpers) {
     text +=
       api === "props"

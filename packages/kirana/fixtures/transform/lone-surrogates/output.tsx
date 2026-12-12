@@ -1,5 +1,4 @@
-import { runtime as __kirana_runtime } from "@kirana-style/core/internal";
-const __k = /* @__PURE__ */ __kirana_runtime("k", "className");
+import { kClassName as __k } from "@kirana-style/core/internal";
 // Strings holding a lone surrogate, which oxc keeps as written since 0.155: none is a CSS value,
 // a key, a class or a module specifier, so each is left unevaluated, never mangled.
 

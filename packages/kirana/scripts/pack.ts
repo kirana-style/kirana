@@ -391,6 +391,17 @@ const HOST = platformTriple(
 )
 
 /**
+ * The declarations of `@kirana-style/compiler-browser/runtime`: the re-exports of its source,
+ * whose bundle is what it runs, so the published types name what the module exports (a compiled
+ * module of the default prefix imports `kClassName` or `kClass`, D-083).
+ */
+export function runtimeDeclarations(source: string): string {
+  const exports = source.match(/export\s*\{[^}]*\}\s*from\s*"[^"]+"/g)
+  if (!exports) throw new Error("compiler-browser's runtime re-exports nothing")
+  return exports.join("\n") + "\n"
+}
+
+/**
  * Refuses an engine whose version is not the packages': a `kirana.<triple>.node` left from an earlier
  * build would otherwise ship under the release's number. Only the engine built for this machine can
  * be loaded and asked; CI builds the others from the same commit as the packages.
@@ -571,7 +582,9 @@ async function packBrowser(
   )
   writeFileSync(
     path.join(stage, "types", "runtime.d.ts"),
-    'export { runtime } from "@kirana-style/core/internal"\n'
+    runtimeDeclarations(
+      readFileSync(path.join(source, "src/runtime.ts"), "utf8")
+    )
   )
   shared(stage, ["LICENSE"])
   const manifest = JSON.parse(

@@ -1,7 +1,6 @@
 "use client"
 "use strict"
-import { runtime as __kirana_runtime } from "@kirana-style/core/internal";
-const __k = /* @__PURE__ */ __kirana_runtime("k", "className");
+import { kClassName as __k } from "@kirana-style/core/internal";
 
 
 

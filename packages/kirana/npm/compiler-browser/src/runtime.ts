@@ -3,4 +3,9 @@
  * engine's package so a page that runs what the engine compiled runs the runtime of the same
  * release.
  */
-export { runtime } from "@kirana-style/core/internal"
+export {
+  kClass,
+  kClassName,
+  recipe,
+  runtime,
+} from "@kirana-style/core/internal"

@@ -8,7 +8,7 @@ import { loadNative } from "@kirana-style/compiler"
 
 import { openProject, positionOf } from "../src/project.ts"
 import type { Engine } from "../src/project.ts"
-import { runtime } from "../src/runtime.ts"
+import { kClass, kClassName, recipe, runtime } from "../src/runtime.ts"
 
 /**
  * The native engine on a directory, which is what the WebAssembly engine on its in-memory volume
@@ -212,6 +212,9 @@ export const b = css({ color: brand.accent })
         "relation.ts": `import { relation } from "@kirana-style/core"
 export const group = relation("group")
 `,
+        "scale.ts": `import { defineTokens } from "@kirana-style/core"
+export const scale = defineTokens("scale", { gap: "1rem" })
+`,
       },
     })
     const { modules, stylesheet } = project.production()
@@ -224,8 +227,12 @@ export const group = relation("group")
     expect(stylesheet).toMatch(
       new RegExp(`\\.p[\\w-]+\\{color:var\\(${accent}\\)`)
     )
+    // A relation's marker takes a code too, and its name stays.
+    expect(modules["relation.ts"]).toMatch(
+      /"name": "group", "anchor": "pr[0-9A-Za-z]{1,2}"/
+    )
     // A module that names nothing a dense build renames is shipped as compiled.
-    expect(modules["relation.ts"]).toContain('"name": "group"')
+    expect(modules["scale.ts"]).toBe(project.transform("scale.ts").code)
   })
 })
 
@@ -316,5 +323,11 @@ describe("positionOf", () => {
 describe("runtime", () => {
   it("is the core's", () => {
     expect(runtime("k", "className").cx("a", "b")).toBe("a b")
+    // What a module compiled for the default prefix imports (D-083).
+    expect(kClassName.sx(["a"])).toStrictEqual({ className: "a" })
+    expect(kClass.sx(["a"])).toStrictEqual({ class: "a" })
+    expect(recipe(kClass, { s: null, b: ["a"], v: {}, c: [], d: {} })()).toBe(
+      "a"
+    )
   })
 })

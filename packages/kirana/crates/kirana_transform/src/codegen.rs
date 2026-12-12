@@ -161,7 +161,8 @@ impl Code {
                 self.text("{\"name\": ");
                 self.string(&relation.name);
                 self.text(", \"anchor\": ");
-                self.string(&relation.marker);
+                // A class like any other the compiler writes: a dense build renames it (D-084).
+                self.string(&names.written(&relation.marker));
                 self.text("}");
             }
             // An unknown result has already been reported; the other values never result from a
@@ -195,12 +196,12 @@ impl Code {
         self.text("}");
     }
 
-    /// `__k.recipe({ s, b, v, c, d })`: slots, base, variants, compounds, defaults.
+    /// `__kirana_recipe(__k, { s, b, v, c, d })`: slots, base, variants, compounds, defaults.
     fn recipe(&mut self, names: &kirana_ir::Names, recipe: &Recipe) {
         self.recipes.push(Arc::new(recipe.clone()));
         self.runtime = true;
         self.text(PURE);
-        self.text("__k.recipe({\"s\": ");
+        self.text("__kirana_recipe(__k, {\"s\": ");
         match &recipe.slots {
             Some(slots) => {
                 self.text("[");
