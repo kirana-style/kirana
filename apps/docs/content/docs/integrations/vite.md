@@ -121,7 +121,10 @@ import kiranaCss from "@kirana-style/core/stylesheet.css?url"
   update yet; when the stylesheet runs, it tells the server which one it holds,
   and the server sends a newer one. With `server.hmr: false` Vite delivers no
   update, so the server tells the page the stylesheet changed and the stylesheet
-  fetches itself again ([Vitest](#vitest) below).
+  fetches itself again ([Vitest](#vitest) below). Editing, creating or deleting
+  `kirana.config.*` restarts the dev server, which compiles every module with
+  the new configuration
+  ([when the configuration changes](/docs/config/file#when-it-changes)).
 - **In a build** it replaces the placeholder rule with the real stylesheet and
   renames the asset to a content hash. One plugin serves every environment, and
   the stylesheet holds what has compiled when its build writes it. A framework
