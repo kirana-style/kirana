@@ -44,6 +44,7 @@ export type ShowcaseSnippet = {
   readonly diagnostics: readonly {
     readonly code: string
     readonly name: string
+    readonly severity: string
     readonly message: string
     readonly help: readonly string[]
   }[]

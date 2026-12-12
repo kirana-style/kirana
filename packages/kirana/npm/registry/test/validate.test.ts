@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { check, hashOf } from "../src/check.ts"
 import { ITEM_SCHEMA } from "../src/schema.ts"
 import type { Schema } from "../src/schema.ts"
+import type { RegistryFile } from "../src/types.ts"
 import { validate } from "../src/validate.ts"
 
 describe("validate: the JSON Schema subset the registry's schemas use", () => {
@@ -173,6 +175,76 @@ describe("validate: the JSON Schema subset the registry's schemas use", () => {
     expect(validate(5, { anyOf: [{}, { type: "string" }] })).toEqual([])
     expect(validate(5, { anyOf: [{ const: 1 }, { type: "string" }] })).toEqual([
       { pointer: "", message: "must be 1" },
+    ])
+  })
+})
+
+describe("KRN-DX-021 a file's path and target never reach into .git or node_modules", () => {
+  const unseen =
+    "must not reach into .git or node_modules, whose files run unseen"
+  const file = (
+    type: RegistryFile["type"],
+    where: string,
+    target?: string
+  ): RegistryFile => ({
+    path: where,
+    type,
+    content: "x",
+    hash: hashOf("x"),
+    ...(target === undefined ? {} : { target }),
+  })
+  /**
+   * What `check` says of a path under an alias and as a `file`'s target, as `ui add`, `update`,
+   * `validate` and `build` read an item.
+   */
+  const problems = (where: string) =>
+    [file("lib", where), file("file", "x.ts", where)].map(
+      (placed) =>
+        check({ name: "x", type: "lib", version: "1.0.0", files: [placed] })
+          .problems
+    )
+
+  it("refuses a segment .git or node_modules, in any case, as a path and as a target", () => {
+    for (const where of [
+      ".git/hooks/pre-commit",
+      ".git/config",
+      ".git",
+      "src/.git/config",
+      ".GIT/hooks/post-checkout",
+      "a/.Git",
+      "node_modules/react/index.js",
+      "node_modules",
+      "lib/node_modules/react/index.js",
+      "Node_Modules/react/index.js",
+      "NODE_MODULES/.bin/vite",
+    ])
+      expect(problems(where)).toEqual([
+        [{ pointer: "/files/0/path", message: unseen }],
+        [{ pointer: "/files/0/target", message: unseen }],
+      ])
+  })
+
+  it("takes a name that only holds .git or node_modules", () => {
+    for (const where of [
+      ".gitignore",
+      ".github/workflows/ci.yml",
+      "a/.gitkeep",
+      "a.git/x.ts",
+      ".git2/x.ts",
+      "node_modules2/x.ts",
+      "my_node_modules/x.ts",
+      "node_modules.ts",
+    ])
+      expect(problems(where)).toEqual([[], []])
+  })
+
+  it("refuses .git. as a segment ending in a dot, which Windows reads as .git", () => {
+    const path = ITEM_SCHEMA.$defs!.file!.properties!.path!
+    expect(validate(".git./config", path)).toEqual([
+      {
+        pointer: "",
+        message: "must not have a segment ending in a dot, such as . or ..",
+      },
     ])
   })
 })

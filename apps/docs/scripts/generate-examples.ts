@@ -128,6 +128,7 @@ for (const file of (await readdir(showcaseDir)).sort()) {
   let diagnostics: {
     code: string
     name: string
+    severity: string
     message: string
     help: string[]
   }[] = []
@@ -141,6 +142,7 @@ for (const file of (await readdir(showcaseDir)).sort()) {
     diagnostics = found.map((diagnostic) => ({
       code: diagnostic.code,
       name: diagnostic.name,
+      severity: diagnostic.severity,
       message: diagnostic.message,
       help: [...diagnostic.help],
     }))

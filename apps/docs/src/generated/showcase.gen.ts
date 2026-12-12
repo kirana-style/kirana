@@ -11,6 +11,7 @@ export const SHOWCASE: Readonly<Record<string, ShowcaseSnippet>> = {
       {
         "code": "KRN1401",
         "name": "relation-without-anchor",
+        "severity": "error",
         "message": "relation \"menu\" is read but its anchor is never applied",
         "help": [
           "apply `relation.anchor` to the element whose state is read"
