@@ -1,6 +1,6 @@
 {
   "name": "@kirana-style/esbuild",
-  "version": "0.4.6",
+  "version": "0.4.7",
   "description": "Kirana for esbuild: compiles modules and finishes the stylesheet esbuild bundles.",
   "keywords": [
     "kirana",

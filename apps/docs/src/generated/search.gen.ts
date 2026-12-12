@@ -6012,7 +6012,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Releases and upgrading",
     "section": "project",
     "heading": "Today",
-    "text": "Every package is at 0.4.6 on npm, released together. Every release and what came with it is on the changelog , read from in the repository. and carry a copy of that file; the other packages leave it out, since every project installs those two."
+    "text": "Every package is at 0.4.7 on npm, released together. Every release and what came with it is on the changelog , read from in the repository. and carry a copy of that file; the other packages leave it out, since every project installs those two."
   },
   {
     "id": "/docs/project/releases#how-versions-work",

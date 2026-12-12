@@ -1,6 +1,6 @@
 {
   "name": "@kirana-style/rolldown",
-  "version": "0.4.6",
+  "version": "0.4.7",
   "description": "Kirana for Rolldown: compiles modules and emits the stylesheet.",
   "keywords": [
     "kirana",
