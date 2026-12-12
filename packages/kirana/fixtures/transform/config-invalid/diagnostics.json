@@ -8,7 +8,9 @@
       "start": 0,
       "end": 0
     },
-    "message": "unknown field `unknownKey`, expected one of `root`, `targets`, `layers`, `dynamic`, `names`, `jsx`, `diagnostics`, `conditions`, `libraries`, `utilities`, `classes`, `externals` at line 1 column 38",
-    "help": []
+    "message": "unknownKey is not a configuration key",
+    "help": [
+      "expected one of `targets`, `layers`, `dynamic`, `names`, `jsx`, `diagnostics`, `conditions`, `libraries`, `utilities`, `classes`, `externals`"
+    ]
   }
 ]

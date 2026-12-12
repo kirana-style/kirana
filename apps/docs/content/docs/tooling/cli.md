@@ -267,8 +267,11 @@ $ kirana-style check src
     ╰────
   help: spread the compiled props instead: {...props(styles.root, sx)}
 
-1 diagnostic(s), 0 error(s)
+1 diagnostic(s), 0 error(s), 1 warning(s)
 ```
+
+The last line counts the diagnostics and the errors, and the warnings when there
+are some.
 
 `--format json` prints the same diagnostics as one array, for an agent, an editor
 or a script. The exit code is 1 when anything is an error:
@@ -293,13 +296,18 @@ Each entry has these fields:
 
 A diagnostic that belongs to no place in a file has no position fields. A
 configuration that does not validate, or a `kirana.config.*` that fails to load,
-is one `KRN1901` entry of the array, with exit code 2; `--format github` gives it
-as one annotation.
+is one `KRN1901` entry of the array, with exit code 2, its `file` the
+configuration file; `--format github` gives it as one annotation on that file.
+
+The message names the key by its path, such as `classes.out is required`, and a
+misspelt key or value gets the one it most likely meant as its help.
 
 `--format github` prints one GitHub Actions workflow command per diagnostic, which
 annotates the line in the pull request's diff: errors as errors, warnings as
-warnings, infos as notices. Paths are relative to the project root, so run it from
-the repository root or a project at the root.
+warnings, infos as notices. Paths are relative to the project root, or to the
+working directory when the paths read
+[a configuration elsewhere](#which-configuration), so run it from the repository
+root.
 
 `--max-warnings <n>` fails the run, exit code 1, when there are more than `n`
 warnings; `0` makes every warning block a merge, without re-levelling them in the
@@ -321,18 +329,23 @@ Each path reads the nearest `kirana.config.*` above it, so `check` at a workspac
 root checks each app with its own configuration, as its build and the editor do.
 Paths that share a configuration are checked together. When a group reads a
 configuration other than the working directory's, or there are several, the human
-output names which file each group read:
+output names which file each group read, and ends with the total:
 
 ```console
 $ kirana-style check apps/web/src packages/ui/src
 apps/web/kirana.config.ts: apps/web/src
 0 diagnostic(s), 0 error(s)
 no kirana.config: packages/ui/src
-1 diagnostic(s), 0 error(s)
+1 diagnostic(s), 0 error(s), 1 warning(s)
+1 diagnostic(s), 0 error(s), 1 warning(s) in 2 configurations
 ```
 
 Beside that:
 
+- files are named from the working directory, in every format, so the
+  `src/card.tsx` of one package and of another stay apart, and a GitHub
+  annotation finds its file;
+- `--max-warnings` counts the warnings of every group together;
 - `--config <file>` makes every path read that file instead;
 - `--format json` stays one array however many configurations are read;
 - `trace` groups its locations the same way;
@@ -653,14 +666,47 @@ kirana-style migrate styled-components src --write   # also named `emotion`
 kirana-style migrate css-modules src --write
 ```
 
-Nothing is written without `--write`. The report is printed either way: each
-line is a file position and something a person has to do, and the utility it is
-about is also left in a comment beside the style it belongs to.
+Nothing is written without `--write`. The diff is a unified diff, each change
+with three lines of context, so an import added at the top leaves the rest of the
+file unchanged in it. A renamed file's diff goes from the old name to the new.
+
+The report is printed either way: each line is a file position and something a
+person has to do, and the utility it is about is also left in a comment beside
+the style it belongs to. Files are named from the project's root, in the diff,
+the report and the `--report` file, as diagnostics are.
+
+```console
+$ kirana-style migrate stylex src
+--- src/card.tsx
++++ src/card.tsx
+@@ -1,9 +1,9 @@
+-import * as stylex from "@stylexjs/stylex"
++import { css } from "@kirana-style/core"
+
+-const styles = stylex.create({
+-  root: { color: "red" },
+-})
++const styles = {
++  root: css({ color: "red" }),
++}
+
+ export function Card() {
+-  return <div {...stylex.props(styles.root)} />
++  return <div sx={[styles.root]} />
+ }
+1 file(s), 1 to rewrite, 0 report item(s)
+```
+
+A run with report items left still exits with 0: the report is work for a
+person, not a failure.
 
 `migrate tailwind` needs a [utility grammar](/docs/styling/utilities) (the preset
 and your theme's scales), and reads `@custom-variant` and `@utility` from any CSS
 file among its paths. See
 [migrating from Tailwind](/docs/migration/from-tailwind#the-codemod).
+
+In those CSS files it reports each `@apply` and `theme()`, which have no Kirana
+counterpart.
 
 `migrate styled-components` reads every file that imports styled-components or
 Emotion, and renames a `.ts` file that gains a component to `.tsx`. See

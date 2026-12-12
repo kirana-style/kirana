@@ -283,7 +283,8 @@ function configFailure(
  * root reads each app's own; paths with no configuration above them read the working directory's.
  * `--config <file>` makes every path read that file. Paths that share a configuration run together;
  * when that is not the working directory's, or there are several, the human output names which
- * configuration each group read.
+ * configuration each group read, a check names files from the working directory in every format,
+ * and `--max-warnings` caps the warnings of all the groups together.
  */
 async function runGroups(
   argv: readonly string[],
@@ -304,16 +305,31 @@ async function runGroups(
     return 2
   }
   const args = withoutOption(rest, "--config")
-  const run = (json: string, commandArgs: readonly string[]) =>
+  // A problem with the configuration names the file it came from.
+  const run = (
+    { file, json }: { file?: string; json: string },
+    commandArgs: readonly string[]
+  ) =>
     binding.runCli(
-      ["kirana-style", "--config-json", json, command, ...commandArgs],
+      [
+        "kirana-style",
+        "--config-json",
+        json,
+        ...(file === undefined
+          ? []
+          : ["--config-name", path.relative(cwd, file)]),
+        command,
+        ...commandArgs,
+      ],
       colour
     )
   const paths = PER_PATH.has(command) ? pathsOf(command, args) : []
   const every = withPaths(args, paths, [...paths.keys()], cwd)
   if (forced !== undefined) {
-    const { json } = await resolveConfigFile(path.resolve(cwd, forced))
-    return emit(write, run(json, every))
+    return emit(
+      write,
+      run(await resolveConfigFile(path.resolve(cwd, forced)), every)
+    )
   }
   const own = await resolveConfig(cwd)
   if (paths.length === 0) {
@@ -334,7 +350,7 @@ async function runGroups(
         binding,
         colour
       )
-    return emit(write, run(own.json, args))
+    return emit(write, run(own, args))
   }
   // Each path's configuration file, or undefined for the working directory's.
   const groups = new Map<string | undefined, number[]>()
@@ -346,7 +362,7 @@ async function runGroups(
     groups.set(key, [...(groups.get(key) ?? []), index])
   }
   if (groups.size === 1 && groups.has(undefined))
-    return emit(write, run(own.json, every))
+    return emit(write, run(own, every))
   if (command === "export" && groups.size > 1) {
     write(
       `kirana-style export reads one configuration, and these paths read ${groups.size}: ${[
@@ -357,13 +373,22 @@ async function runGroups(
     )
     return 2
   }
-  const asJson = valueOf(args, "--format") === "json"
+  const format = valueOf(args, "--format")
+  const asJson = format === "json"
+  // Each group of a check names its files from here and counts what it found, for the total.
+  const counting = command === "check"
+  const grouped = counting ? ["--grouped-from", path.resolve(cwd)] : []
+  const total = [0, 0, 0]
   const answers: unknown[] = []
   let code = 0
   for (const [file, indices] of groups) {
-    const { json: config } =
-      file === undefined ? own : await resolveConfigFile(file)
-    const [status, output] = run(config, withPaths(args, paths, indices, cwd))
+    const config = file === undefined ? own : await resolveConfigFile(file)
+    const [status, printed] = run(config, [
+      ...withPaths(args, paths, indices, cwd),
+      ...grouped,
+    ])
+    const { output, counts } = countsOf(printed)
+    for (const [index, count] of counts.entries()) total[index]! += count
     code = Math.max(code, status)
     const shown = indices.map((index) => paths[index]!.file).join(", ")
     const source = file ?? own.file
@@ -386,7 +411,36 @@ async function runGroups(
     write(output)
   }
   if (asJson && groups.size > 1) write(`${JSON.stringify(answers, null, 2)}\n`)
+  if (!counting) return code
+  const human = !asJson && format !== "github"
+  const [diagnostics, errors, warnings] = total as [number, number, number]
+  if (human && groups.size > 1)
+    write(
+      `${diagnostics} diagnostic(s), ${errors} error(s)${warnings > 0 ? `, ${warnings} warning(s)` : ""} in ${groups.size} configurations\n`
+    )
+  const max = valueOf(args, "--max-warnings")
+  if (max !== undefined && warnings > Number(max)) {
+    if (human)
+      write(`${warnings} warning(s), more than --max-warnings ${max}\n`)
+    code = Math.max(code, 1)
+  }
   return code
+}
+
+/** The last line of a group of a check: its diagnostics, errors and warnings. */
+const COUNTS = /kirana-style counts: (\d+) (\d+) (\d+)\n$/
+
+/**
+ * What a group of a check printed, without the counts it ends with, and those counts; none when it
+ * stopped before checking (a path that does not exist).
+ */
+function countsOf(printed: string): { output: string; counts: number[] } {
+  const found = COUNTS.exec(printed)
+  if (found === null) return { output: printed, counts: [] }
+  return {
+    output: printed.slice(0, found.index),
+    counts: found.slice(1).map(Number),
+  }
 }
 
 /**

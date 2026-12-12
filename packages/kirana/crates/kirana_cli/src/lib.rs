@@ -3,6 +3,7 @@
 //! adapters and the command line.
 
 mod analyze;
+mod diff;
 mod report;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -30,6 +31,10 @@ struct Cli {
     /// kirana.config.*; not for people.
     #[arg(long, global = true, default_value = "{}", hide = true)]
     config_json: String,
+    /// The file that configuration was loaded from, as a problem with it names the file; the
+    /// `kirana-style` package passes it beside `--config-json`.
+    #[arg(long, global = true, hide = true)]
+    config_name: Option<String>,
     #[command(subcommand)]
     command: Command,
 }
@@ -63,6 +68,11 @@ enum Command {
         /// (the kirana-style package reads it).
         #[arg(long, value_name = "FILE")]
         config: Option<PathBuf>,
+        /// One group of a check the `kirana-style` package runs over several configurations: files
+        /// are named from this directory, where the command ran, `--max-warnings` is left to the
+        /// package, which totals the groups, and the output ends with the counts it adds up.
+        #[arg(long, value_name = "DIR", hide = true)]
+        grouped_from: Option<PathBuf>,
     },
     /// Compile files and directories and write the stylesheet.
     Build {
@@ -256,13 +266,21 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
     }
     let project = match Project::new(&config.to_string(), Arc::new(OsFs)) {
         Ok(project) => project,
-        Err(diagnostics) => {
+        Err(mut diagnostics) => {
+            if let Some(name) = &cli.config_name {
+                for diagnostic in &mut diagnostics {
+                    diagnostic.file.clone_from(name);
+                }
+            }
             // `check --format json` and `github` stay readable by the tool that asked for them.
-            let format = match cli.command {
-                Command::Check { format, .. } => format,
-                _ => Format::Human,
+            let (format, grouped) = match cli.command {
+                Command::Check { format, grouped_from, .. } => (format, grouped_from.is_some()),
+                _ => (Format::Human, false),
             };
             print_diagnostics(out, &diagnostics, format, &[], colour);
+            if grouped {
+                let _ = writeln!(out, "{}", counts(&diagnostics));
+            }
             return 2;
         }
     };
@@ -305,7 +323,7 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
             }
             exit_code(&diagnostics)
         }
-        Command::Check { mut paths, format, max_warnings, stats, .. } => {
+        Command::Check { mut paths, format, max_warnings, stats, grouped_from, .. } => {
             // No path checks the project, as `report` does: checking nothing would print what a clean
             // project prints.
             if let Some(code) = missing_path(out, "check", &paths) {
@@ -324,7 +342,18 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
                 };
                 let _ = writeln!(out, "nothing checked: no script or component under {place}");
             }
-            let (diagnostics, sources) = (tree.diagnostics, tree.sources);
+            let (mut diagnostics, mut sources) = (tree.diagnostics, tree.sources);
+            // A group of a workspace check names its files from where the command ran, so the names
+            // of two packages' `src/a.tsx` differ, and a CI annotation finds its file.
+            if let Some(base) = &grouped_from {
+                let name = |file: &str| named_from(&project.path_of(file), base);
+                for diagnostic in &mut diagnostics {
+                    diagnostic.file = name(&diagnostic.file);
+                }
+                for (file, _) in &mut sources {
+                    *file = name(file);
+                }
+            }
             print_diagnostics(out, &diagnostics, format, &sources, colour);
             if stats {
                 let work = project.work();
@@ -345,9 +374,12 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
                     let _ = writeln!(out, "{line}");
                 }
             }
+            if grouped_from.is_some() {
+                let _ = writeln!(out, "{}", counts(&diagnostics));
+            }
             let warnings = diagnostics.iter().filter(|diagnostic| diagnostic.severity == Severity::Warning).count();
             match max_warnings {
-                Some(max) if warnings > max => {
+                Some(max) if grouped_from.is_none() && warnings > max => {
                     if format == Format::Human {
                         let _ = writeln!(out, "{warnings} warning(s), more than --max-warnings {max}");
                     }
@@ -460,7 +492,7 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
             code
         }
         Command::Migrate { from: From::Stylex { paths, write, report } } => {
-            migrate_files(out, &paths, &[], write, report.as_deref(), |file, source| {
+            migrate_files(out, &project, &paths, &[], write, report.as_deref(), |file, source| {
                 let environment = kirana_migrate::environment::ProjectEnvironment { project: &project, file };
                 kirana_migrate::migrate(file, source, &environment)
             })
@@ -480,19 +512,21 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
                 modules.insert(file.clone(), module);
                 converted.insert(file, migration);
             }
-            migrate_files(out, &paths, &["css"], write, report.as_deref(), |file, source| match converted.get(file) {
-                Some(migration) => migration.clone(),
-                None if file.extension().is_some_and(|extension| extension == "css") => {
-                    kirana_migrate::Migration { source: source.to_owned(), notes: Vec::new(), rename: None }
-                }
-                None => {
-                    let environment = kirana_migrate::environment::ProjectEnvironment { project: &project, file };
-                    kirana_migrate::css_modules::migrate(file, source, &modules, &environment)
+            migrate_files(out, &project, &paths, &["css"], write, report.as_deref(), |file, source| {
+                match converted.get(file) {
+                    Some(migration) => migration.clone(),
+                    None if file.extension().is_some_and(|extension| extension == "css") => {
+                        kirana_migrate::Migration { source: source.to_owned(), notes: Vec::new(), rename: None }
+                    }
+                    None => {
+                        let environment = kirana_migrate::environment::ProjectEnvironment { project: &project, file };
+                        kirana_migrate::css_modules::migrate(file, source, &modules, &environment)
+                    }
                 }
             })
         }
         Command::Migrate { from: From::StyledComponents { paths, write, report } } => {
-            migrate_files(out, &paths, &[], write, report.as_deref(), |file, source| {
+            migrate_files(out, &project, &paths, &[], write, report.as_deref(), |file, source| {
                 let environment = kirana_migrate::environment::ProjectEnvironment { project: &project, file };
                 kirana_migrate::styled::migrate(file, source, &environment)
             })
@@ -522,7 +556,12 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
                 relations.add(file, &kirana_migrate::tailwind::survey(file, &source, &options, &environment));
             }
             options.project = &relations;
-            migrate_files(out, &paths, &[], write, report.as_deref(), |file, source| {
+            // The CSS is read too: what in it has no Kirana counterpart is reported.
+            migrate_files(out, &project, &paths, &["css"], write, report.as_deref(), |file, source| {
+                if file.extension().is_some_and(|extension| extension == "css") {
+                    let notes = kirana_migrate::tailwind::stylesheet_notes(source);
+                    return kirana_migrate::Migration { source: source.to_owned(), notes, rename: None };
+                }
                 let environment = kirana_migrate::environment::ProjectEnvironment { project: &project, file };
                 kirana_migrate::tailwind::migrate(file, source, &options, &environment)
             })
@@ -599,9 +638,11 @@ fn custom_declarations(paths: &[PathBuf]) -> (BTreeSet<String>, BTreeSet<String>
 /// the rewrite would be. `also` names extensions read beside scripts (`css` for CSS modules).
 ///
 /// Nothing is written without `--write`, so a codemod is read before it runs. The report is printed
-/// either way: it is the part a person still has to do.
+/// either way: it is the part a person still has to do. Files are named from the project's root, as
+/// diagnostics name them.
 fn migrate_files(
     out: &mut dyn Write,
+    project: &Project,
     paths: &[PathBuf],
     also: &[&str],
     write: bool,
@@ -623,9 +664,10 @@ fn migrate_files(
         };
         let migration = migrate(file, &source);
         let lines = LineIndex::new(&source);
+        let name = project.display_name(file);
         for note in &migration.notes {
             let (line, column) = lines.line_column(&source, note.offset);
-            notes.push(format!("{}:{line}:{column}: {}", file.display(), note.message));
+            notes.push(format!("{name}:{line}:{column}: {}", note.message));
         }
         if !migration.changed(&source) {
             continue;
@@ -645,10 +687,8 @@ fn migrate_files(
                 return 1;
             }
         } else {
-            let _ = write!(out, "{}", diff(&file.display().to_string(), &source, &migration.source));
-            if target != *file {
-                let _ = writeln!(out, "  rename to {}", target.display());
-            }
+            // A renamed file's diff goes from its old name to its new one.
+            let _ = write!(out, "{}", diff::unified(&name, &project.display_name(&target), &source, &migration.source));
         }
     }
     let _ = writeln!(
@@ -668,24 +708,6 @@ fn migrate_files(
         return 1;
     }
     0
-}
-
-/// A line diff, enough to read a codemod's change without a dependency.
-///
-/// Lines are matched from both ends, which is what a rewrite of this shape produces: a changed
-/// region with untouched text around it.
-fn diff(file: &str, before: &str, after: &str) -> String {
-    let (old, new): (Vec<&str>, Vec<&str>) = (before.lines().collect(), after.lines().collect());
-    let head = old.iter().zip(&new).take_while(|(a, b)| a == b).count();
-    let tail = old[head..].iter().rev().zip(new[head..].iter().rev()).take_while(|(a, b)| a == b).count();
-    let mut out = format!("--- {file}\n");
-    for line in &old[head..old.len() - tail] {
-        out.push_str(&format!("- {line}\n"));
-    }
-    for line in &new[head..new.len() - tail] {
-        out.push_str(&format!("+ {line}\n"));
-    }
-    out
 }
 
 fn print_diagnostics(
@@ -720,8 +742,27 @@ fn print_diagnostics(
     if !diagnostics.is_empty() {
         let _ = writeln!(out);
     }
-    let errors = diagnostics.iter().filter(|diagnostic| diagnostic.severity == Severity::Error).count();
-    let _ = writeln!(out, "{} diagnostic(s), {errors} error(s)", diagnostics.len());
+    let count = |severity: Severity| diagnostics.iter().filter(|diagnostic| diagnostic.severity == severity).count();
+    let warnings = match count(Severity::Warning) {
+        0 => String::new(),
+        warnings => format!(", {warnings} warning(s)"),
+    };
+    let _ = writeln!(out, "{} diagnostic(s), {} error(s){warnings}", diagnostics.len(), count(Severity::Error));
+}
+
+/// `path` written from `base`, with `/` between its parts as every file name has: `../b/src/x.ts`.
+fn named_from(path: &Path, base: &Path) -> String {
+    let shared = path.components().zip(base.components()).take_while(|(a, b)| a == b).count();
+    let up = base.components().skip(shared).map(|_| "..".to_owned());
+    let down = path.components().skip(shared).map(|part| part.as_os_str().to_string_lossy().into_owned());
+    up.chain(down).collect::<Vec<_>>().join("/")
+}
+
+/// The last line of a group of a workspace check ([`Command::Check`]'s `grouped_from`): its
+/// diagnostics, errors and warnings, which the `kirana-style` package reads, totals and removes.
+fn counts(diagnostics: &[Diagnostic]) -> String {
+    let count = |severity: Severity| diagnostics.iter().filter(|diagnostic| diagnostic.severity == severity).count();
+    format!("kirana-style counts: {} {} {}", diagnostics.len(), count(Severity::Error), count(Severity::Warning))
 }
 
 fn exit_code(diagnostics: &[Diagnostic]) -> i32 {

@@ -5,6 +5,20 @@ Source: https://site.kirana-style.workers.dev/docs/reference/config
 
 Every key there is, and what each one changes.
 
+A configuration Kirana cannot read is `invalid-config`, and `kirana-style check`
+exits with 2. The message names the key by its path (`classes.out is required`)
+and the file it came from, and a misspelt key or value gets the one it most
+likely meant:
+
+```console
+$ kirana-style check src
+
+  × KRN1901 invalid-config: diagnositcs is not a configuration key (kirana.config.ts)
+  help: did you mean `diagnostics`?
+
+1 diagnostic(s), 1 error(s)
+```
+
 ## `layers`
 
 ```ts
@@ -138,7 +152,8 @@ A handle is a utility the design system already has as a `css()` handle:
 - it applies whole, so under a variant, negated or with `!` it is reported;
 - a utility that only sets declarations needs no handle: it is a `static` rule.
 
-A rule is one of three kinds:
+A rule is one of three kinds, told apart by its keys: `static`, else `values`,
+else a scale or a number. A key the kind does not take is `invalid-config`:
 
 | Rule                     | For                                   |
 | ------------------------ | ------------------------------------- |

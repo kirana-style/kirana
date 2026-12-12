@@ -61,7 +61,7 @@ fn versions() {
 
 #[test]
 fn invalid_configuration() {
-    assert!(messages(r#"{"bogus":1}"#)[0].contains("unknown field"));
+    assert_eq!(messages(r#"{"bogus":1}"#), ["bogus is not a configuration key"]);
     let problems = messages(
         r#"{"names":{"prefix":"K1"},"dynamic":{"branchBudget":0},"targets":{"chrome":"new"},
             "layers":{"before":["kirana","9x"]},
@@ -248,6 +248,145 @@ fn exported_variants_and_handles() {
             "utilities.handles: \"md:e\" is not a utility name (no variant, `-`, `!` or space)",
         ]
     );
-    let shape = messages(r#"{"utilities":{"variants":{"x":{"module":"m"}}}}"#);
-    assert!(shape[0].contains("did not match any variant"), "{shape:?}");
+    assert_eq!(
+        messages(r#"{"utilities":{"variants":{"x":{"module":"m"}}}}"#),
+        ["utilities.variants.x.export is required"]
+    );
+    assert_eq!(
+        messages(r#"{"utilities":{"variants":{"x":5}}}"#),
+        [
+            "utilities.variants.x: invalid type: integer `5`, expected a condition key, or the { module, export, path } holding one"
+        ]
+    );
+}
+
+/// The full problem: its message and its help.
+fn problem(json: &str) -> (String, Vec<String>) {
+    let mut problems = Config::from_json(json).unwrap_err();
+    assert_eq!(problems.len(), 1, "{problems:#?}");
+    let problem = problems.remove(0);
+    (problem.message, problem.help)
+}
+
+/// A problem names the key's path, never a line and column of the JSON the Driver wrote, and the key
+/// or value meant when it is near one.
+#[test]
+fn problems_name_the_key_and_the_nearest_one() {
+    let help = |text: &str| vec![text.to_owned()];
+    // An unknown key, with the nearest key; `root` is the Driver's and never offered.
+    assert_eq!(
+        problem(r#"{"root":"/app","diagnositcs":{}}"#),
+        ("diagnositcs is not a configuration key".to_owned(), help("did you mean `diagnostics`?"))
+    );
+    let (message, helps) = problem(r#"{"zzzzzzzz":1}"#);
+    assert_eq!(message, "zzzzzzzz is not a configuration key");
+    assert!(helps[0].starts_with("expected one of `targets`, `layers`, "), "{helps:?}");
+    assert!(!helps[0].contains("`root`"), "{helps:?}");
+    assert_eq!(
+        problem(r#"{"classes":{"modules":[],"outt":"x"}}"#),
+        ("classes.outt is not a configuration key".to_owned(), help("did you mean `out`?"))
+    );
+    // A missing key, by its path.
+    assert_eq!(problem(r#"{"classes":{"modules":["src"]}}"#), ("classes.out is required".to_owned(), vec![]));
+    // A value outside its set, with every value and the one it begins.
+    assert_eq!(
+        problem(r#"{"diagnostics":{"unknown-keyword":"warn"}}"#),
+        (
+            "diagnostics.unknown-keyword: `warn` is not one of `off`, `info`, `warning`, `error`".to_owned(),
+            help("did you mean `warning`?")
+        )
+    );
+    assert_eq!(
+        problem(r#"{"jsx":"preac"}"#),
+        ("jsx: `preac` is not one of `react`, `preact`, `solid`, `qwik`".to_owned(), help("did you mean `preact`?"))
+    );
+    // Two letters are too few to guess from, and a name nothing begins gets the list alone.
+    assert_eq!(problem(r#"{"jsx":"so"}"#).1, Vec::<String>::new());
+    assert_eq!(problem(r#"{"jsx":"vue"}"#).1, Vec::<String>::new());
+    assert_eq!(problem(r#"{"jsx":5}"#).0, "jsx: expected one of `react`, `preact`, `solid`, `qwik`, got 5");
+    // A value of the wrong type, by its path, in lists too.
+    assert_eq!(
+        problem(r#"{"dynamic":{"branchBudget":"x"}}"#).0,
+        "dynamic.branchBudget: invalid type: string \"x\", expected u32"
+    );
+    assert_eq!(problem(r#"{"libraries":["a",1]}"#).0, "libraries[1]: invalid type: integer `1`, expected a string");
+    assert_eq!(problem(r#"{"libraries":"acme"}"#).0, "libraries: invalid type: string \"acme\", expected a sequence");
+    assert_eq!(problem(r#"{"libraries":{}}"#).0, "libraries: invalid type: map, expected a sequence");
+    assert_eq!(problem(r#"{"layers":null}"#).0, "layers: invalid type: null, expected struct Layers");
+    assert_eq!(problem(r#"{"layers":[]}"#).0, "layers: invalid type: sequence, expected struct Layers");
+    // The whole configuration of the wrong shape has no path to name.
+    assert_eq!(problem("[]").0, "invalid type: sequence, expected struct Config");
+    assert_eq!(problem("{").0, "EOF while parsing an object at line 1 column 1");
+    // A version, as written.
+    assert_eq!(
+        problem(r#"{"targets":{"safari":"17.5.1"}}"#),
+        (
+            "targets.safari is not a version: \"17.5.1\"".to_owned(),
+            help("a version is a major number or \"major.minor\", such as \"17.5\"")
+        )
+    );
+    assert_eq!(
+        problem(r#"{"targets":{"safari":17.5}}"#).0,
+        "targets.safari: invalid type: floating point `17.5`, expected a major version number or \"major.minor\""
+    );
+    assert_eq!(
+        problem(r#"{"targets":{"chrome":5000000000}}"#).0,
+        "targets.chrome: invalid value: integer `5000000000`, expected a major version number or \"major.minor\""
+    );
+    assert_eq!(
+        Config::from_json(r#"{"targets":{"chrome":130}}"#).unwrap().targets.unwrap().chrome,
+        Some(Version::Major(130))
+    );
+}
+
+/// A utility rule's kind follows from its keys, and a key no kind takes is named against all of them.
+#[test]
+fn utility_rules_by_their_keys() {
+    let rule = |text: &str| format!(r#"{{"utilities":{{"utilities":{{"p":[{text}]}}}}}}"#);
+    assert_eq!(
+        problem(&rule(r#"{"propertes":["padding"],"scale":"space"}"#)),
+        (
+            "utilities.utilities.p[0].propertes is not a configuration key".to_owned(),
+            vec!["did you mean `properties`?".to_owned()]
+        )
+    );
+    assert_eq!(
+        problem(&rule(r#"{"static":{"display":"flex"},"properties":["x"],"alpha":true}"#)).0,
+        "utilities.utilities.p[0]: a `static` rule takes no other key, and this one has `properties`, `alpha`"
+    );
+    assert_eq!(
+        problem(&rule(r#"{"scale":"space"}"#)).0,
+        "utilities.utilities.p[0]: a rule needs `properties`, or `static` for a utility with no value"
+    );
+    assert_eq!(
+        problem(&rule(r#"{"properties":["x"],"values":{"a":"b"},"scale":"space","negative":true}"#)).0,
+        "utilities.utilities.p[0]: a rule with `values` takes only `properties` and `also` beside them, and this one has `scale`, `negative`"
+    );
+    assert_eq!(
+        problem(&rule(r#"{"properties":["x"],"number":{"stp":2}}"#)).0,
+        "utilities.utilities.p[0].number.stp is not a configuration key"
+    );
+    // Every key of a scale rule is read.
+    let config = Config::from_json(&rule(
+        r#"{"properties":["inset"],"scale":"space","number":{"step":0.25,"unit":"rem"},"pair":{"a":"space"},"alpha":true,"negative":true,"fractions":true,"aliases":{"x":"y"},"also":{"b":"c"},"format":"f({value})"}"#,
+    ).replace(r#""utilities":{"p""#, r#""scales":{"space":[]},"utilities":{"p""#))
+    .unwrap();
+    let Rule::Scale(scale) = &config.utilities.unwrap().utilities["p"][0] else { panic!("a scale rule") };
+    assert!(scale.alpha && scale.negative && scale.fractions);
+    assert_eq!(
+        (scale.aliases["x"].as_str(), scale.also["b"].as_str(), scale.format.as_deref()),
+        ("y", "c", Some("f({value})"))
+    );
+    // A number's step is one unless written; `null` is an option left out.
+    let config = Config::from_json(
+        &rule(r#"{"properties":["x"],"number":{"unit":"px"},"scale":null}"#).replace("}}}", "}},\"targets\":null}"),
+    )
+    .unwrap();
+    assert_eq!(config.targets, None);
+    let Rule::Scale(scale) = &config.utilities.unwrap().utilities["p"][0] else { panic!("a scale rule") };
+    assert_eq!((scale.number.as_ref().unwrap().step, scale.scale.as_deref()), (1.0, None));
+    assert_eq!([Jsx::React, Jsx::Solid].map(Jsx::class_attribute), ["className", "class"]);
+    let config = Config::from_json(&rule(r#"{"properties":["x"],"values":{"a":"b"},"also":{"c":"d"}}"#)).unwrap();
+    let Rule::Keyword(keyword) = &config.utilities.unwrap().utilities["p"][0] else { panic!("a keyword rule") };
+    assert_eq!(keyword.also["c"], "d");
 }

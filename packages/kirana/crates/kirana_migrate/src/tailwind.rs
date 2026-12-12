@@ -258,6 +258,45 @@ pub fn migrate(path: &Path, source: &str, options: &Options<'_>, environment: &d
     }
 }
 
+/// What a Tailwind stylesheet holds that has no Kirana counterpart, reported where it stands: each
+/// `@apply` and each `theme()`, outside comments. Its `@custom-variant`s and `@utility`s are read
+/// apart from this, as names the class strings may use.
+pub fn stylesheet_notes(source: &str) -> Vec<Note> {
+    let mut notes = Vec::new();
+    let mut index = 0;
+    while index < source.len() {
+        let text = &source[index..];
+        if text.starts_with("/*") {
+            index += text.find("*/").map_or(text.len(), |end| end + 2);
+            continue;
+        }
+        let offset = u32::try_from(index).unwrap_or(u32::MAX);
+        if let Some(after) = text.strip_prefix("@apply")
+            && after.starts_with(char::is_whitespace)
+        {
+            let utilities = after[..after.find([';', '}', '\n']).unwrap_or(after.len())].trim();
+            notes.push(Note {
+                offset,
+                message: format!(
+                    "`@apply {utilities}` is Tailwind's: write the rule's declarations, or style the elements it selects with css()"
+                ),
+            });
+        } else if let Some(inside) = text.strip_prefix("theme(")
+            && !source[..index].ends_with(|character: char| character.is_ascii_alphanumeric() || character == '_')
+        {
+            let argument = &inside[..inside.find(')').unwrap_or(inside.len())];
+            notes.push(Note {
+                offset,
+                message: format!(
+                    "`theme({argument})` reads Tailwind's theme: write the value, or the Kirana token that holds it"
+                ),
+            });
+        }
+        index += text.chars().next().map_or(1, char::len_utf8);
+    }
+    notes
+}
+
 /// One class string, lowered as `kirana-style migrate tailwind` lowers a `className`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Lowering {
