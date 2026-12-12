@@ -254,8 +254,10 @@ jobs:
         run: bun run build:debug
 
       # VS Code is downloaded and run on Electron's headless platform: no display server needed.
+      # The tests take about a minute: a run that hangs stops here, not at the job's limit.
       - name: VS Code extension, end to end
         working-directory: packages/kirana/editors/vscode
+        timeout-minutes: 10
         run: bun run test:e2e
 
       - name: Package the VS Code extension

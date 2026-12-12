@@ -14,6 +14,7 @@ import {
   listedFaults,
   listedTarball,
   maxAgeOf,
+  probeReport,
   publishArgs,
   publishedTime,
   retryDelay,
@@ -230,6 +231,44 @@ describe("uploads", () => {
     // A missing part counts as 0.
     expect(later("0.5", "0.5.0")).toBe(false)
     expect(later("0.5.1", "0.5")).toBe(true)
+  })
+})
+
+describe("the dist-tag probe", () => {
+  const ran = (status: number | null, stderr = "") => ({ status, stderr })
+
+  it("says a release can move the final tag afterwards when npm put the tag on and took it off", () => {
+    const report = probeReport("@kirana-style/core", ran(0), ran(0))
+    expect(report.level).toBe("notice")
+    expect(report.message).toContain(
+      "npm moved a dist-tag for this workflow (release-probe on @kirana-style/core"
+    )
+  })
+
+  it("names npm's refusal, and a probe npm never answered", () => {
+    const refused = probeReport(
+      "@kirana-style/core",
+      ran(1, "npm error code E401\nnpm error 401 Unauthorized\n")
+    )
+    expect(refused.level).toBe("notice")
+    expect(refused.message).toContain("npm did not move a dist-tag")
+    expect(refused.message).toContain("(E401, release-probe on")
+    expect(probeReport("@kirana-style/core", ran(null)).message).toContain(
+      "(exit null, release-probe on"
+    )
+  })
+
+  it("gives the command when the tag stayed on", () => {
+    const left = probeReport(
+      "@kirana-style/core",
+      ran(0),
+      ran(1, "npm ERR! code E403\n")
+    )
+    expect(left.level).toBe("warning")
+    expect(left.message).toContain("did not take it off (E403)")
+    expect(left.message).toContain(
+      "npm dist-tag rm @kirana-style/core release-probe"
+    )
   })
 })
 

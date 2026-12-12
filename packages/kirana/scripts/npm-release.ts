@@ -180,6 +180,45 @@ export function retryDelay(
   return RETRY_DELAYS[attempt]
 }
 
+/**
+ * The tag a release puts on one package it uploaded and takes off again, to learn whether npm lets
+ * the workflow move a tag. Moving a tag a version already holds asks npm nothing, so the probe needs
+ * a tag of its own.
+ */
+export const PROBE_TAG = "release-probe"
+
+type Ran = { status: number | null; stderr: string }
+
+/**
+ * What the probe found, as an annotation for the run. It decides nothing in the release it runs in:
+ * once npm moves tags for the workflow, a release can upload every package under a holding tag,
+ * wait for the cache once and then move the final tag, instead of waiting before each level.
+ * `removed` is absent when the tag was never put on.
+ */
+export function probeReport(
+  name: string,
+  added: Ran,
+  removed?: Ran
+): { level: "notice" | "warning"; message: string } {
+  const why = (ran: Ran) =>
+    /npm (?:error|ERR!) code (\S+)/.exec(ran.stderr)?.[1] ??
+    `exit ${ran.status}`
+  if (added.status !== 0 || removed === undefined)
+    return {
+      level: "notice",
+      message: `npm did not move a dist-tag for this workflow (${why(added)}, ${PROBE_TAG} on ${name}): a release publishes each package under its final tag.`,
+    }
+  if (removed.status !== 0)
+    return {
+      level: "warning",
+      message: `npm put the dist-tag ${PROBE_TAG} on ${name} for this workflow and did not take it off (${why(removed)}). Remove it signed in: npm dist-tag rm ${name} ${PROBE_TAG}`,
+    }
+  return {
+    level: "notice",
+    message: `npm moved a dist-tag for this workflow (${PROBE_TAG} on ${name}, put on and taken off): a release can upload under a holding tag and move the final tag afterwards.`,
+  }
+}
+
 /** The tag a version ends on. */
 export function finalTag(version: string): "latest" | "next" {
   return version.includes("-") ? "next" : "latest"
