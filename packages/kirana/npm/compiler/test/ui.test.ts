@@ -130,6 +130,7 @@ describe("KRN-DX-020 the ui key in kirana.config", () => {
     expect(engine.names).toEqual({ prefix: "q" })
     const { out, write } = capture()
     expect(await main(["check", "src"], root, write)).toBe(0)
-    expect(out.text).not.toContain("unknown field")
+    expect(out.text).not.toContain("invalid-config")
+    expect(out.text).not.toContain("ui is not a configuration key")
   })
 })

@@ -2,18 +2,42 @@
 //! `kirana.config.*` and hands over plain JSON; the engine never evaluates configuration code.
 //! Keys and defaults are owned by [11-integrations](../../../../../spec/11-integrations.md#configuration).
 
+mod read;
+
 use std::collections::BTreeMap;
+use std::fmt;
 use std::path::{Component, Path, PathBuf};
 
 use kirana_diagnostics::{Code, Diagnostic, Level, OverrideError, Span, validate_override};
-use serde::Deserialize;
+use serde::de::{self, MapAccess, Visitor};
+use serde::{Deserialize, Deserializer};
 
 /// A browser version: a major number or `"major.minor"`.
-#[derive(Debug, Clone, Deserialize, PartialEq)]
-#[serde(untagged)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Version {
     Major(u32),
     Text(String),
+}
+
+impl<'de> Deserialize<'de> for Version {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct Read;
+        impl Visitor<'_> for Read {
+            type Value = Version;
+            fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+                formatter.write_str("a major version number or \"major.minor\"")
+            }
+            fn visit_u64<E: de::Error>(self, major: u64) -> Result<Version, E> {
+                u32::try_from(major)
+                    .map(Version::Major)
+                    .map_err(|_| E::invalid_value(de::Unexpected::Unsigned(major), &self))
+            }
+            fn visit_str<E: de::Error>(self, text: &str) -> Result<Version, E> {
+                Ok(Version::Text(text.to_owned()))
+            }
+        }
+        deserializer.deserialize_any(Read)
+    }
 }
 
 /// Browser targets (KRN-OUT-002).
@@ -189,13 +213,31 @@ pub struct Grammar {
 }
 
 /// What a variant stands for.
-#[derive(Debug, Clone, Deserialize, PartialEq)]
-#[serde(untagged)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Variant {
     /// A condition key as written: `":hover"`, `"@media (width >= 48rem)"`.
     Key(String),
     /// An export whose value is a condition: a condition value or a key string.
     Export(ExportSource),
+}
+
+impl<'de> Deserialize<'de> for Variant {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct Read;
+        impl<'de> Visitor<'de> for Read {
+            type Value = Variant;
+            fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+                formatter.write_str("a condition key, or the { module, export, path } holding one")
+            }
+            fn visit_str<E: de::Error>(self, key: &str) -> Result<Variant, E> {
+                Ok(Variant::Key(key.to_owned()))
+            }
+            fn visit_map<A: MapAccess<'de>>(self, map: A) -> Result<Variant, A::Error> {
+                ExportSource::deserialize(de::value::MapAccessDeserializer::new(map)).map(Variant::Export)
+            }
+        }
+        deserializer.deserialize_any(Read)
+    }
 }
 
 impl From<&str> for Variant {
@@ -231,9 +273,10 @@ pub struct ScaleSource {
     pub export: String,
 }
 
-/// What one utility root sets.
+/// What one utility root sets. Which kind a rule is follows from its keys: `static`, else `values`,
+/// else a scale or a number.
 #[derive(Debug, Clone, Deserialize, PartialEq)]
-#[serde(untagged)]
+#[serde(try_from = "RawRule")]
 pub enum Rule {
     /// The root alone, with no value: `flex` → `{ display: "flex" }`.
     Static(StaticRule),
@@ -243,43 +286,31 @@ pub enum Rule {
     Keyword(KeywordRule),
 }
 
-#[derive(Debug, Clone, Deserialize, PartialEq)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct StaticRule {
-    #[serde(rename = "static")]
     pub declarations: BTreeMap<String, String>,
 }
 
-#[derive(Debug, Clone, Deserialize, PartialEq)]
-#[serde(deny_unknown_fields, rename_all = "camelCase")]
+#[derive(Debug, Clone, PartialEq)]
 pub struct ScaleRule {
     pub properties: Vec<String>,
     /// The scale keys come from. A rule with only `number` takes numbers alone (`line-clamp-3`).
-    #[serde(default)]
     pub scale: Option<String>,
     /// A number that is not a key: `w-50` is 50 steps of `0.25rem`, `z-1` is `1`.
-    #[serde(default)]
     pub number: Option<NumberRule>,
     /// Properties set from other scales at the same key: `text-sm` also sets its line height.
-    #[serde(default)]
     pub pair: BTreeMap<String, String>,
     /// A colour: `/90` mixes it with `transparent`.
-    #[serde(default)]
     pub alpha: bool,
     /// `-mt-2` negates the value.
-    #[serde(default)]
     pub negative: bool,
     /// `w-1/2` is a percentage.
-    #[serde(default)]
     pub fractions: bool,
     /// Utility keys spelled differently from the scale's: `in-out` → `inOut`.
-    #[serde(default)]
     pub aliases: BTreeMap<String, String>,
     /// Declarations set alongside, as written: `border-2` also makes the border solid.
-    #[serde(default)]
     pub also: BTreeMap<String, String>,
     /// The value inside other text: `brightness({value})`.
-    #[serde(default)]
     pub format: Option<String>,
 }
 
@@ -297,14 +328,90 @@ fn one() -> f64 {
     1.0
 }
 
-#[derive(Debug, Clone, Deserialize, PartialEq)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct KeywordRule {
     pub properties: Vec<String>,
     pub values: BTreeMap<String, String>,
     /// Declarations set alongside, as written.
-    #[serde(default)]
     pub also: BTreeMap<String, String>,
+}
+
+/// A rule as written: every key any kind of rule takes, so a misspelt one is named against all of
+/// them, and the kind is chosen from the keys present.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawRule {
+    #[serde(rename = "static")]
+    declarations: Option<BTreeMap<String, String>>,
+    properties: Option<Vec<String>>,
+    values: Option<BTreeMap<String, String>>,
+    also: Option<BTreeMap<String, String>>,
+    scale: Option<String>,
+    number: Option<NumberRule>,
+    pair: Option<BTreeMap<String, String>>,
+    alpha: Option<bool>,
+    negative: Option<bool>,
+    fractions: Option<bool>,
+    aliases: Option<BTreeMap<String, String>>,
+    format: Option<String>,
+}
+
+impl TryFrom<RawRule> for Rule {
+    type Error = String;
+
+    fn try_from(raw: RawRule) -> Result<Rule, String> {
+        let present = |keys: &[(&'static str, bool)]| -> Vec<&'static str> {
+            keys.iter().filter(|(_, present)| *present).map(|(key, _)| *key).collect()
+        };
+        let scale_keys = [
+            ("scale", raw.scale.is_some()),
+            ("number", raw.number.is_some()),
+            ("pair", raw.pair.is_some()),
+            ("alpha", raw.alpha.is_some()),
+            ("negative", raw.negative.is_some()),
+            ("fractions", raw.fractions.is_some()),
+            ("aliases", raw.aliases.is_some()),
+            ("format", raw.format.is_some()),
+        ];
+        if let Some(declarations) = raw.declarations {
+            let mut keys = vec![
+                ("properties", raw.properties.is_some()),
+                ("values", raw.values.is_some()),
+                ("also", raw.also.is_some()),
+            ];
+            keys.extend(scale_keys);
+            let others = present(&keys);
+            if !others.is_empty() {
+                return Err(format!("a `static` rule takes no other key, and this one has {}", read::listed(&others)));
+            }
+            return Ok(Rule::Static(StaticRule { declarations }));
+        }
+        let Some(properties) = raw.properties else {
+            return Err("a rule needs `properties`, or `static` for a utility with no value".to_owned());
+        };
+        if let Some(values) = raw.values {
+            let others = present(&scale_keys);
+            if !others.is_empty() {
+                return Err(format!(
+                    "a rule with `values` takes only `properties` and `also` beside them, and this one has {}",
+                    read::listed(&others)
+                ));
+            }
+            return Ok(Rule::Keyword(KeywordRule { properties, values, also: raw.also.unwrap_or_default() }));
+        }
+        Ok(Rule::Scale(ScaleRule {
+            properties,
+            scale: raw.scale,
+            number: raw.number,
+            pair: raw.pair.unwrap_or_default(),
+            alpha: raw.alpha.unwrap_or_default(),
+            negative: raw.negative.unwrap_or_default(),
+            fractions: raw.fractions.unwrap_or_default(),
+            aliases: raw.aliases.unwrap_or_default(),
+            also: raw.also.unwrap_or_default(),
+            format: raw.format,
+        }))
+    }
 }
 
 /// What the project knows about its conditions that selectors cannot say.
@@ -332,7 +439,11 @@ impl Config {
     /// Parses and validates configuration JSON. Every problem is an `invalid-config` diagnostic
     /// naming the key path.
     pub fn from_json(json: &str) -> Result<Config, Vec<Diagnostic>> {
-        let mut config: Config = serde_json::from_str(json).map_err(|error| vec![invalid(format!("{error}"))])?;
+        let value: serde_json::Value = serde_json::from_str(json).map_err(|error| vec![invalid(format!("{error}"))])?;
+        let mut config = Config::deserialize(read::At::top(&value)).map_err(|problem| {
+            let help = problem.help();
+            vec![help.into_iter().fold(invalid(problem.to_string()), |diagnostic, help| diagnostic.with_help(help))]
+        })?;
         let mut problems = Vec::new();
         if config.names.prefix.is_empty()
             || config.names.prefix.len() > 4
@@ -350,10 +461,14 @@ impl Config {
             for (browser, version) in
                 [("chrome", &targets.chrome), ("safari", &targets.safari), ("firefox", &targets.firefox)]
             {
-                if let Some(version) = version
+                // A number is always a version; text is one when it reads as `major.minor`.
+                if let Some(version @ Version::Text(text)) = version
                     && encode_version(version).is_none()
                 {
-                    problems.push(invalid(format!("targets.{browser} is not a version: {version:?}")));
+                    problems.push(
+                        invalid(format!("targets.{browser} is not a version: {text:?}"))
+                            .with_help("a version is a major number or \"major.minor\", such as \"17.5\""),
+                    );
                 }
             }
         }

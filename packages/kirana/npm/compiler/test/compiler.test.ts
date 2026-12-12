@@ -1390,7 +1390,11 @@ describe("kirana command", () => {
     ).toBe(2)
     const entries = JSON.parse(output) as Entry[]
     expect(entries.map((entry) => entry.code)).toEqual(["KRN1601", "KRN1901"])
-    expect(entries[1]!.message).toContain("unknown field `diagnositcs`")
+    // It names the key, and the configuration file, from the working directory.
+    expect([entries[1]!.message, entries[1]!.file]).toEqual([
+      "diagnositcs is not a configuration key",
+      path.join("apps", "typo", "kirana.config.json"),
+    ])
     // A configuration file that does not load: the same entry, naming the file.
     const broken = path.join("apps", "broken", "kirana.config.ts")
     for (const paths of [
@@ -1424,6 +1428,94 @@ describe("kirana command", () => {
     expect((JSON.parse(output) as Entry[]).map((entry) => entry.code)).toEqual([
       "KRN1601",
     ])
+  })
+
+  it("totals a workspace check's warnings and names its files from the working directory", async () => {
+    // Two warnings in each package, and a package with none.
+    const warns = `import { css, firstThatWorks } from "@kirana-style/core"
+export const a = css({ "--gap": firstThatWorks("1dvh", "1vh") })
+export const b = css({ "--pad": firstThatWorks("1dvw", "1vw") })
+`
+    const root = project({
+      "package.json": '{"name":"workspace"}',
+      "apps/web/kirana.config.json": "{}",
+      "apps/web/src/a.ts": warns,
+      "packages/ui/kirana.config.json": "{}",
+      "packages/ui/src/a.ts": warns,
+      "packages/clean/kirana.config.json": "{}",
+      "packages/clean/src/a.ts": "export const x = 1\n",
+      "packages/plain/kirana.config.json": "{}",
+      "packages/plain/src/a.ts": "export const y = 1\n",
+    })
+    let output = ""
+    const write = (text: string) => (output += text)
+    const run = async (...argv: string[]) => {
+      output = ""
+      return main(argv, root, write)
+    }
+    const both = ["apps/web/src", "packages/ui/src"]
+    // Within the cap for each package, over it together.
+    expect(await run("check", ...both, "--max-warnings", "3")).toBe(1)
+    expect(output).toContain(`╭─[${path.join("apps", "web", "src", "a.ts")}:2:`)
+    expect(output).toContain(
+      `╭─[${path.join("packages", "ui", "src", "a.ts")}:2:`
+    )
+    expect(output).toContain("\n2 diagnostic(s), 0 error(s), 2 warning(s)\n")
+    expect(output).not.toContain("kirana-style counts")
+    expect(output).toMatch(
+      /\n4 diagnostic\(s\), 0 error\(s\), 4 warning\(s\) in 2 configurations\n4 warning\(s\), more than --max-warnings 3\n$/
+    )
+    expect(await run("check", ...both, "--max-warnings=4")).toBe(0)
+    // The same at a workspace's root with no path.
+    expect(await run("check", "--max-warnings", "3")).toBe(1)
+    expect(output).toContain(" in 4 configurations\n")
+    // JSON: one array, whose two `src/a.ts` are two files; GitHub: files that exist from here.
+    expect(
+      await run("check", ...both, "--format", "json", "--max-warnings", "3")
+    ).toBe(1)
+    const files = (JSON.parse(output) as { file: string }[]).map((d) => d.file)
+    expect(new Set(files)).toEqual(
+      new Set([
+        path.join("apps", "web", "src", "a.ts"),
+        path.join("packages", "ui", "src", "a.ts"),
+      ])
+    )
+    expect(
+      await run("check", ...both, "--format", "github", "--max-warnings", "3")
+    ).toBe(1)
+    for (const line of output
+      .split("\n")
+      .filter((text) => text.startsWith("::")))
+      expect(existsSync(path.join(root, /file=([^,]+)/.exec(line)![1]!))).toBe(
+        true
+      )
+    expect(output).not.toContain("more than")
+    // One package, not the working directory's: still named from here.
+    expect(await run("check", "apps/web/src", "--format", "github")).toBe(0)
+    expect(output).toContain(
+      `file=${path.join("apps", "web", "src", "a.ts").replaceAll(":", "%3A")},`
+    )
+    // Groups with no warning add none to the total.
+    expect(
+      await run(
+        "check",
+        "packages/clean/src",
+        "apps/web/src",
+        "--max-warnings",
+        "2"
+      )
+    ).toBe(0)
+    expect(output).toMatch(
+      /\n2 diagnostic\(s\), 0 error\(s\), 2 warning\(s\) in 2 configurations\n$/
+    )
+    await run("check", "packages/clean/src", "packages/plain/src")
+    expect(output).toMatch(
+      /\n0 diagnostic\(s\), 0 error\(s\) in 2 configurations\n$/
+    )
+    await run("check", "packages/clean/src", "packages/clean")
+    expect(output).toBe(
+      `${path.join("packages", "clean", "kirana.config.json")}: packages/clean/src, packages/clean\n0 diagnostic(s), 0 error(s)\n`
+    )
   })
 
   it("reads the package root's configuration from a folder of the package that has none", async () => {

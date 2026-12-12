@@ -132,13 +132,18 @@ What each one becomes:
 
 Then run it over your sources and your CSS. The CSS is read for `@custom-variant`
 and `@utility`, so a custom variant nobody declared is reported instead of
-silently getting Tailwind's default meaning:
+silently getting Tailwind's default meaning. The diff shows each change with
+three lines of context, and names files from the project's root:
 
 ```bash
 kirana-style migrate tailwind src src/globals.css            # read the diff and the report
 kirana-style migrate tailwind src src/globals.css --write
 kirana-style check src
 ```
+
+Each `@apply` and `theme()` in the CSS is reported too: Kirana compiles no
+utilities in a stylesheet and has no Tailwind theme to read, so those rules
+become `css()` styles or plain values by hand.
 
 Without a dark variant of your own, a colour's `dark:` value becomes a
 `light-dark()` pair. Any other property's becomes a `{ light, dark }` token in a
@@ -223,7 +228,8 @@ What it reports rather than guesses:
 - a colour's `dark:` with no value at rest;
 - relations anchored in no migrated file;
 - a dropped `w-`/`h-` guard;
-- dynamic class strings.
+- dynamic class strings;
+- `@apply` and `theme()` in the CSS files it is given.
 
 Each report item is also left as a `// tailwind:` comment beside the style it
 concerns, so the diff shows where to look.

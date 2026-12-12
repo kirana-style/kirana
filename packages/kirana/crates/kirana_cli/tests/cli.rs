@@ -280,10 +280,22 @@ fn rejects_bad_invocations() {
     assert_eq!((entries[0]["code"].as_str(), entries.as_array().unwrap().len()), (Some("KRN1901"), 1), "{output}");
     let (code, output) = run(&["--config-json", r#"{"diagnositcs":{}}"#, "check", "--format", "github"]);
     assert_eq!(code, 2);
-    assert!(output.starts_with("::error title=KRN1901 invalid-config::unknown field"), "{output}");
+    assert_eq!(
+        output,
+        "::error title=KRN1901 invalid-config::diagnositcs is not a configuration key%0Ahelp: did you mean `diagnostics`?\n"
+    );
     let (code, output) = run(&["--config-json", r#"{"diagnositcs":{}}"#, "analyze", "--json"]);
     assert_eq!(code, 2);
-    assert!(output.contains("  × KRN1901 invalid-config: unknown field"), "other commands report it as text: {output}");
+    assert!(output.contains("  × KRN1901 invalid-config: diagnositcs is not a configuration key"), "as text: {output}");
+    // The file it was loaded from, as the `kirana-style` package names it, in every format.
+    let named = ["--config-json", r#"{"diagnositcs":{}}"#, "--config-name", "apps/web/kirana.config.ts"];
+    let (_, output) = run(&[&named[..], &["check"]].concat());
+    assert!(output.contains("diagnositcs is not a configuration key (apps/web/kirana.config.ts)\n"), "{output}");
+    let (_, output) = run(&[&named[..], &["check", "--format", "github"]].concat());
+    assert!(output.starts_with("::error file=apps/web/kirana.config.ts,title=KRN1901"), "{output}");
+    let (_, output) = run(&[&named[..], &["check", "--format", "json"]].concat());
+    let entries: serde_json::Value = serde_json::from_str(&output).unwrap();
+    assert_eq!(entries[0]["file"], "apps/web/kirana.config.ts");
     // An option that takes a value refuses to go without one.
     let (code, output) = run(&["check", ".", "--config"]);
     assert_eq!(code, 2);
@@ -302,20 +314,29 @@ fn migrates_stylex_sources() {
     let root =
         temp(&[("src/tokens.stylex.tsx", source), ("src/styles.tsx", styles), ("src/readme.md", b"# not a source")]);
     let src = root.join("src").to_string_lossy().into_owned();
+    let config = serde_json::json!({ "root": root.to_string_lossy() }).to_string();
 
-    // Without `--write` the file is untouched and the diff and report are printed.
-    let (code, output) = run(&["migrate", "stylex", &src]);
+    // Without `--write` the file is untouched and the diff and report are printed, every file named
+    // from the project's root, and a renamed one from its old name to its new.
+    let (code, output) = run(&["--config-json", &config, "migrate", "stylex", &src]);
     assert_eq!(code, 0, "{output}");
-    assert!(output.contains("- export const t = stylex.defineVars"), "{output}");
-    assert!(output.contains("+ export const t = defineTokens(\"t\", { a: \"1px\" }, { variable: true })"), "{output}");
-    assert!(output.contains("2 file(s), 2 to rewrite, 1 report item(s)"), "{output}");
+    assert!(output.contains("--- src/tokens.stylex.tsx\n+++ src/tokens.tsx\n@@ -1,3 +1,3 @@\n"), "{output}");
+    assert!(output.contains("\n-export const t = stylex.defineVars"), "{output}");
+    assert!(output.contains("\n+export const t = defineTokens(\"t\", { a: \"1px\" }, { variable: true })"), "{output}");
+    assert!(
+        output.contains(
+            "2 file(s), 2 to rewrite, 1 report item(s)\n  src/tokens.stylex.tsx:1:1: uses the default marker"
+        ),
+        "{output}"
+    );
     assert!(output.contains("default marker"), "{output}");
+    assert!(!output.contains(&*root.to_string_lossy()), "{output}");
     assert_eq!(fs::read(root.join("src/tokens.stylex.tsx")).unwrap(), source);
 
     // With it, the file is rewritten under its new name (`.stylex` goes) and the report is
     // written where asked.
     let report = root.join("report.txt").to_string_lossy().into_owned();
-    let (code, output) = run(&["migrate", "stylex", &src, "--write", "--report", &report]);
+    let (code, output) = run(&["--config-json", &config, "migrate", "stylex", &src, "--write", "--report", &report]);
     assert_eq!(code, 0, "{output}");
     assert!(output.contains("2 rewritten"), "{output}");
     assert!(!root.join("src/tokens.stylex.tsx").exists());
@@ -323,10 +344,14 @@ fn migrates_stylex_sources() {
     assert!(fs::read_to_string(root.join("src/styles.tsx")).unwrap().contains("width: \"10px\""));
     let rewritten = fs::read_to_string(root.join("src/tokens.tsx")).unwrap();
     assert!(rewritten.contains("defineTokens"), "{rewritten}");
-    assert!(fs::read_to_string(&report).unwrap().contains("default marker"));
+    let written = fs::read_to_string(&report).unwrap();
+    assert!(
+        written.starts_with("src/tokens.stylex.tsx:1:1: uses the default marker") && written.contains("default marker"),
+        "{written}"
+    );
 
     // A second run has nothing left to do.
-    let (_, output) = run(&["migrate", "stylex", &src]);
+    let (_, output) = run(&["--config-json", &config, "migrate", "stylex", &src]);
     assert!(output.contains("2 file(s), 0 to rewrite"), "{output}");
     fs::remove_dir_all(root).unwrap();
 }
@@ -375,9 +400,9 @@ fn migrates_css_modules() {
 
     let (code, output) = run(&["--config-json", &config, "migrate", "css-modules", &src]);
     assert_eq!(code, 0, "{output}");
-    assert!(output.contains("+ export const root = css({"), "{output}");
-    assert!(output.contains("rename to"), "{output}");
-    assert!(output.contains("+ export const Card = () => <div sx={styles.root} />"), "{output}");
+    assert!(output.contains("\n+export const root = css({"), "{output}");
+    assert!(output.contains("--- src/card.module.css\n+++ src/card.styles.ts\n"), "{output}");
+    assert!(output.contains("\n+export const Card = () => <div sx={styles.root} />"), "{output}");
 
     let (code, output) = run(&["--config-json", &config, "migrate", "css-modules", &src, "--write"]);
     assert_eq!(code, 0, "{output}");
@@ -400,8 +425,8 @@ fn migrates_styled_components_and_emotion() {
 
     let (code, output) = run(&["--config-json", &config, "migrate", "styled-components", &src]);
     assert_eq!(code, 0, "{output}");
-    assert!(output.contains("+ export const Box = ({ sx, ...props }"), "{output}");
-    assert!(output.contains("rename to"), "{output}");
+    assert!(output.contains("\n+export const Box = ({ sx, ...props }"), "{output}");
+    assert!(output.contains("--- src/box.ts\n+++ src/box.tsx\n"), "{output}");
     assert!(output.contains("2 file(s), 2 to rewrite, 1 report item(s)"), "{output}");
 
     let (code, output) = run(&["--config-json", &config, "migrate", "emotion", &src, "--write"]);
@@ -420,7 +445,7 @@ fn migrates_tailwind_sources() {
         ("src/a.tsx", b"import { Thing } from \"./thing\"\nexport const A = () => <p className=\"p-2 data-open:block no-scrollbar\" />\nexport const B = () => <Thing className=\"p-2\" />\n"),
         // A host element styled by nothing else gets its composition resolved; a component keeps it.
         ("src/ring.tsx", b"import { Thing } from \"./thing\"\nexport const R = () => <><p className=\"ring-2\" /><Thing className=\"ring-2\" /></>\n"),
-        ("src/theme.css", b"@custom-variant data-open (&[data-state=open]);\n@utility no-scrollbar {\n  scrollbar-width: none;\n}\n@utility {\n}\n"),
+        ("src/theme.css", b"@custom-variant data-open (&[data-state=open]);\n@utility no-scrollbar {\n  scrollbar-width: none;\n}\n@utility {\n}\n.card {\n  @apply p-2;\n  color: theme(--color-ink);\n}\n"),
         // A listed library's component reads `sx`; an installed one that is not listed does not.
         ("src/c.tsx", b"import { Button } from \"@acme/ds\"\nimport { Popup } from \"menu-lib\"\nexport const C = () => <Button className=\"p-2\" />\nexport const D = () => <Popup className=\"p-2\" />\n"),
         ("node_modules/@acme/ds/package.json", b"{\"name\":\"@acme/ds\",\"main\":\"index.js\"}"),
@@ -453,11 +478,14 @@ fn migrates_tailwind_sources() {
     .to_string();
     let (code, output) = run(&["--config-json", &config, "migrate", "tailwind", &src]);
     assert_eq!(code, 0, "{output}");
-    assert!(output.contains("+     boxShadow: \"0 0 0 2px currentcolor\","), "{output}");
-    assert!(output.contains("+     boxShadow: `0 0 0 ${compose.width} currentcolor`,"), "{output}");
-    assert!(output.contains("+ const styles = {"), "{output}");
+    assert!(output.contains("\n+    boxShadow: \"0 0 0 2px currentcolor\","), "{output}");
+    assert!(output.contains("\n+    boxShadow: `0 0 0 ${compose.width} currentcolor`,"), "{output}");
+    assert!(output.contains("\n+const styles = {"), "{output}");
     assert!(output.contains("`data-open:` is a custom variant in your CSS"), "{output}");
     assert!(output.contains("`no-scrollbar` is a custom utility in your CSS"), "{output}");
+    // The CSS's `@apply` and `theme()` are reported where they stand.
+    assert!(output.contains("\n  src/theme.css:8:3: `@apply p-2` is Tailwind's"), "{output}");
+    assert!(output.contains("\n  src/theme.css:9:10: `theme(--color-ink)` reads Tailwind's theme"), "{output}");
 
     let (code, output) = run(&["--config-json", &config, "migrate", "tailwind", &src, "--write"]);
     assert_eq!(code, 0, "{output}");
@@ -581,8 +609,9 @@ fn migrating_renames_token_files() {
         b"import * as stylex from \"@stylexjs/stylex\"\nexport const t = stylex.defineVars({ a: \"1px\" })\n",
     )]);
     let path = root.join("theme.stylex.ts").to_string_lossy().into_owned();
-    let (_, output) = run(&["migrate", "stylex", &path]);
-    assert!(output.contains("rename to"), "{output}");
+    let config = serde_json::json!({ "root": root.to_string_lossy() }).to_string();
+    let (_, output) = run(&["--config-json", &config, "migrate", "stylex", &path]);
+    assert!(output.starts_with("--- theme.stylex.ts\n+++ theme.ts\n"), "{output}");
     let (code, _) = run(&["migrate", "stylex", &path, "--write"]);
     assert_eq!(code, 0);
     assert!(root.join("theme.ts").exists());
@@ -882,6 +911,42 @@ fn check_annotates_github_and_caps_warnings() {
     let (code, output) = run(&["--config-json", &config, "check", &file, "--format", "sarif"]);
     assert_eq!(code, 2);
     assert!(output.contains("invalid value 'sarif'"), "{output}");
+    // The summary counts the warnings when there are some.
+    let (_, output) = run(&["--config-json", &config, "check", &file]);
+    assert!(output.ends_with("\n1 diagnostic(s), 0 error(s), 1 warning(s)\n"), "{output}");
+    fs::remove_dir_all(root).unwrap();
+}
+
+/// One group of a workspace check, as the `kirana-style` package runs it (`--grouped-from`): its
+/// files named from where the command ran, in every format, `--max-warnings` left to the package,
+/// and the counts it totals on the last line.
+#[test]
+fn a_group_of_a_workspace_check_names_files_from_where_it_ran_and_counts() {
+    let warn = b"import { css, firstThatWorks } from \"@kirana-style/core\"\nexport const a = css({ \"--gap\": firstThatWorks(\"1dvh\", \"1vh\") })\n";
+    let root = temp(&[("apps/web/src/warn.ts", warn)]);
+    let config = format!(r#"{{"root":{:?}}}"#, root.join("apps/web").to_string_lossy());
+    let src = root.join("apps/web/src").to_string_lossy().into_owned();
+    let base = root.to_string_lossy().into_owned();
+    let group = ["--config-json", &config, "check", &src, "--grouped-from", &base, "--max-warnings", "0"];
+    let (code, output) = run(&group);
+    assert_eq!(code, 0, "the package applies the cap to the total: {output}");
+    assert!(output.contains("╭─[apps/web/src/warn.ts:2:"), "{output}");
+    assert!(output.ends_with("\n1 diagnostic(s), 0 error(s), 1 warning(s)\nkirana-style counts: 1 0 1\n"), "{output}");
+    let (_, output) = run(&[&group[..], &["--format", "github"]].concat());
+    assert!(output.starts_with("::warning file=apps/web/src/warn.ts,line=2,"), "{output}");
+    assert!(output.ends_with("\nkirana-style counts: 1 0 1\n"), "{output}");
+    let (_, output) = run(&[&group[..], &["--format", "json"]].concat());
+    let (array, counts) = output.trim_end().rsplit_once('\n').unwrap();
+    assert_eq!(counts, "kirana-style counts: 1 0 1");
+    assert_eq!(serde_json::from_str::<serde_json::Value>(array).unwrap()[0]["file"], "apps/web/src/warn.ts");
+    // From inside the package, a name climbs out of the folder and back.
+    let inside = root.join("apps/web/src/deeper").to_string_lossy().into_owned();
+    let (_, output) = run(&["--config-json", &config, "check", &src, "--grouped-from", &inside, "--format", "github"]);
+    assert!(output.starts_with("::warning file=../warn.ts,"), "{output}");
+    // A configuration that does not validate still counts its problems.
+    let (code, output) = run(&["--config-json", r#"{"jsx":"vue"}"#, "check", &src, "--grouped-from", &base]);
+    assert_eq!(code, 2);
+    assert!(output.ends_with("\n1 diagnostic(s), 1 error(s)\nkirana-style counts: 1 1 0\n"), "{output}");
     fs::remove_dir_all(root).unwrap();
 }
 

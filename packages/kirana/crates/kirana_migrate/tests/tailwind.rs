@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use kirana_config::Grammar;
-use kirana_migrate::tailwind::{Environment, Options, ProjectMap, lower, migrate, survey};
+use kirana_migrate::tailwind::{Environment, Options, ProjectMap, lower, migrate, stylesheet_notes, survey};
 use kirana_project::Project;
 use kirana_shared::OsFs;
 
@@ -1345,5 +1345,30 @@ fn a_class_names_the_contextual_target() {
             .any(|note| note
                 .starts_with("`[&_.recharts-grid_line]:p-2`: `.recharts-grid line` is not a contextual target")),
         "{report:#?}"
+    );
+}
+
+/// A stylesheet's `@apply` and `theme()` are reported where they stand, not passed over: Kirana
+/// compiles no utilities in CSS and has no Tailwind theme to read.
+#[test]
+fn a_stylesheet_reports_apply_and_theme() {
+    let source = "/* @apply p-4; theme(x) */\n.card {\n  @apply p-4 font-bold;\n  color: theme(--color-red-500);\n  margin: --theme(--spacing-4);\n}\n.x { @apply flex }\n.y { @applyx; background: mytheme(a); content: \"é\"; }\n@apply grid\n/* left open";
+    let found: Vec<(u32, String)> =
+        stylesheet_notes(source).into_iter().map(|note| (note.offset, note.message)).collect();
+    let at = |text: &str| u32::try_from(source.find(text).unwrap()).unwrap();
+    assert_eq!(
+        found,
+        [
+            (at("@apply p-4 font"), "`@apply p-4 font-bold` is Tailwind's: write the rule's declarations, or style the elements it selects with css()".to_owned()),
+            (at("theme(--color"), "`theme(--color-red-500)` reads Tailwind's theme: write the value, or the Kirana token that holds it".to_owned()),
+            (at("theme(--spacing"), "`theme(--spacing-4)` reads Tailwind's theme: write the value, or the Kirana token that holds it".to_owned()),
+            (at("@apply flex"), "`@apply flex` is Tailwind's: write the rule's declarations, or style the elements it selects with css()".to_owned()),
+            (at("@apply grid"), "`@apply grid` is Tailwind's: write the rule's declarations, or style the elements it selects with css()".to_owned()),
+        ]
+    );
+    // A `theme(` left open reads to the end.
+    assert_eq!(
+        stylesheet_notes("a { color: theme(x")[0].message,
+        "`theme(x)` reads Tailwind's theme: write the value, or the Kirana token that holds it"
     );
 }
