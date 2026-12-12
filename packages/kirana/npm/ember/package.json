@@ -1,6 +1,6 @@
 {
   "name": "@kirana-style/ember",
-  "version": "0.4.6",
+  "version": "0.4.7",
   "description": "Kirana for Ember on Embroider and Vite: css() in .gjs and .gts files, and the sx template helper.",
   "keywords": [
     "kirana",

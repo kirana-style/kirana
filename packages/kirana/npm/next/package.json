@@ -1,6 +1,6 @@
 {
   "name": "@kirana-style/next",
-  "version": "0.4.6",
+  "version": "0.4.7",
   "description": "Kirana for Next.js: one `withKirana` for Turbopack (a loader, with the stylesheet from @kirana-style/postcss) and webpack.",
   "keywords": [
     "kirana",

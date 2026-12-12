@@ -1,5 +1,77 @@
 # Changelog
 
+## [0.4.7](https://github.com/kirana-style/kirana/compare/v0.4.6...v0.4.7) (2026-12-12)
+
+
+### Features
+
+* a registry build checks each item as ui add would install it ([#473](https://github.com/kirana-style/kirana/issues/473)) ([f02d4af](https://github.com/kirana-style/kirana/commit/f02d4afd7f2795cf733b9c869a2d0ccf1669b1ff))
+* dense names for the tokens javascript names ([#434](https://github.com/kirana-style/kirana/issues/434)) ([cf4755a](https://github.com/kirana-style/kirana/commit/cf4755a78a2a81b4b2e58bda666365dd528ea20c))
+* editor quick fixes, element definitions, richer hovers, watchers ([#463](https://github.com/kirana-style/kirana/issues/463)) ([7c4813a](https://github.com/kirana-style/kirana/commit/7c4813a27295a6b919e2d375fc1923a17cd0d140))
+* every package declares the node versions it supports ([#430](https://github.com/kirana-style/kirana/issues/430)) ([92217fb](https://github.com/kirana-style/kirana/commit/92217fbea69ee62390cab0219867a1fe20ae7ac6))
+* init --base switches the base of a project already set up ([#419](https://github.com/kirana-style/kirana/issues/419)) ([af9161f](https://github.com/kirana-style/kirana/commit/af9161f125bd708d257dbbc015c68d588698db85))
+* states for bits-ui 2.23 and ui-sdk beta.24, with oxc 0.162 ([#416](https://github.com/kirana-style/kirana/issues/416)) ([9be2022](https://github.com/kirana-style/kirana/commit/9be20221d4cf77964e9e0d72644bef6d11cc58bc))
+* states for kirana primitives 0.4.4, bits-ui 2.24 and ui-sdk beta.25 ([#443](https://github.com/kirana-style/kirana/issues/443)) ([aa14316](https://github.com/kirana-style/kirana/commit/aa14316a6e0b1b33bece6eb39860dc86de825473))
+* the mark in blue, and kirana.style in the bloom design ([#420](https://github.com/kirana-style/kirana/issues/420)) ([966e4be](https://github.com/kirana-style/kirana/commit/966e4bee964aa52f6fd885ff3a511e932c85baa6))
+* warn on a misspelt [@supports](https://github.com/supports) condition ([#474](https://github.com/kirana-style/kirana/issues/474)) ([d295569](https://github.com/kirana-style/kirana/commit/d29556918df824b1ebda9291028baf5ad9ca028e))
+* warn on misspelt colours, media features and obsolete properties ([#462](https://github.com/kirana-style/kirana/issues/462)) ([bbdd8a2](https://github.com/kirana-style/kirana/commit/bbdd8a272ec298a4cb686172f74a412c4226e7c4))
+
+
+### Bug fixes
+
+* adapters see every changed file and report every error ([#454](https://github.com/kirana-style/kirana/issues/454)) ([680e76b](https://github.com/kirana-style/kirana/commit/680e76b1062f1eefddb0bfd263d5e751c20dc3ee))
+* check fails on a missing path and keeps --format json to json ([#451](https://github.com/kirana-style/kirana/issues/451)) ([7f16561](https://github.com/kirana-style/kirana/commit/7f1656151c9af7195d0a52a5499bea643724ad77))
+* check shows the source of a project-wide diagnostic ([#475](https://github.com/kirana-style/kirana/issues/475)) ([ba3df67](https://github.com/kirana-style/kirana/commit/ba3df67b1be8e6f73414b3b38ac919316c6ed39a))
+* completion only inside styles, and a variant's hover is its card ([#449](https://github.com/kirana-style/kirana/issues/449)) ([f7baa90](https://github.com/kirana-style/kirana/commit/f7baa9049b440dfa401942dfe6aa4ee4b2da7fbb))
+* diagnostic codes run without a gap ([#432](https://github.com/kirana-style/kirana/issues/432)) ([4b30b8b](https://github.com/kirana-style/kirana/commit/4b30b8b59b257b8ab211978bb3db99e5df5a2a24))
+* diagnostics name files outside the project relative to it ([#428](https://github.com/kirana-style/kirana/issues/428)) ([6b162cd](https://github.com/kirana-style/kirana/commit/6b162cd6c6d3e6569e9ada9f6b2853da57e05544))
+* every adapter rereads changed files and a changed configuration ([#464](https://github.com/kirana-style/kirana/issues/464)) ([695a54b](https://github.com/kirana-style/kirana/commit/695a54bed50d70ecaacb780b2039d3ba9b429143))
+* if() values, (type:--var) utilities, the hint for a default key ([#452](https://github.com/kirana-style/kirana/issues/452)) ([71b2846](https://github.com/kirana-style/kirana/commit/71b28464b1c849b2ef58cd566af626ab70dc176d))
+* init --workspace on nuxt maps the package in nuxt.config's alias ([#418](https://github.com/kirana-style/kirana/issues/418)) ([2f2f2d8](https://github.com/kirana-style/kirana/commit/2f2f2d83d80c6bfbc8e59be964a81b31c37c077b))
+* migrate stylex keeps props() on packages, reports what it leaves ([#453](https://github.com/kirana-style/kirana/issues/453)) ([3babdfd](https://github.com/kirana-style/kirana/commit/3babdfd9d89ed24ce49873ad31b3a1aaa4f4bce6))
+* no file target in .git, check takes ./-paths, warnings counted ([#472](https://github.com/kirana-style/kirana/issues/472)) ([7694b4f](https://github.com/kirana-style/kirana/commit/7694b4fba13c1461fa074c919b9b31b35d80cb0e))
+* peer ranges and the eslint plugin's version match what ships ([#461](https://github.com/kirana-style/kirana/issues/461)) ([75ca1e9](https://github.com/kirana-style/kirana/commit/75ca1e9b1fabdc4962fe3200be13a68725d9920a))
+* registry paths take the characters routers use ([#460](https://github.com/kirana-style/kirana/issues/460)) ([696bcc0](https://github.com/kirana-style/kirana/commit/696bcc0acf9c1b23ebd81373378c60c312bc4ded))
+* the server starts from a subfolder, a spaced path, a fixed config ([#450](https://github.com/kirana-style/kirana/issues/450)) ([93215e9](https://github.com/kirana-style/kirana/commit/93215e9c8c1191a0413d0c89f52b8d9562ce8b63))
+* ui add runs no shell on names and paths from a registry ([#455](https://github.com/kirana-style/kirana/issues/455)) ([545dfbc](https://github.com/kirana-style/kirana/commit/545dfbc3770833dcf2f937475b8568dbcc0c4412))
+* ui add's inlined icons retry, a few at a time, within a deadline ([#417](https://github.com/kirana-style/kirana/issues/417)) ([8ffc145](https://github.com/kirana-style/kirana/commit/8ffc145d0e0b8313fffe1ea7ea45e25a3bf79556))
+* ui preset and update run the project's formatter on what they write ([#406](https://github.com/kirana-style/kirana/issues/406)) ([a95a8e6](https://github.com/kirana-style/kirana/commit/a95a8e6547c4b0ccf59e3c0544f2e85d6aac8556))
+* workspace warning totals, config key paths, migrate hunks ([#466](https://github.com/kirana-style/kirana/issues/466)) ([4b23bb8](https://github.com/kirana-style/kirana/commit/4b23bb8aa827c98d3d73625ec1ab0ebb44c9d359))
+
+
+### Performance
+
+* a call marked pure no longer keeps a style module's imports ([#439](https://github.com/kirana-style/kirana/issues/439)) ([cab7f21](https://github.com/kirana-style/kirana/commit/cab7f2195759a251dcb447dba593d8c3027c0fbb))
+* angular and ember use the page's shared runtime instance ([#476](https://github.com/kirana-style/kirana/issues/476)) ([9b56bb1](https://github.com/kirana-style/kirana/commit/9b56bb14f0c85965a930db6b1ed8231bed88544b))
+* component saves and bundler-provided imports keep the caches ([#456](https://github.com/kirana-style/kirana/issues/456)) ([48935c3](https://github.com/kirana-style/kirana/commit/48935c345be92144a18142ec8cd23f3caa519c35))
+* inlay hints for the visible range, lenses and colours cached ([#424](https://github.com/kirana-style/kirana/issues/424)) ([688369f](https://github.com/kirana-style/kirana/commit/688369f9d3a7f9ee395d3eb455f57f4a3d2860a5))
+* kept driver answers, no block source maps, a faster project check ([#467](https://github.com/kirana-style/kirana/issues/467)) ([adddbe0](https://github.com/kirana-style/kirana/commit/adddbe0d22259d69bf2e2af79352375b641b4129))
+* no [@property](https://github.com/property) rule for a token that registers nothing ([#429](https://github.com/kirana-style/kirana/issues/429)) ([589412b](https://github.com/kirana-style/kirana/commit/589412b31b530b062391fc30ac1729b41d4eacf6))
+* one namespace object per module, unchanged compiles keep caches ([#477](https://github.com/kirana-style/kirana/issues/477)) ([a26d523](https://github.com/kirana-style/kirana/commit/a26d523f2147937a22dd67817d0ef98bb303dfdc))
+* one shared runtime, dense markers and keys, folded calc() ([#468](https://github.com/kirana-style/kirana/issues/468)) ([0737c9b](https://github.com/kirana-style/kirana/commit/0737c9b4d78ecde500f953e1e911ffd1e32e7771))
+* published javascript leaves its doc comments to the declarations ([#433](https://github.com/kirana-style/kirana/issues/433)) ([56480ed](https://github.com/kirana-style/kirana/commit/56480ed8213cc5dbefdb24f533bc2687b18fb949))
+* shared derived rules, :root by value, and shorter sx calls ([#457](https://github.com/kirana-style/kirana/issues/457)) ([9b85148](https://github.com/kirana-style/kirana/commit/9b85148a5affbd602f30c1e1a6cce986ae5978dd))
+* the changelog ships only in core and the compiler ([#426](https://github.com/kirana-style/kirana/issues/426)) ([58cb139](https://github.com/kirana-style/kirana/commit/58cb13920a49af01980b3f27c31e84efb0cdceb1))
+* the native engine is 14 % smaller at the same speed ([#425](https://github.com/kirana-style/kirana/issues/425)) ([c353769](https://github.com/kirana-style/kirana/commit/c35376956a32d050ebc311762fd75407498dae77))
+
+
+### Documentation
+
+* codes before 1.0, dense names by host, and the node floor ([#448](https://github.com/kirana-style/kirana/issues/448)) ([db0d58d](https://github.com/kirana-style/kirana/commit/db0d58dbd5cff675f7e2adc571fd4ff543e2d7e5))
+* no private ids, the bloom design, and the docs checked against … ([#422](https://github.com/kirana-style/kirana/issues/422)) ([8741126](https://github.com/kirana-style/kirana/commit/8741126654fe594cdaa477a0b78a549ecde65e97))
+* status and roadmap catch up with the editor, rolldown's watching ([#478](https://github.com/kirana-style/kirana/issues/478)) ([ed7f879](https://github.com/kirana-style/kirana/commit/ed7f87965f884a2e9fb6297a332431a61c0acf8d))
+* take the benchmarks of kirana 0.4.6 from kirana-lab ([#408](https://github.com/kirana-style/kirana/issues/408)) ([3f3682b](https://github.com/kirana-style/kirana/commit/3f3682b7c17b2246aefbca5061182ca108cc2d1d))
+* the rust binary is for checks and development, not a release ([#435](https://github.com/kirana-style/kirana/issues/435)) ([111ebc9](https://github.com/kirana-style/kirana/commit/111ebc949183ca6487272e9559aeb0ee04d3e108))
+
+
+### Dependencies
+
+* bump @astrojs/compiler-rs from 0.5.3 to 0.6.0 in the minor-and-patch group across 1 directory ([#446](https://github.com/kirana-style/kirana/issues/446)) ([f310402](https://github.com/kirana-style/kirana/commit/f3104028936e53c79ee476fc659796bb3126ec88))
+* napi 3.17, with the wasm runtime 1.3 and emnapi beta.6 ([#438](https://github.com/kirana-style/kirana/issues/438)) ([48b2ffc](https://github.com/kirana-style/kirana/commit/48b2ffcc5d610f92141f8ec26bd95d8028f6e2f4))
+* serde_json 1.0.157, past three rustsec advisories ([#415](https://github.com/kirana-style/kirana/issues/415)) ([e782316](https://github.com/kirana-style/kirana/commit/e782316995bd5061518ecc6ba6cbb22c21285f7f))
+* string_wizard 1.5, playwright 1.66 and the minor moves ([#445](https://github.com/kirana-style/kirana/issues/445)) ([2ce5fc3](https://github.com/kirana-style/kirana/commit/2ce5fc3e184296577609f3b07c7fd0436677e4ca))
+* vite+ 1.10, with tsrs in place of typescript ([#437](https://github.com/kirana-style/kirana/issues/437)) ([9283fb0](https://github.com/kirana-style/kirana/commit/9283fb01556479abaac93cfa51722e4ec112a920))
+
 ## [0.4.6](https://github.com/kirana-style/kirana/compare/v0.4.5...v0.4.6) (2026-12-06)
 
 
