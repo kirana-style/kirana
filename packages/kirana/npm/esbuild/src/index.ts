@@ -13,14 +13,23 @@ import path from "node:path"
 import { Driver } from "@kirana-style/compiler"
 import type { DriverOptions } from "@kirana-style/compiler"
 import {
+  HostSession,
   PLACEHOLDER,
-  createReporter,
   fillStylesheet,
+  importCurrent,
+  placeDiagnostics,
+  readSource,
   shouldCompile,
   stylesheetPath,
 } from "@kirana-style/compiler/host"
+import type { PlacedDiagnostic } from "@kirana-style/compiler/host"
 import type { KiranaConfig } from "@kirana-style/core/config"
-import type { Loader, OutputFile as EsbuildOutputFile, Plugin } from "esbuild"
+import type {
+  Loader,
+  OutputFile as EsbuildOutputFile,
+  PartialMessage,
+  Plugin,
+} from "esbuild"
 
 export type KiranaEsbuildOptions = {
   /** The project root: where `kirana.config.*` and `@kirana-style/core` are found. Default: the working directory. */
@@ -41,6 +50,37 @@ const LOADERS: Record<string, Loader> = {
   jsx: "jsx",
 }
 
+/**
+ * Diagnostics as esbuild's own messages, placed in the file they name as esbuild writes paths
+ * (relative to its working directory), so `logLevel`, `result.warnings` and tools built on esbuild
+ * show them like any other.
+ */
+function messages(
+  placed: readonly PlacedDiagnostic[],
+  root: string,
+  base: string
+): { errors: PartialMessage[]; warnings: PartialMessage[] } {
+  const errors: PartialMessage[] = []
+  const warnings: PartialMessage[] = []
+  for (const diagnostic of placed) {
+    const message: PartialMessage = {
+      text: diagnostic.text,
+      // Every diagnostic names its file; the position is unset when the file cannot be read.
+      location: {
+        file: path.relative(base, path.resolve(root, diagnostic.file)),
+        line: diagnostic.line,
+        column: diagnostic.column,
+        length: diagnostic.length,
+        lineText: diagnostic.lineText,
+      },
+      notes: diagnostic.help.map((text) => ({ text })),
+    }
+    if (diagnostic.severity === "error") errors.push(message)
+    else warnings.push(message)
+  }
+  return { errors, warnings }
+}
+
 /** An output file with new text, in the shape esbuild gives them. */
 function outputFile(file: EsbuildOutputFile, text: string): EsbuildOutputFile {
   return { ...file, contents: new TextEncoder().encode(text), text }
@@ -54,20 +94,19 @@ export default function kirana(options: KiranaEsbuildOptions = {}): Plugin {
       const stylesheetFile = stylesheetPath(root)
       // The written outputs are found through the metafile.
       build.initialOptions.metafile = true
-      let driver: Promise<Driver> | undefined
-      const session = () =>
-        (driver ??= Driver.create({
+      const base = () => build.initialOptions.absWorkingDir ?? process.cwd()
+      const hosted = new HostSession(root, () =>
+        Driver.create({
           root,
           config: options.config,
+          importModule: importCurrent(),
           ...options.driver,
-        }))
-      const reporter = createReporter(options)
-      const context = {
-        warn: (message: string) => console.warn(message),
-        error: (message: string): never => {
-          throw new Error(message)
-        },
-      }
+        })
+      )
+      const session = () => hosted.driver()
+      // A rebuild (watch, serve, `rebuild()`): a changed `kirana.config.*` opens a new Driver, and
+      // files changed on disk reach the engine, which keeps what it read until told.
+      build.onStart(() => hosted.sync())
 
       // Watch and serve: the entry follows a file `onEnd` writes whenever the stylesheet changes, so a
       // rebuild loads the live stylesheet, which `serve` sends from its own copy of the outputs. The
@@ -100,18 +139,37 @@ export default function kirana(options: KiranaEsbuildOptions = {}): Plugin {
         if (!shouldCompile(file, code, compiler.libraries)) return undefined
         // esbuild takes the code alone: a map would be built and dropped. The engine compiles off
         // esbuild's thread, so modules compile in parallel: a 1,000-module build 294 to 147 ms.
-        const result = await compiler.transformAsync(file, code, { map: false })
-        reporter.module(context, file, code, result.diagnostics)
-        if (result.code === undefined) return undefined
+        const result = await hosted.transform(file, code, { map: false })
+        const configFile = hosted.configFile
         return {
-          contents: result.code,
+          contents: result.code ?? code,
           loader: LOADERS[file.slice(file.lastIndexOf(".") + 1)] ?? "js",
+          ...messages(
+            placeDiagnostics(result.diagnostics, () => code, options),
+            compiler.root,
+            base()
+          ),
+          // What the module's styles read, which esbuild watches only when it bundles them too.
+          watchFiles: configFile
+            ? [...result.dependencies, configFile]
+            : result.dependencies,
         }
       })
 
       build.onEnd(async (result) => {
         const compiler = await session()
-        reporter.project(context, compiler.root, compiler.diagnostics())
+        const project = messages(
+          placeDiagnostics(
+            compiler.diagnostics(),
+            (file) => readSource(compiler.root, file),
+            options
+          ),
+          compiler.root,
+          base()
+        )
+        // A build that failed wrote nothing to finish.
+        if (project.errors.length > 0 || result.errors.length > 0)
+          return project
         const css = compiler.stylesheet(Boolean(build.initialOptions.minify))
         if (css !== written) {
           written = css
@@ -125,15 +183,15 @@ export default function kirana(options: KiranaEsbuildOptions = {}): Plugin {
             if (source !== undefined)
               result.outputFiles![index] = outputFile(file, source)
           })
-          return
+          return project
         }
-        const base = build.initialOptions.absWorkingDir ?? process.cwd()
         for (const output of Object.keys(result.metafile!.outputs)) {
-          const file = path.resolve(base, output)
+          const file = path.resolve(base(), output)
           if (!file.endsWith(".css") || !existsSync(file)) continue
           const source = fillStylesheet(await readFile(file, "utf8"), css)
           if (source !== undefined) await writeFile(file, source)
         }
+        return project
       })
     },
   }

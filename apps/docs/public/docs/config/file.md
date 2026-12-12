@@ -64,6 +64,26 @@ The project root comes from the adapter (Vite's `root`, or the package root abov
 it that holds the configuration; for the CLI, the directory of the configuration a
 path reads, or the working directory) and cannot be set in the file.
 
+## When it changes
+
+A running dev server or watch build reads the file again when you save it, and
+a file that failed to load is read again once you fix it, without a restart:
+
+| Host                                | After you save `kirana.config.*`                    |
+| ----------------------------------- | --------------------------------------------------- |
+| Vite and the frameworks on it       | The dev server restarts.                            |
+| Rolldown, `--watch`                 | The rebuild it starts compiles every module again.  |
+| webpack, Rspack, Next.js on webpack | The rebuild it starts compiles every module again.  |
+| Next.js on Turbopack, Parcel        | The modules compile again, and the stylesheet too.  |
+| PostCSS                             | The next run compiles the project again.            |
+| esbuild, watching or serving        | The rebuild it starts compiles every module again.  |
+| Bun's dev server                    | Restart it. `Bun.build` reads the file every build. |
+| Angular's builders, Remix           | Restart them.                                       |
+
+Node.js loads a module the configuration imports once per process, so after
+editing one of those, restart. Restart too after creating a configuration where
+there was none.
+
 ## Unknown keys are errors
 
 The validator rejects keys it does not know (`invalid-config`), rather than

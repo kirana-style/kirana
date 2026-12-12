@@ -8,6 +8,7 @@ import { COMPONENT, Driver } from "@kirana-style/compiler"
 import type { DriverOptions } from "@kirana-style/compiler"
 import {
   ASSET_QUERY,
+  HostSession,
   VIRTUAL,
   PLACEHOLDER,
   SCRIPT,
@@ -15,7 +16,9 @@ import {
   cleanId,
   createReporter,
   fillStylesheet,
+  importCurrent,
   renameAsset,
+  sameFile,
   stylesheetPath,
   definitionNames,
 } from "@kirana-style/compiler/host"
@@ -157,7 +160,11 @@ export function createKirana(
   host: Host = {}
 ): Kirana {
   const state = { root: options.root ?? process.cwd(), stylesheetFile: "" }
-  let driver: Promise<Driver> | undefined
+  /**
+   * The Driver, opened at the root as it is when first asked for (Vite sets it first), again after
+   * an opening that failed, and again at a watch rebuild's start once `kirana.config.*` changed.
+   */
+  let hosted: HostSession | undefined
   const reporter = createReporter(options)
   const renamed = new Map<string, string>()
   /** Stylesheet assets filled in place (`Host.renames` false), by output file name. */
@@ -206,12 +213,15 @@ export function createKirana(
   }
 
   const session = () => {
-    driver ??= Driver.create({
-      root: state.root,
-      config: options.config,
-      ...options.driver,
-    })
-    return driver
+    hosted ??= new HostSession(state.root, () =>
+      Driver.create({
+        root: state.root,
+        config: options.config,
+        importModule: importCurrent(),
+        ...options.driver,
+      })
+    )
+    return hosted.driver()
   }
   const stylesheetFile = () =>
     (state.stylesheetFile ||= stylesheetPath(state.root))
@@ -221,7 +231,12 @@ export function createKirana(
 
     async buildStart() {
       named.set(environmentOf(this), new Set())
+      // A watch rebuild after `kirana.config.*` changed compiles every module again, with a new
+      // Driver; the file is watched for that. Vite's dev server restarts instead.
+      hosted?.refresh()
       const compiler = await session()
+      if (compiler.configFile && watching(this))
+        this.addWatchFile(compiler.configFile)
       // Vite compiles the same modules for the client and again for the server, and a dev server
       // or a watch build sends unchanged ones again: each is answered from its first transform
       // while its source and what it read are unchanged.
@@ -299,7 +314,7 @@ export function createKirana(
             ? null
             : { code: result.code, map: result.map }
         }
-        if (cleanId(id) !== stylesheetFile()) return null
+        if (!sameFile(cleanId(id), stylesheetFile())) return null
         // Rolldown alone: the import is a module naming the file emitted at the end of the build.
         if (!host.bundlesCss) {
           return {

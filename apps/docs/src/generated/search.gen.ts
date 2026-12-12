@@ -1686,6 +1686,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "Options passed to the adapter override the file, key by key: The project root comes from the adapter (Vite's , or the package root above it that holds the configuration; for the CLI, the directory of the configuration a path reads, or the working directory) and cannot be set in the file."
   },
   {
+    "id": "/docs/config/file#when-it-changes",
+    "href": "/docs/config/file#when-it-changes",
+    "page": "The configuration file",
+    "section": "config",
+    "heading": "When it changes",
+    "text": "A running dev server or watch build reads the file again when you save it, and a file that failed to load is read again once you fix it, without a restart: Node.js loads a module the configuration imports once per process, so after editing one of those, restart. Restart too after creating a configuration where there was none."
+  },
+  {
     "id": "/docs/config/file#unknown-keys-are-errors",
     "href": "/docs/config/file#unknown-keys-are-errors",
     "page": "The configuration file",
@@ -1855,7 +1863,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Next.js",
     "section": "frameworks",
     "heading": "2. Wrap the configuration",
-    "text": "configures both bundlers: a Turbopack rule that compiles your scripts, and the webpack plugin for . Rules you already have for the same files are kept."
+    "text": "configures both bundlers: a Turbopack rule that compiles your scripts, and the webpack plugin for . Rules you already have for the same files are kept. takes these options: Turbopack hands its loader options as JSON and runs the PostCSS plugin in another session, so both read the configuration from ."
   },
   {
     "id": "/docs/frameworks/nextjs#4-put-the-stylesheet-in-your-global-css",
@@ -3879,7 +3887,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Bun",
     "section": "bundlers",
     "heading": "Limits",
-    "text": "A pattern that hashes CSS assets keeps the placeholder's hash, and a build with keeps the placeholder, because there is no file to finish."
+    "text": "A pattern that hashes CSS assets keeps the placeholder's hash, and a build with keeps the placeholder, because there is no file to finish. reads at every build, but the dev server reads it once: restart it after editing the file ( when the configuration changes )."
   },
   {
     "id": "/docs/integrations/bun#next",
@@ -3910,7 +3918,15 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "esbuild",
     "section": "bundlers",
     "heading": "2. Add the plugin",
-    "text": "With and the stylesheet follows every edit, delivered by esbuild's live reload."
+    "text": "With and the stylesheet follows every edit, delivered by esbuild's live reload. Each rebuild hands the compiler the files changed since the last one, so a style reads a token's new value, and an edited takes effect at the next rebuild ( when the configuration changes )."
+  },
+  {
+    "id": "/docs/integrations/esbuild#diagnostics",
+    "href": "/docs/integrations/esbuild#diagnostics",
+    "page": "esbuild",
+    "section": "bundlers",
+    "heading": "Diagnostics",
+    "text": "Warnings and errors are esbuild's own messages, placed in the file and line they are about. esbuild prints them as its own, by its , and returns them in and , so tools built on esbuild show them too. An error fails the build."
   },
   {
     "id": "/docs/integrations/esbuild#next",

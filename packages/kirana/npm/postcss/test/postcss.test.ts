@@ -175,7 +175,44 @@ describe("KRN-INT-010 PostCSS", () => {
     const directories = (libraries: string[]) =>
       new Project(root).directories({ libraries } as never)
     expect(directories(["@kirana-style/preset-scales"])).toEqual([root])
-    expect(() => directories(["ui-kit"])).toThrow(/ui-kit/)
+    expect(() => directories(["ui-kit"])).toThrow(
+      /"ui-kit" is in `libraries` but is not installed/
+    )
+  })
+
+  it("compiles a listed library whose exports leave out its package.json", async () => {
+    const root = project({
+      "kirana.config.json": '{ "libraries": ["ui-kit"] }',
+      "node_modules/ui-kit/package.json":
+        '{"name":"ui-kit","type":"module","exports":{".":"./button.tsx"}}',
+      "node_modules/ui-kit/button.tsx": CARD.replace(
+        "rgb(1, 2, 3)",
+        "rgb(7, 8, 9)"
+      ),
+    })
+    expect((await run(root, "@kirana;")).css).toContain("rgb(7, 8, 9)")
+  })
+
+  it("opens a new Driver when the configuration changes, and after it failed to load", async () => {
+    const root = project({
+      "card.tsx": CARD,
+      "kirana.config.json": "{ not json",
+    })
+    const config = path.join(root, "kirana.config.json")
+    const edit = (text: string, seconds: number) => {
+      writeFileSync(config, text)
+      const later = new Date(Date.now() + seconds * 1000)
+      utimesSync(config, later, later)
+    }
+    await expect(run(root, "@kirana;")).rejects.toThrow("kirana.config.json")
+    edit("{}", 5)
+    const first = await run(root, "@kirana;")
+    expect(first.css).toMatch(/\.k[\w-]+ \{/)
+    edit('{ "names": { "prefix": "ds" } }', 10)
+    const second = await run(root, "@kirana;")
+    expect(second.css).toMatch(/\.ds[\w-]+ \{/)
+    expect(second.css).not.toMatch(/\.k[\w-]+ \{/)
+    expect(second.css).toContain("rgb(1, 2, 3)")
   })
 
   it("finds sources without installed packages, build output, hidden folders or declarations", () => {

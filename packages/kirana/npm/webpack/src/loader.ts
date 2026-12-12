@@ -38,6 +38,8 @@ export default function kiranaLoader(
   session
     .driver()
     .then(async (driver) => {
+      // A changed configuration compiles every module again (see `watchRun`).
+      if (driver.configFile) this.addDependency(driver.configFile)
       // In a build the plugin writes the finished stylesheet into the emitted asset; while watching,
       // the entry is the live stylesheet (see index.ts).
       if (file === session.stylesheetFile) {
@@ -73,5 +75,10 @@ export default function kiranaLoader(
       // An object, as loaders pass maps to each other: Next.js's SWC loader encodes a string again.
       else callback(null, result.code, result.map && JSON.parse(result.map))
     })
-    .catch((error: Error) => callback(error))
+    .catch((error: Error) => {
+      // A configuration that failed to load: fixing it runs the loader again.
+      const configFile = session.hosted.configFile
+      if (configFile) this.addDependency(configFile)
+      callback(error)
+    })
 }

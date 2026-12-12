@@ -1349,6 +1349,11 @@ export const PAGES: readonly PageMeta[] = [
         "level": 2
       },
       {
+        "id": "when-it-changes",
+        "text": "When it changes",
+        "level": 2
+      },
+      {
         "id": "unknown-keys-are-errors",
         "text": "Unknown keys are errors",
         "level": 2
@@ -3634,6 +3639,11 @@ export const PAGES: readonly PageMeta[] = [
       {
         "id": "2-add-the-plugin",
         "text": "2. Add the plugin",
+        "level": 2
+      },
+      {
+        "id": "diagnostics",
+        "text": "Diagnostics",
         "level": 2
       },
       {

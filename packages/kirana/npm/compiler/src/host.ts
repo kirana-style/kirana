@@ -5,12 +5,23 @@
  * host's API.
  */
 import { createHash } from "node:crypto"
-import { readFileSync, readdirSync } from "node:fs"
+import {
+  existsSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  statSync,
+} from "node:fs"
+import * as nodeModule from "node:module"
 import { createRequire } from "node:module"
 import path from "node:path"
+import { fileURLToPath } from "node:url"
 
+import { findConfigFile, hostRoot, importFile } from "./config.ts"
+import type { ImportFile } from "./config.ts"
 import { formatDiagnostics } from "./diagnostics.ts"
 import type { Diagnostic } from "./diagnostics.ts"
+import type { Driver, TransformOptions, TransformResult } from "./driver.ts"
 
 export { definitionNames } from "./definition-names.ts"
 
@@ -117,6 +128,67 @@ export function shouldCompile(
 /** The module id without a query string. */
 export function cleanId(id: string): string {
   return id.split("?", 1)[0]!
+}
+
+/**
+ * A path as Vite writes module ids: with forward slashes, which a Windows path (`C:\app\x.css`) has
+ * as backslashes. Nothing changes where the separator is already `/`.
+ */
+export function slashed(file: string, separator: string = path.sep): string {
+  return separator === "\\" ? file.replaceAll("\\", "/") : file
+}
+
+/** Whether two module ids name the same file, one written by Node.js and one by the bundler. */
+export function sameFile(
+  a: string,
+  b: string,
+  separator: string = path.sep
+): boolean {
+  return slashed(a, separator) === slashed(b, separator)
+}
+
+/**
+ * The URL a Vite dev server serves a file outside its root at: `/@fs/` and the path, which on
+ * Windows starts with its drive letter (`/@fs/C:/app/x.css`).
+ */
+export function fsUrl(file: string, separator: string = path.sep): string {
+  return `/@fs/${slashed(file, separator).replace(/^\/+/, "")}`
+}
+
+/**
+ * The directory of an installed package as a project at `root` finds it, or undefined when it is not
+ * installed. Node.js's `findPackageJSON` (22.14) finds a package whose `exports` leave out
+ * `package.json`, which resolving `<name>/package.json` cannot. Where it is missing (Bun) or finds
+ * nothing (a resolver it does not consult, as Yarn's Plug'n'Play), that path is resolved, and then
+ * the nearest `node_modules` holding the package is looked for.
+ */
+export function packageDirectory(
+  name: string,
+  root: string,
+  find: typeof nodeModule.findPackageJSON | undefined = (
+    nodeModule as { findPackageJSON?: typeof nodeModule.findPackageJSON }
+  ).findPackageJSON
+): string | undefined {
+  const base = path.join(root, "package.json")
+  const attempts = [
+    () => find?.(name, base),
+    () => createRequire(base).resolve(`${name}/package.json`),
+  ]
+  // The real path, as Node.js resolves modules: the engine names a linked package's files by it.
+  for (const attempt of attempts) {
+    try {
+      const file = attempt()
+      if (file !== undefined) return realpathSync(path.dirname(file))
+    } catch {
+      // Not found this way.
+    }
+  }
+  for (let directory = root; ; directory = path.dirname(directory)) {
+    const candidate = path.join(directory, "node_modules", name)
+    if (existsSync(path.join(candidate, "package.json")))
+      return realpathSync(candidate)
+    if (path.dirname(directory) === directory) return undefined
+  }
 }
 
 /**
@@ -246,5 +318,266 @@ export function createReporter(options: { reportInfo?: boolean } = {}) {
       )
       project.add(key)
     },
+  }
+}
+
+/** A diagnostic placed in its source, for a host that shows messages itself (esbuild). */
+export type PlacedDiagnostic = {
+  severity: Diagnostic["severity"]
+  /** `message (name)`, as the ESLint plugin writes it. */
+  text: string
+  name: string
+  /** The file as the diagnostic names it, relative to the project root; empty for the project. */
+  file: string
+  /** Where its span starts: line from 1, column from 0 in UTF-8 bytes, as esbuild counts. */
+  line?: number
+  column?: number
+  /** The span's length in bytes, up to the end of its first line. */
+  length?: number
+  lineText?: string
+  help: string[]
+}
+
+/**
+ * The diagnostics a host shows, placed in their sources: errors, warnings, and infos when asked.
+ * `sourceOf` gives the text of a file a diagnostic names; one it cannot read keeps no position.
+ */
+export function placeDiagnostics(
+  diagnostics: readonly Diagnostic[],
+  sourceOf: (file: string) => string | undefined,
+  options: { reportInfo?: boolean } = {}
+): PlacedDiagnostic[] {
+  return diagnostics
+    .filter(
+      (diagnostic) => diagnostic.severity !== "info" || options.reportInfo
+    )
+    .map((diagnostic) => {
+      const placed: PlacedDiagnostic = {
+        severity: diagnostic.severity,
+        text: `${diagnostic.message} (${diagnostic.name})`,
+        name: diagnostic.name,
+        file: diagnostic.file,
+        help: diagnostic.help,
+      }
+      const source = diagnostic.file ? sourceOf(diagnostic.file) : undefined
+      if (source === undefined) return placed
+      // The engine counts UTF-8 bytes.
+      const bytes = Buffer.from(source)
+      const start = Math.min(diagnostic.span.start, bytes.length)
+      const lineStart = bytes.subarray(0, start).lastIndexOf(10) + 1
+      const newline = bytes.indexOf(10, start)
+      const lineEnd = newline === -1 ? bytes.length : newline
+      return {
+        ...placed,
+        line:
+          bytes.subarray(0, lineStart).filter((byte) => byte === 10).length + 1,
+        column: start - lineStart,
+        length: Math.max(0, Math.min(diagnostic.span.end, lineEnd) - start),
+        lineText: bytes.subarray(lineStart, lineEnd).toString(),
+      }
+    })
+}
+
+/** A file's modification time; undefined when there is none to read (deleted, or inside an archive). */
+export function modifiedAt(file: string): number | undefined {
+  try {
+    return statSync(file).mtimeMs
+  } catch {
+    return undefined
+  }
+}
+
+/** What handing changed files to the engine asks of a Driver. */
+type Invalidates = Pick<Driver, "invalidate" | "remove">
+
+/**
+ * The files a session's transforms read from disk, each with its modification time when it was
+ * first read, for a host that does not say which files changed (esbuild, Bun, Parcel, Turbopack's
+ * loader). The engine keeps a file it read until it is invalidated (KRN-INT-009), so without this a
+ * watch or dev session answers with the token values a module had when it was first compiled.
+ */
+export class FileChanges {
+  /**
+   * Each file read, and whether it has been invalidated since a module last read it: the engine then
+   * reads it again when asked, and invalidating a file it holds nothing of makes it resolve every
+   * import again.
+   */
+  readonly #files = new Map<string, { time: number; dropped: boolean }>()
+  /** What each module's last transform read. */
+  readonly #read = new Map<string, readonly string[]>()
+
+  /**
+   * Hands `driver` every one of `files` (by default every file recorded) changed since it was read:
+   * invalidated, or removed when it is gone, as `@kirana-style/postcss` does with the project's
+   * sources. Returns whether any had changed.
+   */
+  check(driver: Invalidates, files: Iterable<string> = this.#files.keys()) {
+    let changed = false
+    for (const file of files) {
+      const known = this.#files.get(file)
+      if (known === undefined) continue
+      const time = modifiedAt(file)
+      if (time === known.time) continue
+      changed = true
+      if (time === undefined) {
+        this.#files.delete(file)
+        this.#read.delete(file)
+        driver.remove(file)
+        continue
+      }
+      known.time = time
+      if (!known.dropped) driver.invalidate(file)
+      known.dropped = true
+    }
+    return changed
+  }
+
+  /** Notes what a module's transform read, the module included. */
+  record(module: string, dependencies: readonly string[]): void {
+    this.#read.set(module, dependencies)
+    for (const file of [module, ...dependencies]) {
+      const known = this.#files.get(file)
+      if (known) {
+        known.dropped = false
+        continue
+      }
+      const time = modifiedAt(file)
+      if (time !== undefined) this.#files.set(file, { time, dropped: false })
+    }
+  }
+
+  /**
+   * Compiles a module as the files it reads are now: what its last transform read is checked
+   * before, and what it reads for the first time after, since another module may have read that
+   * file before it changed; then it is compiled again.
+   */
+  async transform(
+    driver: Invalidates,
+    module: string,
+    compile: () => Promise<TransformResult>
+  ): Promise<TransformResult> {
+    const before = this.#read.get(module) ?? []
+    this.check(driver, before)
+    let result = await compile()
+    const checked = new Set(before)
+    const fresh = result.dependencies.filter((file) => !checked.has(file))
+    if (this.check(driver, fresh)) {
+      // The first compile's styles are in the stylesheet already, and the second may change none.
+      const { cssChanged } = result
+      result = await compile()
+      result.cssChanged ||= cssChanged
+    }
+    this.record(module, result.dependencies)
+    return result
+  }
+}
+
+/** The configuration file a Driver opened at `root` reads (`hostRoot`); undefined without one. */
+export function configFileOf(root: string): string | undefined {
+  return findConfigFile(hostRoot(path.resolve(root)))
+}
+
+/** What `kirana.config.*` is for a project root now: its file and modification time. Empty without one. */
+export function configVersion(root: string): string {
+  const file = configFileOf(root)
+  return file === undefined ? "" : `${file}\n${modifiedAt(file)}`
+}
+
+/**
+ * Imports `kirana.config.*` as it is on disk now. Node.js keeps every module it imported, and the
+ * error of one that failed, by URL, so a Driver opened again after an edit would read the old
+ * configuration: the configuration's URL carries the file's modification time. Other modules (a
+ * framework's parser) keep their own URL, so they load once.
+ */
+export function importCurrent(load: ImportFile = importFile): ImportFile {
+  return (url) => {
+    if (!/\/kirana\.config\.[^/]+$/.test(url)) return load(url)
+    return load(`${url}?t=${modifiedAt(fileURLToPath(url))}`)
+  }
+}
+
+/**
+ * A host's Driver for one project, opened when first asked for and kept across builds. It opens
+ * again when the `kirana.config.*` it read was edited or deleted since (`refresh`, one `stat`, cheap
+ * enough before every transform), and after an opening that failed, so a running watch or dev server
+ * picks up an edited configuration, and fixing a broken one recovers without a restart.
+ */
+export class HostSession {
+  readonly root: string
+  readonly #open: () => Promise<Driver>
+  #current:
+    | {
+        driver: Promise<Driver>
+        /** The configuration file it read, and that file's modification time then. */
+        file: string | undefined
+        time: number | undefined
+        changes: FileChanges
+      }
+    | undefined
+
+  constructor(root: string, open: () => Promise<Driver>) {
+    this.root = root
+    this.#open = open
+  }
+
+  /** The configuration file the open Driver read, or the one it would read now; undefined without one. */
+  get configFile(): string | undefined {
+    return this.#current ? this.#current.file : configFileOf(this.root)
+  }
+
+  #opening() {
+    if (this.#current) return this.#current
+    const file = configFileOf(this.root)
+    const current = {
+      file,
+      time: file === undefined ? undefined : modifiedAt(file),
+      changes: new FileChanges(),
+      driver: undefined as unknown as Promise<Driver>,
+    }
+    current.driver = this.#open().catch((error: unknown) => {
+      if (this.#current === current) this.#current = undefined
+      throw error
+    })
+    return (this.#current = current)
+  }
+
+  driver(): Promise<Driver> {
+    return this.#opening().driver
+  }
+
+  /** Drops the Driver when the `kirana.config.*` it read changed since it opened; returns whether it did. */
+  refresh(): boolean {
+    const current = this.#current
+    if (
+      current?.file === undefined ||
+      modifiedAt(current.file) === current.time
+    )
+      return false
+    this.#current = undefined
+    return true
+  }
+
+  /**
+   * At a build's start: the Driver is dropped if the configuration changed, and otherwise told of
+   * every file its transforms read that changed since (`FileChanges.check`).
+   */
+  async sync(): Promise<void> {
+    if (this.refresh() || !this.#current) return
+    const { driver, changes } = this.#current
+    const opened = await driver.catch(() => undefined)
+    if (opened) changes.check(opened)
+  }
+
+  /** Compiles a module off the host's thread, as the files it reads are now (`FileChanges.transform`). */
+  async transform(
+    file: string,
+    code: string,
+    options?: TransformOptions
+  ): Promise<TransformResult> {
+    const { driver, changes } = this.#opening()
+    const opened = await driver
+    return changes.transform(opened, file, () =>
+      opened.transformAsync(file, code, options)
+    )
   }
 }

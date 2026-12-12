@@ -1,20 +1,67 @@
-import { readdirSync, readFileSync } from "node:fs"
-import path from "node:path"
-
-import { describe, expect, it } from "vite-plus/test"
-
-import type { Diagnostic } from "../src/index.ts"
 import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs"
+import { tmpdir } from "node:os"
+import path from "node:path"
+import { pathToFileURL } from "node:url"
+
+import { afterAll, describe, expect, it, vi } from "vite-plus/test"
+
+import type { Diagnostic, Driver, TransformResult } from "../src/index.ts"
+import {
+  FileChanges,
+  HostSession,
   KIRANA_LIBRARIES,
   PLACEHOLDER,
   STYLE_BEARING,
   compiledLibraries,
+  configFileOf,
+  configVersion,
   createReporter,
   digestOf,
   fillStylesheet,
+  fsUrl,
+  importCurrent,
+  modifiedAt,
+  packageDirectory,
+  placeDiagnostics,
+  sameFile,
   shouldCompile,
+  slashed,
   compilesModule,
 } from "../src/host.ts"
+
+const created: string[] = []
+afterAll(() =>
+  created.forEach((directory) =>
+    rmSync(directory, { recursive: true, force: true })
+  )
+)
+
+/** A folder outside the repository with `files` written into it. */
+function folder(files: Record<string, string>): string {
+  const root = mkdtempSync(path.join(tmpdir(), "kirana-host-"))
+  created.push(root)
+  for (const [name, text] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(root, name)), { recursive: true })
+    writeFileSync(path.join(root, name), text)
+  }
+  return root
+}
+
+let edits = 0
+/** Writes a file with a modification time later than any before, whatever the file system's resolution. */
+function edit(file: string, text: string) {
+  writeFileSync(file, text)
+  const later = new Date(Date.now() + 5000 + edits++ * 1000)
+  utimesSync(file, later, later)
+}
 
 /** A diagnostic of the catalogue at each severity, which the engine renders. */
 const NAMES = {
@@ -195,5 +242,337 @@ describe("host helpers", () => {
     verbose.project(context, "/nowhere", found)
     verbose.project(context, "/nowhere", found)
     expect(warnings).toHaveLength(5)
+  })
+})
+
+describe("module ids on every platform", () => {
+  it("writes a Windows path as Vite does, and changes nothing on POSIX", () => {
+    const windows = "C:\\app\\node_modules\\@kirana-style\\core\\stylesheet.css"
+    expect(slashed(windows, "\\")).toBe(
+      "C:/app/node_modules/@kirana-style/core/stylesheet.css"
+    )
+    expect(sameFile(windows, slashed(windows, "\\"), "\\")).toBe(true)
+    expect(fsUrl(windows, "\\")).toBe(
+      "/@fs/C:/app/node_modules/@kirana-style/core/stylesheet.css"
+    )
+    const posix = "/app/a\\b/stylesheet.css"
+    expect(slashed(posix, "/")).toBe(posix)
+    expect(sameFile(posix, "/app/a/b/stylesheet.css", "/")).toBe(false)
+    expect(fsUrl(posix, "/")).toBe("/@fs/app/a\\b/stylesheet.css")
+    // This platform's own separator by default.
+    expect(fsUrl(path.resolve("/x.css"))).toMatch(/^\/@fs\/[^/]/)
+    expect(sameFile(path.resolve("/x.css"), path.resolve("/x.css"))).toBe(true)
+  })
+})
+
+describe("installed packages", () => {
+  const root = folder({
+    "package.json": "{}",
+    "node_modules/open/package.json": '{"name":"open"}',
+    "node_modules/hidden/package.json":
+      '{"name":"hidden","exports":{".":"./index.js"}}',
+    "node_modules/hidden/index.js": "",
+  })
+
+  it("finds a package whose exports leave out its package.json, by its real path", () => {
+    expect(packageDirectory("hidden", root)).toBe(
+      path.join(root, "node_modules/hidden")
+    )
+    expect(packageDirectory("missing", root)).toBeUndefined()
+  })
+
+  it("resolves the package.json, then looks in node_modules, where findPackageJSON is missing or finds nothing", () => {
+    // Bun's `node:module` has no `findPackageJSON`.
+    expect(packageDirectory("open", root, undefined)).toBe(
+      path.join(root, "node_modules/open")
+    )
+    expect(packageDirectory("hidden", root, undefined)).toBe(
+      path.join(root, "node_modules/hidden")
+    )
+    expect(packageDirectory("hidden", root, () => undefined)).toBe(
+      path.join(root, "node_modules/hidden")
+    )
+    expect(packageDirectory("missing", root, undefined)).toBeUndefined()
+  })
+})
+
+describe("diagnostics placed for a host's own messages", () => {
+  const at = (
+    severity: Diagnostic["severity"],
+    start: number,
+    end: number,
+    file = "a.tsx"
+  ): Diagnostic => ({
+    ...diagnostic(severity),
+    file,
+    span: { start, end },
+    help: ["a help line"],
+  })
+
+  it("places each in its line, counting bytes, and leaves infos out unless asked", () => {
+    // "é" is two bytes: the second line starts at byte 7.
+    const source = 'é = 1\nconst x = css({ colour: "red" })\nlast'
+    const start = Buffer.from(source).indexOf("colour")
+    const placed = placeDiagnostics(
+      [at("error", start, start + 6), at("info", 0, 1)],
+      () => source
+    )
+    expect(placed).toEqual([
+      {
+        severity: "error",
+        text: "error (unknown-property)",
+        name: "unknown-property",
+        file: "a.tsx",
+        line: 2,
+        column: 16,
+        length: 6,
+        lineText: 'const x = css({ colour: "red" })',
+        help: ["a help line"],
+      },
+    ])
+    const verbose = placeDiagnostics([at("info", 0, 3)], () => source, {
+      reportInfo: true,
+    })
+    expect(verbose).toMatchObject([
+      { severity: "info", line: 1, column: 0, length: 3, lineText: "é = 1" },
+    ])
+  })
+
+  it("cuts a span at its line's end, and keeps no position where the source is unknown", () => {
+    const source = "one\nlast line"
+    const [spanning] = placeDiagnostics([at("warning", 1, 9)], () => source)
+    expect(spanning).toMatchObject({ line: 1, column: 1, length: 2 })
+    const [last] = placeDiagnostics([at("warning", 6, 99)], () => source)
+    expect(last).toMatchObject({ line: 2, column: 2, length: 7 })
+    const [unread] = placeDiagnostics([at("warning", 0, 1)], () => undefined)
+    expect(unread!.line).toBeUndefined()
+    const [project] = placeDiagnostics([at("warning", 0, 1, "")], () => source)
+    expect(project!.line).toBeUndefined()
+  })
+})
+
+/** A Driver's invalidations and removals, recorded. */
+function recorder() {
+  const calls: string[] = []
+  return {
+    calls,
+    driver: {
+      invalidate: (file: string) => (calls.push(`invalidate ${file}`), []),
+      remove: (file: string) => (calls.push(`remove ${file}`), true),
+    } as Pick<Driver, "invalidate" | "remove">,
+  }
+}
+
+const result = (
+  dependencies: string[],
+  cssChanged = false
+): TransformResult => ({
+  code: "",
+  diagnostics: [],
+  cssChanged,
+  dependencies,
+})
+
+describe("files changed on disk", () => {
+  it("knows a file's modification time, and that a deleted one has none", () => {
+    const root = folder({ "a.ts": "" })
+    expect(modifiedAt(path.join(root, "a.ts"))).toBeTypeOf("number")
+    expect(modifiedAt(path.join(root, "gone.ts"))).toBeUndefined()
+  })
+
+  it("invalidates what changed and removes what is gone, once each", () => {
+    const root = folder({ "card.ts": "", "tokens.ts": "", "sizes.ts": "" })
+    const file = (name: string) => path.join(root, name)
+    const { calls, driver } = recorder()
+    const changes = new FileChanges()
+    // A file that cannot be read (inside an archive) is not followed.
+    changes.record(file("card.ts"), [
+      file("tokens.ts"),
+      file("sizes.ts"),
+      file("archive.zip/x.ts"),
+    ])
+    expect(changes.check(driver)).toBe(false)
+    edit(file("tokens.ts"), "changed")
+    rmSync(file("sizes.ts"))
+    expect(changes.check(driver)).toBe(true)
+    expect(calls.splice(0)).toEqual([
+      `invalidate ${file("tokens.ts")}`,
+      `remove ${file("sizes.ts")}`,
+    ])
+    // Changed again before any module read it: the engine reads it afresh anyway, and
+    // invalidating a file it holds nothing of would resolve every import again.
+    edit(file("tokens.ts"), "again")
+    expect(changes.check(driver)).toBe(true)
+    expect(calls.splice(0)).toEqual([])
+    // Read again, then changed: invalidated again. The gone file is forgotten.
+    changes.record(file("other.ts"), [file("tokens.ts")])
+    edit(file("tokens.ts"), "third")
+    changes.check(driver, [
+      file("tokens.ts"),
+      file("sizes.ts"),
+      file("never.ts"),
+    ])
+    expect(calls).toEqual([`invalidate ${file("tokens.ts")}`])
+  })
+
+  it("compiles a module as the files it reads are now, again when one it reads for the first time changed", async () => {
+    const root = folder({ "card.ts": "", "tokens.ts": "", "sizes.ts": "" })
+    const file = (name: string) => path.join(root, name)
+    const { calls, driver } = recorder()
+    const changes = new FileChanges()
+    const compiles: string[][] = []
+    const compile =
+      (dependencies: string[], cssChanged = false) =>
+      async () => (
+        compiles.push(dependencies),
+        result(dependencies, cssChanged)
+      )
+    await changes.transform(
+      driver,
+      file("card.ts"),
+      compile([file("tokens.ts")])
+    )
+    // What it read last time is checked before it compiles.
+    edit(file("tokens.ts"), "changed")
+    await changes.transform(
+      driver,
+      file("card.ts"),
+      compile([file("tokens.ts")])
+    )
+    expect(calls.splice(0)).toEqual([`invalidate ${file("tokens.ts")}`])
+    expect(compiles.splice(0)).toHaveLength(2)
+    // Another module read `sizes.ts` before it changed; `card.ts` reads it for the first time, so
+    // it is compiled again once the engine has dropped it, and the first compile's styles count.
+    await changes.transform(
+      driver,
+      file("other.ts"),
+      compile([file("sizes.ts")])
+    )
+    compiles.splice(0)
+    edit(file("sizes.ts"), "changed")
+    const second = await changes.transform(
+      driver,
+      file("card.ts"),
+      compile([file("tokens.ts"), file("sizes.ts")], true)
+    )
+    expect(calls).toEqual([`invalidate ${file("sizes.ts")}`])
+    expect(compiles).toHaveLength(2)
+    expect(second.cssChanged).toBe(true)
+  })
+})
+
+describe("the configuration a session reads", () => {
+  it("names the file and when it changed, or nothing without one", () => {
+    const root = folder({ "package.json": "{}" })
+    expect(configFileOf(root)).toBeUndefined()
+    expect(configVersion(root)).toBe("")
+    const config = path.join(root, "kirana.config.json")
+    edit(config, "{}")
+    expect(configFileOf(root)).toBe(config)
+    const version = configVersion(root)
+    expect(version).toContain(config)
+    edit(config, "{ }")
+    expect(configVersion(root)).not.toBe(version)
+  })
+
+  it("imports the configuration as it is now, and other modules once", async () => {
+    const root = folder({ "kirana.config.mjs": "export default { n: 1 }\n" })
+    const config = pathToFileURL(path.join(root, "kirana.config.mjs")).href
+    const urls: string[] = []
+    const load = importCurrent((url) => (urls.push(url), import(url)))
+    expect(await load(config)).toMatchObject({ default: { n: 1 } })
+    edit(path.join(root, "kirana.config.mjs"), "export default { n: 2 }\n")
+    expect(await load(config)).toMatchObject({ default: { n: 2 } })
+    expect(urls.every((url) => url.startsWith(`${config}?t=`))).toBe(true)
+    const parser = pathToFileURL(path.join(root, "parser.mjs")).href
+    writeFileSync(path.join(root, "parser.mjs"), "export const p = 1\n")
+    await load(parser)
+    expect(urls.at(-1)).toBe(parser)
+    // The default loader is Node.js's own `import()`.
+    expect(importCurrent()).toBeTypeOf("function")
+  })
+})
+
+describe("a host's session", () => {
+  const open = (root: string) =>
+    vi.fn(async () => {
+      const text = readFileSync(path.join(root, "kirana.config.json"), "utf8")
+      if (text.includes("broken")) throw new Error("kirana.config.json: broken")
+      return { root, ...recorder().driver, text } as unknown as Driver
+    })
+
+  it("opens once, again after a failed opening, and again when the configuration changes", async () => {
+    const root = folder({
+      "package.json": "{}",
+      "kirana.config.json": "broken",
+    })
+    const opening = open(root)
+    const session = new HostSession(root, opening)
+    expect(session.root).toBe(root)
+    expect(session.configFile).toBe(path.join(root, "kirana.config.json"))
+    expect(session.refresh()).toBe(false)
+    await expect(session.driver()).rejects.toThrow("broken")
+    await expect(session.driver()).rejects.toThrow("broken")
+    expect(opening).toHaveBeenCalledTimes(2)
+    edit(path.join(root, "kirana.config.json"), "{}")
+    const first = await session.driver()
+    expect(await session.driver()).toBe(first)
+    expect(session.refresh()).toBe(false)
+    edit(path.join(root, "kirana.config.json"), '{"names":{"prefix":"ds"}}')
+    expect(session.refresh()).toBe(true)
+    expect(await session.driver()).not.toBe(first)
+  })
+
+  it("keeps a Driver opened after an edit when the opening before it fails late", async () => {
+    const root = folder({ "package.json": "{}", "kirana.config.json": "{}" })
+    let fail: (error: Error) => void = () => {}
+    const later = {} as Driver
+    const openings = [
+      new Promise<Driver>((_, reject) => (fail = reject)),
+      Promise.resolve(later),
+    ]
+    const session = new HostSession(root, () => openings.shift()!)
+    const first = session.driver()
+    edit(path.join(root, "kirana.config.json"), '{"names":{"prefix":"ds"}}')
+    expect(session.refresh()).toBe(true)
+    expect(await session.driver()).toBe(later)
+    fail(new Error("the old configuration"))
+    await expect(first).rejects.toThrow("the old configuration")
+    expect(await session.driver()).toBe(later)
+  })
+
+  it("at a build's start, hands the open Driver the files changed since, or drops it", async () => {
+    const root = folder({
+      "package.json": "{}",
+      "kirana.config.json": "{}",
+      "tokens.ts": "",
+    })
+    const tokens = path.join(root, "tokens.ts")
+    const invalidated: string[] = []
+    const session = new HostSession(root, async () => {
+      const text = readFileSync(path.join(root, "kirana.config.json"), "utf8")
+      if (text.includes("broken")) throw new Error("broken")
+      return {
+        invalidate: (file: string) => (invalidated.push(file), []),
+        remove: () => true,
+        transformAsync: async () => result([tokens]),
+      } as unknown as Driver
+    })
+    // Nothing open yet: nothing to do.
+    await session.sync()
+    await session.transform(path.join(root, "card.ts"), "", { map: false })
+    edit(tokens, "changed")
+    await session.sync()
+    expect(invalidated).toEqual([tokens])
+    const first = await session.driver()
+    edit(path.join(root, "kirana.config.json"), "broken")
+    await session.sync()
+    // The opening fails; the next build's start finds nothing open.
+    await expect(session.driver()).rejects.toThrow("broken")
+    const failing = session.driver().catch(() => undefined)
+    await session.sync()
+    await failing
+    edit(path.join(root, "kirana.config.json"), "{}")
+    expect(await session.driver()).not.toBe(first)
   })
 })

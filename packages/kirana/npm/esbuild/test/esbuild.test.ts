@@ -3,6 +3,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs"
 import path from "node:path"
@@ -103,7 +104,7 @@ describe("KRN-INT-003 esbuild", () => {
     expect(new TextDecoder().decode(css.contents)).toBe(css.text)
   })
 
-  it("warns, fails on errors, and leaves other packages alone", async () => {
+  it("warns and fails through esbuild's own messages, placed in the file, and leaves other packages alone", async () => {
     const root = project({
       ...FILES,
       "src/plain.js":
@@ -115,19 +116,102 @@ describe("KRN-INT-003 esbuild", () => {
       path.join(root, "src/main.tsx"),
       MAIN + 'import { lib } from "lib"\nconsole.log(lib)\n'
     )
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
-    await esbuild.build(options(root))
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining("ambiguous-precedence")
-    )
+    // Nothing on the console: esbuild's `logLevel` decides what is printed.
+    const warn = vi.spyOn(console, "warn")
+    const { warnings } = await esbuild.build(options(root))
+    expect(warn).not.toHaveBeenCalled()
     warn.mockRestore()
+    expect(warnings).toEqual([
+      expect.objectContaining({
+        pluginName: "kirana",
+        text: expect.stringContaining("(ambiguous-precedence)"),
+        location: expect.objectContaining({
+          file: path.join("src", "plain.js"),
+          line: 2,
+          lineText: expect.stringContaining("export const plain"),
+        }),
+      }),
+    ])
+    expect(warnings[0]!.location!.column).toBeGreaterThan(0)
+    expect(warnings[0]!.notes.length).toBeGreaterThan(0)
     writeFileSync(
       path.join(root, "src/plain.js"),
       'import { css } from "@kirana-style/core"\nexport const plain = css({ colour: "red" })\n'
     )
-    await expect(esbuild.build(options(root))).rejects.toThrow(
-      "unknown-property"
+    const failed = await esbuild.build(options(root)).catch((error) => error)
+    expect(failed.errors).toEqual([
+      expect.objectContaining({
+        text: expect.stringContaining("(unknown-property)"),
+        location: expect.objectContaining({
+          file: path.join("src", "plain.js"),
+        }),
+      }),
+    ])
+  })
+
+  it("reports the project's diagnostics through esbuild's messages at the end", async () => {
+    const anchored = project({
+      ...FILES,
+      "src/plain.js":
+        'import { relation } from "@kirana-style/core"\nconst card = relation("card")\nexport const plain = String(card.anchor)\n',
+    })
+    const { warnings } = await esbuild.build(options(anchored))
+    expect(warnings.map((warning) => warning.text).join("\n")).toContain(
+      "relation-unused"
     )
+    const unanchored = project({
+      ...FILES,
+      "src/plain.js":
+        'import { css, relation } from "@kirana-style/core"\nconst card = relation("card")\nexport const plain = String(css({ color: { [card.within(":hover")]: "red" } }))\n',
+    })
+    const failed = await esbuild
+      .build(options(unanchored))
+      .catch((error) => error)
+    expect(failed.errors).toEqual([
+      expect.objectContaining({
+        text: expect.stringContaining("(relation-without-anchor)"),
+      }),
+    ])
+  })
+
+  it("rebuilds with the files a style read as they are now, and the configuration too", async () => {
+    const root = project({
+      ...FILES,
+      "kirana.config.json": "{}",
+      // A module that a style reads and that holds no style itself, so it is never compiled.
+      "src/sizes.js": 'export const wide = "10px"\n',
+      "src/main.tsx":
+        MAIN +
+        'import { wide } from "./sizes.js"\nexport const box = css({ width: wide })\n',
+    })
+    const context = await esbuild.context(options(root))
+    const stylesheet = async () => {
+      await context.rebuild()
+      return readFileSync(path.join(root, "out/main.css"), "utf8")
+    }
+    const edit = (file: string, text: string) => {
+      writeFileSync(path.join(root, file), text)
+      // A later modification time than the first build's, whatever the file system's resolution.
+      const later = new Date(Date.now() + 5000)
+      utimesSync(path.join(root, file), later, later)
+    }
+    try {
+      expect(await stylesheet()).toContain("width: 10px")
+      edit("src/sizes.js", 'export const wide = "20px"\n')
+      const second = await stylesheet()
+      expect(second).toContain("width: 20px")
+      expect(second).not.toContain("width: 10px")
+      // A configuration that fails to load fails the build, and fixing it recovers the session.
+      edit("kirana.config.json", "{ not json")
+      await expect(context.rebuild()).rejects.toThrow("kirana.config.json")
+      edit("kirana.config.json", '{ "names": { "prefix": "ds" } }')
+      const third = await stylesheet()
+      expect(third).toContain("width: 20px")
+      expect(third).toMatch(/\.ds[\w-]+\{|\.ds[\w-]+ \{/)
+      expect(third).not.toMatch(/\.k5P_/)
+    } finally {
+      await context.dispose()
+    }
   })
 
   it("in watch and serve, reloads the entry with the live stylesheet", async () => {

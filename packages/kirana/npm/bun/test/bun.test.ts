@@ -3,6 +3,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs"
 import path from "node:path"
@@ -197,6 +198,47 @@ describe("KRN-INT-003 Bun bundler", () => {
     const css = readFileSync(live, "utf8")
     expect(css).toContain("order: 3")
     expect(css).toContain("order: 4")
+  })
+
+  it("in the dev server, compiles a module again with the files it read as they are now", async () => {
+    const root = project({
+      // A module that a style reads and that holds no style itself, so Bun never asks for it.
+      "src/sizes.js": 'export const wide = "10px"\n',
+      "src/a.js":
+        'import { css } from "@kirana-style/core"\nimport { wide } from "./sizes.js"\nexport const a = css({ width: wide })\n',
+    })
+    const { build, resolve, load } = builder(false, true)
+    kirana({ root, driver: { importModule: (url) => import(url) } }).setup(
+      build
+    )
+    const live = resolve("@kirana-style/core/stylesheet.css")!.path
+    await load(path.join(root, "src/a.js"))
+    expect(readFileSync(live, "utf8")).toContain("width: 10px")
+    const sizes = path.join(root, "src/sizes.js")
+    writeFileSync(sizes, 'export const wide = "20px"\n')
+    const later = new Date(Date.now() + 5000)
+    utimesSync(sizes, later, later)
+    await load(path.join(root, "src/a.js"))
+    const css = readFileSync(live, "utf8")
+    expect(css).toContain("width: 20px")
+    expect(css).not.toContain("width: 10px")
+  })
+
+  it("opens the Driver again after a configuration that failed to load is fixed", async () => {
+    const root = project({
+      "kirana.config.json": "{ not json",
+      "src/a.js":
+        'import { css } from "@kirana-style/core"\nexport const a = css({ order: 3 })\n',
+    })
+    const { build, load } = builder(false, true)
+    kirana({ root }).setup(build)
+    await expect(load(path.join(root, "src/a.js"))).rejects.toThrow(
+      "kirana.config.json"
+    )
+    writeFileSync(path.join(root, "kirana.config.json"), "{}")
+    expect(await load(path.join(root, "src/a.js"))).toMatchObject({
+      loader: "js",
+    })
   })
 
   it("defaults the root to the working directory", () => {

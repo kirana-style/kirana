@@ -1188,12 +1188,19 @@ Decisions adopted while building M0 and M1.
 ### D-085 — A one-shot build compiles each module once
 
 - **Status:** Accepted (2026-10-19). Amends D-049's premise, not its decision: there is still no
-  persistent cache. Amended 2026-10-29: a dev server and a watch build reuse too.
+  persistent cache. Amended 2026-10-29: a dev server and a watch build reuse too. Amended 2026-12-11:
+  webpack, Rspack and Next.js on webpack reuse too.
 - **Decision:** In a one-shot build, a transform of a module whose source, parse mode and naming
   mode are unchanged returns its previous transform.
   - "Unchanged" includes every file its evaluation read, each checked against the hash it had then,
     the export cache's own provenance test.
-  - The Vite and Rolldown hosts turn this on at `buildStart`, in a dev server and a watch build too. A module whose last compile missed an import is never reused.
+  - The Vite and Rolldown hosts turn this on at `buildStart`, in a dev server and a watch build too.
+    The webpack host, and Rspack and Next.js on webpack through it, turns it on when its session's
+    Driver opens: every file a watch rebuild changed or deleted reaches the engine at `watchRun`,
+    before any module compiles, and Next.js's server, client and edge compilers share the Driver, so a
+    module they all compile is compiled once. Turbopack's loader does not reuse: no hook tells it
+    which files changed, and it checks a module's files only as that module compiles.
+  - A module whose last compile missed an import is never reused.
   - `invalidate()`, `remove()` and a changed `package.json` drop the reused transforms.
   - The language server and `kirana-style check` never reuse.
 - **Rationale:** Vite compiles the same modules for the client and again for the SSR build, and

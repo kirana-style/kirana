@@ -3,10 +3,11 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs"
 import path from "node:path"
-import { rolldown } from "rolldown"
+import { rolldown, watch } from "rolldown"
 import type { OutputAsset, OutputChunk } from "rolldown"
 import { Driver } from "@kirana-style/compiler"
 import { afterAll, describe, expect, it, vi } from "vite-plus/test"
@@ -502,6 +503,42 @@ describe("KRN-INT-002 Rolldown on its own", () => {
     )
     await expect(bundle(root)).rejects.toThrow("unknown-property")
   })
+
+  it("compiles every module with a new Driver once kirana.config.* changes in watch mode", async () => {
+    const root = app()
+    const config = path.join(root, "kirana.config.json")
+    writeFileSync(config, "{}")
+    const watcher = watch({
+      input: path.join(root, "src/main.ts"),
+      cwd: root,
+      logLevel: "silent",
+      plugins: [kirana({ root })],
+      output: { dir: path.join(root, "dist") },
+      watch: { buildDelay: 50 },
+    })
+    let ended = () => {}
+    watcher.on("event", (event) => {
+      if (event.code === "BUNDLE_END") void event.result.close()
+      if (event.code === "END") ended()
+    })
+    const built = () => new Promise<void>((resolve) => (ended = resolve))
+    const read = (file: string) =>
+      readFileSync(path.join(root, "dist", file), "utf8")
+    try {
+      await built()
+      expect(read("kirana.css")).toMatch(/\.k5P_/)
+      const rebuilt = built()
+      writeFileSync(config, '{ "names": { "prefix": "ds" } }')
+      const later = new Date(Date.now() + 5000)
+      utimesSync(config, later, later)
+      await rebuilt
+      expect(read("kirana.css")).toMatch(/\.ds5P_/)
+      expect(read("kirana.css")).not.toMatch(/\.k5P_/)
+      expect(read("main.js")).toContain("ds5P_")
+    } finally {
+      await watcher.close()
+    }
+  }, 20_000)
 
   it("forwards watch changes to the Driver and defaults the root", async () => {
     const { plugin, session, state } = createKirana()

@@ -13,8 +13,10 @@ import { join } from "node:path"
 import { Driver } from "@kirana-style/compiler"
 import type { DriverOptions } from "@kirana-style/compiler"
 import {
+  HostSession,
   PLACEHOLDER,
   createReporter,
+  importCurrent,
   fillStylesheet,
   shouldCompile,
   stylesheetPath,
@@ -64,13 +66,17 @@ export default function kirana(options: KiranaBunOptions = {}) {
     setup(build: PluginBuilder) {
       const root = options.root ?? process.cwd()
       const stylesheetFile = stylesheetPath(root)
-      let driver: Promise<Driver> | undefined
-      const session = () =>
-        (driver ??= Driver.create({
+      // `Bun.build` sets the plugin up for each build, so each reads `kirana.config.*` as it is; the
+      // dev server keeps one session, whose Driver opens again only after an opening that failed.
+      const hosted = new HostSession(root, () =>
+        Driver.create({
           root,
           config: options.config,
+          importModule: importCurrent(),
           ...options.driver,
-        }))
+        })
+      )
+      const session = () => hosted.driver()
       const reporter = createReporter(options)
       const context = {
         warn: (message: string) => console.warn(message),
@@ -117,8 +123,8 @@ export default function kirana(options: KiranaBunOptions = {}) {
         const code = await readFile(path, "utf8")
         if (!shouldCompile(path, code, compiler.libraries)) return undefined
         // Bun's loader takes the code alone: a map would be built and dropped. The engine compiles
-        // off Bun's thread, so modules compile in parallel.
-        const result = await compiler.transformAsync(path, code, { map: false })
+        // off Bun's thread, so modules compile in parallel, each as the files it reads are now.
+        const result = await hosted.transform(path, code, { map: false })
         reporter.module(context, path, code, result.diagnostics)
         if (result.cssChanged) await refresh()
         if (result.code === undefined) return undefined

@@ -55,6 +55,10 @@ A `naming` pattern that hashes CSS assets keeps the placeholder's hash, and a
 build with `write: false` keeps the placeholder, because there is no file to
 finish.
 
+`Bun.build` reads `kirana.config.*` at every build, but the dev server reads it
+once: restart it after editing the file
+([when the configuration changes](/docs/config/file#when-it-changes)).
+
 ## Next
 
 - [Styles](/docs/styling/styles) and [conditions](/docs/styling/conditions).
