@@ -233,7 +233,10 @@ atom sets and runtime calls merge the chosen parts (D-043, [09](./09-dynamic-sty
 - per module, the set of atoms it contributes.
 
 Replacing a module's styles decrements its old atoms and increments its new ones; atoms reaching zero
-leave the stylesheet. Reads (emit, hover, analyze) borrow the registry without copying.
+leave the stylesheet. Reads (emit, hover, analyze) borrow the registry without copying. A compile that
+leaves a module's record, the token groups it reads and what it declares as they were (one compiled
+again unchanged, or one with no styles and no definitions compiled for the first time) keeps the
+stylesheet, the project's diagnostics and the dense codes computed before it.
 
 ## Hashing and names
 
@@ -463,8 +466,9 @@ only strings, numbers, `null` and objects of them, under plain keys or computed 
 way, compiles once a session: a later call of the same source is answered by that source and the names
 it is compiled with, in any module. The arguments may read bindings, and members of them with keys
 written out (`color.red[500]`, `space[4]`, `[dark]`): the cache keeps the values those bindings held
-and answers only while they hold the same ones, compared by identity for a module's export (one value
-for as long as that module's exports are cached) and by contents otherwise. Each binding is read either
+and answers only while they hold the same ones, compared by identity for a module's export or its
+namespace object (`import * as ns`, built once; each is one value for as long as that module's exports
+are cached) and by contents otherwise. Each binding is read either
 way, so a module answered from the cache still depends on the module it imports from. What a style
 compiles to holds no source position, so it is the same in any module that reads the same values; the
 cache starts over past 16,384 styles, since an editor compiles every keystroke of one it types. A call

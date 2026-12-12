@@ -691,7 +691,9 @@ impl Project {
             verified: std::sync::atomic::AtomicU64::new(epoch),
         });
         let mut state = self.state.write().expect("not poisoned");
-        register_definitions_in(&mut state, &definitions, &package, &file);
+        if register_definitions_in(&mut state, &definitions, &package, &file) {
+            state.revision += 1;
+        }
         transformed.css_changed =
             finish_in(&mut state, &self.names, path, (record, groups), &transformed.dependencies, missed, entry);
         transformed.ended = state.hash_epoch;
@@ -937,8 +939,12 @@ impl Project {
         found
     }
 
+    /// [`register_definitions_in`] for a module evaluated for its exports, which moves the revision
+    /// whatever it records: the exports it caches next are read by the project check.
     fn register_definitions(&self, definitions: &kirana_evaluator::Definitions, package: &str, file: &str) {
-        register_definitions_in(&mut self.state.write().expect("not poisoned"), definitions, package, file);
+        let mut state = self.state.write().expect("not poisoned");
+        register_definitions_in(&mut state, definitions, package, file);
+        state.revision += 1;
     }
 }
 
@@ -954,6 +960,8 @@ fn finish_in(
     reusable: Option<Reusable>,
 ) -> bool {
     state.set_imports(path, dependencies);
+    // The groups in use are the project check's: a change moves the revision, as a record's does.
+    let groups_changed = state.groups.get(&*key(path)).map_or(!groups.is_empty(), |previous| *previous != groups);
     if groups.is_empty() {
         state.groups.remove(&*key(path));
     } else {
@@ -965,8 +973,17 @@ fn finish_in(
         state.unresolved.remove(&*key(path));
     }
     let previous = state.put_module(names, path, record);
-    state.dense_stale = true;
-    if previous.as_ref() != state.modules.get(&*key(path)) {
+    // A module compiled for the first time to an empty record adds nothing to the stylesheet, the
+    // check or the dense codes, as one compiled again to the record it had: what was computed from
+    // the records before it holds.
+    let record_changed = {
+        let current = state.modules.get(&*key(path)).expect("just inserted");
+        previous.as_ref().map_or_else(|| *current != ModuleRecord::default(), |previous| previous != current)
+    };
+    if record_changed {
+        state.dense_stale = true;
+    }
+    if record_changed || groups_changed {
         state.revision += 1;
     }
     let current = state.modules.get(&*key(path)).expect("just inserted");
@@ -981,10 +998,31 @@ fn finish_in(
     css_changed
 }
 
-/// Records what `file` (in `package`) defines, on a state already locked.
-fn register_definitions_in(state: &mut State, definitions: &kirana_evaluator::Definitions, package: &str, file: &str) {
+/// Records what `file` (in `package`) defines, on a state already locked; returns whether that may
+/// change anything, which the caller marks by moving the revision. A file that defines nothing, and
+/// defined no name and no token before, changes nothing: the registries hold no entry for it, and an
+/// empty catalogue entry lists no token.
+fn register_definitions_in(
+    state: &mut State,
+    definitions: &kirana_evaluator::Definitions,
+    package: &str,
+    file: &str,
+) -> bool {
+    let defines_nothing = definitions.tokens.is_empty()
+        && definitions.keyframes.is_empty()
+        && definitions.position_tries.is_empty()
+        && definitions.view_transitions.is_empty()
+        && definitions.counter_styles.is_empty()
+        && definitions.namespaces.is_empty()
+        && definitions.relations.is_empty()
+        && definitions.catalogue.is_empty();
+    if defines_nothing
+        && !state.definers.contains_key(file)
+        && state.catalogue.get(file).is_none_or(|(_, tokens)| tokens.is_empty())
     {
-        state.revision += 1;
+        return false;
+    }
+    {
         for (namespace, _) in &definitions.namespaces {
             state.namespaces.entry((package.to_owned(), namespace.clone())).or_default().insert(file.to_owned());
         }
@@ -1019,6 +1057,7 @@ fn register_definitions_in(state: &mut State, definitions: &kirana_evaluator::De
             .collect();
         state.set_definitions(file, names);
     }
+    true
 }
 
 /// Drops the token namespaces and relations `file` declared.
