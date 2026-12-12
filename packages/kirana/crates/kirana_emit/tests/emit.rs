@@ -272,6 +272,22 @@ fn selectors_and_at_rules() {
 }
 
 #[test]
+fn the_minified_stylesheet_folds_a_calc_of_numbers_and_the_readable_one_keeps_it() {
+    let atoms = vec![
+        atom(Target::Element, "margin-inline-start", vec![], "calc(0.5rem * -1)", vec![]),
+        atom(Target::Element, "padding-top", vec![], "calc(0.5rem * -1)", vec![]),
+        atom(Target::Element, "inset-block-start", vec![], "calc(calc(4rem + 0rem) + 1rem)", vec![]),
+    ];
+    let css = emit(&atoms, &[], &EmitOptions { minify: true, ..EmitOptions::default() }).css;
+    assert!(css.contains("{margin-inline-start:-.5rem}"), "{css}");
+    // A negative padding would be invalid where the `calc()` is clamped to zero.
+    assert!(css.contains("{padding-top:calc(.5rem*-1)}"), "{css}");
+    assert!(css.contains("{inset-block-start:5rem}"), "{css}");
+    let readable = emit(&atoms, &[], &EmitOptions::default()).css;
+    assert!(readable.contains("margin-inline-start: calc(0.5rem * -1);"), "{readable}");
+}
+
+#[test]
 fn minification_keeps_meaning() {
     use kirana_emit::minify::{Kind, compact};
     assert_eq!(compact("oklch(0.5 0.2 30 / 0.5)", Kind::Value), "oklch(.5 .2 30/.5)");

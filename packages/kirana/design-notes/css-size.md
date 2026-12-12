@@ -101,6 +101,8 @@ With minification and folding the stylesheet would be 66.1 kB raw and 15.7 kB gz
      the JavaScript.
 2. **Writer minification.** Leading zeros, spaces after commas and around `*` and `/` (never `+` or `-`, which `calc()` needs), unquoted
    attribute values that are identifiers, media range syntax. Never colours. Expected −0.15 kB gzip.
+   Since 2026-12-11 also a top-level `calc()` of numbers of one unit, written as the number a browser
+   simplifies it to, where the two cannot differ (D-044).
 3. **One stylesheet file.** Let the adapter prepend plain CSS imported through
    `@kirana-style/core/stylesheet.css` (or document `@import` of `globals.css` into it) so apps ship one asset.
    Expected −0.14 kB gzip.

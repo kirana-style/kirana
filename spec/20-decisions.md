@@ -449,12 +449,27 @@ Decisions adopted while building M0 and M1.
 
 ### D-044 — The writer minifies; Lightning CSS lowers
 
-- **Status:** Accepted.
+- **Status:** Accepted. Amended 2026-12-11: a `calc()` of numbers of one unit is folded.
 - **Decision:** The engine writes CSS from the Style IR itself, minified by its own printer. Lightning CSS
   (unmodified, MPL-2.0, a dependency only) splits shorthands into typed longhands and lowers syntax
   when configured targets are below the default floor.
+  - Amended 2026-12-11: the minified output writes a `calc()` at the top of a value that holds only
+    numbers and dimensions of one unit as the dimension it equals: `calc(.5rem*-1)` as `-.5rem`,
+    `calc(calc(4rem + 0rem) + 1rem)` as `5rem`. A browser simplifies such a `calc()` to that number when
+    it parses it (CSS Values 4), so the two differ only where a `calc()` is clamped to the property's
+    range and a bare number outside it is invalid. The fold therefore needs the folded value to fit
+    the property's grammar, and a negative result is folded only for the margins, the insets and
+    `translate`, which CSS defines as taking any length: MDN's grammars leave some ranges out
+    (`row-gap`), so their accepting a negative proves nothing. Kept as written: a custom property's
+    value; a `calc()` inside another function, whose argument ranges the grammar does not judge; one
+    holding a percentage, a substitution, a keyword, an exponent or two units; one with no unit; and
+    one whose numbers, a step on the way or the result a binary floating-point number cannot hold
+    exactly, so the browser's arithmetic and the literal never round apart. Class names hash the
+    authored text, so they do not change, and development output keeps the `calc()`.
 - **Rationale:** Lightning CSS's minifier resolves `color-mix()` and rewrites colours even at the floor
-  targets, which D-026 forbids.
+  targets, which D-026 forbids. The fold is the one simplification whose result is the same number
+  in every browser, and it is a minifier's step, not the value's identity (KRN-CAS-009 still never
+  simplifies a `calc()` before hashing).
 - **Elaborated in:** [10-compiler-architecture](./10-compiler-architecture.md), [13-output-and-performance](./13-output-and-performance.md), the licensing notes.
 
 ### D-045 — Shorthand atoms with exact merging
@@ -1092,11 +1107,22 @@ Decisions adopted while building M0 and M1.
 
 ### D-083 — The runtime merge is cached, and its budget is 1.1 kB
 
-- **Status:** Accepted (2026-10-17). Amends KRN-DYN-005 (1.0 kB to 1.1 kB).
+- **Status:** Accepted (2026-10-17). Amends KRN-DYN-005 (1.0 kB to 1.1 kB). Amended 2026-12-11:
+  one shared instance for the default prefix, and `recipe()` apart.
 - **Decision:** `sx()` in `@kirana-style/core/internal` keeps the props it merged, keyed by
   `JSON.stringify` of its arguments, and answers the same inputs from that cache with a copy; the
   cache starts over at 4,096 entries. The private runtime's budget becomes 1,100 bytes minified and
   gzipped; with the cache it is 1,075.
+  - Amended 2026-12-11: the module exports one ready-made instance per class attribute for the
+    default prefix, `kClassName` and `kClass`, and a compiled module (and a component's template)
+    imports the one it needs instead of calling `runtime("k", …)` itself, so a build carries one
+    instance and one cache. A module with another prefix still creates its own. `recipe(instance,
+    table)` is its own export, in its own file, which only a module that resolves a recipe at runtime
+    imports. The budget counts what every merging module imports: the merge and the two instances,
+    998 bytes; `recipe()` adds 138 when a module brings it in (the test bounds it at 150). Measured as
+    a real Rolldown bundle, minified: the runtime and one instance call went from 1,139 bytes gzip to
+    985 without recipes and 1,135 with them, and the docs site's client JavaScript no longer repeats
+    the instance call in every module that merges.
 - **Rationale:** kirana-lab's large-dom corpus measured Kirana behind StyleX, StyleX (SWC) and Tailwind
   CSS on a table of thousands of rows (filter 1.11–1.25×, heap 1.12–1.26×) with style recalculation
   and layout level or better: the cost was `sx()` merging a component's class string afresh on every
@@ -1105,15 +1131,17 @@ Decisions adopted while building M0 and M1.
   limit anything was measured against; 76 bytes for that is worth it.
 - **Trade-off:** 76 bytes in every module that uses the runtime. A faster key (walking the handles)
   was measured and rejected: 146 bytes for no difference a page shows. Splitting the runtime so that
-  a module imports only what it uses (147 bytes of `recipe()`) is the way to win room back.
+  a module imports only what it uses (147 bytes of `recipe()`) is the way to win room back; it was
+  taken on 2026-12-11. One shared cache also shares its bound: 4,096 entries for the build, where each
+  module had its own.
 - **Elaborated in:** [09-dynamic-styles](./09-dynamic-styles.md#private-runtime),
   `design-notes/runtime-merge.md`.
 
 ### D-084 — Dense names: production renames the hashes after the build
 
 - **Status:** Accepted (2026-10-19); the default of a production build since 2026-11-03,
-  with `names: "hashed"` to keep the structured names. Definitions amended 2026-11-03 and
-  2026-12-09. Amends D-037: development and production share the cascade order and the names'
+  with `names: "hashed"` to keep the structured names. Definitions amended 2026-11-03,
+  2026-12-09 and 2026-12-11; custom property codes amended 2026-12-11. Amends D-037: development and production share the cascade order and the names'
   structure, and a dense build differs only in the two hash segments.
 - **Decision:** A production build on the Vite or Rolldown host renames every class name the compiler
   wrote, and the stylesheet, unless the host is given `names: "hashed"` or the project has a class map
@@ -1125,7 +1153,13 @@ Decisions adopted while building M0 and M1.
     property no shorthand reaches, and a custom property, has a space of its own (amended
     2026-11-04; before, one space served the whole build, so most codes in a large application took
     two characters where one would do).
-  - The property code and the target segment stay.
+  - The property code and the target segment stay, except a custom property's (amended 2026-12-11):
+    its five-character hash becomes a code of three characters, from a space of its own, in its
+    classes, its tombstones and its bridged variable. Three characters, because the runtime decodes a
+    property code of one or two to find a box family, and a known property's code never has more.
+    A hash that starts with a definition's kind letter (`v`, `p`, `f`, `c`, `r`, `t`) keeps it:
+    written bare (`--kvAbCd`, `kfAbCd*_`), the name reads as that definition, and only one of the two
+    may be renamed there.
   - Codes go to the most used segments first and never change within a session, so the client and the
     SSR build agree. Segments used as often go in the order the stylesheet writes them (amended
     2026-10-29), so a property's rules carry codes in sequence: with D-087's order by value, the
@@ -1150,7 +1184,11 @@ Decisions adopted while building M0 and M1.
     `runtime: true` keeps its name, since code the compiler never sees reads it, and so does a
     definition once a chunk or a finished stylesheet has written it in full, so nothing written
     earlier changes. Codes never change in the session, so the client and SSR builds agree.
-    Relation markers, theme classes and view-transition classes keep their names.
+    Relation markers (`kr`) and theme classes (`kt`) are definitions too (amended 2026-12-11): the
+    stylesheet's rules read them and the modules write them in class strings, marked, and in a
+    relation's object, now marked as well, so they get codes by the same rules, and a file of the
+    bundle that names one in full follows its code or stops the build, as for a token.
+    View-transition classes keep their names.
     - Until 2026-12-09 a definition any chunk named kept its name, which on the docs site was
       nearly every token, since its theme object is read at runtime. Giving codes before the
       chunks are renamed takes the docs site's stylesheet from 122,031 to 120,793 bytes (24,089 to

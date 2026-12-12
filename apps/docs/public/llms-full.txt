@@ -9988,7 +9988,10 @@ number them instead of hashing them:
   property no shorthand reaches numbers its own values, so most codes are one
   character.
 - **The property code and the target stay.** They are what the runtime reads to
-  merge, so merging works exactly as before and no lookup table ships.
+  merge, so merging works exactly as before and no lookup table ships. A custom
+  property's code, five characters of hash, is the exception: it becomes a code
+  of three characters, which is never mistaken for a known property's code of
+  one or two.
 
 The most used segments get the shortest codes, and segments used as often are
 numbered in the order the stylesheet writes them, so one property's rules carry
@@ -9997,8 +10000,14 @@ for the rest of the build, so a chunk renamed early stays valid while later modu
 compile. The stylesheet keeps its rules in the same order; only the names in it
 change.
 
-Variable tokens, keyframes, position-try fallbacks and counter styles are
-numbered the same way: `--kvD9ur` becomes `--kv0` and `kfA2b9` becomes `kf0`.
+Variable tokens, keyframes, position-try fallbacks, counter styles, relation
+markers and theme classes are numbered the same way:
+
+| Hashed     | Dense   |
+| ---------- | ------- |
+| `--kvD9ur` | `--kv0` |
+| `kfA2b9`   | `kf0`   |
+| `krNMqW`   | `kr0`   |
 
 - **They are numbered before any chunk is renamed**, so the stylesheet and the
   JavaScript that names them agree, such as a theme object read at runtime.
@@ -10010,7 +10019,7 @@ numbered the same way: `--kvD9ur` becomes `--kv0` and `kfA2b9` becomes `kf0`.
   names one by its full name stops the build**, since its name could not follow
   its new content. The error names the file; declare the token it reads
   `runtime: true`, or build with `names: "hashed"`.
-- **Relation markers and theme classes keep theirs too.** Elements carry them.
+- **View-transition classes keep theirs.**
 
 The engine in a web page writes the same names, for a playground that shows
 what a site ships: a project's `production()` gives its modules and stylesheet
@@ -10046,8 +10055,18 @@ output.
 ## Minification and targets
 
 The compiler's own writer minifies, so your values reach the browser as you wrote
-them: a colour is never re-serialized into another colour space, and `calc()` is
-never "simplified".
+them: a colour is never re-serialized into another colour space. The one
+arithmetic it does is the one every browser does anyway: a `calc()` that holds
+only numbers of one unit, such as `calc(0.5rem * -1)`, is written as the number
+it equals, `-.5rem`.
+
+It stays as written wherever the two could differ:
+
+- inside another function, or in a custom property;
+- when the arithmetic would not be exact;
+- when the result is negative on a property other than a margin, an inset or
+  `translate`, the ones that take any length. Elsewhere a negative `calc()` is
+  clamped to zero, where the bare number would be invalid.
 
 Lightning CSS runs only when your configured [`targets`](/docs/reference/config)
 are below the default floor, and then only to lower what those browsers need.
@@ -10064,7 +10083,9 @@ the same rule, so an imported preset costs nothing until it is used.
 - The stylesheet.
 - Class strings in your JavaScript.
 - The private runtime (under 1.1 kB, gzipped) **only** in modules that merge at
-  runtime or bridge a value.
+  runtime or bridge a value. Every such module of a build shares one copy of it,
+  with one cache; the part that resolves a recipe's options at runtime comes in
+  only with a module that does that.
 
 There is no style engine, no CSS-in-JS injection, and no rule generation at
 runtime.

@@ -1,5 +1,4 @@
-import { runtime as __kirana_runtime } from "@kirana-style/core/internal";
-const __k = /* @__PURE__ */ __kirana_runtime("k", "className");
+import { kClassName as __k, recipe as __kirana_recipe } from "@kirana-style/core/internal";
 
 import { fromA, fromB, list, missingStar } from "./star-a"
 
@@ -27,11 +26,11 @@ export const edges = /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("kaG_5ath", "-
 export const conditions = [undefined, undefined, undefined]
 export const tokenKeys = ({"ok": "2px"})
 export const recipes = [
-  /* @__PURE__ */ __k.recipe({"s": ["root"], "b": [""], "v": {}, "c": [], "d": {}}),
-  /* @__PURE__ */ __k.recipe({"s": null, "b": [""], "v": {"size": {}}, "c": [[{}, [""]]], "d": {}}),
-  /* @__PURE__ */ __k.recipe({"s": null, "b": [""], "v": {}, "c": [[{}, [""]]], "d": {}}),
+  /* @__PURE__ */ __kirana_recipe(__k, {"s": ["root"], "b": [""], "v": {}, "c": [], "d": {}}),
+  /* @__PURE__ */ __kirana_recipe(__k, {"s": null, "b": [""], "v": {"size": {}}, "c": [[{}, [""]]], "d": {}}),
+  /* @__PURE__ */ __kirana_recipe(__k, {"s": null, "b": [""], "v": {}, "c": [[{}, [""]]], "d": {}}),
 ]
-const sized = /* @__PURE__ */ __k.recipe({"s": null, "b": [""], "v": {"size": {"sm": ["k6W_eK8R"]}}, "c": [], "d": {}})
+const sized = /* @__PURE__ */ __kirana_recipe(__k, {"s": null, "b": [""], "v": {"size": {"sm": ["k6W_eK8R"]}}, "c": [], "d": {}})
 export const called = "k6W_eK8R"
 export const unknownValues = [
   "",

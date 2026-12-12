@@ -7,7 +7,7 @@ class name codes of one or two characters. The codes are assigned from the whole
 
 - `k50-KFHz_D9ur` becomes `k50-b_a`;
 - the property code and the target segment stay, so the runtime merges exactly as before and no
-  table ships;
+  table ships; a custom property's five-character code becomes three characters (below);
 - only names the compiler wrote are renamed.
 
 It is `names: "dense"`, the default of a production build since 2026-11-03 (D-084); `names: "hashed"`
@@ -69,11 +69,13 @@ Dense names avoid both:
 
 ## Definitions
 
-Amended 2026-11-03 and 2026-12-09 (D-084).
+Amended 2026-11-03, 2026-12-09 and 2026-12-11 (D-084).
 
-- **Codes.** Variable tokens (`--kv`), position-try fallbacks (`--kp`), keyframes (`kf`) and counter
-  styles (`kc`) get codes of 1–2 characters after the kind letter, one numbering per kind, in the
-  same order of use as class names.
+- **Codes.** Variable tokens (`--kv`), position-try fallbacks (`--kp`), keyframes (`kf`), counter
+  styles (`kc`), relation markers (`kr`) and theme classes (`kt`) get codes of 1–2 characters after
+  the kind letter, one numbering per kind, in the same order of use as class names. Markers and
+  theme classes joined on 2026-12-11: the elements' class strings already marked them, and a
+  relation's object now marks its anchor too.
 - **Given before any chunk is renamed**, with the class codes, to the definitions the stylesheet
   names and those the modules' code names: transforms mark a definition name they write into code
   (a token object's values, a keyframes name), as they mark class names. A chunk renames every
@@ -84,10 +86,20 @@ Amended 2026-11-03 and 2026-12-09 (D-084).
   resolves; one whose plugin chose its name keeps it.
 - **What keeps its name.** A token declared `runtime: true`, since code the compiler never sees
   reads it; a definition once a chunk or a finished stylesheet has written it in full, so nothing
-  written earlier changes; relation markers, theme classes and view-transition classes.
+  written earlier changes; view-transition classes.
 - **Before 2026-12-09** a definition any chunk named kept its name, which on the docs site was nearly
   every token, since its theme object is read at runtime. Giving codes first took the docs site's
   stylesheet from 24,089 to 23,667 bytes in gzip (−1.8 %) and 19,441 to 18,987 in brotli (−2.3 %).
+
+## Custom property codes
+
+Amended 2026-12-11 (D-084). A custom property's code is five characters of hash, in every class,
+tombstone and bridged variable of it. The dense build gives it a code of three characters, from a
+space of its own, counted as the other segments are. Three, not one or two: the runtime decodes a
+head of one or two characters as a known property's index to find a box family's longhands, so a
+shorter code would make it delete longhands of whichever family that index named. A hash that starts
+with a definition's kind letter keeps it, since its bare forms (`--kvAbCd`, `kfAbCd*_`) are spelt as
+a definition's name and the two passes must never both rename one span.
 
 ## Rejected
 

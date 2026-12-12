@@ -1,5 +1,4 @@
-import { runtime as __kirana_runtime } from "@kirana-style/core/internal";
-const __k = /* @__PURE__ */ __kirana_runtime("k", "className");
+import { kClassName as __k } from "@kirana-style/core/internal";
 // Objects with a key or a spread decided at runtime, bound to a name and used as a style. Each is
 // reported where the key or spread is written, or, imported, where the style uses it: compiled as a
 // runtime handle, it would apply nothing.

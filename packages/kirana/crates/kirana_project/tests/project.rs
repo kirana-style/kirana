@@ -921,6 +921,52 @@ fn dense_definitions_get_their_codes_before_any_chunk_is_renamed() {
 }
 
 #[test]
+fn dense_markers_theme_classes_and_custom_property_keys_take_codes() {
+    // Relation markers and theme classes, which elements carry and rules read, get codes as
+    // definitions do, and a custom property's key one of three characters in its classes, its
+    // tombstones and its bridged variable (D-084). A view transition keeps its name.
+    let ui = "import { css, cx, defineTheme, defineTokens, relation, viewTransition } from \"@kirana-style/core\"\nexport const group = relation(\"group\")\nexport const tone = defineTokens(\"tone\", { ink: \"red\" }, { variable: true })\nexport const dark = defineTheme(tone, { ink: \"blue\" })\nexport const slide = viewTransition({ old: { opacity: 0 } })\nexport const box = css(group.anchor, { \"--gap\": \"1rem\" })\nexport const label = css({ color: { [group.within(\":hover\")]: tone.ink } })\nexport const reset = (on: boolean, size: number) => cx(box, on && css({ \"--gap\": null }), css({ \"--size\": size }))\nexport const both = [dark, slide, label]\nexport const removed = css({ paddingTop: null })\n";
+    let (root, project) = temp_project(&[("package.json", "{\"name\":\"app\"}"), ("ui.ts", ui)]);
+    project.mark_dense();
+    let code = project.transform(&root.join("ui.ts"), ui).code.unwrap();
+    let css = project.stylesheet(true);
+    let chunk = project.dense_chunk(&code).unwrap();
+    let dense = project.dense_stylesheet(&css, &[]);
+    assert_eq!(kirana_ir::dense::apply(&code, &project.dense_edits(&code)), chunk);
+    let hashed = |text: &str, letter: char| {
+        let found = kirana_ir::dense::definitions("k", text);
+        found.iter().any(|&(start, _, _)| text[start..].starts_with(&format!("k{letter}")))
+    };
+    for letter in ['r', 't'] {
+        assert!(hashed(&css, letter), "k{letter} in {css}");
+        assert!(!hashed(&dense, letter) && !hashed(&chunk, letter), "k{letter} in {dense} and {chunk}");
+    }
+    for name in ["kr0", "kt0"] {
+        assert!(dense.contains(&format!(".{name}")) && chunk.contains(name), "{name} in {dense} and {chunk}");
+    }
+    // The relation's own object names its anchor as the elements do.
+    assert!(chunk.contains("\"anchor\": \"kr0\""), "{chunk}");
+    // The view transition's class is the same in all three.
+    let transition = css.split(['.', '{', ':', ' ', ')', '(']).find(|name| name.starts_with("kw")).unwrap();
+    assert!(dense.contains(transition) && chunk.contains(transition), "{transition}");
+    // Both custom properties' keys: three characters, the same in the rules and in the chunk.
+    for property in ["--gap", "--size"] {
+        let code = kirana_ir::Property::longhand(property).code();
+        assert_eq!(code.len(), 5);
+        assert!(css.contains(&format!("k{code}")) && !dense.contains(&code) && !chunk.contains(&code), "{code}");
+    }
+    let gap = dense.split('}').find(|rule| rule.ends_with("{--gap:1rem")).unwrap();
+    let gap = &gap[gap.rfind('.').unwrap()..];
+    let key = &gap[2..gap.find('_').unwrap()];
+    assert_eq!(key.len(), 3, "{gap}");
+    assert!(chunk.contains(&format!(" k{key}_0\"")) && chunk.contains(&format!("\"k{key}*_\"")), "k{key} in {chunk}");
+    let size = dense.split('}').find(|rule| rule.contains("{--size:var(--k")).unwrap();
+    let variable = &size[size.find("var(").unwrap() + 4..size.len() - 1];
+    assert!(variable.len() == 6 && chunk.contains(&format!("\"{variable}\"")), "{variable} in {chunk}");
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn dense_codes_used_as_often_follow_the_stylesheet() {
     // Three values of one property, each used once: the stylesheet writes them by value, and their
     // codes go out in that order, so the rules read `_0`, `_1`, `_2` (D-084).

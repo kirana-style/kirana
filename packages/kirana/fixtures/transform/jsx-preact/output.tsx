@@ -1,5 +1,4 @@
-import { runtime as __kirana_runtime } from "@kirana-style/core/internal";
-const __k = /* @__PURE__ */ __kirana_runtime("k", "class");
+import { kClass as __k } from "@kirana-style/core/internal";
 
 
 const box = "k5P_fqMV k50_W0yl k50-KFHz_D9ur"

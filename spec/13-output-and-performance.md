@@ -20,6 +20,9 @@ D-036, D-037, D-039, D-044), [08-conditions-and-cascade](./08-conditions-and-cas
 
 **KRN-OUT-001 — Minified by default.** Production builds MUST emit minified CSS without any configuration
 in Kirana or the host (D-026). The engine's own writer minifies (D-044). Development output is unminified.
+Minifying MAY write a top-level `calc()` of numbers and dimensions of one unit as the dimension it
+equals, only where the result is exact in binary floating point, fits the property's grammar, and is
+not negative unless the property takes any length (D-044).
 
 **KRN-OUT-002 — Explicit targets.** Output MUST be lowered for the configured browser targets only. The
 default floor is Chrome 123, Safari 17.5, Firefox 120 — the floor at which `light-dark()`, `oklch()`,
@@ -81,8 +84,9 @@ that no emitted atom references MUST NOT be emitted.
 Summary of [10](./10-compiler-architecture.md#hashing-and-names): classes look like `k50-KFHz_D9ur`
 (prefix, property code, condition hash, 4-character value hash); definition names — relation markers,
 theme classes, keyframes and variable tokens — are the prefix, a kind letter and 4 characters
-(`--kvD9ur`), and in a dense build a code of 1–2 characters (`--kv0`, D-084) unless a token is
-declared `runtime: true`; bridged values use `--k` plus the conflict key. Development builds use the same names;
+(`--kvD9ur`), and in a dense build a code of 1–2 characters (`--kv0`, `kr0`, D-084) unless a token is
+declared `runtime: true`; bridged values use `--k` plus the conflict key. A custom property's
+five-character code takes three characters in a dense build. Development builds use the same names;
 `kirana-style trace` explains them.
 
 The value hash is four characters because three is not enough for the values one property carries in

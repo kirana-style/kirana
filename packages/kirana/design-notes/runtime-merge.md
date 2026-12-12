@@ -13,8 +13,9 @@ conditional handles). The merge must not ship per-handle metadata and must agree
 
 ## Design
 
-- A handle is a class string, or `{ c, v }` when it carries bridged variables. `runtime(prefix)`
-  returns `cx`, `sx`, `b` and `recipe` bound to the build's prefix.
+- A handle is a class string, or `{ c, v }` when it carries bridged variables. `runtime(prefix,
+  attribute)` returns `cx`, `sx` and `b` bound to the build's prefix. For the default prefix the module
+  exports the two instances ready-made, `kClassName` and `kClass`, which compiled modules import.
 - `add` walks tokens into a `Map` keyed by the conflict key (`token.slice(prefix.length,
   lastIndexOf("_"))`): delete then set, so the last writer moves to the end, as `Handle::apply`
   retains then pushes. Foreign classes are keyed by `" " + token` and keep their first position.
@@ -34,8 +35,9 @@ conditional handles). The merge must not ship per-handle metadata and must agree
   few combinations many times over, so each is merged once and its `className` is one string that
   every element shares. The cache starts over at 4,096 entries, so values known only at runtime
   cannot grow it without end (D-083).
-- `recipe(table)` merges base, the chosen option per group and every matching compound entry, per
-  slot. No mixed-radix table: output grows with the number of options, not their product.
+- `recipe(instance, table)`, in `recipe.ts` and re-exported, merges base, the chosen option per group
+  and every matching compound entry, per slot, with the instance's `cx`. No mixed-radix table: output
+  grows with the number of options, not their product.
 
 ## Alternatives considered
 
@@ -103,3 +105,20 @@ It costs 76 bytes: 999 to 1,075. KRN-DYN-005's budget was a first plan, not a me
 moves to 1,100 bytes rather than holding the fix back. A key built by walking the handles is faster
 still (0.07–0.10 µs) but costs 146 bytes, for no difference a page can show. The 147 bytes of
 `recipe()` (above) remain the way to win room back when the next feature needs it.
+
+## One instance, and `recipe()` apart (2026-12-11, D-083)
+
+Every module that merged at runtime wrote `const __k = runtime("k", "className")`. A bundler cannot
+merge those calls, so the docs site's client JavaScript carried one per module, each with a cache of
+its own. The module now exports `kClassName` and `kClass`, each a `/* @__PURE__ */` call, and the
+transform and the component compiler import the one their attribute takes; a bundle keeps the one it
+uses. Another prefix still calls `runtime` itself.
+
+The two exports cost 29 bytes, with one byte of room. `recipe()` moved to its own file, re-exported,
+which a bundler drops from a module that resolves no recipe at runtime, so the budget now counts what
+every merging module imports: 998 bytes. A module that brings `recipe()` in pays 138 more. As real
+Rolldown bundles (minified, gzipped), the runtime with one instance went from 1,139 bytes to 985
+without recipes and 1,135 with them: no build ships more than before.
+
+The cache is shared too, and so is its bound: 4,096 entries for the build. A page renders the same
+few combinations in every component, so one cache answers more of them.

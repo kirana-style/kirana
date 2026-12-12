@@ -572,6 +572,8 @@ impl Project {
         let prefix = &self.names.prefix;
         // `(family, hash, count)`, the family `None` for a condition.
         let mut hashes: Vec<(Option<dense::Family>, [u8; 4], usize)> = Vec::new();
+        // `(code, count)` for each custom property's code (D-084), counted as the hashes are.
+        let mut properties: Vec<(String, usize)> = Vec::new();
         // How many times the hashes found next count: once each for the stylesheet's atoms, and for
         // a module's handle as many times as the module writes it.
         let count = std::cell::Cell::new(1);
@@ -596,12 +598,17 @@ impl Project {
             for &index in &body.written {
                 let (_, atom) = atoms[index];
                 Names::hashes_of(&atom.key, &atom.value, &mut found);
+                custom_property(&atom.key.property, 1, &mut properties);
                 if atom.value.css.contains("--") {
                     for name in dense::names(prefix, &atom.value.css, false) {
                         if let Some((start, end)) = name.condition.filter(|(start, end)| end - start == 4) {
                             let mut text = [0u8; 4];
                             text.copy_from_slice(&atom.value.css.as_bytes()[start..end]);
                             found(Hash::Condition(text));
+                        }
+                        let (start, end) = name.property;
+                        if end - start == 5 {
+                            properties.push((atom.value.css[start..end].to_owned(), 1));
                         }
                     }
                 }
@@ -630,6 +637,11 @@ impl Project {
                 count.set(times);
                 for op in &handle.ops {
                     Names::hashes(op, &mut found);
+                    match op {
+                        Op::Set(key, _) | Op::Remove(key) => custom_property(&key.property, times, &mut properties),
+                        Op::RemoveProperty(_, property) => custom_property(property, times, &mut properties),
+                        Op::Unfold { .. } => {}
+                    }
                 }
             }
         }
@@ -641,7 +653,8 @@ impl Project {
             };
             (use_, *count)
         });
-        state.dense.extend(uses);
+        let properties = properties.iter().map(|(code, count)| (Use::Property(code), *count));
+        state.dense.extend(uses.chain(properties));
         // Definitions too, before any chunk is renamed (D-084): those the stylesheet names, in the
         // order it writes them, then those the modules' code names, by path. A token code outside
         // the build reads keeps its name.
@@ -938,6 +951,15 @@ fn check_named(dep: &Dep, file: &str, names: &mut BTreeMap<String, (String, Stri
     }
     for dep in inner {
         check_named(dep, file, names, out);
+    }
+}
+
+/// Counts `property`'s code `times` when it is a custom property's, five characters: the dense
+/// build gives it a code of three (D-084).
+fn custom_property(property: &Property, times: usize, out: &mut Vec<(String, usize)>) {
+    let code = property.code();
+    if code.len() == 5 {
+        out.push((code, times));
     }
 }
 

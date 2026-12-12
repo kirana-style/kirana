@@ -90,20 +90,6 @@ pub fn transform(evaluator: &Evaluator<'_, '_, '_>, maps: bool) -> TransformOutp
         let text = render_pieces(source, &edit.pieces, &edits, &rendered);
         magic.update(edit.start, edit.end, text).expect("edits replace non-empty, non-overlapping ranges");
     }
-    if runtime_needed {
-        let prefix = &evaluator.context().names.prefix;
-        let class = evaluator.context().config.jsx.class_attribute();
-        let import = format!(
-            "import {{ runtime as __kirana_runtime }} from \"@kirana-style/core/internal\";\nconst __k = {pure}__kirana_runtime({prefix:?}, {class:?});\n",
-            pure = codegen::PURE
-        );
-        let position = insertion_point(parsed);
-        if position == 0 {
-            magic.prepend(import);
-        } else {
-            magic.append_left(position, format!("\n{import}")).expect("insertion inside the source");
-        }
-    }
     let rendered = rendered.into_inner();
     let mut handles = Vec::new();
     let mut recipes = Vec::new();
@@ -117,6 +103,19 @@ pub fn transform(evaluator: &Evaluator<'_, '_, '_>, maps: bool) -> TransformOutp
             }
         }
     }
+    if runtime_needed {
+        let import = runtime_import(
+            &evaluator.context().names.prefix,
+            evaluator.context().config.jsx.class_attribute(),
+            !recipes.is_empty(),
+        );
+        let position = insertion_point(parsed);
+        if position == 0 {
+            magic.prepend(import);
+        } else {
+            magic.append_left(position, format!("\n{import}")).expect("insertion inside the source");
+        }
+    }
     let map = maps.then(|| {
         magic
             .source_map(SourceMapOptions {
@@ -128,6 +127,22 @@ pub fn transform(evaluator: &Evaluator<'_, '_, '_>, maps: bool) -> TransformOutp
             .to_json_string()
     });
     TransformOutput { code: Some(magic.to_string()), map, handles, recipes, marker_deps, anchors, diagnostics }
+}
+
+/// The runtime a module merges with, as `__k`. The default prefix imports the instance its class
+/// attribute takes, which every module of the build shares (D-083); another prefix creates its own.
+/// `recipe` comes in only when the module resolves a recipe at runtime.
+fn runtime_import(prefix: &str, class: &str, recipes: bool) -> String {
+    let recipe = if recipes { ", recipe as __kirana_recipe" } else { "" };
+    if prefix == "k" {
+        let instance = if class == "class" { "kClass" } else { "kClassName" };
+        format!("import {{ {instance} as __k{recipe} }} from \"@kirana-style/core/internal\";\n")
+    } else {
+        format!(
+            "import {{ runtime as __kirana_runtime{recipe} }} from \"@kirana-style/core/internal\";\nconst __k = {pure}__kirana_runtime({prefix:?}, {class:?});\n",
+            pure = codegen::PURE
+        )
+    }
 }
 
 /// After the directive prologue (`"use client"`) and any hashbang.
@@ -184,4 +199,25 @@ fn render_range(source: &str, start: u32, end: u32, edits: &[Edit], rendered: &R
     }
     out.push_str(&source[cursor as usize..end as usize]);
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::runtime_import;
+
+    #[test]
+    fn the_default_prefix_imports_the_shared_instance_of_its_attribute() {
+        assert_eq!(
+            runtime_import("k", "className", false),
+            "import { kClassName as __k } from \"@kirana-style/core/internal\";\n"
+        );
+        assert_eq!(
+            runtime_import("k", "class", true),
+            "import { kClass as __k, recipe as __kirana_recipe } from \"@kirana-style/core/internal\";\n"
+        );
+        assert_eq!(
+            runtime_import("ds", "class", true),
+            "import { runtime as __kirana_runtime, recipe as __kirana_recipe } from \"@kirana-style/core/internal\";\nconst __k = /* @__PURE__ */ __kirana_runtime(\"ds\", \"class\");\n"
+        );
+    }
 }
