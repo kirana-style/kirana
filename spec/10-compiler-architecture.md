@@ -521,11 +521,13 @@ language server's locations stay absolute URIs, which editors open.
 | KRN1209 | `invalid-view-transition`       | error    | 06        |
 | KRN1210 | `invalid-counter-style`         | error    | 06        |
 | KRN1211 | `unknown-keyword`               | warning  | 08        |
+| KRN1212 | `obsolete-property`             | warning  | 08        |
 | KRN1301 | `unknown-condition`             | error    | 08        |
 | KRN1302 | `ambiguous-precedence`          | warning  | 08        |
 | KRN1303 | `unsupported-contextual-target` | error    | 06        |
 | KRN1304 | `select-state-on-parent`        | info     | 06        |
 | KRN1305 | `unreachable-entry`             | info     | 08        |
+| KRN1306 | `unknown-media-feature`         | warning  | 08        |
 | KRN1401 | `relation-without-anchor`       | error    | 08        |
 | KRN1402 | `relation-unused`               | warning  | 08        |
 | KRN1403 | `relation-placement`            | error    | 08        |
@@ -568,6 +570,9 @@ removes or replaces a character, or swaps two neighbours). The names are the CSS
 pseudo-elements and condition at-rules for `unknown-condition` (with the colon a pseudo-class was
 written without, and the selector without nested CSS's `&`), the token group's tokens for
 `unknown-token`, the recipe's slots for `unknown-slot`, its variants and their options for
-`unknown-variant`, a property's keywords for `invalid-value` and `unknown-keyword` (D-131), and the
-catalogue's names for `invalid-config` on a `diagnostics` key. The language server's quick fix for
-`unknown-property` writes the same name, from the same search (`kirana_shared::nearest`).
+`unknown-variant`, a property's keywords for `invalid-value` and `unknown-keyword` (D-131), the colour
+keywords for `unknown-keyword` on a word the data does not know, the media and container features and the
+keywords of a discrete feature for `unknown-media-feature`, the property that replaces an obsolete one for
+`obsolete-property`, and the catalogue's names for `invalid-config` on a `diagnostics` key. The language
+server's quick fix for `unknown-property` writes the same name, from the same search
+(`kirana_shared::nearest`).

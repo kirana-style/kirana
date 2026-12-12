@@ -62,11 +62,13 @@ catalogue! {
     InvalidViewTransition = "KRN1209", "invalid-view-transition", Error;
     InvalidCounterStyle = "KRN1210", "invalid-counter-style", Error;
     UnknownKeyword = "KRN1211", "unknown-keyword", Warning;
+    ObsoleteProperty = "KRN1212", "obsolete-property", Warning;
     UnknownCondition = "KRN1301", "unknown-condition", Error;
     AmbiguousPrecedence = "KRN1302", "ambiguous-precedence", Warning;
     UnsupportedContextualTarget = "KRN1303", "unsupported-contextual-target", Error;
     SelectStateOnParent = "KRN1304", "select-state-on-parent", Info;
     UnreachableEntry = "KRN1305", "unreachable-entry", Info;
+    UnknownMediaFeature = "KRN1306", "unknown-media-feature", Warning;
     RelationWithoutAnchor = "KRN1401", "relation-without-anchor", Error;
     RelationUnused = "KRN1402", "relation-unused", Warning;
     RelationPlacement = "KRN1403", "relation-placement", Error;

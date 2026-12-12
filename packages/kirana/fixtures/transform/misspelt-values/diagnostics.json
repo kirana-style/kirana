@@ -1,0 +1,212 @@
+[
+  {
+    "code": "KRN1211",
+    "name": "unknown-keyword",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 205,
+      "end": 218
+    },
+    "message": "color: `gren` is not a keyword the CSS data has for it",
+    "help": [
+      "did you mean `green`?"
+    ]
+  },
+  {
+    "code": "KRN1211",
+    "name": "unknown-keyword",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 222,
+      "end": 242
+    },
+    "message": "border-color: `balck` is not a keyword the CSS data has for it",
+    "help": [
+      "did you mean `black`?"
+    ]
+  },
+  {
+    "code": "KRN1211",
+    "name": "unknown-keyword",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 246,
+      "end": 273
+    },
+    "message": "box-shadow: `whte` is not a keyword the CSS data has for it",
+    "help": [
+      "did you mean `white`?"
+    ]
+  },
+  {
+    "code": "KRN1306",
+    "name": "unknown-media-feature",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 650,
+      "end": 682
+    },
+    "message": "`widht` is not a media feature, so the query never matches",
+    "help": [
+      "did you mean `width`?"
+    ]
+  },
+  {
+    "code": "KRN1306",
+    "name": "unknown-media-feature",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 698,
+      "end": 741
+    },
+    "message": "`prefers-color-schem` is not a media feature, so the query never matches",
+    "help": [
+      "did you mean `prefers-color-scheme`?"
+    ]
+  },
+  {
+    "code": "KRN1306",
+    "name": "unknown-media-feature",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 757,
+      "end": 786
+    },
+    "message": "`hovr` is not a value of `hover`, so the query never matches",
+    "help": [
+      "did you mean `hover`?"
+    ]
+  },
+  {
+    "code": "KRN1306",
+    "name": "unknown-media-feature",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 803,
+      "end": 846
+    },
+    "message": "`min-widht` is not a container feature, so the query never matches",
+    "help": [
+      "did you mean `min-width`?"
+    ]
+  },
+  {
+    "code": "KRN1306",
+    "name": "unknown-media-feature",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 864,
+      "end": 905
+    },
+    "message": "`redcue` is not a value of `prefers-reduced-motion`, so the query never matches",
+    "help": [
+      "did you mean `reduce`?"
+    ]
+  },
+  {
+    "code": "KRN1306",
+    "name": "unknown-media-feature",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 928,
+      "end": 962
+    },
+    "message": "`inline-sise` is not a container feature, so the query never matches",
+    "help": [
+      "did you mean `inline-size`?"
+    ]
+  },
+  {
+    "code": "KRN1306",
+    "name": "unknown-media-feature",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 1498,
+      "end": 1615
+    },
+    "message": "`prefers-reduced-motoin` is not a media feature, so the query never matches",
+    "help": [
+      "did you mean `prefers-reduced-motion`?"
+    ]
+  },
+  {
+    "code": "KRN1305",
+    "name": "unreachable-entry",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 1782,
+      "end": 1812
+    },
+    "message": "`@media (width < 400px)` and `@media (width >= 800px)` never match one element together, so nothing here can apply",
+    "help": [
+      "it is left out of the stylesheet; write each state's value under its own key"
+    ]
+  },
+  {
+    "code": "KRN1212",
+    "name": "obsolete-property",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 1966,
+      "end": 1981
+    },
+    "message": "gridGap is obsolete, replaced by gap",
+    "help": [
+      "write `gap`, which means the same"
+    ]
+  },
+  {
+    "code": "KRN1212",
+    "name": "obsolete-property",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 1985,
+      "end": 2006
+    },
+    "message": "grid-row-gap is obsolete, replaced by row-gap",
+    "help": [
+      "write `row-gap`, which means the same"
+    ]
+  },
+  {
+    "code": "KRN1212",
+    "name": "obsolete-property",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 2010,
+      "end": 2035
+    },
+    "message": "pageBreakBefore is obsolete, replaced by breakBefore",
+    "help": [
+      "write `breakBefore`: `always` is `page` there"
+    ]
+  },
+  {
+    "code": "KRN1212",
+    "name": "obsolete-property",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 2039,
+      "end": 2063
+    },
+    "message": "pageBreakInside is obsolete, replaced by breakInside",
+    "help": [
+      "write `breakInside`, which means the same"
+    ]
+  }
+]

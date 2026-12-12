@@ -110,8 +110,10 @@ pub struct NearMiss {
 /// not define) never qualifies, and nor does a value with a substitution (`var()`), a function the
 /// data does not know or a bracketed block. The other is one known word the grammar rejects
 /// (`display: center`). Either way the word is replaced by the nearest keyword the property's grammar
-/// names ([`crate::keywords`], through [`kirana_shared::nearest`]), and the value qualifies only when
-/// that replacement makes it fit.
+/// names ([`crate::keywords`], through [`kirana_shared::nearest`]), or, for a word the data does not
+/// know, the nearest colour keyword ([`crate::colour_names`]: `gren`, `green`), and the value
+/// qualifies only when that replacement makes it fit, so a colour is offered only where the grammar
+/// takes one.
 pub fn near_miss(property: &str, value: &str) -> Option<NearMiss> {
     let syntax = lookup(PROPERTY_SYNTAX, property)?;
     let tokens = tokenize(value)?;
@@ -127,18 +129,26 @@ pub fn near_miss(property: &str, value: &str) -> Option<NearMiss> {
     };
     let lower = written.to_ascii_lowercase();
     let mut replaced = tokens.clone();
-    let near: Vec<&'static str> = crate::keywords(property)
+    // Each candidate as it is compared (lowercase for a colour) and as the help spells it. A colour is
+    // offered for a word the data does not know only: a known word the grammar rejects (`color:
+    // bold`) is `invalid-value` already, and `gold` would be a guess.
+    let keywords = crate::keywords(property).iter().map(|keyword| (*keyword, *keyword));
+    let colours = crate::colour_names()
         .iter()
-        .copied()
-        .filter(|keyword| {
-            kirana_shared::nearest(&lower, [*keyword]).is_some() && {
+        .filter(|_| !unknown.is_empty())
+        .map(|(lowercase, spelled)| (lowercase.as_str(), *spelled));
+    let near: Vec<(&'static str, &'static str)> = keywords
+        .chain(colours)
+        .filter(|(compared, keyword)| {
+            kirana_shared::nearest(&lower, [*compared]).is_some() && {
                 replaced[at] = Token::Ident(keyword);
                 fits(syntax, &replaced)
             }
         })
         .collect();
-    let keyword = kirana_shared::nearest(&lower, near)?;
-    Some(NearMiss { written: written.to_owned(), keyword })
+    let compared = kirana_shared::nearest(&lower, near.iter().map(|(compared, _)| *compared))?;
+    let keyword = near.iter().find(|(candidate, _)| *candidate == compared).map(|(_, keyword)| *keyword);
+    Some(NearMiss { written: written.to_owned(), keyword: keyword.expect("the nearest is one of the candidates") })
 }
 
 fn lookup(table: &'static [(&'static str, &'static str)], name: &str) -> Option<&'static str> {
@@ -1152,6 +1162,13 @@ mod tests {
             ("flex-direction", "colum", "colum", "column"),
             // A known word the grammar rejects, near a keyword that fits.
             ("display", "tables", "tables", "table"),
+            // A word the data does not know, near a colour, where the grammar takes a colour.
+            ("color", "gren", "gren", "green"),
+            ("border-color", "balck", "balck", "black"),
+            ("border", "1px solid balck", "balck", "black"),
+            ("background", "whte", "whte", "white"),
+            ("outline-color", "currentColr", "currentColr", "currentColor"),
+            ("color", "CanvasTxt", "CanvasTxt", "CanvasText"),
         ] {
             assert_eq!(near(property, value), Some((written.to_owned(), keyword)), "{property}: {value}");
         }
@@ -1182,6 +1199,15 @@ mod tests {
             ("display", "'flx"),
             // A number in a keyword's place is not a word.
             ("display", "12"),
+            // A colour is offered only where the grammar takes one, and never for a known word the
+            // grammar rejects (`bold` is a keyword, one edit from `gold`).
+            ("display", "gren"),
+            ("padding", "balck"),
+            ("color", "bold"),
+            // A word a grammar takes as the author's own stays theirs, near a colour or not.
+            ("font-family", "Rd"),
+            ("animation-name", "gren"),
+            ("transition-property", "colr"),
         ] {
             assert_eq!(near(property, value), None, "{property}: {value}");
         }

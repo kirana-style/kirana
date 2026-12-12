@@ -20,7 +20,7 @@ own test suite keeps 100 % line coverage. The [changelog](/changelog) lists ever
 - Tokens: inlined, variable, per-mode, registered (`@property`)
 - Themes and colour modes
 - Dynamic values: class expressions, the custom-property bridge, the runtime of under 1.1 kB
-- 51 diagnostics, each with a code and a stable name
+- 53 diagnostics, each with a code and a stable name
 - `@kirana-style/vite` for Vite 8, with hot updates
 - An adapter package for every other bundler, and one for Jest; see
   [bundlers](/docs/integrations/bundlers)

@@ -52,7 +52,7 @@ install guide, and each is built and checked in a browser on every change:
   `ambiguous-precedence` diagnostic tells you when two values could both apply.
 - **Tokens and themes.** Design tokens compile to constants or custom properties,
   and every colour can be a `light-dark()` pair, so dark mode needs no variant.
-- **Real diagnostics.** 51 checks with codes, severities and help text, from
+- **Real diagnostics.** 53 checks with codes, severities and help text, from
   unknown properties to a component that forgets to pass `sx` on.
 - **Written well by agents.** The [agent skills](/docs/project/agent-skills) teach
   a coding agent the rules. `kirana-style check --format json` answers it with
@@ -197,7 +197,7 @@ answers them:
 | Custom-property assignments were emitted unlayered and beat conditions beside them                                                              | Nothing is emitted outside a layer                                                                                                                                                                   |
 | Tokens had to live in `*.stylex.ts` files and be imported by name                                                                               | Tokens are ordinary exports, imported any way TypeScript allows                                                                                                                                      |
 | `sx` passed to a component that ignores it, or spread past a wrapper, was silent                                                                | `sx-on-external-component` and `unused-sx`, including one module away                                                                                                                                |
-| Six silent bug classes needed a hand-written checking script; the lint plugin lagged the compiler and was turned off after ~150 false positives | [51 diagnostics](/docs/tooling/diagnostics) come from the compiler itself; the [lint plugin](/docs/tooling/lint) reads the compiler's own validation instead of re-implementing it |
+| Six silent bug classes needed a hand-written checking script; the lint plugin lagged the compiler and was turned off after ~150 false positives | [53 diagnostics](/docs/tooling/diagnostics) come from the compiler itself; the [lint plugin](/docs/tooling/lint) reads the compiler's own validation instead of re-implementing it |
 | The official compiler is Babel; the Rust one is a community port behind it                                                                      | The engine is Kirana's own, in Rust on [oxc](https://oxc.rs), with a WASI build that writes the same bytes where no native one runs                                                                  |
 | No utility vocabulary: a Tailwind team rebuilt the scales by hand                                                                               | [`@kirana-style/preset-scales`](/docs/tokens/preset-scales) is Tailwind v4's scales, and [utility strings](/docs/styling/utilities) compile to the same atoms as the object form                     |
 | A port from Tailwind was done by hand                                                                                                           | [`kirana-style migrate tailwind`](/docs/migration/from-tailwind), [measured on a whole codebase](/docs/migration/from-tailwind#measured-the-tailwind-original-of-our-shadcn-ui-port)                 |
@@ -999,21 +999,24 @@ TypeScript checks property names and token names in your editor. Values are
 typed from `csstype`, which suggests each property's keywords but accepts any
 string, so a misspelt keyword is the compiler's to catch, not the editor's.
 
-| Mistake                                                | Example                                | What happens                                                                |
-| ------------------------------------------------------ | -------------------------------------- | --------------------------------------------------------------------------- |
-| A property that does not exist                         | `colr: "red"`                          | `unknown-property`, with the nearest property in its help                   |
-| A condition that does not exist                        | `":hovr"`, `"md"`                      | `unknown-condition`, with the nearest one in its help                       |
-| A length without its unit                              | `width: 5`                             | `unitless-length`, with a unit in its help                                  |
-| A value the property never takes                       | `display: "center"`, `padding: "-4px"` | `invalid-value`                                                             |
-| A misspelt keyword, where the values are a fixed list  | `display: "flx"`                       | a warning (KRN1211 `unknown-keyword`), with the nearest keyword in its help |
-| A token that does not exist                            | `theme.accnt`                          | a type error, and `unknown-token`                                           |
-| A headless library's state that does not exist         | `Switch.Root.chekced`                  | a type error, and `dynamic-key`                                             |
-| A relation read with no anchor                         | `menu.within("[data-open]")` alone     | `relation-without-anchor`                                                   |
-| A word in a property that also takes names of your own | `transitionProperty: "opactiy"`        | accepted, since it may be a name of yours                                   |
-| A function newer than the data, or a `var()`           |                                        | accepted                                                                    |
-| Dark mode as a nested `prefers-color-scheme` query     |                                        | compiles; the lint rule `no-dark-variant` reports it                        |
-| A class helper joining class strings                   | `clsx(…)`                              | compiles; the strict lint rule `no-class-helpers` reports it                |
-| A valid style on the wrong element                     |                                        | compiles; [`kirana-style trace`](/docs/tooling/debugging) shows what wins   |
+| Mistake                                                | Example                                | What happens                                                                      |
+| ------------------------------------------------------ | -------------------------------------- | --------------------------------------------------------------------------------- |
+| A property that does not exist                         | `colr: "red"`                          | `unknown-property`, with the nearest property in its help                         |
+| A condition that does not exist                        | `":hovr"`, `"md"`                      | `unknown-condition`, with the nearest one in its help                             |
+| A length without its unit                              | `width: 5`                             | `unitless-length`, with a unit in its help                                        |
+| A value the property never takes                       | `display: "center"`, `padding: "-4px"` | `invalid-value`                                                                   |
+| A misspelt keyword, where the values are a fixed list  | `display: "flx"`                       | a warning (KRN1211 `unknown-keyword`), with the nearest keyword in its help       |
+| A misspelt colour, where the property takes one        | `color: "gren"`                        | a warning (KRN1211 `unknown-keyword`), with the nearest colour in its help        |
+| A misspelt media or container feature                  | `"@media (widht >= 40rem)"`            | a warning (KRN1306 `unknown-media-feature`), with the nearest feature in its help |
+| A property CSS has renamed                             | `gridGap: "1rem"`                      | a warning (KRN1212 `obsolete-property`), with the current name in its help        |
+| A token that does not exist                            | `theme.accnt`                          | a type error, and `unknown-token`                                                 |
+| A headless library's state that does not exist         | `Switch.Root.chekced`                  | a type error, and `dynamic-key`                                                   |
+| A relation read with no anchor                         | `menu.within("[data-open]")` alone     | `relation-without-anchor`                                                         |
+| A word in a property that also takes names of your own | `transitionProperty: "opactiy"`        | accepted, since it may be a name of yours                                         |
+| A function newer than the data, or a `var()`           |                                        | accepted                                                                          |
+| Dark mode as a nested `prefers-color-scheme` query     |                                        | compiles; the lint rule `no-dark-variant` reports it                              |
+| A class helper joining class strings                   | `clsx(…)`                              | compiles; the strict lint rule `no-class-helpers` reports it                      |
+| A valid style on the wrong element                     |                                        | compiles; [`kirana-style trace`](/docs/tooling/debugging) shows what wins         |
 
 Every code is in the [diagnostics reference](/docs/tooling/diagnostics), with
 what to do about it.
@@ -9011,7 +9014,7 @@ them, the compiler says so (`ambiguous-precedence`) instead of silently picking.
 `conditions.exclusive` is how you tell it that a library never sets two
 attributes together.
 
-**A diagnostics catalogue.** 51 codes with stable names, severities and help
+**A diagnostics catalogue.** 53 codes with stable names, severities and help
 text, and a configuration key to re-level the non-errors. StyleX reports
 compilation failures; it does not have a catalogue you can suppress, raise, or
 look up.
@@ -12403,10 +12406,24 @@ in a way whose outcome could mislead. Pick one axis family. It also covers:
   the physical sides there, as Card does.
 
 **`unreachable-entry`**: an info. A condition key nested in another that it can
-never meet, such as `'[data-side="top"]': { '[data-side="bottom"]': … }`. Nothing
-under it can apply, so it is left out of the stylesheet. Two libraries' states the
+never meet, such as `'[data-side="top"]': { '[data-side="bottom"]': … }`, or a
+width of 800px and up nested in a width below 400px. Nothing under it can apply,
+so it is left out of the stylesheet. Two libraries' states the
 configuration declares apart with `exclusiveAcross` are left out the same way, but
 quietly: nesting them is how a style is written once for every library.
+
+**`unknown-media-feature`**: a media or container feature the browser does not
+know, such as `"@media (widht >= 40rem)"`, or a keyword its feature does not
+take, such as `"(hover: hovr)"`. The browser reads it as false, so the rule never
+applies. The help names the feature or keyword nearest to it. It is only
+reported when one is near, so a feature newer than Kirana's table builds without
+a word; vendor-prefixed features and functions such as `style()` are never
+looked at.
+
+**`obsolete-property`**: a property CSS has renamed, such as `gridGap`. Browsers
+still apply it, so the declaration is written, and the help names the property
+that replaces it, `gap` here. An obsolete property with no exact replacement,
+such as `clip`, is not reported.
 
 **`select-state-on-parent`**: an info. A pseudo-class nested under a target,
 `[select.child("a")]: { color: { ":hover": … } }`, is the state of the element
@@ -13734,7 +13751,7 @@ own test suite keeps 100 % line coverage. The [changelog](/changelog) lists ever
 - Tokens: inlined, variable, per-mode, registered (`@property`)
 - Themes and colour modes
 - Dynamic values: class expressions, the custom-property bridge, the runtime of under 1.1 kB
-- 51 diagnostics, each with a code and a stable name
+- 53 diagnostics, each with a code and a stable name
 - `@kirana-style/vite` for Vite 8, with hot updates
 - An adapter package for every other bundler, and one for Jest; see
   [bundlers](/docs/integrations/bundlers)

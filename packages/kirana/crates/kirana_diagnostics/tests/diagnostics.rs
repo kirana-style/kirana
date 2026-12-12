@@ -12,6 +12,9 @@ fn catalogue_is_unique_and_round_trips() {
     assert_eq!(Code::from_name("nope"), None);
     assert_eq!(Code::RelationPlacement.code(), "KRN1403");
     assert_eq!(Code::DynamicBridged.default_severity(), Severity::Info);
+    // A misspelt feature or an obsolete name may be CSS newer than the data: warnings, re-levelled.
+    assert_eq!(Code::ObsoleteProperty.default_severity(), Severity::Warning);
+    assert_eq!(Code::UnknownMediaFeature.default_severity(), Severity::Warning);
 }
 
 #[test]

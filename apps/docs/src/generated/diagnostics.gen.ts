@@ -104,6 +104,12 @@ export const DIAGNOSTICS: readonly DiagnosticEntry[] = [
     "family": "Properties and values"
   },
   {
+    "code": "KRN1212",
+    "name": "obsolete-property",
+    "severity": "warning",
+    "family": "Properties and values"
+  },
+  {
     "code": "KRN1301",
     "name": "unknown-condition",
     "severity": "error",
@@ -131,6 +137,12 @@ export const DIAGNOSTICS: readonly DiagnosticEntry[] = [
     "code": "KRN1305",
     "name": "unreachable-entry",
     "severity": "info",
+    "family": "Conditions"
+  },
+  {
+    "code": "KRN1306",
+    "name": "unknown-media-feature",
+    "severity": "warning",
     "family": "Conditions"
   },
   {

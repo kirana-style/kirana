@@ -1,0 +1,123 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.tokens {
+  .kwvRVy {
+    view-transition-class: kwvRVy;
+  }
+  ::view-transition-old(*.kwvRVy) {
+    animation-duration: 150ms;
+  }
+  @media (prefers-reduced-motoin: reduce) {
+    ::view-transition-old(*.kwvRVy) {
+      animation-duration: 0s;
+    }
+  }
+}
+@layer kirana.atoms {
+  .kk_fbcY {
+    border-color: balck;
+  }
+  .k3O_Dcsa {
+    animation-name: gren;
+  }
+  .k44_o1fs {
+    background-color: CanvasText;
+  }
+  .k4G_tIfm {
+    box-flex: 1;
+  }
+  .k4M_zfwT {
+    box-shadow: 0 0 0 1px whte;
+  }
+  .k4X_4vwX {
+    clip: rect(0, 0, 0, 0);
+  }
+  .k50_Dcsa {
+    color: gren;
+  }
+  .k6M_EOeu {
+    grid-gap: 1rem;
+  }
+  .k6P_kbjD {
+    grid-row-gap: 2px;
+  }
+  .k6j_kkMh {
+    font-stretch: condensed;
+  }
+  .k6z_zM1I {
+    font-weight: bold;
+  }
+  .k8r_GGIS {
+    page-break-before: always;
+  }
+  .k8s_Inpn {
+    page-break-inside: avoid;
+  }
+  @media (width >= 40rem) and (prefers-reduced-motion: no-preference) {
+    .kaG-E5le_eK8R {
+      width: 1px;
+    }
+  }
+  @media (hover: hovr) {
+    .k5-6zUF_pq3K {
+      margin: 3px;
+    }
+  }
+  @media (-webkit-min-device-pixel-ratio: 2) {
+    .k6W-OpsM_kbjD {
+      height: 2px;
+    }
+  }
+  @media (any-hover: hover) {
+    .kK-SW9U_l82H {
+      row-gap: 6px;
+    }
+  }
+  @media (brand-new-feature) {
+    .k88-jYq4_ufrO {
+      opacity: 0.5;
+    }
+  }
+  @media (prefers-color-schem: dark) {
+    .k6W-uNVD_kbjD {
+      height: 2px;
+    }
+  }
+  @media (prefers-reduced-motion: redcue) {
+    .k88-lVS0_ufrO {
+      opacity: 0.5;
+    }
+  }
+  @media (widht >= 40rem) {
+    .kaG-NRx0_eK8R {
+      width: 1px;
+    }
+  }
+  @container card (widht >= 30rem) {
+    .k0-5acp_zgUg {
+      padding: 4px;
+    }
+  }
+  @container scroll-state(stuck: tpo) {
+    .k0-dA6d_zgUg {
+      padding: 4px;
+    }
+  }
+  @container style(--widht: 1) {
+    .k5-Iroy_pq3K {
+      margin: 3px;
+    }
+  }
+  @container (inline-sise > 20rem) {
+    .kK-Tvmw_l82H {
+      row-gap: 6px;
+    }
+  }
+  @media (hover: hover) {
+    @media (width < 400px) {
+      .k88-d7WU_ew8D {
+        opacity: 0.75;
+      }
+    }
+  }
+}

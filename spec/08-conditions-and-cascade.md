@@ -173,15 +173,33 @@ rejects valid CSS, including CSS newer than the data (P11):
 
 **KRN-CAS-011** — A value the grammar check leaves unjudged because of one word the data does not know
 MUST be `unknown-keyword` (a warning) when that word is within one or two edits of a keyword the
-property's grammar names and putting that keyword in its place makes the value fit; its help names the
-keyword (`display: "flx"`, did you mean `flex`?; `justifyContent: "safe centre"`, `center`). It never
+property's grammar names, or of a named or system colour, `currentColor` or `transparent`, and putting
+that keyword in its place makes the value fit; its help names the keyword (`display: "flx"`, did you
+mean `flex`?; `justifyContent: "safe centre"`, `center`; `color: "gren"`, `green`). It never
 fires on a value with a substitution (`var()`), a function or unit the data does not know, a bracketed
 block, a custom property or vendor-prefixed word, a CSS-wide keyword, more than one unknown word, or a
 grammar that takes a word of the author's own in that place (`<custom-ident>`, a type the data does not
 define), and never inside `firstThatWorks()`, which is how newer CSS is written. The declaration is
 still written: the word may be CSS newer than the data, so the diagnostic is a warning a project can
 switch off (D-131). A known word the grammar rejects stays `invalid-value`, with the near keyword in
-its help when there is one.
+its help when there is one (never a colour).
+
+**KRN-CAS-012** — A declaration of a property `mdn-data` marks obsolete that one current property
+replaces exactly MUST be `obsolete-property` (a warning) whose help names the replacement, written as
+the key was (`gridGap`, write `gap`; `pageBreakBefore`, write `breakBefore`, with `page` for `always`).
+The declaration is still written. An obsolete property without an exact replacement (`clip`,
+`font-stretch`) and a nonstandard one are not reported (D-131).
+
+**KRN-CAS-013** — A feature of a media or container query, in a `@media` or `@container` key or in
+`media()` or `container()`, that the browser does not know MUST be `unknown-media-feature` (a warning)
+when a feature it knows is within one or two edits (`(widht >= 40rem)`, did you mean `width`?), and so
+MUST a keyword a feature with a fixed list of values does not take, near one it does
+(`(hover: hovr)`, `hover`): the browser reads either as false, so the rule never applies. The features
+are Kirana's own table, from Media Queries 4 and 5 and CSS Conditional 5, with `min-` and `max-` for
+the range features; a feature the table lacks and nothing in it is near is never reported, nor is a
+vendor-prefixed or custom name, a function's arguments (`style()`, `scroll-state()`) or `@supports`.
+The rule is still written (D-131). Two ranges of one media feature in one unit that no value meets
+(`(width < 400px)` and `(width >= 800px)`) never match one element together (D-105).
 
 ## The precedence ladder
 
@@ -230,7 +248,8 @@ every library: a condition on it is named by no vocabulary for this rule, whiche
 
 An entry whose own condition set holds two conditions the compiler knows never match one element
 together (two values of one attribute, a selector and its `:not()`, a `conditions.exclusive` group, keys
-of two `conditions.exclusiveAcross` vocabularies that no vocabulary holds together) is not emitted (D-105).
+of two `conditions.exclusiveAcross` vocabularies that no vocabulary holds together, two ranges of one media
+feature in one unit that no value meets) is not emitted (D-105).
 The key that made it unreachable is the `unreachable-entry` info, unless only `exclusiveAcross` keeps
 the pair apart: that is a style written once for several libraries, and it is left out quietly.
 

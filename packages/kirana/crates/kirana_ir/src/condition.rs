@@ -3,6 +3,7 @@
 use std::cmp::Ordering;
 use std::fmt;
 
+use kirana_css_data::media::{FeatureMiss, misspelt_feature};
 use kirana_css_data::{is_pseudo_class, nearest_pseudo_class, pseudo_class_rank};
 
 /// How a relation reader is placed relative to the anchor.
@@ -234,6 +235,54 @@ fn is_feature_name(text: &str) -> bool {
     };
     first.is_some_and(|first| first.is_ascii_alphabetic())
         && text.chars().all(|character| character.is_ascii_alphanumeric() || character == '-')
+}
+
+/// The features of a `@media` or `@container` condition key the browser would not know, each with
+/// the name or keyword it was most likely meant to be ([`misspelt_feature`]): `(widht >= 40rem)`,
+/// `(hover: hovr)`. A browser reads an unknown feature as false, so the query never matches. The key
+/// is read as written, before [`query_form`] turns `min-widht` into a range of `widht`. Only a group
+/// holding no other is a feature; a function's arguments (`style(--x: 1)`,
+/// `scroll-state(stuck: top)`) are not looked at, and nor is any other key.
+pub fn misspelt_features(key: &str) -> Vec<FeatureMiss> {
+    let key = key.trim();
+    let (query, container) = match (key.strip_prefix("@media"), key.strip_prefix("@container")) {
+        (Some(query), _) => (query, false),
+        (_, Some(query)) => (query, true),
+        _ => return Vec::new(),
+    };
+    let bytes = query.as_bytes();
+    let mut misses = Vec::new();
+    let mut at = 0;
+    while let Some(offset) = query[at..].find('(') {
+        let open = at + offset;
+        let Some(close) = find_closing(bytes, open, b'(', b')') else { break };
+        let inner = &query[open + 1..close];
+        let function = query[..open].ends_with(|c: char| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+        if !function && inner.contains('(') {
+            at = open + 1;
+            continue;
+        }
+        if !function && let Some((name, value)) = feature_parts(inner) {
+            misses.extend(misspelt_feature(name, value, container));
+        }
+        at = close + 1;
+    }
+    misses
+}
+
+/// A feature's name, and its value when written `name: value`: `(hover)`, `(hover: none)`,
+/// `(width >= 40rem)`, `(40rem <= width < 60rem)`. `None` for a range whose name cannot be told from
+/// its values.
+fn feature_parts(feature: &str) -> Option<(&str, Option<&str>)> {
+    if let Some((name, value)) = feature.split_once(':') {
+        return Some((name.trim(), Some(value.trim())));
+    }
+    let operands: Vec<&str> = feature.split(['<', '>', '=']).map(str::trim).filter(|part| !part.is_empty()).collect();
+    let named: Vec<&str> = operands.iter().copied().filter(|operand| is_feature_name(operand)).collect();
+    match (operands.len(), named.as_slice()) {
+        (1..=3, [name]) => Some((name, None)),
+        _ => None,
+    }
 }
 
 /// The selector a condition key under a `select` target writes after `&` (`"&:hover"` → `":hover"`):
@@ -636,6 +685,7 @@ fn simple_exclusive(x: &Condition, y: &Condition, declared: Declared<'_>) -> boo
     };
     match (x, y) {
         (Condition::Attribute(left), Condition::Attribute(right)) if attributes_exclusive(left, right) => true,
+        (Condition::Media(left), Condition::Media(right)) if ranges_exclusive(left, right) => true,
         (Condition::Pseudo(left), Condition::Pseudo(right)) if matches!((position(left), position(right)), (Some(a), Some(b)) if a.0 == b.0 && a.1 != b.1) => {
             true
         }
@@ -646,6 +696,57 @@ fn simple_exclusive(x: &Condition, y: &Condition, declared: Declared<'_>) -> boo
                     && declared.exclusive(&left, &right))
         }
     }
+}
+
+/// Whether two media queries are each one range of one feature, in one unit, that no value meets:
+/// `(width < 400px)` and `(width >= 800px)`. A query in [`query_form`]'s form writes its feature
+/// first; anything else (a media type, `and`, a two-sided range, a value in another unit or a
+/// `calc()`) is never proved apart, since a different unit may be a different length.
+fn ranges_exclusive(left: &str, right: &str) -> bool {
+    match (one_range(left), one_range(right)) {
+        (Some(left), Some(right)) if left.feature == right.feature && left.unit == right.unit => {
+            below(&left, &right) || below(&right, &left)
+        }
+        _ => false,
+    }
+}
+
+/// One side of a range: `(width >= 40rem)` is `width`, at least 40, `rem`.
+#[derive(Debug, PartialEq)]
+struct Range<'a> {
+    feature: &'a str,
+    operator: &'a str,
+    value: f64,
+    unit: String,
+}
+
+fn one_range(query: &str) -> Option<Range<'_>> {
+    let inner = query.strip_prefix('(')?.strip_suffix(')')?;
+    let [feature, operator, value] = inner.splitn(3, ' ').collect::<Vec<_>>()[..] else { return None };
+    if !matches!(operator, "<" | "<=" | ">" | ">=" | "=") || !is_feature_name(feature) {
+        return None;
+    }
+    let number_end = value.find(|c: char| c.is_ascii_alphabetic() || c == '%').unwrap_or(value.len());
+    let unit = &value[number_end..];
+    if !unit.chars().all(|c| c.is_ascii_alphabetic() || c == '%') {
+        return None;
+    }
+    Some(Range { feature, operator, value: value[..number_end].parse().ok()?, unit: unit.to_ascii_lowercase() })
+}
+
+/// Whether every value `upper` allows lies below every value `lower` allows.
+fn below(upper: &Range<'_>, lower: &Range<'_>) -> bool {
+    let at_most = match upper.operator {
+        "<" => (upper.value, true),
+        "<=" | "=" => (upper.value, false),
+        _ => return false,
+    };
+    let at_least = match lower.operator {
+        ">" => (lower.value, true),
+        ">=" | "=" => (lower.value, false),
+        _ => return false,
+    };
+    at_most.0 < at_least.0 || at_most.0 == at_least.0 && (at_most.1 || at_least.1)
 }
 
 /// A fixed child position: whether it counts from the end, and the 1-based index.
