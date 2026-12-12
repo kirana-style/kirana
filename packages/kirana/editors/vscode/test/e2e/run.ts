@@ -52,7 +52,7 @@ async function vscode(): Promise<string> {
   }
 }
 
-await runTests({
+const code = await runTests({
   vscodeExecutablePath: await vscode(),
   extensionDevelopmentPath: extension,
   extensionTestsPath: path.join(import.meta.dirname, "suite.cjs"),
@@ -69,3 +69,7 @@ await runTests({
       : []),
   ],
 })
+// The run ends here, with VS Code's own exit code. The editor can leave helper processes behind
+// that keep this process's pipes to it open; waiting on them held a job until its time limit,
+// every test passed.
+process.exit(code)
