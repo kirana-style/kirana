@@ -6,7 +6,7 @@
  *
  * The fixture finds its server the way a project does, through `node_modules/.bin/kirana-style`;
  * this script writes that shim to point at this repository's command entry, so the native addon
- * must be built first (`bun run build` in `npm/compiler`).
+ * must be built first (`bun run build` in `npm/compiler`), and a module for the suite to rewrite.
  */
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs"
 import path from "node:path"
@@ -23,6 +23,12 @@ writeFileSync(
   `#!/bin/sh\nexec node ${JSON.stringify(entry)} "$@"\n`
 )
 chmodSync(path.join(bin, "kirana-style"), 0o755)
+// A module the suite rewrites on disk, outside the editor, to see the server's file watchers at work;
+// it is indexed when the server starts, and the suite deletes it.
+writeFileSync(
+  path.join(fixture, "src/watched.ts"),
+  'import { defineTokens } from "@kirana-style/core"\nexport const watched = defineTokens("watched", { first: "#00f" })\n'
+)
 
 /**
  * VS Code itself, downloaded with a few tries: test-electron retries the archive but not the version

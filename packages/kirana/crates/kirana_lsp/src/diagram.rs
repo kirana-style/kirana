@@ -204,7 +204,7 @@ pub(crate) fn text(resolved: &Resolved) -> Option<String> {
 }
 
 /// A colour as `#rrggbb` (or `#rrggbbaa`), for a swatch.
-fn hex(css: &str) -> Option<String> {
+pub(crate) fn hex(css: &str) -> Option<String> {
     let colour = parse(css)?;
     let byte = |name: &str| (colour[name].as_f64().unwrap_or(0.0) * 255.0).round() as u8;
     let alpha = byte("alpha");

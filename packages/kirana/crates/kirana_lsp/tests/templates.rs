@@ -108,3 +108,24 @@ fn names_in_templates_hover_summarize_and_report() {
     ));
     assert_eq!(f.hints("home.blade.php"), json!([]));
 }
+
+#[test]
+fn a_name_in_a_template_goes_to_the_style_it_names() {
+    let mut f = fixture();
+    f.open("home.html.erb", ERB);
+    let styles = f.uri("styles/app.styles.ts");
+    let mut definition = |needle: &str| {
+        let offset = ERB.find(needle).unwrap() + 1;
+        let params = json!({ "textDocument": { "uri": f.uri("home.html.erb") }, "position": LineIndex::new(ERB).position(offset) });
+        f.ok("textDocument/definition", params)
+    };
+    // Each name lands on its export's first key, the line the card's "From" link opens.
+    for (needle, line) in [(":card", 1), ("\"button.primary", 2)] {
+        let found = definition(needle);
+        assert_eq!(found.as_array().unwrap().len(), 1, "{found}");
+        assert_eq!(found[0]["uri"], json!(styles));
+        assert_eq!(found[0]["range"]["start"]["line"], line, "{found}");
+    }
+    // A name the class map does not list has nothing to go to.
+    assert_eq!(definition(":missing"), Value::Null);
+}

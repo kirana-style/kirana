@@ -1,12 +1,15 @@
-//! Code actions (KRN-DX-007): quick fixes for diagnostics that have one exact fix, "Show compiled
-//! CSS", "Explain precedence", and "Convert Tailwind classes to `css()`" through the migration
-//! engine (`kirana-style migrate tailwind`, D-058).
+//! Code actions (KRN-DX-007): quick fixes for the diagnostics that name their fix (a unit for a
+//! unitless length, the name a misspelt one meant), "Show compiled CSS", "Explain precedence", and
+//! "Convert Tailwind classes to `css()`" through the migration engine (`kirana-style migrate
+//! tailwind`, D-058).
 
 use std::collections::BTreeSet;
 use std::path::Path;
 
 use kirana_migrate::environment::ProjectEnvironment;
 use kirana_migrate::tailwind::{Options, ProjectMap};
+use kirana_project::SCRIPT_EXTENSIONS;
+use serde::Deserialize as _;
 use serde_json::{Value, json};
 
 use crate::hover::{Focus, atoms_of, key_at, site_at};
@@ -34,12 +37,13 @@ pub(crate) fn code_actions(server: &Server, params: &Value) -> Result<Value, Str
     let offset = index.offset(range.start);
     let uri = path_to_uri(&path);
     let mut out = Vec::new();
+    let script = path.extension().is_some_and(|extension| SCRIPT_EXTENSIONS.iter().any(|known| extension == *known));
     for diagnostic in params.pointer("/context/diagnostics").and_then(Value::as_array).into_iter().flatten() {
-        if let Some(fix) = quick_fix(&text, &index, diagnostic, &uri) {
-            out.push(fix);
-        }
+        out.extend(quick_fixes(&text, &index, diagnostic, &uri, script));
     }
-    if let Some((span, _)) = site_at(server, &path, &text, offset) {
+    // Their result is a document only a client that shows command results opens.
+    let shown = server.options.command_results;
+    if let Some((span, _)) = site_at(server, &path, &text, offset).filter(|_| shown) {
         out.push(json!({
             "title": "Kirana: show compiled CSS",
             "kind": "source",
@@ -64,40 +68,143 @@ pub(crate) fn code_actions(server: &Server, params: &Value) -> Result<Value, Str
     Ok(Value::Array(out))
 }
 
-/// The one exact fix some diagnostics have: a unit for a unitless length, the nearest property for
-/// a misspelled one.
-fn quick_fix(text: &str, index: &LineIndex<'_>, diagnostic: &Value, uri: &lsp_types::Uri) -> Option<Value> {
-    let code = diagnostic.pointer("/data/code").and_then(Value::as_str)?;
-    let range: lsp_types::Range = serde_json::from_value(diagnostic.get("range")?.clone()).ok()?;
-    let (start, end) = (index.offset(range.start), index.offset(range.end));
-    let written = &text[start..end];
-    let (title, edit_start, edit_end, replacement) = match code {
-        // `width: 5` → `width: "5px"`.
-        "KRN1203" => {
-            let colon = written.find(':')?;
-            let after = &written[colon + 1..];
-            let value = after.trim();
-            let at = start + colon + 1 + (after.len() - after.trim_start().len());
-            value.parse::<f64>().ok()?;
-            (format!("Write \"{value}px\""), at, at + value.len(), format!("\"{value}px\""))
-        }
-        // `colour: "red"` → `color: "red"`.
-        "KRN1201" => {
-            let key_end = written.find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))?;
-            let key = &written[..key_end];
-            // The name the compiler's help names, through the same search (`kirana_shared::nearest`).
-            let nearest = kirana_css_data::nearest_property(key)?;
-            (format!("Change to {nearest}"), start, start + key_end, nearest)
-        }
-        _ => return None,
+/// The fixes a diagnostic names: a unit for a unitless length, and for every diagnostic whose help
+/// reads "did you mean `name`?" the misspelt word in its range written as that name, one fix per name
+/// the help offers. The misspelt word is the one the message names that is near the name, as the
+/// compiler judged it near (`kirana_shared::nearest`); it is replaced only where it is written once
+/// in the range, since a wrong edit is worse than none.
+fn quick_fixes(
+    text: &str,
+    index: &LineIndex<'_>,
+    diagnostic: &Value,
+    uri: &lsp_types::Uri,
+    script: bool,
+) -> Vec<Value> {
+    let Some(range) = diagnostic.get("range").and_then(|range| lsp_types::Range::deserialize(range).ok()) else {
+        return Vec::new();
     };
-    Some(json!({
-        "title": title,
-        "kind": "quickfix",
-        "diagnostics": [diagnostic],
-        "isPreferred": true,
-        "edit": { "changes": { uri.as_str(): [{ "range": index.range(edit_start, edit_end), "newText": replacement }] } },
-    }))
+    let (start, end) = (index.offset(range.start), index.offset(range.end));
+    // A range that ends before it starts holds nothing.
+    let Some(written) = text.get(start..end) else { return Vec::new() };
+    let mut fixes: Vec<(String, usize, usize, String)> = Vec::new();
+    // `width: 5` → `width: "5px"`.
+    if diagnostic.pointer("/data/code").and_then(Value::as_str) == Some("KRN1203")
+        && let Some(colon) = written.find(':')
+    {
+        let after = &written[colon + 1..];
+        let value = after.trim();
+        let at = start + colon + 1 + (after.len() - after.trim_start().len());
+        if value.parse::<f64>().is_ok() {
+            fixes.push((format!("Write \"{value}px\""), at, at + value.len(), format!("\"{value}px\"")));
+        }
+    }
+    // The message as the compiler wrote it, without the help lines the server appends.
+    let message = diagnostic.get("message").and_then(Value::as_str).unwrap_or_default();
+    let message = message.split("\nhelp: ").next().unwrap_or_default();
+    let helps = diagnostic.pointer("/data/help").and_then(Value::as_array).into_iter().flatten();
+    for name in helps.filter_map(Value::as_str).flat_map(suggestions) {
+        if let Some((at, length, replacement)) = misspelt(text, start, written, message, name, script) {
+            fixes.push((format!("Change to {name}"), start + at, start + at + length, replacement));
+        }
+    }
+    let preferred = fixes.len() == 1;
+    fixes
+        .into_iter()
+        .map(|(title, edit_start, edit_end, replacement)| {
+            json!({
+                "title": title,
+                "kind": "quickfix",
+                "diagnostics": [diagnostic],
+                "isPreferred": preferred,
+                "edit": { "changes": { uri.as_str(): [replace(index, edit_start, edit_end, &replacement)] } },
+            })
+        })
+        .collect()
+}
+
+/// The names a help line offers when it reads "did you mean `a`?" or "did you mean `a`, `b`?";
+/// none for a help of any other shape.
+fn suggestions(help: &str) -> Vec<&str> {
+    let Some(list) = help.strip_prefix("did you mean ").and_then(|rest| rest.strip_suffix('?')) else {
+        return Vec::new();
+    };
+    list.split(", ")
+        .map(|name| name.strip_prefix('`')?.strip_suffix('`').filter(|name| !name.is_empty() && !name.contains('`')))
+        .collect::<Option<Vec<&str>>>()
+        .unwrap_or_default()
+}
+
+/// Where the word the message names, misspelt for `name`, is written in `written` (the range at
+/// `start` of `text`): its offset in the range, its length and what replaces it. `None` unless it is
+/// written in exactly one place.
+fn misspelt(
+    text: &str,
+    start: usize,
+    written: &str,
+    message: &str,
+    name: &str,
+    script: bool,
+) -> Option<(usize, usize, String)> {
+    let mut found: BTreeSet<(usize, usize, &str)> = BTreeSet::new();
+    for word in named(message).filter(|word| kirana_shared::nearest(word, [name]).is_some()) {
+        found.extend(whole_words(text, start, written, word).into_iter().map(|at| (at, word.len(), word)));
+    }
+    let mut places = found.into_iter();
+    let (at, length, word) = places.next()?;
+    if places.next().is_some() {
+        return None;
+    }
+    Some((at, length, written_as(text, start + at, word, name, script)?))
+}
+
+/// How `name` is written in place of `word` at `at`: as it is, but quoted where it replaces an
+/// object's unquoted key with a name that is no identifier (`hover:` becomes `":hover":`). Outside a
+/// script, where the quotes a key could take depend on the template around it, no fix is made.
+fn written_as(text: &str, at: usize, word: &str, name: &str, script: bool) -> Option<String> {
+    let identifier = |name: &str| {
+        !name.starts_with(|c: char| c.is_ascii_digit())
+            && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '$')
+    };
+    // A word that is no identifier was written in a string already.
+    if identifier(name) || !identifier(word) {
+        return Some(name.to_owned());
+    }
+    let before = text[..at].chars().next_back();
+    let after = text[at + word.len()..].chars().next();
+    if before.is_some_and(|c| matches!(c, '"' | '\'' | '`')) && before == after {
+        return Some(name.to_owned());
+    }
+    (script && text[at + word.len()..].trim_start().starts_with(':')).then(|| format!("\"{name}\""))
+}
+
+/// The words a diagnostic's message names: each run between spaces, without the quotes, brackets
+/// and punctuation around it, and a dotted path's segments too (`color.brnd` names `brnd`).
+fn named(message: &str) -> impl Iterator<Item = &str> {
+    let mut words = BTreeSet::new();
+    for piece in message.split_whitespace() {
+        let piece = piece.trim_matches(|c: char| "`\"'(),;?".contains(c)).trim_end_matches([':', '.']);
+        let piece = piece.trim_matches(|c: char| "`\"'(),;?".contains(c));
+        words.insert(piece);
+        if piece.contains('.') {
+            words.extend(piece.split('.'));
+        }
+    }
+    words.into_iter().filter(|word| !word.is_empty())
+}
+
+/// The offsets in `written` (the range at `start` of `text`) where `word` is written as a whole
+/// name: no letter, digit, `_`, `$` or `-` touches it on either side, inside the range or out.
+fn whole_words(text: &str, start: usize, written: &str, word: &str) -> Vec<usize> {
+    let name = |c: Option<char>| c.is_some_and(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '$' | '-'));
+    written
+        .match_indices(word)
+        .map(|(at, _)| at)
+        .filter(|at| {
+            let before = text[..start + at].chars().next_back();
+            let after = text[start + at + word.len()..].chars().next();
+            !name(before) && !name(after)
+        })
+        .collect()
 }
 
 pub(crate) fn execute(server: &Server, params: &Value) -> Result<Value, String> {

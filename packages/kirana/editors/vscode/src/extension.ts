@@ -3,7 +3,8 @@
  * Everything the server can answer it answers; this file only finds the server, passes settings
  * and the theme, restarts it when the configuration changes, shows command results, and hosts the
  * views the server's answers feed: the Style Inspector, Style Fold and the status bar's stylesheet
- * size.
+ * size. The server registers the files it watches itself, so the extension sends no file events of
+ * its own: one change arrives once.
  */
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
@@ -20,10 +21,13 @@ import { FOLD_DEFAULTS, StyleFold } from "./fold-view.ts"
 import type { FoldOptions } from "./fold-view.ts"
 import { Inspector, VIEW, schemeOf } from "./inspector/view.ts"
 import {
+  HINT_SETTINGS,
   LANGUAGES,
+  SERVER_SETTINGS,
   initializationOptions,
   listsKirana,
   locateServer,
+  serverOptions,
   spawnOf,
 } from "./server.ts"
 
@@ -36,9 +40,6 @@ let documents: Documents
 
 /** The client, while its server runs: one that failed to start or has crashed answers nothing. */
 const live = () => (client?.isRunning() ? client : undefined)
-
-/** Settings the views read; changing them needs no server restart. */
-const VIEW_SETTINGS = ["kirana.fold", "kirana.inspector"]
 
 /** How Style Fold draws, from `kirana.fold.*`. */
 function foldOptions(settings: vscode.WorkspaceConfiguration): FoldOptions {
@@ -149,14 +150,33 @@ export async function activate(
       })
     }),
     vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration("kirana.fold")) {
-        fold.options = foldOptions(vscode.workspace.getConfiguration("kirana"))
+      const affects = (section: string) => event.affectsConfiguration(section)
+      // Only another binary needs another server; `kirana.trace.server` the language client reads
+      // on its own, and the inspector's setting is read where it is used.
+      if (affects("kirana.server.path")) {
+        void restart()
+        return
+      }
+      const current = vscode.workspace.getConfiguration("kirana")
+      if (affects("kirana.fold")) {
+        fold.options = foldOptions(current)
         void fold.update(vscode.window.activeTextEditor)
       }
-      const view = VIEW_SETTINGS.some((section) =>
-        event.affectsConfiguration(section)
-      )
-      if (event.affectsConfiguration("kirana") && !view) void restart()
+      let recolour = false
+      if (HINT_SETTINGS.some(affects)) {
+        const colors = hints.options.colors
+        hints.options = hintOptions(current)
+        recolour = hints.options.colors !== colors
+        // Without colours VS Code draws the hints itself, so they are asked for again (below).
+        if (recolour) hints.clear()
+        else hints.drawVisible()
+      }
+      // The server takes its options as they change, and asks VS Code for the hints and lenses again.
+      if (recolour || SERVER_SETTINGS.some(affects))
+        void live()?.sendNotification(
+          "kirana/options",
+          serverOptions((key, fallback) => current.get(key, fallback))
+        )
     })
   )
   await serially(start)
@@ -266,11 +286,6 @@ async function start(): Promise<void> {
       // The card's side-by-side table and coloured property names: VS Code keeps only its safe
       // subset (tables, `<br>`, `<span style="color:…">`).
       supportHtml: true,
-    },
-    synchronize: {
-      fileEvents: vscode.workspace.createFileSystemWatcher(
-        "**/{*.ts,*.tsx,*.js,*.jsx,*.mts,*.mjs,*.vue,*.svelte,*.astro,kirana.config.*,package.json}"
-      ),
     },
     middleware: {
       // The summaries are drawn coloured by the extension, not as VS Code's one-colour hints.

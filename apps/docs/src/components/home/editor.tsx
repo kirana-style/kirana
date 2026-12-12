@@ -573,7 +573,7 @@ const FEATURES: readonly Feature[] = [
     label: "Diagnostics",
     title: "Wrong styles, caught as you type.",
     // consistency: subset — Biome cannot run the compiler's diagnostics
-    text: "The compiler's own diagnostics at the property, and a quick fix for a length without its unit or a misspelt property. The same checks run under Oxlint and ESLint.",
+    text: "The compiler's own diagnostics at the property, and a quick fix wherever one names its fix: the name a misspelling meant, the unit a length lacks. The same checks run under Oxlint and ESLint.",
     href: "/docs/tooling/diagnostics",
   },
   {

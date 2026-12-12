@@ -83,7 +83,8 @@ pub(crate) fn render(
     let mut sorted = base.clone();
     sorted.sort_by_key(|(index, entry)| (entry.group, *index));
     let sorted: Vec<&Entry> = sorted.into_iter().map(|(_, entry)| entry).collect();
-    let rows = rows(&sorted, images, theme);
+    let root = server.options.root_font_size;
+    let rows = rows(&sorted, images, theme, root);
     let more = |shown: usize| format!("*{} more{}*", rows.len() - shown, inspector(server, path, span));
     if beside {
         let mut lines: Vec<String> = rows
@@ -130,7 +131,7 @@ pub(crate) fn render(
         for (when, entry) in rows.clone().take(WHEN) {
             let label = when.map(|when| format!("`{}`", escape(when))).unwrap_or_default();
             let property = paint(&entry.property, entry.group, html);
-            let _ = writeln!(out, "| {label} | {property} | {} |", value_cell(entry, images, theme));
+            let _ = writeln!(out, "| {label} | {property} | {} |", value_cell(entry, images, theme, root));
             shown += 1;
         }
         out.push('\n');
@@ -180,7 +181,7 @@ fn inspector(server: &Server, path: &Path, span: (usize, usize)) -> String {
 
 /// The resolved table's rows: one per property, and one for padding or margin set on all four
 /// sides, written as the shorthand (`margin | .5rem 1rem`).
-fn rows(entries: &[&Entry], images: bool, theme: Theme) -> Vec<(String, String, model::Group)> {
+fn rows(entries: &[&Entry], images: bool, theme: Theme, root: f64) -> Vec<(String, String, model::Group)> {
     let mut out = Vec::new();
     let mut merged: Vec<&str> = Vec::new();
     for entry in entries {
@@ -200,7 +201,7 @@ fn rows(entries: &[&Entry], images: bool, theme: Theme) -> Vec<(String, String, 
                 continue;
             }
         }
-        out.push((entry.property.clone(), value_cell(entry, images, theme), entry.group));
+        out.push((entry.property.clone(), value_cell(entry, images, theme, root), entry.group));
     }
     out
 }
@@ -246,8 +247,9 @@ fn guard(entry: &Entry) -> Option<&str> {
     entry.source.as_ref().and_then(|source| source.when.as_deref())
 }
 
-/// A value as the tables show it: the value, its pixels, the token it reads, a swatch for a colour.
-fn value_cell(entry: &Entry, images: bool, theme: Theme) -> String {
+/// A value as the tables show it: the value, its pixels at `root` pixels per `rem`, the token it
+/// reads, a swatch for a colour.
+fn value_cell(entry: &Entry, images: bool, theme: Theme, root: f64) -> String {
     let mut cell = String::new();
     if images
         && entry.group == model::Group::Colour
@@ -265,7 +267,7 @@ fn value_cell(entry: &Entry, images: bool, theme: Theme) -> String {
             }
             _ => {
                 let _ = write!(cell, " · `{}`", escape_code(&token.light));
-                if let Some(pixels) = model::pixels(&token.light, 16.0) {
+                if let Some(pixels) = model::pixels(&token.light, root) {
                     let _ = write!(cell, " · {pixels}");
                 }
             }

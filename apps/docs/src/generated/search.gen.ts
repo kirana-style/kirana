@@ -5189,7 +5189,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Any other editor",
-    "text": "Run from the project root and connect over stdio. It runs beside the TypeScript server and answers styling questions only: property names and token keys are TypeScript's, through 's types."
+    "text": "Run in the project, at its root or in any folder under it, and connect over stdio. It runs beside the TypeScript server and answers styling questions only: property names and token keys are TypeScript's, through 's types."
   },
   {
     "id": "/docs/tooling/editor#an-editor-in-a-web-page",
@@ -5205,7 +5205,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "The style card",
-    "text": "Hover an element's , a call or a recipe and you get its card, laid out the way you read a style: What it is : the expression ( ) and the handles it merges, each a link to where it is defined, as in . The box model , drawn as DevTools draws it: margin, border, padding and content nested, each side's value on its side, the content's size and layout in the middle, the corners rounded by the border radius. Resolved : every property that applies, in source order within layout, box, size, colour, type, border, effects and motion, with in pixels, the token a value reads, and a swatch for each colour, split light and dark for a pair. When : the values that depend on a breakpoint ( ), a state ( ), a pseudo-element, or a guard in the , shown as . Compiled CSS : the rules the stylesheet carries, with their size. A large recipe can run to hundreds of conditional values and rules: the card shows the first 32 of each and counts the rest, with a link to the Style Inspector, which lists them all. Hover a property instead and you get its rules, cut at 32 as in the card, and its entries in precedence order, with the ladder step that put each one where it is: the answer gives on the command line. A k"
+    "text": "Hover an element's , a call or a recipe and you get its card, laid out the way you read a style: What it is : the expression ( ) and the handles it merges, each a link to where it is defined, as in . The box model , drawn as DevTools draws it: margin, border, padding and content nested, each side's value on its side, the content's size and layout in the middle, the corners rounded by the border radius. Resolved : every property that applies, in source order within layout, box, size, colour, type, border, effects and motion, with in pixels, the token a value reads, and a swatch for each colour, split light and dark for a pair. When : the values that depend on a breakpoint ( ), a state ( ), a pseudo-element, or a guard in the , shown as . Compiled CSS : the rules the stylesheet carries, with their size. A large recipe can run to hundreds of conditional values and rules: the card shows the first 32 of each and counts the rest, with a link to the Style Inspector, which lists them all. Hover a property or its value instead and you get its rules, cut at 32 as in the card, and its entries in precedence order, with the ladder step that put each one where it is: the answer gives on the comm"
   },
   {
     "id": "/docs/tooling/editor#inline-summary",
@@ -5213,7 +5213,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Inline summary",
-    "text": "At the end of every element's line, a muted hint says what it ends up with, in the vocabulary of a class list: . Hover the hint for the card. The mark is the layout: for grid, for flex. Margin and padding read as their shorthand. A value under a guard leads with it: . A spread is summarised too, from the handles it names. In VS Code each part is coloured by its group, as the card colours properties: layout blue, box green, size cyan, colour orange, type yellow, border purple. There is no red, which reads as an error, and the colours are your theme's own. Kirana's icon leads the hint; and tune it. Other editors show it in the hint colour. Above each and , a code lens counts declarations, conditional entries and bridged values, and used by N elements lists the elements whose names it, in every file. Clicking the counts opens the compiled CSS beside the file, read-only, in one reused tab."
+    "text": "At the end of every element's line, a muted hint says what it ends up with, in the vocabulary of a class list: . Hover the hint for the card. The mark is the layout: for grid, for flex. Margin and padding read as their shorthand. A value under a guard leads with it: . A spread is summarised too, from the handles it names. In VS Code each part is coloured by its group, as the card colours properties: layout blue, box green, size cyan, colour orange, type yellow, border purple. There is no red, which reads as an error, and the colours are your theme's own. Kirana's icon leads the hint; and tune it. Other editors show it in the hint colour. Above each and , a code lens counts declarations, conditional entries and bridged values, and used by N elements counts the elements whose names it, in every file. In VS Code, clicking the counts opens the compiled CSS beside the file, read-only, in one reused tab, and clicking used by lists the elements. Other editors show the lenses as titles."
   },
   {
     "id": "/docs/tooling/editor#style-inspector-vs-code",
@@ -5253,7 +5253,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Diagnostics, fixes and refactorings",
-    "text": "Every compiler diagnostic appears as you type, at the property it is about. Two have one exact fix, offered as a quick fix: Code actions also offer: Extract to on an inline in an element's : a named handle above the component. Inline a handle used once. Vary at md and Vary on :hover on a plain value: it becomes , ready to change. Show compiled CSS , Explain precedence for the property under the cursor, and Convert Tailwind classes to on a string, with the engine of ."
+    "text": "Every compiler diagnostic appears as you type, at the property it is about. A diagnostic that names its fix offers it as a quick fix: a unit for a length without one, and the name for every misspelling whose help reads \"did you mean ?\". The fix replaces the misspelt word and nothing else, and is offered only where that word is written once in what the diagnostic underlines. Where the help names several, each gets its own fix. Code actions also offer: Extract to on an inline in an element's : a named handle above the component. Inline a handle used once. Vary at md and Vary on :hover on a plain value: it becomes , ready to change. Convert Tailwind classes to on a string, with the engine of . Show compiled CSS and Explain precedence for the property under the cursor, in VS Code, which opens what they return beside the file. Other editors would drop it, so the server leaves these two out there."
   },
   {
     "id": "/docs/tooling/editor#structure-and-navigation",
@@ -5261,7 +5261,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Structure and navigation",
-    "text": "The outline lists a file's styles, recipes, tokens and relations. With the cursor on a key, every element in the file that receives it is highlighted, and on an element, the keys it receives. Go to definition on a token opens its entry in ; on a relation read ( ) it goes to where the anchor is applied. Find references lists a token's or relation's uses, and workspace symbols search every token and relation in the project."
+    "text": "The outline lists a file's styles, recipes, tokens and relations. With the cursor on a key, every element in the file that receives it is highlighted, and on an element, the keys it receives. Go to definition on a token opens its entry in ; on a relation read ( ) it goes to where the anchor is applied. On an element's , or a name in a server template, it goes to the handles the element merges, the links the card's header holds; on one handle's name, to that handle; on a key, to where its value comes from. Find references lists a token's or relation's uses, and workspace symbols search every token and relation in the project."
   },
   {
     "id": "/docs/tooling/editor#vue-svelte-and-astro",
@@ -5293,7 +5293,15 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Settings",
-    "text": "Other editors pass the same switches as :"
+    "text": "A change to a setting applies at once, without restarting the server; only starts another one. Other editors pass the same switches as : A notification takes the same keys while the server runs, and the server then asks the editor for its hints and lenses again; VS Code sends it when a setting changes. takes when the editor's theme changes."
+  },
+  {
+    "id": "/docs/tooling/editor#files-changed-outside-the-editor",
+    "href": "/docs/tooling/editor#files-changed-outside-the-editor",
+    "page": "Editor support",
+    "section": "tooling",
+    "heading": "Files changed outside the editor",
+    "text": "The server asks the editor to watch the files it reads: scripts and components, the HTML of Angular templates, , every and every . A git checkout or a script that rewrites then reaches every open file's hovers, colours and diagnostics. VS Code, Zed and Helix watch them; Neovim does on macOS and Windows, and on Linux offers language servers no file watching, so there a change made outside Neovim is read when you open the file or restart the server. A change to needs a new server, since the configuration is evaluated in JavaScript when it starts. VS Code restarts it; other editors show a message saying so, and you restart it there (in Zed, editor: restart language server ; in Neovim with nvim-lspconfig, )."
   },
   {
     "id": "/docs/tooling/editor#how-fast",
@@ -5309,7 +5317,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Limits",
-    "text": "Components are read by a scanner. The build parses Vue, Svelte and Astro with their own compilers (and Angular's templates are its own, merged at runtime); the server, which cannot load them, scans the same blocks and bindings, and a test over every example holds the scan to the frameworks' parsers. A template binding that reads only a Svelte handle gets no hint. The summary shows what the compiler knows at build time. A value returned by a function it cannot see into ( , a hand-written variant helper) has nothing to summarise, where the same values as an array, , do. A recipe called with a variant known only at run time ( ) is not summarised yet, and passed to one of your components is summarised inside it, on the element that receives it. One project per server. The root is your workspace folder or 's directory; editing restarts the server. Uses are found by name. Declarations, anchors and reads come from the compiler; uses in other files are matched by their written names, so a token imported under another alias is found under that alias."
+    "text": "Components are read by a scanner. The build parses Vue, Svelte and Astro with their own compilers (and Angular's templates are its own, merged at runtime); the server, which cannot load them, scans the same blocks and bindings, and a test over every example holds the scan to the frameworks' parsers. A template binding that reads only a Svelte handle gets no hint. The summary shows what the compiler knows at build time. A value returned by a function it cannot see into ( , a hand-written variant helper) has nothing to summarise, where the same values as an array, , do. A recipe called with a variant known only at run time ( ) is not summarised yet, and passed to one of your components is summarised inside it, on the element that receives it. One project per server. The root is your workspace folder or 's directory, and a multi-root workspace compiles every folder under the first one's configuration; editing needs a new server (see above ). Uses are found by name. Declarations, anchors and reads come from the compiler; uses in other files are matched by their written names, so a token imported under another alias is found under that alias."
   },
   {
     "id": "/docs/tooling/editor#troubleshooting",
@@ -5317,7 +5325,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Troubleshooting",
-    "text": "The status bar shows Kirana with a warning sign. No binary was found: install in the project, or set . Answers look stale after changing the configuration. Run Kirana: Restart Language Server . No hint after . Check that your editor shows inlay hints at all: must be (some editors default to showing them only while you hold Ctrl+Alt). Set it in your workspace's : The summary ends in . VS Code cuts every inlay hint at 43 characters. Set to and Kirana's own limit applies ( ), counting what it leaves out at the end. The card is taller than the hover. VS Code fixes a hover's height at a quarter of the editor, at least 250 px; no extension can change that. Drag the hover's edge once and it keeps that size until the window reloads. Or open the Style Inspector, which has the whole height of the sidebar. You want to see what is said. Set to and open the Kirana output channel."
+    "text": "The status bar shows Kirana with a warning sign. No binary was found: install in the project, or set . The sign shows only in a project that uses Kirana: one with a configuration file, or whose lists a Kirana package. The server stops as soon as it starts. failed to load. The server writes the file and what failed in it to standard error, never into the protocol, and exits with code 2. VS Code shows it in the Kirana output channel, with Kirana and an error sign in the status bar, and starts the server again when you save the file. Zed shows it in the language server's log, and Neovim warns that the client quit and names its log; once the file loads, restart the server there (in Zed, editor: restart language server ). The server reads no configuration. It reads the nearest at or above the folder your editor starts it in, as does, and indexes the project from that file's folder. Started above it, at a monorepo's root when only has one, it reads none: open the app's folder, or start the server there (Neovim's ). Answers look stale after changing the configuration. Run Kirana: Restart Language Server . No hint after . Check that your editor shows inlay hints at all: must be (some edito"
   },
   {
     "id": "/docs/tooling/lint",

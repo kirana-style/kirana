@@ -214,6 +214,8 @@ describe("locating the server", () => {
       images: true,
       commandLinks: true,
       html: true,
+      commandResults: true,
+      restart: true,
       summaryLength: 100,
       theme: "dark",
       rootFontSize: 16,
@@ -317,6 +319,8 @@ describe("the extension", () => {
       images: true,
       theme: "dark",
     })
+    // The server registers its own watchers: the client sends no file events of its own.
+    expect(options.synchronize).toBeUndefined()
     // Only the hover's own links may run commands.
     expect(options.markdown.supportHtml).toBe(true)
     expect(options.markdown.isTrusted.enabledCommands).toEqual([
@@ -324,13 +328,14 @@ describe("the extension", () => {
       "kirana.showCompiledCss",
     ])
     expect(status.text).toBe("$(symbol-color) Kirana · 1,234 rules · 2.0 KB")
-    // A configuration change restarts; an unrelated one does not.
+    // Another binary restarts the server; an unrelated setting does not.
     state.configurationListener!({
       affectsConfiguration: (section) => section === "editor",
     })
     expect(clients).toHaveLength(1)
     state.configurationListener!({
-      affectsConfiguration: (section) => section === "kirana",
+      affectsConfiguration: (section) =>
+        section === "kirana" || section === "kirana.server.path",
     })
     await vi.waitFor(() => expect(clients).toHaveLength(2))
     // So do the server's restart notification and the restart command.
@@ -404,6 +409,55 @@ describe("the extension", () => {
       "s",
       [{ uri: "u", range: { start: "s" }, location: { uri: "file:///b.tsx" } }]
     )
+    await extension.deactivate()
+  })
+
+  it("applies a setting without restarting the server", async () => {
+    const extension = await import("../../src/extension.ts")
+    await extension.activate({ subscriptions: [] } as never)
+    const client = clients[0]!
+    const change = (setting: string, value: unknown) => {
+      state.settings = { ...state.settings, [setting]: value }
+      state.configurationListener!({
+        affectsConfiguration: (section) =>
+          section === "kirana" || `kirana.${setting}`.startsWith(section),
+      })
+    }
+    state.editor = {
+      document: { uri: { toString: () => "file:///project/a.tsx" } },
+      setDecorations: vi.fn(),
+    }
+    const editor = state.editor as { setDecorations: ReturnType<typeof vi.fn> }
+    // The summary's opacity and icon are drawn by the extension: redrawn, nothing sent.
+    change("inlayHints.opacity", 0.5)
+    change("inlayHints.icon", false)
+    expect(editor.setDecorations).toHaveBeenCalledTimes(2)
+    expect(client.sendNotification).not.toHaveBeenCalled()
+    // A setting the server reads goes to it as `kirana/options`.
+    change("rootFontSize", 10)
+    expect(client.sendNotification).toHaveBeenLastCalledWith("kirana/options", {
+      summary: true,
+      codeLens: true,
+      images: true,
+      summaryLength: 100,
+      rootFontSize: 10,
+    })
+    change("inlayHints.enabled", false)
+    expect(client.sendNotification).toHaveBeenLastCalledWith(
+      "kirana/options",
+      expect.objectContaining({ summary: false })
+    )
+    // Without colours VS Code draws the hints: the drawn ones go, and the server is asked to refresh.
+    client.sendNotification.mockClear()
+    change("inlayHints.colors", false)
+    expect(client.sendNotification).toHaveBeenCalledWith(
+      "kirana/options",
+      expect.anything()
+    )
+    // The trace the language client reads itself; no restart for any of it.
+    change("trace.server", "verbose")
+    expect(client.sendNotification).toHaveBeenCalledTimes(1)
+    expect(clients).toHaveLength(1)
     await extension.deactivate()
   })
 

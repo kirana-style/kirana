@@ -180,8 +180,14 @@ await lsp.request("initialize", {
   processId: null,
   rootUri: pathToFileURL(root).href,
   capabilities: {},
-  // What VS Code's extension sends: hovers may hold images, the scheme is dark.
-  initializationOptions: { images: true, commandLinks: true, theme: "dark" },
+  // What VS Code's extension sends: hovers may hold images, the scheme is dark, and a command's
+  // result is shown, so the lenses carry their commands.
+  initializationOptions: {
+    images: true,
+    commandLinks: true,
+    commandResults: true,
+    theme: "dark",
+  },
 })
 lsp.notify("initialized", {})
 lsp.notify("textDocument/didOpen", {

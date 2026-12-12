@@ -32,7 +32,7 @@ use kirana_shared::{FxHashMap, OsFs};
 use lsp_server::{Connection, ErrorCode, Message, Notification, Request, Response};
 use lsp_types::notification::{
     DidChangeTextDocument, DidChangeWatchedFiles, DidCloseTextDocument, DidOpenTextDocument, Exit, Notification as _,
-    PublishDiagnostics,
+    PublishDiagnostics, ShowMessage,
 };
 use lsp_types::request::{
     CodeActionRequest, CodeLensRequest, ColorPresentationRequest, Completion, DocumentColor, DocumentHighlightRequest,
@@ -57,6 +57,30 @@ pub const THEME: &str = "kirana/theme";
 /// JavaScript, so a client restarts the server rather than the server reloading it.
 pub const RESTART: &str = "kirana/restart";
 
+/// A notification a client sends when a setting the server reads changes: the same keys as
+/// `initializationOptions`, each one present replacing its value, so a setting applies without a
+/// restart.
+pub const OPTIONS: &str = "kirana/options";
+
+/// What the server asks a client to watch (`workspace/didChangeWatchedFiles`), registered once the
+/// client is initialized when it supports dynamic registration: the files it compiles (scripts,
+/// components and the HTML of Angular templates), the configuration, and the manifests and
+/// `tsconfig` files imports resolve through.
+pub fn watched_globs() -> Vec<String> {
+    let extensions: Vec<&str> = kirana_project::SCRIPT_EXTENSIONS
+        .iter()
+        .chain(kirana_frontend::sfc::COMPONENT_EXTENSIONS)
+        .copied()
+        .chain(["html"])
+        .collect();
+    vec![
+        format!("**/*.{{{}}}", extensions.join(",")),
+        "**/kirana.config.*".to_owned(),
+        "**/package.json".to_owned(),
+        "**/tsconfig*.json".to_owned(),
+    ]
+}
+
 /// What a client may turn on or off (`initializationOptions`); the summary and the code lens default
 /// to on, the client capabilities to off (KRN-DX-004).
 #[derive(Debug, Clone, Copy)]
@@ -78,11 +102,87 @@ pub(crate) struct Options {
     pub summary_length: usize,
     /// The client's colour theme (`theme`; `kirana/theme` changes it).
     pub theme: diagram::Theme,
+    /// The client shows what a command returns (`commandResults`): a document for "Show compiled
+    /// CSS" and "Explain precedence", the locations of "used by". Other clients drop the result, so
+    /// those code actions are left out and the lenses are titles only.
+    pub command_results: bool,
+    /// The client restarts the server on `kirana/restart` (`restart`); another is told in a message
+    /// that the configuration changed.
+    pub restart: bool,
+}
+
+impl Default for Options {
+    fn default() -> Options {
+        Options {
+            summary: true,
+            code_lens: true,
+            root_font_size: 16.0,
+            images: false,
+            commands: false,
+            html: false,
+            summary_length: 100,
+            theme: diagram::Theme::from_name(None),
+            command_results: false,
+            restart: false,
+        }
+    }
+}
+
+impl Options {
+    /// The options `given` sets (`initializationOptions`, or a `kirana/options` notification), over
+    /// these: a key that is missing, or of the wrong type, keeps its value.
+    fn with(mut self, given: &Value) -> Options {
+        let flag = |name: &str, current: bool| given.get(name).and_then(Value::as_bool).unwrap_or(current);
+        self.summary = flag("summary", self.summary);
+        self.code_lens = flag("codeLens", self.code_lens);
+        self.images = flag("images", self.images);
+        self.commands = flag("commandLinks", self.commands);
+        self.html = flag("html", self.html);
+        self.command_results = flag("commandResults", self.command_results);
+        self.restart = flag("restart", self.restart);
+        if let Some(size) = given.get("rootFontSize").and_then(Value::as_f64).filter(|size| *size > 0.0) {
+            self.root_font_size = size;
+        }
+        match given.get("summaryLength").and_then(Value::as_u64) {
+            Some(0) => self.summary_length = usize::MAX,
+            Some(length) => self.summary_length = length as usize,
+            None => {}
+        }
+        if let Some(theme) = given.get("theme").and_then(Value::as_str) {
+            self.theme = diagram::Theme::from_name(Some(theme));
+        }
+        self
+    }
+}
+
+/// What the client said it supports (`capabilities` in `initialize`) that the server asks of it.
+#[derive(Debug, Clone, Copy, Default)]
+struct Support {
+    /// It watches the files the server registers (`workspace.didChangeWatchedFiles.dynamicRegistration`).
+    watchers: bool,
+    /// It asks for the inlay hints again on `workspace/inlayHint/refresh`.
+    hint_refresh: bool,
+    /// It asks for the code lenses again on `workspace/codeLens/refresh`.
+    lens_refresh: bool,
+}
+
+impl Support {
+    fn of(params: &Value) -> Support {
+        let flag = |pointer: &str| params.pointer(pointer).and_then(Value::as_bool).unwrap_or(false);
+        Support {
+            watchers: flag("/capabilities/workspace/didChangeWatchedFiles/dynamicRegistration"),
+            hint_refresh: flag("/capabilities/workspace/inlayHint/refreshSupport"),
+            lens_refresh: flag("/capabilities/workspace/codeLens/refreshSupport"),
+        }
+    }
 }
 
 /// One language server session.
 pub struct Server {
     pub(crate) options: Options,
+    support: Support,
+    /// The requests the server sent the client so far, which number the next one.
+    sent: u64,
     pub(crate) project: Project,
     pub(crate) root: PathBuf,
     /// Open documents' current text.
@@ -116,11 +216,13 @@ pub struct Server {
 }
 
 /// What a notification sends back around the diagnostics it may have changed: the notifications
-/// before that publish (a restart), and after it (a closed document's cleared diagnostics).
+/// before that publish (a restart), and after it (a closed document's cleared diagnostics), and the
+/// requests it asks the client (to refresh the hints and lenses after an option changed).
 #[derive(Default)]
 struct Handled {
     before: Vec<Notification>,
     after: Vec<Notification>,
+    requests: Vec<Request>,
 }
 
 /// A file's sites, with the project revision and the components' generation they were built at,
@@ -200,6 +302,10 @@ pub fn capabilities() -> Value {
 pub fn serve(connection: &Connection, config_json: &str, idle: Idle) -> Result<(), String> {
     let params = connection.initialize(capabilities()).map_err(|error| error.to_string())?;
     let mut server = Server::start(config_json, &params)?;
+    // The client is initialized: it may be asked to watch files now. Its answer is ignored.
+    if let Some(request) = server.watch_request() {
+        connection.sender.send(Message::Request(request)).map_err(|error| error.to_string())?;
+    }
     // Whether the server worked since the host last heard it was idle: indexing the workspace, on
     // every thread, is the most it ever frees at once.
     let mut busy = true;
@@ -356,9 +462,13 @@ pub fn handle_burst(server: &mut Server, connection: &Connection, batch: Vec<Mes
                     continue;
                 }
                 let method = notification.method.clone();
-                let Handled { before, after } = guarded(&method, || server.handle(notification)).unwrap_or_default();
+                let Handled { before, after, requests } =
+                    guarded(&method, || server.handle(notification)).unwrap_or_default();
                 for out in before.into_iter().chain(after) {
                     send(Message::Notification(out))?;
+                }
+                for request in requests {
+                    send(Message::Request(request))?;
                 }
             }
             Message::Response(_) => {}
@@ -440,27 +550,11 @@ impl Server {
             owners.insert(module.id.clone(), path.clone());
             components.insert(path, component::Compiled { modules: vec![module] });
         }
-        let option = |name: &str| params.pointer(&format!("/initializationOptions/{name}")).and_then(Value::as_bool);
-        let options = Options {
-            summary: option("summary").unwrap_or(true),
-            code_lens: option("codeLens").unwrap_or(true),
-            root_font_size: params
-                .pointer("/initializationOptions/rootFontSize")
-                .and_then(Value::as_f64)
-                .filter(|size| *size > 0.0)
-                .unwrap_or(16.0),
-            images: option("images").unwrap_or(false),
-            commands: option("commandLinks").unwrap_or(false),
-            html: option("html").unwrap_or(false),
-            summary_length: match params.pointer("/initializationOptions/summaryLength").and_then(Value::as_u64) {
-                Some(0) => usize::MAX,
-                Some(length) => length as usize,
-                None => 100,
-            },
-            theme: diagram::Theme::from_name(params.pointer("/initializationOptions/theme").and_then(Value::as_str)),
-        };
+        let options = Options::default().with(params.get("initializationOptions").unwrap_or(&Value::Null));
         Ok(Server {
             options,
+            support: Support::of(params),
+            sent: 0,
             project,
             root,
             documents: BTreeMap::new(),
@@ -491,6 +585,29 @@ impl Server {
         let notification = Notification::new(method.to_owned(), params);
         let sent = guarded(method, || self.notification(notification)).unwrap_or_default();
         sent.into_iter().map(|out| json!({ "method": out.method, "params": out.params })).collect()
+    }
+
+    /// A request to the client, numbered after the ones sent before it.
+    fn ask(&mut self, method: &str, params: Value) -> Request {
+        self.sent += 1;
+        Request::new(lsp_server::RequestId::from(format!("kirana/{}", self.sent)), method.to_owned(), params)
+    }
+
+    /// The request that asks the client to watch the files the server reads ([`watched_globs`]),
+    /// for a client that supports registering it; `None` for one that does not.
+    pub fn watch_request(&mut self) -> Option<Request> {
+        if !self.support.watchers {
+            return None;
+        }
+        let watchers: Vec<Value> = watched_globs().into_iter().map(|glob| json!({ "globPattern": glob })).collect();
+        Some(self.ask(
+            "client/registerCapability",
+            json!({ "registrations": [{
+                "id": "kirana/watchers",
+                "method": DidChangeWatchedFiles::METHOD,
+                "registerOptions": { "watchers": watchers },
+            }] }),
+        ))
     }
 
     /// The current text of a file: the open document, else the file on disk.
@@ -538,7 +655,7 @@ impl Server {
     /// Handles one notification; returns the notifications to send back, the documents' diagnostics
     /// among them when the notification changed what they may say.
     pub fn notification(&mut self, notification: Notification) -> Vec<Notification> {
-        let Handled { before, after } = self.handle(notification);
+        let Handled { before, after, .. } = self.handle(notification);
         let mut out = before;
         out.extend(self.publish_pending());
         out.extend(after);
@@ -589,19 +706,32 @@ impl Server {
                 self.publish_needed = true;
                 // Its own diagnostics are cleared once the others are published.
                 let after = if self.published.remove(&path) { vec![publish(&path, Vec::new())] } else { Vec::new() };
-                Handled { before: Vec::new(), after }
+                Handled { after, ..Handled::default() }
             }
             DidChangeWatchedFiles::METHOD => {
                 let Ok(params) = notification.extract::<DidChangeWatchedFilesParams>(DidChangeWatchedFiles::METHOD)
                 else {
                     return Handled::default();
                 };
-                Handled { before: self.files_changed(params), after: Vec::new() }
+                Handled { before: self.files_changed(params), ..Handled::default() }
             }
             THEME => {
                 self.options.theme =
                     diagram::Theme::from_name(notification.params.get("theme").and_then(Value::as_str));
                 Handled::default()
+            }
+            OPTIONS => {
+                // The answers kept are dropped with the epoch; the client is asked for the hints and
+                // lenses again, which may now read differently or not be shown at all.
+                self.options = self.options.with(&notification.params);
+                let mut requests = Vec::new();
+                if self.support.hint_refresh {
+                    requests.push(self.ask("workspace/inlayHint/refresh", Value::Null));
+                }
+                if self.support.lens_refresh {
+                    requests.push(self.ask("workspace/codeLens/refresh", Value::Null));
+                }
+                Handled { requests, ..Handled::default() }
             }
             _ => Handled::default(),
         }
@@ -817,6 +947,16 @@ impl Server {
             let name = path.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
             if name.starts_with("kirana.config.") {
                 out.push(Notification::new(RESTART.to_owned(), json!({ "reason": "configuration changed" })));
+                // A client that does not restart the server on its own is told to.
+                if !self.options.restart {
+                    out.push(Notification::new(
+                        ShowMessage::METHOD.to_owned(),
+                        json!({
+                            "type": 3,
+                            "message": format!("Kirana: {name} changed. Restart the Kirana language server to read it."),
+                        }),
+                    ));
+                }
                 continue;
             }
             affected.extend(self.project.invalidate(&path));
@@ -828,7 +968,11 @@ impl Server {
                         self.project.remove(&module.id);
                     }
                 }
-            } else if !self.documents.contains_key(&path) && self.module_diagnostics.contains_key(&path) {
+            } else if !self.documents.contains_key(&path)
+                && (self.module_diagnostics.contains_key(&path) || self.indexes(&path))
+            {
+                // Its declarations went with `invalidate`: it compiles again, as the index compiled it,
+                // whether or not it had diagnostics, and a new one compiles as the index would have.
                 affected.insert(path);
             }
         }
@@ -840,6 +984,24 @@ impl Server {
         }
         self.publish_needed = true;
         out
+    }
+
+    /// Whether the workspace's index compiles `path` (`kirana_project::collect_sources`): a script or
+    /// a component under the root, outside `node_modules`, `dist` and hidden folders, and no
+    /// declaration file.
+    fn indexes(&self, path: &Path) -> bool {
+        let Ok(inside) = path.strip_prefix(&self.root) else { return false };
+        let compiled = path.extension().is_some_and(|extension| {
+            kirana_project::SCRIPT_EXTENSIONS
+                .iter()
+                .chain(kirana_frontend::sfc::COMPONENT_EXTENSIONS)
+                .any(|known| extension == *known)
+        });
+        let skipped = inside.parent().into_iter().flat_map(Path::components).any(|component| {
+            let name = component.as_os_str().to_string_lossy();
+            name == "node_modules" || name == "dist" || name.starts_with('.')
+        });
+        compiled && !skipped && !path.to_string_lossy().ends_with(".d.ts")
     }
 
     /// A file's own diagnostics from its last transform (a component's mapped from its blocks),

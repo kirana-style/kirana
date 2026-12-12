@@ -229,6 +229,10 @@ const HOVER = HEADLINES.find((headline) => headline.id === "hover")!
 /** The code actions the server offers beside a style, from the editor guide's list. */
 const ACTIONS = [
   {
+    title: "Quick fixes",
+    text: "Every misspelling the compiler names becomes the name it suggests, written over that word alone, and a length without a unit gets one.",
+  },
+  {
     title: "Extract to css()",
     text: "An inline css({…}) in an element's sx becomes a named handle above the component; Inline does the reverse for a handle used once.",
   },
@@ -342,7 +346,7 @@ function EditorPage() {
         number="03"
         label="Before the build"
         title="Mistakes and refactors, at the property"
-        lede={`The compiler's ${DIAGNOSTICS.length} diagnostics appear as you type, at the property they are about, and the two with one exact fix offer it. Beside them, the refactors a style object needs.`}
+        lede={`The compiler's ${DIAGNOSTICS.length} diagnostics appear as you type, at the property they are about, and every one that names its fix offers it. Beside them, the refactors a style object needs.`}
         aside={
           <DocsLink
             href="/docs/tooling/editor#diagnostics-fixes-and-refactorings"

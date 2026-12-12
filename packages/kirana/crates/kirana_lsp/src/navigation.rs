@@ -1,5 +1,6 @@
 //! Navigation (KRN-DX-006): from a token to its definition and its uses, from a relation read to
-//! where its anchor is applied, and workspace symbols for tokens and relations.
+//! where its anchor is applied, from an element's `sx` or a template's style name to the handles it
+//! applies, and workspace symbols for tokens and relations.
 //!
 //! Tokens and relations are found through the compiler (where they are declared, which files anchor
 //! and read a relation); uses inside a file are found by their written names.
@@ -9,27 +10,74 @@ use std::path::{Path, PathBuf};
 use kirana_project::{RelationInfo, SCRIPT_EXTENSIONS, TokenInfo, collect_sources};
 use serde_json::{Value, json};
 
-use crate::hover::tokens_for;
+use crate::hover::{Focus, covers, key_at, site_at, tokens_for};
+use crate::summary::is_binding;
 use crate::text::{LineIndex, chain_at, path_to_uri};
-use crate::{Server, document_position};
+use crate::{Server, document_position, model};
 
 pub fn definition(server: &Server, params: &Value) -> Result<Value, String> {
     let (path, text, offset) = document_position(server, params)?;
-    let Some((chain, _, _)) = chain_at(&text, offset) else { return Ok(Value::Null) };
-    let tokens = tokens_for(server, chain, &text);
-    if !tokens.is_empty() {
-        return Ok(Value::Array(tokens.iter().filter_map(|token| token_location(server, token)).collect()));
-    }
-    let (local, member) = chain.split_once('.').map_or((chain, ""), |(local, member)| (local, member));
-    let Some(relation) = relation_named(server, &path, &text, local) else { return Ok(Value::Null) };
-    // A read jumps to the anchors; the relation itself (or `.anchor`) to its declaration.
-    if matches!(member, "within" | "parent" | "after" | "before") {
-        let anchors = occurrences(server, &relation.anchored_in, &[".anchor"], Some(local));
-        if !anchors.is_empty() {
-            return Ok(Value::Array(anchors));
+    if let Some((chain, _, _)) = chain_at(&text, offset) {
+        let tokens = tokens_for(server, chain, &text);
+        if !tokens.is_empty() {
+            return Ok(Value::Array(tokens.iter().filter_map(|token| token_location(server, token)).collect()));
+        }
+        let (local, member) = chain.split_once('.').map_or((chain, ""), |(local, member)| (local, member));
+        if let Some(relation) = relation_named(server, &path, &text, local) {
+            // A read jumps to the anchors; the relation itself (or `.anchor`) to its declaration.
+            if matches!(member, "within" | "parent" | "after" | "before") {
+                let anchors = occurrences(server, &relation.anchored_in, &[".anchor"], Some(local));
+                if !anchors.is_empty() {
+                    return Ok(Value::Array(anchors));
+                }
+            }
+            return Ok(Value::Array(declaration(server, &relation).into_iter().collect()));
         }
     }
-    Ok(Value::Array(declaration(server, &relation).into_iter().collect()))
+    Ok(applied(server, &path, &text, offset))
+}
+
+/// On an element's `sx`, or a style name in a template, where the handles it applies are defined,
+/// as the card links them, or the one handle whose name is under the cursor; on a key inside it,
+/// where that key's value comes from. A `css()` or
+/// `recipe()` definition is its own source: it answers nothing.
+fn applied(server: &Server, path: &Path, text: &str, offset: usize) -> Value {
+    let Some((span, atoms)) = site_at(server, path, text, offset) else { return Value::Null };
+    if !is_binding(&text[span.0..span.1]) {
+        return Value::Null;
+    }
+    let resolved = model::resolve(server, path, text, span, &atoms);
+    let sources: Vec<&model::Source> = match key_at(text, offset) {
+        Some(Focus::Property(property)) => atoms
+            .iter()
+            .zip(&resolved.entries)
+            .filter(|(atom, _)| covers(atom, &property))
+            .filter_map(|(_, entry)| entry.source.as_ref())
+            .collect(),
+        _ => {
+            let sources = resolved.sources();
+            // On a handle's name (`box` in `sx={[box, wide]}`), that handle alone.
+            let named = chain_at(text, offset).map_or_else(Vec::new, |(chain, _, _)| {
+                sources.iter().copied().filter(|source| source.label == chain).collect()
+            });
+            if named.is_empty() { sources } else { named }
+        }
+    };
+    let mut places: Vec<(&str, u32, u32)> = Vec::new();
+    for source in sources {
+        let place = (source.uri.as_str(), source.line, source.character);
+        if !places.contains(&place) {
+            places.push(place);
+        }
+    }
+    if places.is_empty() {
+        return Value::Null;
+    }
+    let locations = places.into_iter().map(|(uri, line, character)| {
+        let at = json!({ "line": line, "character": character });
+        json!({ "uri": uri, "range": { "start": at, "end": at } })
+    });
+    Value::Array(locations.collect())
 }
 
 pub fn references(server: &Server, params: &Value) -> Result<Value, String> {
@@ -86,6 +134,14 @@ fn token_location(server: &Server, token: &TokenInfo) -> Option<Value> {
     let path = server.project.path_of(&token.file);
     let text = server.source(&path)?;
     Some(location(&path, &text, token.span.start as usize, token.span.end as usize))
+}
+
+/// Where a token's entry in `defineTokens` is: its file's URI and its 0-based line.
+pub(crate) fn token_place(server: &Server, token: &TokenInfo) -> Option<(String, u32)> {
+    let path = server.project.path_of(&token.file);
+    let text = server.source(&path)?;
+    let line = LineIndex::new(&text).position(token.span.start as usize).line;
+    Some((path_to_uri(&path).as_str().to_owned(), line))
 }
 
 /// The relation a local name refers to: declared in this file (`const x = relation("name")`),

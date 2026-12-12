@@ -126,9 +126,10 @@ language-servers = ["vuels", "kirana"]
 
 ### Any other editor
 
-Run `kirana-style lsp` from the project root and connect over stdio. It runs beside the
-TypeScript server and answers styling questions only: property names and token
-keys are TypeScript's, through `@kirana-style/core`'s types.
+Run `kirana-style lsp` in the project, at its root or in any folder under it, and
+connect over stdio. It runs beside the TypeScript server and answers styling
+questions only: property names and token keys are TypeScript's, through
+`@kirana-style/core`'s types.
 
 ### An editor in a web page
 
@@ -186,12 +187,15 @@ A large recipe can run to hundreds of conditional values and rules: the card sho
 the first 32 of each and counts the rest, with a link to the Style Inspector, which
 lists them all.
 
-Hover a **property** instead and you get its rules, cut at 32 as in the card, and
-its entries in precedence order, with the ladder step that put each one where it
-is: the answer [`kirana-style trace`](/docs/tooling/cli) gives on the command line.
-A key no rule is written for, such as a recipe's `variants`, a variant's name or
-one of its options, shows the card. Hover a **token** for its value in both colour
-modes, and whether a theme can reassign it.
+Hover a **property** or its value instead and you get its rules, cut at 32 as in
+the card, and its entries in precedence order, with the ladder step that put each
+one where it is: the answer [`kirana-style trace`](/docs/tooling/cli) gives on the
+command line. Below them are its `rem` values in pixels, the tokens it reads with
+their values in both colour modes, and a link to the property's page on MDN. A key
+no rule is written for, such as a recipe's `variants`, a variant's name or one of
+its options, shows the card. Hover a **token** for its value in both colour modes,
+in pixels for a length and as a swatch for a colour, with a link to its entry in
+`defineTokens` and whether a theme can reassign it.
 
 VS Code draws the box model as a picture in your theme's colours, with the
 properties beside it, each property name in its group's colour: layout blue, box
@@ -216,9 +220,10 @@ icon leads the hint; `kirana.inlayHints.icon` and `kirana.inlayHints.opacity` tu
 it. Other editors show it in the hint colour.
 
 Above each `css()` and `recipe()`, a code lens counts declarations, conditional
-entries and bridged values, and **used by N elements** lists the elements whose
-`sx` names it, in every file. Clicking the counts opens the compiled CSS beside the
-file, read-only, in one reused tab.
+entries and bridged values, and **used by N elements** counts the elements whose
+`sx` names it, in every file. In VS Code, clicking the counts opens the compiled
+CSS beside the file, read-only, in one reused tab, and clicking **used by** lists
+the elements. Other editors show the lenses as titles.
 
 ### Style Inspector (VS Code)
 
@@ -268,12 +273,21 @@ compile yet. Any other string, such as another call's argument, an array item or
 ### Diagnostics, fixes and refactorings
 
 Every [compiler diagnostic](/docs/tooling/diagnostics) appears as you type, at the
-property it is about. Two have one exact fix, offered as a quick fix:
+property it is about. A diagnostic that names its fix offers it as a quick fix: a
+unit for a length without one, and the name for every misspelling whose help reads
+"did you mean `name`?". The fix replaces the misspelt word and nothing else, and is
+offered only where that word is written once in what the diagnostic underlines.
+Where the help names several, each gets its own fix.
 
-| Diagnostic            | You wrote  | The fix        |
-| --------------------- | ---------- | -------------- |
-| `unitless-length`     | `width: 5` | `width: "5px"` |
-| A misspelled property | `colr`     | `color`        |
+| Diagnostic          | You wrote          | The fix             |
+| ------------------- | ------------------ | ------------------- |
+| `unitless-length`   | `width: 5`         | `width: "5px"`      |
+| `unknown-property`  | `colr: "red"`      | `color: "red"`      |
+| `unknown-keyword`   | `display: "flx"`   | `display: "flex"`   |
+| `unknown-condition` | `hover: "green"`   | `":hover": "green"` |
+| `unknown-token`     | `theme.primray`    | `theme.primary`     |
+| `unknown-variant`   | `{ tone: "gost" }` | `{ tone: "ghost" }` |
+| `unknown-utility`   | `sx="flx"`         | `sx="flex"`         |
 
 Code actions also offer:
 
@@ -282,9 +296,11 @@ Code actions also offer:
 - **Inline** a handle used once.
 - **Vary at md** and **Vary on :hover** on a plain value: it becomes
   `{ base: …, "@media (width >= 48rem)": … }`, ready to change.
-- **Show compiled CSS**, **Explain precedence** for the property under the cursor,
-  and **Convert Tailwind classes to `css()`** on a `className` string, with the
-  engine of [`kirana-style migrate tailwind`](/docs/migration/from-tailwind).
+- **Convert Tailwind classes to `css()`** on a `className` string, with the engine
+  of [`kirana-style migrate tailwind`](/docs/migration/from-tailwind).
+- **Show compiled CSS** and **Explain precedence** for the property under the
+  cursor, in VS Code, which opens what they return beside the file. Other editors
+  would drop it, so the server leaves these two out there.
 
 ### Structure and navigation
 
@@ -292,8 +308,11 @@ The outline lists a file's styles, recipes, tokens and relations. With the curso
 on a key, every element in the file that receives it is highlighted, and on an
 element, the keys it receives. Go to definition on a token opens its entry in
 `defineTokens`; on a relation read (`card.within(…)`) it goes to where the anchor
-is applied. Find references lists a token's or relation's uses, and workspace
-symbols search every token and relation in the project.
+is applied. On an element's `sx`, or a name in a server template, it goes to the
+handles the element merges, the links the card's header holds; on one handle's
+name, to that handle; on a key, to where its value comes from. Find references
+lists a token's or relation's uses, and workspace symbols search every token and
+relation in the project.
 
 ### Vue, Svelte and Astro
 
@@ -355,15 +374,43 @@ An HTML file that no component names as its template is left alone.
 | `kirana.fold.icon`              | `true`  | Kirana's icon before a folded summary.                                       |
 | `kirana.trace.server`           | `off`   | Log the protocol messages to the **Kirana** output channel.                  |
 
+A change to a setting applies at once, without restarting the server; only
+`kirana.server.path` starts another one.
+
 Other editors pass the same switches as `initializationOptions`:
 
-| Option                 | What it does                                                                                                                                         |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `"summary": false`     | Turns the inline summary off.                                                                                                                        |
-| `"codeLens": false`    | Turns the counts above `css()` off.                                                                                                                  |
-| `"rootFontSize": 16`   | Pixels per `rem`.                                                                                                                                    |
-| `"images": true`       | For a client that renders `data:` images in hovers. It sends `"theme"` (`light` or `dark`) too, and updates it with the `kirana/theme` notification. |
-| `"commandLinks": true` | For a client that runs trusted `command:` links.                                                                                                     |
+| Option                   | What it does                                                                                                    |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `"summary": false`       | Turns the inline summary off.                                                                                   |
+| `"summaryLength": 100`   | The longest summary, in characters; `0` for every declaration.                                                  |
+| `"codeLens": false`      | Turns the counts above `css()` off.                                                                             |
+| `"rootFontSize": 16`     | Pixels per `rem`.                                                                                               |
+| `"images": true`         | For a client that renders `data:` images in hovers.                                                             |
+| `"theme": "dark"`        | The colours the pictures are drawn in, `light` (the default) or `dark`.                                         |
+| `"html": true`           | For a client that renders VS Code's safe HTML in hovers: the card's box and properties side by side, in colour. |
+| `"commandLinks": true`   | For a client that runs trusted `command:` links.                                                                |
+| `"commandResults": true` | For a client that shows what a command returns: the two code actions and clickable lenses.                      |
+| `"restart": true`        | For a client that restarts the server on the `kirana/restart` notification.                                     |
+
+A `kirana/options` notification takes the same keys while the server runs, and the
+server then asks the editor for its hints and lenses again; VS Code sends it when a
+setting changes. `kirana/theme` takes `{ "theme": … }` when the editor's theme
+changes.
+
+## Files changed outside the editor
+
+The server asks the editor to watch the files it reads: scripts and components,
+the HTML of Angular templates, `kirana.config.*`, every `package.json` and every
+`tsconfig*.json`. A git checkout or a script that rewrites `tokens.ts` then
+reaches every open file's hovers, colours and diagnostics. VS Code, Zed and Helix
+watch them; Neovim does on macOS and Windows, and on Linux offers language servers
+no file watching, so there a change made outside Neovim is read when you open the
+file or restart the server.
+
+A change to `kirana.config.*` needs a new server, since the configuration is
+evaluated in JavaScript when it starts. VS Code restarts it; other editors show a
+message saying so, and you restart it there (in Zed, **editor: restart language
+server**; in Neovim with nvim-lspconfig, `:LspRestart`).
 
 ## How fast
 
@@ -385,7 +432,9 @@ budgets are 50 ms, 200 ms and 300 MB.
   (`button({ variant })`) is not summarised yet, and `sx` passed to one of your
   components is summarised inside it, on the element that receives it.
 - **One project per server.** The root is your workspace folder or
-  `kirana.config.*`'s directory; editing `kirana.config.*` restarts the server.
+  `kirana.config.*`'s directory, and a multi-root workspace compiles every folder
+  under the first one's configuration; editing `kirana.config.*` needs a new server
+  (see [above](#files-changed-outside-the-editor)).
 - **Uses are found by name.** Declarations, anchors and reads come from the
   compiler; uses in other files are matched by their written names, so a token
   imported under another alias is found under that alias.
@@ -393,7 +442,21 @@ budgets are 50 ms, 200 ms and 300 MB.
 ## Troubleshooting
 
 - **The status bar shows Kirana with a warning sign.** No binary was found:
-  install `kirana-style` in the project, or set `kirana.server.path`.
+  install `kirana-style` in the project, or set `kirana.server.path`. The sign
+  shows only in a project that uses Kirana: one with a configuration file, or
+  whose `package.json` lists a Kirana package.
+- **The server stops as soon as it starts.** `kirana.config.*` failed to load. The
+  server writes the file and what failed in it to standard error, never into the
+  protocol, and exits with code 2. VS Code shows it in the **Kirana** output
+  channel, with Kirana and an error sign in the status bar, and starts the server
+  again when you save the file. Zed shows it in the language server's log, and
+  Neovim warns that the client quit and names its log; once the file loads,
+  restart the server there (in Zed, **editor: restart language server**).
+- **The server reads no configuration.** It reads the nearest `kirana.config.*`
+  at or above the folder your editor starts it in, as `kirana-style check` does,
+  and indexes the project from that file's folder. Started above it, at a
+  monorepo's root when only `apps/web` has one, it reads none: open the app's
+  folder, or start the server there (Neovim's `cmd_cwd`).
 - **Answers look stale after changing the configuration.** Run **Kirana: Restart
   Language Server**.
 - **No hint after `sx={…}`.** Check that your editor shows inlay hints at all:
