@@ -5046,7 +5046,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "Which configuration",
-    "text": "Each path reads the nearest above it, so at a workspace root checks each app with its own configuration, as its build and the editor do. Paths that share a configuration are checked together. When a group reads a configuration other than the working directory's, or there are several, the human output names which file each group read, and ends with the total: Beside that: files are named from the working directory, in every format, so the of one package and of another stay apart, and a GitHub annotation finds its file; counts the warnings of every group together; makes every path read that file instead; stays one array however many configurations are read; groups its locations the same way; reads one configuration, and asks for when its paths would read several."
+    "text": "Each path reads the nearest above it, so at a workspace root checks each app with its own configuration, as its build and the editor do. Paths that share a configuration are checked together. When a group reads a configuration other than the working directory's, or there are several, the human output names which file each group read, and ends with the total: A path that starts with is typed as , or after ( ). Either way it reads its own configuration. Beside that: files are named from the working directory, in every format, so the of one package and of another stay apart, and a GitHub annotation finds its file; counts the warnings of every group together; makes every path read that file instead; stays one array however many configurations are read; groups its locations the same way; reads one configuration, and asks for when its paths would read several."
   },
   {
     "id": "/docs/tooling/cli#kirana-style-build",
@@ -5803,6 +5803,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "Write your registry's source as items whose files name where they are read from, in a , and writes the documents: A file's type comes from the deepest folder in its source's path that names one, and its path in the project from what follows that folder: Where the folders do not say, give the file as an object: . Each file is read and hashed, and its imports are written for an installed project: an import of another of the registry's files ( ) becomes , or beside it, and the item holding that file becomes a registry dependency, unless it is the icon placeholder's own import from , which installation drops; a package it imports becomes a dependency, at the range your gives it (a workspace's and named included), unless the item names one. The framework's own packages and Kirana's are left out: every project has them. , , and go into the index as they are. Every item, then the index, is checked as checks it, and nothing is written when a problem is found: an import of no file of the registry, a package with no range, a file that is not there, a default base or a runtime for a base no item has, or an icon placeholder the installer cannot draw, reported by file and line:"
   },
   {
+    "id": "/docs/tooling/registries#as-installed",
+    "href": "/docs/tooling/registries#as-installed",
+    "page": "Publishing a registry",
+    "section": "tooling",
+    "heading": "As installed",
+    "text": "A flattened build of a style module keeps only its base's entry of an object that holds one per base. Markup copied from another base that reads that base's entry ( in a file) compiles from the module as written, and stops on the base whose build lacks it. With , the build compiles each item as it installs, so such a key is your build's error, not your reader's: For each framework and base an item lists (an item that lists none: each one your registry has), the check plans the files would write, with the items it needs and your design system, as plans them. It compiles them with in a project of their own, in each design a project can have: with no , and with : the files as written; each value of each axis that the item, or an item it needs, is flattened for ( ); each value of each axis the item builds files for itself ( ). Projects whose files are the same are compiled once. An error stops the build, and nothing is written: Each finding is said once, with the item whose file it is in (and the item being installed, when that is another), the file as the project has it, and every framework, base and design it was found in; one found in every design checked names none. Errors stop the"
+  },
+  {
     "id": "/docs/tooling/registries#two-bases-on-two-majors",
     "href": "/docs/tooling/registries#two-bases-on-two-majors",
     "page": "Publishing a registry",
@@ -5816,7 +5824,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a registry",
     "section": "tooling",
     "heading": "Checking",
-    "text": "checks each document against its schema and each file's hash, and an item's icon placeholders as does, by file content and line. Run it in your registry's CI before you publish, on what wrote or on documents you write yourself."
+    "text": "checks each document against its schema and each file's hash, and an item's icon placeholders as does, by file content and line. Run it in your registry's CI before you publish, on what wrote or on documents you write yourself. With , and the options 's takes, it then compiles the valid items as they install, from the folder it runs in, with the of an index among them:"
   },
   {
     "id": "/docs/tooling/mcp",

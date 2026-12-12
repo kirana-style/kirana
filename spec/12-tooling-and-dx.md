@@ -212,8 +212,12 @@ not set MUST stop the command, naming the variable; a header's value MUST never 
 `kirana-style ui validate <document…>` MUST report, for an item, an index or a lockfile (told apart
 by `$schema`, else by shape), every schema violation by JSON pointer, and for an item every file
 whose hash does not match and every `target` on a file of another type or missing from a `file`;
-it exits 1 when there is one, 2 when it is given nothing. A document is a file, a URL, or an item
-as KRN-DX-026 resolves it (`@acme/card`, or `@acme/index` for an index).
+it exits 1 when there is one, 2 when it is given nothing or an option it does not know. A document
+is a file, a URL, or an item as KRN-DX-026 resolves it (`@acme/card`, or `@acme/index` for an
+index). With `--installed` (or `--item`, `--on`, with `--as-written` and `--namespace`, as
+KRN-DX-034's), once every document is valid, `validate` MUST check the items among them as
+installed, as `ui build --installed` does, from the working directory, an index among them giving
+`requires`; an error there exits 1.
 
 **KRN-DX-026** — Reading a registry: `ui` MUST be read from the nearest `kirana.config.*` at or
 above the working directory, with the compiler's own loader, and `ui.registries` checked before
@@ -563,6 +567,30 @@ named `index`, a default base or a runtime for a base no item has, an icon place
 draw for some library, reported at its source's file and line): exit 1. Exit 2 for a
 malformed command. `validate` MUST report an item's icon placeholders the same way, at each file's
 content and line.
+
+With `--installed`, or `--item <name>` or `--on <framework>[/<base>]` (each repeatable or a comma
+list, limiting it), `ui build` MUST also check each built item as `ui add` installs it (D-110),
+before anything is written: for each framework and base the item lists (each one the registry has,
+for an item that lists none), the files `ui add` places, planned as KRN-DX-028 plans them, with the
+registry's first `design-system` item before the item and every item they need, read from the build
+and never fetched, in a project of their own in a folder made under the source's directory and
+removed afterwards. The project's `tsconfig.json` maps `@/` to `src/`, its aliases are shadcn/ui's,
+its `package.json` lists the framework (on Solid 2 where the index's `requires` names `solid2` for
+the base), and its `kirana.config.ts` spreads the design system's `setup.config`. Each project MUST
+be compiled with `kirana-style check` from its root, as `ui add` checks what it wrote, a project
+whose files are those of one compiled already not again; the packages its files import resolve
+from the registry's directory upwards, and one not installed there is the engine's
+`unresolved-import`. Each is planned with `ui.design` unset, with `ui.allDesigns`, for each value of
+each axis an item of the project is flattened for, and for each value of each of the item's own
+`flattened.axes`; `--as-written` keeps the first alone. Icons are drawn with Lucide, without its
+data. Each error and warning (not an info, nor a design system's `relation-unused`) MUST be
+printed once, with the item whose file it is in (and the item installed, when another), the file
+from the project's root with its line and column, its code and name, and each framework, base and
+design it was found in (none where it was found in every design checked); an install that stops is
+an error of the item installed, and an item needing another registry's item is skipped and said.
+An error stops the build with exit 1. `--namespace <@ns>` names the registry as its items name one
+another in full (`@registry` by default). `@kirana-style/registry` MUST export the check as
+`checkInstalled(items, options)`, and a finding's line as `installedLine(problem)`.
 
 **KRN-DX-035** — `kirana-style ui mcp` MUST be a Model Context Protocol server over stdio (D-128):
 each line of stdin a JSON-RPC 2.0 message, each answer one line of stdout, nothing else written

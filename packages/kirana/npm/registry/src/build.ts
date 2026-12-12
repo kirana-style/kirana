@@ -19,6 +19,7 @@ import {
   isPlaceholderImport,
   keepsPlaceholder,
 } from "./icons.ts"
+import { INSTALLED_FLAGS, INSTALLED_VALUES, runInstalled } from "./installed.ts"
 import { RegistryError } from "./read.ts"
 import type {
   FileType,
@@ -602,13 +603,20 @@ export function versionsFrom(root: string): Versions {
   }
 }
 
-/** `kirana-style ui build [registry.json] [--out <dir>]`: 0 when built, 1 on a problem, 2 on a malformed command. */
+/**
+ * `kirana-style ui build [registry.json] [--out <dir>]`: 0 when built, 1 on a problem, 2 on a
+ * malformed command. With `--installed` (or `--item`, `--on`), each item is also checked as `ui add`
+ * installs it (`checkInstalled`), and an error there is a problem.
+ */
 export async function runBuild(
   args: readonly string[],
   cwd: string,
   write: (text: string) => void
 ): Promise<number> {
-  const parsed = parseArgs("build", args, [], ["--out"])
+  const parsed = parseArgs("build", args, INSTALLED_FLAGS, [
+    "--out",
+    ...INSTALLED_VALUES,
+  ])
   if (typeof parsed === "string") {
     write(`${parsed}\n`)
     return 2
@@ -637,6 +645,16 @@ export async function runBuild(
   if (built.problems.length > 0) {
     for (const problem of built.problems) write(`${problem}\n`)
     write(`build: ${built.problems.length} problem(s), nothing written\n`)
+    return 1
+  }
+  const installed = await runInstalled(
+    parsed,
+    built.items,
+    { root: path.dirname(file), requires: built.index.requires },
+    write
+  )
+  if (installed > 0) {
+    write(`build: ${installed} error(s) as installed, nothing written\n`)
     return 1
   }
   mkdirSync(out, { recursive: true })

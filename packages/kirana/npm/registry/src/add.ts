@@ -294,10 +294,37 @@ export async function plan(
   project: Project,
   options: Options = {}
 ): Promise<Planned[]> {
+  const planned = await planFrom(
+    references,
+    settings,
+    project,
+    async (key) => {
+      const found = await read(key, settings, options)
+      if (found.kind === "index")
+        throw new RegistryError(`${key} is an index, not an item`)
+      return found.document as Item
+    },
+    indexReader(settings, options)
+  )
+  await readIcons(planned, settings, project, options)
+  return planned
+}
+
+/**
+ * `plan` with the items read by `readItem` (by key, `@namespace/name`) and the indexes by `indexOf`,
+ * its icons not read: what the registry's installed check (`installed.ts`) plans from the items it
+ * holds.
+ */
+export async function planFrom(
+  references: readonly string[],
+  settings: Settings,
+  project: Project,
+  readItem: (key: string) => Promise<Item>,
+  indexOf: (namespace: string) => Promise<Index>
+): Promise<Planned[]> {
   const framework = settings.framework ?? frameworkOf(project)
   const planned: Planned[] = []
   const visited = new Set<string>()
-  const indexOf = indexReader(settings, options)
   const visit = async (reference: string) => {
     if (!REFERENCE_PATTERN.test(reference))
       throw new RegistryError(
@@ -307,10 +334,7 @@ export async function plan(
     const key = `${namespace}/${name}`
     if (visited.has(key)) return
     visited.add(key)
-    const found = await read(key, settings, options)
-    if (found.kind === "index")
-      throw new RegistryError(`${key} is an index, not an item`)
-    const item = found.document as Item
+    const item = await readItem(key)
     // The registry's default, read only to choose among several bases.
     const fallback =
       settings.base === undefined &&
@@ -355,8 +379,18 @@ export async function plan(
     planned.push(planItem(key, item, settings, chosen, framework))
   }
   for (const reference of references) await visit(reference)
-  await readIcons(planned, settings, project, options)
   return planned
+}
+
+/** Where `readIcons` reads icons from: the libraries' data over the network, by default. */
+export type IconSources = {
+  packaged: typeof fetchPackagedIcons
+  inline: typeof fetchInlineIcons
+}
+
+const NETWORK: IconSources = {
+  packaged: fetchPackagedIcons,
+  inline: fetchInlineIcons,
 }
 
 /**
@@ -368,10 +402,11 @@ export async function readIcons(
   planned: readonly Planned[],
   settings: Settings,
   project: Project,
-  options: Options = {}
+  options: Options = {},
+  sources: IconSources = NETWORK
 ): Promise<void> {
   const framework = settings.framework ?? frameworkOf(project)
-  const packaged = await fetchPackagedIcons(
+  const packaged = await sources.packaged(
     [
       ...new Set(
         planned.flatMap((entry) =>
@@ -401,7 +436,7 @@ export async function readIcons(
         )
       )
     )
-  const icons = await fetchInlineIcons(
+  const icons = await sources.inline(
     settings.iconLibrary,
     [...new Set([...names.values()].flat())].sort(),
     options
@@ -765,7 +800,7 @@ export async function runAdd(
 }
 
 /** Script files Kirana checks: the markup and style modules, not a stylesheet. */
-const SCRIPT = /\.(?:[cm]?[jt]sx?|vue|svelte)$/
+export const SCRIPT = /\.(?:[cm]?[jt]sx?|vue|svelte)$/
 
 /**
  * `kirana-style check` on the scripts just written, from the project's root, as the project's own

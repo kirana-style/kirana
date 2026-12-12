@@ -1922,6 +1922,29 @@ Decisions adopted while building M0 and M1.
   stays the fallback, so a registry that writes none keeps working, and a project on a framework the
   registry built nothing for gets the base's own files. The lockfile's design label names the key
   taken (`base=react/kirana`).
+- **Amended (2026-12-12):** a registry checks its items as they install. A build for a base keeps
+  only that base's entry of a module that holds one per base, so markup copied from another base
+  that reads that base's entry compiles from the module as written, passed every check a registry
+  ran (the schema, the hashes, a compile of its sources), and stopped `ui add` with
+  `KRN1603 dynamic-key` on the base whose build lacks it: a reader's install was the first place
+  to see it. `ui build --installed`, `ui validate --installed` and `checkInstalled` in
+  `@kirana-style/registry` place each item as `ui add` would, with `add`'s own planning and
+  placing rather than a copy, for each framework and base it lists and each design its flattenings
+  give (none set, every design kept, each value of each axis an item of the install is flattened
+  for, each value of the item's own `flattened.axes`), with the items it needs and the design
+  system, and compile each project with `kirana-style check` as `ui add` checks what it wrote: the
+  key is the registry's error, named by item, framework, base, design, file and line. Errors fail
+  it, as they fail `ui add`; warnings are said; infos are left to the author's own check of the
+  sources. It fetches and installs nothing: the projects are assembled under the registry's
+  folder, so the packages their files import resolve from its `node_modules`, as its own build
+  resolves them (one missing there is `unresolved-import`, a warning, as in a project that lacks
+  it), and icons are drawn without their data, which Kirana does not compile. It is off unless
+  asked, because it compiles a project per item, framework, base and design, sharing only
+  identical ones: Kirana UI's registry (229 items on 18 frameworks and bases) took 79 s as written
+  alone (3,713 installs) and 9 minutes in every design (38,174 installs, 24,348 projects), and one
+  item in every design 6 s; `--item` and `--on` limit it to what a change touched, `--as-written`
+  drops the flattened designs. Combinations of axis values are not checked, for the reason they
+  are not built: each value of an axis is checked once, the other axes as written.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md).
 
 ### D-111 — The registry runs on its own, and init leaves a project that can run it
