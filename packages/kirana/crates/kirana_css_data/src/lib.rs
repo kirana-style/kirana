@@ -9,6 +9,7 @@
 pub mod generated;
 pub mod grammar;
 pub mod media;
+pub mod supports;
 
 use std::borrow::Cow;
 use std::sync::OnceLock;

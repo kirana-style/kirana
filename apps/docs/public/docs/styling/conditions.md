@@ -137,10 +137,23 @@ css({
 
 - An unrecognised condition is an error (`unknown-condition`), including the
   common mistake of writing a condition as a top-level key.
+- A misspelt name inside an at-rule is a warning (`unknown-media-feature`), with
+  the name it was most likely meant to be in its help. The browser reads the
+  name as false, so the value never applies. A name nothing is near, which may
+  be newer CSS, is left alone.
 - Two values that could both apply, with nothing to separate them, get
   `ambiguous-precedence`. Fix it by nesting, or by declaring that the two
   conditions never hold together; see
   [`conditions.exclusive`](/docs/reference/config).
+
+The misspelt names the warning reports:
+
+| Misspelt                              | Example                          |
+| ------------------------------------- | -------------------------------- |
+| A media or container feature          | `"@media (widht >= 40rem)"`      |
+| A property in a `@supports` condition | `supports("(dispaly: grid)")`    |
+| A keyword of that property's value    | `"@supports (display: gird)"`    |
+| A function in a `@supports` condition | `"@supports selctor(:has(img))"` |
 
 Next: [precedence](/docs/styling/precedence), the ladder that decides which
 condition wins.

@@ -598,8 +598,9 @@ pseudo-elements and condition at-rules for `unknown-condition` (with the colon a
 written without, and the selector without nested CSS's `&`), the token group's tokens for
 `unknown-token`, the recipe's slots for `unknown-slot`, its variants and their options for
 `unknown-variant`, a property's keywords for `invalid-value` and `unknown-keyword` (D-131), the colour
-keywords for `unknown-keyword` on a word the data does not know, the media and container features and the
-keywords of a discrete feature for `unknown-media-feature`, the property that replaces an obsolete one for
+keywords for `unknown-keyword` on a word the data does not know, the media and container features, the
+keywords of a discrete feature and a `@supports` condition's properties, keywords and functions for
+`unknown-media-feature`, the property that replaces an obsolete one for
 `obsolete-property`, and the catalogue's names for `invalid-config` on a `diagnostics` key. The language
 server's quick fix for `unknown-property` writes the same name, from the same search
 (`kirana_shared::nearest`).

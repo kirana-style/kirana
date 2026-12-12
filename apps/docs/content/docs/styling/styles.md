@@ -85,7 +85,7 @@ string, so a misspelt keyword is the compiler's to catch, not the editor's.
 | A value the property never takes                       | `display: "center"`, `padding: "-4px"` | `invalid-value`                                                                   |
 | A misspelt keyword, where the values are a fixed list  | `display: "flx"`                       | a warning (KRN1211 `unknown-keyword`), with the nearest keyword in its help       |
 | A misspelt colour, where the property takes one        | `color: "gren"`                        | a warning (KRN1211 `unknown-keyword`), with the nearest colour in its help        |
-| A misspelt media or container feature                  | `"@media (widht >= 40rem)"`            | a warning (KRN1306 `unknown-media-feature`), with the nearest feature in its help |
+| A misspelt media, container or `@supports` feature     | `"@media (widht >= 40rem)"`            | a warning (KRN1306 `unknown-media-feature`), with the nearest feature in its help |
 | A property CSS has renamed                             | `gridGap: "1rem"`                      | a warning (KRN1212 `obsolete-property`), with the current name in its help        |
 | A token that does not exist                            | `theme.accnt`                          | a type error, and `unknown-token`                                                 |
 | A headless library's state that does not exist         | `Switch.Root.chekced`                  | a type error, and `dynamic-key`                                                   |

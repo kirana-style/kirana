@@ -63,13 +63,19 @@ so it is left out of the stylesheet. Two libraries' states the
 configuration declares apart with `exclusiveAcross` are left out the same way, but
 quietly: nesting them is how a style is written once for every library.
 
-**`unknown-media-feature`**: a media or container feature the browser does not
-know, such as `"@media (widht >= 40rem)"`, or a keyword its feature does not
-take, such as `"(hover: hovr)"`. The browser reads it as false, so the rule never
-applies. The help names the feature or keyword nearest to it. It is only
-reported when one is near, so a feature newer than Kirana's table builds without
-a word; vendor-prefixed features and functions such as `style()` are never
-looked at.
+**`unknown-media-feature`**: a name inside an at-rule that the browser does not
+know, when one it knows is an edit or two away. The browser reads it as false,
+so the rule never applies, and the help names the nearest one:
+
+- a media or container feature, such as `"@media (widht >= 40rem)"`, or a
+  keyword its feature does not take, such as `"(hover: hovr)"`;
+- in a `@supports` condition, a property, such as `"(dispaly: grid)"`, a keyword
+  of its value, such as `"(display: gird)"`, or a function, such as
+  `"selctor(:has(img))"`.
+
+It is only reported when one is near, so CSS newer than Kirana's data builds
+without a word; custom and vendor-prefixed names, and the arguments of functions
+such as `style()` and `selector()`, are never looked at.
 
 **`obsolete-property`**: a property CSS has renamed, such as `gridGap`. Browsers
 still apply it, so the declaration is written, and the help names the property
