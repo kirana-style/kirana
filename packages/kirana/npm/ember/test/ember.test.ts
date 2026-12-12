@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vite-plus/test"
+import { kClassName } from "@kirana-style/core/internal"
+import { describe, expect, it, vi } from "vite-plus/test"
 
 import { createSx, sx } from "../src/index.ts"
 import kiranaEmber, { EMBER_EXTERNALS, TEMPLATE_TAG } from "../src/vite.ts"
@@ -13,6 +14,20 @@ describe("D-072 Kirana for Ember", () => {
     expect(createSx("app")("app3_aaaa k3_bbbb", "app3_cccc")).toBe(
       "k3_bbbb app3_cccc"
     )
+  })
+
+  it("merges the default prefix with the instance compiled modules import (D-083)", () => {
+    // An Ember project has no JSX, so its compiled modules import `kClassName`.
+    const merge = vi.spyOn(kClassName, "sx")
+    try {
+      expect(sx("k3_aaaa", "k3_bbbb")).toBe("k3_bbbb")
+      expect(createSx("k")("k3_aaaa")).toBe("k3_aaaa")
+      expect(merge).toHaveBeenCalledTimes(2)
+      expect(createSx("app")("app3_aaaa")).toBe("app3_aaaa")
+      expect(merge).toHaveBeenCalledTimes(2)
+    } finally {
+      merge.mockRestore()
+    }
   })
 
   it("runs after Embroider, takes template-tag modules and Ember's own as runtime values", () => {

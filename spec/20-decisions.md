@@ -1108,7 +1108,8 @@ Decisions adopted while building M0 and M1.
 ### D-083 — The runtime merge is cached, and its budget is 1.1 kB
 
 - **Status:** Accepted (2026-10-17). Amends KRN-DYN-005 (1.0 kB to 1.1 kB). Amended 2026-12-11:
-  one shared instance for the default prefix, and `recipe()` apart.
+  one shared instance for the default prefix, and `recipe()` apart; 2026-12-12: the Angular and
+  Ember adapters merge with it.
 - **Decision:** `sx()` in `@kirana-style/core/internal` keeps the props it merged, keyed by
   `JSON.stringify` of its arguments, and answers the same inputs from that cache with a copy; the
   cache starts over at 4,096 entries. The private runtime's budget becomes 1,100 bytes minified and
@@ -1123,6 +1124,12 @@ Decisions adopted while building M0 and M1.
     a real Rolldown bundle, minified: the runtime and one instance call went from 1,139 bytes gzip to
     985 without recipes and 1,135 with them, and the docs site's client JavaScript no longer repeats
     the instance call in every module that merges.
+  - Amended 2026-12-12: the adapters that merge at runtime, Angular's `[sx]` and `partSx` and
+    Ember's `sx`, take `kClassName` for the default prefix instead of an instance of their own:
+    neither framework has JSX, so it is the instance their projects' compiled modules import, and
+    the attribute only names the key `sx()` returns the classes under. An Angular page whose
+    modules merge or bridge a value held two instances and two caches, and now holds one; the
+    examples' client JavaScript grows by 4 to 15 bytes gzip for it.
 - **Rationale:** kirana-lab's large-dom corpus measured Kirana behind StyleX, StyleX (SWC) and Tailwind
   CSS on a table of thousands of rows (filter 1.11–1.25×, heap 1.12–1.26×) with style recalculation
   and layout level or better: the cost was `sx()` merging a component's class string afresh on every
