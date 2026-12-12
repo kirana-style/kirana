@@ -694,26 +694,28 @@ impl Project {
     fn check_project(&self) -> Vec<Diagnostic> {
         let state = self.state.read().expect("not poisoned");
         let mut out = Vec::new();
-        let mut paths: Vec<_> = state.modules.keys().collect();
-        paths.sort();
+        // In path order, each module named once: every table below borrows the name.
+        let mut modules: Vec<(Vec<u8>, String, &ModuleRecord)> =
+            state.modules.iter().map(|(path, record)| (path_order(path), self.display_name(path), record)).collect();
+        modules.sort_unstable_by(|a, b| a.0.cmp(&b.0));
         let mut anchors = BTreeSet::new();
-        let mut reads: BTreeMap<&str, (String, Span)> = BTreeMap::new();
+        let mut reads: BTreeMap<&str, (&str, Span)> = BTreeMap::new();
         let mut relation_names: BTreeMap<&str, &str> = BTreeMap::new();
         // Relations declared `{ optional: true }`: read where their anchor's component may not be
         // installed, which R1 leaves alone (D-112), and anchored where their readers may not be,
         // which R2 leaves alone.
         let mut optional_relations = BTreeSet::new();
-        let mut classes: BTreeMap<&str, (&Atom, String)> = BTreeMap::new();
-        let mut segments: BTreeMap<&str, (&kirana_ir::EntryKey, String)> = BTreeMap::new();
+        let mut classes: FxHashMap<&str, (&Atom, &str)> = FxHashMap::default();
+        let mut segments: FxHashMap<&str, (&kirana_ir::EntryKey, &str)> = FxHashMap::default();
         // Definition names (`{prefix}v…`, `t…`, `f…`) are shorter than an atom's class, so they
         // are checked the same way: one name, one definition, or the build is not trustworthy.
-        let mut names: BTreeMap<String, (String, String)> = BTreeMap::new();
-        for path in &paths {
-            let record = &state.modules[*path];
-            let file = self.display_name(path);
+        let mut names: FxHashMap<&str, (String, &str)> = FxHashMap::default();
+        let mut checked = FxHashSet::default();
+        for (_, file, record) in &modules {
+            let file = file.as_str();
             anchors.extend(record.anchors.iter().map(String::as_str));
             for (marker, (start, end)) in &record.reads {
-                reads.entry(marker).or_insert_with(|| (file.clone(), Span::new(*start, *end)));
+                reads.entry(marker).or_insert_with(|| (file, Span::new(*start, *end)));
             }
             for (name, marker, optional) in &record.relations {
                 relation_names.insert(marker, name);
@@ -722,24 +724,24 @@ impl Project {
                 }
             }
             for dep in record.marker_deps.iter().chain(record.atoms.iter().flat_map(|atom| &atom.value.deps)) {
-                check_named(dep, &file, &mut names, &mut out);
+                check_named(dep, file, &mut names, &mut checked, &mut out);
             }
             for atom in &record.atoms {
                 if let Some((existing, first)) = classes.get(atom.class.as_str()) {
                     if existing.key != atom.key || existing.value.css != atom.value.css {
-                        out.push(collision(&file, &atom.class, first));
+                        out.push(collision(file, &atom.class, first));
                     }
                 } else {
-                    classes.insert(&atom.class, (atom, file.clone()));
+                    classes.insert(&atom.class, (atom, file));
                 }
                 // The runtime merges by the key segment written in the class name.
                 let segment = &atom.class
                     [self.names.prefix.len()..atom.class.rfind('_').expect("atom classes have a value segment")];
                 match segments.get(segment) {
-                    Some((key, first)) if **key != atom.key => out.push(collision(&file, &atom.class, first)),
+                    Some((key, first)) if **key != atom.key => out.push(collision(file, &atom.class, first)),
                     Some(_) => {}
                     None => {
-                        segments.insert(segment, (&atom.key, file.clone()));
+                        segments.insert(segment, (&atom.key, file));
                     }
                 }
             }
@@ -818,7 +820,7 @@ impl Project {
                 out.push(
                     Diagnostic::new(
                         Code::RelationWithoutAnchor,
-                        file,
+                        *file,
                         *site,
                         format!("relation {name:?} is read but its anchor is never applied"),
                     )
@@ -882,7 +884,7 @@ impl Project {
 impl Project {
     /// Test support: adds a module whose atoms reuse a real atom's class with another value, and
     /// its key segment with another key, and whose marker deps give one definition name to two
-    /// different definitions, so every collision check fires.
+    /// different definitions, the second met twice, so every collision check fires.
     #[doc(hidden)]
     pub fn debug_force_collision(&self, path: &std::path::Path) {
         let mut state = self.state.write().expect("not poisoned");
@@ -906,17 +908,48 @@ impl Project {
                 deps: Vec::new(),
             }))
         };
+        let white = theme("white");
         let ghost = ModuleRecord {
             atoms: vec![Arc::new(different_value), Arc::new(different_key)],
-            marker_deps: vec![theme("black"), theme("white")],
+            marker_deps: vec![theme("black"), white.clone(), white],
             ..ModuleRecord::default()
         };
         state.put_module(&self.names, &path.with_extension("ghost"), ghost);
     }
 }
 
-/// Reports a definition name that two different definitions produced, following nested deps.
-fn check_named(dep: &Dep, file: &str, names: &mut BTreeMap<String, (String, String)>, out: &mut Vec<Diagnostic>) {
+/// `path`'s bytes with each `/` as `\0`, to sort by: compared as bytes, they give the order `Path`
+/// gives the session's paths (normalized, with `/` for every separator, `path::key`) without walking
+/// them component by component. `\0` sorts before any byte a name holds, as the end of a component
+/// sorts before a longer name in `Path`'s order. Unlike `ModuleKey`, a `\` stays: outside Windows it
+/// is part of a name, and a key on Windows holds none.
+fn path_order(path: &Path) -> Vec<u8> {
+    path.as_os_str().as_encoded_bytes().iter().map(|&byte| if byte == b'/' { 0 } else { byte }).collect()
+}
+
+/// Reports a definition name that two different definitions produced, following nested deps. A
+/// definition met again as the same `Arc` (`checked`), once its name was found to be its own, can
+/// only be its own again, and is passed over without making its identity, which for a theme is its
+/// whole declaration list: nearly every dependency of every atom is a definition met before. One
+/// whose name another definition holds is checked, and reported, each time it is met.
+fn check_named<'a>(
+    dep: &'a Dep,
+    file: &'a str,
+    names: &mut FxHashMap<&'a str, (String, &'a str)>,
+    checked: &mut FxHashSet<*const ()>,
+    out: &mut Vec<Diagnostic>,
+) {
+    let address = match dep {
+        Dep::Token(token) => Arc::as_ptr(token).cast::<()>(),
+        Dep::Theme(theme) => Arc::as_ptr(theme).cast(),
+        Dep::Keyframes(frames) => Arc::as_ptr(frames).cast(),
+        Dep::PositionTry(fallback) => Arc::as_ptr(fallback).cast(),
+        Dep::ViewTransition(transition) => Arc::as_ptr(transition).cast(),
+        Dep::CounterStyle(style) => Arc::as_ptr(style).cast(),
+    };
+    if checked.contains(&address) {
+        return;
+    }
     let (name, identity, inner) = match dep {
         Dep::Token(token) => (&token.variable, format!("token {}", token.identity), &token.deps),
         Dep::Theme(theme) => (&theme.class, format!("theme {:?}", theme.declarations), &theme.deps),
@@ -929,15 +962,19 @@ fn check_named(dep: &Dep, file: &str, names: &mut BTreeMap<String, (String, Stri
         }
         Dep::CounterStyle(style) => (&style.name, format!("counter style {:?}", style.descriptors), &style.deps),
     };
-    match names.get(name) {
-        Some((first_identity, _)) if *first_identity == identity => return,
+    match names.get(name.as_str()) {
+        Some((first_identity, _)) if *first_identity == identity => {
+            checked.insert(address);
+            return;
+        }
         Some((_, first)) => out.push(collision(file, name, first)),
         None => {
-            names.insert(name.clone(), (identity, file.to_owned()));
+            names.insert(name, (identity, file));
+            checked.insert(address);
         }
     }
     for dep in inner {
-        check_named(dep, file, names, out);
+        check_named(dep, file, names, checked, out);
     }
 }
 

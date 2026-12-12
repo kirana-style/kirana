@@ -811,7 +811,8 @@ export async function parseComponent(
 
 /**
  * Compiles one component: its script blocks through `compile`, its `sx` bindings into runtime
- * spreads. Undefined `code` when nothing changed.
+ * spreads. Undefined `code` when nothing changed. The source map is of the component's own edits,
+ * left out with `map: false`; a block's map is never read.
  */
 export async function compileComponent(options: {
   file: string
@@ -821,6 +822,8 @@ export async function compileComponent(options: {
   /** The attribute `props()` returns classes under: `className`, or `class`. */
   classAttribute?: string
   compile: (id: string, code: string) => BlockResult
+  /** Whether to build the component's source map; `true` unless the host writes none. */
+  map?: boolean
   load: ImportFile
 }): Promise<ComponentResult> {
   const { file, source, root, prefix, compile, load } = options
@@ -947,9 +950,10 @@ export async function compileComponent(options: {
 
   if (magic.hasChanged()) {
     result.code = magic.toString()
-    result.map = magic
-      .generateMap({ source: file, includeContent: true, hires: true })
-      .toString()
+    if (options.map ?? true)
+      result.map = magic
+        .generateMap({ source: file, includeContent: true, hires: true })
+        .toString()
   }
   return result
 }

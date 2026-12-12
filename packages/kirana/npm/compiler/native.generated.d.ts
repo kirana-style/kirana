@@ -60,6 +60,11 @@ export declare class Compiler {
   diagnostics(): string
   /** Marks a file changed; returns the modules to re-transform. */
   invalidate(id: string): Array<string>
+  /**
+   * `invalidate`, saying also whether the other modules' transforms are kept and how the hash
+   * epoch moved: the Driver then drops only the answers the change touches.
+   */
+  invalidateWithEpochs(id: string): InvalidateResult
   /** Removes a module from the build graph; returns whether the stylesheet changed. */
   remove(id: string): boolean
   /**
@@ -159,6 +164,17 @@ export interface FinishedStylesheet {
   pruned: Array<PrunedToken>
 }
 
+/** What `Compiler.invalidateWithEpochs` did. */
+export interface InvalidateResult {
+  /** The modules to re-transform. */
+  affected: Array<string>
+  /** Whether every other module's reusable transform is answered as before. */
+  kept: boolean
+  /** The hash epoch before the call, and after it. */
+  before: number
+  after: number
+}
+
 /** One module for `Compiler.transformManyAsync`. */
 export interface ModuleSource {
   id: string
@@ -219,4 +235,10 @@ export interface TransformResult {
   reused: boolean
   /** The engine answers the same source with this transform until something it read changes. */
   reusable: boolean
+  /**
+   * The session's hash epoch as the transform began and as it ended: the Driver keeps a reusable
+   * answer while both are the latest epoch it has seen.
+   */
+  began: number
+  ended: number
 }

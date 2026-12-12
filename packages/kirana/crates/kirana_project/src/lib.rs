@@ -56,6 +56,26 @@ pub struct Transformed {
     /// Whether the same source will be answered with this transform until the module or a file it
     /// read changes: reuse is on and every import resolved. A host may answer it again itself.
     pub reusable: bool,
+    /// The session's hash epoch (`State::hash_epoch`) once the transform recorded the module's own
+    /// hash, and as it ended. When both are equal no file the session knew changed while it ran,
+    /// and a reusable transform is answered again for as long as the epoch holds, unless an
+    /// invalidation or a removal names the module first. A host keeping answers keeps them while
+    /// the epoch is the latest it has seen (D-085).
+    pub began: u64,
+    pub ended: u64,
+}
+
+/// What [`Project::invalidate_with_epochs`] did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Invalidation {
+    /// The modules whose output may depend on the file, transitively (KRN-INT-009).
+    pub affected: Vec<PathBuf>,
+    /// Whether every reusable transform but the file's and the affected modules' is answered as
+    /// before: no file appeared or disappeared, and no manifest changed.
+    pub kept: bool,
+    /// The hash epoch before the call, and after it.
+    pub before: u64,
+    pub after: u64,
 }
 
 /// A compilation session.
@@ -598,10 +618,10 @@ impl Project {
         let reuse = self.reuse.load(std::sync::atomic::Ordering::Relaxed);
         let marked = self.dense.load(std::sync::atomic::Ordering::Relaxed);
         let jsx = source_type.is_jsx();
-        if reuse && let Some(previous) = self.reusable(path, hash, jsx, marked, maps) {
+        if reuse && let Some((previous, ended)) = self.reusable(path, hash, jsx, marked, maps) {
             Counters::count(&self.work.reused);
             // The module's record is the one this transform wrote: the stylesheet is unchanged.
-            return Transformed { css_changed: false, reused: true, ..previous };
+            return Transformed { css_changed: false, reused: true, began: epoch, ended, ..previous };
         }
         let nothing = |css_changed: bool, diagnostics: Vec<Diagnostic>| Transformed {
             code: None,
@@ -611,6 +631,8 @@ impl Project {
             dependencies: Vec::new(),
             reused: false,
             reusable: false,
+            began: epoch,
+            ended: epoch,
         };
         if !kirana_frontend::may_be_style_bearing(source) {
             Counters::count(&self.work.prefiltered);
@@ -654,6 +676,8 @@ impl Project {
             dependencies,
             reused: false,
             reusable: reuse && !missed,
+            began: epoch,
+            ended: epoch,
         };
         // Verified as of the epoch the transform began at: the hashes it read are those, unless a
         // known file changed meanwhile, which moved the epoch on.
@@ -670,6 +694,7 @@ impl Project {
         register_definitions_in(&mut state, &definitions, &package, &file);
         transformed.css_changed =
             finish_in(&mut state, &self.names, path, (record, groups), &transformed.dependencies, missed, entry);
+        transformed.ended = state.hash_epoch;
         transformed
     }
 
@@ -698,11 +723,11 @@ impl Project {
     /// The previous transform of `path`, when it was of this source, parsed and written the same
     /// way, and every file it read still has the hash it had then. One that missed an import is
     /// never reused: it compiles each time, as without reuse, so the file it names is found once it
-    /// exists and the session has been told.
-    fn reusable(&self, path: &Path, hash: u64, jsx: bool, marked: bool, maps: bool) -> Option<Transformed> {
+    /// exists and the session has been told. With it, the epoch it was verified at.
+    fn reusable(&self, path: &Path, hash: u64, jsx: bool, marked: bool, maps: bool) -> Option<(Transformed, u64)> {
         // The output is copied while the lock is held: measured, a copy made after it is let go
         // made a reused pass through the host's per-module tasks four times slower.
-        let (entry, output, unverified) = {
+        let (entry, output, epoch, verified) = {
             let state = self.state.read().expect("not poisoned");
             if state.unresolved.contains(&*key(path)) {
                 return None;
@@ -714,17 +739,17 @@ impl Project {
             // Verified at this epoch already: every file it read still has the hash it had.
             let epoch = state.hash_epoch;
             let verified = entry.verified.load(std::sync::atomic::Ordering::Relaxed) == epoch;
-            (Arc::clone(entry), entry.output.clone(), (!verified).then_some(epoch))
+            (Arc::clone(entry), entry.output.clone(), epoch, verified)
         };
         // Otherwise verified file by file and stamped. The stamp lands on this entry, never on one
         // another thread put in its place meanwhile, which was verified at its own epoch.
-        if let Some(epoch) = unverified {
+        if !verified {
             if !entry.provenance.iter().all(|(file, seen)| self.current_hash(file) == Some(*seen)) {
                 return None;
             }
             entry.verified.store(epoch, std::sync::atomic::Ordering::Relaxed);
         }
-        Some(output)
+        Some((output, epoch))
     }
 
     /// The content hash of a file as the project last saw it, reading it when unknown.
@@ -740,6 +765,15 @@ impl Project {
     /// Records that a file changed on disk or was deleted; returns the modules whose output may
     /// depend on it, transitively (KRN-INT-009).
     pub fn invalidate(&self, path: &Path) -> Vec<PathBuf> {
+        self.invalidate_with_epochs(path).affected
+    }
+
+    /// [`Project::invalidate`], saying whether the other modules' transforms are kept and how the
+    /// hash epoch moved. Every module whose reusable transform read the file is affected: a
+    /// transform's provenance and the `importers` edges come from one list of reads, and a compile
+    /// that keeps no transform takes the previous one back (`finish_in`). So when nothing appeared
+    /// or disappeared, a host keeping answers drops the file's and the affected modules' alone.
+    pub fn invalidate_with_epochs(&self, path: &Path) -> Invalidation {
         let file = self.display_name(path);
         // A component's script block (`Card.vue.setup.ts`) is never on disk: it is there while its
         // component is. A block the component no longer has leaves through `remove`, and no other
@@ -768,13 +802,15 @@ impl Project {
         // language server) must not keep a namespace or relation the file no longer declares.
         forget_declarations(&mut state, &file);
         // A new or changed manifest can rename a package, or make a directory a Kirana package.
-        if path.file_name().is_some_and(|name| name == "package.json") {
+        let manifest = path.file_name().is_some_and(|name| name == "package.json");
+        if manifest {
             state.packages.clear();
             // Package names are in class names and definitions: nothing compiled before is current.
             state.reused.clear();
         }
         state.reused.remove(&*key(path));
         state.hashes.remove(&*key(path));
+        let before = state.hash_epoch;
         state.hash_epoch += 1;
         state.exports.remove(&*key(path));
         let mut affected: Vec<PathBuf> = Vec::new();
@@ -802,7 +838,7 @@ impl Project {
             state.exports.remove(&*key(module));
         }
         affected.sort();
-        affected
+        Invalidation { affected, kept: !reshaped && !manifest, before, after: state.hash_epoch }
     }
 
     /// Removes a module from the build graph (KRN-OUT-008).
@@ -935,9 +971,13 @@ fn finish_in(
     }
     let current = state.modules.get(&*key(path)).expect("just inserted");
     let css_changed = previous.as_ref().map_or(!current.is_empty(), |previous| previous.css_key() != current.css_key());
-    if let Some(entry) = reusable {
-        state.reused.insert(ModulePath::new(path), Arc::new(entry));
-    }
+    // A compile that keeps no transform (the prefilter's, a parse error's) takes back the module's
+    // previous one: the edges of what that one read are gone from `importers`, so a change there
+    // would not name the module, and a host keeping answers would keep a stale one.
+    match reusable {
+        Some(entry) => state.reused.insert(ModulePath::new(path), Arc::new(entry)),
+        None => state.reused.remove(&*key(path)),
+    };
     css_changed
 }
 

@@ -301,7 +301,10 @@ export function createKirana(
           // here, from a workspace package beside the app, would otherwise never hot-reload.
           const watched = watching(this)
           if (watched) this.addWatchFile(id)
-          const result = await compiler.transformComponent(id, source)
+          // A build that writes no source maps asks for none, as the transform hook does.
+          const result = await compiler.transformComponent(id, source, {
+            map: development() || (host.sourcemaps?.(this) ?? true),
+          })
           if (watched)
             for (const dependency of result.dependencies)
               this.addWatchFile(dependency)
