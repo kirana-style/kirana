@@ -698,20 +698,16 @@ console.log(resolveConfigSync(${JSON.stringify(root)}).json)`,
     driver.transform(at("src/missing.tsx"), source("src/missing.tsx"))
     driver.transform(at("src/missing.tsx"), source("src/missing.tsx"))
     expect(ask()).toEqual(["missing.tsx", "missing.tsx"])
-    // Two compiles at once: the one that settles second ran while the other compiled, so neither
-    // is kept from this round; the engine reuses both next time, and the Driver keeps them then.
+    // Two compiles of one module at once: which the engine finished last is unknown, so neither
+    // is kept from this round; the engine is asked next time, and the Driver keeps that answer.
+    const edited = `${source("src/b.tsx")}// edit\n`
     await Promise.all([
-      driver.transformAsync(at("src/b.tsx"), `${source("src/b.tsx")}// edit\n`),
-      driver.transformAsync(at("src/c.tsx"), source("src/c.tsx")),
+      driver.transformAsync(at("src/b.tsx"), edited),
+      driver.transformAsync(at("src/b.tsx"), edited, { map: false }),
     ])
-    for (let round = 0; round < 2; round += 1) {
-      await driver.transformAsync(
-        at("src/b.tsx"),
-        `${source("src/b.tsx")}// edit\n`
-      )
-      await driver.transformAsync(at("src/c.tsx"), source("src/c.tsx"))
-    }
-    expect(ask().sort()).toEqual(["b.tsx", "b.tsx", "c.tsx", "c.tsx"])
+    for (let round = 0; round < 2; round += 1)
+      await driver.transformAsync(at("src/b.tsx"), edited)
+    expect(ask()).toEqual(["b.tsx", "b.tsx", "b.tsx"])
   })
 
   it("asks the engine once for the modules one turn of the event loop hands it (KRN-CMP-009)", async () => {

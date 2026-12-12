@@ -91,6 +91,8 @@ type NativeResult = {
   dependencies: string[]
   reused: boolean
   reusable: boolean
+  began: number
+  ended: number
 }
 
 /** One `transformAsync`, waiting for the engine's answer with the others of its event-loop turn. */
@@ -102,11 +104,10 @@ type Pending = {
   reject: (error: unknown) => void
 }
 
-/** A transform the Driver answers again itself, for the source and session it was made in. */
+/** A transform the Driver answers again itself, for the source it was made of. */
 type Answer = {
   code: string
   map: boolean
-  generation: number
   result: TransformResult
 }
 
@@ -150,11 +151,27 @@ export class Driver {
   /**
    * The answers the engine would give again, by module (`reuseTransforms`). Asking the engine
    * copies the whole module across Node-API and its result back, the diagnostics through JSON: an
-   * editor or a watcher that sends an unchanged module again is answered here.
+   * editor, a watcher or a build's second environment that sends an unchanged module again is
+   * answered here. Each was kept at `#epoch`.
    */
   readonly #answers = new Map<string, Answer>()
-  /** Moves on whenever the engine may have changed what an answer depends on. */
+  /**
+   * The latest hash epoch the engine has reported (`Transformed::began`, `ended`). A file the
+   * session knew changing moves it on, and drops every answer; a compile that changes no hash does
+   * not.
+   */
+  #epoch = 0
+  /**
+   * Moves on with every call that may change what the engine answers without moving the epoch (a
+   * removal, a dense mark, a check): a transform asked before it is not kept.
+   */
   #generation = 0
+  /**
+   * The engine's transforms in flight, by module, and the modules two of them overlapped for: which
+   * of two finished last in the engine is unknown, so neither is kept.
+   */
+  readonly #flying = new Map<string, number>()
+  readonly #overlapped = new Set<string>()
   /** The transforms of this turn of the event loop, asked of the engine together (`#flush`). */
   #pending: Pending[] = []
   /** Whether `markDense` has started the dense build. */
@@ -253,7 +270,7 @@ export class Driver {
     const map = options.map ?? true
     const kept = this.#answered(id, code, map)
     if (kept) return kept
-    const generation = this.#generation
+    const generation = this.#asking(id)
     const appended = moduleAnchors(id, code)
     const text = code + appended
     return this.#settle(
@@ -283,7 +300,7 @@ export class Driver {
     const map = options.map ?? true
     const kept = this.#answered(id, code, map)
     if (kept) return kept
-    const generation = this.#generation
+    const generation = this.#asking(id)
     const appended = moduleAnchors(id, code)
     const text = code + appended
     return this.#settle(
@@ -300,7 +317,11 @@ export class Driver {
   #queued(id: string, text: string, map: boolean): Promise<NativeResult> {
     return new Promise((resolve, reject) => {
       if (this.#pending.length === 0) setImmediate(() => this.#flush())
-      this.#pending.push({ id, text, map, resolve, reject })
+      const failed = (error: unknown) => {
+        this.#landed(id)
+        reject(error)
+      }
+      this.#pending.push({ id, text, map, resolve, reject: failed })
     })
   }
 
@@ -334,11 +355,11 @@ export class Driver {
 
   /**
    * The engine's answer to this module, when the Driver holds it: the same source and source map
-   * setting, and nothing compiled, invalidated or removed since. It is the engine's own reused
-   * transform, with the stylesheet unchanged. It is looked up by the source as the host gave it,
-   * before the template's anchors are looked for: that scan reads the whole module, which would
-   * make an unchanged module's answer cost time in proportion to its size. A template in another
-   * file changes the answer only through `invalidate`, which moves the generation on.
+   * setting, and no file the session knew changed since. It is the engine's own reused transform,
+   * with the stylesheet unchanged. It is looked up by the source as the host gave it, before the
+   * template's anchors are looked for: that scan reads the whole module, which would make an
+   * unchanged module's answer cost time in proportion to its size. A template in another file
+   * changes the answer only through `invalidate`, which drops it.
    */
   #answered(
     id: string,
@@ -346,12 +367,7 @@ export class Driver {
     map: boolean
   ): TransformResult | undefined {
     const answer = this.#answers.get(id)
-    if (
-      answer === undefined ||
-      answer.generation !== this.#generation ||
-      answer.code !== code ||
-      answer.map !== map
-    )
+    if (answer === undefined || answer.code !== code || answer.map !== map)
       return undefined
     const { result } = answer
     return {
@@ -362,11 +378,35 @@ export class Driver {
     }
   }
 
+  /** Notes a transform of `id` asked of the engine; returns the generation it is asked in. */
+  #asking(id: string): number {
+    const flying = this.#flying.get(id) ?? 0
+    if (flying > 0) this.#overlapped.add(id)
+    this.#flying.set(id, flying + 1)
+    return this.#generation
+  }
+
+  /** Notes a transform of `id` back from the engine; returns whether no other overlapped it. */
+  #landed(id: string): boolean {
+    const alone = !this.#overlapped.has(id)
+    const flying = this.#flying.get(id)! - 1
+    if (flying > 0) this.#flying.set(id, flying)
+    else {
+      this.#flying.delete(id)
+      this.#overlapped.delete(id)
+    }
+    return alone
+  }
+
   /**
    * Hands an engine transform on, the template's anchors cut from it (`appended`), keeping it to
-   * answer again when the engine would reuse it and nothing else compiled while it ran
-   * (`transformAsync` runs several at once). A compile may change what any kept answer read, so it
-   * moves the generation on; a reused transform does not.
+   * answer again when the engine would reuse it (D-085): it is reusable, the hash epoch did not
+   * move while it ran and is the latest seen, no other transform of the module ran beside it, and
+   * nothing that drops every answer happened meanwhile. A later epoch drops every answer: a file
+   * the session knew changed, and any answer may have read it. A compile that moves no epoch
+   * changes no answer the engine would give, so it drops none: the engine reuses a transform while
+   * every file it read has the hash it had, and otherwise only an invalidation or a removal takes a
+   * module's transform back, which `invalidate` and `remove` drop here too.
    */
   #settle(
     id: string,
@@ -377,16 +417,27 @@ export class Driver {
     native: NativeResult
   ): TransformResult {
     const result = withoutAnchors(toResult(native), code, appended)
-    if (!native.reused) this.#changed()
-    const settled = generation + (native.reused ? 0 : 1)
-    if (native.reusable && this.#generation === settled)
-      this.#answers.set(id, { code, map, generation: settled, result })
+    const alone = this.#landed(id)
+    if (!native.reused) this.#used()
+    if (native.ended > this.#epoch) {
+      this.#epoch = native.ended
+      this.#answers.clear()
+    }
+    if (
+      native.reusable &&
+      alone &&
+      generation === this.#generation &&
+      native.began === this.#epoch &&
+      native.ended === this.#epoch
+    )
+      this.#answers.set(id, { code, map, result })
     else this.#answers.delete(id)
     return result
   }
 
   /** The engine may have changed: no answer the Driver holds is current until asked again. */
   #changed(): void {
+    this.#answers.clear()
     this.#generation += 1
     this.#used()
   }
@@ -420,11 +471,14 @@ export class Driver {
 
   /**
    * Compiles a Vue, Svelte or Astro component (`design-notes/sfc-masking.md`): its script blocks as
-   * modules of their own, its `sx` bindings into runtime spreads.
+   * modules of their own, its `sx` bindings into runtime spreads. `map: false` leaves the
+   * component's source map out, as `transform` does. A block's own map is never built: the
+   * component's map is made from the component's edits, and the block's code is the same either way.
    */
   async transformComponent(
     file: string,
-    source: string
+    source: string,
+    options: TransformOptions = {}
   ): Promise<TransformResult> {
     const result = await compileComponent({
       file,
@@ -432,7 +486,8 @@ export class Driver {
       root: this.root,
       prefix: this.prefix,
       classAttribute: this.classAttribute,
-      compile: (id, code) => this.transform(id, code),
+      compile: (id, code) => this.transform(id, code, { map: false }),
+      map: options.map,
       load: this.#import,
     })
     // A block that is gone (a removed `<script setup>`) leaves the build graph.
@@ -547,6 +602,7 @@ export class Driver {
   classMap():
     | { out: string; json: string; diagnostics: Diagnostic[] }
     | undefined {
+    this.#changed()
     const map = this.#compiler.classMap()
     return map
       ? { ...map, diagnostics: parseDiagnostics(map.diagnostics) }
@@ -641,13 +697,26 @@ export class Driver {
 
   /**
    * A file changed; returns the files whose output may have to be recompiled. A component stands for
-   * its block modules, and a block module reported back is named by its component.
+   * its block modules, and a block module reported back is named by its component. A file that
+   * existed and was read before, saved again, drops only its own answer and the affected modules':
+   * every module whose transform read it is among them, and no other transform the engine would
+   * reuse changes. Anything else (a file created or deleted, a manifest, or an epoch the Driver
+   * had not seen yet) drops every answer.
    */
   invalidate(id: string): string[] {
-    this.#changed()
-    const affected = (this.#components.get(id) ?? [id]).flatMap((module) =>
-      this.#compiler.invalidate(module)
-    )
+    // A transform in flight may have read the file as it was.
+    this.#generation += 1
+    this.#used()
+    const affected: string[] = []
+    for (const module of this.#components.get(id) ?? [id]) {
+      const done = this.#compiler.invalidateWithEpochs(module)
+      if (done.kept && done.before === this.#epoch)
+        for (const dropped of [module, ...done.affected])
+          this.#answers.delete(dropped)
+      else this.#answers.clear()
+      this.#epoch = done.after
+      affected.push(...done.affected)
+    }
     return [
       ...new Set(affected.map((module) => this.#owners.get(module) ?? module)),
     ]

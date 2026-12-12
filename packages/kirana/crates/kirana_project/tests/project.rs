@@ -593,8 +593,36 @@ fn project_diagnostics_catch_collisions_and_levels() {
     project.transform(&root.join("input.ts"), source);
     project.debug_force_collision(&root.join("input.ts"));
     let codes: Vec<Code> = project.diagnostics().iter().map(|diagnostic| diagnostic.code).collect();
-    // Two atoms with one class, two keys with one segment, two definitions with one name.
-    assert_eq!(codes.iter().filter(|code| **code == Code::ClassNameCollision).count(), 3, "{codes:?}");
+    // Two atoms with one class, two keys with one segment, two definitions with one name: the
+    // second is reported each time it is met, though it is the same definition.
+    assert_eq!(codes.iter().filter(|code| **code == Code::ClassNameCollision).count(), 4, "{codes:?}");
+    fs::remove_dir_all(root).unwrap();
+}
+
+/// The project check reads its modules in `Path`'s order, component by component: a relation read
+/// in several modules is reported where the first reads it, `a/b.ts` before `a b/x.ts` and
+/// `a-b.ts`, though `/` is a later byte than ` ` and `-`.
+#[test]
+fn project_diagnostics_read_the_modules_in_path_order() {
+    let marker = "import { relation } from \"@kirana-style/core\"\nexport const menu = relation(\"menu\")\n";
+    let reader = |up: &str| {
+        format!(
+            "import {{ css }} from \"@kirana-style/core\"\nimport {{ menu }} from \"{up}marker\"\nexport const x = css({{ color: {{ [menu.within(\":hover\")]: \"red\" }} }})\n"
+        )
+    };
+    let (nested, flat) = (reader("../"), reader("./"));
+    let files = [("a b/x.ts", nested.as_str()), ("a-b.ts", flat.as_str()), ("a/b.ts", nested.as_str())];
+    let (root, project) = temp_project(&[&[("marker.ts", marker)][..], &files].concat());
+    for (name, source) in [("marker.ts", marker)].into_iter().chain(files) {
+        project.transform(&root.join(name), source);
+    }
+    let unanchored: Vec<String> = project
+        .diagnostics()
+        .into_iter()
+        .filter(|diagnostic| diagnostic.code == Code::RelationWithoutAnchor)
+        .map(|diagnostic| diagnostic.file)
+        .collect();
+    assert_eq!(unanchored, ["a/b.ts"]);
     fs::remove_dir_all(root).unwrap();
 }
 
@@ -1058,6 +1086,86 @@ fn a_file_invalidated_unchanged_is_verified_once_more_and_the_transform_reused()
     assert!(!changed.reused);
     assert_ne!(changed.code, first.code);
     assert_eq!(project.work().resolved, 2);
+    fs::remove_dir_all(root).unwrap();
+}
+
+/// A transform says the hash epoch it began and ended at. A module compiled for the first time
+/// moves nothing, so another module's transform is answered at the same epoch; a file the session
+/// knew compiled with other source moves it on, and a compile that finds a file it read changed on
+/// the way ends at a later epoch than it began.
+#[test]
+fn a_transform_says_the_epoch_it_began_and_ended_at() {
+    let tokens = "import { defineTokens } from \"@kirana-style/core\"\nexport const space = defineTokens(\"space\", { 1: \"1px\" })\n";
+    let input = "import { css } from \"@kirana-style/core\"\nimport { space } from \"./tokens\"\nexport const box = css({ gap: space[1] })\n";
+    let other = "import { css } from \"@kirana-style/core\"\nexport const row = css({ color: \"red\" })\n";
+    let (root, project) = temp_project(&[
+        ("package.json", "{\"name\":\"app\"}"),
+        ("tokens.ts", tokens),
+        ("input.ts", input),
+        ("other.ts", other),
+    ]);
+    project.reuse_transforms();
+    let epochs = |transformed: &kirana_project::Transformed| (transformed.began, transformed.ended);
+    let first = project.transform(&root.join("input.ts"), input);
+    let epoch = first.ended;
+    assert_eq!(epochs(&first), (epoch, epoch));
+    assert_eq!(epochs(&project.transform(&root.join("other.ts"), other)), (epoch, epoch));
+    let again = project.transform(&root.join("input.ts"), input);
+    assert_eq!((again.reused, epochs(&again)), (true, (epoch, epoch)));
+    // The tokens module from an editor's buffer: its hash changes.
+    let typed = project.transform(&root.join("tokens.ts"), &format!("{tokens}// typing\n"));
+    assert_eq!(epochs(&typed), (epoch + 1, epoch + 1));
+    // The input reads the tokens from disk, whose hash changes back while it compiles.
+    let reread = project.transform(&root.join("input.ts"), input);
+    assert_eq!((reread.reused, epochs(&reread)), (false, (epoch + 1, epoch + 2)));
+    fs::remove_dir_all(root).unwrap();
+}
+
+/// An invalidation says how the epoch moved, and whether every other module's transform is kept:
+/// a file the session read, saved again, keeps them; a file it never read, one deleted, and a
+/// manifest do not.
+#[test]
+fn an_invalidation_says_whether_other_transforms_are_kept() {
+    let tokens = "import { defineTokens } from \"@kirana-style/core\"\nexport const space = defineTokens(\"space\", { 1: \"1px\" })\n";
+    let input = "import { css } from \"@kirana-style/core\"\nimport { space } from \"./tokens\"\nexport const box = css({ gap: space[1] })\n";
+    let manifest = "{\"name\":\"app\"}";
+    let (root, project) = temp_project(&[("package.json", manifest), ("tokens.ts", tokens), ("input.ts", input)]);
+    project.reuse_transforms();
+    let epoch = project.transform(&root.join("input.ts"), input).ended;
+    let saved = project.invalidate_with_epochs(&root.join("tokens.ts"));
+    assert_eq!(
+        saved,
+        kirana_project::Invalidation {
+            affected: vec![root.join("input.ts")],
+            kept: true,
+            before: epoch,
+            after: epoch + 1
+        }
+    );
+    let created = project.invalidate_with_epochs(&root.join("new.ts"));
+    assert_eq!((created.kept, created.before, created.after), (false, epoch + 1, epoch + 2));
+    fs::remove_file(root.join("tokens.ts")).unwrap();
+    assert!(!project.invalidate_with_epochs(&root.join("tokens.ts")).kept);
+    // A manifest the session holds a hash for, as a host that transformed it would.
+    project.transform(&root.join("package.json"), manifest);
+    assert!(!project.invalidate_with_epochs(&root.join("package.json")).kept);
+    fs::remove_dir_all(root).unwrap();
+}
+
+/// A compile that keeps no transform (here the prefilter's, its styles taken out) takes back the
+/// module's previous one, whose reads it no longer records: put back, the module compiles again, so
+/// it imports what it reads once more and a change there names it.
+#[test]
+fn a_compile_that_keeps_no_transform_takes_back_the_previous_one() {
+    let tokens = "import { defineTokens } from \"@kirana-style/core\"\nexport const space = defineTokens(\"space\", { 1: \"1px\" })\n";
+    let input = "import { css } from \"@kirana-style/core\"\nimport { space } from \"./tokens\"\nexport const box = css({ gap: space[1] })\n";
+    let (root, project) =
+        temp_project(&[("package.json", "{\"name\":\"app\"}"), ("tokens.ts", tokens), ("input.ts", input)]);
+    project.reuse_transforms();
+    project.transform(&root.join("input.ts"), input);
+    project.transform(&root.join("input.ts"), "export const box = 1\n");
+    assert!(!project.transform(&root.join("input.ts"), input).reused);
+    assert_eq!(project.invalidate(&root.join("tokens.ts")), [root.join("input.ts")]);
     fs::remove_dir_all(root).unwrap();
 }
 

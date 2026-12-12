@@ -24,6 +24,22 @@ pub struct TransformResult {
     pub reused: bool,
     /// The engine answers the same source with this transform until something it read changes.
     pub reusable: bool,
+    /// The session's hash epoch as the transform began and as it ended: the Driver keeps a reusable
+    /// answer while both are the latest epoch it has seen.
+    pub began: f64,
+    pub ended: f64,
+}
+
+/// What `Compiler.invalidateWithEpochs` did.
+#[napi(object)]
+pub struct InvalidateResult {
+    /// The modules to re-transform.
+    pub affected: Vec<String>,
+    /// Whether every other module's reusable transform is answered as before.
+    pub kept: bool,
+    /// The hash epoch before the call, and after it.
+    pub before: f64,
+    pub after: f64,
 }
 
 /// One module for `Compiler.transformManyAsync`.
@@ -118,6 +134,8 @@ fn transform_result(result: kirana_project::Transformed) -> TransformResult {
         dependencies: result.dependencies.iter().map(|path| path.to_string_lossy().into_owned()).collect(),
         reused: result.reused,
         reusable: result.reusable,
+        began: result.began as f64,
+        ended: result.ended as f64,
     }
 }
 
@@ -273,6 +291,19 @@ impl Compiler {
     #[napi]
     pub fn invalidate(&self, id: String) -> Vec<String> {
         self.project.invalidate(Path::new(&id)).iter().map(|path| path.to_string_lossy().into_owned()).collect()
+    }
+
+    /// `invalidate`, saying also whether the other modules' transforms are kept and how the hash
+    /// epoch moved: the Driver then drops only the answers the change touches.
+    #[napi]
+    pub fn invalidate_with_epochs(&self, id: String) -> InvalidateResult {
+        let invalidation = self.project.invalidate_with_epochs(Path::new(&id));
+        InvalidateResult {
+            affected: invalidation.affected.iter().map(|path| path.to_string_lossy().into_owned()).collect(),
+            kept: invalidation.kept,
+            before: invalidation.before as f64,
+            after: invalidation.after as f64,
+        }
     }
 
     /// Removes a module from the build graph; returns whether the stylesheet changed.

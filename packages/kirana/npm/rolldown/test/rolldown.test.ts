@@ -653,34 +653,50 @@ describe("components and the stylesheet asset, hook by hook", () => {
   it("builds a source map only for a module whose build writes one (and always on a dev server)", async () => {
     const asked = vi.spyOn(Driver.prototype, "transformAsync")
     const dev = vi.spyOn(Driver.prototype, "transform")
+    const component = vi.spyOn(Driver.prototype, "transformComponent")
     const source =
       'import { css } from "@kirana-style/core"\nexport const a = css({ color: "red" })\n'
+    const card =
+      '<script>\nimport { css } from "@kirana-style/core"\nconst card = css({ color: "red" })\n</script>\n<p sx={card}>t</p>\n'
+    const compiled = async (host: object) => {
+      const root = app()
+      writeFileSync(path.join(root, "src/Card.svelte"), card)
+      const { plugin } = createKirana(
+        { root, driver: { importModule: (url) => import(url) } },
+        host
+      )
+      const transform = (plugin.transform.handler as Hook).bind(context)
+      const load = (plugin.load.handler as Hook).bind(context)
+      return {
+        module: (await transform(source, path.join(root, "src/a.ts"))) as {
+          map?: string
+        },
+        component: (await load(path.join(root, "src/Card.svelte"))) as {
+          map?: string
+        },
+      }
+    }
     for (const [host, expected] of [
       [{}, true],
       [{ sourcemaps: () => false }, false],
       [{ sourcemaps: () => true }, true],
     ] as const) {
-      const root = app()
-      const { plugin } = createKirana({ root }, host)
-      const transform = (plugin.transform.handler as Hook).bind(context)
-      const result = (await transform(source, path.join(root, "src/a.ts"))) as {
-        map?: string
-      }
+      const result = await compiled(host)
       expect(asked.mock.lastCall![2]).toEqual({ map: expected })
-      expect(Boolean(result.map)).toBe(expected)
+      expect(component.mock.lastCall![2]).toEqual({ map: expected })
+      expect(Boolean(result.module.map)).toBe(expected)
+      expect(Boolean(result.component.map)).toBe(expected)
     }
-    const root = app()
-    const { plugin } = createKirana(
-      { root },
-      { development: () => true, sourcemaps: () => false }
-    )
-    await (plugin.transform.handler as Hook).bind(context)(
-      source,
-      path.join(root, "src/a.ts")
-    )
-    expect(dev.mock.lastCall![2]).toEqual({ map: true })
+    await compiled({ development: () => true, sourcemaps: () => false })
+    // The module's, then the component's block, which is compiled without one either way.
+    expect(dev.mock.calls.slice(-2).map((call) => call[2])).toEqual([
+      { map: true },
+      { map: false },
+    ])
+    expect(component.mock.lastCall![2]).toEqual({ map: true })
     asked.mockRestore()
     dev.mockRestore()
+    component.mockRestore()
   })
 
   it("writes the tokens every environment names, and starts one's again when it rebuilds (D-086)", async () => {

@@ -11,6 +11,7 @@ import path from "node:path"
 import { afterAll, describe, expect, it } from "vite-plus/test"
 
 import { Driver, frameworkOf } from "../src/index.ts"
+import { loadNative } from "../src/native.ts"
 import { compileComponent } from "../src/sfc.ts"
 
 const load = (url: string) => import(url)
@@ -115,6 +116,36 @@ describe("KRN-INT-004 Vue", () => {
     expect(result.code).toContain('sx="static"')
     expect(result.map).toContain('"sources"')
     expect(result.cssChanged).toBe(true)
+  })
+
+  it("builds the component's source map only for a host that writes one, and a block's never", async () => {
+    const root = project()
+    const native = loadNative()
+    const maps: (boolean | null | undefined)[] = []
+    const counting = {
+      ...native,
+      Compiler: class extends native.Compiler {
+        override transform(id: string, code: string, map?: boolean | null) {
+          maps.push(map)
+          return super.transform(id, code, map)
+        }
+      },
+    } as unknown as typeof native
+    const driver = await Driver.create({
+      root,
+      importModule: load,
+      native: counting,
+    })
+    const file = path.join(root, "Card.vue")
+    const source = `<script setup lang="ts">\n${SCRIPT}</script>\n<template>\n  <div :sx="card">t</div>\n</template>\n`
+    const mapped = await driver.transformComponent(file, source)
+    const unmapped = await driver.transformComponent(file, `${source}\n`, {
+      map: false,
+    })
+    expect(mapped.map).toContain('"sources"')
+    expect(unmapped.map).toBeUndefined()
+    expect(unmapped.code).toBe(`${mapped.code}\n`)
+    expect(maps).toEqual([false, false])
   })
 
   it("folds an element's v-bind object into :sx, for a component that takes its caller's sx", async () => {

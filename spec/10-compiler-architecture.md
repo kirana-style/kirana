@@ -265,7 +265,10 @@ prefix `k`, development and production use the same names:
 - Widths never change. The registry checks every class and conflict-key segment after each update; two
   different atoms with one name is the `class-name-collision` error: the build is not trusted and the
   case is reported upstream. Lengthening on collision would make a name depend on which modules compiled
-  first.
+  first. The project check reads the modules in path order, comparing each path's bytes with the
+  separator as `\0` (the order of its components, without walking them), and checks a definition met
+  again as the same shared value only until its name is found to be its own: one whose name another
+  definition holds is reported each time it is met.
 - Tombstones and unfold tokens travel inside class strings so a later runtime merge can apply removals
   and shorthand atoms exactly; the host element's `class` attribute never receives them. A Vue, Svelte or
   Astro template's `sx` on a component keeps them in the class it passes, which the component's own
@@ -391,6 +394,13 @@ component is, so saving a component is a change to a known file, as saving a mod
 from a module the bundler provides (`externals`) never resolves from disk, so it is not an import that
 did not resolve.
 
+The affected modules are every module whose output read the file, transitively: a transform's
+provenance and the importer edges come from one list of reads, and a compile that keeps no transform
+(the prefilter's, a parse error's) takes the module's previous transform back, so no module is
+answered from reads the graph no longer records. An invalidation also says whether it kept every
+other module's transform (no file appeared or disappeared, no manifest changed) and how the hash
+epoch moved, for a host that keeps answers of its own (below).
+
 ## Parallelism and cache
 
 **KRN-CMP-009** — Prefiltering, parsing, evaluation and IR construction for independent modules MUST run
@@ -426,10 +436,19 @@ every file its evaluation read are unchanged, so the SSR build does not compile 
 build compiled, and a dev server or a watch build answers a module it is sent again unchanged from
 memory. A module whose last compile missed an import is compiled each time, as the file it
 names may be created later. It is in memory, for the session only, and off in the language server.
-The engine says of each transform whether it was the reused one and whether it would be reused, and
-the Node.js `Driver` answers a module sent again with the same source from its own copy of a reusable
-transform, until a compile, an invalidation, a removal or a dense mark may have changed what it read:
-asking the engine copies the module across Node-API and back for an answer it already holds.
+The engine says of each transform whether it was the reused one, whether it would be reused, and the
+hash epoch it began and ended at. The epoch moves whenever a file the session knew changes; while it
+holds, a reusable transform stays the engine's answer until an invalidation or a removal of a file it
+read. The Node.js `Driver` answers a module sent again with the same source from its own copy of a
+reusable transform that began and ended at the latest epoch it has seen, so a build's second
+environment is answered without crossing into the engine: asking copies the module across Node-API
+and back for an answer the Driver already holds. A later epoch drops every copy, as do a removal, a
+dense mark and a call that compiles outside a transform (a check, a trace, an export, the class map);
+two transforms of one module at once keep neither, and one an invalidation overtook is not kept. A
+file the session had read, saved again with no file created or deleted, drops the copies of that
+file and of the modules it affects alone. A component's script blocks compile without source maps,
+which the component's own map does not read, and the component's map is built only for a host that
+writes one.
 
 **A style written out in full.** A `css()` or `recipe()` call whose arguments are
 only strings, numbers, `null` and objects of them, under plain keys or computed keys written the same
