@@ -2073,3 +2073,114 @@ fn written_records_are_kept_only_for_the_export_that_reads_them() {
     assert_eq!(first["styles"][0]["entries"][0]["path"], serde_json::json!(["color"]));
     fs::remove_dir_all(root).unwrap();
 }
+
+/// A compile that leaves the records, token groups and declarations as they were keeps the revision,
+/// so the stylesheet, the project check and the dense codes computed before it hold: a module with no
+/// styles compiled for the first time, and one compiled again to the record it had.
+#[test]
+fn a_compile_that_changes_nothing_keeps_the_revision() {
+    let box_ = "import { css } from \"@kirana-style/core\"\nexport const box = css({ padding: \"1px\" })\n";
+    let plain = "import { cx } from \"@kirana-style/core\"\nexport const join = (a: string, b: string) => cx(a, b)\n";
+    let (root, project) = temp_project(&[("package.json", "{\"name\":\"app\"}")]);
+    let (box_path, plain_path) = (root.join("box.ts"), root.join("plain.ts"));
+    project.transform(&box_path, box_);
+    let revision = project.revision();
+    project.transform(&plain_path, plain);
+    project.transform(&box_path, box_);
+    project.transform(&plain_path, plain);
+    assert_eq!(project.revision(), revision);
+    // A record that changes still moves it, an empty one compiled to styles as one with styles.
+    project.transform(&box_path, &box_.replace("1px", "2px"));
+    assert!(project.revision() > revision);
+    assert!(project.stylesheet(false).contains("padding: 2px"));
+    let revision = project.revision();
+    project.transform(
+        &plain_path,
+        &format!("{plain}export const pad = css({{ margin: \"3px\" }})\n").replace("{ cx }", "{ css, cx }"),
+    );
+    assert!(project.revision() > revision);
+    assert!(project.stylesheet(false).contains("margin: 3px"));
+    fs::remove_dir_all(root).unwrap();
+}
+
+/// A module that defined something and defines nothing now moves the revision when it compiles
+/// again: what it declared leaves the session's registries and the token list.
+#[test]
+fn a_module_that_stops_defining_moves_the_revision() {
+    let variable = "import { defineTokens } from \"@kirana-style/core\"\nexport const t = defineTokens(\"t\", { x: { value: \"1px\", variable: true } })\n";
+    let inlined = "import { defineTokens } from \"@kirana-style/core\"\nexport const space = defineTokens(\"space\", { 1: \"1px\" })\n";
+    let frames = "import { keyframes } from \"@kirana-style/core\"\nexport const spin = keyframes({ to: { rotate: \"1turn\" } })\n";
+    let nothing = "import { css } from \"@kirana-style/core\"\nexport const none = 1\n";
+    let (root, project) = temp_project(&[("package.json", "{\"name\":\"app\"}")]);
+    let listed = |project: &Project, name: &str| project.tokens().iter().any(|token| token.file == name);
+    for (name, source, token) in
+        [("variable.ts", variable, true), ("inlined.ts", inlined, true), ("frames.ts", frames, false)]
+    {
+        let path = root.join(name);
+        project.transform(&path, source);
+        assert_eq!(listed(&project, name), token, "{name}");
+        let revision = project.revision();
+        project.transform(&path, nothing);
+        assert!(project.revision() > revision, "{name}");
+        assert!(!listed(&project, name), "{name}");
+        // Declaring nothing again changes nothing.
+        let revision = project.revision();
+        project.transform(&path, nothing);
+        assert_eq!(project.revision(), revision, "{name}");
+    }
+    // Keyframes a module defined when an import evaluated it, which its own first compile, to an
+    // empty record, takes back.
+    fs::write(root.join("spin.ts"), frames).unwrap();
+    let reader = "import { css } from \"@kirana-style/core\"\nimport { spin } from \"./spin\"\nexport const a = css({ animationName: spin })\n";
+    project.transform(&root.join("reader.ts"), reader);
+    let revision = project.revision();
+    project.transform(&root.join("spin.ts"), nothing);
+    assert!(project.revision() > revision);
+    fs::remove_dir_all(root).unwrap();
+}
+
+/// The token groups a module reads are the project check's: a compile that changes them moves the
+/// revision even when the module's record is the same, and the check says so.
+#[test]
+fn a_compile_that_changes_the_groups_in_use_moves_the_revision() {
+    let tokens = "import { defineTokens } from \"@kirana-style/core\"\nexport const theme = defineTokens(\"theme\", { background: { value: \"white\", variable: true } })\n";
+    let alone = "import { css } from \"@kirana-style/core\"\nexport const box = css({ color: \"red\" })\n";
+    let reads = format!(
+        "{alone}import {{ theme }} from \"./tokens\"\nimport {{ theme as other }} from \"./registry/tokens\"\nexport const both = [theme, other]\n"
+    );
+    let (root, project) = temp_project(&[
+        ("package.json", "{\"name\":\"app\"}"),
+        ("tokens.ts", tokens),
+        ("registry/package.json", "{\"name\":\"@workspace/registry\"}"),
+        ("registry/tokens.ts", tokens),
+    ]);
+    let shared = |project: &Project| project.diagnostics().iter().any(|d| d.code == Code::TokenNamespaceShared);
+    let path = root.join("input.ts");
+    // Both token modules evaluated and cached first: later compiles evaluate nothing again.
+    project.transform(&path, &reads);
+    assert!(shared(&project));
+    for (source, expected) in [(alone, false), (reads.as_str(), true)] {
+        let revision = project.revision();
+        project.transform(&path, source);
+        assert!(project.revision() > revision, "{source}");
+        assert_eq!(shared(&project), expected, "{source}");
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
+/// Dense codes follow a module whose record changes after a compile of it that changed none.
+#[test]
+fn dense_codes_follow_a_change_after_a_compile_that_changed_nothing() {
+    let first = "import { css } from \"@kirana-style/core\"\nexport const a = css({ padding: \"1px\" })\n";
+    let second = "import { css } from \"@kirana-style/core\"\nexport const a = css({ margin: \"9px\" })\n";
+    let (root, project) = temp_project(&[("package.json", "{\"name\":\"app\"}")]);
+    project.mark_dense();
+    let a = project.transform(&root.join("a.ts"), first).code.unwrap();
+    project.dense_chunk(&a);
+    project.transform(&root.join("a.ts"), first);
+    project.transform(&root.join("a.ts"), second);
+    let css = project.stylesheet(true);
+    let rule = |css: &str| css.split('}').find(|rule| rule.contains("margin:9px")).unwrap().to_owned();
+    assert_ne!(rule(&project.dense_rename(&css)), rule(&css));
+    fs::remove_dir_all(root).unwrap();
+}

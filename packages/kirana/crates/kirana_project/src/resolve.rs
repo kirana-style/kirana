@@ -112,6 +112,28 @@ pub(crate) struct Exports {
     /// Export → the token groups, as `(package, namespace)`, whose tokens its value carries: the
     /// module's own, or ones it imported.
     pub groups: FxHashMap<String, Vec<(String, String)>>,
+    /// The module as a namespace object (`import * as ns`), built the first time one is imported.
+    pub namespace: std::sync::OnceLock<Value>,
+}
+
+impl Exports {
+    /// The module as a namespace object, its exports sorted by key. Built once, so every module
+    /// importing it holds the same allocation for as long as these exports are cached, and a style
+    /// written out in full that reads `ns.x` is matched to the kept one by address rather than by
+    /// walking the whole namespace.
+    pub(crate) fn namespace(&self) -> Value {
+        self.namespace
+            .get_or_init(|| {
+                let mut entries: Vec<(Key, Value)> = self
+                    .values
+                    .iter()
+                    .map(|(name, value)| (Key::Str(Arc::from(name.as_str())), value.clone()))
+                    .collect();
+                entries.sort_by_cached_key(|(key, _)| format!("{key:?}"));
+                Value::Object(Arc::new(entries))
+            })
+            .clone()
+    }
 }
 
 /// One module's evaluated exports.
@@ -400,6 +422,7 @@ impl<'p> ModuleHost<'p> {
                 sx_forwarding: evaluator.sx_forwarding_exports().into_iter().collect(),
                 loads: evaluator.top_level_loads(),
                 groups: FxHashMap::default(),
+                namespace: std::sync::OnceLock::new(),
             };
             let (_, definitions) = evaluator.finish();
             (exports, definitions)
@@ -514,15 +537,7 @@ impl Host for ModuleHost<'_> {
                 found
             }),
             ImportName::Default => exports.values.get("default").cloned().unwrap_or(Value::Undefined),
-            ImportName::Namespace => {
-                let mut entries: Vec<(Key, Value)> = exports
-                    .values
-                    .iter()
-                    .map(|(name, value)| (Key::Str(Arc::from(name.as_str())), value.clone()))
-                    .collect();
-                entries.sort_by(|a, b| format!("{:?}", a.0).cmp(&format!("{:?}", b.0)));
-                Value::Object(Arc::new(entries))
-            }
+            ImportName::Namespace => exports.namespace(),
         }
     }
 
@@ -613,5 +628,31 @@ fn carries(value: &Value, namespace: &str) -> bool {
         Value::Object(entries) => entries.iter().any(|(_, value)| carries(value, namespace)),
         Value::Array(items) => items.iter().any(|item| carries(item, namespace)),
         _ => false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Every module importing `* as ns` holds the one object, its exports in key order.
+    #[test]
+    fn a_namespace_object_is_built_once_in_key_order() {
+        let exports = Exports {
+            values: [("radius", 2.0), ("default", 3.0), ("space", 1.0)]
+                .into_iter()
+                .map(|(name, value)| (name.to_owned(), Value::Number(value)))
+                .collect(),
+            ..Exports::default()
+        };
+        let object = |value: Value| match value {
+            Value::Object(entries) => Some(entries),
+            _ => None,
+        };
+        assert!(object(Value::Null).is_none());
+        let (first, second) = (object(exports.namespace()).unwrap(), object(exports.namespace()).unwrap());
+        assert!(Arc::ptr_eq(&first, &second));
+        let keys: Vec<String> = first.iter().map(|(key, _)| format!("{key:?}")).collect();
+        assert_eq!(keys, ["Str(\"default\")", "Str(\"radius\")", "Str(\"space\")"]);
     }
 }
