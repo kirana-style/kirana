@@ -16,7 +16,17 @@
       "127.0.0.1"
     ],
     "edit": "app/app.vue",
-    "hot": true
+    "hot": true,
+    "registryTypecheck": {
+      "command": [
+        "nuxt",
+        "typecheck"
+      ],
+      "packages": {
+        "typescript": "^6.0.3",
+        "vue-tsc": "^3.3.13"
+      }
+    }
   },
   "dependencies": {
     "@kirana-style/core": "0.1.0",
