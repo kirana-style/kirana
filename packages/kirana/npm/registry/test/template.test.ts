@@ -1075,6 +1075,9 @@ describe("ui init --template writes a template's commands in the package manager
       const started = await initIn(["--template", archive, "app"], {
         env,
         fails: true,
+        // No registry is named, so a React app's template is checked against the default one's
+        // index: unreachable here, which leaves the check to what follows.
+        fetch: () => Promise.reject(new TypeError("fetch failed")),
       })
       return {
         ...started,
