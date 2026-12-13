@@ -4,7 +4,7 @@
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, RwLock, Weak};
 
 use kirana_evaluator::{Context, Evaluator, Host, ImportName, portable};
 use kirana_ir::{Dep, Key, Value};
@@ -112,27 +112,147 @@ pub(crate) struct Exports {
     /// Export → the token groups, as `(package, namespace)`, whose tokens its value carries: the
     /// module's own, or ones it imported.
     pub groups: FxHashMap<String, Vec<(String, String)>>,
-    /// The module as a namespace object (`import * as ns`), built the first time one is imported.
-    pub namespace: std::sync::OnceLock<Value>,
+    /// The module as a namespace object (`import * as ns`), kept from the first time one is built
+    /// while the modules its `export *` re-exports reach stay the same ([`ModuleHost::namespace`]).
+    pub namespace: RwLock<Option<Arc<Namespace>>>,
 }
 
-impl Exports {
-    /// The module as a namespace object, its exports sorted by key. Built once, so every module
-    /// importing it holds the same allocation for as long as these exports are cached, and a style
-    /// written out in full that reads `ns.x` is matched to the kept one by address rather than by
-    /// walking the whole namespace.
-    pub(crate) fn namespace(&self) -> Value {
-        self.namespace
-            .get_or_init(|| {
-                let mut entries: Vec<(Key, Value)> = self
-                    .values
-                    .iter()
-                    .map(|(name, value)| (Key::Str(Arc::from(name.as_str())), value.clone()))
-                    .collect();
-                entries.sort_by_cached_key(|(key, _)| format!("{key:?}"));
-                Value::Object(Arc::new(entries))
+/// A module's namespace object as built, and what it was built from.
+#[derive(Debug)]
+pub(crate) struct Namespace {
+    /// Its members, sorted by key.
+    entries: Arc<Vec<(Key, Value)>>,
+    /// The token groups its members carry: each module importing it uses them.
+    groups: Vec<(String, String)>,
+    /// What each `export *` met on the way named, in the order the walk met them: a module's exports,
+    /// compared by address (held weakly, which keeps the address from being reused while kept and
+    /// keeps no old exports alive), or none for a module not evaluated ([`Linked::reached`]).
+    reached: Vec<Option<Weak<Exports>>>,
+}
+
+impl Namespace {
+    /// The namespace object: one allocation for as long as the namespace is kept.
+    fn value(&self) -> Value {
+        Value::Object(self.entries.clone())
+    }
+
+    /// Whether it was built from the modules `linked` reaches.
+    fn built_from(&self, linked: &Linked) -> bool {
+        self.reached.len() == linked.reached.len()
+            && self.reached.iter().zip(&linked.reached).all(|(kept, now)| match (kept, now) {
+                (Some(kept), Some(now)) => std::ptr::eq(kept.as_ptr(), Arc::as_ptr(now)),
+                (kept, now) => kept.is_none() && now.is_none(),
             })
-            .clone()
+    }
+}
+
+/// What a name a module exports resolves to (ECMAScript's ResolveExport).
+#[derive(Debug, PartialEq)]
+enum Resolution {
+    /// No module the name could come from has it.
+    Missing,
+    /// The value, and the module ([`Linked::modules`]) that holds it as its own export.
+    Found(usize, Value),
+    /// Two `export *` sources bring the name with different values: a namespace leaves it out.
+    Ambiguous,
+    /// Only a module that is not evaluated may have it: the value every import of that module is.
+    Opaque(Value),
+}
+
+/// Where one `export *` leads: the module it names (an index in [`Linked::modules`]) or, for a module
+/// that is not evaluated (a built-in, an unresolved or external module, one closing an import
+/// cycle), the value every import of it is.
+type Star = Result<usize, Value>;
+
+/// A module and every module its `export *` re-exports reach, linked once: what each name it exports
+/// resolves to, for a named import and a namespace object alike.
+#[derive(Default)]
+struct Linked {
+    /// The module first, then each module a star reaches, once: its exports and where each of its
+    /// `export *` re-exports leads.
+    modules: Vec<(Arc<Exports>, Vec<Star>)>,
+    /// What each star named, in the order the walk met them: the exports of the module, or none.
+    reached: Vec<Option<Arc<Exports>>>,
+    /// Whether every module reached was evaluated whole: a namespace built from one a cycle cut short
+    /// is not kept.
+    whole: bool,
+}
+
+impl Linked {
+    /// What `name` resolves to in module `at`: its own export, else the one value its `export *`
+    /// sources bring under that name. `default` never comes through a star; two stars bringing
+    /// different values make it ambiguous; a module met before on this resolution (a cycle of stars,
+    /// or a second way to one module) adds nothing. A module that is not evaluated is the answer only
+    /// when no evaluated one has the name.
+    fn resolve(&self, at: usize, name: &str, seen: &mut [bool]) -> Resolution {
+        if std::mem::replace(&mut seen[at], true) {
+            return Resolution::Missing;
+        }
+        let (exports, stars) = &self.modules[at];
+        if let Some(value) = exports.values.get(name) {
+            return Resolution::Found(at, value.clone());
+        }
+        if name == "default" {
+            return Resolution::Missing;
+        }
+        let mut resolution = Resolution::Missing;
+        for star in stars {
+            let next = match star {
+                Ok(module) => self.resolve(*module, name, seen),
+                Err(value) => Resolution::Opaque(value.clone()),
+            };
+            resolution = match (resolution, next) {
+                (_, Resolution::Ambiguous) => return Resolution::Ambiguous,
+                (Resolution::Found(_, first), Resolution::Found(_, other)) if first != other => {
+                    return Resolution::Ambiguous;
+                }
+                (found @ Resolution::Found(..), _)
+                | (Resolution::Missing | Resolution::Opaque(_), found @ Resolution::Found(..)) => found,
+                (Resolution::Missing, next) => next,
+                (opaque, _) => opaque,
+            };
+        }
+        resolution
+    }
+
+    /// What `name` resolves to in the module ([`Linked::resolve`]).
+    fn resolve_name(&self, name: &str) -> Resolution {
+        self.resolve(0, name, &mut vec![false; self.modules.len()])
+    }
+
+    /// The module's namespace: each name it or a module its stars reach exports (`default` only its
+    /// own), with the value it resolves to, ambiguous ones left out; sorted by key.
+    fn namespace(&self) -> Namespace {
+        let mut names: Vec<&str> = Vec::new();
+        let mut listed = FxHashSet::default();
+        for (at, (exports, _)) in self.modules.iter().enumerate() {
+            for name in exports.values.keys() {
+                if (at == 0 || name != "default") && listed.insert(name.as_str()) {
+                    names.push(name);
+                }
+            }
+        }
+        let mut groups = BTreeSet::new();
+        let mut seen = vec![false; self.modules.len()];
+        let mut entries: Vec<(Key, Value)> = names
+            .into_iter()
+            .filter_map(|name| {
+                seen.fill(false);
+                match self.resolve(0, name, &mut seen) {
+                    Resolution::Found(at, value) => {
+                        groups.extend(self.modules[at].0.groups.get(name).into_iter().flatten().cloned());
+                        Some((Key::Str(Arc::from(name)), value))
+                    }
+                    _ => None,
+                }
+            })
+            .collect();
+        entries.sort_by_cached_key(|(key, _)| format!("{key:?}"));
+        Namespace {
+            entries: Arc::new(entries),
+            groups: groups.into_iter().collect(),
+            reached: self.reached.iter().map(|exports| exports.as_ref().map(Arc::downgrade)).collect(),
+        }
     }
 }
 
@@ -154,8 +274,6 @@ pub(crate) struct ModuleHost<'p> {
     project: &'p Project,
     stack: Vec<PathBuf>,
     read: RefCell<Vec<(PathBuf, u64)>>,
-    /// `export *` chains being followed, so a cycle of star re-exports ends.
-    stars: RefCell<Vec<PathBuf>>,
     /// The lowest place on `stack` an import cycle closed at while this module was evaluated,
     /// directly or in a module it imported: what was read there was cut short.
     cut: Cell<usize>,
@@ -186,7 +304,6 @@ impl<'p> ModuleHost<'p> {
             project,
             stack,
             read: RefCell::default(),
-            stars: RefCell::default(),
             cut: Cell::new(usize::MAX),
             cycles: RefCell::default(),
             missed: Cell::new(false),
@@ -317,36 +434,126 @@ impl<'p> ModuleHost<'p> {
         paths
     }
 
-    /// Every export of the module at `path`: those of the `export *` sources it re-exports first,
-    /// then its own, which shadow them.
+    /// Every export of the module at `path`, as its namespace object holds them: its own, and those
+    /// its `export *` sources bring.
     pub fn exported(&self, path: &Path) -> Vec<(String, Value)> {
         let Some(exports) = self.exports_of(path) else { return Vec::new() };
-        let mut values = Vec::new();
-        for star in &exports.stars {
-            let Some(source) = self.project.resolved(path, star) else { continue };
-            if self.stars.borrow().contains(&source) {
-                continue;
-            }
-            self.stars.borrow_mut().push(source.clone());
-            values.extend(self.exported(&source));
-            self.stars.borrow_mut().pop();
-        }
-        let mut own: Vec<(String, Value)> =
-            exports.values.iter().map(|(name, value)| (name.clone(), value.clone())).collect();
-        own.sort_by(|a, b| a.0.cmp(&b.0));
-        values.extend(own);
-        values
+        let namespace = self.namespace(path, &exports);
+        namespace
+            .entries
+            .iter()
+            .map(|(key, value)| (key.as_str().unwrap_or_default().to_owned(), value.clone()))
+            .collect()
     }
 
     pub(crate) fn exports_of(&self, path: &Path) -> Option<Arc<Exports>> {
+        self.whole_exports_of(path).map(|(exports, _)| exports)
+    }
+
+    /// [`ModuleHost::exports_of`], and whether they are whole: a cycle cut none of their values short.
+    fn whole_exports_of(&self, path: &Path) -> Option<(Arc<Exports>, bool)> {
         if let Some(exports) = self.exports.borrow().get(&*key(path)) {
-            return Some(exports.clone());
+            return Some((exports.clone(), true));
         }
         let (exports, whole) = self.evaluated_exports(path)?;
         if whole {
             self.exports.borrow_mut().insert(ModulePath::new(path), exports.clone());
         }
-        Some(exports)
+        Some((exports, whole))
+    }
+
+    /// The module `specifier` names from `from`, with its exports and whether they are whole; or,
+    /// for a module that is not evaluated, the value every import of it is.
+    fn module(&self, from: &Path, specifier: &str) -> Result<(PathBuf, Arc<Exports>, bool), Value> {
+        // A Node.js built-in holds no styles, and is not unresolved: it is a runtime value, quietly.
+        if specifier.starts_with("node:") {
+            return Err(Value::unknown("external module"));
+        }
+        // `resolve_file`, not `resolve`: only it finds the importer's tsconfig, so `paths` aliases apply.
+        let Some(path) = self.project.resolved(from, specifier) else {
+            // A module the bundler provides (`externals`) is a runtime value, as a Node.js built-in is,
+            // and no miss: it is never on disk, so the module is reused and no new file is waited for.
+            if self.project.config.externals.iter().any(|prefix| specifier.starts_with(prefix.as_str())) {
+                return Err(Value::unknown("external module"));
+            }
+            self.missed.set(true);
+            // Why the importer's tsconfig could not be read goes with it: its `paths` may be what
+            // was missing.
+            let from = match self.project.unread_tsconfig(from) {
+                Some(reason) => format!("{} ({reason}, so its paths are not read)", self.project.display_name(from)),
+                None => self.project.display_name(from),
+            };
+            return Err(Value::unresolved(specifier, &from));
+        };
+        if let Some(chain) = self.closes_cycle(&path) {
+            return Err(Value::cycle(&chain));
+        }
+        if !self.evaluates(&path) {
+            return Err(Value::unknown("external module"));
+        }
+        let Some((exports, whole)) = self.whole_exports_of(&path) else {
+            return Err(Value::unknown("module could not be evaluated"));
+        };
+        Ok((path, exports, whole))
+    }
+
+    /// The module at `path` and every module its `export *` re-exports reach, each read once; reading
+    /// them makes each a dependency of this module.
+    fn link(&self, path: &Path, exports: &Arc<Exports>) -> Linked {
+        let mut paths = vec![path.to_path_buf()];
+        let mut indices: FxHashMap<PathBuf, usize> = FxHashMap::default();
+        indices.insert(path.to_path_buf(), 0);
+        let mut linked = Linked { modules: vec![(exports.clone(), Vec::new())], whole: true, ..Linked::default() };
+        let mut at = 0;
+        while at < linked.modules.len() {
+            let source = linked.modules[at].0.clone();
+            let mut edges = Vec::with_capacity(source.stars.len());
+            for star in &source.stars {
+                match self.module(&paths[at], star) {
+                    Ok((target, exports, whole)) => {
+                        linked.whole &= whole;
+                        linked.reached.push(Some(exports.clone()));
+                        let index = *indices.entry(target.clone()).or_insert_with(|| {
+                            paths.push(target);
+                            linked.modules.push((exports, Vec::new()));
+                            paths.len() - 1
+                        });
+                        edges.push(Ok(index));
+                    }
+                    Err(value) => {
+                        linked.whole &= value.import_cycle().is_none();
+                        linked.reached.push(None);
+                        edges.push(Err(value));
+                    }
+                }
+            }
+            linked.modules[at].1 = edges;
+            at += 1;
+        }
+        linked
+    }
+
+    /// The module at `path` as a namespace object (`import * as ns`). Kept on its exports while the
+    /// modules its stars reach are the same, so every module importing it holds one allocation, and a
+    /// style written out in full that reads `ns.x` is matched to the kept one by address rather than
+    /// by walking the whole namespace. The token groups its members carry are in use here.
+    fn namespace(&self, path: &Path, exports: &Arc<Exports>) -> Arc<Namespace> {
+        let linked = self.link(path, exports);
+        let kept = exports.namespace.read().expect("not poisoned").clone();
+        let namespace = match kept {
+            Some(kept) if kept.built_from(&linked) => kept,
+            _ => {
+                let built = Arc::new(linked.namespace());
+                // One a cycle cut short is this read's alone. Two threads building at once each keep
+                // theirs, the later one staying: an importer holding the other compares by contents.
+                if linked.whole {
+                    *exports.namespace.write().expect("not poisoned") = Some(built.clone());
+                }
+                built
+            }
+        };
+        self.carried.borrow_mut().extend(namespace.groups.iter().cloned());
+        namespace
     }
 
     /// The module's exports, and whether they are whole: from the project's cache, or evaluated
@@ -422,7 +629,7 @@ impl<'p> ModuleHost<'p> {
                 sx_forwarding: evaluator.sx_forwarding_exports().into_iter().collect(),
                 loads: evaluator.top_level_loads(),
                 groups: FxHashMap::default(),
-                namespace: std::sync::OnceLock::new(),
+                namespace: RwLock::default(),
             };
             let (_, definitions) = evaluator.finish();
             (exports, definitions)
@@ -487,57 +694,36 @@ impl<'p> ModuleHost<'p> {
 
 impl Host for ModuleHost<'_> {
     fn import(&self, from: &Path, specifier: &str, name: &ImportName) -> Value {
-        // A Node.js built-in holds no styles, and is not unresolved: it is a runtime value, quietly.
-        if specifier.starts_with("node:") {
-            return Value::unknown("external module");
-        }
-        // `resolve_file`, not `resolve`: only it finds the importer's tsconfig, so `paths` aliases apply.
-        let Some(path) = self.project.resolved(from, specifier) else {
-            // A module the bundler provides (`externals`) is a runtime value, as a Node.js built-in is,
-            // and no miss: it is never on disk, so the module is reused and no new file is waited for.
-            if self.project.config.externals.iter().any(|prefix| specifier.starts_with(prefix.as_str())) {
-                return Value::unknown("external module");
-            }
-            self.missed.set(true);
-            // Why the importer's tsconfig could not be read goes with it: its `paths` may be what
-            // was missing.
-            let from = match self.project.unread_tsconfig(from) {
-                Some(reason) => format!("{} ({reason}, so its paths are not read)", self.project.display_name(from)),
-                None => self.project.display_name(from),
-            };
-            return Value::unresolved(specifier, &from);
+        let (path, exports) = match self.module(from, specifier) {
+            Ok((path, exports, _)) => (path, exports),
+            Err(value) => return value,
         };
-        if let Some(chain) = self.closes_cycle(&path) {
-            return Value::cycle(&chain);
-        }
-        if !self.evaluates(&path) {
-            return Value::unknown("external module");
-        }
-        let Some(exports) = self.exports_of(&path) else { return Value::unknown("module could not be evaluated") };
-        // The token groups the binding carries are in use here; a name found through `export *` is
-        // noted by the import of it that follows.
+        // The token groups the binding carries are in use here.
         match name {
-            ImportName::Named(name) => self.carry(&exports, name),
-            ImportName::Default => self.carry(&exports, "default"),
-            ImportName::Namespace => exports.values.keys().for_each(|name| self.carry(&exports, name)),
-        }
-        match name {
-            ImportName::Named(name) => exports.values.get(name).cloned().unwrap_or_else(|| {
-                if self.stars.borrow().contains(&path) {
-                    return Value::Undefined;
+            ImportName::Named(name) => match exports.values.get(name) {
+                Some(value) => {
+                    self.carry(&exports, name);
+                    value.clone()
                 }
-                self.stars.borrow_mut().push(path.clone());
-                let found = exports
-                    .stars
-                    .iter()
-                    .map(|star| self.import(&path, star, &ImportName::Named(name.clone())))
-                    .find(|value| *value != Value::Undefined)
-                    .unwrap_or(Value::Undefined);
-                self.stars.borrow_mut().pop();
-                found
-            }),
-            ImportName::Default => exports.values.get("default").cloned().unwrap_or(Value::Undefined),
-            ImportName::Namespace => exports.namespace(),
+                // A name the module does not declare resolves through its `export *` sources, as its
+                // namespace object's member does.
+                None => {
+                    let linked = self.link(&path, &exports);
+                    match linked.resolve_name(name) {
+                        Resolution::Found(at, value) => {
+                            self.carry(&linked.modules[at].0, name);
+                            value
+                        }
+                        Resolution::Opaque(value) => value,
+                        Resolution::Missing | Resolution::Ambiguous => Value::Undefined,
+                    }
+                }
+            },
+            ImportName::Default => {
+                self.carry(&exports, "default");
+                exports.values.get("default").cloned().unwrap_or(Value::Undefined)
+            }
+            ImportName::Namespace => self.namespace(&path, &exports).value(),
         }
     }
 
@@ -635,24 +821,160 @@ fn carries(value: &Value, namespace: &str) -> bool {
 mod tests {
     use super::*;
 
-    /// Every module importing `* as ns` holds the one object, its exports in key order.
-    #[test]
-    fn a_namespace_object_is_built_once_in_key_order() {
-        let exports = Exports {
-            values: [("radius", 2.0), ("default", 3.0), ("space", 1.0)]
-                .into_iter()
-                .map(|(name, value)| (name.to_owned(), Value::Number(value)))
+    fn exports(values: &[(&str, f64)], groups: &[(&str, &str)]) -> Arc<Exports> {
+        Arc::new(Exports {
+            values: values.iter().map(|(name, value)| ((*name).to_owned(), Value::Number(*value))).collect(),
+            groups: groups
+                .iter()
+                .map(|(name, group)| ((*name).to_owned(), vec![("app".to_owned(), (*group).to_owned())]))
                 .collect(),
             ..Exports::default()
+        })
+    }
+
+    /// A barrel and the modules its `export *` re-exports reach, linked by hand: the root stars `a`,
+    /// `b` and `c`; `a` stars `d` (a chain), `b` stars the root back (a cycle), and `c` stars a module
+    /// that is not evaluated, then `e` and `f`, which bring `deeper` with different values.
+    fn barrel() -> Linked {
+        let external = || Err(Value::unknown("external module"));
+        Linked {
+            modules: vec![
+                (exports(&[("own", 1.0), ("default", 0.0)], &[]), vec![Ok(1), Ok(2), Ok(3)]),
+                (
+                    exports(
+                        &[("own", 99.0), ("default", 5.0), ("shared", 10.0), ("clash", 1.0), ("same", 7.0)],
+                        &[("shared", "theme"), ("own", "unused")],
+                    ),
+                    vec![Ok(4)],
+                ),
+                (exports(&[("clash", 2.0), ("same", 7.0)], &[]), vec![Ok(0)]),
+                (exports(&[], &[]), vec![external(), Ok(5), Ok(6)]),
+                (exports(&[("deep", 4.0)], &[]), Vec::new()),
+                (exports(&[("nested", 6.0), ("deeper", 1.0), ("default", 8.0)], &[]), vec![external()]),
+                (exports(&[("deeper", 2.0)], &[]), Vec::new()),
+            ],
+            ..Linked::default()
+        }
+    }
+
+    /// Each name resolves as ECMAScript's ResolveExport says: an own export over a star's, `default`
+    /// never through a star, a chain followed, a cycle and a second way to one module ending, two
+    /// different values ambiguous however deep, and a module that is not evaluated the answer only
+    /// when no evaluated one has the name.
+    #[test]
+    fn a_name_resolves_as_ecmascript_links_it() {
+        let linked = barrel();
+        let resolve = |at: usize, name: &str| linked.resolve(at, name, &mut [false; 7]);
+        let found = |at: usize, value: f64| Resolution::Found(at, Value::Number(value));
+        let external = Resolution::Opaque(Value::unknown("external module"));
+        assert_eq!(resolve(0, "own"), found(0, 1.0));
+        assert_eq!(resolve(0, "default"), found(0, 0.0));
+        assert_eq!(resolve(3, "default"), Resolution::Missing);
+        assert_eq!(resolve(0, "shared"), found(1, 10.0));
+        assert_eq!(resolve(0, "deep"), found(4, 4.0));
+        assert_eq!(resolve(0, "same"), found(1, 7.0));
+        assert_eq!(resolve(0, "clash"), Resolution::Ambiguous);
+        assert_eq!(resolve(0, "deeper"), Resolution::Ambiguous);
+        assert_eq!(resolve(0, "nested"), found(5, 6.0));
+        assert_eq!(resolve(0, "nothing"), external);
+        assert_eq!(resolve(2, "nothing"), external);
+        assert_eq!(resolve(4, "nothing"), Resolution::Missing);
+    }
+
+    /// The namespace holds every name that resolves, `default` only the module's own, sorted by key,
+    /// with the token groups of its members.
+    #[test]
+    fn a_namespace_holds_what_resolves_in_key_order() {
+        let namespace = barrel().namespace();
+        let names: Vec<(&str, Value)> =
+            namespace.entries.iter().map(|(key, value)| (key.as_str().unwrap(), value.clone())).collect();
+        let number = Value::Number;
+        assert_eq!(
+            names,
+            [
+                ("deep", number(4.0)),
+                ("default", number(0.0)),
+                ("nested", number(6.0)),
+                ("own", number(1.0)),
+                ("same", number(7.0)),
+                ("shared", number(10.0)),
+            ]
+        );
+        assert_eq!(namespace.groups, [("app".to_owned(), "theme".to_owned())]);
+        assert!(matches!(namespace.value(), Value::Object(entries) if Arc::ptr_eq(&entries, &namespace.entries)));
+    }
+
+    /// A kept namespace answers while each star names the same module's exports, or the same module
+    /// that is not evaluated.
+    #[test]
+    fn a_namespace_is_built_from_the_exports_its_stars_reach() {
+        let (first, second) = (exports(&[], &[]), exports(&[], &[]));
+        let reaching = |reached: Vec<Option<Arc<Exports>>>| Linked { reached, ..barrel() };
+        let namespace = reaching(vec![Some(first.clone()), None]).namespace();
+        assert!(namespace.built_from(&reaching(vec![Some(first.clone()), None])));
+        assert!(!namespace.built_from(&reaching(vec![Some(second.clone()), None])));
+        assert!(!namespace.built_from(&reaching(vec![None, None])));
+        assert!(!namespace.built_from(&reaching(vec![Some(first.clone()), Some(second)])));
+        assert!(!namespace.built_from(&reaching(vec![Some(first)])));
+    }
+
+    /// Every module importing `* as t` holds one namespace object while the module and those its
+    /// stars reach keep their exports; one a cycle cut short is not kept; a change in a module a star
+    /// reaches builds it again, the barrel's own exports still cached.
+    #[test]
+    fn every_importer_holds_one_namespace_until_a_starred_module_changes() {
+        let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+        let root = std::env::temp_dir().join(format!("kirana-namespace-{}-{nanos}", std::process::id()));
+        for (name, contents) in [
+            ("package.json", "{\"name\":\"app\"}"),
+            ("app.ts", "export const k = \"1px\"\n"),
+            ("t/index.ts", "export * from \"./colors\"\n"),
+            ("t/colors.ts", "export const red = \"red\"\n"),
+            ("t/cut.ts", "export * from \"./cutting\"\n"),
+            ("t/cutting.ts", "import { k } from \"../app\"\nexport const c = k\n"),
+        ] {
+            std::fs::create_dir_all(root.join(name).parent().unwrap()).unwrap();
+            std::fs::write(root.join(name), contents).unwrap();
+        }
+        let config = format!(r#"{{"root":{:?}}}"#, root.to_string_lossy());
+        let project = Project::new(&config, Arc::new(kirana_shared::OsFs)).unwrap();
+        let app = root.join("app.ts");
+        let import = |stack: &[&str], specifier: &str| {
+            let stack = stack.iter().map(|name| project.resolved(&app, name).unwrap()).collect();
+            ModuleHost::new(&project, stack).import(&app, specifier, &ImportName::Namespace)
         };
-        let object = |value: Value| match value {
-            Value::Object(entries) => Some(entries),
+        let kept = |specifier: &str| {
+            let exports = ModuleHost::new(&project, Vec::new()).exports_of(&project.resolved(&app, specifier).unwrap());
+            exports.unwrap().namespace.read().unwrap().is_some()
+        };
+        let same = |a: &Value, b: &Value| matches!((a, b), (Value::Object(a), Value::Object(b)) if Arc::ptr_eq(a, b));
+        let red = |value: &Value| match value {
+            Value::Object(entries) => {
+                entries.iter().find(|(key, _)| key.as_str() == Some("red")).map(|(_, red)| red.clone())
+            }
             _ => None,
         };
-        assert!(object(Value::Null).is_none());
-        let (first, second) = (object(exports.namespace()).unwrap(), object(exports.namespace()).unwrap());
-        assert!(Arc::ptr_eq(&first, &second));
-        let keys: Vec<String> = first.iter().map(|(key, _)| format!("{key:?}")).collect();
-        assert_eq!(keys, ["Str(\"default\")", "Str(\"radius\")", "Str(\"space\")"]);
+        // Read while `colors.ts` is being evaluated, or while `cutting.ts` reads `app.ts` back: cut short.
+        assert_eq!(red(&import(&["./t/colors"], "./t")), None);
+        assert!(!kept("./t"));
+        import(&["./app"], "./t/cut");
+        assert!(!kept("./t/cut"));
+        // Whole, it is kept, and every importer holds the one object.
+        let first = import(&[], "./t");
+        assert_eq!(red(&first), Some(Value::str("red")));
+        assert!(kept("./t"));
+        assert!(same(&first, &import(&[], "./t")));
+        assert_eq!(red(&Value::Null), None);
+        // `colors.ts` changes: the barrel's exports stay cached, its namespace is built again, once.
+        let index = project.resolved(&app, "./t").unwrap();
+        let barrel = ModuleHost::new(&project, Vec::new()).exports_of(&index).unwrap();
+        std::fs::write(root.join("t/colors.ts"), "export const red = \"blue\"\n").unwrap();
+        project.invalidate(&root.join("t/colors.ts"));
+        assert!(Arc::ptr_eq(&barrel, &ModuleHost::new(&project, Vec::new()).exports_of(&index).unwrap()));
+        let second = import(&[], "./t");
+        assert_eq!(red(&second), Some(Value::str("blue")));
+        assert!(!same(&first, &second));
+        assert!(same(&second, &import(&[], "./t")));
+        std::fs::remove_dir_all(root).unwrap();
     }
 }

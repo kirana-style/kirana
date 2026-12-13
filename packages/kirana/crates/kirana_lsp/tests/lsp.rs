@@ -254,6 +254,34 @@ fn watched_files_invalidate_restart_and_remove() {
     f.notify("workspace/didChangeWatchedFiles", json!({ "changes": [{ "uri": other, "type": 3 }] }));
 }
 
+/// A namespace import holds what `export *` brings, and follows the module it comes from when a
+/// watched file changes.
+#[test]
+fn a_namespace_import_follows_a_starred_module() {
+    let mut f = fixture(json!({}));
+    std::fs::create_dir_all(f.root.join("t")).unwrap();
+    std::fs::write(f.root.join("t/index.ts"), "export * from \"./colors\"\n").unwrap();
+    std::fs::write(f.root.join("t/colors.ts"), "export const red = \"red\"\n").unwrap();
+    let text = "import { css } from \"@kirana-style/core\"\nimport * as t from \"./t\"\nexport const s = css({ color: t.red })\n";
+    std::fs::write(f.root.join("ns.tsx"), text).unwrap();
+    let uri = path_to_uri(&f.root.join("ns.tsx")).as_str().to_owned();
+    f.notify(
+        "textDocument/didOpen",
+        json!({ "textDocument": { "uri": uri, "languageId": "typescriptreact", "version": 1, "text": text } }),
+    );
+    let css = |f: &mut Fixture| {
+        let shown =
+            f.ok("workspace/executeCommand", json!({ "command": "kirana.showCompiledCss", "arguments": [uri] }));
+        shown["content"].as_str().unwrap().to_owned()
+    };
+    assert!(css(&mut f).contains("color: red"), "{}", css(&mut f));
+    std::fs::write(f.root.join("t/colors.ts"), "export const red = \"blue\"\n").unwrap();
+    let colors = path_to_uri(&f.root.join("t/colors.ts")).as_str().to_owned();
+    f.notify("workspace/didChangeWatchedFiles", json!({ "changes": [{ "uri": colors, "type": 2 }] }));
+    let shown = css(&mut f);
+    assert!(shown.contains("color: blue") && !shown.contains("color: red"), "{shown}");
+}
+
 #[test]
 fn hover_explains_styles_properties_conditions_and_tokens() {
     let mut f = fixture(json!({}));

@@ -187,6 +187,19 @@ alias the engine's resolver does not know. A value no style reads (a prop, a cal
 a Vite virtual module's string) is a runtime value anyway and is not reported, nor is an import cycle
 behind it.
 
+A namespace import (`import * as ns`) and a named import resolve a name alike, as ECMAScript links
+modules: the module's own export wins; otherwise the name comes through its `export *` re-exports,
+followed through chains and ending at a cycle, and `default` never does. A name two stars bring with
+different values is ambiguous: the namespace leaves it out and a named import of it is `undefined`.
+Two stars reaching one module, or a name re-exported by name and through a star, bring one value and
+are not ambiguous; two modules declaring equal values under one name, which TypeScript rejects, count
+as one too, since the engine compares values rather than bindings. `export * as ns from` is one own
+export holding that module's namespace. A star whose module is not evaluated (an installed package
+that is not a Kirana package, an unresolved specifier, one closing a cycle) adds no name to a
+namespace; a named import of a name no evaluated module has takes that star's runtime value, and its
+diagnostic. Reading a name through a star makes every module the stars reach a dependency of the
+importer, so an edit there compiles it again.
+
 An entry is reused only when its content hash and every provenance hash still match. Descriptors are
 lowered while the module's AST is alive and stored as owned data, so cached modules do not pin arenas.
 Type-only imports and re-exports (`import type`, `import { type … }`, `export type { … } from`) name
@@ -473,9 +486,9 @@ way, compiles once a session: a later call of the same source is answered by tha
 it is compiled with, in any module. The arguments may read bindings, and members of them with keys
 written out (`color.red[500]`, `space[4]`, `[dark]`): the cache keeps the values those bindings held
 and answers only while they hold the same ones, compared by identity for a module's export or its
-namespace object (`import * as ns`, built once; each is one value for as long as that module's exports
-are cached) and by contents otherwise. Each binding is read either
-way, so a module answered from the cache still depends on the module it imports from. What a style
+namespace object (`import * as ns`, built once; each is one value for as long as that module's exports,
+and those of every module its `export *` re-exports reach, stay cached) and by contents otherwise.
+Each binding is read either way, so a module answered from the cache still depends on the module it imports from. What a style
 compiles to holds no source position, so it is the same in any module that reads the same values; the
 cache starts over past 16,384 styles, since an editor compiles every keystroke of one it types. A call
 that reports a diagnostic, reads a binding known only at runtime, or names a token or rule by its

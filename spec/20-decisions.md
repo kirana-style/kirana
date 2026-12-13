@@ -67,6 +67,11 @@ reopened by a named experiment).
   any module and imported with any import form (named, namespace, default re-export, barrel).
 - **Rationale:** StyleX's `.stylex.ts` and named-import rules caused recurring build failures in this
   repo; a project-wide resolver removes the need for them.
+- **Amended (2026-12-13):** a namespace import holds what ECMAScript's module namespace holds: the
+  module's own exports and every name its `export *` re-exports bring, followed through chains and
+  cycles, and a named import of a name resolves the same way. It held the module's own exports only,
+  so `ns.x` for an `x` a barrel re-exported with `export *` was `undefined` and its declaration was
+  dropped without a word.
 - **Elaborated in:** [06-authoring-api](./06-authoring-api.md), [10-compiler-architecture](./10-compiler-architecture.md).
 
 ### D-007 — Types come from source, never from code generation
