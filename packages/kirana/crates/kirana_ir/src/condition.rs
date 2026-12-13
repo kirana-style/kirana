@@ -20,6 +20,19 @@ pub enum RelationKind {
     Before,
 }
 
+impl RelationKind {
+    /// Canonical text, part of a relation condition's: written here rather than derived from the
+    /// variant's name, since class names hash it and a module that keeps a read writes it.
+    pub fn canonical(self) -> &'static str {
+        match self {
+            RelationKind::Within => "Within",
+            RelationKind::Parent => "Parent",
+            RelationKind::After => "After",
+            RelationKind::Before => "Before",
+        }
+    }
+}
+
 /// One condition under which a declaration applies.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Condition {
@@ -94,7 +107,9 @@ impl Condition {
             Condition::Container { name: Some(name), query } => write!(out, "@container {name} {query}"),
             Condition::Container { name: None, query } => write!(out, "@container {query}"),
             Condition::Supports(query) => write!(out, "@supports {query}"),
-            Condition::Relation { marker, kind, state } => write!(out, "relation {kind:?} .{marker}{state}"),
+            Condition::Relation { marker, kind, state } => {
+                write!(out, "relation {} .{marker}{state}", kind.canonical())
+            }
         };
     }
 

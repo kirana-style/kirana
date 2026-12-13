@@ -405,3 +405,19 @@ fn how_an_entry_was_written_is_not_its_identity() {
     let state = RandomState::new();
     assert_eq!(state.hash_one(&plain), state.hash_one(&written));
 }
+
+/// A target's text is the relative selector it styles from the element: what a `select.*` value
+/// kept at runtime is, so it holds no Rust formatting and tells a child from a descendant.
+#[test]
+fn a_target_is_written_as_its_relative_selector() {
+    let contextual = |child: bool, pseudo_element: Option<&str>| Target::Contextual {
+        child,
+        selector: "[data-slot=\"icon\"]:hover".into(),
+        pseudo_element: pseudo_element.map(str::to_owned),
+    };
+    assert_eq!(Target::Element.canonical(), "");
+    assert_eq!(Target::PseudoElement("::after".into()).canonical(), "::after");
+    assert_eq!(contextual(false, None).canonical(), "[data-slot=\"icon\"]:hover");
+    assert_eq!(contextual(true, None).canonical(), "> [data-slot=\"icon\"]:hover");
+    assert_eq!(contextual(true, Some("::before")).canonical(), "> [data-slot=\"icon\"]:hover::before");
+}

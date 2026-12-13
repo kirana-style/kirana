@@ -27,6 +27,20 @@ impl Target {
     pub fn is_contextual(&self) -> bool {
         matches!(self, Target::Contextual { .. })
     }
+
+    /// Canonical text: what is styled, as a relative selector from the element carrying the style.
+    /// Empty for the element itself, `::after` for a pseudo-element, `svg` for a descendant and
+    /// `> svg` for a child, with a pseudo-element after the selector. A `select.*` value kept at
+    /// runtime is this text, which `export` and the editor show as well.
+    pub fn canonical(&self) -> String {
+        match self {
+            Target::Element => String::new(),
+            Target::PseudoElement(name) => name.clone(),
+            Target::Contextual { child, selector, pseudo_element } => {
+                format!("{}{selector}{}", if *child { "> " } else { "" }, pseudo_element.as_deref().unwrap_or(""))
+            }
+        }
+    }
 }
 
 /// A longhand property (or a flagged unsplittable shorthand).

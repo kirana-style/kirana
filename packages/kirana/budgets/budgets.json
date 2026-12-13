@@ -1045,6 +1045,18 @@
           "brotli": 102
         }
       },
+      "select-runtime-value": {
+        "css": {
+          "raw": 429,
+          "gzip": 278,
+          "brotli": 240
+        },
+        "js": {
+          "raw": 1191,
+          "gzip": 672,
+          "brotli": 548
+        }
+      },
       "select-state-on-parent": {
         "css": {
           "raw": 715,
@@ -1438,9 +1450,9 @@
           "brotli": 14615
         },
         "js": {
-          "raw": 194515,
-          "gzip": 38985,
-          "brotli": 31229
+          "raw": 194450,
+          "gzip": 38947,
+          "brotli": 31230
         },
         "dense": {
           "css": {
@@ -1449,9 +1461,9 @@
             "brotli": 11316
           },
           "js": {
-            "raw": 175340,
-            "gzip": 34136,
-            "brotli": 27748
+            "raw": 175275,
+            "gzip": 34096,
+            "brotli": 27746
           }
         }
       },
