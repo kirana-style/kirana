@@ -120,28 +120,61 @@ const NUXT_CONFIGS = [
 const literal = (text: string) => text.replace(/[\\^$.*+?()[\]{}|/-]/g, "\\$&")
 
 /**
+ * Node's types, which the alias's `fileURLToPath` from `node:url` needs: Nuxt type-checks its
+ * configuration under `.nuxt/tsconfig.node.json`, whose `types` is empty, and neither Nuxt nor its
+ * starter brings them.
+ */
+const NODE_TYPES = "@types/node"
+
+/** The fields of a `package.json` that list packages. */
+const DEPENDENCY_FIELDS = [
+  "dependencies",
+  "devDependencies",
+  "optionalDependencies",
+  "peerDependencies",
+]
+
+/**
+ * Whether `name` resolves from the project at `root`, a package of a workspace: listed in its
+ * `package.json` or in the workspace's root's, whose packages every package of the workspace
+ * resolves.
+ */
+function provides(root: string, name: string): boolean {
+  return [root, workspaceRootOf(root)!].some((directory) => {
+    const json = readPackage(directory) as Record<
+      string,
+      Record<string, string> | undefined
+    >
+    return DEPENDENCY_FIELDS.some((field) => name in (json[field] ?? {}))
+  })
+}
+
+/**
  * `alias` maps the package to its source in a Nuxt app's configuration: `nuxt prepare` puts
  * every alias in the tsconfigs it writes into `.nuxt`, and Nuxt gives them to Vite, where a `paths`
  * entry written into `.nuxt` is gone at the next `nuxt prepare`. An alias of that name already there
- * (a template's) is left as it is; false where the app is not Nuxt's.
+ * (a template's) is left as it is; false where the app is not Nuxt's. The alias imports `node:url`,
+ * so the project gets Node's types for development (`development`) where nothing provides them.
  */
 function nuxtAlias(
   files: PlannedFiles,
   name: string,
   source: string,
   report: string[],
-  manual: string[]
+  manual: string[],
+  development: string[]
 ): boolean {
   const config = NUXT_CONFIGS.find((file) => files.read(file) !== undefined)
   if (config === undefined) return false
   const text = files.read(config)!
   if (new RegExp(`["']${literal(name)}["']\\s*:`).test(text)) return true
   const entry = `"${name}": fileURLToPath(new URL("${source}", import.meta.url))`
+  const typed = provides(files.root, NODE_TYPES)
   const alias = /\balias\s*:\s*\{/
   const nuxt = /defineNuxtConfig\(\s*\{/
   if (!alias.test(text) && !nuxt.test(text)) {
     manual.push(
-      `${config}: add alias: { ${entry} }, with import { fileURLToPath } from "node:url", so Nuxt maps the package in the tsconfigs it writes`
+      `${config}: add alias: { ${entry} }, with import { fileURLToPath } from "node:url", so Nuxt maps the package in the tsconfigs it writes${typed ? "" : `, and ${NODE_TYPES} to devDependencies, whose types nuxt typecheck needs for node:url`}`
     )
     return true
   }
@@ -157,6 +190,7 @@ function nuxtAlias(
   report.push(
     `${config}: alias "${name}": ${source}, which nuxt prepare writes into .nuxt's tsconfigs`
   )
+  if (!typed) development.push(NODE_TYPES)
   return true
 }
 
@@ -164,7 +198,7 @@ function nuxtAlias(
  * `pattern` mapped to `target` in the project's tsconfig, unless `alias` resolves already; true when
  * it was added. A package without a tsconfig gets one with the app's JSX options (`app`), so that
  * Vite, TypeScript and Kirana resolve the package's own imports; an app without one is told what to
- * add.
+ * add. What the mapping needs installed for development is pushed to `development`.
  */
 function mapAlias(
   files: PlannedFiles,
@@ -173,6 +207,7 @@ function mapAlias(
   target: string,
   report: string[],
   manual: string[],
+  development: string[],
   app?: PlannedFiles
 ): boolean {
   try {
@@ -184,7 +219,16 @@ function mapAlias(
   const entry = `"${pattern}": ["${target}"]`
   // Where the framework writes its tsconfigs itself: Nuxt's alias, else a step by hand.
   const name = pattern.slice(0, -"/*".length)
-  if (nuxtAlias(files, name, target.slice(0, -"/*".length), report, manual))
+  if (
+    nuxtAlias(
+      files,
+      name,
+      target.slice(0, -"/*".length),
+      report,
+      manual,
+      development
+    )
+  )
     return false
   const generated = generatedPaths(files)
   if (generated !== undefined) {
@@ -278,6 +322,7 @@ export function vitePaths(
 /**
  * The aliases of the package `files` holds, resolved in it and in the app: its name's `/*` mapped to
  * its `src` in its own tsconfig and, from the app, in the app's, with Vite told to read them there.
+ * Returns what the app's aliases need installed for development.
  */
 export function prepareWorkspace(
   files: PlannedFiles,
@@ -287,14 +332,18 @@ export function prepareWorkspace(
   manual: string[],
   appReport: string[],
   appManual: string[]
-): void {
+): string[] {
   const { name } = readPackage(files.root) as { name: string }
   const pattern = `${name}/*`
   const alias = settings.aliases.ui!
-  mapAlias(files, alias, pattern, "./src/*", report, manual, app)
+  // The package's own needs none: a package whose own Nuxt configuration would take its alias (a
+  // layer) has no `paths` for the items still, which stops `init` before anything installs.
+  mapAlias(files, alias, pattern, "./src/*", report, manual, [], app)
   const source = `${relative(app.root, files.root)}/src/*`
-  if (mapAlias(app, alias, pattern, source, appReport, appManual))
+  const development: string[] = []
+  if (mapAlias(app, alias, pattern, source, appReport, appManual, development))
     vitePaths(app, appReport, appManual)
+  return development
 }
 
 /** What a workspace's lines say first: where the components install, from the working directory. */

@@ -450,7 +450,12 @@ attributes. A tsconfig a framework writes again (under `.nuxt`,
 the next `nuxt prepare` or `svelte-kit sync`: a Nuxt app MUST get the package as `alias` in its
 `nuxt.config.*` instead (`"<name>": fileURLToPath(new URL("<path>/src", import.meta.url))`, with the
 import), which Nuxt writes into `.nuxt`'s tsconfigs and gives Vite, an alias of that name already
-there left as it is; elsewhere the step MUST be reported by hand, naming the generated file. A stylesheet listed in a configuration the framework resolves itself (Nuxt's `css`) is
+there left as it is. Nuxt type-checks that configuration with no `types`, and neither Nuxt nor its
+starter brings Node's, so where `init` writes the alias and neither the app's `package.json` nor the
+workspace root's lists `@types/node` in any dependency field, the app MUST get it for development
+with its other packages, by name alone as Next.js's `@types/node` is, and a step by hand that gives
+the alias MUST name it beside the import. Outside Nuxt, the step MUST be reported by hand, naming
+the generated file. A stylesheet listed in a configuration the framework resolves itself (Nuxt's `css`) is
 named from the app's root, `~~/` and the path to the package's file, not by the alias: Nuxt resolves
 the list without it, and imports each entry from `.nuxt/`, where a relative path does not reach. Where either tsconfig's `include` takes scripts only, the framework's `.svelte` or
 `.vue` files are added to it, as a single app's are, since Vite resolves the aliases in no file it

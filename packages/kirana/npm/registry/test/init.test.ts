@@ -2850,8 +2850,14 @@ describe("ui init --workspace maps the package where the framework writes its ts
   const PREPARED = JSON.stringify({
     compilerOptions: { paths: { "~/*": ["../app/*"], "@/*": ["../app/*"] } },
   })
-  /** A Nuxt app in the workspace, `.nuxt` written by its install; `config` its nuxt.config.ts. */
-  function nuxtApp(config = NUXT_CONFIG) {
+  /**
+   * A Nuxt app in the workspace, `.nuxt` written by its install; `config` its nuxt.config.ts,
+   * `development` more of its development packages.
+   */
+  function nuxtApp(
+    config = NUXT_CONFIG,
+    development: Record<string, string> = {}
+  ) {
     const none = Object.fromEntries(
       Object.keys(viteFiles()).map((name) => [name, undefined])
     )
@@ -2860,7 +2866,7 @@ describe("ui init --workspace maps the package where the framework writes its ts
       "package.json": JSON.stringify({
         type: "module",
         dependencies: { nuxt: "^4.5.0", vue: "^3.5.0" },
-        devDependencies: { "@kirana-style/vite": "0.4.0" },
+        devDependencies: { "@kirana-style/vite": "0.4.0", ...development },
       }),
       "nuxt.config.ts": config,
       "tsconfig.json": NUXT_REFERENCES,
@@ -2870,14 +2876,20 @@ describe("ui init --workspace maps the package where the framework writes its ts
   }
   const run = (app: string) =>
     init(app, "--workspace", "packages/ui", "--registry", ACME)
+  /** The install that brings Node's types, which the alias's `node:url` needs. */
+  const NODE_TYPES = "npm install -D @types/node"
 
   it("writes Nuxt's alias, which nuxt prepare puts in .nuxt's tsconfigs, and leaves .nuxt as it is", async () => {
     const app = nuxtApp()
-    const { code, text } = await run(app)
+    const { code, text, commands } = await run(app)
     expect(code).toBe(0)
     expect(text).toContain(
       'setup: app: nuxt.config.ts: alias "@workspace/ui": ../../packages/ui/src, which nuxt prepare writes into .nuxt\'s tsconfigs\n'
     )
+    // Nuxt type-checks its configuration with no types, and neither Nuxt nor its starter brings
+    // Node's: the app gets them for the import of node:url, as any other package.
+    expect(text).toContain(`packages: app: ${NODE_TYPES}\n`)
+    expect(commands.at(-1)).toBe(NODE_TYPES)
     expect(text).not.toContain(".nuxt/tsconfig.app.json: paths")
     expect(text).not.toContain("by hand")
     const config = read(app, "nuxt.config.ts")
@@ -2896,7 +2908,9 @@ describe("ui init --workspace maps the package where the framework writes its ts
       'defineNuxtConfig({\n  alias: {\n    "@workspace/ui": new URL("../../packages/ui/src", import.meta.url).pathname,\n  },\n'
     )
     const kept = nuxtApp(mapped)
-    expect((await run(kept)).text).not.toContain("nuxt.config.ts: alias")
+    const left = await run(kept)
+    expect(left.text).not.toContain("nuxt.config.ts: alias")
+    expect(left.commands).not.toContain(NODE_TYPES)
     expect(read(kept, "nuxt.config.ts")).toContain(
       'new URL("../../packages/ui/src", import.meta.url).pathname'
     )
@@ -2915,15 +2929,45 @@ describe("ui init --workspace maps the package where the framework writes its ts
     expect(joined.match(/import \{ fileURLToPath \}/g)).toHaveLength(1)
   })
 
-  it("says where to write the alias in a configuration it cannot edit", async () => {
-    const app = nuxtApp(
+  it("brings Node's types only where neither the app nor the workspace's root lists them", async () => {
+    // In any field of the app's package.json.
+    const listed = nuxtApp(NUXT_CONFIG, { "@types/node": "^24.0.0" })
+    const own = await run(listed)
+    expect(own.code).toBe(0)
+    expect(read(listed, "nuxt.config.ts")).toContain("fileURLToPath(new URL(")
+    expect(own.commands).not.toContain(NODE_TYPES)
+    // The workspace's root's, which every package of the workspace resolves.
+    const rooted = nuxtApp()
+    writeFileSync(
+      path.join(rooted, "../../package.json"),
+      JSON.stringify({
+        private: true,
+        workspaces: ["apps/*", "packages/*"],
+        devDependencies: { "@types/node": "^24.0.0" },
+      })
+    )
+    const hoisted = await run(rooted)
+    expect(hoisted.code).toBe(0)
+    expect(read(rooted, "nuxt.config.ts")).toContain("fileURLToPath(new URL(")
+    expect(hoisted.commands).not.toContain(NODE_TYPES)
+  })
+
+  it("says where to write the alias in a configuration it cannot edit, with Node's types", async () => {
+    const config =
       "const config = { css: [] }\n\nexport default defineNuxtConfig(config)\n"
-    )
-    const { text } = await run(app)
+    const app = nuxtApp(config)
+    const { text, commands } = await run(app)
+    const line =
+      'by hand: app: nuxt.config.ts: add alias: { "@workspace/ui": fileURLToPath(new URL("../../packages/ui/src", import.meta.url)) }, with import { fileURLToPath } from "node:url", so Nuxt maps the package in the tsconfigs it writes'
     expect(text).toContain(
-      'by hand: app: nuxt.config.ts: add alias: { "@workspace/ui": fileURLToPath(new URL("../../packages/ui/src", import.meta.url)) }, with import { fileURLToPath } from "node:url", so Nuxt maps the package in the tsconfigs it writes\n'
+      `${line}, and @types/node to devDependencies, whose types nuxt typecheck needs for node:url\n`
     )
+    // The step is by hand: so is the package it needs.
+    expect(commands).not.toContain(NODE_TYPES)
     expect(read(app, ".nuxt/tsconfig.app.json")).toBe(PREPARED)
+    // An app that lists them is told the alias alone.
+    const typed = nuxtApp(config, { "@types/node": "^24.0.0" })
+    expect((await run(typed)).text).toContain(`${line}\n`)
   })
 
   it("never writes into a tsconfig a framework generates, and says where the mapping goes", async () => {
