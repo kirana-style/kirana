@@ -159,6 +159,9 @@ fn normal_form_sorts_and_deduplicates() {
     assert!(!Condition::Supports("(a)".into()).is_selector());
     let relation = Condition::Relation { marker: "krA".into(), kind: RelationKind::After, state: ":checked".into() };
     assert_eq!(relation.canonical(), "relation After .krA:checked");
+    // Class names hash the kind's text, so it is spelt out rather than taken from the variant.
+    let kinds = [RelationKind::Within, RelationKind::Parent, RelationKind::After, RelationKind::Before];
+    assert_eq!(kinds.map(RelationKind::canonical), ["Within", "Parent", "After", "Before"]);
     assert_eq!(relation.class(), ConditionClass::Relation);
     assert_eq!(Condition::Container { name: Some("c".into()), query: "(x)".into() }.canonical(), "@container c (x)");
     assert_eq!(Condition::Container { name: None, query: "(x)".into() }.canonical(), "@container (x)");

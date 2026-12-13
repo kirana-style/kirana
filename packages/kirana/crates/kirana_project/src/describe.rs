@@ -62,11 +62,5 @@ pub(crate) fn relation_names(state: &crate::State) -> BTreeMap<String, String> {
 /// What an entry styles other than the element itself: `::after`, `> svg` for a child,
 /// `svg` for a descendant, with a pseudo-element after it.
 pub(crate) fn target(target: &Target) -> Option<String> {
-    match target {
-        Target::Element => None,
-        Target::PseudoElement(name) => Some(name.clone()),
-        Target::Contextual { child, selector, pseudo_element } => {
-            Some(format!("{}{selector}{}", if *child { "> " } else { "" }, pseudo_element.as_deref().unwrap_or("")))
-        }
-    }
+    (*target != Target::Element).then(|| target.canonical())
 }

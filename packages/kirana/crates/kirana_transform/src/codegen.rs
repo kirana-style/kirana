@@ -156,7 +156,8 @@ impl Code {
                 let text = conditions.iter().map(kirana_ir::Condition::canonical).collect::<Vec<_>>().join(" & ");
                 self.string(&text);
             }
-            Value::Select(target) => self.string(&format!("{target:?}")),
+            // A target is its selector, as a condition is its text: `svg`, or `> svg` for a child.
+            Value::Select(target) => self.string(&target.canonical()),
             Value::Relation(relation) => {
                 self.text("{\"name\": ");
                 self.string(&relation.name);
@@ -248,5 +249,38 @@ impl Code {
         self.text("], \"d\": ");
         self.selections(&recipe.defaults);
         self.text("})");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use kirana_ir::{Names, Target, Value};
+
+    use super::Code;
+    use crate::Piece;
+
+    fn written(names: &Names, value: &Value) -> Vec<Piece> {
+        let mut code = Code::default();
+        assert!(code.value(names, value));
+        code.pieces
+    }
+
+    /// A `select.*` value left in the code is the selector it targets, as a condition is its text,
+    /// and a dense build leaves it alone: its classes are another library's, not the compiler's.
+    #[test]
+    fn a_select_target_is_written_as_its_selector() {
+        let target = |child| {
+            Value::Select(Arc::new(Target::Contextual {
+                child,
+                selector: "svg[data-icon=\"x\"]".into(),
+                pseudo_element: None,
+            }))
+        };
+        for names in [Names::default(), Names { prefix: "k".into(), mark: true }] {
+            assert_eq!(written(&names, &target(false)), [Piece::Text(r#""svg[data-icon=\"x\"]""#.into())]);
+            assert_eq!(written(&names, &target(true)), [Piece::Text(r#""> svg[data-icon=\"x\"]""#.into())]);
+        }
     }
 }

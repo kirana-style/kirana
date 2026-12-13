@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use kirana_diagnostics::Span;
-use kirana_ir::{Atom, Condition, ConditionSet, Dep, Op, RelationKind, Target, TokenValue};
+use kirana_ir::{Atom, Condition, ConditionSet, Dep, Op, RelationKind, TokenValue};
 use serde::Serialize;
 
 use crate::{Project, State};
@@ -335,13 +335,7 @@ pub(crate) fn site_atom(atom: &Atom, rank: u32, relations: &BTreeMap<&str, &str>
         property: atom.key.property.name.to_string(),
         value: kirana_ir::readable_value(&atom.value.css),
         conditions: readable(&atom.key.conditions, relations),
-        target: match &atom.key.target {
-            Target::Element => String::new(),
-            Target::PseudoElement(name) => name.clone(),
-            Target::Contextual { child, selector, pseudo_element } => {
-                format!("{}{selector}{}", if *child { "> " } else { "" }, pseudo_element.as_deref().unwrap_or(""))
-            }
-        },
+        target: atom.key.target.canonical(),
         class: atom.class.clone(),
         layer: if atom.key.target.is_contextual() { "kirana.contextual" } else { "kirana.atoms" },
         rule,

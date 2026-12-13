@@ -90,8 +90,10 @@ identifier character), a call of a relation's read (`.within(`, `.parent(`, `.af
 member named `anchor` (`.anchor` before no identifier character). No match: the module is returned
 unchanged with no parse.
 
-A module that only uses imported style values needs no rewrite. Compiled handles, tokens and relations are
-ordinary strings and objects at runtime, so such a module runs correctly untouched; inlining them across
+A module that only uses imported style values needs no rewrite. Compiled handles, tokens, conditions,
+`select` targets and relations are ordinary strings and objects at runtime (a condition is its canonical
+text, a target the selector it styles from the element: `svg` for `select.descendant("svg")`, `> svg` for
+`select.child("svg")`), so such a module runs correctly untouched; inlining them across
 modules would be an optimization, never a requirement. Imported modules are still parsed on demand when an
 importer that did pass the prefilter needs their exports evaluated (KRN-CMP-004). A false positive costs one
 parse; a false negative is impossible because every site that must be rewritten contains `sx`, an import
