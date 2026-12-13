@@ -7,12 +7,14 @@ export type Tier = {
   name: string
   kind: "Recurring" | "One-time" | "Custom"
   audience: "individual" | "organisation"
-  /** US dollars per `period` for recurring tiers; `null` means the sponsor sets it. */
+  /** US dollars a month for recurring tiers; `null` means the sponsor sets it. */
   amount: number | null
-  /** What `amount` is per; monthly unless it says otherwise. */
-  period?: "month" | "year"
+  /** US dollars for a year paid at once, by invoice, where that is less than twelve months. */
+  yearly?: number
   text: string
   benefits: string[]
+  /** What the project and the sponsor can do together, beyond what the tier gives. */
+  together?: string[]
   featured?: boolean
 }
 
@@ -44,21 +46,28 @@ export const TIERS: Tier[] = [
     kind: "One-time",
     audience: "individual",
     amount: null,
-    text: "Any amount, once, on any channel below.",
+    text: "Any amount, once, by card.",
     benefits: ["Your name on this page, if you want it"],
   },
   {
     name: "Platinum sponsor",
     kind: "Recurring",
     audience: "organisation",
-    amount: 100_000,
-    period: "year",
+    // By the month it is the largest tier GitHub Sponsors takes; the year, by invoice, costs less.
+    amount: 12_000,
+    yearly: 100_000,
     text: "For a company whose products are built on Kirana, and that wants it to outlast any one maintainer.",
     benefits: [
       "The first and largest logo on the homepage, beside every docs page, on this page and in the README",
       "Named in every release note",
       "A quarterly call with the maintainers about the roadmap: you are heard, and decisions stay public",
       "Help moving one of your codebases onto Kirana, scoped together",
+    ],
+    together: [
+      "Announce the sponsorship together, in your words and ours",
+      "Write up your move to Kirana for the blog and the showcase: what changed, and what its checks found",
+      "A working session with your engineers on your design system's tokens and patterns",
+      "Pre-release builds to run in your CI, so what would break for you is found before a release",
     ],
   },
   {
@@ -135,10 +144,6 @@ export const TERMS: Terms = {
       title: "Agreed work",
       text: "Partner: the scope, schedule and invoice you agree in writing.",
     },
-    {
-      title: "A public ledger",
-      text: "Where the channel keeps one. Open Collective publishes every contribution and expense.",
-    },
   ],
   excludes: [
     {
@@ -177,11 +182,18 @@ export type Channel = {
   text: string
   /** Set once the account exists. */
   url?: string
+  /** What its button says: "Open" unless it says otherwise. */
+  action?: string
 }
+
+/** Where a company writes to sponsor other than by card. */
+export const SPONSOR_EMAIL = "sponsor@kirana.style"
 
 type ChannelGroup = {
   title: string
   text: string
+  /** The anchor a button elsewhere on the page jumps to. */
+  id?: string
   channels: Channel[]
 }
 
@@ -194,27 +206,18 @@ export const CHANNELS: ChannelGroup[] = [
         name: "GitHub Sponsors",
         text: "No fee on sponsorships from personal accounts.",
       },
-      {
-        name: "Open Collective",
-        text: "Every contribution and expense on a public ledger.",
-      },
-      {
-        name: "Polar",
-        text: "Card payments, with receipts from Polar as the seller.",
-      },
     ],
   },
   {
     title: "For companies",
     text: "When a card is not how your finance team pays.",
+    id: "companies",
     channels: [
       {
-        name: "Open Collective invoice",
-        text: "Pay a US non-profit fiscal host against its invoice.",
-      },
-      {
-        name: "GitHub invoiced billing",
-        text: "Sponsor from your GitHub organisation on its existing invoice.",
+        name: SPONSOR_EMAIL,
+        text: "An invoice, a purchase order or a year paid at once: write, and a maintainer answers.",
+        url: `mailto:${SPONSOR_EMAIL}`,
+        action: "Write",
       },
     ],
   },
@@ -291,17 +294,22 @@ export const FAQ: {
       {
         question: "Which channel should I use?",
         answer:
-          "Whichever is easiest for you. GitHub Sponsors takes no fee from personal accounts; Open Collective publishes every expense; Polar issues receipts as the seller.",
+          "GitHub Sponsors, by card: it takes no fee from personal accounts. A company that pays another way writes to sponsor@kirana.style.",
       },
       {
         question: "My company needs an invoice or a contract.",
         answer:
-          "Sponsor through Open Collective: Open Source Collective, a US non-profit, invoices your company and publishes the payment on the public ledger. GitHub Sponsors can also bill your GitHub organisation on its existing invoice. Partner work is agreed in writing, case by case.",
+          "Write to sponsor@kirana.style with the tier and how your company pays, and a maintainer answers with the invoice route. An organisation GitHub already invoices can sponsor on that invoice. Partner work is agreed in writing, case by case.",
+      },
+      {
+        question: "Is a sponsorship tax-deductible?",
+        answer:
+          "No. Kirana is not a charity, so a sponsorship is not a deductible donation. You get a receipt or an invoice; how to book it is a question for your accountant.",
       },
       {
         question: "Can I sponsor anonymously?",
         answer:
-          "Yes. GitHub Sponsors lets you sponsor privately and Open Collective lets you contribute as incognito; nothing is listed here without your say.",
+          "Yes. GitHub Sponsors lets you sponsor privately, and nothing is listed here without your say.",
       },
     ],
   },
