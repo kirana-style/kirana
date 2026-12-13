@@ -1,11 +1,14 @@
 //! Code actions (KRN-DX-007): quick fixes for the diagnostics that name their fix (a unit for a
 //! unitless length, the name a misspelt one meant), "Show compiled CSS", "Explain precedence", and
 //! "Convert Tailwind classes to `css()`" through the migration engine (`kirana-style migrate
-//! tailwind`, D-058).
+//! tailwind`, D-058). A quick fix is read from the server's own diagnostic for the document's current
+//! text, never from the `data` a client sends back, so a client that drops or rebuilds it gets the
+//! same fixes as one that echoes it.
 
 use std::collections::BTreeSet;
 use std::path::Path;
 
+use kirana_diagnostics::{Code, Diagnostic};
 use kirana_migrate::environment::ProjectEnvironment;
 use kirana_migrate::tailwind::{Options, ProjectMap};
 use kirana_project::SCRIPT_EXTENSIONS;
@@ -38,8 +41,11 @@ pub(crate) fn code_actions(server: &Server, params: &Value) -> Result<Value, Str
     let uri = path_to_uri(&path);
     let mut out = Vec::new();
     let script = path.extension().is_some_and(|extension| SCRIPT_EXTENSIONS.iter().any(|known| extension == *known));
+    // Diagnostics are published for open documents only, and an open document's own are those of
+    // its current text; the project-wide ones name no fix.
+    let own = if server.documents.contains_key(&path) { server.own_diagnostics(&path) } else { &[] };
     for diagnostic in params.pointer("/context/diagnostics").and_then(Value::as_array).into_iter().flatten() {
-        out.extend(quick_fixes(&text, &index, diagnostic, &uri, script));
+        out.extend(quick_fixes(&text, &index, own, diagnostic, &uri, script));
     }
     // Their result is a document only a client that shows command results opens.
     let shown = server.options.command_results;
@@ -76,35 +82,31 @@ pub(crate) fn code_actions(server: &Server, params: &Value) -> Result<Value, Str
 fn quick_fixes(
     text: &str,
     index: &LineIndex<'_>,
+    own: &[Diagnostic],
     diagnostic: &Value,
     uri: &lsp_types::Uri,
     script: bool,
 ) -> Vec<Value> {
-    let Some(range) = diagnostic.get("range").and_then(|range| lsp_types::Range::deserialize(range).ok()) else {
-        return Vec::new();
-    };
-    let (start, end) = (index.offset(range.start), index.offset(range.end));
-    // A range that ends before it starts holds nothing.
-    let Some(written) = text.get(start..end) else { return Vec::new() };
     let mut fixes: Vec<(String, usize, usize, String)> = Vec::new();
-    // `width: 5` → `width: "5px"`.
-    if diagnostic.pointer("/data/code").and_then(Value::as_str) == Some("KRN1203")
-        && let Some(colon) = written.find(':')
-    {
-        let after = &written[colon + 1..];
-        let value = after.trim();
-        let at = start + colon + 1 + (after.len() - after.trim_start().len());
-        if value.parse::<f64>().is_ok() {
-            fixes.push((format!("Write \"{value}px\""), at, at + value.len(), format!("\"{value}px\"")));
+    for meant in meant(index, own, diagnostic) {
+        let (start, end) = (meant.span.start as usize, meant.span.end as usize);
+        // The span is the server's own, for this text.
+        let written = &text[start..end];
+        // `width: 5` → `width: "5px"`.
+        if meant.code == Code::UnitlessLength
+            && let Some(colon) = written.find(':')
+        {
+            let after = &written[colon + 1..];
+            let value = after.trim();
+            let at = start + colon + 1 + (after.len() - after.trim_start().len());
+            if value.parse::<f64>().is_ok() {
+                fixes.push((format!("Write \"{value}px\""), at, at + value.len(), format!("\"{value}px\"")));
+            }
         }
-    }
-    // The message as the compiler wrote it, without the help lines the server appends.
-    let message = diagnostic.get("message").and_then(Value::as_str).unwrap_or_default();
-    let message = message.split("\nhelp: ").next().unwrap_or_default();
-    let helps = diagnostic.pointer("/data/help").and_then(Value::as_array).into_iter().flatten();
-    for name in helps.filter_map(Value::as_str).flat_map(suggestions) {
-        if let Some((at, length, replacement)) = misspelt(text, start, written, message, name, script) {
-            fixes.push((format!("Change to {name}"), start + at, start + at + length, replacement));
+        for name in meant.help.iter().flat_map(|help| suggestions(help)) {
+            if let Some((at, length, replacement)) = misspelt(text, start, written, &meant.message, name, script) {
+                fixes.push((format!("Change to {name}"), start + at, start + at + length, replacement));
+            }
         }
     }
     let preferred = fixes.len() == 1;
@@ -120,6 +122,36 @@ fn quick_fixes(
             })
         })
         .collect()
+}
+
+/// The server's diagnostics a client's diagnostic stands for: those of the document at its exact
+/// range, with its code (`data.code` or `code`, as `KRN1201` or `unknown-property`) when it gives
+/// one, and of them the ones with its message when any has it (a message none has, published for an
+/// earlier text or rewritten by the client, narrows nothing). The client's `data.help` is not read:
+/// the server's own help is for the text as it is now, while a client's may be from an earlier text
+/// or written by hand, and an edit made from it could change the wrong word. A diagnostic the server
+/// does not have for the current text (made up, or published before an edit moved it) stands for
+/// none, and gets no fix.
+fn meant<'d>(index: &LineIndex<'_>, own: &'d [Diagnostic], diagnostic: &Value) -> Vec<&'d Diagnostic> {
+    let Some(range) = diagnostic.get("range").and_then(|range| lsp_types::Range::deserialize(range).ok()) else {
+        return Vec::new();
+    };
+    let (start, end) = (index.offset(range.start), index.offset(range.end));
+    let codes: Vec<&str> = [diagnostic.pointer("/data/code"), diagnostic.get("code")]
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect();
+    let at: Vec<&Diagnostic> = own
+        .iter()
+        .filter(|own| (own.span.start as usize, own.span.end as usize) == (start, end))
+        .filter(|own| codes.iter().all(|code| *code == own.code.code() || *code == own.code.name()))
+        .collect();
+    // The message as the compiler wrote it, without the help lines the server appends.
+    let message = diagnostic.get("message").and_then(Value::as_str).unwrap_or_default();
+    let message = message.split("\nhelp: ").next().unwrap_or_default();
+    let same: Vec<&Diagnostic> = at.iter().copied().filter(|own| own.message == message).collect();
+    if same.is_empty() { at } else { same }
 }
 
 /// The names a help line offers when it reads "did you mean `a`?" or "did you mean `a`, `b`?";
@@ -524,4 +556,27 @@ fn vary(server: &Server, path: &Path, text: &str, offset: usize) -> Vec<Edit> {
             )
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_help_offers_names_only_as_did_you_mean() {
+        assert_eq!(suggestions("did you mean `color`?"), ["color"]);
+        assert_eq!(suggestions("did you mean `flex`, `flux`?"), ["flex", "flux"]);
+        // Another shape, a stray or a missing backtick, an empty name: nothing.
+        assert!(suggestions("write `color` instead").is_empty());
+        assert!(suggestions("did you mean `co`lor`?").is_empty());
+        assert!(suggestions("did you mean `color`, nothing?").is_empty());
+        assert!(suggestions("did you mean ``?").is_empty());
+        assert!(suggestions("did you mean `color").is_empty());
+    }
+
+    #[test]
+    fn a_message_names_a_dotted_path_s_segments() {
+        let words: Vec<&str> = named("`names.colr` is not a CSS property").collect();
+        assert!(words.contains(&"names.colr") && words.contains(&"colr") && words.contains(&"names"), "{words:?}");
+    }
 }
