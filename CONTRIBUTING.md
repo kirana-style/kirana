@@ -59,7 +59,7 @@ downloads it the first time a command needs it. The scripts find cargo in
 ```bash
 vp install       # again whenever bun.lock changes; also installs the git hooks
 vp run dev       # builds the native engine, then serves the docs on :3000
-vp run build     # native engine, then the docs site → apps/docs/dist
+vp run build     # native engine, then the docs site → apps/docs/.cloudflare/output
 ```
 
 The first run compiles the Rust workspace and takes a few minutes; later runs

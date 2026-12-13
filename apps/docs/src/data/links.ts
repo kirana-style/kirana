@@ -6,11 +6,11 @@
 
 /**
  * Kirana's three sites. Each answers at its Cloudflare Worker's address until its custom domain is
- * added (the `routes` its `wrangler.jsonc` keeps commented out), and `live` says which one a link
+ * added (the domain its Worker configuration keeps commented out), and `live` says which one a link
  * should use. Set a site's `live` in the change that adds its domain, and every link on this site
  * follows. No other file writes a site's address: `scripts/check-consistency.ts` refuses a
  * `workers.dev` or `play.`/`ui.kirana.style` address anywhere else, and a docs site whose
- * `wrangler.jsonc` routes its domain while `docs.live` is false.
+ * `cloudflare.config.ts` serves its domain while `docs.live` is false.
  */
 export const SITES = {
   /** This site: the docs, the product pages and the blog. */

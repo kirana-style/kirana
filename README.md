@@ -183,7 +183,7 @@ what must be installed.
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
 | `vp install`              | installs every workspace (Bun) and the git hooks                                                                                               | Vite+                           |
 | `vp run dev`              | builds the native engine, then serves the docs with hot reload (not cached)                                                                    | Rust                            |
-| `vp run build`            | builds the native engine, then the docs into `apps/docs/dist`                                                                                  | Rust                            |
+| `vp run build`            | builds the native engine, then the docs into `apps/docs/.cloudflare/output`                                                                    | Rust                            |
 | `vp run engine`           | builds only the native engine (release)                                                                                                        | Rust                            |
 | `vp check`                | Oxfmt check, Oxlint with the Kirana rules, TypeScript type check, in one pass                                                                  | `vp run engine`                 |
 | `vp check --fix`          | the same, rewriting what the formatter and the fixable rules can                                                                               | `vp run engine`                 |

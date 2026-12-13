@@ -39,8 +39,8 @@
  *   editors       an editor window's hint the formatter moved onto a line of its own
  *   groups        a package in no group of `/ecosystem`'s cards, or in two
  *   addresses     a site's address written outside `src/data/links.ts` (a `workers.dev` one, or
- *                 `play.`/`ui.kirana.style`), or this site's `wrangler.jsonc` routing its domain
- *                 while `SITES.docs.live` still sends links to the Worker
+ *                 `play.`/`ui.kirana.style`), or this site's `cloudflare.config.ts` serving its
+ *                 domain while `SITES.docs.live` still sends links to the Worker
  *   peers         a package's peer range that admits no version of what an example installs with it
  *
  * A passage that records history (a sprint) is exempt when the line before it is
@@ -1219,17 +1219,17 @@ for (const path of [
       `${match[0]} is a site's address: read it from SITES in src/data/links.ts`
     )
 }
-// This site's domain goes live with its `routes`; links must follow in the same change.
-const wrangler = await readFile(join(app, "wrangler.jsonc"), "utf8")
-const routed = /^\s*"routes"\s*:/m.test(wrangler)
+// This site's domain goes live with its Worker's `domains`; links must follow in the same change.
+const worker = await readFile(join(app, "cloudflare.config.ts"), "utf8")
+const routed = /^\s*domains\s*:/m.test(worker)
 const links = await readFile(LINKS, "utf8")
 if (routed !== SITES.docs.live)
   report(
     "apps/docs/src/data/links.ts",
     lineOf(links, links.indexOf("docs: {")),
     routed
-      ? "wrangler.jsonc routes kirana.style, but SITES.docs.live is false: links still go to the Worker"
-      : "SITES.docs.live is true, but wrangler.jsonc routes no domain: links go to an address nothing answers"
+      ? "cloudflare.config.ts serves kirana.style, but SITES.docs.live is false: links still go to the Worker"
+      : "SITES.docs.live is true, but cloudflare.config.ts serves no domain: links go to an address nothing answers"
   )
 
 /**

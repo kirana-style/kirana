@@ -1,9 +1,9 @@
 name: site
 
-# The documentation site, deployed as a Cloudflare Worker (apps/docs/wrangler.jsonc) on every push to
-# main, independently of releases. Not through Cloudflare's Workers Builds: the build compiles every
-# style with Kirana's native engine, and Cloudflare's build image has no Rust toolchain and no cache,
-# while here it reuses CI's. Until the custom domain is added it answers at
+# The documentation site, deployed as a Cloudflare Worker (apps/docs/cloudflare.config.ts) on every
+# push to main, independently of releases. Not through Cloudflare's Workers Builds: the build
+# compiles every style with Kirana's native engine, and Cloudflare's build image has no Rust
+# toolchain and no cache, while here it reuses CI's. Until the custom domain is added it answers at
 # https://site.kirana-style.workers.dev. The `site` environment holds the Cloudflare token and
 # account id.
 
@@ -40,7 +40,8 @@ jobs:
           cache-key: release
 
       # The native engine first (the `engine` task), which the docs' Vite plugin compiles with, then
-      # the site: the Worker and its static assets in apps/docs/dist. Both are cached tasks.
+      # the site: the Worker and its static assets, the Build Output in
+      # apps/docs/.cloudflare/output. Both are cached tasks.
       - name: Build
         run: vp run build
 
@@ -50,7 +51,10 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        # The build above, uploaded as it is (`--prebuilt`). cf writes its messages to stderr, and
+        # pipefail keeps a failed upload from passing through `tee`.
         run: |
-          bunx wrangler deploy | tee deploy.log
+          set -o pipefail
+          bunx cf deploy --prebuilt 2>&1 | tee deploy.log
           url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
           echo "url=${url:-https://kirana.style}" >> "$GITHUB_OUTPUT"

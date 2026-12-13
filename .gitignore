@@ -9,6 +9,7 @@ dist-ssr
 !packages/kirana/examples/symfony/.env
 .tanstack
 .wrangler
+.cloudflare
 .output
 .vinxi
 __unconfig*

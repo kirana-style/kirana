@@ -38,7 +38,7 @@ const REVIEWED: { pattern: RegExp; reason: string }[] = [
   {
     pattern: /^@img\/sharp-libvips-/,
     reason:
-      "LGPL-3.0: libvips, loaded by sharp, which wrangler, Astro and Gatsby use for images while building",
+      "LGPL-3.0: libvips, loaded by sharp, which Miniflare (Cloudflare's local Workers runtime), Astro and Gatsby use for images",
   },
   {
     pattern: /^@vscode\/vsce-sign(-|$)/,

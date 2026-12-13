@@ -28,6 +28,7 @@ const SOURCES = [
   "!packages/kirana/target/**",
   "!**/.tanstack/**",
   "!**/.wrangler/**",
+  "!**/.cloudflare/**",
   "packages/kirana/npm/compiler/*.node",
 ]
 
@@ -75,14 +76,15 @@ export default defineConfig({
           ],
         },
       },
-      // The site: generated data, then the Worker and its static files in apps/docs/dist.
+      // The site: generated data, then the Worker and its static files, the Build Output that
+      // `cf deploy --prebuilt` uploads, in apps/docs/.cloudflare/output.
       build: {
         command: "bun run build",
         cwd: "apps/docs",
         dependsOn: ["engine"],
         cache: {
           input: SOURCES,
-          output: ["apps/docs/dist/**"],
+          output: ["apps/docs/.cloudflare/output/**"],
         },
       },
       dev: {

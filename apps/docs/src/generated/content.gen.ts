@@ -4287,6 +4287,7 @@ export const PAGES: readonly PageMeta[] = [
       "workerd",
       "wrangler",
       "@cloudflare/vite-plugin",
+      "cloudflare.config.ts",
       "tanstack start",
       "ssr"
     ],
@@ -6926,6 +6927,7 @@ export const NAV: readonly NavGroup[] = [
           "workerd",
           "wrangler",
           "@cloudflare/vite-plugin",
+          "cloudflare.config.ts",
           "tanstack start",
           "ssr"
         ]
