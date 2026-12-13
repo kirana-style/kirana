@@ -769,6 +769,18 @@
           "brotli": 460
         }
       },
+      "namespace-export-star": {
+        "css": {
+          "raw": 362,
+          "gzip": 199,
+          "brotli": 165
+        },
+        "js": {
+          "raw": 371,
+          "gzip": 229,
+          "brotli": 194
+        }
+      },
       "own-attributes": {
         "css": {
           "raw": 307,

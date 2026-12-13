@@ -203,6 +203,107 @@ fn a_file_created_during_the_session_is_resolved() {
     fs::remove_dir_all(root).unwrap();
 }
 
+/// The barrel of the namespace cases: an own export over a star's, `default` only its own, a chain
+/// of stars, a cycle of them, two stars bringing one binding (one module twice, or once re-exported by
+/// name), two bringing different ones, and `export * as`.
+const BARREL: &[(&str, &str)] = &[
+    ("package.json", "{\"name\":\"app\"}"),
+    (
+        "t/index.ts",
+        "export const own = \"1px\"\nexport * from \"./a\"\nexport * from \"./b\"\nexport * from \"./loop\"\nexport * as group from \"./a\"\n",
+    ),
+    (
+        "t/a.ts",
+        "export const own = \"99px\"\nexport const fromA = \"2px\"\nexport const clash = \"3px\"\nexport default \"8px\"\nexport * from \"./deep\"\nexport * from \"./shared\"\n",
+    ),
+    ("t/b.ts", "export const clash = \"4px\"\nexport { same } from \"./shared\"\nexport * from \"./shared\"\n"),
+    ("t/deep.ts", "export * from \"./deeper\"\n"),
+    ("t/deeper.ts", "export const deep = \"6px\"\n"),
+    ("t/shared.ts", "export const same = \"5px\"\nexport const twice = \"9px\"\n"),
+    ("t/loop.ts", "export * from \"./index\"\nexport const looped = \"7px\"\n"),
+];
+
+/// A namespace import holds what `export *` brings, as ECMAScript links a module, and each of its
+/// members is what a named import of that name is.
+#[test]
+fn a_namespace_member_is_what_a_named_import_of_it_is() {
+    let (root, project) = temp_project(BARREL);
+    let path = root.join("app.tsx");
+    let compile = |source: String| {
+        let codes: Vec<Code> = project.transform(&path, &source).diagnostics.iter().map(|d| d.code).collect();
+        let sheet = project.stylesheet(false);
+        project.remove(&path);
+        (codes, sheet)
+    };
+    let css = "import { css } from \"@kirana-style/core\"\n";
+    for (member, import, read, width) in [
+        ("own", "{ own }", "own", Some("1px")),
+        ("fromA", "{ fromA }", "fromA", Some("2px")),
+        ("deep", "{ deep }", "deep", Some("6px")),
+        ("same", "{ same }", "same", Some("5px")),
+        ("twice", "{ twice }", "twice", Some("9px")),
+        ("looped", "{ looped }", "looped", Some("7px")),
+        ("group.fromA", "{ group }", "group.fromA", Some("2px")),
+        ("group.deep", "{ group }", "group.deep", Some("6px")),
+        ("clash", "{ clash }", "clash", None),
+        ("default", "fallback", "fallback", None),
+        ("missing", "{ missing }", "missing", None),
+    ] {
+        let namespace =
+            compile(format!("{css}import * as t from \"./t\"\nexport const s = css({{ width: t.{member} }})\n"));
+        let named = compile(format!("{css}import {import} from \"./t\"\nexport const s = css({{ width: {read} }})\n"));
+        assert_eq!(namespace, named, "{member}");
+        assert!(namespace.0.is_empty(), "{member}: {:?}", namespace.0);
+        match width {
+            Some(width) => assert!(namespace.1.contains(&format!("width: {width}")), "{member}: {}", namespace.1),
+            None => assert!(!namespace.1.contains("width"), "{member}: {}", namespace.1),
+        }
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
+/// What a namespace import reads through `export *` follows the module it comes from: an edit there
+/// compiles its importers again, through `invalidate` or through the host, and a star that did not
+/// resolve is followed once its file exists. A star that is not evaluated lists no name: only a
+/// named import, of a name nothing evaluated has, says it may come from there.
+#[test]
+fn a_namespace_import_follows_the_modules_its_stars_reach() {
+    let (root, project) = temp_project(&[
+        ("package.json", "{\"name\":\"app\"}"),
+        ("t/index.ts", "export * from \"./gone\"\nexport * from \"./colors\"\n"),
+        ("t/colors.ts", "export const red = \"red\"\n"),
+    ]);
+    let app = root.join("app.tsx");
+    let source = "import { css } from \"@kirana-style/core\"\nimport * as t from \"./t\"\nexport const s = css({ color: t.red, top: t.later, margin: \"2px\" })\n";
+    let first = project.transform(&app, source);
+    assert!(first.diagnostics.is_empty(), "{:?}", first.diagnostics);
+    assert!(first.dependencies.contains(&root.join("t/colors.ts")), "{:?}", first.dependencies);
+    let sheet = project.stylesheet(false);
+    assert!(sheet.contains("color: red") && !sheet.contains("top:"), "{sheet}");
+    let named = "import { css } from \"@kirana-style/core\"\nimport { later } from \"./t\"\nexport const n = css({ top: later })\n";
+    let codes: Vec<Code> =
+        project.transform(&root.join("named.tsx"), named).diagnostics.iter().map(|d| d.code).collect();
+    assert!(codes.contains(&Code::UnresolvedImport), "{codes:?}");
+    project.remove(&root.join("named.tsx"));
+    // An edit, said through `invalidate`.
+    fs::write(root.join("t/colors.ts"), "export const red = \"blue\"\n").unwrap();
+    assert_eq!(project.invalidate(&root.join("t/colors.ts")), std::slice::from_ref(&app));
+    assert!(project.transform(&app, source).css_changed);
+    let sheet = project.stylesheet(false);
+    assert!(sheet.contains("color: blue") && !sheet.contains("color: red"), "{sheet}");
+    // An edit the host compiles before anything says it changed.
+    project.transform(&root.join("t/colors.ts"), "export const red = \"green\"\n");
+    fs::write(root.join("t/colors.ts"), "export const red = \"green\"\n").unwrap();
+    project.transform(&app, source);
+    assert!(project.stylesheet(false).contains("color: green"), "{}", project.stylesheet(false));
+    // The star that did not resolve, now a file.
+    fs::write(root.join("t/gone.ts"), "export const later = \"3px\"\n").unwrap();
+    assert_eq!(project.invalidate(&root.join("t/gone.ts")), std::slice::from_ref(&app));
+    project.transform(&app, source);
+    assert!(project.stylesheet(false).contains("top: 3px"), "{}", project.stylesheet(false));
+    fs::remove_dir_all(root).unwrap();
+}
+
 /// A zip archive holding `files` uncompressed, as Yarn writes its cache.
 fn zip(files: &[(&str, &str)]) -> Vec<u8> {
     let crc32 = |bytes: &[u8]| {
