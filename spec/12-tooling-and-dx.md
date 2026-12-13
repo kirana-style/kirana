@@ -88,6 +88,13 @@ Measured again on kirana-ui (5,900 files, 12 threads, 2026-11-05, medians of thr
 hover 1 to 41 ms, a 444-declaration recipe's hover 57 ms and the Inspector on it 59 ms, a keystroke to
 its hover, hints and lenses 137 ms, and the first answers 0.8 to 1 s after the workspace is indexed.
 
+**KRN-DX-007 — Quick fixes without `data`:** a quick fix does not depend on the client returning a
+diagnostic's `data`. The server finds the fix from its own diagnostic for the document's current text
+at the request's range, with the request's code (`data.code` or `code`) when it gives one, and never
+reads the help a client sends back: a client that drops `data` or builds the diagnostic itself gets the
+same fixes as one that echoes it, and a diagnostic the server does not have for the current text
+(published before an edit, or made up) gets none.
+
 ## CLI
 
 **KRN-DX-008** — The `kirana` binary MUST provide:
