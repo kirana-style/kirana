@@ -42,6 +42,8 @@
  *                 `play.`/`ui.kirana.style`), or this site's `cloudflare.config.ts` serving its
  *                 domain while `SITES.docs.live` still sends links to the Worker
  *   peers         a package's peer range that admits no version of what an example installs with it
+ *   cache         a file in `public/assets`, which `public/_headers` would cache for a year under a
+ *                 name that does not change with its content
  *
  * A passage that records history (a sprint) is exempt when the line before it is
  * `<!-- consistency: history -->`, and a list that is a deliberate subset (the frameworks with
@@ -52,6 +54,7 @@
  *   bun scripts/check-consistency.ts
  */
 import { execFileSync } from "node:child_process"
+import { existsSync } from "node:fs"
 import { readdir, readFile } from "node:fs/promises"
 import { join, relative } from "node:path"
 
@@ -1230,6 +1233,15 @@ if (routed !== SITES.docs.live)
     routed
       ? "cloudflare.config.ts serves kirana.style, but SITES.docs.live is false: links still go to the Worker"
       : "SITES.docs.live is true, but cloudflare.config.ts serves no domain: links go to an address nothing answers"
+  )
+
+// `public/_headers` lets browsers keep /assets/* for a year, which is right for what the build
+// writes there (named after its content) and wrong for a file copied from `public/assets` as it is.
+if (existsSync(join(app, "public/assets")))
+  report(
+    "apps/docs/public/_headers",
+    1,
+    "public/assets holds files the year-long cache of /assets/* would cover under a name that never changes: import them from src, or keep them in another folder of public"
   )
 
 /**

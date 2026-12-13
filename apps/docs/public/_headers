@@ -1,0 +1,5 @@
+# The build names every file under /assets/ after its content, so a name never serves two
+# things and a browser may keep it for a year without asking again. Pages and the files of
+# this folder keep their names across deploys, and are checked on every visit.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
