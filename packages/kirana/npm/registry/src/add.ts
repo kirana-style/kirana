@@ -810,6 +810,11 @@ export const SCRIPT = /\.(?:[cm]?[jt]sx?|vue|svelte)$/
  * the design system reads none of them yet: `relation-unused` on a relation declared in one of the
  * `designSystems`' files is left out.
  *
+ * A relation is anchored in one file and read in another, and a write may leave one of the two as
+ * it was: a check of the written files alone sees half of it. When that check reports a relation as
+ * unread or unanchored, `kirana-style check` on the project judges it, and only what it reports
+ * too is kept ({@link judgedByProject}).
+ *
  * Errors and warnings are printed in full; infos, notes to a file's author, are counted with the
  * command that shows them, and only in the project's own files: one in a file just written
  * from an item is for the item's author, who checked it before publishing.
@@ -846,9 +851,13 @@ export async function checkWritten(
       .filter((file) => designSystems.includes(file.item))
       .map((file) => file.relative)
   )
-  const shown = diagnostics.filter(
-    (diagnostic) =>
-      !(diagnostic.name === "relation-unused" && quiet.has(diagnostic.file))
+  const shown = await judgedByProject(
+    diagnostics.filter(
+      (diagnostic) =>
+        !(diagnostic.name === "relation-unused" && quiet.has(diagnostic.file))
+    ),
+    root,
+    write
   )
   const written = new Set(placed.map((file) => file.relative))
   const infos = shown.filter(
@@ -884,6 +893,42 @@ export async function checkWritten(
   if (errors === 0) return true
   write("kirana-style check found errors in what was written (above)\n")
   return false
+}
+
+/**
+ * The diagnostics a check of some files raises from what it did not read: a relation it saw
+ * anchored and not read, or read and not anchored, may be read or anchored in a file it was not
+ * given (D-090).
+ */
+const RELATIONS = new Set(["relation-unused", "relation-without-anchor"])
+
+/**
+ * `diagnostics` of the written files without the {@link RELATIONS} ones that `kirana-style check`
+ * on the whole project, run from `root`, does not report. The project is checked only when there is
+ * one to judge; one it reports too, an error or a warning, stays.
+ */
+async function judgedByProject(
+  diagnostics: Diagnostic[],
+  root: string,
+  write: (text: string) => void
+): Promise<Diagnostic[]> {
+  if (!diagnostics.some(({ name }) => RELATIONS.has(name))) return diagnostics
+  write(
+    "check: a relation may be anchored or read in a file not written: kirana-style check on the project\n"
+  )
+  let output = ""
+  await kirana(
+    ["check", "--format", "json", "."],
+    root,
+    (text) => (output += text)
+  )
+  const key = ({ code, file, span, message }: Diagnostic) =>
+    JSON.stringify([code, file, span.start, span.end, message])
+  const project = new Set(parseDiagnostics(output).map(key))
+  return diagnostics.filter(
+    (diagnostic) =>
+      !RELATIONS.has(diagnostic.name) || project.has(key(diagnostic))
+  )
 }
 
 /** The design-system items among those planned, by key. */

@@ -319,7 +319,11 @@ installs from, then the root of the workspace they are in, and run from where it
 stop the command, and a file it only laid out otherwise MUST be recorded as the project has it
 (D-108). For `preset` the files are the items it placed again, the settings file it set and
 the app's files it edited (the document, a font's import); `remove` writes no file and runs none. Then `kirana-style check` MUST run on the
-scripts written, from the project's root, an error in them exiting 1; `--no-check` skips it. Its
+scripts written, from the project's root, an error in them exiting 1; `--no-check` skips it. A
+relation is anchored in one file and read in another, and a write may leave one of the two as it
+was, so a relation the scripts written report as unread or unanchored (`relation-unused`,
+`relation-without-anchor`) MUST be judged by `kirana-style check` on the whole project, run then,
+and printed only when that check reports it too (D-090). The check's
 errors and warnings are printed in full and its infos as one count with the `kirana-style check`
 command that shows them, since an info is a note to the files' author; an info in a file
 the command wrote MUST NOT be counted, since that file's author is the item's, who checked it. Exit 1
