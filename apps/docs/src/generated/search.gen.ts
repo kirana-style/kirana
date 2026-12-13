@@ -4673,7 +4673,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Cloudflare Workers",
     "section": "building",
     "heading": "The plugins, in order",
-    "text": "Cloudflare's plugin comes first, so it owns the server environment before the framework configures it. Kirana comes before the framework plugins, as with any Vite app, so modules reach them compiled. The Worker's entry is the framework's server entry:"
+    "text": "Cloudflare's plugin comes first, so it owns the server environment before the framework configures it. Kirana comes before the framework plugins, as with any Vite app, so modules reach them compiled. The Worker's entry is the framework's server entry, in : comes from Cloudflare's command line, , installed beside the plugin. Version 2 of the plugin reads this file and no Wrangler file; a project that has one converts it with :"
   },
   {
     "id": "/docs/building/cloudflare-workers#development-and-preview",
@@ -4681,7 +4681,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Cloudflare Workers",
     "section": "building",
     "heading": "Development and preview",
-    "text": "renders each request in workerd. serves the production build in workerd too, the way Cloudflare will, and ships it:"
+    "text": "renders each request in workerd. A build writes the Worker and its static files to , a preview serves that build in workerd too, the way Cloudflare will, and ships it:"
   },
   {
     "id": "/docs/building/cloudflare-workers#workers-and-pre-bundling",

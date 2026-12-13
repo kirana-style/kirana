@@ -6,7 +6,7 @@
     "build": "vite build"
   },
   "kirana-example": {
-    "output": "dist/client",
+    "output": ".cloudflare/output/v1/workers/default/assets",
     "dev": [
       "vite",
       "--port",
@@ -26,13 +26,13 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.64.0",
+    "@cloudflare/vite-plugin": "^2.0.3",
     "@kirana-style/vite": "0.1.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "cf": "^1.1.0",
     "typescript": "^7.0.2",
-    "vite": "^8.3.4",
-    "wrangler": "^4.151.1"
+    "vite": "^8.3.4"
   }
 }

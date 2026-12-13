@@ -312,7 +312,7 @@ jobs:
       # vanish in production only: the dev server does not minify.
       - name: Colours survive the build
         run: |
-          if grep -rl -- "--lightningcss-" apps/docs/dist/client/assets; then
+          if grep -rl -- "--lightningcss-" apps/docs/.cloudflare/output/v1/workers/default/assets/assets; then
             echo "::error::a built stylesheet lowered light-dark(); set build.cssTarget to Kirana's floor"
             exit 1
           fi

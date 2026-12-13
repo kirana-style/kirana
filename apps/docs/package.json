@@ -8,7 +8,7 @@
     "dev": "vp dev --port 3000",
     "prebuild": "bun run generate",
     "build": "vp build",
-    "preview": "wrangler dev",
+    "preview": "vp preview",
     "test": "vp test run",
     "generate": "bun run generate:reference && bun run generate:schemas && bun run generate:content && bun run generate:skills && bun run generate:examples && bun run generate:brand && bun run generate:editor",
     "generate:content": "bun scripts/generate-content.ts",
@@ -21,8 +21,8 @@
     "generate:brand": "bun scripts/generate-brand.ts",
     "generate:editor": "bun scripts/generate-editor.ts",
     "generate:svgl": "bun scripts/generate-svgl.ts",
-    "deploy": "wrangler deploy",
-    "cf-typegen": "wrangler types",
+    "deploy": "cf deploy --prebuilt",
+    "cf-typegen": "cf workers types",
     "check:contrast": "bun scripts/check-contrast.ts"
   },
   "dependencies": {
@@ -54,8 +54,8 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@workspace/vite-config": "workspace:*",
+    "cf": "^1.1.0",
     "vite": "catalog:",
-    "vite-plus": "catalog:",
-    "wrangler": "^4.173.1"
+    "vite-plus": "catalog:"
   }
 }

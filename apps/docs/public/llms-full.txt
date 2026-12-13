@@ -10231,24 +10231,39 @@ Cloudflare's plugin comes first, so it owns the server environment before the
 framework configures it. Kirana comes before the framework plugins, as with any
 Vite app, so modules reach them compiled.
 
-The Worker's entry is the framework's server entry:
+The Worker's entry is the framework's server entry, in `cloudflare.config.ts`:
 
-```jsonc file="wrangler.jsonc"
-{
-  "name": "my-app",
-  "compatibility_date": "2026-10-01",
-  "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry",
-}
+```ts file="cloudflare.config.ts"
+import { defineConfig } from "cf/config"
+
+export default defineConfig({
+  worker: {
+    name: "my-app",
+    compatibilityDate: "2026-10-01",
+    compatibilityFlags: ["nodejs_compat"],
+    entrypoint: "@tanstack/react-start/server-entry",
+  },
+})
+```
+
+`defineConfig` comes from Cloudflare's command line, `cf`, installed beside the
+plugin. Version 2 of the plugin reads this file and no Wrangler file; a project
+that has one converts it with `cf migrate`:
+
+```bash
+npm i -D @cloudflare/vite-plugin cf
+npx cf migrate # once, beside a wrangler.jsonc
 ```
 
 ## Development and preview
 
-`vite dev` renders each request in workerd. `vite preview` serves the production
-build in workerd too, the way Cloudflare will, and `wrangler deploy` ships it:
+`vite dev` renders each request in workerd. A build writes the Worker and its
+static files to `.cloudflare/output`, a preview serves that build in workerd
+too, the way Cloudflare will, and `cf deploy` ships it:
 
 ```bash
 vite build && vite preview
+npx cf deploy --prebuilt
 ```
 
 ## Workers and pre-bundling

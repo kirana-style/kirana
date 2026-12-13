@@ -102,8 +102,8 @@ on:
   `play.`/`ui.kirana.style`. Until a site's domain is added, its links go to its Worker; on the day
   it is, one `live` in `SITES` changes every link, and an address written anywhere else would still
   point at the Worker (or, written early, at a domain nothing answers yet);
-- **the docs site's domain routed while its links are not**: `wrangler.jsonc`'s `routes` added with
-  `SITES.docs.live` still false, or the other way round;
+- **the docs site's domain routed while its links are not**: `cloudflare.config.ts`'s `domains`
+  added with `SITES.docs.live` still false, or the other way round;
 - **a peer range an example contradicts**: a range in a package's `peerDependencies` that shares no
   version with the range an example installs that peer at, for every Kirana package the example
   lists and every sibling those depend on (`examples/meteor` reaches the Rspack peer of

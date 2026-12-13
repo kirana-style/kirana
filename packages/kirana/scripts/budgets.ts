@@ -246,7 +246,10 @@ export function report(changes: Change[]): string {
 
 /** The docs site's built stylesheets, when it has been built: printed, never recorded. */
 function site(): string | undefined {
-  const assets = path.join(workspace, "apps/docs/dist/client/assets")
+  const assets = path.join(
+    workspace,
+    "apps/docs/.cloudflare/output/v1/workers/default/assets/assets"
+  )
   if (!existsSync(assets)) return undefined
   const css = readdirSync(assets)
     .filter((file) => file.endsWith(".css"))
