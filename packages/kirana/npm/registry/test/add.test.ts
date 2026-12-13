@@ -1205,6 +1205,74 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     )
   })
 
+  it("judges a relation whose other half is in a file it did not write by the whole project", async () => {
+    // The item anchors `image` and `orphan` and reads `field`, which the project's own files read and
+    // anchor; nothing reads `orphan`.
+    const avatar: Item = {
+      name: "avatar",
+      type: "lib",
+      version: "1.0.0",
+      files: [
+        file(
+          "avatar/relation.ts",
+          "lib",
+          'import { css, relation } from "@kirana-style/core"\nexport const image = relation("image")\nexport const orphan = relation("orphan")\nexport const root = css(image.anchor, orphan.anchor, { color: "red" })\n'
+        ),
+        file(
+          "avatar/field.ts",
+          "lib",
+          'import { relation } from "@kirana-style/core"\nexport const field = relation("field")\n'
+        ),
+        file(
+          "avatar/label.ts",
+          "lib",
+          'import { css } from "@kirana-style/core"\nimport { field } from "./field"\nexport const label = css({ color: { [field.within(":hover")]: "blue" } })\n'
+        ),
+      ],
+    }
+    const cwd = project({}, [avatar], {
+      "src/lib/avatar/avatar.styles.ts":
+        'import { css } from "@kirana-style/core"\nimport { image } from "./relation"\nimport { field } from "./field"\nexport const fallback = css(field.anchor, { color: { [image.within(":hover")]: "blue" } })\n',
+    })
+    const { code, text } = await add(cwd, "@acme/avatar")
+    expect(code, text).toBe(0)
+    expect(text).toContain(
+      "check: kirana-style check on 3 file(s)\ncheck: a relation may be anchored or read in a file not written: kirana-style check on the project\n"
+    )
+    // `image` is read and `field` anchored in the project's own file; `orphan` is read nowhere.
+    expect(text).not.toContain('relation "image"')
+    expect(text).not.toContain('relation "field"')
+    expect(text).toContain(
+      '  ⚠ KRN1402 relation-unused: relation "orphan" is anchored but never read\n'
+    )
+    expect(text).toMatch(/\n1 diagnostic\(s\), 0 error\(s\), 1 warning\(s\)\n$/)
+    // An update that rewrites only the anchoring file, the reader left as it was.
+    const next: Item = {
+      ...avatar,
+      version: "1.1.0",
+      files: [
+        file(
+          "avatar/relation.ts",
+          "lib",
+          'import { css, relation } from "@kirana-style/core"\nexport const image = relation("image")\nexport const root = css(image.anchor, { color: "blue" })\n'
+        ),
+        ...avatar.files!.slice(1),
+      ],
+    }
+    writeFileSync(path.join(cwd, "acme/avatar.json"), JSON.stringify(next))
+    let updated = ""
+    const status = await main(
+      ["update"],
+      cwd,
+      (chunk) => void (updated += chunk),
+      { run: () => 0 }
+    )
+    expect(status, updated).toBe(0)
+    expect(updated).toContain("check: kirana-style check on 1 file(s)\n")
+    expect(updated).not.toContain("KRN1402")
+    expect(updated).toMatch(/\n0 diagnostic\(s\), 0 error\(s\)\n$/)
+  })
+
   it("prints errors and warnings in full and counts infos, with the command that shows them", async () => {
     const parent = (name: string) =>
       `import { css, select } from "@kirana-style/core"\nexport const ${name} = css({ [select.child("a")]: { color: { ":hover": "red" } } })\n`

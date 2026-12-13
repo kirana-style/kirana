@@ -318,6 +318,24 @@ comes as one line with the command that prints it, from the project's root:
 1 diagnostic(s), 0 error(s)
 ```
 
+A relation is anchored in one file and read in another, and a command may write
+only one of the two: `update` rewrites the files the registry changed, and
+`init --base` the files the new base changes. When the scripts it wrote report a
+relation as never read or never anchored, the command runs
+`kirana-style check` on your whole project and prints only what that check
+reports too. A relation one of your files reads is not reported, and one nothing
+reads still is:
+
+```console
+check: kirana-style check on 1 file(s)
+check: a relation may be anchored or read in a file not written: kirana-style check on the project
+0 diagnostic(s), 0 error(s)
+```
+
+Only the relations the written scripts report are looked at again: a read in one
+of your files whose anchor an update removed is reported by `kirana-style check`
+on your project, not by the command.
+
 `--no-check` skips the check, for a project whose configuration cannot load until
 its packages are installed; `--no-format` skips the formatter.
 
