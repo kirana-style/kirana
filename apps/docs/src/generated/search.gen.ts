@@ -6241,7 +6241,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Contributing",
     "section": "project",
     "heading": "Support the project",
-    "text": "Kirana is MIT licensed and free to use. If it saves you time, the sponsors page lists every way to support it (GitHub Sponsors, Open Collective, Polar, and invoices for companies) once each channel opens."
+    "text": "Kirana is MIT licensed and free to use. If it saves you time, the sponsors page says how to support it: GitHub Sponsors by card, once it opens, and an invoice for companies."
   },
   {
     "id": "/docs/project/contributing#conduct",

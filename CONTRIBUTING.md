@@ -170,9 +170,8 @@ new version. You never bump a version or edit `CHANGELOG.md` by hand.
 
 ## Support the project
 
-Kirana is MIT licensed and free to use. If it saves you time, `/sponsors` lists
-every way to support it (GitHub Sponsors, Open Collective, Polar, and invoices for
-companies) once each channel opens.
+Kirana is MIT licensed and free to use. If it saves you time, `/sponsors` says how
+to support it: GitHub Sponsors by card, once it opens, and an invoice for companies.
 
 ## Conduct
 

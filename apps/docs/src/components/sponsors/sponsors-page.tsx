@@ -32,7 +32,15 @@ import { More, sectionStyles } from "@/components/page-section"
 import { FaqGroups } from "@/components/site/faq"
 import { Accent, PageHero, PageSection } from "@/components/site/page"
 
-import { CHANNELS, FAQ, GOALS, SPONSORS, TERMS, TIERS } from "./data"
+import {
+  CHANNELS,
+  FAQ,
+  GOALS,
+  SPONSOR_EMAIL,
+  SPONSORS,
+  TERMS,
+  TIERS,
+} from "./data"
 import type { Channel, Tier } from "./data"
 import { LIFT, REST } from "@workspace/docs-ui/kit/recipes"
 
@@ -187,11 +195,19 @@ const styles = {
     columnGap: spacing[10],
     alignItems: "start",
   }),
+  platinumPrices: css({ display: "grid", gap: spacing[4] }),
   platinumLead: css({
     display: "grid",
     gap: spacing[4],
     justifyItems: "start",
   }),
+  // What it gives, then what can be done together, one under the other.
+  platinumLists: css({
+    display: "grid",
+    gap: spacing[6],
+    alignContent: "start",
+  }),
+  platinumList: css({ display: "grid", gap: spacing[3] }),
   platinumBadge: css({
     borderRadius: radius.full,
     borderWidth: "1px",
@@ -210,7 +226,7 @@ const styles = {
     gap: spacing[4],
     gridTemplateColumns: {
       base: "minmax(0, 1fr)",
-      [breakpoint.lg]: "repeat(3, minmax(0, 1fr))",
+      [breakpoint.md]: "repeat(2, minmax(0, 1fr))",
     },
   }),
   channelGroup: css({
@@ -398,45 +414,90 @@ function Price({ tier }: { tier: Tier }) {
       <span sx={styles.priceLabel}>Starts at</span>
       <span sx={styles.priceValue}>
         {`$${usd.format(tier.amount)}`}{" "}
-        <span sx={styles.pricePer}>/ {tier.period ?? "month"}</span>
+        <span sx={styles.pricePer}>/ month</span>
       </span>
     </div>
   )
 }
 
+/** The top tier's two prices: by the month through GitHub Sponsors, or the year at once by invoice. */
+function PlatinumPrice({ amount, yearly }: { amount: number; yearly: number }) {
+  return (
+    <div sx={styles.platinumPrices}>
+      <div sx={styles.price}>
+        <span sx={styles.priceLabel}>Monthly, on GitHub Sponsors</span>
+        <span sx={styles.priceValue}>
+          {`$${usd.format(amount)}`} <span sx={styles.pricePer}>/ month</span>
+        </span>
+      </div>
+      <div sx={styles.price}>
+        <span sx={styles.priceLabel}>Yearly, by invoice</span>
+        <span sx={styles.priceValue}>
+          {`$${usd.format(yearly)}`} <span sx={styles.pricePer}>/ year</span>
+        </span>
+      </div>
+    </div>
+  )
+}
+
 /** The top tier, across the row: what it is and costs on the left, what it gives on the right. */
-function PlatinumCard({ tier }: { tier: Tier }) {
+function PlatinumCard({ tier, yearly }: { tier: Tier; yearly: number }) {
   return (
     <article sx={[sectionStyles.bordered, styles.tier, styles.platinum]}>
       <div sx={[styles.tierBody, styles.platinumBody]}>
         <div sx={styles.platinumLead}>
           <div sx={styles.tierTop}>
-            <span sx={styles.tierKind}>Yearly</span>
+            <span sx={styles.tierKind}>Monthly or yearly</span>
             <span sx={styles.platinumBadge}>Top tier</span>
           </div>
           <h4 sx={styles.tierName}>{tier.name}</h4>
           <p sx={styles.tierText}>{tier.text}</p>
-          <Price tier={tier} />
+          <PlatinumPrice amount={tier.amount ?? 0} yearly={yearly} />
           <Button
             nativeButton={false}
-            render={<a href="#companies">Talk to us</a>}
+            render={
+              <a
+                href={`mailto:${SPONSOR_EMAIL}?subject=Platinum%20sponsorship`}
+              >
+                Write to {SPONSOR_EMAIL}
+              </a>
+            }
           />
         </div>
-        <ul sx={styles.benefits}>
-          {tier.benefits.map((benefit) => (
-            <li key={benefit} sx={styles.benefit}>
-              <Icon icon={Tick02Icon} size="1rem" sx={styles.tick} />
-              {benefit}
-            </li>
-          ))}
-        </ul>
+        <div sx={styles.platinumLists}>
+          <div sx={styles.platinumList}>
+            <span sx={styles.tierKind}>What it gives</span>
+            <ul sx={styles.benefits}>
+              {tier.benefits.map((benefit) => (
+                <li key={benefit} sx={styles.benefit}>
+                  <Icon icon={Tick02Icon} size="1rem" sx={styles.tick} />
+                  {benefit}
+                </li>
+              ))}
+            </ul>
+          </div>
+          {tier.together ? (
+            <div sx={styles.platinumList}>
+              <span sx={styles.tierKind}>What we can do together</span>
+              <ul sx={styles.benefits}>
+                {tier.together.map((idea) => (
+                  <li key={idea} sx={styles.benefit}>
+                    <Icon icon={Tick02Icon} size="1rem" sx={styles.tick} />
+                    {idea}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </div>
       </div>
     </article>
   )
 }
 
 function TierCard({ tier }: { tier: Tier }) {
-  if (tier.period === "year") return <PlatinumCard tier={tier} />
+  if (tier.yearly !== undefined)
+    return <PlatinumCard tier={tier} yearly={tier.yearly} />
   return (
     <article
       sx={[
@@ -490,9 +551,14 @@ function ChannelRow({ channel }: { channel: Channel }) {
           variant="outline"
           nativeButton={false}
           render={
-            <a href={channel.url} target="_blank" rel="noreferrer">
-              Open
-            </a>
+            // A page opens beside this one; an address opens the mail program.
+            channel.url.startsWith("mailto:") ? (
+              <a href={channel.url}>{channel.action ?? "Open"}</a>
+            ) : (
+              <a href={channel.url} target="_blank" rel="noreferrer">
+                {channel.action ?? "Open"}
+              </a>
+            )
           }
         />
       ) : (
@@ -626,14 +692,14 @@ const HELP = [
 
 export function SponsorsPage() {
   const individuals = TIERS.filter((t) => t.audience === "individual")
-  // The monthly tiers first, from the smallest; the yearly top tier closes the
-  // group across the whole row, so a small sponsor does not meet it first.
+  // The tiers from the smallest; the top tier closes the group across the whole
+  // row, so a small sponsor does not meet it first.
   const organisations = [
     ...TIERS.filter(
-      (t) => t.audience === "organisation" && t.period !== "year"
+      (t) => t.audience === "organisation" && t.yearly === undefined
     ),
     ...TIERS.filter(
-      (t) => t.audience === "organisation" && t.period === "year"
+      (t) => t.audience === "organisation" && t.yearly !== undefined
     ),
   ]
 
@@ -670,7 +736,7 @@ export function SponsorsPage() {
             <h2 sx={styles.tierHeadTitle}>Pick what fits</h2>
             <p sx={styles.tierText}>
               Monthly, yearly or once, as a person or as a company. Every tier
-              is a suggestion: give what you can, on the channel that suits you.
+              is a suggestion: give what you can.
             </p>
           </div>
         </div>
@@ -728,13 +794,13 @@ export function SponsorsPage() {
         number="02"
         label="Channels"
         title="Choose your channel"
-        lede="Several doors, so nobody is turned away by how they pay. Channels open as their accounts are approved; until then they say so."
+        lede="By card through GitHub Sponsors, which opens once its account is approved; until then it says so. A company that pays another way writes to us."
       >
         <div sx={styles.channelGroups}>
           {CHANNELS.map((group) => (
             <div
               key={group.title}
-              id={group.title === "For companies" ? "companies" : undefined}
+              id={group.id}
               sx={[sectionStyles.bordered, styles.channelGroup]}
             >
               <div sx={styles.channelHead}>

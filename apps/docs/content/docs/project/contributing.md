@@ -125,8 +125,8 @@ $ node packages/kirana/npm/cli/bin/kirana-style.ts trace packages/ui/src/compone
 ## Support the project
 
 Kirana is MIT licensed and free to use. If it saves you time,
-[the sponsors page](/sponsors) lists every way to support it (GitHub Sponsors,
-Open Collective, Polar, and invoices for companies) once each channel opens.
+[the sponsors page](/sponsors) says how to support it: GitHub Sponsors by card,
+once it opens, and an invoice for companies.
 
 ## Conduct
 

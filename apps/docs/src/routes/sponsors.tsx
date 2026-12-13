@@ -11,7 +11,7 @@ export const Route = createFileRoute("/sponsors")({
       {
         name: "description",
         content:
-          "Support Kirana monthly or once, as a person or a company, through GitHub Sponsors, Open Collective, Polar or an invoice.",
+          "Support Kirana monthly or once, as a person or a company, by card through GitHub Sponsors. Companies can ask for an invoice.",
       },
     ],
   }),
