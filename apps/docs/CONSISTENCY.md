@@ -108,7 +108,10 @@ on:
   version with the range an example installs that peer at, for every Kirana package the example
   lists and every sibling those depend on (`examples/meteor` reaches the Rspack peer of
   `@kirana-style/webpack` through `@kirana-style/rspack`). The examples install without a lockfile,
-  so their range is what they run on.
+  so their range is what they run on;
+- **a file in `public/assets`**: `public/_headers` lets a browser keep `/assets/*` for a year,
+  which is right for what the build writes there, named after its content, and wrong for a file
+  copied as it is, whose name outlives a change.
 
 A list that is deliberately partial (the frameworks with single-file components, the hosts with hot
 updates) is marked on the line before it: `<!-- consistency: subset -->` in markdown,
