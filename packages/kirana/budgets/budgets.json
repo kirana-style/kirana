@@ -1225,6 +1225,18 @@
           "brotli": 197
         }
       },
+      "tokens-key-member-read": {
+        "css": {
+          "raw": 607,
+          "gzip": 315,
+          "brotli": 268
+        },
+        "js": {
+          "raw": 873,
+          "gzip": 520,
+          "brotli": 434
+        }
+      },
       "tokens-namespace-collision": {
         "css": {
           "raw": 275,

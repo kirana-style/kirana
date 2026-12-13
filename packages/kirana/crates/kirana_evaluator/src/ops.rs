@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use kirana_ir::{BinaryOp, LogicalOp, UnaryOp, Value, number_to_string};
+use kirana_ir::{BinaryOp, Key, LogicalOp, UnaryOp, Value, number_to_string};
 
 /// `ToString` for static primitives and CSS-bearing Kirana values; `None` for anything else.
 pub fn to_string(value: &Value) -> Option<String> {
@@ -17,6 +17,20 @@ pub fn to_string(value: &Value) -> Option<String> {
         Value::PositionTry(fallback) => fallback.name.clone(),
         Value::CounterStyle(style) => style.name.clone(),
         _ => return None,
+    })
+}
+
+/// The value an object's entries hold under `key`, read as the compiled code reads it: a token key is its CSS
+/// text there, as a token compared is, so `shared[ctx.highlight]` finds what `{ [ctx.highlight]: … }`
+/// wrote. The last entry under a key wins, as in an object literal.
+pub fn property<'v>(entries: &'v [(Key, Value)], key: &str) -> Option<&'v Value> {
+    entries.iter().rev().find_map(|(own, value)| {
+        let text = match own {
+            Key::Str(text) => &**text,
+            Key::Token(token) => &token.css,
+            Key::Conditions(_) | Key::Select(_) => return None,
+        };
+        (text == key).then_some(value)
     })
 }
 
@@ -117,7 +131,7 @@ pub fn binary(operator: BinaryOp, left: &Value, right: &Value) -> Option<Value> 
         BinaryOp::In => {
             let key = to_string(left)?;
             Value::Bool(match right {
-                Value::Object(_) => right.get(&key).is_some(),
+                Value::Object(entries) => property(entries, &key).is_some(),
                 Value::Array(items) => key == "length" || key.parse::<usize>().is_ok_and(|index| index < items.len()),
                 _ => return None,
             })

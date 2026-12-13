@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use kirana_evaluator::ops::{binary, logical_pick_left, to_string, unary};
+use kirana_evaluator::ops::{binary, logical_pick_left, property, to_string, unary};
 use kirana_ir::{BinaryOp, Descriptor, Expr, Key, LogicalOp, TokenRef, UnaryOp, Value};
 
 fn num(value: f64) -> Value {
@@ -68,6 +68,28 @@ fn in_reads_own_keys() {
     assert_eq!(binary(BinaryOp::In, &Value::str("x"), &array), Some(Value::Bool(false)));
     assert_eq!(binary(BinaryOp::In, &Value::str("length"), &Value::str("text")), None);
     assert_eq!(binary(BinaryOp::In, &Value::Object(Arc::default()), &object), None);
+}
+
+/// A token key, written or read, is the CSS text the compiled code holds in its place: an entry
+/// written under `[ctx.highlight]` is found by a read with the same token, and by `in`.
+#[test]
+fn a_token_key_is_read_by_its_text() {
+    let highlight = token("var(--kvA)", "ctx.highlight");
+    let Value::Token(written) = &highlight else { unreachable!() };
+    let wide = Key::Conditions(Arc::new(vec![]));
+    let entries = vec![
+        (Key::Token(written.clone()), Value::str("green")),
+        (Key::Str("plain".into()), Value::str("teal")),
+        (wide, Value::str("blue")),
+        (Key::Str("plain".into()), Value::str("navy")),
+    ];
+    assert_eq!(property(&entries, "var(--kvA)"), Some(&Value::str("green")));
+    assert_eq!(property(&entries, "plain"), Some(&Value::str("navy")));
+    assert_eq!(property(&entries, "ctx.highlight"), None);
+    assert_eq!(property(&entries, ""), None);
+    let object = Value::Object(Arc::new(entries));
+    assert_eq!(binary(BinaryOp::In, &highlight, &object), Some(Value::Bool(true)));
+    assert_eq!(binary(BinaryOp::In, &token("var(--kvB)", "ctx.other"), &object), Some(Value::Bool(false)));
 }
 
 #[test]
