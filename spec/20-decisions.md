@@ -342,6 +342,8 @@ Decisions adopted while building M0 and M1.
   for the group with `defineTokens(namespace, values, { variable: true })`) and every non-colour mode
   value is a custom property. `defineTheme` overrides only variable tokens (`token-not-variable`). A
   variable token used as a computed key assigns its custom property: `{ [ctx.iconSize]: "1rem" }`.
+  Read back (`sizes[ctx.iconSize]`, `ctx.iconSize in sizes`), such a key is the token's CSS text, as
+  the compiled code holds it, so it finds the entry written under it.
 - **Rationale:** Choosing by project-wide usage (D-008) made a module's output depend on which other
   modules had compiled, which breaks incremental builds and determinism, and it left runtime token
   values without fixed text.

@@ -125,7 +125,11 @@ its argument is absent or `undefined`. A key an object lacks reads as `undefined
 the object holds; `unknown-token` is reported only for a token group, an object whose every token
 sits under its own name (`space[7]` on `space`), at the expression or, inside a descriptor, at the
 call. A token in `===`, `==`, `!=`, `!==` and `typeof` is the string the compiled code holds
-in its place, its CSS text: a variable token never equals a keyword such as `"none"`.
+in its place, its CSS text: a variable token never equals a keyword such as `"none"`. A token is a key
+the same way, written or read: `shared[ctx.highlight]` and `ctx.highlight in shared` find what
+`{ [ctx.highlight]: "green" }` wrote, as spreading it does, in a descriptor too. A condition or a
+`select` target written as a key is found by the same condition or target; read by one the object
+lacks, it is a runtime value.
 
 Inside a descriptor, the global `Object`'s `entries`, `keys`, `values` and `fromEntries` run on folded
 values, and `array.map(callback)` runs a callback written in place as an arrow or function expression

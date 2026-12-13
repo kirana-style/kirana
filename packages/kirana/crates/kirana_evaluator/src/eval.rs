@@ -720,7 +720,11 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             }
             Expression::ComputedMemberExpression(member) => {
                 let object = self.eval(&member.object);
-                match ops::to_string(&self.eval(&member.expression)) {
+                let property = self.eval(&member.expression);
+                if let Some(found) = keyed(&object, &property) {
+                    return found;
+                }
+                match ops::to_string(&property) {
                     Some(key) if !matches!(object, Value::Token(_)) => self.member(&object, &key, span),
                     _ => open(),
                 }
@@ -1084,7 +1088,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
 
     fn member(&self, object: &Value, key: &str, span: (u32, u32)) -> Value {
         match object {
-            Value::Object(entries) => match object.get(key) {
+            Value::Object(entries) => match ops::property(entries, key) {
                 Some(value) => value.clone(),
                 None if token_group(entries) => {
                     let help = crate::api::nearest_key(object, key);
@@ -1800,6 +1804,16 @@ pub(crate) fn to_key(value: &Value) -> Option<Key> {
     })
 }
 
+/// The entry an object holds under a condition or a `select` target, read by the value it was
+/// written with (`table[wide]` after `{ [wide]: … }`). `None` for any other key, read by its text
+/// ([`ops::property`]), and for one the object lacks.
+fn keyed(object: &Value, property: &Value) -> Option<Value> {
+    let (Value::Object(entries), Some(key @ (Key::Conditions(_) | Key::Select(_)))) = (object, to_key(property)) else {
+        return None;
+    };
+    entries.iter().rev().find_map(|(own, value)| (*own == key).then(|| value.clone()))
+}
+
 /// Arguments are static, and so is every value `run` produces from them, so truthiness is known.
 const STATIC: &str = "applied values are static";
 
@@ -1843,7 +1857,11 @@ pub(crate) fn apply(
             }
             Expr::Member { object, property } => {
                 let object = run(object, arguments)?;
-                let key = ops::to_string(&run(property, arguments)?)?;
+                let property = run(property, arguments)?;
+                if let Some(found) = keyed(&object, &property) {
+                    return Some(found);
+                }
+                let key = ops::to_string(&property)?;
                 let found = evaluator.member(&object, &key, span);
                 if !found.is_static() {
                     // Where a call stopped, should it be reported.

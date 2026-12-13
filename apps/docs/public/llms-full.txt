@@ -3480,6 +3480,13 @@ css({ [ctx.iconSize]: "0.875rem" })
 That is how a control tells the icons inside it how big to be, without either side
 knowing the other's class names.
 
+An object keyed by tokens reads back by the same token, as spreading it does:
+
+```tsx
+const sizes = { [ctx.iconSize]: "0.875rem" } as const
+css({ width: sizes[ctx.iconSize] }) // width: 0.875rem
+```
+
 ## What the compiler checks
 
 - A token that does not exist: `unknown-token`.

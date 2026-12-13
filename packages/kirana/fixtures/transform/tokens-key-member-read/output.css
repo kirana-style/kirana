@@ -1,0 +1,41 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.contextual {
+  .k5U-C9M_D9ur :where(svg) {
+    fill: red;
+  }
+}
+@layer kirana.atoms {
+  .k5_GvB4 {
+    margin: 1px;
+  }
+  .k5_8bbU {
+    margin: 2px;
+  }
+  .k44_4U33 {
+    background-color: white;
+  }
+  .k50_W0yl {
+    color: black;
+  }
+  .k50_49ob {
+    color: green;
+  }
+  .k50_s0K3 {
+    color: teal;
+  }
+  .k88_tIfm {
+    opacity: 1;
+  }
+  .kqHONc_49ob {
+    --kvG0Wt: green;
+  }
+  @media (width >= 40rem) {
+    .k0-yJgH_xmAD {
+      padding: 2rem;
+    }
+    .kJ-yJgH_v6Bq {
+      gap: 2rem;
+    }
+  }
+}

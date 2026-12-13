@@ -1423,7 +1423,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Tokens",
     "section": "tokens",
     "heading": "A token as a style key",
-    "text": "A variable token can be the key of a declaration, which sets that custom property for the subtree: That is how a control tells the icons inside it how big to be, without either side knowing the other's class names."
+    "text": "A variable token can be the key of a declaration, which sets that custom property for the subtree: That is how a control tells the icons inside it how big to be, without either side knowing the other's class names. An object keyed by tokens reads back by the same token, as spreading it does:"
   },
   {
     "id": "/docs/tokens/overview#what-the-compiler-checks",
