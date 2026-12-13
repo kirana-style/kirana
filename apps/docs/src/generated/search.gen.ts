@@ -2618,7 +2618,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Nuxt",
     "section": "frameworks",
     "heading": "In a workspace",
-    "text": "With the components in a package of the workspace ( ), the app imports them by the package's name. maps that name in : Nuxt writes every alias into the tsconfigs it generates in , and gives it to Vite. An entry written into those tsconfigs themselves would be gone the next time Nuxt prepares the project, so never edits a file there. An alias of the package's name already in the configuration is left as it is."
+    "text": "With the components in a package of the workspace ( ), the app imports them by the package's name. maps that name in : Nuxt writes every alias into the tsconfigs it generates in , and gives it to Vite. An entry written into those tsconfigs themselves would be gone the next time Nuxt prepares the project, so never edits a file there. An alias of the package's name already in the configuration is left as it is. The alias imports , whose types are Node's: checks the configuration with none loaded, and neither Nuxt nor its starter installs them. Where neither the app nor the workspace's root lists , installs it in the app for development, with Kirana's packages; where it cannot edit the configuration, the step it prints by hand names it too."
   },
   {
     "id": "/docs/frameworks/nuxt#next",

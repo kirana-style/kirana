@@ -1570,6 +1570,8 @@ export async function runInit(
   let placed: Placed[]
   let planned
   let lockfile
+  // What a workspace app's aliases need installed for development (Node's types for Nuxt's).
+  let aliasDevelopment: string[] = []
   try {
     const namespace = namespaceOf(chosen, settings)
     const indexOf = indexReader(settings, options)
@@ -1663,7 +1665,7 @@ export async function runInit(
         appFiles.write("tsconfig.json", starter.tsconfig)
         appLines.report.push(`tsconfig.json: ${starter.about}`)
       }
-      prepareWorkspace(
+      aliasDevelopment = prepareWorkspace(
         files,
         appFiles,
         settings,
@@ -1772,6 +1774,7 @@ export async function runInit(
     ...(next
       ? NEXT_TYPESCRIPT.filter((name) => !(name in appProject.listed))
       : []),
+    ...aliasDevelopment,
   ]
   const commands =
     root === app

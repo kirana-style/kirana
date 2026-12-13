@@ -106,6 +106,12 @@ to Vite. An entry written into those tsconfigs themselves would be gone the next
 time Nuxt prepares the project, so `init` never edits a file there. An alias of
 the package's name already in the configuration is left as it is.
 
+The alias imports `node:url`, whose types are Node's: `nuxt typecheck` checks the
+configuration with none loaded, and neither Nuxt nor its starter installs them.
+Where neither the app nor the workspace's root lists `@types/node`, `init`
+installs it in the app for development, with Kirana's packages; where it cannot
+edit the configuration, the step it prints by hand names it too.
+
 ## Next
 
 - [Your first component](/docs/start/first-component): a button with a hover state
