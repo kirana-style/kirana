@@ -355,6 +355,13 @@ jobs:
       - name: ${{ matrix.example }} with kirana-style ui
         run: bun run kirana:example ${{ matrix.example }} --pm npm --registry
 
+      # The same as an app in an npm workspace (KRN-DX-029, D-129): `ui init --workspace packages/ui`
+      # from `apps/nuxt`, then `nuxt typecheck`, which reads the alias it writes into the app's
+      # configuration. One example, in the job that has its toolchain ready.
+      - name: nuxt in a workspace with kirana-style ui
+        if: matrix.example == 'nuxt'
+        run: bun run kirana:example nuxt --pm npm --workspace
+
   # The compatibility matrix (one example per host and framework, built) and the development servers
   # (KRN-INT-009: the page is styled, and a style edit reaches it, as a CSS hot update without a reload
   # where the framework updates components in place). Linux with npm, since the installation matrix

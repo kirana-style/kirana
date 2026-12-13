@@ -5,6 +5,7 @@
  *   bun examples/run.ts vite-react --pm yarn-pnp --packages <dir> --keep
  *   bun examples/run.ts vite-react --pm bun --no-browser        # Alpine: no Chromium to drive
  *   bun examples/run.ts next-turbopack --pm npm --registry      # kirana-style ui init and add
+ *   bun examples/run.ts nuxt --pm npm --workspace                # the same, the app in a workspace
  *
  * The example is copied out of the repository and every `@kirana-style/*` package, transitive ones
  * included, is overridden with a tarball from `scripts/pack.ts`. The packed compiler carries no
@@ -67,13 +68,24 @@ const dev = args.includes("--dev")
  */
 const runtime = option("runtime") ?? "node"
 /**
+ * `--registry` in a workspace, laid out as a monorepo starter is (KRN-DX-029, D-129): the example is
+ * `apps/<example>` of an npm workspace beside a `packages/ui` that holds only its `package.json`,
+ * the overrides are the workspace root's, and `ui init --workspace packages/ui` runs in the app, so
+ * the components install into the package and the app imports them by its name. The framework's
+ * type check (`registryTypecheck`) then reads what `init` wrote into the app (Nuxt's alias, and the
+ * types its import needs): nothing `init` writes or installs is written beforehand.
+ */
+const workspace = args.includes("--workspace")
+/**
  * The component registry's installer on an example of any framework it installs (KRN-DX-028,
  * KRN-DX-029, KRN-DX-032, KRN-DX-033):
  * `kirana-style ui init`, `ui add` and `ui preset` from the fixture registry (`registry/`), with the
  * installed button mounted beside the probe and checked too. npm only. A JavaScript Next.js example
  * has no tsconfig, so `ui init` must give it one.
  */
-const registry = args.includes("--registry")
+const registry = args.includes("--registry") || workspace
+/** The workspace's package `ui` installs into, by the name its aliases start with. */
+const UI_PACKAGE = "@workspace/ui"
 /**
  * Where to write the Kirana class names in the built stylesheet, for `compare-atoms.ts`: the same
  * source must compile to the same atoms on every host (KRN-INT-001, D-028).
@@ -149,15 +161,17 @@ function run(
 const directory = realpathSync(
   mkdtempSync(path.join(tmpdir(), `kirana-${example}-${pm}-`))
 )
+/** The example's copy: the directory itself, or with `--workspace` its app, where the install is not. */
+const project = workspace ? path.join(directory, "apps", example) : directory
 let failed = false
 try {
-  step(`${example} with ${pm} in ${directory}`)
-  cpSync(source, directory, {
+  step(`${example} with ${pm} in ${project}`)
+  cpSync(source, project, {
     recursive: true,
     filter: (file) => !/[\\/](node_modules|dist)$/.test(file),
   })
 
-  const manifestPath = path.join(directory, "package.json")
+  const manifestPath = path.join(project, "package.json")
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"))
   const settings: {
     output?: string
@@ -202,6 +216,14 @@ try {
      * it until the new colour shows, which proves the watcher rewrote the stylesheet and class map.
      */
     reloads?: boolean
+    /**
+     * The framework's own type check (`nuxt typecheck`), run with `--registry` once `ui init` has
+     * given the project the tsconfig the example ships without and the button is in place: it reads
+     * what `init` wrote, the framework's configuration included. Its `packages` (`vue-tsc`) are added
+     * to the copy's development packages, as the framework's users add them, and stay out of the
+     * example, which is also the template `ui init --template` writes.
+     */
+    registryTypecheck?: { command: string[]; packages: Record<string, string> }
   } = manifest["kirana-example"] ?? {}
   /** The URL the checks open: the server's root, or the example's `page` under it. */
   const at = (url: string) =>
@@ -210,7 +232,7 @@ try {
   // repository's `packages/kirana`, which the copy no longer sits inside.
   const kirana = path.resolve(import.meta.dirname, "..")
   for (const name of ["composer.json", "Gemfile", "mix.exs"]) {
-    const file = path.join(directory, name)
+    const file = path.join(project, name)
     if (existsSync(file))
       writeFileSync(
         file,
@@ -222,15 +244,15 @@ try {
   for (const local of settings.pack ?? []) {
     const packed = spawnSync(
       "npm",
-      ["pack", "--silent", "--pack-destination", directory],
+      ["pack", "--silent", "--pack-destination", project],
       {
-        cwd: path.join(directory, local),
+        cwd: path.join(project, local),
         encoding: "utf8",
         shell: process.platform === "win32",
       }
     ).stdout.trim()
     manifest.dependencies[local] =
-      `file:${path.join(directory, packed).replaceAll("\\", "/")}`
+      `file:${path.join(project, packed).replaceAll("\\", "/")}`
   }
   const file = (name: string) =>
     `file:${tarballs.get(name)!.replaceAll("\\", "/")}`
@@ -292,7 +314,21 @@ try {
     )
   } else if (pm === "yarn" || pm === "yarn-pnp")
     manifest.resolutions = overrides
-  else manifest.overrides = overrides
+  else if (!workspace) manifest.overrides = overrides
+  if (workspace) {
+    if (pm !== "npm") throw new Error("--workspace needs --pm npm")
+    // npm reads overrides from the workspace's root only. The package is as a user starts one: a
+    // name, and nothing `init` gives it.
+    writeFileSync(
+      path.join(directory, "package.json"),
+      `${JSON.stringify({ private: true, workspaces: ["apps/*", "packages/*"], overrides }, null, 2)}\n`
+    )
+    mkdirSync(path.join(directory, "packages/ui"), { recursive: true })
+    writeFileSync(
+      path.join(directory, "packages/ui/package.json"),
+      `${JSON.stringify({ name: UI_PACKAGE, version: "0.0.0", private: true, type: "module" }, null, 2)}\n`
+    )
+  }
   if (wasi) {
     if (pm !== "npm" || !tarballs.has("@kirana-style/compiler-wasm32-wasi")) {
       throw new Error(
@@ -314,6 +350,8 @@ try {
       // The command, which Kirana's own setup asks for: listed already, since npm refuses to add
       // a package the runner overrides.
       "kirana-style": file("kirana-style"),
+      // What the framework's type check needs, as its users add it (`npm install -D vue-tsc`).
+      ...settings.registryTypecheck?.packages,
     }
   }
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
@@ -353,7 +391,7 @@ try {
       run(
         command!,
         rest.map((arg) => arg.replaceAll("{kirana}", kirana)),
-        directory
+        project
       )
   }
 
@@ -369,28 +407,38 @@ try {
         "kirana-style",
         "ui",
         "init",
+        ...(workspace ? ["--workspace", "packages/ui"] : []),
         "--registry",
         template,
         "--design",
         "@fixture/kit",
       ],
-      directory
+      project
     )
-    run("npx", ["kirana-style", "ui", "add", "@fixture/button"], directory)
+    run("npx", ["kirana-style", "ui", "add", "@fixture/button"], project)
     // The bold tone: its flattened button, and data-tone on <html>.
-    run("npx", ["kirana-style", "ui", "preset", "k1"], directory)
-    // The button beside the probe, imported through the project's alias, as the framework writes it.
-    const edit = path.join(directory, settings.edit)
+    run("npx", ["kirana-style", "ui", "preset", "k1"], project)
+    // The button beside the probe, imported through the project's alias, as the framework writes it:
+    // in a workspace, by the package's name.
+    const edit = path.join(project, settings.edit)
     writeFileSync(
       edit,
-      withInstalledButton(readFileSync(edit, "utf8"), settings.edit)
+      withInstalledButton(
+        readFileSync(edit, "utf8"),
+        settings.edit,
+        workspace ? `${UI_PACKAGE}/components` : "@/components/ui"
+      )
     )
+    if (settings.registryTypecheck) {
+      step("the framework's type check")
+      run("npx", settings.registryTypecheck.command, project)
+    }
   }
 
   if (settings.test) {
     // A test runner's example (Jest): its own tests are the check.
     step("test")
-    run(pm === "yarn-pnp" ? "yarn" : pm, ["test"], directory)
+    run(pm === "yarn-pnp" ? "yarn" : pm, ["test"], project)
     step(`✓ ${example} · ${pm} · test`)
   } else if (dev) {
     if (pm !== "npm" || !settings.dev || !settings.edit) {
@@ -400,11 +448,11 @@ try {
     // A binary in node_modules runs through npx; anything else (bun, node, meteor, php) as it is.
     const [first, ...rest] = settings.dev
     const direct = !existsSync(
-      path.join(directory, "node_modules", ".bin", first!)
+      path.join(project, "node_modules", ".bin", first!)
     )
     const also = settings.devAlso
       ? spawn("npx", settings.devAlso, {
-          cwd: directory,
+          cwd: project,
           stdio: "inherit",
           shell: process.platform === "win32",
           detached: process.platform !== "win32",
@@ -415,7 +463,7 @@ try {
     if (also) await new Promise((resolve) => setTimeout(resolve, 3000))
     try {
       await withServer(
-        directory,
+        project,
         direct ? first! : "npx",
         direct ? rest : settings.dev,
         settings.devEnv ?? {},
@@ -424,7 +472,7 @@ try {
           checkServerOutput(output())
           await checkHotUpdate(
             at(url),
-            path.join(directory, settings.edit!),
+            path.join(project, settings.edit!),
             settings.hot ?? false,
             settings.reloads ?? false
           )
@@ -443,7 +491,7 @@ try {
     // A host that compiles as it serves: start it, check the page, then the stylesheet it serves.
     step("server")
     await withServer(
-      directory,
+      project,
       pm === "yarn-pnp" ? "yarn" : pm,
       ["run", "start"],
       {},
@@ -463,7 +511,7 @@ try {
     // the build: a type checker hooks Node's module loading, which Deno does not run.
     if (manifest.scripts.typecheck && runtime !== "deno") {
       step("typecheck")
-      run(pm === "yarn-pnp" ? "yarn" : pm, ["run", "typecheck"], directory)
+      run(pm === "yarn-pnp" ? "yarn" : pm, ["run", "typecheck"], project)
     }
     step(wasi ? "build on the WASI engine" : `build on ${runtime}`)
     if (runtime === "deno") {
@@ -471,20 +519,20 @@ try {
       run(
         process.env.KIRANA_DENO ?? "deno",
         ["run", "-A", path.join("node_modules", ".bin", bin!), ...rest],
-        directory
+        project
       )
     } else
       run(
         pm === "yarn-pnp" ? "yarn" : pm,
         ["run", "build"],
-        directory,
+        project,
         wasi ? { KIRANA_FORCE_WASI: "1" } : {}
       )
 
     step("stylesheet")
     // Wherever the host put it: Vite under `assets/`, Rolldown at the name the example chose, Next.js
     // under `.next/static` (an example names a directory other than `dist` in `kirana-example.output`).
-    const output = path.join(directory, settings.output ?? "dist")
+    const output = path.join(project, settings.output ?? "dist")
     const css = stylesheetText(output)
     checkStylesheet(css)
     if (registry)
@@ -515,7 +563,7 @@ try {
     if (wasi) {
       // The two engines must write the same bytes (KRN-OUT-006): build again natively and compare.
       step("build on the native engine, to compare")
-      run(pm, ["run", "build"], directory)
+      run(pm, ["run", "build"], project)
       const native = stylesheetText(output)
       if (native !== css) {
         throw new Error(
@@ -530,7 +578,7 @@ try {
       // An example with a `start` script is a server (Next.js); the rest are static files.
       await (manifest.scripts?.start
         ? withServer(
-            directory,
+            project,
             pm === "yarn-pnp" ? "yarn" : pm,
             ["run", "start"],
             {},
@@ -876,22 +924,22 @@ async function checkPage(
 }
 
 /**
- * The probe's file with the installed button beside the probe's text, imported through the
- * project's alias: a Vue or Svelte component in its script, an Angular component in its `imports`,
- * a React or Solid one after the module's imports.
+ * The probe's file with the installed button beside the probe's text, imported from `ui`, the
+ * project's alias for its components: a Vue or Svelte component in its script, an Angular component
+ * in its `imports`, a React or Solid one after the module's imports.
  */
-function withInstalledButton(text: string, file: string): string {
+function withInstalledButton(text: string, file: string, ui: string): string {
   const place = (tag: string) =>
     text.replace("Styled by Kirana.", `Styled by Kirana. ${tag}`)
   if (file.endsWith(".vue"))
     return place("<Button>Installed</Button>").replace(
       '<script setup lang="ts">\n',
-      '<script setup lang="ts">\nimport Button from "@/components/ui/Button.vue"\n'
+      `<script setup lang="ts">\nimport Button from "${ui}/Button.vue"\n`
     )
   if (file.endsWith(".svelte"))
     return place("<Button>Installed</Button>").replace(
       '<script lang="ts">\n',
-      '<script lang="ts">\n  import Button from "@/components/ui/Button.svelte"\n'
+      `<script lang="ts">\n  import Button from "${ui}/Button.svelte"\n`
     )
   // Analog's page and the Angular CLI's root component, by their decorator.
   const angular = /@Component\(/.test(text)
@@ -903,7 +951,7 @@ function withInstalledButton(text: string, file: string): string {
     : place("<Button>Installed</Button>")
   const imports = [...placed.matchAll(/^import\b[^\n]*\n/gm)]
   const end = imports.at(-1)!.index + imports.at(-1)![0].length
-  return `${placed.slice(0, end)}import { Button } from "@/components/ui/button"\n${placed.slice(end)}`
+  return `${placed.slice(0, end)}import { Button } from "${ui}/button"\n${placed.slice(end)}`
 }
 
 /** The probe's atoms are in a stylesheet, in either spelling of the colour: a host's CSS minifier may
