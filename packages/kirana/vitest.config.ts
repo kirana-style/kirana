@@ -3,6 +3,11 @@ import { fileURLToPath } from "node:url"
 import kirana from "@kirana-style/vite"
 import { defineConfig } from "vite-plus"
 
+/** Run before every test file: a request past this machine fails the test that made it. */
+const OFFLINE = [
+  fileURLToPath(new URL("scripts/test/offline.ts", import.meta.url)),
+]
+
 export default defineConfig({
   test: {
     coverage: {
@@ -21,6 +26,7 @@ export default defineConfig({
       {
         test: {
           name: "packages",
+          setupFiles: OFFLINE,
           include: [
             "npm/{core,compiler,compiler-browser,rolldown,vite,webpack,rspack,bun,astro,esbuild,jest,remix,eslint-plugin,biome-plugin,postcss,next,angular,adonis,ember,parcel-transformer,gatsby,registry}/test/**/*.test.ts",
             "scripts/test/**/*.test.ts",
@@ -38,6 +44,7 @@ export default defineConfig({
         },
         test: {
           name: "vscode",
+          setupFiles: OFFLINE,
           include: ["editors/vscode/test/unit/**/*.test.ts"],
         },
       },
@@ -46,6 +53,7 @@ export default defineConfig({
         plugins: [kirana()],
         test: {
           name: "presets",
+          setupFiles: OFFLINE,
           include: ["npm/{preset-*,states}/test/**/*.test.ts"],
         },
       },
