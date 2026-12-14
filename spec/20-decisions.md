@@ -144,6 +144,12 @@ reopened by a named experiment).
   value there: `ambiguous-export` (a warning) reports it where a style reads it, naming both modules.
   A key an object read does not have is not reported: reading a table by a key it may lack is how
   lookups over per-library tables and fallbacks behind `??` are written.
+- **Amended (2026-12-14):** one read of a key an object lacks is reported: a member read written as a
+  style entry's own value (`color: shared.missing`), on a whole object that is not a token group. It
+  is not a lookup but the value the author meant, and the entry is skipped: `missing-key` (a warning)
+  reports it at the read. A read used any other way stays quiet, as above: behind `??` or a
+  conditional, in a helper by its parameter, in an object no style reads. A miss that is meant is
+  written `shared.missing ?? undefined`, which is not a bare read.
 - **Elaborated in:** [08-conditions-and-cascade](./08-conditions-and-cascade.md).
 
 ### D-014 — One global precedence ladder

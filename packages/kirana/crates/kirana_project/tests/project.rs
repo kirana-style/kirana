@@ -225,6 +225,7 @@ const BARREL: &[(&str, &str)] = &[
 
 /// A namespace import holds what `export *` brings, as ECMAScript links a module, and each of its
 /// members is what a named import of that name is, reported alike when two stars make it ambiguous.
+/// A member the namespace lacks, read as an entry's value, is a key the object lacks (`missing-key`).
 #[test]
 fn a_namespace_member_is_what_a_named_import_of_it_is() {
     let (root, project) = temp_project(BARREL);
@@ -252,11 +253,15 @@ fn a_namespace_member_is_what_a_named_import_of_it_is() {
         let namespace =
             compile(format!("{css}import * as t from \"./t\"\nexport const s = css({{ width: t.{member} }})\n"));
         let named = compile(format!("{css}import {import} from \"./t\"\nexport const s = css({{ width: {read} }})\n"));
-        assert_eq!(namespace, named, "{member}");
+        assert_eq!(namespace.1, named.1, "{member}");
         // Undefined because two stars bring it with different values: reported, as the import and
-        // as the read of the namespace.
-        let reported: &[Code] = if member == "clash" { &[Code::AmbiguousExport] } else { &[] };
-        assert_eq!(namespace.0, reported, "{member}");
+        // as the read of the namespace, and only as that.
+        let (reported, read): (&[Code], &[Code]) = match (member, width) {
+            ("clash", _) => (&[Code::AmbiguousExport], &[Code::AmbiguousExport]),
+            (_, None) => (&[], &[Code::MissingKey]),
+            _ => (&[], &[]),
+        };
+        assert_eq!((&named.0[..], &namespace.0[..]), (reported, read), "{member}");
         match width {
             Some(width) => assert!(namespace.1.contains(&format!("width: {width}")), "{member}: {}", namespace.1),
             None => assert!(!namespace.1.contains("width"), "{member}: {}", namespace.1),
@@ -279,7 +284,9 @@ fn a_namespace_import_follows_the_modules_its_stars_reach() {
     let app = root.join("app.tsx");
     let source = "import { css } from \"@kirana-style/core\"\nimport * as t from \"./t\"\nexport const s = css({ color: t.red, top: t.later, margin: \"2px\" })\n";
     let first = project.transform(&app, source);
-    assert!(first.diagnostics.is_empty(), "{:?}", first.diagnostics);
+    // `t.later` is not there yet: its entry is skipped, and said to be.
+    let codes: Vec<Code> = first.diagnostics.iter().map(|d| d.code).collect();
+    assert_eq!(codes, [Code::MissingKey], "{:?}", first.diagnostics);
     assert!(first.dependencies.contains(&root.join("t/colors.ts")), "{:?}", first.dependencies);
     let sheet = project.stylesheet(false);
     assert!(sheet.contains("color: red") && !sheet.contains("top:"), "{sheet}");
@@ -329,14 +336,17 @@ fn a_type_only_star_is_not_followed() {
         ("only", "{ only }", "only", None),
         ("kinds", "{ kinds }", "kinds", None),
     ] {
-        for source in [
-            format!("{css}import * as t from \"./t\"\nexport const s = css({{ width: t.{member} }})\n"),
-            format!("{css}import {import} from \"./t\"\nexport const s = css({{ width: {read} }})\n"),
+        for (source, namespace) in [
+            (format!("{css}import * as t from \"./t\"\nexport const s = css({{ width: t.{member} }})\n"), true),
+            (format!("{css}import {import} from \"./t\"\nexport const s = css({{ width: {read} }})\n"), false),
         ] {
             let result = project.transform(&path, &source);
             let sheet = project.stylesheet(false);
             project.remove(&path);
-            assert!(result.diagnostics.is_empty(), "{source}: {:?}", result.diagnostics);
+            // A member the namespace lacks, read as the entry's value, is `missing-key`.
+            let codes: Vec<Code> = result.diagnostics.iter().map(|d| d.code).collect();
+            let reported: &[Code] = if namespace && width.is_none() { &[Code::MissingKey] } else { &[] };
+            assert_eq!(codes, reported, "{source}: {:?}", result.diagnostics);
             assert!(result.dependencies.contains(&root.join("t/values.ts")), "{source}: {:?}", result.dependencies);
             for unread in ["t/types.ts", "t/kinds.ts"] {
                 assert!(!result.dependencies.contains(&root.join(unread)), "{source}: {:?}", result.dependencies);
@@ -347,6 +357,120 @@ fn a_type_only_star_is_not_followed() {
             }
         }
     }
+    fs::remove_dir_all(root).unwrap();
+}
+
+/// A style entry whose value, as written, is a member read that finds no key on a whole object is
+/// skipped as `undefined` and reported at the read (`missing-key`), once however many styles use the
+/// object. A read the value is not written as, a lookup in a helper, a token group's miss, a name two
+/// stars make ambiguous and an object no style reads are not.
+#[test]
+fn a_style_entry_whose_read_finds_no_key_is_reported() {
+    let mut files = BARREL.to_vec();
+    files.push(("other.ts", "const local: Record<string, string> = {}\nexport const remote = { color: local.gone }\n"));
+    let (root, project) = temp_project(&files);
+    let prelude = "import { css, defineTokens, recipe } from \"@kirana-style/core\"\nimport * as t from \"./t\"\nimport { remote } from \"./other\"\nconst shared: Record<string, string> = { plain: \"teal\" }\nconst key = \"missing\"\nconst space = defineTokens(\"space\", { sm: \"4px\" })\nconst ctx = defineTokens(\"ctx\", { highlight: { syntax: \"*\" } })\nconst hover = \":hover\"\n";
+    let reported = |name: &str, body: &str| {
+        let path = root.join(name);
+        let source = format!("{prelude}{body}\n");
+        let result = project.transform(&path, &source);
+        project.remove(&path);
+        let found: Vec<(Code, String)> = result
+            .diagnostics
+            .iter()
+            .filter(|d| d.code != Code::DynamicBridged)
+            .map(|d| (d.code, source[d.span.start as usize..d.span.end as usize].to_owned()))
+            .collect();
+        (found, result.diagnostics)
+    };
+    let missing = |reads: &[&str]| -> Vec<(Code, String)> {
+        reads.iter().map(|read| (Code::MissingKey, (*read).to_owned())).collect()
+    };
+    for (name, body, expected) in [
+        // Reported: a static read, a computed one by a string and by a binding, through parentheses
+        // and TypeScript's wrappers, in a conditional value, and in a recipe.
+        ("app.tsx", "export const a = css({ color: shared.missing, margin: \"1px\" })", missing(&["shared.missing"])),
+        ("app.tsx", "export const a = css({ color: shared[\"missing\"] })", missing(&["shared[\"missing\"]"])),
+        ("app.tsx", "export const a = css({ color: shared[key] })", missing(&["shared[key]"])),
+        (
+            "app.tsx",
+            "export const a = css({ color: (shared.one as string), top: shared.two!, left: shared.three satisfies string })",
+            missing(&["shared.one", "shared.two", "shared.three"]),
+        ),
+        ("app.ts", "export const a = css({ color: <string>shared.missing })", missing(&["shared.missing"])),
+        (
+            "app.tsx",
+            "export const a = css({ color: { base: shared.one, \":hover\": shared.two }, \"::before\": { top: shared.three } })",
+            missing(&["shared.one", "shared.two", "shared.three"]),
+        ),
+        (
+            "app.tsx",
+            "export const a = recipe({ base: { color: shared.one }, variants: { tone: { quiet: { color: shared.two } } } })",
+            missing(&["shared.one", "shared.two"]),
+        ),
+        // A plain miss on a namespace import.
+        ("app.tsx", "export const a = css({ width: t.nope })", missing(&["t.nope"])),
+        // Through a binding of the object and a spread of it, in three styles: reported once.
+        (
+            "app.tsx",
+            "const base = { color: shared.missing }\nexport const a = css(base)\nexport const b = css({ ...base, top: 0 })\nexport const c = css(base, { left: 0 })",
+            missing(&["shared.missing"]),
+        ),
+        // Not reported: a miss written as meant, a read behind a conditional, an optional chain, a
+        // template or a call, a read of a read that missed, a read inside another's key.
+        ("app.tsx", "export const a = css({ color: shared.missing ?? undefined })", vec![]),
+        ("app.tsx", "export const a = css({ color: shared.one ? \"red\" : shared.two })", vec![]),
+        ("app.tsx", "export const a = css({ color: shared?.missing, top: (shared?.missing)! })", vec![]),
+        ("app.tsx", "export const a = css({ color: shared.missing.deep })", vec![]),
+        ("app.tsx", "export const a = css({ color: [\"red\"][shared.missing], top: String(shared.missing) })", vec![]),
+        // A value `undefined` for another reason: written so, or a key the object has.
+        ("app.tsx", "export const a = css({ color: undefined, top: { gone: undefined }.gone })", vec![]),
+        // A token group's miss is `unknown-token`, a name two stars make ambiguous `ambiguous-export`.
+        (
+            "app.tsx",
+            "export const a = css({ padding: space.nope })",
+            vec![(Code::UnknownToken, "space.nope".to_owned())],
+        ),
+        ("app.tsx", "export const a = css({ width: t.clash })", vec![(Code::AmbiguousExport, "t.clash".to_owned())]),
+        // A lookup by a helper's parameter, an object of another module, keys not written here.
+        (
+            "app.tsx",
+            "const pick = (name: string) => ({ color: shared[name] })\nexport const a = css(pick(\"missing\"))",
+            vec![],
+        ),
+        ("app.tsx", "export const a = css(remote)", vec![]),
+        ("app.tsx", "export const a = css({ [ctx.highlight]: shared.one, color: { [hover]: shared.two } })", vec![]),
+        // An object no style reads.
+        (
+            "app.tsx",
+            "const unused = { color: shared.missing }\nexport const raw = unused\nconsole.log({ top: shared.missing })",
+            vec![],
+        ),
+    ] {
+        assert_eq!(reported(name, body).0, expected, "{body}");
+    }
+    // The other module reports its own read once a style of its own uses it.
+    let (found, _) = reported(
+        "other.ts",
+        "const local: Record<string, string> = {}\nexport const remote = css({ color: local.gone })",
+    );
+    assert_eq!(found, missing(&["local.gone"]));
+    // The message names the read, the key and the entry; the help the nearest key, and how to say
+    // a miss is meant. The entry is not written; its neighbour is.
+    let (_, diagnostics) =
+        reported("app.tsx", "export const a = css({ color: { base: \"red\", \":hover\": shared.plian } })");
+    assert_eq!(
+        diagnostics[0].message,
+        "`shared.plian` is undefined: the object has no key \"plian\", so the `:hover` entry of `color` is skipped"
+    );
+    assert_eq!(
+        diagnostics[0].help,
+        ["did you mean `plain`?", "to leave it out on purpose, write `shared.plian ?? undefined`"]
+    );
+    let path = root.join("app.tsx");
+    project.transform(&path, &format!("{prelude}export const a = css({{ color: shared.missing, margin: \"1px\" }})\n"));
+    let sheet = project.stylesheet(false);
+    assert!(sheet.contains("margin: 1px") && !sheet.contains("color:"), "{sheet}");
     fs::remove_dir_all(root).unwrap();
 }
 

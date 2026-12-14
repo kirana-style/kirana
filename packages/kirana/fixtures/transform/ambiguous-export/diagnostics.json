@@ -68,5 +68,33 @@
     "help": [
       "re-export the one meant by name in palette/index.ts: `export { accent } from \"./warm\"` or `from \"./cool\"`"
     ]
+  },
+  {
+    "code": "KRN1106",
+    "name": "missing-key",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 1055,
+      "end": 1070
+    },
+    "message": "`palette.nothing` is undefined: the object has no key \"nothing\", so `color` is skipped",
+    "help": [
+      "to leave it out on purpose, write `palette.nothing ?? undefined`"
+    ]
+  },
+  {
+    "code": "KRN1106",
+    "name": "missing-key",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 1089,
+      "end": 1101
+    },
+    "message": "`core.nothing` is undefined: the object has no key \"nothing\", so `backgroundColor` is skipped",
+    "help": [
+      "to leave it out on purpose, write `core.nothing ?? undefined`"
+    ]
   }
 ]

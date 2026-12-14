@@ -37,6 +37,8 @@ const FIXES: Record<string, string> = {
     "A value a style reads comes through an import cycle (`a.ts → b.ts → a.ts`): the module that closes it reads the other before it is evaluated, so the value is treated as runtime. Move what both need into a module neither imports back. `import type` never makes a cycle.",
   "ambiguous-export":
     'A name a style reads is `undefined` because two `export *` re-exports of its module bring it with different values, so the module exports neither and the entry writes nothing. Re-export the one meant by name in the barrel (`export { accent } from "./warm"`), which wins over both stars.',
+  "missing-key":
+    "A style entry's value is a member read (`palette.accnet`) of an object with no such key, so it is `undefined` and the entry writes nothing. Fix the key (the help names the nearest one), or write `palette.optional ?? undefined` when a miss is meant.",
   "unknown-property":
     "Not a CSS property (a typo such as `colour`, or a Tailwind class name used as a key). Use the camelCase CSS property name.",
   "invalid-value":

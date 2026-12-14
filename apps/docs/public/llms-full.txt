@@ -52,7 +52,7 @@ install guide, and each is built and checked in a browser on every change:
   `ambiguous-precedence` diagnostic tells you when two values could both apply.
 - **Tokens and themes.** Design tokens compile to constants or custom properties,
   and every colour can be a `light-dark()` pair, so dark mode needs no variant.
-- **Real diagnostics.** 54 checks with codes, severities and help text, from
+- **Real diagnostics.** 55 checks with codes, severities and help text, from
   unknown properties to a component that forgets to pass `sx` on.
 - **Written well by agents.** The [agent skills](/docs/project/agent-skills) teach
   a coding agent the rules. `kirana-style check --format json` answers it with
@@ -197,7 +197,7 @@ answers them:
 | Custom-property assignments were emitted unlayered and beat conditions beside them                                                              | Nothing is emitted outside a layer                                                                                                                                                                   |
 | Tokens had to live in `*.stylex.ts` files and be imported by name                                                                               | Tokens are ordinary exports, imported any way TypeScript allows                                                                                                                                      |
 | `sx` passed to a component that ignores it, or spread past a wrapper, was silent                                                                | `sx-on-external-component` and `unused-sx`, including one module away                                                                                                                                |
-| Six silent bug classes needed a hand-written checking script; the lint plugin lagged the compiler and was turned off after ~150 false positives | [54 diagnostics](/docs/tooling/diagnostics) come from the compiler itself; the [lint plugin](/docs/tooling/lint) reads the compiler's own validation instead of re-implementing it |
+| Six silent bug classes needed a hand-written checking script; the lint plugin lagged the compiler and was turned off after ~150 false positives | [55 diagnostics](/docs/tooling/diagnostics) come from the compiler itself; the [lint plugin](/docs/tooling/lint) reads the compiler's own validation instead of re-implementing it |
 | The official compiler is Babel; the Rust one is a community port behind it                                                                      | The engine is Kirana's own, in Rust on [oxc](https://oxc.rs), with a WASI build that writes the same bytes where no native one runs                                                                  |
 | No utility vocabulary: a Tailwind team rebuilt the scales by hand                                                                               | [`@kirana-style/preset-scales`](/docs/tokens/preset-scales) is Tailwind v4's scales, and [utility strings](/docs/styling/utilities) compile to the same atoms as the object form                     |
 | A port from Tailwind was done by hand                                                                                                           | [`kirana-style migrate tailwind`](/docs/migration/from-tailwind), [measured on a whole codebase](/docs/migration/from-tailwind#measured-the-tailwind-original-of-our-shadcn-ui-port)                 |
@@ -9114,7 +9114,7 @@ them, the compiler says so (`ambiguous-precedence`) instead of silently picking.
 `conditions.exclusive` is how you tell it that a library never sets two
 attributes together.
 
-**A diagnostics catalogue.** 54 codes with stable names, severities and help
+**A diagnostics catalogue.** 55 codes with stable names, severities and help
 text, and a configuration key to re-level the non-errors. StyleX reports
 compilation failures; it does not have a catalogue you can suppress, raise, or
 look up.
@@ -12767,6 +12767,25 @@ export { accent } from "./warm"
 Two stars that reach the same binding, or bring equal values, are one value and
 are not reported; neither is a name no style reads, nor a type.
 
+**`missing-key`**: a style entry's value is a member read of an object that has
+no such key, so the value is `undefined` and the entry writes nothing.
+TypeScript catches this only where the object's type lists its keys: a
+`Record<string, string>`, a computed key or a JavaScript file lets it through.
+It is reported at the read, with the nearest key the object has:
+
+```ts
+import { css } from "@kirana-style/core"
+
+const palette: Record<string, string> = { accent: "teal" }
+export const title = css({ color: palette.accnet }) // did you mean `accent`?
+```
+
+Only a read written as the entry's own value is reported, in a `css()` or
+`recipe()` style object or a conditional value, through a binding or a spread of
+the object too. A lookup is not: a read behind `??` or a conditional, inside a
+helper by its parameter, or in an object no style reads. When the key may be
+missing on purpose, say so with `palette.optional ?? undefined`.
+
 ## Reading one
 
 ```console
@@ -14156,7 +14175,7 @@ own test suite keeps 100 % line coverage. The [changelog](/changelog) lists ever
 - Tokens: inlined, variable, per-mode, registered (`@property`)
 - Themes and colour modes
 - Dynamic values: class expressions, the custom-property bridge, the runtime of under 1.1 kB
-- 54 diagnostics, each with a code and a stable name
+- 55 diagnostics, each with a code and a stable name
 - `@kirana-style/vite` for Vite 8, with hot updates
 - An adapter package for every other bundler, and one for Jest; see
   [bundlers](/docs/integrations/bundlers)

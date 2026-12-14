@@ -52,6 +52,7 @@ catalogue! {
     UnresolvedImport = "KRN1103", "unresolved-import", Warning;
     ImportCycle = "KRN1104", "import-cycle", Warning;
     AmbiguousExport = "KRN1105", "ambiguous-export", Warning;
+    MissingKey = "KRN1106", "missing-key", Warning;
     UnknownProperty = "KRN1201", "unknown-property", Error;
     InvalidValue = "KRN1202", "invalid-value", Error;
     UnitlessLength = "KRN1203", "unitless-length", Error;

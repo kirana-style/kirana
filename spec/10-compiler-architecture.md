@@ -124,7 +124,8 @@ are rejected by stage 1, making transform cost proportional to styled modules. T
 
 A parameter may have a default, evaluated in the function's scope (earlier parameters included) when
 its argument is absent or `undefined`. A key an object lacks reads as `undefined`, whatever
-the object holds; `unknown-token` is reported only for a token group, an object whose every token
+the object holds (a read written as a style entry's own value is reported, as `missing-key` below);
+`unknown-token` is reported only for a token group, an object whose every token
 sits under its own name (`space[7]` on `space`), at the expression or, inside a descriptor, at the
 call. A token in `===`, `==`, `!=`, `!==` and `typeof` is the string the compiled code holds
 in its place, its CSS text: a variable token never equals a keyword such as `"none"`. A token is a key
@@ -203,6 +204,20 @@ that is not a Kirana package, an unresolved specifier, one closing a cycle) adds
 namespace; a named import of a name no evaluated module has takes that star's runtime value, and its
 diagnostic. Reading a name through a star makes every module the stars reach a dependency of the
 importer, so an edit there compiles it again.
+
+A style entry whose value is written as a member read (`shared.missing`, `shared["missing"]`,
+`shared[key]`, through parentheses and TypeScript's wrappers) of a whole object that lacks the key,
+other than a token group, is `undefined`, and the style skips it: the compiler reports `missing-key` (a
+warning) at the read, naming the key and the entry, with the nearest key as help. It is reported for
+the entries of a `css()` or `recipe()` style object and of a property's conditional value, wherever
+the module wrote the object (through a binding or a spread too, once however many styles use it).
+The miss is noted where the read is evaluated and kept on the entry's key, found again by the
+address of its string as the key's span is, so a key shared through a binding or a token
+(`[hover]`, `[ctx.highlight]`) carries none and is not reported. A read used any other way is a
+lookup and stays quiet: behind `??`, a conditional, a call, a template or an optional chain, in a
+helper by its parameter, or in an object no style reads. An object written in another module is
+reported there, by a style of that module that uses it; a name two stars make ambiguous is
+`ambiguous-export` only. A miss that is meant is written `shared.missing ?? undefined`.
 
 An entry is reused only when its content hash and every provenance hash still match. Descriptors are
 lowered while the module's AST is alive and stored as owned data, so cached modules do not pin arenas.
@@ -577,6 +592,7 @@ language server's locations stay absolute URIs, which editors open.
 | KRN1103 | `unresolved-import`             | warning  | 10        |
 | KRN1104 | `import-cycle`                  | warning  | 10        |
 | KRN1105 | `ambiguous-export`              | warning  | 10        |
+| KRN1106 | `missing-key`                   | warning  | 10        |
 | KRN1201 | `unknown-property`              | error    | 06        |
 | KRN1202 | `invalid-value`                 | error    | 06        |
 | KRN1203 | `unitless-length`               | error    | 06        |

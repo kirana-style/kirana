@@ -153,6 +153,25 @@ export { accent } from "./warm"
 Two stars that reach the same binding, or bring equal values, are one value and
 are not reported; neither is a name no style reads, nor a type.
 
+**`missing-key`**: a style entry's value is a member read of an object that has
+no such key, so the value is `undefined` and the entry writes nothing.
+TypeScript catches this only where the object's type lists its keys: a
+`Record<string, string>`, a computed key or a JavaScript file lets it through.
+It is reported at the read, with the nearest key the object has:
+
+```ts
+import { css } from "@kirana-style/core"
+
+const palette: Record<string, string> = { accent: "teal" }
+export const title = css({ color: palette.accnet }) // did you mean `accent`?
+```
+
+Only a read written as the entry's own value is reported, in a `css()` or
+`recipe()` style object or a conditional value, through a binding or a spread of
+the object too. A lookup is not: a read behind `??` or a conditional, inside a
+helper by its parameter, or in an object no style reads. When the key may be
+missing on purpose, say so with `palette.optional ?? undefined`.
+
 ## Reading one
 
 ```console
