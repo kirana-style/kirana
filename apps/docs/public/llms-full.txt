@@ -13303,6 +13303,11 @@ npx kirana-style ui outdated
 npx kirana-style ui diff button
 ```
 
+A component is one document for every framework and base, with one version. So
+its version also moves when only another framework's files changed. `outdated`
+counts such components in one line and does not call them behind, and `update`
+records their new version without writing a file.
+
 ## Changing the design
 
 A design system says which axes it has (a style, a base colour, a radius …) and

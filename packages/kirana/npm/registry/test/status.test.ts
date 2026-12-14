@@ -104,10 +104,34 @@ describe("KRN-DX-030 kirana-style ui outdated and diff", () => {
     expect((await run(inPlace, "outdated", "@acme/util")).text).toBe(
       "@acme/util 1.0.0: 3 file(s) changed under the same version, which update refuses\n"
     )
+  })
+
+  it("count an item whose new version changes nothing here, and do not call it behind", async () => {
+    // One document serves every framework and base, so its version moves for another's files.
     const versionOnly = await installed({ ...V1, version: "1.0.1" })
-    expect((await run(versionOnly.cwd, "outdated")).text).toBe(
-      "@acme/util 1.0.0 → 1.0.1\n"
-    )
+    expect(await run(versionOnly.cwd, "outdated")).toEqual({
+      code: 0,
+      text: "1 item(s), all up to date\n1 item(s) have a new version that changes nothing here; kirana-style ui update records it\n",
+    })
+    // A package the project does not list, or an item it has not installed, is something to update.
+    const needsPackage = await installed({
+      ...V1,
+      version: "1.0.1",
+      dependencies: { clsx: "^2.0.0" },
+    })
+    expect(await run(needsPackage.cwd, "outdated")).toEqual({
+      code: 1,
+      text: "@acme/util 1.0.0 → 1.0.1\n",
+    })
+    const needsItem = await installed({
+      ...V1,
+      version: "1.0.1",
+      registryDependencies: ["other"],
+    })
+    expect(await run(needsItem.cwd, "outdated")).toEqual({
+      code: 1,
+      text: "@acme/util 1.0.0 → 1.0.1\n",
+    })
   })
 
   it("show what the registry and the project changed, as lines", async () => {

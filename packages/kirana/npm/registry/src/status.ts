@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from "node:fs"
 
 import { diffChange } from "@kirana-style/compiler"
 
-import { place, planItem, readIcons } from "./add.ts"
+import { appOf, place, planItem, readIcons, splitPackages } from "./add.ts"
 import type { Placed, Planned } from "./add.ts"
 import { hashOf } from "./check.ts"
 import { againstInstalled, codeHash } from "./code.ts"
@@ -70,6 +70,46 @@ const asInstalled: Choose = (_, __, locked) =>
 export const isOutdated = (status: ItemStatus) =>
   status.item.version !== status.locked.version ||
   status.files.some((file) => file.registry !== "same")
+
+/** The items an item needs, by key: its own and its installed base's. */
+export function neededItems(key: string, item: Item, locked: Locked): string[] {
+  const { namespace } = parseReference(key)
+  const base =
+    locked.framework === undefined
+      ? undefined
+      : item.frameworks?.[locked.framework]?.[locked.base!]
+  return [
+    ...(item.registryDependencies ?? []),
+    ...(base?.registryDependencies ?? []),
+  ].map((dependency) =>
+    dependency.startsWith("@") ? dependency : `${namespace}/${dependency}`
+  )
+}
+
+/**
+ * Whether an item's new version changes nothing in this project: its files here are as the registry
+ * has them, and the packages and the items it needs are here already. An item is one document for
+ * every framework and base and has one version, so a change to another framework's markup moves the
+ * version of every project's copy. Such an item is up to date; `update` records its version.
+ */
+export const sameHere = (
+  status: ItemStatus,
+  lockfile: Lockfile,
+  project: Project,
+  app: Project
+) =>
+  status.item.version !== status.locked.version &&
+  status.files.every((file) => file.registry === "same") &&
+  neededItems(status.key, status.item, status.locked).every(
+    (key) => lockfile.items[key] !== undefined
+  ) &&
+  Object.values(splitPackages([status.planned], project, [], app)).every(
+    (missing) => missing.length === 0
+  )
+
+/** The line for the items `sameHere` holds for, counted. */
+export const sameHereLine = (count: number) =>
+  `${count} item(s) have a new version that changes nothing here`
 
 /** Whether the registry changed an item's files without changing its version, which is refused. */
 export const changedInPlace = (status: ItemStatus) =>
@@ -193,7 +233,10 @@ export async function installedProject(
   }
 }
 
-/** `outdated [item…]`: the installed items behind their registries. Exit 1 when one is. */
+/**
+ * `outdated [item…]`: the installed items behind their registries. Exit 1 when one is. An item whose
+ * new version changes nothing here is counted, not named, and is not behind.
+ */
 export async function runOutdated(
   args: readonly string[],
   cwd: string,
@@ -217,7 +260,13 @@ export async function runOutdated(
     found.lockfile,
     options
   )
-  const behind = statuses.filter(isOutdated)
+  const app = appOf(found.settings, found.project)
+  const same = statuses.filter((status) =>
+    sameHere(status, found.lockfile, found.project, app)
+  )
+  const behind = statuses.filter(
+    (status) => isOutdated(status) && !same.includes(status)
+  )
   for (const status of behind) {
     const changed = status.files.filter((file) => file.registry !== "same")
     write(
@@ -228,6 +277,8 @@ export async function runOutdated(
   }
   if (behind.length === 0 && failures.length === 0)
     write(`${statuses.length} item(s), all up to date\n`)
+  if (same.length > 0)
+    write(`${sameHereLine(same.length)}; kirana-style ui update records it\n`)
   for (const failure of failures) write(failureLine(failure))
   return behind.length > 0 || failures.length > 0 ? 1 : 0
 }

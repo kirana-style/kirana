@@ -484,7 +484,10 @@ or removed it (`written` against the file), or only reformatted it (its code's h
 code of what installing writes now when that is exactly what was written), which is not a
 change. `outdated` lists the items whose version or files
 changed, saying when files changed under the same version, which updating refuses, and exits 1 when
-one did. `diff` shows, for each file either side changed, the lines between the project's file and
+one did. An item is one document for every framework and base and has one version, so a change to
+another framework's files moves it: an item whose version changed while every file of it here is as
+the registry has it, and whose packages and items the project already has, is not behind.
+`outdated` counts such items in one line and does not exit 1 for them. `diff` shows, for each file either side changed, the lines between the project's file and
 what installing the item now would write.
 
 **KRN-DX-031** — `kirana-style ui update [item…]` (every outdated item by default) MUST write each
@@ -493,7 +496,8 @@ it was installed or only reformatted it; keep each file the project changed that
 changed a file, stop before writing anything, unless `--overwrite`, which takes the registry's. An
 item whose files changed under the same version MUST be refused (KRN-DX-025). The items an update
 newly needs are installed with it, the lockfile records the new versions and hashes, and what was
-written is checked as `add` checks it. `kirana-style ui remove <item…>` MUST refuse an item another
+written is checked as `add` checks it. For an item whose new version changes nothing in the project
+(KRN-DX-030), `update` records the version and writes nothing. `kirana-style ui remove <item…>` MUST refuse an item another
 installed item needs, as its registry has it now; otherwise it deletes each file of the item the
 project left as installed or only reformatted, keeps the rest, and drops the item from the lockfile. For these commands,
 `outdated` and `diff`, a name alone names the one installed item of that name, else `@kirana`'s.
