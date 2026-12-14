@@ -13,7 +13,7 @@ use std::fmt::Write as _;
 use kirana_css_data::{PropertyRank, Sets, flow_key, sets};
 use kirana_ir::{
     Atom, Condition, CounterStyleDef, Dep, KeyframesDef, LadderRank, PositionTryDef, RelationKind, Target, ThemeDef,
-    TokenDef, TokenValue, ViewTransitionDef, fallback_values, ladder_rank,
+    TokenDef, TokenValue, ViewTransitionDef, fallback_values, find_style_end, ladder_rank,
 };
 use kirana_shared::FxHashMap;
 use lightningcss::stylesheet::{MinifyOptions, ParserOptions, PrinterOptions, StyleSheet};
@@ -336,7 +336,7 @@ fn write_atoms(writer: &mut Writer, atoms: &[&Atom], own: bool) {
 pub fn atom_rule(atom: &Atom, minify: bool) -> String {
     let mut writer = Writer { out: String::new(), minify, depth: 0, written: Vec::new() };
     write_atoms(&mut writer, &[atom], true);
-    writer.finish()
+    escape_style_end(writer.finish())
 }
 
 /// Where the last rule deciding each property sits, so that a merge can tell whether it would move a
@@ -897,7 +897,28 @@ pub fn emit_with_body(
         None => EmitOutput { css, lowered: false, pruned: Vec::new(), written: Vec::new() },
         Some(targets) => lower(css, *targets, options.minify),
     };
-    EmitOutput { pruned, written, ..output }
+    // Last, after lowering: Lightning CSS prints a string's `\/` back as `/`.
+    EmitOutput { css: escape_style_end(output.css), pruned, written, ..output }
+}
+
+/// `css` with every `</style`, in any case, written `<\/style` (KRN-OUT-011), so a page that inlines
+/// the stylesheet in a `<style>` element keeps all of it: the HTML parser ends the element at the
+/// first `</style`. Inside a string or a `url()`, the only places the compiler lets it through, `\/`
+/// is an escaped `/` and the text is the same. A stylesheet holding none is returned as it is, after
+/// one search for `</`.
+pub fn escape_style_end(css: String) -> String {
+    let Some(first) = find_style_end(&css, 0) else { return css };
+    let mut out = String::with_capacity(css.len() + 8);
+    let mut copied = 0;
+    let mut next = Some(first);
+    while let Some(start) = next {
+        out.push_str(&css[copied..=start]);
+        out.push('\\');
+        copied = start + 1;
+        next = find_style_end(&css, start + 2);
+    }
+    out.push_str(&css[copied..]);
+    out
 }
 
 /// Token declarations, each a variable and its value.

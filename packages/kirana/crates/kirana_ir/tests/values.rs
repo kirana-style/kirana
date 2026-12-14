@@ -174,3 +174,47 @@ fn unresolved_imports_are_found_inside_values() {
     assert_eq!(Value::unknown("global").unresolved_import(), None);
     assert_eq!(Value::str("x").unresolved_import(), None);
 }
+
+/// `</style`, in any case, ends the `<style>` element of a page that inlines the stylesheet
+/// (KRN-OUT-011); inside a string or an unquoted `url()` its escape keeps the text, elsewhere not.
+#[test]
+fn a_style_end_tag_is_found_and_told_inside_a_string_from_outside() {
+    assert_eq!(find_style_end("a</b></STYLE", 0), Some(5));
+    assert_eq!(find_style_end("</style</Style", 1), Some(7));
+    assert_eq!(find_style_end("</styl", 0), None);
+    assert_eq!(find_style_end("", 0), None);
+    let outside = [
+        "</style>",
+        "a </STYLE >",
+        "\"a\" </style",
+        "calc(1px + </Style>)",
+        "x(</style>)",
+        "myurl(</style>)",
+        "src-url(</style>)",
+        "a1url(</style>)",
+        "a_url(</style>)",
+        "Xurl(</style>)",
+        "url(\"a\") </style>",
+        "url( 'a' </style>)",
+        "\\</style>",
+        "url(a) \\\"</style>",
+    ];
+    for text in outside {
+        assert!(style_end_outside_string(text), "{text}");
+    }
+    let inside = [
+        "\"</style>\"",
+        "'</STYLE>'",
+        "\"a\\\"</style>\"",
+        "url(</style>)",
+        "URL(a</Style >.png)",
+        "url(a\\)</style>)",
+        "image(url(</style>))",
+        "</b> <!-- -->",
+        "\"a\" b",
+        "",
+    ];
+    for text in inside {
+        assert!(!style_end_outside_string(text), "{text}");
+    }
+}

@@ -170,6 +170,36 @@ fn rejections() {
     assert_eq!(expand("gridTemplateAreas", "'a b' 'c d'"), ["grid-template-areas='a b' 'c d'"]);
 }
 
+/// A `</style` outside a string would end the `<style>` element of a page that inlines the
+/// stylesheet, and the escape the stylesheet writes in a string would change its tokens there
+/// (KRN-OUT-011): the value is refused, a custom property's too, and so is a custom property's name.
+/// In a string or a `url()` it is kept as written; the stylesheet escapes it.
+#[test]
+fn a_style_end_tag_outside_a_string_is_refused() {
+    let reason = |name: &str, value: &str| match declare(name, RawValue::Str(value)) {
+        Err(DeclarationError::InvalidValue { property, reason, nearest: None }) => format!("{property}: {reason}"),
+        other => panic!("{other:?}"),
+    };
+    let refused = "`</style` outside a quoted string would end the `<style>` element of a page that inlines the \
+                   stylesheet; write it inside a quoted string, where the stylesheet holds it as `<\\/style`";
+    assert_eq!(reason("width", "calc(1px + </style>)"), format!("width: {refused}"));
+    assert_eq!(reason("content", "a </STYLE >"), format!("content: {refused}"));
+    assert_eq!(reason("--note", "</Style>"), format!("--note: {refused}"));
+    assert_eq!(reason("--note", "\"a\" </style"), format!("--note: {refused}"));
+    assert_eq!(
+        reason("--note</STYLE>", "1"),
+        "--note</STYLE>: a custom property's name cannot hold `</style`, which would end the `<style>` element of a \
+         page that inlines the stylesheet"
+    );
+    // Quoted, or in a `url()`, it is a value; other end tags and comment openers are anything's.
+    assert_eq!(expand("content", "\"</style><script>x</script>\""), ["content=\"</style><script>x</script>\""]);
+    assert_eq!(expand("backgroundImage", "url(\"x</Style>.png\")"), ["background-image=url(\"x</Style>.png\")"]);
+    assert_eq!(expand("backgroundImage", "url(x</style>.png)"), ["background-image=url(x</style>.png)"]);
+    assert_eq!(expand("--note", "'</style>'"), ["--note='</style>'"]);
+    assert_eq!(expand("--note", "\"<!-- x -->\""), ["--note=\"<!-- x -->\""]);
+    assert_eq!(expand("--note", "</b> <!--"), ["--note=</b> <!--"]);
+}
+
 #[test]
 fn semicolons_inside_brackets_belong_to_the_value() {
     // `if()` separates its branches with `;`; only a semicolon outside every bracket ends a declaration.

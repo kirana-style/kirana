@@ -243,7 +243,7 @@ impl Evaluator<'_, '_, '_> {
     /// `counterStyle({ ... })`: an `@counter-style` rule of descriptors, named by a hashed custom
     /// ident (`{prefix}c…`) that `listStyleType` and `counter()` name. A browser drops an unknown
     /// descriptor, a `var()` in one, and a rule its system cannot draw, all without a word; each is
-    /// reported here instead.
+    /// reported here instead, as is a `</style` outside a string (KRN-OUT-011).
     pub(crate) fn counter_style(&self, argument: Option<&(Value, (u32, u32))>, span: (u32, u32)) -> Value {
         let Some((Value::Object(entries), _)) = argument else {
             return self.invalid(
@@ -305,6 +305,14 @@ impl Evaluator<'_, '_, '_> {
                     span,
                     format!("{descriptor} reads a custom property, which a @counter-style descriptor cannot"),
                     Some("use an inlined token or a literal value"),
+                );
+            }
+            if kirana_ir::style_end_outside_string(&text) {
+                return self.invalid(
+                    Code::InvalidCounterStyle,
+                    span,
+                    format!("{descriptor}: {}", kirana_ir::STYLE_END_REASON),
+                    Some(kirana_ir::STYLE_END_HELP),
                 );
             }
             descriptors.push((descriptor, text));

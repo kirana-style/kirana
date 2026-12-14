@@ -784,3 +784,105 @@ fn keyed_atoms_with_the_same_readers_share_a_derived_rule() {
     // Written the same however often.
     assert_eq!(css, emit(&atoms, &[], &EmitOptions { minify: true, prefix: "k".into(), ..EmitOptions::default() }).css);
 }
+
+/// What a page that inlines the stylesheet would read as the end of its `<style>` element.
+fn ends_style(css: &str) -> bool {
+    css.to_ascii_lowercase().contains("</style")
+}
+
+/// A page that inlines the stylesheet ends its `<style>` element at the first `</style`, in any case
+/// (KRN-OUT-011). Inside a string or a `url()`, where the compiler lets one through, it is written
+/// `<\/style`, the same text to CSS, wherever in the stylesheet it stands, after minifying and after
+/// lowering, which prints a string's `\/` back as `/`.
+#[test]
+fn a_style_end_tag_is_written_escaped_wherever_it_stands() {
+    let note = Arc::new(TokenDef {
+        variable: "--kvNote".into(),
+        value: TokenValue::Modes { light: "\"</style>\"".into(), dark: "\"</STYLE>\"".into() },
+        identity: "copy.note".into(),
+        deps: vec![],
+        registration: None,
+        runtime: false,
+    });
+    let mark = Arc::new(TokenDef {
+        variable: "--kvMark".into(),
+        value: TokenValue::Plain("\"</Style >\"".into()),
+        identity: "copy.mark".into(),
+        deps: vec![],
+        registration: Some(Registration { syntax: "*".into(), inherits: false }),
+        runtime: false,
+    });
+    let frames = Arc::new(KeyframesDef {
+        name: "kfTell".into(),
+        frames: vec![("to".into(), vec![("content".into(), "\"</style>k\"".into())])],
+        deps: vec![],
+    });
+    let bullet = Arc::new(CounterStyleDef {
+        name: "kcBull".into(),
+        descriptors: vec![("system".into(), "cyclic".into()), ("symbols".into(), "\"</style>\"".into())],
+        deps: vec![],
+    });
+    let theme = Arc::new(ThemeDef {
+        class: "ktNote".into(),
+        declarations: vec![("--kvNote".into(), TokenValue::Plain("\"</style>t\"".into()))],
+        deps: vec![],
+    });
+    let atoms = vec![
+        atom(Target::Element, "content", vec![], "\"</style><script>alert(1)</script>\"", vec![]),
+        atom(Target::Element, "background-image", vec![], "url(\"x</style>.png\")", vec![]),
+        atom(Target::Element, "list-style-image", vec![], "url(y</STYLE>.png)", vec![]),
+        atom(Target::Element, "quotes", vec![], "\"</b>\" \"<!-- x -->\"", vec![]),
+        atom(Target::Element, "color", cond("[title=\"</style>\"]"), "red", vec![]),
+        atom(Target::Element, "color", cond("@supports (content: \"</sTyLe>\")"), "blue", vec![]),
+        atom(Target::Element, "animation-name", vec![], "kfTell", vec![Dep::Keyframes(frames)]),
+        atom(Target::Element, "list-style-type", vec![], "kcBull", vec![Dep::CounterStyle(bullet)]),
+        atom(
+            Target::Element,
+            "--kvLine",
+            vec![],
+            "var(--kvNote) var(--kvMark)",
+            vec![Dep::Token(note), Dep::Token(mark)],
+        ),
+    ];
+    let targets =
+        Targets { browsers: Some(Browsers { safari: Some(15 << 16), ..Browsers::default() }), ..Targets::default() };
+    for minify in [false, true] {
+        for lower_for in [None, Some(targets)] {
+            let options = EmitOptions { minify, lower_for, prefix: "k".into(), ..EmitOptions::default() };
+            let css = emit(&atoms, &[Dep::Theme(theme.clone())], &options).css;
+            assert!(!ends_style(&css), "{css}");
+            for written in ["<\\/style><script>", "x<\\/style>.png", "y<\\/STYLE>.png", "<\\/style>k", "<\\/style>t"] {
+                assert!(css.contains(written), "{written} in {css}");
+            }
+            assert!(css.contains("<\\/STYLE>") && css.contains("<\\/Style >") && css.contains("<\\/sTyLe>"), "{css}");
+            assert_eq!(css.matches("<\\/").count(), 13, "{css}");
+            // Any other end tag, and a comment opener, are left as written.
+            assert!(css.contains("\"</b>\"") && css.contains("\"<!-- x -->\""), "{css}");
+            assert!(css.contains("</script>"), "{css}");
+        }
+    }
+    // Each atom's own rule, which `kirana-style analyze` measures, is the text the stylesheet holds.
+    assert_eq!(
+        atom_rule(&atoms[0], true),
+        format!(".{}{{content:\"<\\/style><script>alert(1)</script>\"}}", atoms[0].class)
+    );
+    assert!(!ends_style(&atom_rule(&atoms[4], false)));
+}
+
+#[test]
+fn escaping_style_end_tags_rewrites_only_them() {
+    let plain = "a{content:\"</b>\"}x{y:\"</styl\"}".to_owned();
+    let address = plain.as_ptr();
+    let kept = escape_style_end(plain);
+    assert_eq!(kept.as_ptr(), address, "a stylesheet with no `</style` is not copied");
+    assert_eq!(kept, "a{content:\"</b>\"}x{y:\"</styl\"}");
+    assert_eq!(escape_style_end(String::new()), "");
+    assert_eq!(escape_style_end("</".to_owned()), "</");
+    assert_eq!(escape_style_end("</style".to_owned()), "<\\/style");
+    assert_eq!(
+        escape_style_end("\"</STYLE></style>\" '</b></Style >' url(</sTyle)x</style".to_owned()),
+        "\"<\\/STYLE><\\/style>\" '</b><\\/Style >' url(<\\/sTyle)x<\\/style"
+    );
+    // Written twice, it is written once: an escaped tag is no tag.
+    assert_eq!(escape_style_end(escape_style_end("\"</style>\"".to_owned())), "\"<\\/style>\"");
+}

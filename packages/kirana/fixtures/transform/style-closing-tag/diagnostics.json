@@ -1,0 +1,80 @@
+[
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1148,
+      "end": 1167
+    },
+    "message": "--raw: `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet; write it inside a quoted string, where the stylesheet holds it as `<\\/style`",
+    "help": []
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1198,
+      "end": 1227
+    },
+    "message": "width: `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet; write it inside a quoted string, where the stylesheet holds it as `<\\/style`",
+    "help": []
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1257,
+      "end": 1275
+    },
+    "message": "--a</style>: a custom property's name cannot hold `</style`, which would end the `<style>` element of a page that inlines the stylesheet",
+    "help": []
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1332,
+      "end": 1359
+    },
+    "message": "\"[data-x=</style>]\": `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
+    "help": [
+      "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
+    ]
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1414,
+      "end": 1450
+    },
+    "message": "\"@media screen and </style>\": `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
+    "help": [
+      "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
+    ]
+  },
+  {
+    "code": "KRN1210",
+    "name": "invalid-counter-style",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1478,
+      "end": 1548
+    },
+    "message": "suffix: `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
+    "help": [
+      "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
+    ]
+  }
+]

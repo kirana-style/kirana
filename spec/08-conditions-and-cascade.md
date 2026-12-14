@@ -146,7 +146,13 @@ is never simplified (the minified output may still write a constant `calc()` as 
 D-044; identity is computed first). Equal normalized atoms are one rule project-wide.
 
 Values are checked for structure — empty values, unbalanced brackets, a `;` outside brackets (`if()`
-separates its branches with one), unterminated strings and `!important` are `invalid-value`.
+separates its branches with one), unterminated strings and `!important` are `invalid-value`. So is a
+`</style`, in any case, outside a quoted string and an unquoted `url()`: it would end the `<style>`
+element of a page that inlines the stylesheet, and the escape the stylesheet writes inside a string
+(KRN-OUT-011) would change the tokens there. A custom property, whose value is not otherwise checked,
+is held to this too, in its value and its name; a condition key or a relation's state holding one is
+`unknown-condition`, a `select` target `unsupported-contextual-target`, and a `counterStyle()`
+descriptor `invalid-counter-style`.
 
 **KRN-CAS-010** — A value MUST also fit its property's grammar as `mdn-data` writes it
 (`kirana_css_data::grammar`), or it is `invalid-value`, naming the syntax it does not fit. The check never
