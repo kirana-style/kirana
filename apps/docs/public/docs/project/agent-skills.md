@@ -63,7 +63,7 @@ work instead of guessing whether a class string it remembered still exists.
 
 ## The family's skills
 
-Kirana UI, Kirana UI Primitives and the agent bridge have skills of their own,
+Kirana UI, Kirana Primitives and the agent bridge have skills of their own,
 installed from their repository: `npx skills add kirana-style/kirana-ui`. The
 `kirana` skill names them, and when a project needs each.
 

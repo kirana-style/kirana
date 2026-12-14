@@ -62,7 +62,7 @@ export const PRODUCTS: readonly Product[] = [
     target: "web",
   },
   {
-    name: "Kirana UI Primitives",
+    name: "Kirana Primitives",
     description:
       "Headless parts that are the same on every framework, checked state by state",
     note: "The behaviour of menus, dialogs and fields with no styles of their own, a library apart from the compiler; its states are typed in `@kirana-style/states`",

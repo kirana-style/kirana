@@ -145,7 +145,7 @@ Modules; see [the guides](/docs/migration/from-styled-components).
 
 ## Beyond the compiler
 
-Products built on Kirana, each released on its own. Kirana UI and Kirana UI
+Products built on Kirana, each released on its own. Kirana UI and Kirana
 Primitives are there to use with the compiler; the rest are planned, with no
 dates for the same reason.
 
@@ -153,7 +153,7 @@ dates for the same reason.
 | --- | --- | --- |
 | [Kirana UI](https://ui.kirana-style.workers.dev) | Available | A registry of components styled with Kirana, on React, Vue, Svelte, Solid and Angular, installed with `kirana-style ui add` |
 | Kirana Docs | Planned | Markdown pages built ahead of time on TanStack Start, with a twin of each page for agents |
-| [Kirana UI Primitives](https://ui.kirana-style.workers.dev/docs/primitives) | Available | The behaviour of menus, dialogs and fields with no styles of their own, a library apart from the compiler; its states are typed in `@kirana-style/states` |
+| [Kirana Primitives](https://ui.kirana-style.workers.dev/docs/primitives) | Available | The behaviour of menus, dialogs and fields with no styles of their own, a library apart from the compiler; its states are typed in `@kirana-style/states` |
 | Kirana Email | Planned | Styles inlined and checked against what email clients support |
 | Kirana PDF | Planned | Pages, margins and breaks written as typed styles |
 | Kirana Native | Planned | The same `css()` handles, compiled to style objects for mobile apps |

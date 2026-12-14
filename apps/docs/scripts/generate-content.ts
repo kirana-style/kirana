@@ -86,7 +86,7 @@ await generate({
       `- [The compiler](${SITE_URL}/compiler): the build-time pipeline, and what reaches the browser`,
       `- [In your editor](${SITE_URL}/editor): what the language server shows on every element, and where it runs`,
       `- [Kirana UI](${SITE_URL}/ui): shadcn/ui's design system, on your framework and your headless library, installed with \`kirana-style ui add\` ([its site](${UI_SITE}))`,
-      `- [Kirana UI Primitives](${UI_PAGES.primitives}): headless parts that are the same on every framework, checked state by state; a library of their own, which Kirana UI uses as one of its bases`,
+      `- [Kirana Primitives](${UI_PAGES.primitives}): headless parts that are the same on every framework, checked state by state; a library of their own, which Kirana UI uses as one of its bases`,
       `- [Migrate](${SITE_URL}/migrate): codemods for Tailwind, StyleX, CSS Modules and styled-components or Emotion; the Tailwind one measured on a whole codebase`,
       `- [Compare](${SITE_URL}/compare): runtime CSS-in-JS, StyleX, Panda CSS and Tailwind, with sources`,
       `- [Ecosystem](${SITE_URL}/ecosystem): every package, bundler, framework and tool, with status`,

@@ -1,7 +1,7 @@
 # @kirana-style/states
 
 Component states as [Kirana](https://kirana.style) condition keys, for Base UI, Ark UI, React Aria,
-Reka UI, Bits UI, Angular Primitives, ui-sdk and Kirana UI Primitives. A headless UI library tells
+Reka UI, Bits UI, Angular Primitives, ui-sdk and Kirana Primitives. A headless UI library tells
 its parts' states through data attributes (`data-checked`, `data-side="bottom"`); this package lists
 them, per component and part, as the selectors Kirana's conditions already take. A misspelt state is
 a type error, and the editor shows the library's own description of each one.
@@ -29,16 +29,16 @@ behind.
 
 <!-- consistency: subset -->
 
-| Subpath           | Library                                                                                                      | Generated from                                                                                              |
-| ----------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `./base-ui`       | [Base UI](https://base-ui.com) (`@base-ui/react`)                                                            | each part's published `*DataAttributes` module, and the open state its mapping writes                       |
-| `./ark-ui`        | [Ark UI](https://ark-ui.com), on React, Vue, Solid and Svelte                                                | `@zag-js/docs`, the data attributes of Zag's machines, and their code                                       |
-| `./react-aria`    | [React Aria Components](https://react-spectrum.adobe.com/react-aria/)                                        | each component's render props, by their `@selector`                                                         |
-| `./reka-ui`       | [Reka UI](https://reka-ui.com), for Vue                                                                      | each part's template and the objects it binds, as shipped                                                   |
-| `./bits-ui`       | [Bits UI](https://bits-ui.com), for Svelte                                                                   | the state classes of each part and of what it renders, by the types of their `props`                        |
-| `./ng-primitives` | [Angular Primitives](https://angularprimitives.com) (`ng-primitives`)                                        | each part's data and host bindings, its interactions, those of what it composes, and what its portal writes |
-| `./ui-sdk`        | [ui-sdk](https://ui-sdk.dev) (`@ui-sdk/core`), on React, Vue, Svelte, Solid and as web components            | each slot's `attrs`, what its `bind` writes, and the helpers both reach                                     |
-| `./kirana-ui`     | Kirana UI Primitives (`@kirana-ui/vocabulary`), on React, Vue, Svelte, Solid, Angular and as custom elements | the vocabulary the library publishes as data, its exclusive groups and custom properties included           |
+| Subpath           | Library                                                                                                   | Generated from                                                                                              |
+| ----------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `./base-ui`       | [Base UI](https://base-ui.com) (`@base-ui/react`)                                                         | each part's published `*DataAttributes` module, and the open state its mapping writes                       |
+| `./ark-ui`        | [Ark UI](https://ark-ui.com), on React, Vue, Solid and Svelte                                             | `@zag-js/docs`, the data attributes of Zag's machines, and their code                                       |
+| `./react-aria`    | [React Aria Components](https://react-spectrum.adobe.com/react-aria/)                                     | each component's render props, by their `@selector`                                                         |
+| `./reka-ui`       | [Reka UI](https://reka-ui.com), for Vue                                                                   | each part's template and the objects it binds, as shipped                                                   |
+| `./bits-ui`       | [Bits UI](https://bits-ui.com), for Svelte                                                                | the state classes of each part and of what it renders, by the types of their `props`                        |
+| `./ng-primitives` | [Angular Primitives](https://angularprimitives.com) (`ng-primitives`)                                     | each part's data and host bindings, its interactions, those of what it composes, and what its portal writes |
+| `./ui-sdk`        | [ui-sdk](https://ui-sdk.dev) (`@ui-sdk/core`), on React, Vue, Svelte, Solid and as web components         | each slot's `attrs`, what its `bind` writes, and the helpers both reach                                     |
+| `./kirana-ui`     | Kirana Primitives (`@kirana-ui/vocabulary`), on React, Vue, Svelte, Solid, Angular and as custom elements | the vocabulary the library publishes as data, its exclusive groups and custom properties included           |
 
 Each subpath also exports `exclusive`: the states its library sets one at a time (`checked` and
 `unchecked`, `open` and `closed`), for `conditions.exclusive` in `kirana.config`, so a property set
@@ -65,7 +65,7 @@ export default defineConfig({ conditions: conditionsOf(baseUi, reactAria) })
 ```
 
 `exclusiveAcross(...vocabularies)` alone gives the second. A library's own module of keys in this shape
-(its components as capitalised exports, beside `exclusive`) is a vocabulary too: Kirana UI Primitives'
+(its components as capitalised exports, beside `exclusive`) is a vocabulary too: Kirana Primitives'
 `@kirana-ui/vocabulary/keys` is one, and `./kirana-ui` is a copy of it, a value's name camelCased as in
 every vocabulary here (`side.inlineStart` where the library writes `side["inline-start"]`). Each
 vocabulary's first line names the release of its library it was generated from.

@@ -63,7 +63,7 @@ install guide, and each is built and checked in a browser on every change:
 
 [Kirana UI](https://ui.kirana-style.workers.dev/docs) is shadcn/ui's design system on your framework and
 your headless library, every style compiled by Kirana and installed with
-[`kirana-style ui`](/docs/tooling/components). [Kirana UI Primitives](https://ui.kirana-style.workers.dev/docs/primitives)
+[`kirana-style ui`](/docs/tooling/components). [Kirana Primitives](https://ui.kirana-style.workers.dev/docs/primitives)
 are headless parts that are the same on every framework, checked state by state:
 a library of their own, not built on Kirana, which Kirana UI uses as one of its
 bases and whose states [`@kirana-style/states`](/docs/styling/states) types.
@@ -2198,16 +2198,16 @@ names are the library's own and a state the library does not document is not
 there. CI regenerates them and checks every name against the library's exports.
 
 
-| Import                               | Library                                                                            | Generated from                                                                                     |
-| ------------------------------------ | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `@kirana-style/states/base-ui`       | Base UI                                                                            | each part's `*DataAttributes` declarations, and the open state its mapping writes                  |
-| `@kirana-style/states/ark-ui`        | Ark UI, on React, Vue, Solid and Svelte                                            | `@zag-js/docs`, the reference of the Zag machines Ark UI runs on, and their code                   |
-| `@kirana-style/states/react-aria`    | React Aria Components                                                              | each component's render props, by their `@selector`                                                |
-| `@kirana-style/states/reka-ui`       | Reka UI, for Vue                                                                   | each part's template and the objects it binds, as shipped                                          |
-| `@kirana-style/states/bits-ui`       | Bits UI, for Svelte                                                                | the state classes of each part and of what it renders, by the types of their `props`               |
-| `@kirana-style/states/ng-primitives` | Angular Primitives                                                                 | each part's data and host bindings, its interactions, what it composes, and what its portal writes |
-| `@kirana-style/states/ui-sdk`        | ui-sdk, on React, Vue, Svelte, Solid and as web components                         | each slot's `attrs`, what its `bind` writes, and the helpers both reach                            |
-| `@kirana-style/states/kirana-ui`     | Kirana UI Primitives, on React, Vue, Svelte, Solid, Angular and as custom elements | the vocabulary the library publishes as data, `@kirana-ui/vocabulary`                              |
+| Import                               | Library                                                                         | Generated from                                                                                     |
+| ------------------------------------ | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `@kirana-style/states/base-ui`       | Base UI                                                                         | each part's `*DataAttributes` declarations, and the open state its mapping writes                  |
+| `@kirana-style/states/ark-ui`        | Ark UI, on React, Vue, Solid and Svelte                                         | `@zag-js/docs`, the reference of the Zag machines Ark UI runs on, and their code                   |
+| `@kirana-style/states/react-aria`    | React Aria Components                                                           | each component's render props, by their `@selector`                                                |
+| `@kirana-style/states/reka-ui`       | Reka UI, for Vue                                                                | each part's template and the objects it binds, as shipped                                          |
+| `@kirana-style/states/bits-ui`       | Bits UI, for Svelte                                                             | the state classes of each part and of what it renders, by the types of their `props`               |
+| `@kirana-style/states/ng-primitives` | Angular Primitives                                                              | each part's data and host bindings, its interactions, what it composes, and what its portal writes |
+| `@kirana-style/states/ui-sdk`        | ui-sdk, on React, Vue, Svelte, Solid and as web components                      | each slot's `attrs`, what its `bind` writes, and the helpers both reach                            |
+| `@kirana-style/states/kirana-ui`     | Kirana Primitives, on React, Vue, Svelte, Solid, Angular and as custom elements | the vocabulary the library publishes as data, `@kirana-ui/vocabulary`                              |
 
 They differ where the libraries do:
 
@@ -2241,7 +2241,7 @@ They differ where the libraries do:
 - **An element ui-sdk creates** and names with a `data-slot` of its own is a
   part too, with what its code writes on it: each token's host in a token
   input, `TokenInput.Host.selected`.
-- **Kirana UI Primitives** publishes its vocabulary as data, generated from the
+- **Kirana Primitives** publishes its vocabulary as data, generated from the
   part definitions its core runs on, the same on every framework and on its
   custom elements, so `@kirana-style/states/kirana-ui` is a copy of it, its
   exclusive groups included (a value's name camelCased as in every vocabulary
@@ -2378,7 +2378,7 @@ It returns `exclusive`, every vocabulary's groups once, and `exclusiveAcross`,
 which `exclusiveAcross()` from the same package also gives on its own.
 
 Keys that both libraries set, such as `[data-disabled]`, still meet as they would
-on any element, so a vocabulary that shares another's attribute names, as Kirana UI
+on any element, so a vocabulary that shares another's attribute names, as Kirana
 Primitives shares Base UI's, can stand beside it. A library that publishes its
 states in this shape works as a vocabulary too: `@kirana-ui/vocabulary/keys` is
 one.
@@ -13015,7 +13015,7 @@ to `ui.base` when its index names one, and says so. Your project keeps that base
 when the registry changes its default later.
 
 A registry can say that a base runs on one major of its framework only, as
-Solid on ui-sdk or on Kirana UI Primitives needs Solid 2. Then `init` refuses, before it writes anything:
+Solid on ui-sdk or on Kirana Primitives needs Solid 2. Then `init` refuses, before it writes anything:
 
 - a template on another runtime than the base you get from `--preset`, `--base`
   or the registry's default, and names the registry's template that fits:
@@ -14426,7 +14426,7 @@ Modules; see [the guides](/docs/migration/from-styled-components).
 
 ## Beyond the compiler
 
-Products built on Kirana, each released on its own. Kirana UI and Kirana UI
+Products built on Kirana, each released on its own. Kirana UI and Kirana
 Primitives are there to use with the compiler; the rest are planned, with no
 dates for the same reason.
 
@@ -14434,7 +14434,7 @@ dates for the same reason.
 | --- | --- | --- |
 | [Kirana UI](https://ui.kirana-style.workers.dev) | Available | A registry of components styled with Kirana, on React, Vue, Svelte, Solid and Angular, installed with `kirana-style ui add` |
 | Kirana Docs | Planned | Markdown pages built ahead of time on TanStack Start, with a twin of each page for agents |
-| [Kirana UI Primitives](https://ui.kirana-style.workers.dev/docs/primitives) | Available | The behaviour of menus, dialogs and fields with no styles of their own, a library apart from the compiler; its states are typed in `@kirana-style/states` |
+| [Kirana Primitives](https://ui.kirana-style.workers.dev/docs/primitives) | Available | The behaviour of menus, dialogs and fields with no styles of their own, a library apart from the compiler; its states are typed in `@kirana-style/states` |
 | Kirana Email | Planned | Styles inlined and checked against what email clients support |
 | Kirana PDF | Planned | Pages, margins and breaks written as typed styles |
 | Kirana Native | Planned | The same `css()` handles, compiled to style objects for mobile apps |
@@ -15197,7 +15197,7 @@ work instead of guessing whether a class string it remembered still exists.
 
 ## The family's skills
 
-Kirana UI, Kirana UI Primitives and the agent bridge have skills of their own,
+Kirana UI, Kirana Primitives and the agent bridge have skills of their own,
 installed from their repository: `npx skills add kirana-style/kirana-ui`. The
 `kirana` skill names them, and when a project needs each.
 

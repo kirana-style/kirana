@@ -2,7 +2,7 @@
 // authors): the library's published vocabulary, its descriptions and exclusive groups. Do not edit.
 
 /**
- * States Kirana UI Primitives sets one at a time on a part, for `conditions.exclusive` in
+ * States Kirana Primitives sets one at a time on a part, for `conditions.exclusive` in
  * `kirana.config`, so writing both on one property is not `ambiguous-precedence`:
  *
  *   import { exclusive } from "@kirana-style/states/kirana-ui"

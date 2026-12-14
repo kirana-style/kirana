@@ -208,7 +208,7 @@ own (`npx skills add kirana-style/kirana-ui`); use them when the project has the
 | The project has                                     | It is                                                                                                               | Skill                  |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------- |
 | components installed from `https://ui.kirana.style` | Kirana UI: a design system's components for React, Vue, Svelte, Solid and Angular, installed with `kirana-style ui` | `kirana-ui`            |
-| `@kirana-ui/*` packages                             | Kirana UI Primitives: headless components, a library of their own that needs no Kirana                              | `kirana-ui-primitives` |
+| `@kirana-ui/*` packages                             | Kirana Primitives: headless components, a library of their own that needs no Kirana                                 | `kirana-ui-primitives` |
 | `createAgent` from `@kirana-ui/*/agent`             | The agent bridge: an agent in the page reads the controls and acts on them                                          | `kirana-ui-agent`      |
 
 ## More

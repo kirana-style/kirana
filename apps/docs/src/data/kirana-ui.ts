@@ -21,27 +21,27 @@ export const UI_FRAMEWORKS: readonly UiFramework[] = [
   {
     name: "React",
     logo: "react",
-    bases: ["Base UI", "React Aria", "ui-sdk", "Kirana UI Primitives"],
+    bases: ["Base UI", "React Aria", "ui-sdk", "Kirana Primitives"],
   },
   {
     name: "Vue",
     logo: "vue",
-    bases: ["Ark UI", "Reka UI", "ui-sdk", "Kirana UI Primitives"],
+    bases: ["Ark UI", "Reka UI", "ui-sdk", "Kirana Primitives"],
   },
   {
     name: "Svelte",
     logo: "svelte",
-    bases: ["Ark UI", "Bits UI", "ui-sdk", "Kirana UI Primitives"],
+    bases: ["Ark UI", "Bits UI", "ui-sdk", "Kirana Primitives"],
   },
   {
     name: "Solid",
     logo: "solidjs",
-    bases: ["Ark UI", "Kirana UI Primitives", "ui-sdk"],
+    bases: ["Ark UI", "Kirana Primitives", "ui-sdk"],
   },
   {
     name: "Angular",
     logo: "angular",
-    bases: ["ng-primitives", "Kirana UI Primitives"],
+    bases: ["ng-primitives", "Kirana Primitives"],
   },
 ]
 

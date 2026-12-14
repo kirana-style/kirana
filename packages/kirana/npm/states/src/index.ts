@@ -57,7 +57,7 @@ export function exclusiveAcross(
  *
  *   export default defineConfig({ conditions: conditionsOf(baseUi, kiranaUi) })
  *
- * Two vocabularies that share attribute names (Kirana UI Primitives writes Base UI's, its
+ * Two vocabularies that share attribute names (Kirana Primitives writes Base UI's, its
  * `sharesNamesWith`) stay two: each lists what its library writes, and a key both write is held
  * together by both, so nothing they share is taken as exclusive.
  */
