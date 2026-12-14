@@ -145,8 +145,8 @@ pub(crate) struct State {
     pub counter_styles: FxHashMap<String, Arc<kirana_ir::CounterStyleDef>>,
     /// dependency → modules whose output used its exports.
     pub importers: FxHashMap<ModulePath, FxHashSet<ModulePath>>,
-    /// module → the files its last compile read: what it stops importing leaves `importers`, so an
-    /// edit there no longer compiles it again.
+    /// module → the files its last compile read, sorted: what it stops importing leaves `importers`,
+    /// so an edit there no longer compiles it again.
     pub imports: FxHashMap<ModulePath, Vec<PathBuf>>,
     /// file → the names its last evaluation defined (variable tokens, keyframes, position-try
     /// fallbacks, view transitions, counter styles), and name → the files defining it. A name no
@@ -214,24 +214,56 @@ impl State {
         Some(previous)
     }
 
-    /// Records what `path`'s compile read, taking back the edges of what it no longer imports.
-    pub(crate) fn set_imports(&mut self, path: &Path, dependencies: &[PathBuf]) {
-        for old in self.imports.remove(&*key(path)).unwrap_or_default() {
-            if dependencies.contains(&old) {
-                continue;
+    /// Records what `path`'s compile read, taking back the edges of what it no longer imports and
+    /// adding those of what it imports now; returns how many pairs of paths it compared. Both lists
+    /// are kept sorted and walked side by side, so the comparisons stay within their two lengths: a
+    /// module that reads thousands of files (every module a barrel's `export *` re-exports, in each
+    /// of a thousand importers) is recorded again in linear time, and one that reads what it read
+    /// before touches no edge.
+    pub(crate) fn set_imports(&mut self, path: &Path, dependencies: &[PathBuf]) -> usize {
+        let previous = self.imports.remove(&*key(path)).unwrap_or_default();
+        // A compile lists what it read sorted already (`ModuleHost::dependencies`), which sorting
+        // finds in one pass.
+        let mut current = dependencies.to_vec();
+        current.sort_unstable();
+        current.dedup();
+        let (mut at, mut to, mut compared) = (0, 0, 0);
+        loop {
+            let order = match (previous.get(at), current.get(to)) {
+                (Some(old), Some(new)) => {
+                    compared += 1;
+                    old.cmp(new)
+                }
+                (Some(_), None) => std::cmp::Ordering::Less,
+                (None, Some(_)) => std::cmp::Ordering::Greater,
+                (None, None) => break,
+            };
+            match order {
+                // Read before and not now.
+                std::cmp::Ordering::Less => {
+                    let old = &previous[at];
+                    let importers = self.importers.get_mut(&*key(old)).expect("recorded with the import");
+                    importers.remove(&*key(path));
+                    if importers.is_empty() {
+                        self.importers.remove(&*key(old));
+                    }
+                    at += 1;
+                }
+                // Read now and not before.
+                std::cmp::Ordering::Greater => {
+                    self.importers.entry(ModulePath::new(&current[to])).or_default().insert(ModulePath::new(path));
+                    to += 1;
+                }
+                std::cmp::Ordering::Equal => {
+                    at += 1;
+                    to += 1;
+                }
             }
-            let importers = self.importers.get_mut(&*key(&old)).expect("recorded with the import");
-            importers.remove(&*key(path));
-            if importers.is_empty() {
-                self.importers.remove(&*key(&old));
-            }
         }
-        for dependency in dependencies {
-            self.importers.entry(ModulePath::new(dependency)).or_default().insert(ModulePath::new(path));
+        if !current.is_empty() {
+            self.imports.insert(ModulePath::new(path), current);
         }
-        if !dependencies.is_empty() {
-            self.imports.insert(ModulePath::new(path), dependencies.to_vec());
-        }
+        compared
     }
 
     /// Records the names `file` defines now; one no file defines any more leaves the registries.
@@ -308,6 +340,9 @@ pub(crate) struct Counters {
     pub reused: std::sync::atomic::AtomicU64,
     pub styles: std::sync::atomic::AtomicU64,
     pub answered: std::sync::atomic::AtomicU64,
+    /// Lookups the walk deciding whether an import can go made in the modules it found (D-118): one
+    /// for each module it reaches, however many it found before. Not in [`Work`]: a test holds it.
+    pub checked: std::sync::atomic::AtomicU64,
 }
 
 impl Counters {
@@ -1071,4 +1106,66 @@ fn forget_declarations(state: &mut State, file: &str) {
         files.remove(file);
         !files.is_empty()
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn files(names: &[&str]) -> Vec<PathBuf> {
+        names.iter().map(|name| PathBuf::from(format!("/app/{name}.ts"))).collect()
+    }
+
+    fn imported_by(state: &State, name: &str) -> Vec<PathBuf> {
+        let mut importers: Vec<PathBuf> = state
+            .importers
+            .get(&*key(Path::new(&format!("/app/{name}.ts"))))
+            .into_iter()
+            .flatten()
+            .map(|importer| importer.as_path().to_path_buf())
+            .collect();
+        importers.sort();
+        importers
+    }
+
+    /// A module's dependencies are compared with what it read before in time linear in the two
+    /// lists, not in their product: compiled again reading the same two thousand files, it compares
+    /// each once; reading half of them, it compares no more than both lists hold.
+    #[test]
+    fn a_module_s_dependencies_are_compared_in_linear_time() {
+        let mut state = State::default();
+        let module = Path::new("/app/module.ts");
+        let many: Vec<PathBuf> = (0..2000).map(|index| PathBuf::from(format!("/app/parts/{index:04}.ts"))).collect();
+        assert_eq!(state.set_imports(module, &many), 0);
+        assert_eq!(state.set_imports(module, &many), many.len());
+        let half: Vec<PathBuf> = many.iter().step_by(2).cloned().collect();
+        assert!(state.set_imports(module, &half) <= many.len() + half.len());
+        assert_eq!(state.importers.len(), half.len());
+        assert!(state.set_imports(module, &many) <= half.len() + many.len());
+        assert_eq!(state.importers.len(), many.len());
+    }
+
+    /// The edges follow the files a module reads, whatever order they come in: one it stops reading
+    /// loses the edge, one it starts reading gains it, and another module's edge to a shared file
+    /// stays.
+    #[test]
+    fn a_module_s_edges_follow_what_it_reads() {
+        let mut state = State::default();
+        let (module, other) = (Path::new("/app/module.ts"), Path::new("/app/other.ts"));
+        state.set_imports(module, &files(&["a", "c", "d"]));
+        state.set_imports(other, &files(&["d"]));
+        // Unsorted and repeated, as no compile lists them: recorded sorted and once.
+        state.set_imports(module, &files(&["e", "c", "b", "c"]));
+        assert_eq!(state.imports[&*key(module)], files(&["b", "c", "e"]));
+        assert_eq!(imported_by(&state, "a"), Vec::<PathBuf>::new());
+        assert!(!state.importers.contains_key(&*key(Path::new("/app/a.ts"))));
+        for name in ["b", "c", "e"] {
+            assert_eq!(imported_by(&state, name), vec![module.to_path_buf()], "{name}");
+        }
+        assert_eq!(imported_by(&state, "d"), vec![other.to_path_buf()]);
+        // Reading nothing takes back every edge and the list.
+        state.set_imports(module, &[]);
+        assert!(!state.imports.contains_key(&*key(module)));
+        assert_eq!(state.importers.keys().map(|file| file.as_path().to_path_buf()).collect::<Vec<_>>(), files(&["d"]));
+    }
 }

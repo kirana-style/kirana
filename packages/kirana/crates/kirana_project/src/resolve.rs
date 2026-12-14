@@ -351,12 +351,22 @@ impl<'p> ModuleHost<'p> {
     }
 
     /// Whether loading the module at `path` does nothing but declare values and load modules that do
-    /// the same (D-118), adding each to `closure`. `path` holds the modules the walk is in: reaching
-    /// one again closes a cycle, which counts as acting, as does a module that does not resolve, one
-    /// the project does not evaluate, and one being transformed on this thread. Reading each one's
-    /// exports makes it a dependency of this module, so an edit there compiles it again.
-    fn loads_only(&self, module: &Path, path: &mut Vec<PathBuf>, closure: &mut Vec<PathBuf>) -> bool {
-        if closure.iter().any(|seen| seen == module) {
+    /// the same (D-118), adding each to `closure` in the order found and to `found`. `path` holds the
+    /// modules the walk is in: reaching one again closes a cycle, which counts as acting, as does a
+    /// module that does not resolve, one the project does not evaluate, and one being transformed on
+    /// this thread. Reading each one's exports makes it a dependency of this module, so an edit there
+    /// compiles it again. Whether a module was found already is one lookup in `found`: searching
+    /// `closure` would compare each of a barrel's thousand re-exported modules with every one found
+    /// before it, in each of its importers.
+    fn loads_only(
+        &self,
+        module: &Path,
+        path: &mut Vec<PathBuf>,
+        closure: &mut Vec<PathBuf>,
+        found: &mut FxHashSet<PathBuf>,
+    ) -> bool {
+        crate::Counters::count(&self.project.work.checked);
+        if found.contains(module) {
             return true;
         }
         if path.iter().chain(&self.stack).chain(&self.compiling).any(|entered| entered == module)
@@ -368,10 +378,11 @@ impl<'p> ModuleHost<'p> {
         let Some(loads) = exports.as_ref().and_then(|exports| exports.loads.as_ref()) else { return false };
         path.push(module.to_path_buf());
         let only = loads.iter().all(|load| {
-            self.project.resolved(module, load).is_some_and(|loaded| self.loads_only(&loaded, path, closure))
+            self.project.resolved(module, load).is_some_and(|loaded| self.loads_only(&loaded, path, closure, found))
         });
         path.pop();
         if only {
+            found.insert(module.to_path_buf());
             closure.push(module.to_path_buf());
         }
         only
@@ -733,8 +744,10 @@ impl Host for ModuleHost<'_> {
         if kirana_frontend::sfc::is_block_id(from) {
             return false;
         }
-        let mut closure = Vec::new();
-        self.project.resolved(from, specifier).is_some_and(|path| self.loads_only(&path, &mut Vec::new(), &mut closure))
+        let (mut closure, mut found) = (Vec::new(), FxHashSet::default());
+        self.project
+            .resolved(from, specifier)
+            .is_some_and(|path| self.loads_only(&path, &mut Vec::new(), &mut closure, &mut found))
             // Whether the bundler would have loaded and compiled each, or never loaded it (a TypeScript
             // transform drops an import whose bindings the compiled code no longer reads), the build
             // is the same: compiling it adds nothing. An installed package the application does not
@@ -975,6 +988,32 @@ mod tests {
         assert_eq!(red(&second), Some(Value::str("blue")));
         assert!(!same(&first, &second));
         assert!(same(&second, &import(&[], "./t")));
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    /// Whether an import of a barrel can go is decided in one lookup for each module the walk reaches:
+    /// a barrel re-exporting two hundred modules, one of them twice, costs two hundred and two, not a
+    /// comparison of each module with every one found before it.
+    #[test]
+    fn whether_an_import_can_go_takes_one_lookup_for_each_module_reached() {
+        const PARTS: usize = 200;
+        let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+        let root = std::env::temp_dir().join(format!("kirana-droppable-{}-{nanos}", std::process::id()));
+        std::fs::create_dir_all(root.join("parts")).unwrap();
+        std::fs::write(root.join("package.json"), "{\"name\":\"app\"}").unwrap();
+        let mut barrel = String::from("export { v0 as first } from \"./parts/p0\"\n");
+        for index in 0..PARTS {
+            std::fs::write(root.join(format!("parts/p{index}.ts")), format!("export const v{index} = {index}\n"))
+                .unwrap();
+            barrel.push_str(&format!("export * from \"./parts/p{index}\"\n"));
+        }
+        std::fs::write(root.join("barrel.ts"), barrel).unwrap();
+        let config = format!(r#"{{"root":{:?}}}"#, root.to_string_lossy());
+        let project = Project::new(&config, Arc::new(kirana_shared::OsFs)).unwrap();
+        let app = root.join("app.ts");
+        let host = ModuleHost::new(&project, vec![app.clone()]).compiling(vec![app.clone()]);
+        assert!(host.droppable(&app, "./barrel"));
+        assert_eq!(project.work.checked.load(std::sync::atomic::Ordering::Relaxed), PARTS as u64 + 2);
         std::fs::remove_dir_all(root).unwrap();
     }
 }
