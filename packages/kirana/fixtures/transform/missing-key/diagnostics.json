@@ -1,0 +1,143 @@
+[
+  {
+    "code": "KRN1106",
+    "name": "missing-key",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 476,
+      "end": 490
+    },
+    "message": "`palette.accnet` is undefined: the object has no key \"accnet\", so `color` is skipped",
+    "help": [
+      "did you mean `accent`?",
+      "to leave it out on purpose, write `palette.accnet ?? undefined`"
+    ]
+  },
+  {
+    "code": "KRN1106",
+    "name": "missing-key",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 511,
+      "end": 526
+    },
+    "message": "`palette[\"mute\"]` is undefined: the object has no key \"mute\", so `backgroundColor` is skipped",
+    "help": [
+      "did you mean `muted`?",
+      "to leave it out on purpose, write `palette[\"mute\"] ?? undefined`"
+    ]
+  },
+  {
+    "code": "KRN1106",
+    "name": "missing-key",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 543,
+      "end": 556
+    },
+    "message": "`palette[name]` is undefined: the object has no key \"accnet\", so `borderColor` is skipped",
+    "help": [
+      "did you mean `accent`?",
+      "to leave it out on purpose, write `palette[name] ?? undefined`"
+    ]
+  },
+  {
+    "code": "KRN1106",
+    "name": "missing-key",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 575,
+      "end": 589
+    },
+    "message": "`palette.border` is undefined: the object has no key \"border\", so `outlineColor` is skipped",
+    "help": [
+      "to leave it out on purpose, write `palette.border ?? undefined`"
+    ]
+  },
+  {
+    "code": "KRN1106",
+    "name": "missing-key",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 643,
+      "end": 658
+    },
+    "message": "`palette.hovered` is undefined: the object has no key \"hovered\", so the `:hover` entry of `caretColor` is skipped",
+    "help": [
+      "to leave it out on purpose, write `palette.hovered ?? undefined`"
+    ]
+  },
+  {
+    "code": "KRN1106",
+    "name": "missing-key",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 719,
+      "end": 728
+    },
+    "message": "`tone.loud` is undefined: the object has no key \"loud\", so `color` is skipped",
+    "help": [
+      "to leave it out on purpose, write `tone.loud ?? undefined`"
+    ]
+  },
+  {
+    "code": "KRN1106",
+    "name": "missing-key",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 747,
+      "end": 758
+    },
+    "message": "`shared.nope` is undefined: the object has no key \"nope\", so `backgroundColor` is skipped",
+    "help": [
+      "to leave it out on purpose, write `shared.nope ?? undefined`"
+    ]
+  },
+  {
+    "code": "KRN1106",
+    "name": "missing-key",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 872,
+      "end": 887
+    },
+    "message": "`palette.primary` is undefined: the object has no key \"primary\", so `color` is skipped",
+    "help": [
+      "to leave it out on purpose, write `palette.primary ?? undefined`"
+    ]
+  },
+  {
+    "code": "KRN1106",
+    "name": "missing-key",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 1055,
+      "end": 1068
+    },
+    "message": "`palette.small` is undefined: the object has no key \"small\", so `color` is skipped",
+    "help": [
+      "to leave it out on purpose, write `palette.small ?? undefined`"
+    ]
+  },
+  {
+    "code": "KRN1501",
+    "name": "unknown-token",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1618,
+      "end": 1626
+    },
+    "message": "the token group has no token \"md\"",
+    "help": []
+  }
+]

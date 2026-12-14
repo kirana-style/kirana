@@ -21,6 +21,8 @@ export const names = css({
   borderTopColor: { ":focus-visble": "blue", hover: "green" },
   outlineColor: { "@meda (width >= 40rem)": "red", "focus": "blue" },
 })
+const palette: Record<string, string> = { accent: "teal" }
+export const read = css({ color: palette.accnet, backgroundColor: palette["accnet"] })
 export const keywords = css({
   display: "flx",
   border: "1px soild red",
@@ -131,6 +133,9 @@ fn every_did_you_mean_replaces_exactly_the_misspelt_word() {
     let found = fixes(&mut f, "styles.tsx", STYLES, &diagnostics);
     let expected: Vec<(String, String, String, bool)> = [
         ("invalid-value", "columns", "column"),
+        // `palette.accnet` and `palette["accnet"]`: the key, not the object.
+        ("missing-key", "accnet", "accent"),
+        ("missing-key", "accnet", "accent"),
         ("unknown-condition", "::befor", "::before"),
         ("unknown-condition", ":focus-visble", ":focus-visible"),
         ("unknown-condition", "@meda", "@media"),

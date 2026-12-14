@@ -568,6 +568,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                 ),
                 Key::Str(name) => {
                     self.check_obsolete(name, span);
+                    self.check_missing(name, value, None);
                     self.property(name, value, target, conditions, true, span, parts)
                 }
             }
@@ -589,6 +590,27 @@ impl<'a> Evaluator<'_, 'a, '_> {
             None => format!("write `{written}`, which means the same"),
         };
         self.report(Code::ObsoleteProperty, span, format!("{name} is obsolete, replaced by {written}"), Some(&help));
+    }
+
+    /// `missing-key` for an entry skipped as `undefined` because its value, written as a member read
+    /// in this module, found no key on a whole object (D-013): the author wrote a value there, and
+    /// reading a key the object may lack is written otherwise (`?? undefined`). `property` is the
+    /// property whose conditional value holds the entry, or `None` for the property's own entry.
+    fn check_missing(&self, key: &Arc<str>, value: &Value, property: Option<&str>) {
+        if *value != Value::Undefined {
+            return;
+        }
+        let Some(missed) = self.missed(key) else { return };
+        let read = &self.parsed.source[missed.span.0 as usize..missed.span.1 as usize];
+        let entry = match property {
+            Some(property) => format!("the `{key}` entry of `{property}`"),
+            None => format!("`{key}`"),
+        };
+        let message = format!("`{read}` is undefined: the object has no key {:?}, so {entry} is skipped", missed.key);
+        let meant = format!("to leave it out on purpose, write `{read} ?? undefined`");
+        let nearest = crate::api::nearest_key(&missed.object, &missed.key);
+        let help: Vec<&str> = nearest.as_deref().into_iter().chain([meant.as_str()]).collect();
+        self.report_helps(Code::MissingKey, missed.span, message, &help);
     }
 
     /// `unknown-media-feature` for each feature of a `@media`, `@container` or `@supports` condition
@@ -666,6 +688,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                     let span = self.entry_span(key, span);
                     match key {
                         Key::Str(key) if &**key == "base" => {
+                            self.check_missing(key, inner, Some(name));
                             self.property(name, inner, target, conditions, false, span, parts)
                         }
                         Key::Str(key) if &**key == "*" => match inner {
@@ -692,6 +715,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                                         self.check_select_state(&parsed, target, span);
                                     }
                                     self.check_features(key, span);
+                                    self.check_missing(key, inner, Some(name));
                                     self.nested(name, inner, target, &conditions.with(&parsed), span, parts)
                                 }
                                 Err(error) => {

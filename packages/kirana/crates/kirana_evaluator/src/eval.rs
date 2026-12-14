@@ -151,8 +151,19 @@ pub(crate) struct PlainObject {
 /// A report made once per key in a module: its index among the diagnostics and every place it came up.
 type Repeated = FxHashMap<(Code, String), (usize, Vec<(u32, u32)>)>;
 
-/// Key address → (the key, kept alive so the address stays its own; its span).
-type KeySpans = FxHashMap<usize, (Arc<str>, (u32, u32))>;
+/// Key address → (the key, kept alive so the address stays its own; its span; the read the
+/// entry's value is, written as the value itself, when it found no key).
+type KeySpans = FxHashMap<usize, (Arc<str>, (u32, u32), Option<Box<Missed>>)>;
+
+/// A member read that found no key on a whole object, not a token group: where it is written, the
+/// object and the key. An entry whose value it is, written as the value itself, is skipped as
+/// `undefined`, and the style that skips it reports `missing-key` from this.
+#[derive(Clone)]
+pub(crate) struct Missed {
+    pub span: (u32, u32),
+    pub object: Value,
+    pub key: Box<str>,
+}
 
 /// String address → (the string, kept alive as in [`KeySpans`]; the template's parts).
 type Templates = FxHashMap<usize, (Arc<str>, Vec<WrittenValue>)>;
@@ -216,6 +227,9 @@ pub struct Evaluator<'p, 'a, 'c> {
     /// The reports held back while a binding or a call was evaluated quietly, by what it is
     /// memoized as: a style that reads it later makes them.
     pending: RefCell<FxHashMap<Memo, Vec<Held>>>,
+    /// The member read that last found no key on a whole object ([`Missed`]): an object literal
+    /// clears it before each entry's value and reads it after.
+    missed: RefCell<Option<Missed>>,
 }
 
 /// A report a quiet evaluation holds back: `unresolved-import` or `import-cycle`, with the name
@@ -281,6 +295,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             quiet: Cell::new(0),
             held: RefCell::default(),
             pending: RefCell::default(),
+            missed: RefCell::default(),
         }
     }
 
@@ -442,10 +457,15 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
 
     /// Reports a diagnostic once per code, span and message.
     pub fn report(&self, code: Code, span: (u32, u32), message: impl Into<String>, help: Option<&str>) {
+        self.report_helps(code, span, message, help.as_slice());
+    }
+
+    /// [`Evaluator::report`] with a help line for each of `help`.
+    pub(crate) fn report_helps(&self, code: Code, span: (u32, u32), message: impl Into<String>, help: &[&str]) {
         self.reports.set(self.reports.get() + 1);
         let mut diagnostic = Diagnostic::new(code, self.ctx.file, Span::new(span.0, span.1), message);
-        if let Some(help) = help {
-            diagnostic = diagnostic.with_help(help);
+        for help in help {
+            diagnostic = diagnostic.with_help(*help);
         }
         let mut diagnostics = self.diagnostics.borrow_mut();
         if !diagnostics.iter().any(|existing| {
@@ -455,16 +475,38 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
         }
     }
 
-    /// Records where a freshly created key was written. Keys shared through a binding (`[hover]`)
-    /// are not recorded: one `Arc` would stand for several places.
-    pub(crate) fn record_key(&self, key: &Arc<str>, span: (u32, u32)) {
-        self.key_spans.borrow_mut().entry(Arc::as_ptr(key).cast::<u8>() as usize).or_insert((key.clone(), span));
+    /// Records where a freshly created key was written, and the read that missed when the entry's
+    /// value is one ([`Missed`]). Keys shared through a binding (`[hover]`) are not recorded: one
+    /// `Arc` would stand for several places.
+    pub(crate) fn record_key(&self, key: &Arc<str>, span: (u32, u32), missed: Option<Missed>) {
+        self.key_spans
+            .borrow_mut()
+            .entry(Arc::as_ptr(key).cast::<u8>() as usize)
+            .or_insert_with(|| (key.clone(), span, missed.map(Box::new)));
     }
 
     /// The span of the property `key` was written in, or `fallback` when it was not recorded here.
     pub(crate) fn entry_span(&self, key: &Key, fallback: (u32, u32)) -> (u32, u32) {
         let Key::Str(name) = key else { return fallback };
-        self.key_spans.borrow().get(&(Arc::as_ptr(name).cast::<u8>() as usize)).map_or(fallback, |(_, span)| *span)
+        self.key_spans.borrow().get(&(Arc::as_ptr(name).cast::<u8>() as usize)).map_or(fallback, |(_, span, _)| *span)
+    }
+
+    /// The read that missed as the value of the entry `key` names, when it was written in this
+    /// module as that value.
+    pub(crate) fn missed(&self, key: &Arc<str>) -> Option<Missed> {
+        let spans = self.key_spans.borrow();
+        spans.get(&(Arc::as_ptr(key).cast::<u8>() as usize)).and_then(|(_, _, missed)| missed.as_deref().cloned())
+    }
+
+    /// The miss [`Evaluator::member`] noted while `value` was evaluated, when `value` is that read
+    /// itself, seen through parentheses and TypeScript's wrappers: not a read behind `??`, a
+    /// conditional, a call or an optional chain, and not a read inside the key of another.
+    fn missed_read(&self, value: &Expression<'a>) -> Option<Missed> {
+        let missed = self.missed.take()?;
+        let read = value.get_inner_expression();
+        (matches!(read, Expression::StaticMemberExpression(_) | Expression::ComputedMemberExpression(_))
+            && sp(read.span()) == missed.span)
+            .then_some(missed)
     }
 
     /// Puts `key` on the path of the style object being built until the guard is dropped. The path
@@ -640,11 +682,14 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                                 },
                                 _ => return Value::unknown("unsupported key"),
                             };
+                            self.missed.take();
                             let value = self.eval(&property.value);
                             if let Key::Str(name) = &key
                                 && (!property.key.is_computed() || literal_key(&property.key))
                             {
-                                self.record_key(name, property_span(property, &value));
+                                let missed =
+                                    if value == Value::Undefined { self.missed_read(&property.value) } else { None };
+                                self.record_key(name, property_span(property, &value), missed);
                             }
                             entries.push((key, value));
                         }
@@ -958,9 +1003,10 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
 
     /// Reports a name read from the module `specifier` names that is `undefined` because two of its
     /// `export *` sources bring it with different values: ECMAScript leaves such a name out, but the
-    /// author wrote it meaning one of them, and the entry that reads it is dropped.
-    fn report_ambiguous(&self, specifier: &str, name: &str, span: (u32, u32)) {
-        let Some(ambiguous) = self.host.ambiguous(self.ctx.path, specifier, name) else { return };
+    /// author wrote it meaning one of them, and the entry that reads it is dropped. Whether the name
+    /// is ambiguous, so reported or held back.
+    fn report_ambiguous(&self, specifier: &str, name: &str, span: (u32, u32)) -> bool {
+        let Some(ambiguous) = self.host.ambiguous(self.ctx.path, specifier, name) else { return false };
         let ([first, second], [one, other]) = (&ambiguous.sources, &ambiguous.specifiers);
         let message = format!(
             "`{name}` is undefined: {} re-exports it with `export *` from both {first} and {second}, which export \
@@ -972,6 +1018,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             ambiguous.module
         );
         self.report_ambiguity(&message, &help, span);
+        true
     }
 
     /// Reports an `ambiguous-export`, or holds it back in a quiet evaluation.
@@ -1121,13 +1168,15 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
     }
 
     /// [`Evaluator::member`] of `object`, the value of `expression`. A namespace import has no member
-    /// for a name two `export *` sources of its module bring with different values: reported.
+    /// for a name two `export *` sources of its module bring with different values: reported, as
+    /// that and not as a key the namespace lacks.
     fn member_of(&self, expression: &Expression<'a>, object: &Value, key: &str, span: (u32, u32)) -> Value {
         let value = self.member(object, key, span);
         if value == Value::Undefined
             && let Some(specifier) = self.namespace_import(expression)
+            && self.report_ambiguous(specifier, key, span)
         {
-            self.report_ambiguous(specifier, key, span);
+            self.missed.take();
         }
         value
     }
@@ -1163,7 +1212,12 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                     );
                     Value::Undefined
                 }
-                None => Value::Undefined,
+                None => {
+                    // Noted, not reported: a lookup may lack the key on purpose. A style that skips
+                    // an entry because this read was its value reports it (`missing-key`).
+                    self.missed.replace(Some(Missed { span, object: object.clone(), key: key.into() }));
+                    Value::Undefined
+                }
             },
             Value::Array(items) => match key {
                 "length" => Value::Number(items.len() as f64),
@@ -1497,12 +1551,12 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                             let key = match &property.key {
                                 PropertyKey::StaticIdentifier(name) => {
                                     let name: Arc<str> = Arc::from(name.name.as_str());
-                                    self.record_key(&name, sp(property.span));
+                                    self.record_key(&name, sp(property.span), None);
                                     ExprKey::Static(name)
                                 }
                                 PropertyKey::StaticStringLiteral(literal) => {
                                     let name: Arc<str> = Arc::from(literal.value.as_str()?);
-                                    self.record_key(&name, sp(property.span));
+                                    self.record_key(&name, sp(property.span), None);
                                     ExprKey::Static(name)
                                 }
                                 key if key.is_computed() => ExprKey::Computed(self.lower(key.to_expression(), params)?),

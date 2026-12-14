@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "code": "KRN1106",
+    "name": "missing-key",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 1503,
+      "end": 1519
+    },
+    "message": "`shared[\"absent\"]` is undefined: the object has no key \"absent\", so `color` is skipped",
+    "help": [
+      "to leave it out on purpose, write `shared[\"absent\"] ?? undefined`"
+    ]
+  }
+]
