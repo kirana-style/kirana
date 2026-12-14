@@ -247,7 +247,8 @@ impl Linked {
                 }
             })
             .collect();
-        entries.sort_by_cached_key(|(key, _)| format!("{key:?}"));
+        // By each name as the canonical text quotes it, so no toolchain's formatting decides the order.
+        entries.sort_by_cached_key(|(key, _)| key.as_str().map(kirana_ir::canonical::text));
         Namespace {
             entries: Arc::new(entries),
             groups: groups.into_iter().collect(),

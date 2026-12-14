@@ -150,8 +150,10 @@ fn runtime_import(prefix: &str, class: &str, recipes: bool) -> String {
         let instance = if class == "class" { "kClass" } else { "kClassName" };
         format!("import {{ {instance} as __k{recipe} }} from \"@kirana-style/core/internal\";\n")
     } else {
+        // A prefix is one to four lowercase letters and the attribute `class` or `className`: both
+        // are written into the string literals as they are.
         format!(
-            "import {{ runtime as __kirana_runtime{recipe} }} from \"@kirana-style/core/internal\";\nconst __k = {pure}__kirana_runtime({prefix:?}, {class:?});\n",
+            "import {{ runtime as __kirana_runtime{recipe} }} from \"@kirana-style/core/internal\";\nconst __k = {pure}__kirana_runtime(\"{prefix}\", \"{class}\");\n",
             pure = codegen::PURE
         )
     }

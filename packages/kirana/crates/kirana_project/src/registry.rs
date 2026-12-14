@@ -8,6 +8,7 @@ use std::sync::{Arc, OnceLock};
 use kirana_diagnostics::{Code, Diagnostic, Span, apply_level};
 use kirana_emit::{Body, EmitOptions, EmitOutput, emit_body, emit_with_body};
 use kirana_evaluator::{Definitions, relation_reads};
+use kirana_ir::canonical;
 use kirana_ir::dense::{self, Edit, Use};
 use kirana_ir::{
     Atom, Dep, EntryKey, Handle, Hash, LadderRank, Names, Op, Property, Recipe, Target, ladder_rank, same_rank,
@@ -965,15 +966,19 @@ fn check_named<'a>(
     }
     let (name, identity, inner) = match dep {
         Dep::Token(token) => (&token.variable, format!("token {}", token.identity), &token.deps),
-        Dep::Theme(theme) => (&theme.class, format!("theme {:?}", theme.declarations), &theme.deps),
-        Dep::Keyframes(frames) => (&frames.name, format!("keyframes {:?}", frames.frames), &frames.deps),
+        Dep::Theme(theme) => (&theme.class, format!("theme {}", canonical::text(&theme.declarations)), &theme.deps),
+        Dep::Keyframes(frames) => {
+            (&frames.name, format!("keyframes {}", canonical::text(&frames.frames)), &frames.deps)
+        }
         Dep::PositionTry(fallback) => {
-            (&fallback.name, format!("position-try {:?}", fallback.declarations), &fallback.deps)
+            (&fallback.name, format!("position-try {}", canonical::text(&fallback.declarations)), &fallback.deps)
         }
         Dep::ViewTransition(transition) => {
-            (&transition.class, format!("view transition {:?}", transition.parts), &transition.deps)
+            (&transition.class, format!("view transition {}", canonical::text(&transition.parts)), &transition.deps)
         }
-        Dep::CounterStyle(style) => (&style.name, format!("counter style {:?}", style.descriptors), &style.deps),
+        Dep::CounterStyle(style) => {
+            (&style.name, format!("counter style {}", canonical::text(&style.descriptors)), &style.deps)
+        }
     };
     match names.get(name.as_str()) {
         Some((first_identity, _)) if *first_identity == identity => {

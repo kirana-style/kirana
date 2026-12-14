@@ -285,6 +285,15 @@ prefix `k`, development and production use the same names:
   set's canonical text, and the value (with the longhand count when a shorthand set more than one, so
   atoms that rank differently never share a name). Inputs include the owning package name for
   definitions, never a file path.
+- A definition's own part (a theme's overrides, a keyframes rule's frames, each its selector then its
+  declarations in braces, a position-try fallback's declarations, a counter style's descriptors, a view
+  transition's parts) is text the compiler writes itself (`kirana_ir::canonical`): a list as `[a, b]`, a
+  pair as `(a, b)`, a variant by its name (`Plain("navy")`), and a string in double quotes with `\"`,
+  `\\`, `\n`, `\r`, `\t` and `\0` escaped, every other control character as `\u{…}` and every other
+  character as itself. Nothing in it comes from the Rust toolchain's formatting, so a compiler built with
+  another Rust release gives every definition the same name. The registry compares two definitions of one
+  name by the same text, and a namespace object lists its members in the order of their names written this
+  way.
 - Widths never change. The registry checks every class and conflict-key segment after each update; two
   different atoms with one name is the `class-name-collision` error: the build is not trusted and the
   case is reported upstream. Lengthening on collision would make a name depend on which modules compiled

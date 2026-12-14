@@ -1,10 +1,10 @@
 //! The `@kirana-style/core` API calls.
 
-use std::fmt::Write as _;
 use std::sync::Arc;
 
 use kirana_cascade::{RawValue, declare, is_color};
 use kirana_diagnostics::Code;
+use kirana_ir::canonical::{self, Canonical};
 use kirana_ir::{
     Api, AtomValue, Condition, ConditionSet, Dynamic, EntryKey, Handle, Key, KeyframesDef, Method, Op, Property,
     Recipe, Registration, RelationValue, Target, ThemeDef, TokenDef, TokenRef, TokenValue, Value, collapse_whitespace,
@@ -246,7 +246,10 @@ impl<'a> Evaluator<'_, 'a, '_> {
                     }
                 }
             }
-            let _ = write!(canonical, "{selector}{{{out:?}}}");
+            canonical.push_str(selector);
+            canonical.push('{');
+            out.write_canonical(&mut canonical);
+            canonical.push('}');
             list.push((collapse_whitespace(selector), out));
         }
         let deps = self.deps_in(&canonical);
@@ -458,7 +461,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
         };
         let mut declarations = Vec::new();
         self.theme_overrides(group, overrides, span, &mut declarations);
-        let canonical = format!("{declarations:?}");
+        let canonical = canonical::text(&declarations);
         let class = self.ctx.names.named('t', &[self.ctx.package, &canonical]);
         let deps = self.deps_in(&canonical);
         let definition = Arc::new(ThemeDef { class: class.clone(), declarations, deps });
