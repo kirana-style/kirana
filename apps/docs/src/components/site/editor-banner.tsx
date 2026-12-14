@@ -61,6 +61,7 @@ export function EditorBanner() {
       <Backdrop
         sx={styles.stage}
         glassSx={styles.glass}
+        way="azure"
         label="Kirana, and the editors its language server runs in: VS Code, Cursor, Windsurf, Antigravity, Zed, Neovim, Helix and any other LSP editor"
         before={
           <div sx={styles.name}>
