@@ -191,6 +191,10 @@ A namespace import (`import * as ns`) and a named import resolve a name alike, a
 modules: the module's own export wins; otherwise the name comes through its `export *` re-exports,
 followed through chains and ending at a cycle, and `default` never does. A name two stars bring with
 different values is ambiguous: the namespace leaves it out and a named import of it is `undefined`.
+Where a style reads one, the compiler reports `ambiguous-export` (a warning) at the named import, or at
+each read of the namespace's member, naming the two modules that export it; the help re-exports the
+one meant by name, which wins over every star. A name no style reads, or one imported as a type, is
+not reported.
 Two stars reaching one module, or a name re-exported by name and through a star, bring one value and
 are not ambiguous; two modules declaring equal values under one name, which TypeScript rejects, count
 as one too, since the engine compares values rather than bindings. `export * as ns from` is one own
@@ -572,6 +576,7 @@ language server's locations stay absolute URIs, which editors open.
 | KRN1102 | `unsupported-syntax`            | error    | 10        |
 | KRN1103 | `unresolved-import`             | warning  | 10        |
 | KRN1104 | `import-cycle`                  | warning  | 10        |
+| KRN1105 | `ambiguous-export`              | warning  | 10        |
 | KRN1201 | `unknown-property`              | error    | 06        |
 | KRN1202 | `invalid-value`                 | error    | 06        |
 | KRN1203 | `unitless-length`               | error    | 06        |

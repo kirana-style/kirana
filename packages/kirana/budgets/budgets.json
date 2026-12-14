@@ -13,6 +13,18 @@
           "brotli": 175
         }
       },
+      "ambiguous-export": {
+        "css": {
+          "raw": 279,
+          "gzip": 166,
+          "brotli": 147
+        },
+        "js": {
+          "raw": 766,
+          "gzip": 432,
+          "brotli": 360
+        }
+      },
       "api-conditions-and-pseudo-elements": {
         "css": {
           "raw": 1020,

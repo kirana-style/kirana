@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, RwLock, Weak};
 
-use kirana_evaluator::{Context, Evaluator, Host, ImportName, portable};
+use kirana_evaluator::{Ambiguous, Context, Evaluator, Host, ImportName, portable};
 use kirana_ir::{Dep, Key, Value};
 use kirana_shared::{Fs, FxHashMap, FxHashSet, hash64};
 use oxc_resolver::{FileSystem, FileSystemOs, ResolveError, ResolveOptions, Resolver, TsconfigDiscovery};
@@ -153,8 +153,9 @@ enum Resolution {
     Missing,
     /// The value, and the module ([`Linked::modules`]) that holds it as its own export.
     Found(usize, Value),
-    /// Two `export *` sources bring the name with different values: a namespace leaves it out.
-    Ambiguous,
+    /// Two `export *` sources bring the name with different values, from the modules
+    /// ([`Linked::modules`]) that hold each as their own export: a namespace leaves it out.
+    Ambiguous(usize, usize),
     /// Only a module that is not evaluated may have it: the value every import of that module is.
     Opaque(Value),
 }
@@ -171,6 +172,8 @@ struct Linked {
     /// The module first, then each module a star reaches, once: its exports and where each of its
     /// `export *` re-exports leads.
     modules: Vec<(Arc<Exports>, Vec<Star>)>,
+    /// Where each of [`Linked::modules`] is.
+    paths: Vec<PathBuf>,
     /// What each star named, in the order the walk met them: the exports of the module, or none.
     reached: Vec<Option<Arc<Exports>>>,
     /// Whether every module reached was evaluated whole: a namespace built from one a cycle cut short
@@ -202,9 +205,9 @@ impl Linked {
                 Err(value) => Resolution::Opaque(value.clone()),
             };
             resolution = match (resolution, next) {
-                (_, Resolution::Ambiguous) => return Resolution::Ambiguous,
-                (Resolution::Found(_, first), Resolution::Found(_, other)) if first != other => {
-                    return Resolution::Ambiguous;
+                (_, ambiguous @ Resolution::Ambiguous(..)) => return ambiguous,
+                (Resolution::Found(at, first), Resolution::Found(other_at, other)) if first != other => {
+                    return Resolution::Ambiguous(at, other_at);
                 }
                 (found @ Resolution::Found(..), _)
                 | (Resolution::Missing | Resolution::Opaque(_), found @ Resolution::Found(..)) => found,
@@ -512,23 +515,27 @@ impl<'p> ModuleHost<'p> {
     /// The module at `path` and every module its `export *` re-exports reach, each read once; reading
     /// them makes each a dependency of this module.
     fn link(&self, path: &Path, exports: &Arc<Exports>) -> Linked {
-        let mut paths = vec![path.to_path_buf()];
         let mut indices: FxHashMap<PathBuf, usize> = FxHashMap::default();
         indices.insert(path.to_path_buf(), 0);
-        let mut linked = Linked { modules: vec![(exports.clone(), Vec::new())], whole: true, ..Linked::default() };
+        let mut linked = Linked {
+            modules: vec![(exports.clone(), Vec::new())],
+            paths: vec![path.to_path_buf()],
+            whole: true,
+            ..Linked::default()
+        };
         let mut at = 0;
         while at < linked.modules.len() {
             let source = linked.modules[at].0.clone();
             let mut edges = Vec::with_capacity(source.stars.len());
             for star in &source.stars {
-                match self.module(&paths[at], star) {
+                match self.module(&linked.paths[at], star) {
                     Ok((target, exports, whole)) => {
                         linked.whole &= whole;
                         linked.reached.push(Some(exports.clone()));
                         let index = *indices.entry(target.clone()).or_insert_with(|| {
-                            paths.push(target);
+                            linked.paths.push(target);
                             linked.modules.push((exports, Vec::new()));
-                            paths.len() - 1
+                            linked.paths.len() - 1
                         });
                         edges.push(Ok(index));
                     }
@@ -727,7 +734,7 @@ impl Host for ModuleHost<'_> {
                             value
                         }
                         Resolution::Opaque(value) => value,
-                        Resolution::Missing | Resolution::Ambiguous => Value::Undefined,
+                        Resolution::Missing | Resolution::Ambiguous(..) => Value::Undefined,
                     }
                 }
             },
@@ -737,6 +744,31 @@ impl Host for ModuleHost<'_> {
             }
             ImportName::Namespace => self.namespace(&path, &exports).value(),
         }
+    }
+
+    fn ambiguous(&self, from: &Path, specifier: &str, name: &str) -> Option<Ambiguous> {
+        // The module resolved and was evaluated when its import gave `undefined`.
+        let linked = self.module(from, specifier).ok().map(|(path, exports, _)| self.link(&path, &exports));
+        let Some((linked, Resolution::Ambiguous(first, second))) = linked.map(|linked| {
+            let resolution = linked.resolve_name(name);
+            (linked, resolution)
+        }) else {
+            return None;
+        };
+        let barrel = &linked.paths[0];
+        let directory = barrel.parent().unwrap_or(barrel);
+        // Relative to the barrel, where `export { name } from` it goes.
+        let specifier = |at: usize| {
+            let source = &linked.paths[at];
+            let relative = crate::path::relative(directory, source).unwrap_or(source.clone());
+            let relative = relative.with_extension("").to_string_lossy().replace('\\', "/");
+            if relative.starts_with("..") { relative } else { format!("./{relative}") }
+        };
+        Some(Ambiguous {
+            module: self.project.display_name(barrel),
+            sources: [first, second].map(|at| self.project.display_name(&linked.paths[at])),
+            specifiers: [specifier(first), specifier(second)],
+        })
     }
 
     fn droppable(&self, from: &Path, specifier: &str) -> bool {
@@ -887,8 +919,8 @@ mod tests {
         assert_eq!(resolve(0, "shared"), found(1, 10.0));
         assert_eq!(resolve(0, "deep"), found(4, 4.0));
         assert_eq!(resolve(0, "same"), found(1, 7.0));
-        assert_eq!(resolve(0, "clash"), Resolution::Ambiguous);
-        assert_eq!(resolve(0, "deeper"), Resolution::Ambiguous);
+        assert_eq!(resolve(0, "clash"), Resolution::Ambiguous(1, 2));
+        assert_eq!(resolve(0, "deeper"), Resolution::Ambiguous(5, 6));
         assert_eq!(resolve(0, "nested"), found(5, 6.0));
         assert_eq!(resolve(0, "nothing"), external);
         assert_eq!(resolve(2, "nothing"), external);

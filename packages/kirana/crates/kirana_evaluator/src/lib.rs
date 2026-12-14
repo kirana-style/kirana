@@ -59,6 +59,20 @@ pub trait Host {
     /// (`Evaluator::top_level_loads`), and each compiles with no diagnostic, so it counts as compiled
     /// for the stylesheet and the project's checks without the bundler loading it.
     fn droppable(&self, from: &Path, specifier: &str) -> bool;
+    /// Why the module `specifier` names from `from` has no export `name`, when two of its `export *`
+    /// sources bring it with different values (ECMAScript leaves such a name out).
+    fn ambiguous(&self, from: &Path, specifier: &str, name: &str) -> Option<Ambiguous>;
+}
+
+/// A name two `export *` sources of a module bring with different values ([`Host::ambiguous`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Ambiguous {
+    /// The module the import names, as diagnostics name a file.
+    pub module: String,
+    /// The two modules that export the name as their own, as diagnostics name a file.
+    pub sources: [String; 2],
+    /// Each of them as a specifier from `module` (`./a`), for `export { name } from` there.
+    pub specifiers: [String; 2],
 }
 
 /// Where and how a module is compiled.

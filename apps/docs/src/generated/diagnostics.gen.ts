@@ -38,6 +38,12 @@ export const DIAGNOSTICS: readonly DiagnosticEntry[] = [
     "family": "Evaluation"
   },
   {
+    "code": "KRN1105",
+    "name": "ambiguous-export",
+    "severity": "warning",
+    "family": "Evaluation"
+  },
+  {
     "code": "KRN1201",
     "name": "unknown-property",
     "severity": "error",
