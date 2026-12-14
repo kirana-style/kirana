@@ -1323,6 +1323,12 @@ css({
 })
 ```
 
+As a key, the container's name is the first word, written as CSS writes it:
+`"@container card (width >= 24rem)"`. A query that opens with a function names
+no container, so `"@container style(--compact: 1)"` is a style query on the
+nearest container. A function's spacing does not count: `style(--compact:1)`
+and `style(--compact: 1)` are one condition, and the later replaces the earlier.
+
 ## What the compiler checks
 
 - An unrecognised condition is an error (`unknown-condition`), including the

@@ -630,7 +630,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Conditions",
     "section": "writing",
     "heading": "Container queries",
-    "text": "Containers work the same way, and need a container to query:"
+    "text": "Containers work the same way, and need a container to query: As a key, the container's name is the first word, written as CSS writes it: . A query that opens with a function names no container, so is a style query on the nearest container. A function's spacing does not count: and are one condition, and the later replaces the earlier."
   },
   {
     "id": "/docs/styling/conditions#what-the-compiler-checks",

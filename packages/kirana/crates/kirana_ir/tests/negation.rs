@@ -34,6 +34,10 @@ fn a_query_and_its_negation_are_exclusive() {
     assert!(apart("@container card not (min-width: 20rem)", "@container card (width >= 20rem)"));
     assert!(apart("@container not (orientation: portrait)", "@container (orientation: portrait)"));
     assert!(apart("@container not style(--compact:1)", "@container style(--compact:1)"));
+    // A style query with a space after its colon names no container, in any spelling.
+    assert!(apart("@container not style(--compact: 1)", "@container style(--compact: 1)"));
+    assert!(apart("@container not style(--compact: 1)", "@container style(--compact:1)"));
+    assert!(apart("@container card not style(--compact: 1)", "@container card style(--compact:1)"));
     // An `@supports` condition and its negation.
     assert!(apart("@supports not (display: grid)", "@supports (display: grid)"));
     assert!(apart("@supports not selector(:has(a))", "@supports selector(:has(a))"));
@@ -53,6 +57,8 @@ fn a_query_and_its_negation_are_exclusive() {
     assert!(meet("@container not all and (width >= 20rem)", "@container (width >= 20rem)"));
     assert!(meet("@container card not (width >= 20rem)", "@container sidebar (width >= 20rem)"));
     assert!(meet("@container card not (width >= 20rem)", "@container (width >= 20rem)"));
+    assert!(meet("@container card not style(--x: 1)", "@container sidebar style(--x: 1)"));
+    assert!(meet("@container not style(--x: 1)", "@container card style(--x: 1)"));
     assert!(meet("@supports not (display: grid)", "@supports (display: flex)"));
     // Different at-rules are never compared.
     assert!(meet("@media not (hover: hover)", "@supports (hover: hover)"));
@@ -72,6 +78,10 @@ fn a_set_with_a_query_and_its_negation_is_unreachable() {
     assert_eq!(
         unreachable_pair(&set(&["@media (hover: none)", "@media not (hover: hover)"]), Declared::default()),
         None
+    );
+    assert_eq!(
+        unreachable_pair(&set(&["@container style(--x: 1)", "@container not style(--x:1)"]), Declared::default()),
+        Some(("@container not style(--x: 1)".to_owned(), "@container style(--x: 1)".to_owned()))
     );
 }
 
