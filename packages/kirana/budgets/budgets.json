@@ -776,9 +776,9 @@
           "brotli": 165
         },
         "js": {
-          "raw": 371,
-          "gzip": 229,
-          "brotli": 194
+          "raw": 385,
+          "gzip": 239,
+          "brotli": 201
         }
       },
       "own-attributes": {

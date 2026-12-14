@@ -304,6 +304,49 @@ fn a_namespace_import_follows_the_modules_its_stars_reach() {
     fs::remove_dir_all(root).unwrap();
 }
 
+/// `export type * from` and `export type * as ns from` bring types, which the runtime never loads:
+/// their modules are not read, add no name and are no dependency, so a value one of them declares
+/// neither makes a name ambiguous nor fills a name in.
+#[test]
+fn a_type_only_star_is_not_followed() {
+    let (root, project) = temp_project(&[
+        ("package.json", "{\"name\":\"app\"}"),
+        (
+            "t/index.ts",
+            "export type * from \"./types\"\nexport type * as kinds from \"./kinds\"\nexport * from \"./values\"\n",
+        ),
+        ("t/types.ts", "export type Width = string\nexport const wide = \"9px\"\nexport const only = \"8px\"\n"),
+        ("t/kinds.ts", "export type Kind = string\nexport const wide = \"7px\"\n"),
+        ("t/values.ts", "export const wide = \"1px\"\n"),
+    ]);
+    let path = root.join("app.tsx");
+    let css = "import { css } from \"@kirana-style/core\"\n";
+    for (member, import, read, width) in [
+        ("wide", "{ wide }", "wide", Some("1px")),
+        ("only", "{ only }", "only", None),
+        ("kinds", "{ kinds }", "kinds", None),
+    ] {
+        for source in [
+            format!("{css}import * as t from \"./t\"\nexport const s = css({{ width: t.{member} }})\n"),
+            format!("{css}import {import} from \"./t\"\nexport const s = css({{ width: {read} }})\n"),
+        ] {
+            let result = project.transform(&path, &source);
+            let sheet = project.stylesheet(false);
+            project.remove(&path);
+            assert!(result.diagnostics.is_empty(), "{source}: {:?}", result.diagnostics);
+            assert!(result.dependencies.contains(&root.join("t/values.ts")), "{source}: {:?}", result.dependencies);
+            for unread in ["t/types.ts", "t/kinds.ts"] {
+                assert!(!result.dependencies.contains(&root.join(unread)), "{source}: {:?}", result.dependencies);
+            }
+            match width {
+                Some(width) => assert!(sheet.contains(&format!("width: {width}")), "{source}: {sheet}"),
+                None => assert!(!sheet.contains("width"), "{source}: {sheet}"),
+            }
+        }
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
 /// A zip archive holding `files` uncompressed, as Yarn writes its cache.
 fn zip(files: &[(&str, &str)]) -> Vec<u8> {
     let crc32 = |bytes: &[u8]| {
