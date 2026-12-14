@@ -5705,7 +5705,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installing components",
     "section": "tooling",
     "heading": "The lockfile",
-    "text": "records each installed component: the registry it came from, its version, the framework and base, and for each file its hashes. One is of the registry's content, one of what was written, and one of its code with the formatting set aside ( ). Commit it. The hashes are how the later commands tell the registry's change from yours, and a file you only reformatted from one you changed:"
+    "text": "records each installed component: the registry it came from, its version, the framework and base, and for each file its hashes. One is of the registry's content, one of what was written, and one of its code with the formatting set aside ( ). Commit it. The hashes are how the later commands tell the registry's change from yours, and a file you only reformatted from one you changed: A component is one document for every framework and base, with one version. So its version also moves when only another framework's files changed. counts such components in one line and does not call them behind, and records their new version without writing a file."
   },
   {
     "id": "/docs/tooling/components#changing-the-design",

@@ -119,6 +119,56 @@ describe("KRN-DX-031 kirana-style ui update", () => {
     expect((await run(cwd, "outdated")).code).toBe(0)
   })
 
+  it("records the version of an item whose new version changes nothing here, and writes nothing", async () => {
+    const other: Item = {
+      name: "other",
+      type: "lib",
+      version: "1.0.0",
+      files: [file("other/o.ts", "export const o = 1\n")],
+      // An item it needs that is installed, and a package the project lists: nothing to fetch.
+      registryDependencies: ["util"],
+      dependencies: { react: "^19.0.0" },
+    }
+    const { cwd, publish } = await installed([V1, other], ["@acme/other"])
+    const before = read(cwd, "src/lib/other/o.ts")
+    publish({ ...other, version: "1.0.1" })
+    const same = "1 item(s) have a new version that changes nothing here\n"
+    expect(await run(cwd, "update", "--dry-run")).toMatchObject({
+      code: 0,
+      text: `${same}dry run: nothing written\n`,
+    })
+    expect(readLockfile(cwd).items["@acme/other"]!.version).toBe("1.0.0")
+    const locked = readLockfile(cwd).items["@acme/other"]!
+    expect(await run(cwd, "update")).toMatchObject({
+      code: 0,
+      text: `${same}kirana-style.lock.json: 1 item(s) recorded\n`,
+      commands: [],
+    })
+    expect(readLockfile(cwd).items["@acme/other"]).toEqual({
+      ...locked,
+      version: "1.0.1",
+    })
+    expect(read(cwd, "src/lib/other/o.ts")).toBe(before)
+    expect(await run(cwd, "outdated")).toMatchObject({
+      code: 0,
+      text: "2 item(s), all up to date\n",
+    })
+
+    // Beside an item that is behind: counted in `outdated`, recorded with the update.
+    publish({ ...other, version: "1.0.2" })
+    publish(V2)
+    expect(await run(cwd, "outdated")).toMatchObject({
+      code: 1,
+      text: `@acme/util 1.0.0 → 2.0.0 (3 file(s) changed)\n${same.trimEnd()}; kirana-style ui update records it\n`,
+    })
+    const { code, text } = await run(cwd, "update", "--no-check")
+    expect(code).toBe(0)
+    expect(text).toContain(`${same}@acme/util 1.0.0 → 2.0.0\n`)
+    expect(text).toContain("kirana-style.lock.json: 2 item(s) recorded\n")
+    expect(readLockfile(cwd).items["@acme/other"]!.version).toBe("1.0.2")
+    expect(readLockfile(cwd).items["@acme/util"]!.version).toBe("2.0.0")
+  })
+
   it("keeps what the project changed, and stops where both sides changed a file", async () => {
     const { cwd, write, publish } = await installed([
       util("1.0.0", [...V1.files!, file("util/d.ts", "export const d = 1\n")]),

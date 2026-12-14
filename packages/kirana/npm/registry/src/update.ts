@@ -3,7 +3,8 @@
  * (KRN-DX-025). An update writes what the registry changed and keeps what the project changed: a
  * file both changed stops it, since the lockfile keeps hashes, not the content to merge from; `diff`
  * shows both sides and `--overwrite` takes the registry's. A file the project only reformatted counts
- * as left as installed. A removal deletes the files the project left as they were installed,
+ * as left as installed. An item whose new version changes nothing here has its version recorded and
+ * nothing written. A removal deletes the files the project left as they were installed,
  * and refuses an item another installed item needs.
  */
 import { existsSync, readFileSync, unlinkSync } from "node:fs"
@@ -26,12 +27,15 @@ import { againstInstalled } from "./code.ts"
 import { failureLine, parseArgs } from "./command.ts"
 import type { Options } from "./command.ts"
 import { writeLockfile } from "./lockfile.ts"
-import { parseReference, read } from "./read.ts"
+import { read } from "./read.ts"
 import {
   changedInPlace,
   installedKey,
   installedProject,
   isOutdated,
+  neededItems,
+  sameHere,
+  sameHereLine,
   statusOf,
 } from "./status.ts"
 import type { ItemStatus } from "./status.ts"
@@ -73,11 +77,25 @@ export async function runUpdate(
     write(
       `${status.key} ${status.locked.version}: the registry changed its files without a new version; refused\n`
     )
-  const outdated = statuses.filter(
-    (status) => isOutdated(status) && !changedInPlace(status)
+  // A font's packages are the app's in a workspace, where its stylesheet is imported.
+  const app = appOf(settings, project)
+  const same = statuses.filter((status) =>
+    sameHere(status, lockfile, project, app)
   )
+  const outdated = statuses.filter(
+    (status) =>
+      isOutdated(status) && !changedInPlace(status) && !same.includes(status)
+  )
+  if (same.length > 0) write(`${sameHereLine(same.length)}\n`)
   if (outdated.length === 0) {
-    if (failures.length === 0 && refused.length === 0)
+    if (same.length > 0) {
+      if (parsed.flags.has("--dry-run")) write("dry run: nothing written\n")
+      else {
+        recordVersions(lockfile, same)
+        writeLockfile(project.root, lockfile)
+        write(`kirana-style.lock.json: ${same.length} item(s) recorded\n`)
+      }
+    } else if (failures.length === 0 && refused.length === 0)
       write(`${statuses.length} item(s), all up to date\n`)
     return failures.length > 0 || refused.length > 0 ? 1 : 0
   }
@@ -117,8 +135,6 @@ export async function runUpdate(
       write(`  + ${file.relative}\n`)
   }
 
-  // A font's packages are the app's in a workspace, where its stylesheet is imported.
-  const app = appOf(settings, project)
   const commands = packageCommands(
     [
       ...outdated.map((status) => ({
@@ -150,6 +166,7 @@ export async function runUpdate(
   if (!parsed.flags.has("--no-format"))
     formatWritten(writes, [], [project, app], write, options)
   recordStatuses(lockfile, outdated, writes)
+  recordVersions(lockfile, same)
   for (const newcomer of newcomers) {
     const files: Locked["files"] = {}
     for (const file of added.filter((entry) => entry.item === newcomer.key))
@@ -165,7 +182,7 @@ export async function runUpdate(
   }
   writeLockfile(project.root, lockfile)
   write(
-    `kirana-style.lock.json: ${outdated.length + newcomers.length} item(s) recorded\n`
+    `kirana-style.lock.json: ${outdated.length + newcomers.length + same.length} item(s) recorded\n`
   )
   if (parsed.flags.has("--no-check"))
     return failures.length > 0 || refused.length > 0 ? 1 : 0
@@ -256,6 +273,18 @@ export function recordStatuses(
   }
 }
 
+/** Each item's new version in the lockfile, the rest of its record as it was: nothing of it changed. */
+export function recordVersions(
+  lockfile: Lockfile,
+  statuses: readonly ItemStatus[]
+): void {
+  for (const status of statuses)
+    lockfile.items[status.key] = {
+      ...status.locked,
+      version: status.item.version,
+    }
+}
+
 /** An item's packages and its installed base's, as the lockfile records the base. */
 function packagesOf(item: Item, locked: Locked): Record<string, string> {
   const base =
@@ -304,20 +333,8 @@ export async function runRemove(
       write(`${key}: ${(error as Error).message}\n`)
       return 1
     }
-    const { namespace } = parseReference(key)
-    const base =
-      locked.framework === undefined
-        ? undefined
-        : item.frameworks?.[locked.framework]?.[locked.base!]
-    for (const dependency of [
-      ...(item.registryDependencies ?? []),
-      ...(base?.registryDependencies ?? []),
-    ]) {
-      const full = dependency.startsWith("@")
-        ? dependency
-        : `${namespace}/${dependency}`
+    for (const full of neededItems(key, item, locked))
       if (keys.includes(full)) needs.push(`${key} needs ${full}`)
-    }
   }
   if (needs.length > 0) {
     write(`${needs.join("\n")}\nnothing removed\n`)
