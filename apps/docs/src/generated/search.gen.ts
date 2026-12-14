@@ -866,7 +866,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Precedence",
     "section": "cascade",
     "heading": "Ambiguity is reported, not guessed",
-    "text": "When two entries for the same property could both match, set different values, and the ladder cannot separate them, the compiler emits rather than picking one: Three ways to resolve it: Nest the winner inside the loser. Two conditions beat one, and the ambiguity is gone: Say they are exclusive. When a library guarantees two attributes never appear together ( and ), declare it once in . Use the same value , if that is the truth. Two entries with the same value are never ambiguous. The compiler already knows some pairs are exclusive on their own: two values of one attribute, a selector and its negation, or two fixed positions counted from the same end."
+    "text": "When two entries for the same property could both match, set different values, and the ladder cannot separate them, the compiler emits rather than picking one: Three ways to resolve it: Nest the winner inside the loser. Two conditions beat one, and the ambiguity is gone: Say they are exclusive. When a library guarantees two attributes never appear together ( and ), declare it once in . Use the same value , if that is the truth. Two entries with the same value are never ambiguous. The compiler already knows some pairs are exclusive on their own: two values of one attribute, a selector and its negation, two fixed positions counted from the same end, or a query and the same query after , such as a hover query and its negation. A negated width query ranks as the range it leaves, so ranks as a max-width query."
   },
   {
     "id": "/docs/styling/precedence#combinations-that-cannot-match",

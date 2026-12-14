@@ -1,0 +1,66 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.atoms {
+  .k0_wwfA {
+    padding: 0;
+  }
+  .k5_wwfA {
+    margin: 0;
+  }
+  .k50_W0yl {
+    color: black;
+  }
+  .k5P_u3uh {
+    display: block;
+  }
+  @supports (display: grid) {
+    .k5P-rDqt_fqMV {
+      display: grid;
+    }
+  }
+  @supports not (display: grid) {
+    .k5P-77vN_23ai {
+      display: flex;
+    }
+  }
+  @media not all and (width >= 600px) {
+    .k5-YmsG_GvB4 {
+      margin: 1px;
+    }
+  }
+  @media (width >= 600px) {
+    .k5-8aVF_8bbU {
+      margin: 2px;
+    }
+  }
+  @media (hover: none) {
+    .k0-YLrK_8bbU {
+      padding: 2px;
+    }
+  }
+  @media not (hover: hover) {
+    .k0-OXVq_GvB4 {
+      padding: 1px;
+    }
+  }
+  @media (hover: hover) {
+    .k50-6oIC_D9ur {
+      color: red;
+    }
+  }
+  @media not (hover: hover) {
+    .k50-OXVq_LB88 {
+      color: blue;
+    }
+  }
+  @container card (orientation: portrait) {
+    .kJ-15hX_iExv {
+      gap: 1rem;
+    }
+  }
+  @container card not (orientation: portrait) {
+    .kJ-k31M_v6Bq {
+      gap: 2rem;
+    }
+  }
+}

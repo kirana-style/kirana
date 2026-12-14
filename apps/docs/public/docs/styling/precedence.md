@@ -71,8 +71,10 @@ Three ways to resolve it:
    are never ambiguous.
 
 The compiler already knows some pairs are exclusive on their own: two values of
-one attribute, a selector and its negation, or two fixed positions counted from
-the same end.
+one attribute, a selector and its negation, two fixed positions counted from
+the same end, or a query and the same query after `not`, such as a hover query
+and its negation. A negated width query ranks as the range it leaves, so
+`not all and (min-width: 40rem)` ranks as a max-width query.
 
 ## Combinations that cannot match
 
