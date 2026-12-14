@@ -99,12 +99,18 @@ reads the rest as markup (the HTML standard's restrictions on the contents of ra
 Inside a quoted string or a `url()` it is written `<\/style`, an escaped `/` that leaves the text the
 same to CSS. The escape is the writer's last step, after minifying and after lowering (Lightning CSS
 prints `\/` back as `/`), and covers the whole stylesheet, its definitions included, and each atom's
-rule as `kirana-style analyze` measures it. Anywhere else the escape would change the tokens, so a
-style's value, a custom property, a condition key and a `counterStyle()` descriptor holding `</style`
-there are refused ([08](./08-conditions-and-cascade.md#value-normalization)); text no check reads
-yet (a token's or a theme's value, a keyframe's selector, the `media()`, `supports()` and
-`container()` helpers' text) is escaped like the rest. Any other text, such as `</b>` or `<!--`, is
-written as authored, and a stylesheet holding no `</` costs one search and no copy.
+rule as `kirana-style analyze` measures it; the inspection API shows the text as authored. Anywhere
+else the escape would change the tokens, so every text of the author's that the stylesheet writes is
+refused where it is written when it holds `</style` there: a style's or a keyframe's value and a
+custom property ([08](./08-conditions-and-cascade.md#value-normalization)), a token's or a theme's
+value and a keyframe's selector (`invalid-value`), a condition key, a relation's state, the text and
+name of `media()`, `supports()` and `container()` and a functional pseudo-element's argument
+(`unknown-condition`), a `select` target and a `counterStyle()` descriptor. Each is reported once:
+a refused token stays a token, so a use of it is no second error, but its value is never written and
+a use reads a custom property no rule sets; a theme leaves the token as it was; a keyframe's frame is
+left out; a condition a helper refused makes the value it keys report nothing more. Any other text,
+such as `</b>` or `<!--`, is written as authored, and a stylesheet holding no `</` costs one search
+and no copy.
 
 ### Class and variable names
 

@@ -68,7 +68,8 @@ css({ "--note": "</style>" }) // error: invalid-value - it would end an inlined 
 A page that inlines the stylesheet in a `<style>` element ends the element at the
 first `</style`, so no value may end it. Inside a quoted string or a `url()`, the
 stylesheet writes it `<\/style`, the same text to CSS; anywhere else it is an
-error, in a style's value as in a condition key.
+error where you wrote it: in a style's value, a token's or a theme's value, a
+keyframe, a condition key or the text you give a query helper.
 
 A property whose values are a fixed list of keywords warns about a word that is
 not on the list (`display: "flx"`), with the nearest keyword in its help. Where a

@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use kirana_cascade::{RawValue, declare, is_color};
+use kirana_cascade::{DeclarationError, RawValue, declare, is_color};
 use kirana_diagnostics::Code;
 use kirana_ir::canonical::{self, Canonical};
 use kirana_ir::{
@@ -82,7 +82,11 @@ impl<'a> Evaluator<'_, 'a, '_> {
             Api::Media | Api::Supports => match arguments.first() {
                 Some((Value::Str(query), _)) if !query.trim().is_empty() => {
                     let at_rule = if api == Api::Media { "@media" } else { "@supports" };
-                    self.check_features(&format!("{at_rule} {query}"), span);
+                    let key = format!("{at_rule} {query}");
+                    if kirana_ir::style_end_outside_string(&key) {
+                        return self.refused_condition(&key, span);
+                    }
+                    self.check_features(&key, span);
                     Value::Conditions(Arc::new(vec![if api == Api::Media {
                         Condition::Media(query_form(query))
                     } else {
@@ -93,11 +97,16 @@ impl<'a> Evaluator<'_, 'a, '_> {
             },
             Api::Container => match arguments.as_slice() {
                 [(Value::Str(query), _), rest @ ..] if !query.trim().is_empty() => {
-                    self.check_features(&format!("@container {query}"), span);
                     let name = match rest.first() {
                         Some((Value::Str(name), _)) => Some(name.to_string()),
                         _ => None,
                     };
+                    // The name is written before the query, so the two are judged as the key they make.
+                    let named = name.as_deref().map_or_else(String::new, |name| format!("{name} "));
+                    if kirana_ir::style_end_outside_string(&format!("{named}{query}")) {
+                        return self.refused_condition(&format!("@container {named}{query}"), span);
+                    }
+                    self.check_features(&format!("@container {query}"), span);
                     Value::Conditions(Arc::new(vec![Condition::Container { name, query: query_form(query) }]))
                 }
                 _ => self.not_evaluable(span, "container() takes a query string and an optional name"),
@@ -117,6 +126,15 @@ impl<'a> Evaluator<'_, 'a, '_> {
     fn not_evaluable(&self, span: (u32, u32), message: &str) -> Value {
         self.report(Code::NotEvaluable, span, message, None);
         Value::unknown(message)
+    }
+
+    /// `unknown-condition` for a `media()`, `supports()` or `container()` whose text holds `</style`
+    /// outside a string (KRN-OUT-011), as the condition key `key` it makes would be. The value is
+    /// reported, so the key it becomes is not a `dynamic-key` too.
+    fn refused_condition(&self, key: &str, span: (u32, u32)) -> Value {
+        let message = format!("{key:?}: {}", kirana_ir::STYLE_END_REASON);
+        self.report(Code::UnknownCondition, span, message, Some(kirana_ir::STYLE_END_HELP));
+        Value::unknown(crate::helpers::REPORTED)
     }
 
     fn check_budget(&self, parts: &Parts, span: (u32, u32)) {
@@ -211,6 +229,17 @@ impl<'a> Evaluator<'_, 'a, '_> {
             let (Key::Str(selector), Value::Object(declarations)) = (key, style) else {
                 return self.not_evaluable(span, "each keyframe is a selector string with a style object");
             };
+            // A selector is written as authored, so it may not end the `<style>` element (KRN-OUT-011);
+            // the frame is left out, as a declaration it refuses is.
+            if kirana_ir::style_end_outside_string(selector) {
+                self.report(
+                    Code::InvalidValue,
+                    self.entry_span(key, span),
+                    format!("keyframe selector {selector:?}: {}", kirana_ir::STYLE_END_REASON),
+                    Some(kirana_ir::STYLE_END_HELP),
+                );
+                continue;
+            }
             let mut out = Vec::new();
             for (property, value) in declarations.iter() {
                 // A variable token as a key animates its custom property (a registered one interpolates).
@@ -245,11 +274,17 @@ impl<'a> Evaluator<'_, 'a, '_> {
                     Ok(expanded) => {
                         out.extend(expanded.declarations.iter().map(|(p, css)| (p.name.to_string(), css.to_string())))
                     }
-                    Err(_) => {
+                    Err(error) => {
+                        // An invalid value says why, as a style's does; an unknown property is named
+                        // so already.
+                        let why = match error {
+                            DeclarationError::InvalidValue { reason, .. } => format!(": {reason}"),
+                            _ => String::new(),
+                        };
                         self.report(
                             Code::InvalidValue,
                             span,
-                            format!("keyframe declaration {property}: {text:?} is invalid"),
+                            format!("keyframe declaration {property}: {text:?} is invalid{why}"),
                             None,
                         );
                     }
@@ -432,9 +467,21 @@ impl<'a> Evaluator<'_, 'a, '_> {
             variable: variable || matches!(value, TokenValue::Modes { .. }),
             span: at,
         });
+        // A value that would end the `<style>` element is refused where it is written (KRN-OUT-011).
+        // The token stays, so a use of it is not a second error, but nothing writes the value: a use
+        // reads a custom property no rule sets, as if the declaration were left out.
+        let refused = ends_style(&value);
+        if refused {
+            self.report(
+                Code::InvalidValue,
+                at,
+                format!("token {identity}: {}", kirana_ir::STYLE_END_REASON),
+                Some(kirana_ir::STYLE_END_HELP),
+            );
+        }
         // Modes always need a variable.
         let value = match value {
-            TokenValue::Plain(css) if !variable => {
+            TokenValue::Plain(css) if !variable && !refused => {
                 return Value::Token(Arc::new(TokenRef { css, variable: None, identity, deps: Vec::new() }));
             }
             value => value,
@@ -455,7 +502,9 @@ impl<'a> Evaluator<'_, 'a, '_> {
             runtime,
         });
         let unset = matches!(&definition.value, TokenValue::Plain(css) if css.is_empty());
-        self.definitions.borrow_mut().tokens.push(definition);
+        if !refused {
+            self.definitions.borrow_mut().tokens.push(definition);
+        }
         Value::Token(Arc::new(TokenRef {
             css: if unset { format!("var({name},)") } else { format!("var({name})") },
             variable: Some(name),
@@ -521,6 +570,16 @@ impl<'a> Evaluator<'_, 'a, '_> {
                             continue;
                         }
                     };
+                    // Refused as a token's own value is (KRN-OUT-011); the theme leaves the token as it is.
+                    if ends_style(&token_value) {
+                        self.report(
+                            Code::InvalidValue,
+                            self.entry_span(key, span),
+                            format!("theme value for {}: {}", token.identity, kirana_ir::STYLE_END_REASON),
+                            Some(kirana_ir::STYLE_END_HELP),
+                        );
+                        continue;
+                    }
                     out.push((variable.clone(), token_value));
                 }
                 Some(inner @ Value::Object(_)) => match value {
@@ -730,6 +789,16 @@ fn css_text(value: &Value) -> Option<String> {
     match value {
         Value::Str(_) | Value::Number(_) | Value::Token(_) => ops::to_string(value),
         _ => None,
+    }
+}
+
+/// Whether a token's value holds `</style` outside a string (KRN-OUT-011), in any of its modes.
+fn ends_style(value: &TokenValue) -> bool {
+    match value {
+        TokenValue::Plain(css) => kirana_ir::style_end_outside_string(css),
+        TokenValue::Modes { light, dark } => {
+            kirana_ir::style_end_outside_string(light) || kirana_ir::style_end_outside_string(dark)
+        }
     }
 }
 
