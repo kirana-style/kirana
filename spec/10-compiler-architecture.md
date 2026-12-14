@@ -202,12 +202,13 @@ importer, so an edit there compiles it again.
 
 An entry is reused only when its content hash and every provenance hash still match. Descriptors are
 lowered while the module's AST is alive and stored as owned data, so cached modules do not pin arenas.
-Type-only imports and re-exports (`import type`, `import { type … }`, `export type { … } from`) name
-no value and are never followed. A value import that closes a cycle (the module it names is still
-being evaluated, further up) reads as a runtime value: `import-cycle` (a warning) where a style reads
-it, naming the chain. A module's exports computed while a cycle cut one of its imports short through a
-module further up are not cached: they depend on where the evaluation started, and a cached copy would
-give another importer, or another thread, a different answer.
+Type-only imports and re-exports (`import type`, `import { type … }`, `export type { … } from`,
+`export type * from`, `export type * as ns from`) name no value and are never followed. A value import
+that closes a cycle (the module it names is still being evaluated, further up) reads as a runtime
+value: `import-cycle` (a warning) where a style reads it, naming the chain. A module's exports
+computed while a cycle cut one of its imports short through a module further up are not cached: they
+depend on where the evaluation started, and a cached copy would give another importer, or another
+thread, a different answer.
 
 ## Style IR
 

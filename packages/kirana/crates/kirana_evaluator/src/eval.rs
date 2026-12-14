@@ -1590,7 +1590,10 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                         .map(|specifier| export_name(&specifier.exported)),
                 ),
                 Statement::ExportDefaultDeclaration(_) => names.push("default".to_owned()),
-                Statement::ExportAllDeclaration(export) => names.extend(export.exported.as_ref().map(export_name)),
+                // `export type * as ns from` names a namespace of types, which the runtime never loads.
+                Statement::ExportAllDeclaration(export) if !export.export_kind.is_type() => {
+                    names.extend(export.exported.as_ref().map(export_name));
+                }
                 _ => {}
             }
         }
@@ -1666,14 +1669,16 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
     }
 
     /// The sources of `export * from "…"` re-exports, searched for names the module does not
-    /// declare itself.
+    /// declare itself. `export type * from` brings only types: its module is never followed.
     pub fn star_exports(&self) -> Vec<String> {
         self.parsed
             .program
             .body
             .iter()
             .filter_map(|statement| match statement {
-                Statement::ExportAllDeclaration(export) if export.exported.is_none() => {
+                Statement::ExportAllDeclaration(export)
+                    if export.exported.is_none() && !export.export_kind.is_type() =>
+                {
                     export.source.value.as_str().map(str::to_owned)
                 }
                 _ => None,

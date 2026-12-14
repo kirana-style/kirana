@@ -1,6 +1,6 @@
 import { css } from "@kirana-style/core"
 import * as t from "./tokens"
-import fallback, { clash, deep, fromA, group, looped, own, same } from "./tokens"
+import fallback, { clash, deep, fromA, group, kinds, looped, own, same, typed } from "./tokens"
 
 // Each name read as a member of the namespace object, then as a named import: the two compile alike.
 export const members = css({
@@ -12,6 +12,8 @@ export const members = css({
   accentColor: t.group.fromA,
   columnRuleColor: t.clash,
   textDecorationColor: t.default,
+  borderTopColor: t.typed,
+  borderBottomColor: t.kinds,
 })
 
 export const names = css({
@@ -23,4 +25,6 @@ export const names = css({
   accentColor: group.fromA,
   columnRuleColor: clash,
   textDecorationColor: fallback,
+  borderTopColor: typed,
+  borderBottomColor: kinds,
 })
