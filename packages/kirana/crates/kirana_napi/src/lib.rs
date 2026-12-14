@@ -204,6 +204,22 @@ impl Compiler {
         self.project.stylesheet(minify)
     }
 
+    /// From now on every entry records where its key was written, so a stylesheet's source map
+    /// points at the key rather than the site that applies it (KRN-OUT-012). A module compiled before
+    /// records it from its next compile.
+    #[napi]
+    pub fn record_written(&self) {
+        self.project.record_written();
+    }
+
+    /// A source map (version 3) of `css`, a stylesheet this session wrote, as JSON (KRN-OUT-012):
+    /// its sources named from the folder `sources_from`, and `file` its `file` when given.
+    #[napi]
+    pub fn stylesheet_source_map(&self, css: String, sources_from: String, file: Option<String>) -> String {
+        let options = kirana_project::MapOptions { file, sources_from: sources_from.into() };
+        self.project.source_map(&css, &options)
+    }
+
     /// The stylesheet of a finished bundle (D-086): `named` is every variable token its chunks and
     /// other stylesheets still name.
     #[napi]

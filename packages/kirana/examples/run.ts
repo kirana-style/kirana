@@ -263,9 +263,15 @@ try {
       if (tarballs.has(name)) manifest[field][name] = file(name)
     }
   }
-  const overrides = Object.fromEntries(
-    [...tarballs.keys()].map((name) => [name, file(name)])
-  )
+  // An example's own overrides stay beside the tarballs. Parcel's holds `@lezer/lr` at 1.4.13: from
+  // 1.4.14 it refuses a dialect its grammar does not define, and the JSON reader Parcel reads
+  // `package.json` with (`@mischnic/json-sourcemap`) asks for one, so every Parcel build fails.
+  const overrides: Record<string, string> = {
+    ...manifest.overrides,
+    ...Object.fromEntries(
+      [...tarballs.keys()].map((name) => [name, file(name)])
+    ),
+  }
   // Yarn resolves every optional platform package to write its lockfile, even the ones it will
   // never install, so a platform that was not packed (only the host's is, outside CI) gets a stub
   // declaring that platform's os and cpu: resolvable, and never installed.

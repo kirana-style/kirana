@@ -12,6 +12,7 @@ mod inspect;
 mod path;
 mod registry;
 mod resolve;
+mod source_map;
 mod trace;
 
 use std::path::{Path, PathBuf};
@@ -38,6 +39,7 @@ pub use export::{
 pub use files::{SCRIPT_EXTENSIONS, Tree, absolute, collect_sources, plain_path};
 pub use inspect::{Origin, RelationInfo, Site, SiteAtom, TokenInfo, split_light_dark};
 pub use registry::ModuleRecord;
+pub use source_map::MapOptions;
 pub use trace::{RecipePart, TraceAnswer, TraceLine, TraceQuery};
 
 /// The result of transforming one module.
@@ -118,6 +120,9 @@ pub struct Project {
     /// else a later change in the session can touch, so it is never cleared: the evaluator compares
     /// the bindings before it answers from one.
     pub(crate) styles: RwLock<FxHashMap<String, Value>>,
+    /// The configuration's `extraProperties`, known while a module of this project is evaluated
+    /// (D-135); `None` when it lists none.
+    pub(crate) extra_properties: Option<Arc<[String]>>,
 }
 
 /// What the project knows about one `package.json`.
@@ -375,6 +380,7 @@ impl Project {
             record_written: std::sync::atomic::AtomicBool::new(false),
             root,
             fs,
+            extra_properties: (!config.extra_properties.is_empty()).then(|| config.extra_properties.as_slice().into()),
             config,
             state: RwLock::default(),
             styles: RwLock::default(),
@@ -425,6 +431,18 @@ impl Project {
     /// The configuration in use.
     pub fn config(&self) -> &Config {
         &self.config
+    }
+
+    /// Runs `body` with the properties the configuration lists (`extraProperties`, D-135) known on
+    /// this thread, as every module the project evaluates runs: a tool that asks whether a name is a
+    /// property outside a compile (a codemod) asks inside this.
+    pub fn with_extra_properties<R>(&self, body: impl FnOnce() -> R) -> R {
+        kirana_css_data::with_extra_properties(self.extra_properties(), body)
+    }
+
+    /// The properties the configuration lists (`extraProperties`, D-135), or `None` when it lists none.
+    pub fn extra_properties(&self) -> Option<&Arc<[String]>> {
+        self.extra_properties.as_ref()
     }
 
     /// The project root, as configured.
@@ -624,12 +642,14 @@ impl Project {
     ) -> Result<(kirana_transform::TransformOutput, Vec<Diagnostic>, kirana_evaluator::Definitions), Vec<Diagnostic>>
     {
         let context = Context { path, file, package, names, config: &self.config, written: self.records_written() };
-        kirana_frontend::with_parsed_as(source_type, file, source, |parsed| {
-            let evaluator = Evaluator::new(parsed, context, host);
-            let output = kirana_transform::transform(&evaluator, maps);
-            let (mut diagnostics, definitions) = evaluator.finish();
-            diagnostics.extend(output.diagnostics.iter().cloned());
-            (output, diagnostics, definitions)
+        self.with_extra_properties(|| {
+            kirana_frontend::with_parsed_as(source_type, file, source, |parsed| {
+                let evaluator = Evaluator::new(parsed, context, host);
+                let output = kirana_transform::transform(&evaluator, maps);
+                let (mut diagnostics, definitions) = evaluator.finish();
+                diagnostics.extend(output.diagnostics.iter().cloned());
+                (output, diagnostics, definitions)
+            })
         })
     }
 

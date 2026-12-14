@@ -26,6 +26,32 @@ import kirana, {
   renameAsset,
 } from "../src/index.ts"
 
+/** The original `[line, column]` of every mapped segment of a source map's `mappings`. */
+function originals(mappings: string): number[][] {
+  const digits =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+  const out: number[][] = []
+  let [line, column] = [0, 0]
+  for (const segment of mappings.split(/[;,]/).filter(Boolean)) {
+    const fields: number[] = []
+    let [value, shift] = [0, 0]
+    for (const character of segment) {
+      const digit = digits.indexOf(character)
+      value += (digit & 31) << shift
+      shift += 5
+      if (digit < 32) {
+        fields.push(value & 1 ? -(value >> 1) : value >> 1)
+        ;[value, shift] = [0, 0]
+      }
+    }
+    if (fields.length < 4) continue
+    line += fields[2]!
+    column += fields[3]!
+    out.push([line, column])
+  }
+  return out
+}
+
 const created: string[] = []
 function app(): string {
   const directory = mkdtempSync(path.join(import.meta.dirname, ".app-"))
@@ -731,6 +757,68 @@ describe("KRN-INT-009 development server", () => {
     } finally {
       await server.close()
     }
+  })
+
+  it("serves the live stylesheet with its source map where CSS source maps are on", async () => {
+    const served = async (sourcemap: boolean) => {
+      const root = app()
+      const server = await createServer({
+        root,
+        logLevel: "silent",
+        configFile: false,
+        plugins: [kirana()],
+        server: { middlewareMode: true, ws: false, watch: null },
+        dev: { sourcemap: { css: sourcemap } },
+      })
+      try {
+        const client = server.environments.client
+        await client.transformRequest("/src/main.ts")
+        const stylesheet = (await client.pluginContainer.resolveId(
+          "@kirana-style/core/stylesheet.css",
+          path.join(root, "src/main.ts")
+        ))!.id
+        const module = await client.transformRequest(stylesheet)
+        const direct = await client.transformRequest(`${stylesheet}?direct`)
+        const inline = await client.transformRequest(`${stylesheet}?inline`)
+        return { root, module: module!.code, direct, inline: inline!.code }
+      } finally {
+        await server.close()
+      }
+    }
+    const on = await served(true)
+    // The `<style>` Vite injects ends with the map, inline.
+    const inlined =
+      /sourceMappingURL=data:application\/json;base64,([\w+/=]+)/.exec(
+        on.module
+      )![1]!
+    const map = JSON.parse(Buffer.from(inlined, "base64").toString())
+    expect(map.sources).toEqual(["src/main.ts"])
+    expect(map.sourcesContent).toEqual([
+      readFileSync(path.join(on.root, "src/main.ts"), "utf8"),
+    ])
+    // Each mapped place points at a key of `main.ts`'s style, not at `css(` or `sx`: the dev server
+    // records where keys are written.
+    const main = readFileSync(path.join(on.root, "src/main.ts"), "utf8")
+    const keys = ["display", "gap"].map((key) => {
+      const at = main.indexOf(`${key}:`)
+      const line = main.slice(0, at).split("\n").length - 1
+      return [line, at - main.lastIndexOf("\n", at - 1) - 1]
+    })
+    expect(originals(map.mappings)).toEqual(
+      expect.arrayContaining(keys.map((key) => expect.arrayContaining(key)))
+    )
+    for (const original of originals(map.mappings))
+      expect(keys).toContainEqual(original)
+    // The text an update fetches carries it too; `?inline` is the stylesheet alone.
+    expect(on.direct!.code).toContain("display: grid")
+    expect(JSON.parse(JSON.stringify(on.direct!.map)).sources).toEqual([
+      "src/main.ts",
+    ])
+    expect(on.inline).not.toContain("sourceMappingURL")
+    // Off by default, as Vite leaves CSS source maps.
+    const off = await served(false)
+    expect(off.module).toContain("display: grid")
+    expect(off.module).not.toContain("sourceMappingURL")
   })
 
   it("serves the live stylesheet and updates it through HMR", async () => {

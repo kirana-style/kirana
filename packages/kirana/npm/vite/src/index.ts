@@ -7,6 +7,7 @@ import { createRequire } from "node:module"
 import path from "node:path"
 
 import {
+  ASSET_QUERY,
   cleanId,
   configFileOf,
   configVersion,
@@ -135,6 +136,20 @@ function sourcemapsOf(context: unknown): boolean {
 }
 
 /**
+ * Whether a dev server's environment shows CSS source maps: its `dev.sourcemap.css`
+ * (`css.devSourcemap` before Vite 8), which Vite leaves `false` unless asked. The live stylesheet
+ * then carries its map (KRN-OUT-012), which Vite inlines in the `<style>` it injects.
+ */
+function cssSourcemapsOf(context: unknown): boolean {
+  const environment = (
+    context as {
+      environment?: { config?: { dev?: { sourcemap?: { css?: boolean } } } }
+    }
+  ).environment
+  return environment?.config?.dev?.sourcemap?.css === true
+}
+
+/**
  * The plugin, and a second pass after every other plugin's `generateBundle`. The first pass fills the
  * stylesheet asset early, before Astro inlines small stylesheets; a framework that adds its CSS asset
  * later in that hook (Qwik) is filled by the second. Vite flattens the pair in `plugins`.
@@ -240,12 +255,40 @@ export default function kirana(
   // The cast: under Vite+ (this workspace) Vite types hooks with a bundled Rolldown, so the identical
   // shapes are distinct types.
   const { watchChange: _, ...build } = plugin as unknown as Plugin
+  const load = build.load as {
+    filter: unknown
+    handler: (this: unknown, id: string) => unknown
+  }
 
   const main: Plugin = {
     ...build,
     enforce: "pre",
     /** Vite's channel between plugins: which stylesheet files were filled without renaming. */
     api: { filled },
+
+    /**
+     * The live stylesheet with its source map, where the dev server shows CSS source maps: Vite's CSS
+     * plugin carries a `load` hook's map through to the `<style>` it injects and to the `?direct`
+     * text an update fetches, so the browser's Styles pane names the `css()` call behind each rule.
+     * The sources are named from the root, and carry their text. Everything else is the build's.
+     */
+    load: {
+      filter: load.filter,
+      async handler(id) {
+        if (
+          servers.size > 0 &&
+          cssSourcemapsOf(this) &&
+          cleanId(id) === stylesheetFile &&
+          !ASSET_QUERY.test(id)
+        ) {
+          const { css, map } = (await session()).stylesheet(false, {
+            map: { sourcesFrom: state.root },
+          })
+          return { code: css, map }
+        }
+        return load.handler.call(this, id)
+      },
+    } as Plugin["load"],
 
     /**
      * Compiled libraries (KRN-INT-008), Kirana's own preset among them, must reach the plugin: Vite
@@ -296,7 +339,11 @@ export default function kirana(
       )
     },
 
-    configureServer(devServer) {
+    async configureServer(devServer) {
+      // A dev server that shows CSS source maps maps each rule to the key that wrote it, which every
+      // entry records from the first transform on.
+      if (cssSourcemapsOf({ environment: devServer.environments.client }))
+        (await session()).recordWritten()
       servers.add(devServer)
       devServer.httpServer?.once("close", () => servers.delete(devServer))
       // A server in middleware mode has no `httpServer` to say it closed. `astro build` opens one

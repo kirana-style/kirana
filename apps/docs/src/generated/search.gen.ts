@@ -3700,7 +3700,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vite",
     "section": "bundlers",
     "heading": "The stylesheet",
-    "text": "Import the entry once, in your entry; a framework that renders the document as a component imports it as a URL for its : In development the plugin serves the live stylesheet and pushes updates over Vite's hot channel, so a style change restyles the page without a reload. A page that is still loading its modules on a cold start cannot take an update yet; when the stylesheet runs, it tells the server which one it holds, and the server sends a newer one. With Vite delivers no update, so the server tells the page the stylesheet changed and the stylesheet fetches itself again ( Vitest below). Editing, creating or deleting restarts the dev server, which compiles every module with the new configuration ( when the configuration changes ). In a build it replaces the placeholder rule with the real stylesheet and renames the asset to a content hash. One plugin serves every environment, and the stylesheet holds what has compiled when its build writes it. A framework that builds the client before the server (SolidStart) writes it before the modules only the server compiles: when the server build then needs styles the stylesheet lacks, the plugin warns and names those modules. Import the modules"
+    "text": "Import the entry once, in your entry; a framework that renders the document as a component imports it as a URL for its : In development the plugin serves the live stylesheet and pushes updates over Vite's hot channel, so a style change restyles the page without a reload. A page that is still loading its modules on a cold start cannot take an update yet; when the stylesheet runs, it tells the server which one it holds, and the server sends a newer one. With Vite delivers no update, so the server tells the page the stylesheet changed and the stylesheet fetches itself again ( Vitest below). Editing, creating or deleting restarts the dev server, which compiles every module with the new configuration ( when the configuration changes ). With CSS source maps on ( ), the stylesheet carries its map, and devtools name the property key behind each rule ( debugging ). In a build it replaces the placeholder rule with the real stylesheet and renames the asset to a content hash. One plugin serves every environment, and the stylesheet holds what has compiled when its build writes it. A framework that builds the client before the server (SolidStart) writes it before the modules only the server comp"
   },
   {
     "id": "/docs/integrations/vite#vitest",
@@ -4978,6 +4978,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "Specifier prefixes the bundler provides and Node.js resolution cannot find. An import from one is a runtime value, as an installed package's is, instead of an warning. Who sets them: the Ember adapter adds Ember's own: , , ; Meteor sets ; Docusaurus sets its webpack aliases, such as and ."
   },
   {
+    "id": "/docs/reference/config#extraproperties",
+    "href": "/docs/reference/config#extraproperties",
+    "page": "Configuration reference",
+    "section": "reference",
+    "heading": "extraProperties",
+    "text": "CSS properties Kirana's property data does not know yet, in kebab case: one a browser ships before the data names it, one behind a flag, or one a polyfill reads. Without the list, is , an error. With it: the property is written as any other, or , with conditions, and compiles to its own atom; its value is not checked against a grammar, since the data has none for it. A broken value, such as an unclosed bracket, is still , and a bare number other than zero is : write it as a string; it is a longhand that no shorthand covers. A shorthand that sets it in the browser ( resets ) neither removes it in a merge nor comes before it in the stylesheet, so set one or the other on an element; its class names hash its name, as a vendor-prefixed property's do. They change once the data knows it. A name that is not kebab case, a custom property, a vendor-prefixed one (those are known already), a duplicate or one the data knows is . That last one is how the list shrinks: after an upgrade whose data names the property, the configuration says so, and you take it out. To type it, declare its values for TypeScript once, in a file of your project. A style object then checks them, and a keyframe takes th"
+  },
+  {
     "id": "/docs/reference/config#ui",
     "href": "/docs/reference/config#ui",
     "page": "Configuration reference",
@@ -5070,7 +5078,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "kirana-style build",
-    "text": "Compile files and write the stylesheet. With no paths it compiles the project root, as does; a path that does not exist fails with exit code 2. Useful when a bundler is not in the picture: a library build, a check in CI, or looking at the CSS for yourself. Applications normally let the Vite plugin do this."
+    "text": "Compile files and write the stylesheet. With no paths it compiles the project root, as does; a path that does not exist fails with exit code 2. Useful when a bundler is not in the picture: a library build, a check in CI, or looking at the CSS for yourself. Applications normally let the Vite plugin do this. also writes and ends the stylesheet with the comment that names it, so the browser's devtools show the property key behind each rule ( debugging ). takes the flag too. Without it nothing else is written, and the stylesheet is the same."
   },
   {
     "id": "/docs/tooling/cli#kirana-style-analyze",
@@ -5637,6 +5645,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "The stylesheet is plain CSS with one declaration per rule, so devtools tell you the truth quickly: inspect the element, read the class list, and look for the declaration. A class that is present but crossed out is a precedence question (step 4, ask ). A declaration that is missing entirely is a compile question (check the terminal)."
   },
   {
+    "id": "/docs/tooling/debugging#which-key-wrote-this-rule",
+    "href": "/docs/tooling/debugging#which-key-wrote-this-rule",
+    "page": "Debugging styles",
+    "section": "tooling",
+    "heading": "Which key wrote this rule?",
+    "text": "A class name carries no path, so on its own a rule in devtools says nothing about where it came from. Turn on the stylesheet's source map and the Styles pane names the file and line of the property key that wrote every rule ( in , not the that applies it), and opens it on a click. Nothing is added to your markup, and it works in every browser's devtools. Vite : turn on CSS source maps in development, and the live stylesheet carries its map. The CLI : (or ) writes beside the stylesheet. Each rule maps to its own key: a rule to its key, a recipe's option to its key in the option. A class that several keys write maps to the first of them by file path. A key built by code has no place of its own, and its rule maps to the call that produces it instead. A token's declaration maps to its entry in ; themes, keyframes and the other definitions map nowhere."
+  },
+  {
     "id": "/docs/tooling/debugging#7-animations-that-do-nothing",
     "href": "/docs/tooling/debugging#7-animations-that-do-nothing",
     "page": "Debugging styles",
@@ -5697,7 +5713,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installing components",
     "section": "tooling",
     "heading": "The lockfile",
-    "text": "records each installed component: the registry it came from, its version, the framework and base, and for each file its hashes. One is of the registry's content, one of what was written, and one of its code with the formatting set aside ( ). Commit it. The hashes are how the later commands tell the registry's change from yours, and a file you only reformatted from one you changed:"
+    "text": "records each installed component: the registry it came from, its version, the framework and base, and for each file its hashes. One is of the registry's content, one of what was written, and one of its code with the formatting set aside ( ). Commit it. The hashes are how the later commands tell the registry's change from yours, and a file you only reformatted from one you changed: A component is one document for every framework and base, with one version. So its version also moves when only another framework's files changed. counts such components in one line and does not call them behind, and records their new version without writing a file."
   },
   {
     "id": "/docs/tooling/components#changing-the-design",

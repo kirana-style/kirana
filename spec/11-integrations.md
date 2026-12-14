@@ -91,6 +91,7 @@ export default defineConfig({
   libraries: ["@acme/design-system"], // published Kirana libraries the app compiles
   diagnostics: { "relation-unused": "off" }, // warnings and infos only
   conditions: { exclusive: [["[data-starting-style]", "[data-ending-style]"]] }, // (08)
+  extraProperties: ["white-space-trim"], // properties the data does not know yet (D-135)
 })
 ```
 
@@ -108,6 +109,15 @@ export default defineConfig({
 | `conditions`  | `{ exclusive: [] }`                                      | Groups of single attribute or pseudo-class conditions a library never sets together; `ambiguous-precedence` treats them as exclusive (08). A design system exports its groups for apps to spread into their configuration. `exclusiveAcross` takes one vocabulary per library, `ownAttributes` the attributes the project's own components write (08). |
 | `classes`     | none                                                     | The class map for server templates (D-069): `{ modules, out }`; `kirana-style build` and `kirana-style dev` write every exported handle's class string to `out`.                                                                                                                                                                                       |
 | `externals`   | `[]`                                                     | Specifier prefixes a bundler provides (`@ember/`, `meteor/`): imports from them are runtime values without `unresolved-import` (D-072).                                                                                                                                                                                                                |
+
+`extraProperties` (default `[]`) lists CSS properties the property table (`mdn-data`) does not know,
+in kebab case (D-135). A listed property MUST be known wherever a property name is checked: a style key
+(camel or kebab case), a `@supports` condition, and the StyleX and styled-components codemods. It is a longhand that no shorthand covers,
+its value is checked structurally but not against a grammar, and its class names hash its name, as a
+vendor-prefixed property's do. A name that is not a kebab-case property name, a custom or
+vendor-prefixed property, a duplicate, or a property the table knows MUST be `invalid-config`, so the
+list shrinks as the data catches up. The public types take a listed property through the
+`ExtraProperties` interface, which the project augments with its values.
 
 Invalid configuration is the `invalid-config` diagnostic with the offending key path.
 
@@ -127,6 +137,14 @@ renaming the asset by its content hash and patching every chunk and asset that n
 `index.html` and server chunks). The CLI writes the stylesheet to a chosen path (`kirana-style build --out`).
 Development and production share layer order and precedence (D-037, KRN-OUT-007 in
 [13](./13-output-and-performance.md)).
+
+**Stylesheet source map** (KRN-OUT-012 in [13](./13-output-and-performance.md)). `kirana-style build
+--source-map` and `kirana-style dev --source-map` write `<out>.map` beside the stylesheet and name it in
+a `sourceMappingURL` comment at its end; each rule points at the property key that wrote it. The Vite
+plugin's dev server gives the live stylesheet its map
+where the environment shows CSS source maps (`dev.sourcemap.css`), and Vite inlines it in the `<style>`
+it injects and in the text a CSS update fetches. A Vite build writes no stylesheet map yet: Vite writes
+none for its own CSS either, and the finished stylesheet is renamed to dense names after it is written.
 
 **Modules re-emitted under a query.** A host may serve a variant of a module under a query string —
 TanStack Start's route splitting serves `route.tsx?tsr-split=component`, and bundlers use `?worker` and

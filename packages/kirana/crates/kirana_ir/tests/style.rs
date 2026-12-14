@@ -398,7 +398,11 @@ fn how_an_entry_was_written_is_not_its_identity() {
     use std::hash::{BuildHasher, RandomState};
     let plain = key("color", &[":hover"]);
     let written = EntryKey {
-        written: Written(Some(Arc::new(WrittenEntry { path: vec![Key::Str("color".into())], value: None }))),
+        written: Written(Some(Arc::new(WrittenEntry {
+            path: vec![Key::Str("color".into())],
+            value: None,
+            site: None,
+        }))),
         ..plain.clone()
     };
     assert_eq!(plain, written);

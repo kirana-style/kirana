@@ -148,6 +148,32 @@ describe("KRN-INT-001 Driver", () => {
     expect(driver.stylesheet(true)).not.toContain("display")
   })
 
+  it("gives the stylesheet's source map when asked", async () => {
+    const root = project({
+      "package.json": '{"name":"app"}',
+      "src/a.tsx": INPUT,
+    })
+    const driver = await Driver.create({ root })
+    driver.transform(path.join(root, "src/a.tsx"), INPUT)
+    for (const minify of [true, false]) {
+      const { css, map } = driver.stylesheet(minify, { map: {} })
+      expect(css).toBe(driver.stylesheet(minify))
+      const json = JSON.parse(map)
+      expect(json.version).toBe(3)
+      expect(json.file).toBeUndefined()
+      expect(json.sources).toEqual(["src/a.tsx"])
+      expect(json.sourcesContent).toEqual([INPUT])
+      expect(json.mappings).not.toBe("")
+    }
+    const { map } = driver.stylesheet(true, {
+      map: { sourcesFrom: path.join(root, "dist"), file: "kirana.css" },
+    })
+    expect(JSON.parse(map)).toMatchObject({
+      file: "kirana.css",
+      sources: ["../src/a.tsx"],
+    })
+  })
+
   it("answers inspection questions for tooling (KRN-DX-001)", async () => {
     const tokens = `import { defineTokens } from "@kirana-style/core"
 export const color = defineTokens("color", { ink: { light: "black", dark: "white" } })

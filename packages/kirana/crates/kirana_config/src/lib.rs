@@ -178,6 +178,12 @@ pub struct Config {
     /// `@ember/` and `@glimmer/`): imports from them are runtime values, without `unresolved-import`.
     #[serde(default)]
     pub externals: Vec<String>,
+    /// CSS properties the property table does not know, kebab case (`white-space-trim`): a property
+    /// a browser ships before `mdn-data` names it is known with them, as a longhand whose value no
+    /// grammar judges (D-135). One the table knows is `invalid-config`, so the list shrinks as the
+    /// data catches up.
+    #[serde(default, rename = "extraProperties")]
+    pub extra_properties: Vec<String>,
 }
 
 /// Where a server app's template styles live, and where their class map goes (D-069).
@@ -532,6 +538,7 @@ impl Config {
                 )));
             }
         }
+        validate_extra_properties(&config.extra_properties, &mut problems);
         if problems.is_empty() { Ok(config) } else { Err(problems) }
     }
 
@@ -608,6 +615,41 @@ fn validate_grammar(grammar: &Grammar, problems: &mut Vec<Diagnostic>) {
             }
         }
     }
+}
+
+/// Each listed property is a kebab-case property name the table does not know, listed once (D-135).
+/// A custom or vendor-prefixed property is known without a list, so naming one is a mistake.
+fn validate_extra_properties(names: &[String], problems: &mut Vec<Diagnostic>) {
+    for (index, name) in names.iter().enumerate() {
+        let at = format!("extraProperties[{index}]");
+        let problem = if name.starts_with("--") {
+            invalid(format!("{at}: {name:?} is a custom property, which needs no listing"))
+        } else if ["-webkit-", "-moz-", "-ms-"].iter().any(|prefix| name.starts_with(prefix)) {
+            invalid(format!("{at}: {name:?} is vendor-prefixed, which Kirana knows without a list"))
+        } else if !is_kebab_name(name) {
+            let problem = invalid(format!(
+                "{at} must be a property name in kebab case, such as \"white-space-trim\", got {name:?}"
+            ));
+            let kebab = kirana_shared::kebab_case(name);
+            if is_kebab_name(&kebab) { problem.with_help(format!("write it {kebab:?}")) } else { problem }
+        } else if kirana_css_data::property_index(name).is_some() {
+            invalid(format!("{at}: Kirana already knows {name:?}; take it off the list"))
+        } else if names[..index].contains(name) {
+            invalid(format!("{at}: {name:?} is listed twice"))
+        } else {
+            continue;
+        };
+        problems.push(problem);
+    }
+}
+
+/// A property name as CSS writes one: lowercase words of letters and digits joined by single dashes,
+/// starting with a letter.
+fn is_kebab_name(name: &str) -> bool {
+    name.starts_with(|first: char| first.is_ascii_lowercase())
+        && name
+            .split('-')
+            .all(|word| !word.is_empty() && word.bytes().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit()))
 }
 
 /// `/a/b/../c/./d` → `/a/c/d`, without touching the file system.

@@ -203,6 +203,10 @@ fn remembered(name: &str, text: &str, limit: usize, expand: impl FnOnce() -> Dec
         return expanded;
     }
     let expanded = expand();
+    // An unknown property is one a project's list could name.
+    if matches!(expanded, Err(DeclarationError::UnknownProperty { .. })) || is_listed(name) {
+        return expanded;
+    }
     EXPANSIONS.with(|expansions| {
         let mut expansions = expansions.borrow_mut();
         if expansions.len >= limit {
@@ -667,6 +671,9 @@ pub fn write_plan(name: &str) -> Result<Arc<WritePlan>, DeclarationError> {
         return Ok(plan);
     }
     let plan = Arc::new(build_plan(name)?);
+    if is_listed(name) {
+        return Ok(plan);
+    }
     PLANS.with(|plans| {
         let mut plans = plans.borrow_mut();
         // Every known property fits; custom properties do not, since an editor compiles each name as
@@ -681,6 +688,13 @@ pub fn write_plan(name: &str) -> Result<Arc<WritePlan>, DeclarationError> {
 
 fn build_plan(name: &str) -> Result<WritePlan, DeclarationError> {
     Ok(plan_of(longhands_of(name)?))
+}
+
+/// Whether `name` is a property the configuration of the project compiling on this thread lists
+/// (D-135). What is worked out for one is not kept for the thread: another project's list may not
+/// name it.
+fn is_listed(name: &str) -> bool {
+    kirana_css_data::is_extra_property(&kebab_case(name))
 }
 
 /// The plan for writing `longhands`: the shorthands they cover whole, and those they share some
@@ -918,6 +932,15 @@ mod tests {
             assert_eq!(len(), 1);
             // A rejection is remembered as well.
             assert_eq!(remembered("color", "nope(", 2, || fresh("color", "nope(")), fresh("color", "nope("));
+            assert_eq!(len(), 2);
+            // What a project's list decides is not kept: an unknown property, and a listed one (D-135).
+            let unknown = remembered("wrapInside", "avoid", 2, || fresh("wrapInside", "avoid"));
+            assert_eq!(unknown.unwrap_err(), DeclarationError::UnknownProperty { name: "wrapInside".to_owned() });
+            let listed: Arc<[String]> = vec!["wrap-inside".to_owned()].into();
+            let known = kirana_css_data::with_extra_properties(Some(&listed), || {
+                remembered("wrapInside", "avoid", 2, || fresh("wrapInside", "avoid"))
+            });
+            assert_eq!(known.unwrap().declarations, [(Property::longhand("wrap-inside"), "avoid".into())]);
             assert_eq!(len(), 2);
             // A third distinct pair finds the table full: it is emptied, then holds the new one.
             assert_eq!(remembered("display", "flex", 2, || fresh("display", "flex")), fresh("display", "flex"));

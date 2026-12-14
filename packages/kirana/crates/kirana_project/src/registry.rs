@@ -327,6 +327,24 @@ impl AtomIndex {
         siblings
     }
 
+    /// Each longhand sibling's class ([`AtomIndex::siblings`]) with the class of the shorthand atom
+    /// it unfolds, the first met as `siblings` keeps it: where a source map points a sibling's rule.
+    pub(crate) fn sibling_shorthands(&self, names: &Names) -> FxHashMap<String, Arc<str>> {
+        let mut out = FxHashMap::default();
+        for (shorthand, targets) in &self.unfolds {
+            for class in self.by_property.get(shorthand).into_iter().flatten() {
+                let writers = &self.atoms[&**class];
+                if !targets.contains_key(&writers.written().key.target) {
+                    continue;
+                }
+                for (_, sibling) in writers.longhands.get_or_init(|| longhands(names, writers.written())) {
+                    out.entry(sibling.class.clone()).or_insert_with(|| class.clone());
+                }
+            }
+        }
+        out
+    }
+
     /// The stylesheet's atoms in its order, with their ranks: each class's written atom, and the
     /// longhand siblings merged in where they rank.
     fn ranked(&self, names: &Names) -> Vec<(&LadderRank, &Atom)> {

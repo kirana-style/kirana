@@ -4459,7 +4459,8 @@ export const PAGES: readonly PageMeta[] = [
       "diagnostics",
       "exclusive",
       "classes",
-      "externals"
+      "externals",
+      "extraProperties"
     ],
     "kind": "config",
     "headings": [
@@ -4531,6 +4532,11 @@ export const PAGES: readonly PageMeta[] = [
       {
         "id": "externals",
         "text": "externals",
+        "level": 2
+      },
+      {
+        "id": "extraproperties",
+        "text": "extraProperties",
         "level": 2
       },
       {
@@ -5025,6 +5031,11 @@ export const PAGES: readonly PageMeta[] = [
         "id": "6-look-at-the-css",
         "text": "6 · Look at the CSS",
         "level": 2
+      },
+      {
+        "id": "which-key-wrote-this-rule",
+        "text": "Which key wrote this rule?",
+        "level": 3
       },
       {
         "id": "7-animations-that-do-nothing",
@@ -6980,7 +6991,8 @@ export const NAV: readonly NavGroup[] = [
           "diagnostics",
           "exclusive",
           "classes",
-          "externals"
+          "externals",
+          "extraProperties"
         ],
         "kind": "config"
       }

@@ -246,6 +246,8 @@ pub struct Evaluator<'p, 'a, 'c> {
     templates: RefCell<Templates>,
     /// The style-object keys from the top of the object being built down to the current value.
     path: RefCell<Vec<Key>>,
+    /// This module's path, shared by every entry that records where its key was written.
+    module: std::cell::OnceCell<Arc<std::path::Path>>,
     /// How deep the evaluation runs [`Evaluator::quietly`]: for a value no style reads.
     quiet: Cell<u32>,
     /// The `unresolved-import` and `import-cycle` reports the quiet evaluation has held back.
@@ -318,6 +320,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             key_spans: RefCell::default(),
             templates: RefCell::default(),
             path: RefCell::default(),
+            module: std::cell::OnceCell::new(),
             quiet: Cell::new(0),
             held: RefCell::default(),
             pending: RefCell::default(),
@@ -345,7 +348,8 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
     /// either way, so an import still makes its module a dependency of this one. A call that
     /// reports anything, or names a token or rule by its emitted name in its source or in a value
     /// it reads (a variable token's `var(--kv…)`), is compiled each time, so its diagnostics keep
-    /// their place and it reads what the definition declares now.
+    /// their place and it reads what the definition declares now, and so is every call while entries
+    /// record where they were written (`Context::written`).
     pub(crate) fn literal_style(
         &self,
         api: Api,
@@ -359,7 +363,9 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             .arguments
             .iter()
             .all(|argument| argument.as_expression().is_some_and(|argument| written_out(argument, &mut roots)));
-        if !written || !self.deps_in(source).is_empty() {
+        // A session that records where entries were written compiles each call where it is: an
+        // answer kept from elsewhere would name the other call's keys.
+        if !written || self.ctx.written || !self.deps_in(source).is_empty() {
             return compile();
         }
         let mut names: Vec<&str> = Vec::new();
@@ -561,7 +567,21 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             return Written::default();
         }
         let value = value.and_then(|value| self.written_value(value));
-        Written(Some(Arc::new(WrittenEntry { path: self.path.borrow().clone(), value })))
+        let path = self.path.borrow().clone();
+        let site = self.key_site(&path);
+        Written(Some(Arc::new(WrittenEntry { path, value, site })))
+    }
+
+    /// Where the nearest key of `path` this module's source wrote is: the module, shared by its
+    /// entries, and the key's offset. A key read through a binding (`[hover]`) or written in another
+    /// module has no place here, and the key above it is taken.
+    fn key_site(&self, path: &[Key]) -> Option<(Arc<std::path::Path>, u32)> {
+        let spans = self.key_spans.borrow();
+        let at = path.iter().rev().find_map(|key| match key {
+            Key::Str(name) => spans.get(&(Arc::as_ptr(name).cast::<u8>() as usize)).map(|(_, span, _)| span.0),
+            _ => None,
+        })?;
+        Some((self.module.get_or_init(|| Arc::from(self.ctx.path)).clone(), at))
     }
 
     fn written_value(&self, value: &Value) -> Option<WrittenValue> {

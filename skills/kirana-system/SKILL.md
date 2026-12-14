@@ -159,7 +159,9 @@ files (exit 1 when one does), `ui diff [item]` shows the lines between the proje
 installing it now would write, and `ui update [item] --dry-run`, then without it, writes the
 registry's changes and keeps the project's. A file both sides changed stops `update` until someone
 reads `ui diff`; `--overwrite` takes the registry's. A file a formatter only reformatted is not a
-change.
+change. An item has one version for every framework and base: where a new version changes no file,
+package or needed item of the project, `ui outdated` counts it in one line without listing it, and
+`ui update` records the version and writes nothing.
 
 ## Where things go
 

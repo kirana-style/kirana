@@ -52,6 +52,29 @@ fn properties() {
 }
 
 #[test]
+fn a_listed_property_is_known_while_its_project_compiles() {
+    let listed: std::sync::Arc<[String]> = vec!["white-space-trim".to_owned(), "wrap-inside".to_owned()].into();
+    assert!(!is_known_property("white-space-trim"));
+    with_extra_properties(Some(&listed), || {
+        assert!(is_known_property("white-space-trim") && is_known_property("wrap-inside"));
+        assert!(is_extra_property("wrap-inside") && !is_extra_property("color"));
+        assert!(is_known_property("color") && !is_known_property("colour"));
+        // A listed property has no code in the table: its class names hash its name, as a vendor's do.
+        assert_eq!(property_index("white-space-trim"), None);
+        // A misspelt listed property is named as one.
+        assert_eq!(nearest_property("whiteSpaceTrimm").as_deref(), Some("whiteSpaceTrim"));
+        assert_eq!(nearest_property("wrap-insid").as_deref(), Some("wrap-inside"));
+        // A nested scope (another project's module) knows only its own list, and the outer one returns.
+        with_extra_properties(None, || assert!(!is_known_property("wrap-inside")));
+        assert!(is_known_property("wrap-inside"));
+    });
+    assert!(!is_known_property("white-space-trim") && !is_extra_property("white-space-trim"));
+    // The list is put back when the body unwinds.
+    let unwound = std::panic::catch_unwind(|| with_extra_properties(Some(&listed), || panic!("unwinds")));
+    assert!(unwound.is_err() && !is_known_property("wrap-inside"));
+}
+
+#[test]
 fn selectors() {
     assert!(is_pseudo_class(":hover"));
     assert!(is_pseudo_class(":nth-child"));

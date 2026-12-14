@@ -40,7 +40,7 @@ const FIXES: Record<string, string> = {
   "missing-key":
     "A style entry's value is a member read (`palette.accnet`, `space[7]`, `card.nmae`) that finds nothing on its object, array, relation or `mode`, so it is `undefined` and the entry writes nothing; in a recipe's defaults and compound variants the message says what happens instead. Fix the key (the help names the nearest one), or write `palette.optional ?? undefined` when a miss is meant.",
   "unknown-property":
-    "Not a CSS property (a typo such as `colour`, or a Tailwind class name used as a key). Use the camelCase CSS property name.",
+    "Not a CSS property (a typo such as `colour`, or a Tailwind class name used as a key). Use the camelCase CSS property name. A real property newer than Kirana's data goes in `extraProperties` in the configuration.",
   "invalid-value":
     "The value does not fit the property's grammar: a keyword it does not take (`padding: \"red\"`), a negative size, or a token of the wrong kind (a colour token on `padding`). The message gives the grammar. Words the data does not know, function arguments and `var()` are never judged, except a token's own values and the end of a `fallback()` chain.",
   "unknown-keyword":
