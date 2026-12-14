@@ -156,13 +156,39 @@ type Repeated = FxHashMap<(Code, String), (usize, Vec<(u32, u32)>)>;
 type KeySpans = FxHashMap<usize, (Arc<str>, (u32, u32), Option<Box<Missed>>)>;
 
 /// A member read that found no key on a whole object, not a token group: where it is written, the
-/// object and the key. An entry whose value it is, written as the value itself, is skipped as
-/// `undefined`, and the style that skips it reports `missing-key` from this.
+/// object (an object, an array read past its end, a relation or `mode`) and the key. An entry whose
+/// value it is, written as the value itself, is `undefined`, and what reads the entry reports
+/// `missing-key` from this.
 #[derive(Clone)]
 pub(crate) struct Missed {
     pub span: (u32, u32),
     pub object: Value,
     pub key: Box<str>,
+}
+
+/// The members a relation has, as [`Evaluator::member`] reads them.
+const RELATION_MEMBERS: [&str; 6] = ["anchor", "name", "within", "parent", "after", "before"];
+
+/// The modes `mode` has.
+const MODES: [&str; 3] = ["system", "light", "dark"];
+
+impl Missed {
+    /// Why the read is `undefined`, said of what the object is, and the nearest key or member it
+    /// has, as a help line.
+    pub(crate) fn reason(&self) -> (String, Option<String>) {
+        let key = &*self.key;
+        let nearest = |members: &[&'static str]| {
+            kirana_shared::nearest(key, members.iter().copied()).map(kirana_shared::did_you_mean)
+        };
+        match &self.object {
+            Value::Array(items) => (format!("the array has {} items", items.len()), None),
+            Value::Relation(relation) => {
+                (format!("the relation {:?} has no member {key:?}", relation.name), nearest(&RELATION_MEMBERS))
+            }
+            Value::Api(Api::Mode) => (format!("`mode` has no mode {key:?}"), nearest(&MODES)),
+            object => (format!("the object has no key {key:?}"), crate::api::nearest_key(object, key)),
+        }
+    }
 }
 
 /// String address → (the string, kept alive as in [`KeySpans`]; the template's parts).
@@ -1212,16 +1238,16 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                     );
                     Value::Undefined
                 }
-                None => {
-                    // Noted, not reported: a lookup may lack the key on purpose. A style that skips
-                    // an entry because this read was its value reports it (`missing-key`).
-                    self.missed.replace(Some(Missed { span, object: object.clone(), key: key.into() }));
-                    Value::Undefined
-                }
+                // Noted, not reported: a lookup may lack the key on purpose. A style that skips an
+                // entry because this read was its value reports it (`missing-key`).
+                None => self.miss(object, key, span),
             },
             Value::Array(items) => match key {
                 "length" => Value::Number(items.len() as f64),
-                _ => key.parse::<usize>().ok().and_then(|index| items.get(index).cloned()).unwrap_or(Value::Undefined),
+                _ => match key.parse::<usize>() {
+                    Ok(index) => items.get(index).cloned().unwrap_or_else(|| self.miss(object, key, span)),
+                    Err(_) => Value::Undefined,
+                },
             },
             Value::Str(text) if key == "length" => Value::Number(text.encode_utf16().count() as f64),
             Value::Relation(relation) => match key {
@@ -1242,16 +1268,22 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                 "before" => {
                     Value::Method(Arc::new(Method::RelationRead(relation.clone(), kirana_ir::RelationKind::Before)))
                 }
-                _ => Value::Undefined,
+                _ => self.miss(object, key, span),
             },
             Value::Api(Api::Select) => match key {
                 "descendant" => Value::Method(Arc::new(Method::Select { child: false })),
                 "child" => Value::Method(Arc::new(Method::Select { child: true })),
                 _ => Value::Undefined,
             },
-            Value::Api(Api::Mode) => self.mode(key).unwrap_or(Value::Undefined),
+            Value::Api(Api::Mode) => self.mode(key).unwrap_or_else(|| self.miss(object, key, span)),
             _ => Value::Dynamic(Arc::new(Dynamic::Open(span))),
         }
+    }
+
+    /// `undefined`, for a read of `key` that found nothing on `object`, noted as [`Missed`].
+    fn miss(&self, object: &Value, key: &str, span: (u32, u32)) -> Value {
+        self.missed.replace(Some(Missed { span, object: object.clone(), key: key.into() }));
+        Value::Undefined
     }
 
     fn call(&self, call: &oxc_ast::ast::CallExpression<'a>) -> Value {

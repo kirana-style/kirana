@@ -38,7 +38,7 @@ const FIXES: Record<string, string> = {
   "ambiguous-export":
     'A name a style reads is `undefined` because two `export *` re-exports of its module bring it with different values, so the module exports neither and the entry writes nothing. Re-export the one meant by name in the barrel (`export { accent } from "./warm"`), which wins over both stars.',
   "missing-key":
-    "A style entry's value is a member read (`palette.accnet`) of an object with no such key, so it is `undefined` and the entry writes nothing. Fix the key (the help names the nearest one), or write `palette.optional ?? undefined` when a miss is meant.",
+    "A style entry's value is a member read (`palette.accnet`, `space[7]`, `card.nmae`) that finds nothing on its object, array, relation or `mode`, so it is `undefined` and the entry writes nothing; in a recipe's defaults and compound variants the message says what happens instead. Fix the key (the help names the nearest one), or write `palette.optional ?? undefined` when a miss is meant.",
   "unknown-property":
     "Not a CSS property (a typo such as `colour`, or a Tailwind class name used as a key). Use the camelCase CSS property name.",
   "invalid-value":

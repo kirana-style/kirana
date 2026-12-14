@@ -215,10 +215,19 @@ impl<'a> Evaluator<'_, 'a, '_> {
             for (property, value) in declarations.iter() {
                 // A variable token as a key animates its custom property (a registered one interpolates).
                 let property: &str = match property {
-                    Key::Str(name) => name,
+                    Key::Str(name) => {
+                        self.report_missed(name, value, &|| {
+                            format!("the `{selector}` keyframe skips `{}`", kirana_shared::kebab_case(name))
+                        });
+                        name
+                    }
                     Key::Token(token) if token.variable.is_some() => token.variable.as_deref().expect("checked"),
                     _ => return self.not_evaluable(span, "keyframe declarations must be static"),
                 };
+                // An `undefined` declaration is skipped, as a style's entry is (D-013).
+                if *value == Value::Undefined {
+                    continue;
+                }
                 if let Value::Fallbacks(members) = value {
                     if let Some(expanded) = self.fallbacks(property, members, span) {
                         out.extend(expanded.declarations.iter().map(|(p, css)| (p.name.to_string(), css.to_string())));
@@ -534,7 +543,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
     }
 
     fn recipe(&self, arguments: &[(Value, (u32, u32))], span: (u32, u32)) -> Value {
-        let Some((config @ Value::Object(_), _)) = arguments.first() else {
+        let Some((config @ Value::Object(written), _)) = arguments.first() else {
             return self.not_evaluable(span, "recipe() takes a configuration object");
         };
         if !config.is_static() {
@@ -565,6 +574,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                     names
                         .iter()
                         .map(|name| {
+                            self.missed_entry(entries, name, &|| format!("its `{name}` slot adds no style"));
                             value
                                 .and_then(|value| value.get(name))
                                 .map_or_else(Handle::default, |value| self.static_style(value, span))
@@ -574,6 +584,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                 (Some(names), _) => vec![Handle::default(); names.len()],
             }
         };
+        self.missed_entry(written, "base", &|| "the recipe's `base` adds no style".to_owned());
         let base = slot_styles(config.get("base"));
         let mut variants = Vec::new();
         if let Some(Value::Object(groups)) = config.get("variants") {
@@ -582,7 +593,12 @@ impl<'a> Evaluator<'_, 'a, '_> {
                 let options = options
                     .iter()
                     .filter_map(|(option, style)| match option {
-                        Key::Str(option) => Some((option.to_string(), slot_styles(Some(style)))),
+                        Key::Str(option) => {
+                            self.report_missed(option, style, &|| {
+                                format!("the `{option}` option of `{group}` adds no style")
+                            });
+                            Some((option.to_string(), slot_styles(Some(style))))
+                        }
                         _ => None,
                     })
                     .collect();
@@ -594,12 +610,17 @@ impl<'a> Evaluator<'_, 'a, '_> {
                 name == group && options.iter().any(|(candidate, _)| candidate == option)
             })
         };
-        let selections = |value: &Value| -> Vec<(String, String)> {
+        // A selection that is `undefined` is left out: a default then has none, and a compound
+        // variant applies whatever that variant is.
+        let selections = |value: &Value, compound: bool| -> Vec<(String, String)> {
             let Value::Object(entries) = value else { return Vec::new() };
             entries
                 .iter()
                 .filter_map(|(key, value)| match (key, ops::to_string(value)) {
-                    (Key::Str(key), _) if &**key == "css" => None,
+                    (Key::Str(key), _) if &**key == "css" => {
+                        self.report_missed(key, value, &|| "`css` adds no style".to_owned());
+                        None
+                    }
                     (Key::Str(key), Some(option)) if !matches!(value, Value::Undefined) => {
                         if !known(key, &option) {
                             self.report(
@@ -611,17 +632,27 @@ impl<'a> Evaluator<'_, 'a, '_> {
                         }
                         Some((key.to_string(), option))
                     }
+                    (Key::Str(key), _) if matches!(value, Value::Undefined) => {
+                        self.report_missed(key, value, &|| {
+                            if compound {
+                                format!("the compound variant leaves `{key}` out and applies whatever `{key}` is")
+                            } else {
+                                format!("`{key}` has no default")
+                            }
+                        });
+                        None
+                    }
                     _ => None,
                 })
                 .collect()
         };
         let compounds = match config.get("compoundVariants") {
             Some(Value::Array(items)) => {
-                items.iter().map(|item| (selections(item), slot_styles(item.get("css")))).collect()
+                items.iter().map(|item| (selections(item, true), slot_styles(item.get("css")))).collect()
             }
             _ => Vec::new(),
         };
-        let defaults = config.get("defaultVariants").map(selections).unwrap_or_default();
+        let defaults = config.get("defaultVariants").map(|value| selections(value, false)).unwrap_or_default();
         Value::Recipe(Arc::new(Recipe { slots, base, variants, compounds, defaults }))
     }
 
@@ -667,6 +698,15 @@ impl<'a> Evaluator<'_, 'a, '_> {
                 self.report(Code::UnknownVariant, span, message, help.as_deref());
                 Value::unknown("variant")
             }
+        }
+    }
+}
+
+impl Evaluator<'_, '_, '_> {
+    /// [`Evaluator::report_missed`] for the entry `name` of `entries`, the one a read of it finds.
+    fn missed_entry(&self, entries: &[(Key, Value)], name: &str, outcome: &dyn Fn() -> String) {
+        if let Some((Key::Str(key), value)) = entries.iter().rev().find(|(key, _)| key.as_str() == Some(name)) {
+            self.report_missed(key, value, outcome);
         }
     }
 }

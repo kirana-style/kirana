@@ -1,0 +1,89 @@
+[
+  {
+    "code": "KRN1106",
+    "name": "missing-key",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 373,
+      "end": 381
+    },
+    "message": "`space[7]` is undefined: the array has 6 items, so `padding` is skipped",
+    "help": [
+      "to leave it out on purpose, write `space[7] ?? undefined`"
+    ]
+  },
+  {
+    "code": "KRN1106",
+    "name": "missing-key",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 421,
+      "end": 430
+    },
+    "message": "`card.nmae` is undefined: the relation \"card\" has no member \"nmae\", so `positionAnchor` is skipped",
+    "help": [
+      "did you mean `name`?",
+      "to leave it out on purpose, write `card.nmae ?? undefined`"
+    ]
+  },
+  {
+    "code": "KRN1106",
+    "name": "missing-key",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 520,
+      "end": 529
+    },
+    "message": "`mode.drak` is undefined: `mode` has no mode \"drak\", so the `dark` option of `scheme` adds no style",
+    "help": [
+      "did you mean `dark`?",
+      "to leave it out on purpose, write `mode.drak ?? undefined`"
+    ]
+  },
+  {
+    "code": "KRN1106",
+    "name": "missing-key",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 696,
+      "end": 711
+    },
+    "message": "`palette.opacity` is undefined: the object has no key \"opacity\", so the `from` keyframe skips `opacity`",
+    "help": [
+      "to leave it out on purpose, write `palette.opacity ?? undefined`"
+    ]
+  },
+  {
+    "code": "KRN1106",
+    "name": "missing-key",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 1158,
+      "end": 1170
+    },
+    "message": "`palette.smal` is undefined: the object has no key \"smal\", so `size` has no default",
+    "help": [
+      "did you mean `small`?",
+      "to leave it out on purpose, write `palette.smal ?? undefined`"
+    ]
+  },
+  {
+    "code": "KRN1106",
+    "name": "missing-key",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 1218,
+      "end": 1231
+    },
+    "message": "`palette.large` is undefined: the object has no key \"large\", so the compound variant leaves `size` out and applies whatever `size` is",
+    "help": [
+      "to leave it out on purpose, write `palette.large ?? undefined`"
+    ]
+  }
+]

@@ -474,6 +474,134 @@ fn a_style_entry_whose_read_finds_no_key_is_reported() {
     fs::remove_dir_all(root).unwrap();
 }
 
+/// `missing-key` beyond an object's key: an array index past its end, a member a relation or `mode`
+/// lacks, a keyframe's declaration, and a recipe's variants, defaults and compound selections, each
+/// with what becomes of the entry. Each read written any other way stays quiet, as a style's does.
+#[test]
+fn a_read_that_finds_nothing_is_reported_wherever_an_entry_is_read() {
+    let (root, project) = temp_project(&[("package.json", "{\"name\":\"app\"}")]);
+    let prelude = "import { css, keyframes, mode, positionTry, recipe, relation } from \"@kirana-style/core\"\nconst shared: Record<string, string> = { plain: \"teal\", small: \"sm\" }\nconst space = [\"0\", \"1px\", \"2px\", \"4px\", \"8px\", \"16px\"]\nconst card = relation(\"card\")\nconst sizes = { size: { sm: { padding: \"1px\" }, lg: { padding: \"2px\" } }, tone: { a: { color: \"red\" }, b: {} } }\n";
+    let path = root.join("app.tsx");
+    let reported = |body: &str| {
+        let source = format!("{prelude}{body}\n");
+        let result = project.transform(&path, &source);
+        project.remove(&path);
+        let found: Vec<(Code, String, String, Vec<String>)> = result
+            .diagnostics
+            .iter()
+            .map(|d| {
+                let read = source[d.span.start as usize..d.span.end as usize].to_owned();
+                (d.code, read, d.message.clone(), d.help.clone())
+            })
+            .collect();
+        found
+    };
+    let missing = |read: &str, message: &str, nearest: Option<&str>| {
+        let meant = format!("to leave it out on purpose, write `{read} ?? undefined`");
+        let help = nearest.map(|nearest| format!("did you mean `{nearest}`?")).into_iter().chain([meant]).collect();
+        (Code::MissingKey, read.to_owned(), format!("`{read}` is undefined: {message}"), help)
+    };
+    for (body, expected) in [
+        // An index past an array's end; one in range, a word and a negative index are not.
+        (
+            "export const a = css({ padding: space[7], margin: space[2], top: space.at as string, left: space[-1] })",
+            vec![missing("space[7]", "the array has 6 items, so `padding` is skipped", None)],
+        ),
+        // A member a relation lacks, with the nearest it has; one it has.
+        (
+            "export const a = css({ positionAnchor: card.nmae, anchorScope: card.name })",
+            vec![missing(
+                "card.nmae",
+                "the relation \"card\" has no member \"nmae\", so `positionAnchor` is skipped",
+                Some("name"),
+            )],
+        ),
+        // A mode `mode` lacks, in a recipe's variant; a mode it has.
+        (
+            "export const a = recipe({ variants: { scheme: { dark: mode.drak, light: mode.light } } })",
+            vec![missing(
+                "mode.drak",
+                "`mode` has no mode \"drak\", so the `dark` option of `scheme` adds no style",
+                Some("dark"),
+            )],
+        ),
+        (
+            "export const a = css({ colorScheme: mode.nope })",
+            vec![missing("mode.nope", "`mode` has no mode \"nope\", so `colorScheme` is skipped", None)],
+        ),
+        // A keyframe skips the declaration, as a style skips its entry.
+        (
+            "const fade = keyframes({ from: { backgroundColor: shared.palin }, to: { opacity: 1 } })\nexport const a = css({ animationName: fade })",
+            vec![missing(
+                "shared.palin",
+                "the object has no key \"palin\", so the `from` keyframe skips `background-color`",
+                Some("plain"),
+            )],
+        ),
+        // A recipe's base, a slot of it, a variant's option, a default and a compound's selection
+        // and style.
+        (
+            "export const a = recipe({ base: shared.base })",
+            vec![missing("shared.base", "the object has no key \"base\", so the recipe's `base` adds no style", None)],
+        ),
+        (
+            "export const a = recipe({ slots: [\"root\", \"label\"], base: { root: { color: \"red\" }, label: shared.label } })",
+            vec![missing("shared.label", "the object has no key \"label\", so its `label` slot adds no style", None)],
+        ),
+        (
+            "export const a = recipe({ variants: sizes, defaultVariants: { size: shared.smal, tone: \"a\" } })",
+            vec![missing("shared.smal", "the object has no key \"smal\", so `size` has no default", Some("small"))],
+        ),
+        (
+            "export const a = recipe({ variants: sizes, compoundVariants: [{ size: shared.large, tone: \"a\", css: { margin: \"3px\" } }, { size: \"sm\", css: shared.css }] })",
+            vec![
+                missing(
+                    "shared.large",
+                    "the object has no key \"large\", so the compound variant leaves `size` out and applies whatever `size` is",
+                    None,
+                ),
+                missing("shared.css", "the object has no key \"css\", so `css` adds no style", None),
+            ],
+        ),
+        // Quiet: each written as meant, a lookup by a helper's parameter, an object no style reads.
+        (
+            "export const a = css({ padding: space[7] ?? undefined, positionAnchor: card.nmae ?? undefined })\nconst fade = keyframes({ from: { opacity: shared.gone ?? undefined } })\nexport const b = css({ animationName: fade })\nexport const c = recipe({ variants: sizes, defaultVariants: { size: shared.smal ?? undefined }, compoundVariants: [{ size: shared.large ?? undefined, css: { margin: \"3px\" } }] })",
+            vec![],
+        ),
+        ("const at = (index: number) => ({ padding: space[index] })\nexport const a = css(at(7))", vec![]),
+        ("const unused = { padding: space[7], color: card.nmae }\nexport const raw = unused", vec![]),
+        // `mode` outside an entry: a handle that is `undefined` is nothing to apply.
+        ("export const a = css(mode.drak, { color: \"red\" })", vec![]),
+    ] {
+        assert_eq!(reported(body), expected, "{body}");
+    }
+    // Reported once, as what it is: `"*"` takes only null, a fallback position only CSS values.
+    let codes = |body: &str| reported(body).into_iter().map(|(code, ..)| code).collect::<Vec<_>>();
+    assert_eq!(codes("export const a = css({ color: { \"*\": shared.gone } })"), [Code::InvalidValue]);
+    assert_eq!(codes("export const a = positionTry({ top: shared.gone })"), [Code::InvalidPositionTry]);
+    // A selection left out widens a compound variant: it applies whatever `size` is.
+    project.transform(
+        &path,
+        &format!(
+            "{prelude}const r = recipe({{ variants: sizes, compoundVariants: [{{ size: shared.large, tone: \"a\", css: {{ margin: \"3px\" }} }}] }})\nexport const a = r({{ size: \"sm\", tone: \"a\" }})\n"
+        ),
+    );
+    assert!(project.stylesheet(false).contains("margin: 3px"), "{}", project.stylesheet(false));
+    project.remove(&path);
+    // A keyframe declaration that is `undefined` is skipped, however it came to be: a read that
+    // missed (reported), `undefined` written so, a key that holds it, under a property or a variable
+    // token's key (quiet). A frame it empties stays, empty, as one written empty does.
+    let frames = "import { css, defineTokens, keyframes } from \"@kirana-style/core\"\nconst shared: Record<string, string> = { plain: \"1\" }\nconst holes = { gap: undefined }\nconst t = defineTokens(\"t\", { size: \"1px\" }, { variable: true })\nconst fade = keyframes({ from: { opacity: shared.gone, color: \"red\" }, \"50%\": { opacity: undefined, [t.size]: undefined }, to: { opacity: holes.gap } })\nexport const a = css({ animationName: fade })\n";
+    let result = project.transform(&path, frames);
+    let codes: Vec<Code> = result.diagnostics.iter().map(|d| d.code).collect();
+    assert_eq!(codes, [Code::MissingKey], "{:?}", result.diagnostics);
+    let sheet = project.stylesheet(false);
+    assert!(sheet.contains("from {\n      color: red;\n    }"), "{sheet}");
+    assert!(sheet.contains("50% {\n    }") && sheet.contains("to {\n    }"), "{sheet}");
+    assert!(!sheet.contains("undefined"), "{sheet}");
+    fs::remove_dir_all(root).unwrap();
+}
+
 /// A zip archive holding `files` uncompressed, as Yarn writes its cache.
 fn zip(files: &[(&str, &str)]) -> Vec<u8> {
     let crc32 = |bytes: &[u8]| {

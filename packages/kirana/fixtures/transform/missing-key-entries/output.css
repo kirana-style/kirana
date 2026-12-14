@@ -1,0 +1,46 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.tokens {
+  @keyframes kflgQT {
+    from {
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+@layer kirana.atoms {
+  .k0_GvB4 {
+    padding: 1px;
+  }
+  .k0_8bbU {
+    padding: 2px;
+  }
+  .k5_8bbU {
+    margin: 2px;
+  }
+  .k3G_v7oi {
+    anchor-scope: card;
+  }
+  .k3O_2UHm {
+    animation-name: kflgQT;
+  }
+  .k50_jWjM {
+    color: gray;
+  }
+  .k50_D9ur {
+    color: red;
+  }
+  .k53_purd {
+    color-scheme: light;
+  }
+  .k5P_23ai {
+    display: flex;
+  }
+  .k6z_xnnw {
+    font-weight: 700;
+  }
+  .kv_cxxc {
+    top: 16px;
+  }
+}

@@ -172,6 +172,13 @@ the object too. A lookup is not: a read behind `??` or a conditional, inside a
 helper by its parameter, or in an object no style reads. When the key may be
 missing on purpose, say so with `palette.optional ?? undefined`.
 
+An index past an array's end (`space[7]` on six items), a member a relation
+lacks and a mode `mode` lacks (`mode.drak`) are reported the same way, the last
+two with the nearest member as help. So are the entries of a `keyframes()`
+frame, which skips the declaration as a style does, and of a recipe: its
+base, a slot, a variant option, a default, and a compound variant's selection,
+which is left out so the compound applies whatever that variant is.
+
 ## Reading one
 
 ```console
