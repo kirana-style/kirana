@@ -8,9 +8,9 @@
           "brotli": 293
         },
         "js": {
-          "raw": 397,
-          "gzip": 239,
-          "brotli": 197
+          "raw": 344,
+          "gzip": 208,
+          "brotli": 175
         }
       },
       "api-conditions-and-pseudo-elements": {
@@ -20,9 +20,9 @@
           "brotli": 427
         },
         "js": {
-          "raw": 368,
-          "gzip": 265,
-          "brotli": 233
+          "raw": 204,
+          "gzip": 184,
+          "brotli": 169
         }
       },
       "api-functions": {
@@ -116,9 +116,9 @@
           "brotli": 154
         },
         "js": {
-          "raw": 364,
-          "gzip": 271,
-          "brotli": 225
+          "raw": 308,
+          "gzip": 245,
+          "brotli": 202
         }
       },
       "constants-folded": {
@@ -131,6 +131,18 @@
           "raw": 1273,
           "gzip": 756,
           "brotli": 644
+        }
+      },
+      "constants-folded-values": {
+        "css": {
+          "raw": 897,
+          "gzip": 468,
+          "brotli": 406
+        },
+        "js": {
+          "raw": 1402,
+          "gzip": 739,
+          "brotli": 617
         }
       },
       "counter-style": {
@@ -164,9 +176,9 @@
           "brotli": 310
         },
         "js": {
-          "raw": 1293,
-          "gzip": 712,
-          "brotli": 614
+          "raw": 1240,
+          "gzip": 688,
+          "brotli": 591
         }
       },
       "directives-and-hashbang": {
@@ -200,9 +212,9 @@
           "brotli": 219
         },
         "js": {
-          "raw": 1120,
-          "gzip": 473,
-          "brotli": 411
+          "raw": 1067,
+          "gzip": 447,
+          "brotli": 413
         }
       },
       "dynamic-runtime-objects": {
@@ -236,9 +248,9 @@
           "brotli": 519
         },
         "js": {
-          "raw": 2788,
-          "gzip": 1131,
-          "brotli": 992
+          "raw": 2735,
+          "gzip": 1099,
+          "brotli": 978
         }
       },
       "evaluator-functions": {
@@ -248,9 +260,9 @@
           "brotli": 162
         },
         "js": {
-          "raw": 6035,
-          "gzip": 1182,
-          "brotli": 1037
+          "raw": 5982,
+          "gzip": 1151,
+          "brotli": 1020
         }
       },
       "evaluator-syntax": {
@@ -440,9 +452,9 @@
           "brotli": 362
         },
         "js": {
-          "raw": 519,
-          "gzip": 370,
-          "brotli": 322
+          "raw": 466,
+          "gzip": 331,
+          "brotli": 287
         }
       },
       "lone-surrogates": {
@@ -872,9 +884,9 @@
           "brotli": 175
         },
         "js": {
-          "raw": 1404,
-          "gzip": 594,
-          "brotli": 527
+          "raw": 1351,
+          "gzip": 580,
+          "brotli": 486
         }
       },
       "recipes": {
@@ -920,9 +932,9 @@
           "brotli": 108
         },
         "js": {
-          "raw": 564,
-          "gzip": 293,
-          "brotli": 255
+          "raw": 513,
+          "gzip": 268,
+          "brotli": 228
         }
       },
       "relations-optional": {
@@ -932,9 +944,9 @@
           "brotli": 177
         },
         "js": {
-          "raw": 1019,
-          "gzip": 507,
-          "brotli": 406
+          "raw": 732,
+          "gzip": 416,
+          "brotli": 318
         }
       },
       "relations-own-sibling": {
@@ -944,9 +956,9 @@
           "brotli": 260
         },
         "js": {
-          "raw": 905,
-          "gzip": 449,
-          "brotli": 382
+          "raw": 792,
+          "gzip": 412,
+          "brotli": 343
         }
       },
       "relations-parent": {
@@ -956,9 +968,9 @@
           "brotli": 181
         },
         "js": {
-          "raw": 712,
-          "gzip": 346,
-          "brotli": 276
+          "raw": 653,
+          "gzip": 320,
+          "brotli": 278
         }
       },
       "relations-parent-rank": {
@@ -968,9 +980,9 @@
           "brotli": 161
         },
         "js": {
-          "raw": 663,
-          "gzip": 372,
-          "brotli": 305
+          "raw": 557,
+          "gzip": 327,
+          "brotli": 272
         }
       },
       "relations-placement": {
@@ -980,9 +992,9 @@
           "brotli": 200
         },
         "js": {
-          "raw": 1134,
-          "gzip": 430,
-          "brotli": 358
+          "raw": 975,
+          "gzip": 380,
+          "brotli": 309
         }
       },
       "relations-project-wide": {
@@ -992,9 +1004,9 @@
           "brotli": 110
         },
         "js": {
-          "raw": 100,
-          "gzip": 104,
-          "brotli": 93
+          "raw": 41,
+          "gzip": 61,
+          "brotli": 45
         }
       },
       "relations-read-elsewhere": {
@@ -1016,9 +1028,9 @@
           "brotli": 248
         },
         "js": {
-          "raw": 1116,
-          "gzip": 556,
-          "brotli": 480
+          "raw": 961,
+          "gzip": 512,
+          "brotli": 433
         }
       },
       "select-class-target": {
@@ -1064,9 +1076,9 @@
           "brotli": 240
         },
         "js": {
-          "raw": 1191,
-          "gzip": 672,
-          "brotli": 548
+          "raw": 1145,
+          "gzip": 651,
+          "brotli": 529
         }
       },
       "select-state-on-parent": {
@@ -1076,9 +1088,9 @@
           "brotli": 307
         },
         "js": {
-          "raw": 1132,
-          "gzip": 544,
-          "brotli": 480
+          "raw": 1081,
+          "gzip": 517,
+          "brotli": 442
         }
       },
       "shorthand-atoms": {
@@ -1124,9 +1136,9 @@
           "brotli": 311
         },
         "js": {
-          "raw": 602,
-          "gzip": 383,
-          "brotli": 314
+          "raw": 549,
+          "gzip": 348,
+          "brotli": 280
         }
       },
       "style-helpers": {
@@ -1136,9 +1148,9 @@
           "brotli": 382
         },
         "js": {
-          "raw": 1390,
-          "gzip": 769,
-          "brotli": 648
+          "raw": 1345,
+          "gzip": 747,
+          "brotli": 620
         }
       },
       "style-helpers-object-entries": {
@@ -1148,9 +1160,9 @@
           "brotli": 855
         },
         "js": {
-          "raw": 5614,
-          "gzip": 1885,
-          "brotli": 1661
+          "raw": 5525,
+          "gzip": 1834,
+          "brotli": 1592
         }
       },
       "sx-forwarded-to-external": {
@@ -1256,9 +1268,9 @@
           "brotli": 268
         },
         "js": {
-          "raw": 873,
-          "gzip": 520,
-          "brotli": 434
+          "raw": 835,
+          "gzip": 496,
+          "brotli": 417
         }
       },
       "tokens-namespace-collision": {

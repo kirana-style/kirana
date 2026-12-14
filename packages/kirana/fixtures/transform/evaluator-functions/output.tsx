@@ -99,6 +99,6 @@ enum Sizes {
   ["small"] = "1px",
 }
 
-const field = ({"name": "field", "anchor": "krEtLv"})
+
 
 export const statics = "k6W_eK8R kJ_ASX8 k5o_btnY kaG_XMJ0"

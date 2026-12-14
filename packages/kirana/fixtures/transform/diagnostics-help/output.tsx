@@ -4,7 +4,7 @@ import { kClassName as __k, recipe as __kirana_recipe } from "@kirana-style/core
 // Each mistake's help names the fix: the nearest name, or nothing when none is near.
 export const theme = ({"primary": "var(--kvMmFe)", "surface": "var(--kvizqq)"})
 export const dark = "ktJw5G"
-const field = ({"name": "field", "anchor": "krtcXh"})
+
 
 export const names = ""
 

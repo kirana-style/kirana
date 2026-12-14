@@ -352,11 +352,13 @@ every other module it MUST return "unchanged" so the host keeps the original byt
    have loaded that module or not. An import with no binding (`import "./reset.css"`), a type-only
    one, one with a binding read in the output (types included), one with no binding read at all, and
    every import of a component's script block stay as written. Before that, it removes a top-level
-   `const` declaration that is not exported, holds no style it compiled, and whose every binding is
-   read only inside code it folded away or inside another declaration it removes, when each
-   initializer only builds its value: the syntax a module that can go unloaded may declare, or a call
-   of a project function it applied at build time (D-118). A read of such a declaration no
-   longer keeps an import; a component's script block keeps every declaration;
+   `const` declaration that is not exported, holds nothing it wrote that adds to the build (a class,
+   a recipe, a runtime call, or a definition its code names, such as a variable token or keyframes;
+   a `select` target, a condition, a relation or fixed tokens written as a literal add nothing), and
+   whose every binding is read only inside code it folded away or inside another declaration it
+   removes, when each initializer only builds its value: the syntax a module that can go unloaded
+   may declare, or a call of a project function it applied at build time (D-118). A read of such a
+   declaration no longer keeps an import; a component's script block keeps every declaration;
 4. applies all edits in one pass with span-based string editing (`string_wizard`, from the Rolldown
    ecosystem) and emits a source map (`oxc_sourcemap`) whose `sources` entry is the module id the host
    passed in, so bundlers and coverage tools resolve it to the same file;

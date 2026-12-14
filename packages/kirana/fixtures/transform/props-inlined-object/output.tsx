@@ -25,7 +25,7 @@ export function statements() {
 
 // The other object literals written in place of an expression: `mode`, a relation, fixed tokens.
 export const modes = () => ({"system": "k53_f6nz", "light": "km-light k53_purd", "dark": "km-dark k53_ap5c"})
-const field = ({"name": "field", "anchor": "krNce6"})
+
 export const scope = () => ({"name": "scope", "anchor": "kr28WF"})
 export const sizes = () => ({"small": "2px"})
 export const label = "k88-STpd_ufrO"

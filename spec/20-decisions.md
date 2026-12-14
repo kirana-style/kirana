@@ -2247,7 +2247,7 @@ Decisions adopted while building M0 and M1.
 
 ### D-118 — Imports the compiler folded away are removed
 
-- **Status:** Accepted (2026-11-02). Amended 2026-11-29 and 2026-12-09.
+- **Status:** Accepted (2026-11-02). Amended 2026-11-29, 2026-12-09 and 2026-12-14.
 - **Decision:** the rewrite removes an import when every read of its bindings is inside code the
   compiler replaced and wrote none of back, and the module it names can go unloaded along with
   everything that module loads:
@@ -2302,6 +2302,18 @@ Decisions adopted while building M0 and M1.
   The mark is the author's promise, which a bundler already keeps by dropping the call unread; a
   marked call that does act goes with its module. A function marked `/* @__NO_SIDE_EFFECTS__ */` is
   not read: each of its calls needs the mark.
+- **Amended (2026-12-14):** a constant the compiler folded to a literal goes too. The rewrite writes
+  a `select` target as its selector, a condition as its text, a relation as its name and anchor and
+  fixed tokens as an object of their values, and a declaration holding any of them counted as one
+  holding a compiled style: it stayed, a literal nothing read once its readers were class strings,
+  and so did every import read only there. Such a literal adds nothing to the build: no class,
+  recipe or runtime call, and no definition the module's record lists from its code, while the
+  relation is recorded by evaluating the module, written out or not. kirana-ui's registry dropped
+  109 such constants from 37 style modules, and with them 3 imports of its scales: 9,655 bytes of
+  compiled source, with the same stylesheet and the same 16,711 diagnostics. A constant whose
+  folded value names a variable token, keyframes, a position-try fallback, a view transition or a
+  counter style stays, as one holding a compiled style or a runtime call does: the module's record
+  lists what its code names, and the build declares that from the record.
 - **Elaborated in:** [10-compiler-architecture](./10-compiler-architecture.md#source-rewrite).
 
 ### D-119 — A component's physical side that beats a caller's logical one is reported

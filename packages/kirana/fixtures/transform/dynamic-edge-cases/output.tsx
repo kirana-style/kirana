@@ -1,7 +1,7 @@
 import { kClassName as __k } from "@kirana-style/core/internal";
 
 
-const group = ({"name": "group", "anchor": "krYXFN"})
+
 
 const handle = "k50_D9ur"
 

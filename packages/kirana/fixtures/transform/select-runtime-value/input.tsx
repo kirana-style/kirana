@@ -8,7 +8,7 @@ const svg = select.descendant("svg")
 export const icon = css({ [svg]: { fill: "currentColor" } })
 console.debug(svg)
 
-// A constant read only by a style stays as well, as a folded condition's does: a bundler drops it.
+// A constant read only by a style goes with it, as a folded condition's does (D-118).
 const label = select.child("span:last-child")
 export const truncated = css({ [label]: { overflow: "hidden" } })
 

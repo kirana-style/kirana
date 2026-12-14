@@ -53,6 +53,18 @@ pub(crate) struct Edit {
     pub handles: Vec<((u32, u32), Arc<Handle>)>,
     pub recipes: Vec<((u32, u32), Arc<Recipe>)>,
     pub marker_deps: Vec<Dep>,
+    /// Whether the code calls the runtime the module imports.
+    pub runtime: bool,
+}
+
+impl Edit {
+    /// Whether rendering the edit puts anything into the build or the module: a class, a recipe, a
+    /// definition its code names (a variable token, keyframes), or a call of the runtime. An edit
+    /// that does none writes a literal (a selector, a condition's text, a relation, fixed tokens)
+    /// that nothing but the code around it reads.
+    fn adds_to_build(&self) -> bool {
+        !self.handles.is_empty() || !self.recipes.is_empty() || !self.marker_deps.is_empty() || self.runtime
+    }
 }
 
 /// Rewrites a module whose evaluator has been created over the parsed source. `maps` false leaves the
@@ -203,7 +215,31 @@ fn render_range(source: &str, start: u32, end: u32, edits: &[Edit], rendered: &R
 
 #[cfg(test)]
 mod tests {
-    use super::runtime_import;
+    use std::sync::Arc;
+
+    use kirana_ir::{Dep, Handle, KeyframesDef, Recipe};
+
+    use super::{Edit, Piece, runtime_import};
+
+    /// A literal the compiler folded a value to adds nothing, so a constant holding only such
+    /// literals can go once nothing reads it; a class, a recipe, a named definition or a runtime
+    /// call is what the build or the module needs from the edit.
+    #[test]
+    fn an_edit_adds_to_the_build_only_through_what_it_writes_in() {
+        let literal = Edit { start: 0, end: 5, pieces: vec![Piece::Text("\"svg\"".into())], ..Edit::default() };
+        assert!(!literal.adds_to_build());
+        let handle = ((0, 5), Arc::new(Handle::default()));
+        let frames =
+            Dep::Keyframes(Arc::new(KeyframesDef { name: "kfspin0".into(), frames: Vec::new(), deps: Vec::new() }));
+        for edit in [
+            Edit { handles: vec![handle], ..literal.clone() },
+            Edit { recipes: vec![((0, 5), Arc::new(Recipe::default()))], ..literal.clone() },
+            Edit { marker_deps: vec![frames], ..literal.clone() },
+            Edit { runtime: true, ..literal.clone() },
+        ] {
+            assert!(edit.adds_to_build(), "{edit:?}");
+        }
+    }
 
     #[test]
     fn the_default_prefix_imports_the_shared_instance_of_its_attribute() {

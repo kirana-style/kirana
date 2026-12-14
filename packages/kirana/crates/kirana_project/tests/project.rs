@@ -1437,6 +1437,50 @@ fn a_folded_import_goes_when_its_module_adds_nothing() {
     fs::remove_dir_all(root).unwrap();
 }
 
+/// A constant the compiler folded to a literal (a `select` target, a condition, a relation, fixed
+/// tokens) goes once every read of it is folded, and so does an import read only by such a constant
+/// (D-118). One naming a definition the module's record lists for the build (a variable token,
+/// keyframes) stays, and so does the stylesheet.
+#[test]
+fn a_constant_folded_to_a_literal_goes_with_its_reads() {
+    let conditions = "import { media } from \"@kirana-style/core\"\nexport const wide = media(\"(width >= 40rem)\")\n";
+    let input = "import { container, css, defineTokens, keyframes, relation, select } from \"@kirana-style/core\"
+import { wide } from \"./conditions\"
+const at = { wide, narrow: container(\"(max-width: 20rem)\") }
+const icon = select.descendant(\"svg\")
+const space = defineTokens(\"space\", { 4: \"1rem\" })
+const field = relation(\"field\")
+const colors = defineTokens(\"colors\", { ink: \"black\" }, { variable: true })
+const spin = keyframes({ to: { rotate: \"1turn\" } })
+export const row = css({
+  gap: { [at.wide]: space[4] },
+  flexDirection: { [at.narrow]: \"column\" },
+  [icon]: { fill: \"red\" },
+  outlineStyle: { [field.within(\":focus-within\")]: \"solid\" },
+  color: colors.ink,
+  animationName: spin,
+})
+export const Field = () => <div sx={field.anchor} />
+";
+    let (root, project) =
+        temp_project(&[("package.json", "{\"name\":\"app\"}"), ("conditions.ts", conditions), ("input.tsx", input)]);
+    let out = project.transform(&root.join("input.tsx"), input);
+    assert!(out.diagnostics.is_empty(), "{:?}", out.diagnostics);
+    let code = out.code.unwrap();
+    for gone in ["./conditions", "const at", "const icon", "const space", "const field"] {
+        assert!(!code.contains(gone), "{gone} in {code}");
+    }
+    for kept in ["const colors = ", "const spin = "] {
+        assert!(code.contains(kept), "{kept} not in {code}");
+    }
+    let sheet = project.stylesheet(false);
+    for rule in ["@media (width >= 40rem)", "@container (width <= 20rem)", ":where(svg)", ":focus-within", "@keyframes"]
+    {
+        assert!(sheet.contains(rule), "{rule} not in {sheet}");
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
 /// A module whose exports, evaluated for the import, defined something that goes into the build
 /// keeps its import without being compiled again for the answer: a theme over imported
 /// variable tokens is the common case. One that defines nothing is still compiled for the answer.

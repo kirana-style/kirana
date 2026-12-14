@@ -1,0 +1,54 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.tokens {
+  :root {
+    --kvLF5H: black;
+  }
+  @keyframes kfHbSc {
+    to {
+      rotate: 1turn;
+    }
+  }
+}
+@layer kirana.contextual {
+  .k5U-C9M_qzXt :where(svg) {
+    fill: currentColor;
+  }
+}
+@layer kirana.atoms {
+  .kJ_iExv {
+    gap: 1rem;
+  }
+  .k3O_XIkt {
+    animation-name: kfHbSc;
+  }
+  .k50_1e6J {
+    color: var(--kvLF5H);
+  }
+  .kaP_tIfm {
+    z-index: 1;
+  }
+  @media (width >= 40rem) {
+    .kJ-yJgH_bgvK {
+      gap: 1.5rem;
+    }
+  }
+  @media (width >= 48rem) {
+    .k50-0w85_mjaJ {
+      color: navy;
+    }
+  }
+  @media (prefers-color-scheme: dark) {
+    .k50-YNZe_4U33 {
+      color: white;
+    }
+  }
+  @container card (width <= 20rem) {
+    .k60-rWbm_0PpJ {
+      flex-direction: column;
+    }
+  }
+  .k8e-R43w_5sOf:where(.krHbpV:focus-within *) {
+    outline-style: solid;
+  }
+}
