@@ -140,6 +140,14 @@ const STYLE_TYPES: &[&str] = &["StyleXStyles", "CompiledStyles", "StyleXArray", 
 /// A file that does not parse is returned unchanged with a note: a codemod that half-rewrites a
 /// file it could not read is worse than one that declines.
 pub fn migrate(path: &Path, source: &str, environment: &dyn Environment) -> Migration {
+    // A property the configuration lists is one, here as in the compiler (D-135).
+    kirana_css_data::with_extra_properties(environment.extra_properties().as_ref(), || {
+        migrate_listed(path, source, environment)
+    })
+}
+
+/// [`migrate`], with the configuration's listed properties known.
+fn migrate_listed(path: &Path, source: &str, environment: &dyn Environment) -> Migration {
     let rename = path.file_name().and_then(|name| name.to_str()).and_then(|name| {
         let (stem, extension) = name.rsplit_once(".stylex.")?;
         SCRIPTS.contains(&extension).then(|| format!("{stem}.{extension}"))

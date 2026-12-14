@@ -41,6 +41,11 @@ pub trait Environment {
     /// The definition of the token whose custom property is `variable`, from a module an `export`
     /// has evaluated: a composition layer's registration and initial value.
     fn token(&self, variable: &str) -> Option<std::sync::Arc<TokenDef>>;
+    /// The properties the project's configuration lists (`extraProperties`, D-135), which a codemod
+    /// takes as properties as the compiler does.
+    fn extra_properties(&self) -> Option<std::sync::Arc<[String]>> {
+        None
+    }
 }
 
 /// What a first pass over every file ([`survey`]) learns about the others: which file anchors each

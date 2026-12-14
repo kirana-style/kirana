@@ -4978,6 +4978,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "Specifier prefixes the bundler provides and Node.js resolution cannot find. An import from one is a runtime value, as an installed package's is, instead of an warning. Who sets them: the Ember adapter adds Ember's own: , , ; Meteor sets ; Docusaurus sets its webpack aliases, such as and ."
   },
   {
+    "id": "/docs/reference/config#extraproperties",
+    "href": "/docs/reference/config#extraproperties",
+    "page": "Configuration reference",
+    "section": "reference",
+    "heading": "extraProperties",
+    "text": "CSS properties Kirana's property data does not know yet, in kebab case: one a browser ships before the data names it, one behind a flag, or one a polyfill reads. Without the list, is , an error. With it: the property is written as any other, or , with conditions, and compiles to its own atom; its value is not checked against a grammar, since the data has none for it. A broken value, such as an unclosed bracket, is still , and a bare number other than zero is : write it as a string; it is a longhand that no shorthand covers. A shorthand that sets it in the browser ( resets ) neither removes it in a merge nor comes before it in the stylesheet, so set one or the other on an element; its class names hash its name, as a vendor-prefixed property's do. They change once the data knows it. A name that is not kebab case, a custom property, a vendor-prefixed one (those are known already), a duplicate or one the data knows is . That last one is how the list shrinks: after an upgrade whose data names the property, the configuration says so, and you take it out. To type it, declare its values for TypeScript once, in a file of your project. A style object then checks them, and a keyframe takes th"
+  },
+  {
     "id": "/docs/reference/config#ui",
     "href": "/docs/reference/config#ui",
     "page": "Configuration reference",

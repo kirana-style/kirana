@@ -2828,17 +2828,55 @@ Decisions adopted while building M0 and M1.
 - **Elaborated in:** [07-tokens-themes-presets](./07-tokens-themes-presets.md#modes-and-themes),
   [13-output-and-performance](./13-output-and-performance.md).
 
+### D-135 — A property the data does not know is listed in the configuration
+
+- **Status:** Accepted (2026-12-14). Amends KRN-API-001's keys and the configuration of
+  [11](./11-integrations.md#configuration).
+- **Decision:** the configuration's `extraProperties` lists CSS properties, in kebab case, that the
+  property table generated from `mdn-data` does not know (`["white-space-trim", "wrap-inside"]`). While
+  a module of the project is evaluated, a listed property is known: written in camel or kebab case,
+  under any condition, it compiles to its own atom with no `unknown-property`. It travels the way a
+  vendor-prefixed property does: a longhand no shorthand covers or overlaps, ranked as a physical
+  longhand unless its name is flow-relative, its value checked structurally (KRN-CAS-009) and for a bare
+  number (`unitless-length` unless `0`) but not against a grammar, which the data has none of, and its
+  class names carrying a five-character hash of its name in place of a table index (D-037), which
+  cannot meet a table code. Each name must be a kebab-case property name that is not custom,
+  vendor-prefixed, listed twice or known to the table; any other is `invalid-config`. The list is the
+  project's own: it is set around each module the project evaluates and nowhere else, so another
+  project compiled in the same process does not know the property, and an expansion or write plan of a
+  listed property is never kept past the compile. `@kirana-style/core` exports an empty
+  `ExtraProperties` interface the project augments with each listed property's values, which style
+  objects and keyframes then take and check.
+- **Rationale:** `unknown-property` is an error and cannot be re-levelled, and the table only moves
+  with a Kirana release that bumps the pinned `mdn-data`, which itself lags what browsers ship. The
+  only ways round it were a custom property (which a browser does not read as the real one) or a
+  vendor prefix that does not exist. A list in the configuration names each property once, says
+  where it came from, and keeps every other unknown name an error. The alternatives were worse:
+  accepting any name with a prefix (a new syntax for authors, and every typo with it compiles),
+  a raw declaration escape (no atom, no merge, no conflict key), or letting `unknown-property` be
+  turned down (every misspelt property in the project would compile to CSS the browser drops).
+- **Trade-off:** no shorthand covers a listed property, so a shorthand that resets it in the browser
+  (`white-space` resets `white-space-trim`) neither removes it when merged nor is ordered before it;
+  setting both on one element is left to the tie-break. Its values are not checked beyond their
+  structure, and the editor completes only the CSS-wide keywords for them and links no MDN page. When
+  a `mdn-data` upgrade names the property, the configuration rejects the entry, and its class names
+  change from the hashed name to the table index, as every class name may at a data bump (D-037).
+  The CSS Modules codemod converts a module's CSS before it reads the configuration, and does not yet
+  know listed properties.
+- **Elaborated in:** [06-authoring-api](./06-authoring-api.md#css--styles),
+  [11-integrations](./11-integrations.md#configuration).
+
 ## Index by document
 
 | Document                                                      | Decisions                                                                                                                                                                                                        |
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | the brand notes                                               | D-001                                                                                                                                                                                                            |
-| [06-authoring-api](./06-authoring-api.md)                     | D-003, D-004, D-006, D-019, D-020, D-035, D-038, D-041, D-043, D-047, D-057, D-058, D-060, D-061, D-074, D-075, D-076, D-088, D-091, D-094, D-096, D-098, D-101, D-112, D-115, D-117, D-120, D-121, D-122        |
+| [06-authoring-api](./06-authoring-api.md)                     | D-003, D-004, D-006, D-019, D-020, D-035, D-038, D-041, D-043, D-047, D-057, D-058, D-060, D-061, D-074, D-075, D-076, D-088, D-091, D-094, D-096, D-098, D-101, D-112, D-115, D-117, D-120, D-121, D-122, D-135 |
 | [07-tokens-themes-presets](./07-tokens-themes-presets.md)     | D-005, D-007, D-008, D-009, D-010, D-035, D-047, D-057, D-058, D-059, D-086, D-099, D-115, D-117, D-132, D-134                                                                                                   |
 | [08-conditions-and-cascade](./08-conditions-and-cascade.md)   | D-011, D-012, D-013, D-014, D-015, D-016, D-036, D-038, D-042, D-061, D-062, D-089, D-090, D-092, D-096, D-098, D-099, D-101, D-104, D-105, D-112, D-114, D-117, D-119, D-131, D-133                             |
 | [09-dynamic-styles](./09-dynamic-styles.md)                   | D-017, D-018, D-037, D-043, D-083, D-084, D-095                                                                                                                                                                  |
 | [10-compiler-architecture](./10-compiler-architecture.md)     | D-006, D-021, D-022, D-023, D-024, D-025, D-037, D-039, D-041, D-044, D-045, D-084, D-085, D-113, D-116, D-118, D-123, D-131, D-132                                                                              |
-| [11-integrations](./11-integrations.md)                       | D-027, D-028, D-029, D-050, D-052, D-053, D-054, D-055, D-065, D-067, D-068, D-069, D-070, D-071, D-072, D-073, D-099, D-100, D-102, D-113, D-130                                                                |
+| [11-integrations](./11-integrations.md)                       | D-027, D-028, D-029, D-050, D-052, D-053, D-054, D-055, D-065, D-067, D-068, D-069, D-070, D-071, D-072, D-073, D-099, D-100, D-102, D-113, D-130, D-135                                                         |
 | [12-tooling-and-dx](./12-tooling-and-dx.md)                   | D-003, D-030, D-031, D-063, D-064, D-066, D-077, D-078, D-079, D-080, D-081, D-082, D-093, D-096, D-097, D-103, D-106, D-107, D-108, D-109, D-110, D-111, D-116, D-120, D-124, D-125, D-126, D-127, D-128, D-129 |
 | [13-output-and-performance](./13-output-and-performance.md)   | D-020, D-026, D-027, D-036, D-037, D-039, D-044, D-048, D-083, D-087, D-114, D-123, D-134                                                                                                                        |
 | [14-benchmark-methodology](./14-benchmark-methodology.md)     | D-032                                                                                                                                                                                                            |

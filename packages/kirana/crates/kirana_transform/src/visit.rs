@@ -482,6 +482,7 @@ const TYPE_EXPORTS: &[&str] = &[
     "StyleValue",
     "ConditionalValue",
     "Style",
+    "ExtraProperties",
     "RecipeConfig",
     "RecipeOptions",
     "Recipe",

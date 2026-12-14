@@ -34,6 +34,10 @@ impl crate::tailwind::Environment for ProjectEnvironment<'_> {
     fn token(&self, variable: &str) -> Option<std::sync::Arc<kirana_ir::TokenDef>> {
         self.project.token_definition(variable)
     }
+
+    fn extra_properties(&self) -> Option<std::sync::Arc<[String]>> {
+        self.project.extra_properties().cloned()
+    }
 }
 
 /// The nearest directory holding a `package.json`, and that file's contents.

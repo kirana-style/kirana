@@ -138,6 +138,46 @@ fn libraries() {
 }
 
 #[test]
+fn extra_properties() {
+    let config = Config::from_json(r#"{"extraProperties":["white-space-trim","wrap-inside","x2-y"]}"#).unwrap();
+    assert_eq!(config.extra_properties, ["white-space-trim", "wrap-inside", "x2-y"]);
+    assert!(Config::default().extra_properties.is_empty());
+    let rejected = Config::from_json(
+        r#"{"extraProperties":["--gap","-webkit-box-orient","-moz-x","-ms-y","whiteSpaceTrim","white_space",
+            "","2d","wrap--inside","wrap-","-o-thing","white-space","wrap-inside","wrap-inside"]}"#,
+    )
+    .unwrap_err();
+    let problems: Vec<(&str, &[String])> =
+        rejected.iter().map(|problem| (problem.message.as_str(), problem.help.as_slice())).collect();
+    let kebab = |index: usize, name: &str| {
+        format!(
+            "extraProperties[{index}] must be a property name in kebab case, such as \"white-space-trim\", got {name:?}"
+        )
+    };
+    let expected = [
+        "extraProperties[0]: \"--gap\" is a custom property, which needs no listing".to_owned(),
+        "extraProperties[1]: \"-webkit-box-orient\" is vendor-prefixed, which Kirana knows without a list".to_owned(),
+        "extraProperties[2]: \"-moz-x\" is vendor-prefixed, which Kirana knows without a list".to_owned(),
+        "extraProperties[3]: \"-ms-y\" is vendor-prefixed, which Kirana knows without a list".to_owned(),
+        kebab(4, "whiteSpaceTrim"),
+        kebab(5, "white_space"),
+        kebab(6, ""),
+        kebab(7, "2d"),
+        kebab(8, "wrap--inside"),
+        kebab(9, "wrap-"),
+        kebab(10, "-o-thing"),
+        // When the data catches up, the configuration says so and the list shrinks.
+        "extraProperties[11]: Kirana already knows \"white-space\"; take it off the list".to_owned(),
+        "extraProperties[13]: \"wrap-inside\" is listed twice".to_owned(),
+    ];
+    assert_eq!(problems.iter().map(|(message, _)| message.to_owned()).collect::<Vec<_>>(), expected);
+    // A camel-case name is given back in kebab case.
+    assert_eq!(problems[4].1, ["write it \"white-space-trim\"".to_owned()]);
+    assert!(problems.iter().enumerate().all(|(index, (_, help))| index == 4 || help.is_empty()));
+    assert_eq!(messages(r#"{"extraProperties":"white-space-trim"}"#).len(), 1);
+}
+
+#[test]
 fn utility_grammar() {
     let config = Config::from_json(
         r#"{"utilities":{

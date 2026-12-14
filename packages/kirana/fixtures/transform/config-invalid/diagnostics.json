@@ -10,7 +10,7 @@
     },
     "message": "unknownKey is not a configuration key",
     "help": [
-      "expected one of `targets`, `layers`, `dynamic`, `names`, `jsx`, `diagnostics`, `conditions`, `libraries`, `utilities`, `classes`, `externals`"
+      "expected one of `targets`, `layers`, `dynamic`, `names`, `jsx`, `diagnostics`, `conditions`, `libraries`, `utilities`, `classes`, `externals`, `extraProperties`"
     ]
   }
 ]
