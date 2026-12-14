@@ -78,7 +78,7 @@ export const EDITOR_SAMPLE = {
       "line": 3,
       "titles": [
         "css() · 5 declarations · 1 conditional",
-        "used by 2 elements"
+        "used by 1 element"
       ]
     },
     {

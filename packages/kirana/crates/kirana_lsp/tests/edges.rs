@@ -386,6 +386,81 @@ fn requests_without_a_document_fail_and_stale_files_answer_what_still_fits() {
     assert_eq!(f.ok("textDocument/hover", element), Value::Null);
 }
 
+/// A definition's uses are the elements it reaches: its own file's, and those of a file that
+/// reads it when its binding is exported. Another file's own style, bound to the same name with
+/// like declarations, shares its classes without being it; and beside an `sx` that changes at run
+/// time an element is recorded with its other attributes, one of which may hold the name.
+#[test]
+fn uses_are_the_elements_a_definition_reaches() {
+    let own = r##"import { css } from "@kirana-style/core"
+const card = css({ display: "grid", gap: "1rem", padding: "1rem" })
+const box = css({ display: "grid", gap: "1rem", padding: "3rem" })
+export const frame = css({ display: "flex", rowGap: "7px" })
+export const A = ({ on }: { on: boolean }) => (
+  <article sx={card}>
+    <div sx={[box, on && box]} data-card="">a</div>
+  </article>
+)
+"##;
+    // Its own `card`, in a file that reads nothing of `own.tsx`.
+    let twin = r##"import { css } from "@kirana-style/core"
+const card = css({ display: "grid", gap: "1rem", padding: "2rem" })
+export const B = () => <section sx={card}>b</section>
+"##;
+    // Its own `card` again, in a file that does read `own.tsx`, for `frame`.
+    let reader = r##"import { css } from "@kirana-style/core"
+import { frame } from "./own"
+const card = css({ display: "grid", gap: "1rem", padding: "5rem" })
+export const R = () => <p sx={card}><q sx={frame} /></p>
+"##;
+    let shared = r##"import { css } from "@kirana-style/core"
+const pill = css({ display: "inline-grid", columnGap: "9px" })
+const chip = css({ display: "inline-flex", columnGap: "11px" })
+export { pill }
+export default chip
+"##;
+    let user = r##"import chip, { pill } from "./shared"
+export const U = () => <i sx={pill}><b sx={chip} /></i>
+"##;
+    let mut f = fixture(
+        &[("own.tsx", own), ("twin.tsx", twin), ("reader.tsx", reader), ("shared.ts", shared), ("user.tsx", user)],
+        json!({}),
+    );
+    let mut uses = |file: &str, text: &str, definition: &str| {
+        let offset = text.find(definition).unwrap() + definition.find("css(").unwrap();
+        let uses = f.ok(
+            "workspace/executeCommand",
+            json!({ "command": "kirana.showUses", "arguments": [f.uri(file), offset] }),
+        );
+        let places: Vec<(String, Value)> = uses
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|place| {
+                (place["uri"].as_str().unwrap().rsplit('/').next().unwrap().to_owned(), place["range"]["start"].clone())
+            })
+            .collect();
+        places
+    };
+    let at = |text: &str, needle: &str| json!(LineIndex::new(text).position(text.find(needle).unwrap()));
+    // Kept to its module: its own element, and neither file's `card` nor the `data-card` beside `box`.
+    assert_eq!(uses("own.tsx", own, "card = css("), [("own.tsx".to_owned(), at(own, "sx={card}"))]);
+    assert_eq!(uses("own.tsx", own, "box = css("), [("own.tsx".to_owned(), at(own, "sx={[box"))]);
+    // Exported, each of the three ways: the elements of the files that read it.
+    assert_eq!(uses("own.tsx", own, "frame = css("), [("reader.tsx".to_owned(), at(reader, "sx={frame}"))]);
+    assert_eq!(uses("shared.ts", shared, "pill = css("), [("user.tsx".to_owned(), at(user, "sx={pill}"))]);
+    assert_eq!(uses("shared.ts", shared, "chip = css("), [("user.tsx".to_owned(), at(user, "sx={chip}"))]);
+    let lenses = f.ok("textDocument/codeLens", json!({ "textDocument": { "uri": f.uri("own.tsx") } }));
+    let counts: Vec<&str> = lenses
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|lens| lens["command"]["title"].as_str())
+        .filter(|title| title.starts_with("used by"))
+        .collect();
+    assert_eq!(counts, ["used by 1 element", "used by 1 element", "used by 1 element"], "{lenses}");
+}
+
 #[test]
 fn sources_that_changed_or_went_away_on_disk() {
     let user = "import { card } from \"./styles\"\nexport const U = () => <i sx={card} />\n";
