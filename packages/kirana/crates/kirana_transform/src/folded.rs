@@ -42,8 +42,9 @@ fn all_folded(reads: &[u32], edits: &[Edit], removed: &[Span]) -> bool {
         && reads.iter().all(|&at| !kept(edits, at) || removed.iter().any(|span| span.start <= at && at < span.end))
 }
 
-/// The top-level `const` declarations nothing reads any longer: not exported, holding no compiled
-/// style, every binding read, every read folded away or inside another declaration that goes, and
+/// The top-level `const` declarations nothing reads any longer: not exported, holding nothing the
+/// compiler wrote that adds to the build ([`Edit::adds_to_build`]), every binding read, every read
+/// folded away or inside another declaration that goes, and
 /// every initializer only building its value ([`Evaluator::builds_only`]). Repeated until no more go,
 /// as a constant read only by another one goes with it. A component's script block keeps every one,
 /// as it keeps its imports: its template reads bindings the compiler never sees.
@@ -60,8 +61,14 @@ fn folded_constants(evaluator: &Evaluator<'_, '_, '_>, edits: &[Edit]) -> Vec<Sp
                 || declaration.declare
                 || removed.contains(&declaration.span)
                 // One holding a style the compiler wrote stays: it is a class string a bundler drops
-                // by itself, and its handle is what puts the style in the build.
-                || edits.iter().any(|edit| declaration.span.start <= edit.start && edit.end <= declaration.span.end)
+                // by itself, and its handle is what puts the style in the build. So does one naming
+                // a definition (a variable token, keyframes), which the module's record lists for the
+                // build from that code, and one calling the runtime. A literal the compiler folded a
+                // `select` target, a condition, a relation or fixed tokens to adds nothing, and goes
+                // with the code that read it.
+                || edits.iter().any(|edit| {
+                    declaration.span.start <= edit.start && edit.end <= declaration.span.end && edit.adds_to_build()
+                })
             {
                 continue;
             }

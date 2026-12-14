@@ -1,10 +1,10 @@
 import { kClassName as __k } from "@kirana-style/core/internal";
 
 
-const radius = ({"lg": "0.5rem", "md": "0.375rem"})
+
 const ctx = ({"gap": "var(--kvFN39)"})
 
-const wide = "@media (width >= 40rem)"
+
 
 // A value per style, built from one table of them: every input is known at build time,
 // so the corners compile to atoms instead of runtime variables.

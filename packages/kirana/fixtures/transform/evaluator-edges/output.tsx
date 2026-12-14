@@ -2,7 +2,7 @@ import { kClassName as __k, recipe as __kirana_recipe } from "@kirana-style/core
 
 import { fromA, fromB, list, missingStar } from "./star-a"
 
-const field = ({"name": "field", "anchor": "krWdRU"})
+
 const generic = <T,>(value: T) => value
 const call = (value: number) => `${value}px`
 

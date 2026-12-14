@@ -8,8 +8,8 @@ const svg = "svg"
 export const icon = "k5U-C9M_qzXt"
 console.debug(svg)
 
-// A constant read only by a style stays as well, as a folded condition's does: a bundler drops it.
-const label = "> span:last-child"
+// A constant read only by a style goes with it, as a folded condition's does (D-118).
+
 export const truncated = "kM-dq7_vJdK"
 
 // Exported, inside a kept object and array, an argument, a return value, a template, a comparison.

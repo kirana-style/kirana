@@ -17,7 +17,7 @@ export const four = "kqHONc_49ob"
 export const nested = "k44_4U33 k50_W0yl k88_tIfm"
 
 // A condition or a `select` target reads back the entry written under it.
-const wide = "@media (width >= 40rem)"
+
 
 
 export const conditions = "k0-yJgH_xmAD kJ-yJgH_v6Bq k5U-C9M_D9ur"

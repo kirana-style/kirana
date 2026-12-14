@@ -1,7 +1,7 @@
 import { kClassName as __k, recipe as __kirana_recipe } from "@kirana-style/core/internal";
 
 
-const space = ({"8": "2rem", "9": "2.25rem"})
+
 const colors = ({"ring": "var(--kvkup3)"})
 
 // An optional value: a key the object lacks reads as `undefined`, whatever it holds.
