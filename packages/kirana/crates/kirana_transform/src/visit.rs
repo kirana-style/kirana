@@ -414,7 +414,7 @@ impl<'e, 'p, 'a, 'c> Rewriter<'e, 'p, 'a, 'c> {
                 code.text(self.object_opening(call.span.start));
                 code.text("{");
                 if let Some(literal) = self.dom_literal(&handle) {
-                    code.text(format!("{class:?}: "));
+                    code.text(format!("\"{class}\": "));
                     code.text(literal);
                 }
                 code.text("})");
@@ -440,7 +440,7 @@ impl<'e, 'p, 'a, 'c> Rewriter<'e, 'p, 'a, 'c> {
             if index > 0 {
                 code.text(", ");
             }
-            code.text(format!("{mode:?}: "));
+            code.text(format!("\"{mode}\": "));
             let value = self.evaluator.eval_mode(mode);
             code.value(names, &value);
         }

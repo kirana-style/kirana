@@ -386,6 +386,14 @@ Decisions adopted while building M0 and M1.
   1.5–3.1 % chance per build of a collision, which fails the build with nothing the author can do
   about it, and widening is the only fix that keeps a name a function of its own atom
   (`packages/kirana/design-notes/class-names.md`).
+- **Amended (2026-12-14):** a definition's hash is taken from text the compiler writes, not from the
+  Rust toolchain's `Debug` formatting. That formatting escapes characters by Unicode tables that change
+  between releases (Rust 1.97 and 1.98 already write U+3164 differently), so a toolchain upgrade could
+  rename a theme, keyframes rule, position-try fallback, counter style or view transition, and reorder
+  a namespace object's members. The written form keeps the shape and the escapes names were first
+  hashed from, so no name in the fixtures, the examples, the site or Kirana UI moved; a definition
+  holding a non-ASCII character that `Debug` escaped (a non-ASCII space, a combining mark, a format,
+  private-use or unassigned code point) now hashes that character as itself.
 - **Elaborated in:** [10-compiler-architecture](./10-compiler-architecture.md), [09-dynamic-styles](./09-dynamic-styles.md#private-runtime), [13-output-and-performance](./13-output-and-performance.md).
 
 ### D-038 — Compound condition keys and `relation().before`

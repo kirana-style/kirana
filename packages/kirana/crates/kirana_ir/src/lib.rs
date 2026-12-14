@@ -1,6 +1,7 @@
 //! The Kirana Style IR (tier 1): the one representation that crosses from source frontends to
 //! CSS emission, rewriting and tooling (KRN-CMP-005).
 
+pub mod canonical;
 pub mod condition;
 pub mod defs;
 pub mod dense;

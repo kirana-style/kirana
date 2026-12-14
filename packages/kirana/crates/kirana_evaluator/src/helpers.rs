@@ -4,6 +4,7 @@
 use std::sync::Arc;
 
 use kirana_diagnostics::Code;
+use kirana_ir::canonical;
 use kirana_ir::{
     Condition, CounterStyleDef, Dep, Handle, Key, PositionTryDef, TokenRef, TransitionPart, TransitionRule, Value,
     ViewTransitionDef, parse_condition_key,
@@ -229,7 +230,7 @@ impl Evaluator<'_, '_, '_> {
                 None => return Value::unknown(REPORTED),
             }
         }
-        let canonical = format!("{declarations:?}");
+        let canonical = canonical::text(&declarations);
         let definition = Arc::new(PositionTryDef {
             name: format!("--{}", self.ctx.names.named('p', &[self.ctx.package, &canonical])),
             deps: self.deps_in(&canonical),
@@ -311,7 +312,7 @@ impl Evaluator<'_, '_, '_> {
         if let Some(reason) = missing_symbols(&descriptors) {
             return self.invalid(Code::InvalidCounterStyle, span, reason, None);
         }
-        let canonical = format!("{descriptors:?}");
+        let canonical = canonical::text(&descriptors);
         let definition = Arc::new(CounterStyleDef {
             name: self.ctx.names.named('c', &[self.ctx.package, &canonical]),
             deps: self.deps_in(&canonical),
@@ -369,7 +370,7 @@ impl Evaluator<'_, '_, '_> {
             parts.push((part, rules));
         }
         parts.sort_by_key(|(part, _)| *part);
-        let canonical = format!("{parts:?}");
+        let canonical = canonical::text(&parts);
         let definition = Arc::new(ViewTransitionDef {
             class: self.ctx.names.named('w', &[self.ctx.package, &canonical]),
             deps: self.deps_in(&canonical),
