@@ -129,6 +129,18 @@ describe("KRN-INT-010 PostCSS", () => {
     }
   })
 
+  it("keeps the engine's escape of a style end tag through its own parse (KRN-OUT-011)", async () => {
+    const root = project({
+      "note.tsx": `import { css } from "@kirana-style/core"\nexport const note = css({ content: '"</style><b>"', backgroundImage: "url(a</STYLE>.png)" })\n`,
+    })
+    for (const minify of [false, true]) {
+      const { css } = await run(root, "@kirana;", { minify })
+      expect(css).toContain('"<\\/style><b>"')
+      expect(css).toContain("url(a<\\/STYLE>.png)")
+      expect(css.toLowerCase()).not.toContain("</style")
+    }
+  })
+
   it("warns on the project's warnings and fails on its errors", async () => {
     const anchored = project({
       "a.tsx": `import { relation } from "@kirana-style/core"\nconst card = relation("card")\nexport const A = () => <div sx={card.anchor} />\n`,

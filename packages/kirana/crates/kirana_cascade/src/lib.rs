@@ -9,7 +9,10 @@ use std::borrow::Cow;
 use std::sync::{Arc, OnceLock};
 
 use kirana_css_data::{accepts_number, is_known_property, physical_counterpart};
-use kirana_ir::{ConditionSet, EntryKey, Handle, Op, Property, Target, number_to_string};
+use kirana_ir::{
+    ConditionSet, EntryKey, Handle, Op, Property, STYLE_END_HELP, STYLE_END_REASON, Target, find_style_end,
+    number_to_string, style_end_outside_string,
+};
 use kirana_shared::kebab_case;
 use lightningcss::properties::{Property as LProperty, PropertyId};
 use lightningcss::stylesheet::{ParserOptions, PrinterOptions};
@@ -222,6 +225,17 @@ fn expand(
             RawValue::Str(text) => normalize_text(text),
             RawValue::Number(number) => number_to_string(number),
         };
+        // A custom property takes almost any tokens, but not an end tag its stylesheet's page
+        // would read (KRN-OUT-011), in its value or its name.
+        if style_end_outside_string(&text) {
+            return Err(DeclarationError::InvalidValue { property, reason: style_end_reason(), nearest: None });
+        }
+        if find_style_end(&property, 0).is_some() {
+            let reason = "a custom property's name cannot hold `</style`, which would end the `<style>` element of \
+                          a page that inlines the stylesheet"
+                .to_owned();
+            return Err(DeclarationError::InvalidValue { property, reason, nearest: None });
+        }
         return Ok(single(Property::longhand(property), text));
     }
     if !is_known_property(&property) {
@@ -401,8 +415,15 @@ pub fn normalize_text(text: &str) -> String {
     out
 }
 
+/// Why a value is refused for holding `</style` outside a string, with how to write it: an
+/// invalid value carries no help of its own.
+fn style_end_reason() -> String {
+    format!("{STYLE_END_REASON}; {STYLE_END_HELP}")
+}
+
 /// Problems no CSS value can have: unbalanced brackets, a declaration separator outside brackets,
-/// `!important`.
+/// `!important`, and an end tag that would end the `<style>` element of a page that inlines the
+/// stylesheet (KRN-OUT-011).
 fn structural_problem(text: &str) -> Option<String> {
     let mut stack = Vec::new();
     let mut quote: Option<char> = None;
@@ -439,6 +460,9 @@ fn structural_problem(text: &str) -> Option<String> {
     }
     if text.to_ascii_lowercase().contains("!important") {
         return Some("`!important` is not supported; the precedence ladder decides order".to_owned());
+    }
+    if style_end_outside_string(text) {
+        return Some(style_end_reason());
     }
     None
 }

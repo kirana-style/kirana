@@ -6,9 +6,11 @@ pub mod condition;
 pub mod defs;
 pub mod dense;
 pub mod style;
+pub mod style_end;
 pub mod value;
 
 pub use condition::*;
 pub use defs::*;
 pub use style::*;
+pub use style_end::*;
 pub use value::*;

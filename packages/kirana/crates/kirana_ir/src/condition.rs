@@ -124,6 +124,9 @@ impl Condition {
 pub fn parse_condition_key(key: &str) -> Result<Vec<Condition>, ConditionError> {
     let error = |reason: &str| ConditionError { key: key.to_owned(), reason: reason.to_owned() };
     let trimmed = key.trim();
+    if crate::style_end_outside_string(trimmed) {
+        return Err(error(crate::STYLE_END_REASON));
+    }
     if let Some(query) = trimmed.strip_prefix("@media") {
         let query = query_form(query);
         return if query.is_empty() { Err(error("empty @media query")) } else { Ok(vec![Condition::Media(query)]) };
@@ -357,9 +360,13 @@ pub fn own_state(key: &str) -> Option<&str> {
 /// (`@meda` → `@media`) or pseudo-class (`:hovr` → `:hover`) nearest to a misspelt one
 /// ([`kirana_shared::nearest`]), a pseudo-class written without its colon (`hover`), or the selector
 /// without the `&` that nested CSS writes before it (`&:hover`), which only a key under a `select`
-/// target takes ([`target_condition_help`]), or `base` for a `default` key.
+/// target takes ([`target_condition_help`]), or `base` for a `default` key. A key refused for a
+/// `</style` outside a string is told to quote it ([`crate::STYLE_END_HELP`]).
 pub fn condition_help(key: &str) -> Option<String> {
     let trimmed = key.trim();
+    if crate::style_end_outside_string(trimmed) {
+        return Some(crate::STYLE_END_HELP.to_owned());
+    }
     if let Some(rest) = trimmed.strip_prefix('&') {
         let rest = rest.trim();
         return parse_condition_key(rest).is_ok().then(|| {
@@ -418,13 +425,17 @@ fn meant_condition(trimmed: &str) -> Option<String> {
     })
 }
 
-/// Splits a compound selector made only of pseudo-classes and attribute selectors.
+/// Splits a compound selector made only of pseudo-classes and attribute selectors. One holding
+/// `</style` outside a string is refused ([`crate::style_end_outside_string`]).
 pub fn parse_simple_selectors(text: &str) -> Result<Vec<Condition>, String> {
     let bytes = text.as_bytes();
     let mut conditions = Vec::new();
     let mut index = 0;
     if bytes.is_empty() {
         return Err("empty condition".to_owned());
+    }
+    if crate::style_end_outside_string(text) {
+        return Err(crate::STYLE_END_REASON.to_owned());
     }
     while index < bytes.len() {
         match bytes[index] {

@@ -1165,6 +1165,18 @@
           "brotli": 280
         }
       },
+      "style-closing-tag": {
+        "css": {
+          "raw": 1081,
+          "gzip": 515,
+          "brotli": 448
+        },
+        "js": {
+          "raw": 750,
+          "gzip": 440,
+          "brotli": 389
+        }
+      },
       "style-helpers": {
         "css": {
           "raw": 1191,

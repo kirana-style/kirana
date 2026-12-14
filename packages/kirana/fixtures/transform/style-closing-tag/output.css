@@ -1,0 +1,61 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.tokens {
+  :root {
+    --kvB27A: "<\/style>";
+  }
+  @keyframes kf7mVp {
+    to {
+      content: "<\/style>";
+    }
+  }
+  @counter-style kcWRgQ {
+    system: cyclic;
+    symbols: "<\/style>";
+  }
+}
+@layer kirana.contextual {
+  .k50-NYe_s0K3 :where([data-tip="<\/style>"]) {
+    color: teal;
+  }
+}
+@layer kirana.atoms {
+  .k3O_rTRz {
+    animation-name: kf7mVp;
+  }
+  .k45_kUYn {
+    background-image: url("x<\/Style>.png");
+  }
+  .k50_D9ur {
+    color: red;
+  }
+  .k5o_rLeV {
+    content: "<\/style><script>alert(1)</script>";
+  }
+  .k5o_gTPw {
+    content: var(--kvB27A);
+  }
+  .k7m_e0Ds {
+    list-style-image: url(y<\/STYLE>.png);
+  }
+  .k7o_pb65 {
+    list-style-type: kcWRgQ;
+  }
+  .k8G_RqLw {
+    quotes: "</b>" "</i>";
+  }
+  .kQ2qmp_ZQws {
+    --comment: "<!-- x -->";
+  }
+  .kd8u0X_h4db {
+    --note: "<\/style>";
+  }
+  @supports (content: "<\/style>") {
+    .k50-0nBH_49ob {
+      color: green;
+    }
+  }
+  .k50-vKIM_LB88:where([title="<\/style>"]) {
+    color: blue;
+  }
+}

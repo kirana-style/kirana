@@ -537,3 +537,26 @@ fn a_key_with_ampersand_under_a_target_is_the_elements_own_state() {
         assert_eq!(target_condition_help(key), None, "{key}");
     }
 }
+
+/// A condition key holding `</style` outside a string would end the `<style>` element of a page that
+/// inlines the stylesheet (KRN-OUT-011): it is refused, and told to quote it. In a string it is a
+/// condition; the stylesheet writes it `<\/style`.
+#[test]
+fn a_style_end_tag_outside_a_string_is_no_condition() {
+    for key in [
+        "@media screen and </style>",
+        "@supports (content: </STYLE>)",
+        "@container </style> (width > 1px)",
+        "[data-x=</style>]",
+        ":is(</Style >)",
+        "&[data-x=</style>]",
+    ] {
+        assert_eq!(fail(key), STYLE_END_REASON, "{key}");
+        assert_eq!(condition_help(key).as_deref(), Some(STYLE_END_HELP), "{key}");
+    }
+    assert_eq!(parse_simple_selectors("[a]:not(</style>)"), Err(STYLE_END_REASON.to_owned()));
+    assert!(!is_contextual_target("li[data-x=</style>]"));
+    assert!(is_contextual_target("li[title=\"</style>\"]"));
+    assert_eq!(parse("[title=\"</style>\"]"), [Condition::Attribute("[title=\"</style>\"]".into())]);
+    assert_eq!(parse("@supports (content: '</style>')"), [Condition::Supports("(content: '</style>')".into())]);
+}

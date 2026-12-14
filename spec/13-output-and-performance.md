@@ -79,6 +79,19 @@ SHOULD choose the order that lets adjacent keys share a rule, the other atoms by
 that are part of the host's build graph (or the CLI's included files). Tokens, keyframes and relations
 that no emitted atom references MUST NOT be emitted.
 
+**KRN-OUT-011 — Safe to inline.** Stylesheet text the compiler writes MUST NOT contain `</style` in
+any ASCII case: a page that inlines the stylesheet in a `<style>` element ends the element there, and
+reads the rest as markup (the HTML standard's restrictions on the contents of raw text elements).
+Inside a quoted string or a `url()` it is written `<\/style`, an escaped `/` that leaves the text the
+same to CSS. The escape is the writer's last step, after minifying and after lowering (Lightning CSS
+prints `\/` back as `/`), and covers the whole stylesheet, its definitions included, and each atom's
+rule as `kirana-style analyze` measures it. Anywhere else the escape would change the tokens, so a
+style's value, a custom property, a condition key and a `counterStyle()` descriptor holding `</style`
+there are refused ([08](./08-conditions-and-cascade.md#value-normalization)); text no check reads
+yet (a token's or a theme's value, a keyframe's selector, the `media()`, `supports()` and
+`container()` helpers' text) is escaped like the rest. Any other text, such as `</b>` or `<!--`, is
+written as authored, and a stylesheet holding no `</` costs one search and no copy.
+
 ### Class and variable names
 
 Summary of [10](./10-compiler-architecture.md#hashing-and-names): classes look like `k50-KFHz_D9ur`

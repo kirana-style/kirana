@@ -57,7 +57,13 @@ css({ display: "center" }) // error: invalid-value - a keyword display does not 
 css({ padding: "-4px" }) // error: invalid-value - padding is never negative
 css({ padding: color.accent }) // error: invalid-value - a colour token on a length
 css({ margin: "1px;" }) // error: invalid-value - a stray semicolon
+css({ "--note": "</style>" }) // error: invalid-value - it would end an inlined <style>
 ```
+
+A page that inlines the stylesheet in a `<style>` element ends the element at the
+first `</style`, so no value may end it. Inside a quoted string or a `url()`, the
+stylesheet writes it `<\/style`, the same text to CSS; anywhere else it is an
+error, in a style's value as in a condition key.
 
 A property whose values are a fixed list of keywords warns about a word that is
 not on the list (`display: "flx"`), with the nearest keyword in its help. Where a
