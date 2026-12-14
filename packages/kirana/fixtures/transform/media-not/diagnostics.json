@@ -1,0 +1,16 @@
+[
+  {
+    "code": "KRN1302",
+    "name": "ambiguous-precedence",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 738,
+      "end": 745
+    },
+    "message": "padding: `@media not (hover: hover)` and `@media (hover: none)` have equal precedence and can match together",
+    "help": [
+      "nest one condition inside the other to state which wins"
+    ]
+  }
+]

@@ -124,3 +124,52 @@ fn a_namespace_keeps_its_order() {
         ["0.02", "0.01", "0", "0.11", "0.05", "0.03", "0.04", "0.06", "0.07", "0.08", "0.1", "0.09", "0.12"]
     );
 }
+
+/// Two modules that call `positionTry()` with the same block get one name, and the stylesheet writes
+/// its rule once, each declaration in it once; a different block gets a rule of its own.
+#[test]
+fn one_position_try_block_is_one_rule() {
+    let root = std::env::temp_dir().join(format!(
+        "kirana-names-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()
+    ));
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(root.join("package.json"), "{\"name\":\"app\"}").unwrap();
+    let config = serde_json::json!({ "root": root }).to_string();
+    let project = Project::new(&config, Arc::new(OsFs)).unwrap();
+    let below = "positionTry({ positionArea: \"bottom\", marginTop: \"4px\" })";
+    let first = format!(
+        "{CORE}const below = {below}\nconst above = positionTry({{ positionArea: \"top\" }})\nexport const a = css({{ positionTryFallbacks: `${{below}}, ${{above}}` }})\n"
+    );
+    let second = format!("{CORE}const below = {below}\nexport const b = css({{ positionTryFallbacks: below }})\n");
+    let (a, b) = (root.join("a.ts"), root.join("b.ts"));
+    let results = project.transform_many(&[(a.as_path(), first.as_str()), (b.as_path(), second.as_str())], false);
+    for result in &results {
+        let diagnostics: Vec<_> = result.diagnostics.iter().map(|d| d.message.clone()).collect();
+        assert!(diagnostics.is_empty(), "{diagnostics:?}");
+    }
+    let sheet = project.stylesheet(false);
+    std::fs::remove_dir_all(root).unwrap();
+    let count = |text: &str| sheet.matches(text).count();
+    let rules: Vec<&str> =
+        sheet.lines().filter_map(|line| line.trim().strip_prefix("@position-try ")?.strip_suffix(" {")).collect();
+    assert_eq!(rules.len(), 2, "{sheet}");
+    for rule in &rules {
+        assert_eq!(count(&format!("@position-try {rule} {{")), 1, "{sheet}");
+    }
+    assert_eq!(count("position-area: bottom;"), 1, "{sheet}");
+    assert_eq!(count("margin-top: 4px;"), 1, "{sheet}");
+    assert_eq!(count("position-area: top;"), 1, "{sheet}");
+    // Both styles name the one rule: `a` with the other block's after it, `b` alone.
+    let fallbacks: Vec<&str> = sheet
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("position-try-fallbacks: ")?.strip_suffix(';'))
+        .collect();
+    assert_eq!(fallbacks.len(), 2, "{sheet}");
+    let alone = fallbacks.iter().find(|list| !list.contains(',')).unwrap();
+    let both = fallbacks.iter().find(|list| list.contains(',')).unwrap();
+    assert!(rules.contains(alone), "{sheet}");
+    assert!(both.starts_with(&format!("{alone}, ")), "{sheet}");
+    assert!(rules.contains(&&both[alone.len() + 2..]), "{sheet}");
+}

@@ -617,9 +617,15 @@ fn within_class_rank(condition: &Condition) -> (u8, i64) {
 }
 
 /// Orders queries: non-width features above width queries; larger `min-width` wins; smaller
-/// `max-width` wins. The result is scaled to 1/1000 px.
+/// `max-width` wins. The result is scaled to 1/1000 px. A negated width range ranks as the range it
+/// leaves: `not (width >= 40rem)` is `(width < 40rem)`, a `max-width` query.
 pub fn query_rank(query: &str) -> i64 {
     const WIDTH_BAND: i64 = 1_000_000_000;
+    if let Some(positive) = negated(query).map(|positive| bare(positive, true))
+        && one_range(positive).is_some_and(|range| range.feature == "width" && range.operator != "=")
+    {
+        return -query_rank(positive);
+    }
     let lower = query.to_ascii_lowercase();
     let min = find_width(&lower, &["min-width:", "width>=", "width>"]);
     let max = find_width(&lower, &["max-width:", "width<=", "width<"]);
@@ -745,6 +751,12 @@ fn simple_exclusive(x: &Condition, y: &Condition, declared: Declared<'_>) -> boo
     match (x, y) {
         (Condition::Attribute(left), Condition::Attribute(right)) if attributes_exclusive(left, right) => true,
         (Condition::Media(left), Condition::Media(right)) if ranges_exclusive(left, right) => true,
+        (Condition::Media(left), Condition::Media(right)) if negation_pair(left, right, true) => true,
+        (
+            Condition::Container { name: left_name, query: left },
+            Condition::Container { name: right_name, query: right },
+        ) if left_name == right_name && negation_pair(left, right, false) => true,
+        (Condition::Supports(left), Condition::Supports(right)) if negation_pair(left, right, false) => true,
         (Condition::Pseudo(left), Condition::Pseudo(right)) if matches!((position(left), position(right)), (Some(a), Some(b)) if a.0 == b.0 && a.1 != b.1) => {
             true
         }
@@ -768,6 +780,46 @@ fn ranges_exclusive(left: &str, right: &str) -> bool {
         }
         _ => false,
     }
+}
+
+/// Whether one of two queries of one kind is `not` before the other, so they never match together:
+/// `not (hover: hover)` and `(hover: hover)`, `not (display: grid)` and `(display: grid)`. A
+/// leading `not` negates what follows it whole, as Media Queries 4's `not <media-in-parens>`, a
+/// container query's and an `@supports` condition's do, and as the legacy `not screen and (color)`
+/// does for its whole media query; when what follows is neither, the query is invalid and never
+/// matches. Only the same text is proved, up to [`bare`]: `not ((a) or (b))` against `(a)`, two
+/// negations, and a query list are not.
+fn negation_pair(left: &str, right: &str, media: bool) -> bool {
+    let negates = |negation: &str, other: &str| {
+        negated(negation).is_some_and(|positive| bare(positive, media) == bare(other, media))
+    };
+    negates(left, right) || negates(right, left)
+}
+
+/// What a query that begins with `not` negates, or `None` for one that does not, or that is a list
+/// (`not (a), (b)` negates only its first query).
+fn negated(query: &str) -> Option<&str> {
+    strip_keyword(query, "not ").filter(|rest| !rest.contains(','))
+}
+
+/// A query without what does not change its meaning: a media query's leading `all and`
+/// (`not all and (width >= 40rem)` is the legacy spelling of `not (width >= 40rem)`), and
+/// parentheses around a whole condition (`((a) and (b))` is `(a) and (b)`).
+fn bare(query: &str, media: bool) -> &str {
+    let mut query = if media { strip_keyword(query, "all and ").unwrap_or(query) } else { query };
+    while query.starts_with('(') && find_closing(query.as_bytes(), 0, b'(', b')') == Some(query.len() - 1) {
+        let inner = query[1..query.len() - 1].trim();
+        if !inner.starts_with('(') {
+            break;
+        }
+        query = inner;
+    }
+    query
+}
+
+/// `text` after `keyword`, which CSS reads in any case.
+fn strip_keyword<'a>(text: &'a str, keyword: &str) -> Option<&'a str> {
+    text.get(..keyword.len()).filter(|head| head.eq_ignore_ascii_case(keyword)).map(|_| &text[keyword.len()..])
 }
 
 /// One side of a range: `(width >= 40rem)` is `width`, at least 40, `rem`.

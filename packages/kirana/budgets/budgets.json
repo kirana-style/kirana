@@ -481,6 +481,18 @@
           "brotli": 466
         }
       },
+      "media-not": {
+        "css": {
+          "raw": 1078,
+          "gzip": 412,
+          "brotli": 352
+        },
+        "js": {
+          "raw": 191,
+          "gzip": 174,
+          "brotli": 153
+        }
+      },
       "merge-01-omitted-keeps": {
         "css": {
           "raw": 233,

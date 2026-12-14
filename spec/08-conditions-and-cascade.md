@@ -230,6 +230,9 @@ decided by this global ladder (D-014). Compare in order; the first difference de
 | 5    | **Declaration breadth**                      | The narrower declaration wins: a longhand beats a shorthand atom, `borderWidth` beats `border`; breadth is the number of longhands, adjusted for secondary shorthands (D-045); at an equal breadth a physical longhand beats a logical one, and both beat a shorthand atom (D-042). |
 | 6    | **Deterministic tie-break**                  | Lexicographic order of the normalized condition text. This step never reflects author intent; reaching it emits `ambiguous-precedence` (below).                                                                                                                                     |
 
+A negated width range ranks as the range it leaves at step 4: `not (width >= 40rem)` and
+`not all and (min-width: 40rem)` are `(width < 40rem)`, a `max-width` query.
+
 Pseudo-class table (low → high): structural (`:first-child`, `:last-child`, `:only-child`,
 `:nth-*`, `:empty`) → `:is`/`:where`/`:not`/`:has` → `:link` → `:visited` → `:target` → `:hover` →
 `:focus-within` → `:focus` → `:focus-visible` → `:active` → `:enabled` → `:checked` → `:indeterminate` →
@@ -249,7 +252,12 @@ nesting one condition inside the other. Two entries with the same value are not 
 renders the same. Two condition sets cannot match together when, on the element itself or on the same relation
 anchor, they test one attribute for different values (`[data-size="sm"]` / `[data-size="lg"]`), test a
 selector and its negation (`X` / `:not(X)`), or test different fixed positions counted from the same end
-(`:last-child` / `:nth-last-child(2)`). A pair is resolved, and not reported, when the same style holds an
+(`:last-child` / `:nth-last-child(2)`). Nor can a query and the same query after `not`, in one `@media`,
+`@supports` or `@container` on one container (`@media (hover: hover)` / `@media not (hover: hover)`): a
+leading `not` negates all that follows it, and the legacy `not all and (…)` is `not (…)`. Only that pair is
+proved, up to parentheses around a whole condition; a negation of a larger or another condition
+(`not ((a) or (b))` / `(a)`), two negations and a query list are not. A pair is resolved, and not
+reported, when the same style holds an
 entry whose conditions include both sets: it beats each of them whenever both match, which is exactly what
 nesting one condition inside the other writes. Exclusivity a library guarantees but selectors cannot express
 (`[data-open]` / `[data-closed]`) is not assumed; the project declares it as `conditions.exclusive`
@@ -264,7 +272,7 @@ every library: a condition on it is named by no vocabulary for this rule, whiche
 An entry whose own condition set holds two conditions the compiler knows never match one element
 together (two values of one attribute, a selector and its `:not()`, a `conditions.exclusive` group, keys
 of two `conditions.exclusiveAcross` vocabularies that no vocabulary holds together, two ranges of one media
-feature in one unit that no value meets) is not emitted (D-105).
+feature in one unit that no value meets, a query and its negation) is not emitted (D-105).
 The key that made it unreachable is the `unreachable-entry` info, unless only `exclusiveAcross` keeps
 the pair apart: that is a style written once for several libraries, and it is left out quietly.
 
