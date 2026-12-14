@@ -99,7 +99,7 @@ learned to:
 ## Typed states for more libraries
 
 `@kirana-style/states` turns a headless library's data attributes into typed
-condition keys. 0.4 adds vocabularies for ui-sdk and for Kirana UI Primitives,
+condition keys. 0.4 adds vocabularies for ui-sdk and for Kirana Primitives,
 and follows each of their releases, so a part's states are a type check away
 instead of a string you type by hand. The
 [component states](/docs/styling/states) guide lists every library.
@@ -123,7 +123,7 @@ instead of a string you type by hand. The
   `kirana-style ui` on Svelte, Solid and Angular with `ui build` and `ui mcp`.
 - **0.4.1, 9 November:** apps from a registry's template, components in a
   monorepo, and `ui init` setting up React Router, Nuxt and SvelteKit.
-- **0.4.2, 20 November:** Solid 2, the ui-sdk and Kirana UI Primitives
+- **0.4.2, 20 November:** Solid 2, the ui-sdk and Kirana Primitives
   vocabularies, and fixes for what the first projects on 0.4 ran into.
 
 Every change, with its pull request, is in [the changelog](/changelog).

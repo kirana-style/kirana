@@ -55,7 +55,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Introduction",
     "section": "start",
     "heading": "The family",
-    "text": "Kirana UI is shadcn/ui's design system on your framework and your headless library, every style compiled by Kirana and installed with . Kirana UI Primitives are headless parts that are the same on every framework, checked state by state: a library of their own, not built on Kirana, which Kirana UI uses as one of its bases and whose states types."
+    "text": "Kirana UI is shadcn/ui's design system on your framework and your headless library, every style compiled by Kirana and installed with . Kirana Primitives are headless parts that are the same on every framework, checked state by state: a library of their own, not built on Kirana, which Kirana UI uses as one of its bases and whose states types."
   },
   {
     "id": "/docs#what-it-is-not",
@@ -984,7 +984,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Component states",
     "section": "composition",
     "heading": "One look for several libraries",
-    "text": "A design system that writes each component once for several libraries spreads every library's key for a state: Base UI's and React Aria's for a popup's first frame. A component is built on one library, so those keys never meet on an element, but nothing in the selectors says so, and each pair is reported. gives the compiler each library's exclusive states and one vocabulary per library; two keys that no single library sets are then exclusive: It returns , every vocabulary's groups once, and , which from the same package also gives on its own. Keys that both libraries set, such as , still meet as they would on any element, so a vocabulary that shares another's attribute names, as Kirana UI Primitives shares Base UI's, can stand beside it. A library that publishes its states in this shape works as a vocabulary too: is one."
+    "text": "A design system that writes each component once for several libraries spreads every library's key for a state: Base UI's and React Aria's for a popup's first frame. A component is built on one library, so those keys never meet on an element, but nothing in the selectors says so, and each pair is reported. gives the compiler each library's exclusive states and one vocabulary per library; two keys that no single library sets are then exclusive: It returns , every vocabulary's groups once, and , which from the same package also gives on its own. Keys that both libraries set, such as , still meet as they would on any element, so a vocabulary that shares another's attribute names, as Kirana Primitives shares Base UI's, can stand beside it. A library that publishes its states in this shape works as a vocabulary too: is one."
   },
   {
     "id": "/docs/styling/states#other-libraries-and-your-own-components",
@@ -6005,7 +6005,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Roadmap",
     "section": "project",
     "heading": "Beyond the compiler",
-    "text": "Products built on Kirana, each released on its own. Kirana UI and Kirana UI Primitives are there to use with the compiler; the rest are planned, with no dates for the same reason."
+    "text": "Products built on Kirana, each released on its own. Kirana UI and Kirana Primitives are there to use with the compiler; the rest are planned, with no dates for the same reason."
   },
   {
     "id": "/docs/project/roadmap#the-gates",
@@ -6351,7 +6351,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Agent skills",
     "section": "project",
     "heading": "The family's skills",
-    "text": "Kirana UI, Kirana UI Primitives and the agent bridge have skills of their own, installed from their repository: . The skill names them, and when a project needs each."
+    "text": "Kirana UI, Kirana Primitives and the agent bridge have skills of their own, installed from their repository: . The skill names them, and when a project needs each."
   },
   {
     "id": "/docs/project/agent-skills#with-llms-txt",

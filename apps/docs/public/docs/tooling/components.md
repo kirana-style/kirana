@@ -123,7 +123,7 @@ to `ui.base` when its index names one, and says so. Your project keeps that base
 when the registry changes its default later.
 
 A registry can say that a base runs on one major of its framework only, as
-Solid on ui-sdk or on Kirana UI Primitives needs Solid 2. Then `init` refuses, before it writes anything:
+Solid on ui-sdk or on Kirana Primitives needs Solid 2. Then `init` refuses, before it writes anything:
 
 - a template on another runtime than the base you get from `--preset`, `--base`
   or the registry's default, and names the registry's template that fits:

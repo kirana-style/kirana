@@ -93,16 +93,16 @@ there. CI regenerates them and checks every name against the library's exports.
 
 <!-- consistency: subset -->
 
-| Import                               | Library                                                                            | Generated from                                                                                     |
-| ------------------------------------ | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `@kirana-style/states/base-ui`       | Base UI                                                                            | each part's `*DataAttributes` declarations, and the open state its mapping writes                  |
-| `@kirana-style/states/ark-ui`        | Ark UI, on React, Vue, Solid and Svelte                                            | `@zag-js/docs`, the reference of the Zag machines Ark UI runs on, and their code                   |
-| `@kirana-style/states/react-aria`    | React Aria Components                                                              | each component's render props, by their `@selector`                                                |
-| `@kirana-style/states/reka-ui`       | Reka UI, for Vue                                                                   | each part's template and the objects it binds, as shipped                                          |
-| `@kirana-style/states/bits-ui`       | Bits UI, for Svelte                                                                | the state classes of each part and of what it renders, by the types of their `props`               |
-| `@kirana-style/states/ng-primitives` | Angular Primitives                                                                 | each part's data and host bindings, its interactions, what it composes, and what its portal writes |
-| `@kirana-style/states/ui-sdk`        | ui-sdk, on React, Vue, Svelte, Solid and as web components                         | each slot's `attrs`, what its `bind` writes, and the helpers both reach                            |
-| `@kirana-style/states/kirana-ui`     | Kirana UI Primitives, on React, Vue, Svelte, Solid, Angular and as custom elements | the vocabulary the library publishes as data, `@kirana-ui/vocabulary`                              |
+| Import                               | Library                                                                         | Generated from                                                                                     |
+| ------------------------------------ | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `@kirana-style/states/base-ui`       | Base UI                                                                         | each part's `*DataAttributes` declarations, and the open state its mapping writes                  |
+| `@kirana-style/states/ark-ui`        | Ark UI, on React, Vue, Solid and Svelte                                         | `@zag-js/docs`, the reference of the Zag machines Ark UI runs on, and their code                   |
+| `@kirana-style/states/react-aria`    | React Aria Components                                                           | each component's render props, by their `@selector`                                                |
+| `@kirana-style/states/reka-ui`       | Reka UI, for Vue                                                                | each part's template and the objects it binds, as shipped                                          |
+| `@kirana-style/states/bits-ui`       | Bits UI, for Svelte                                                             | the state classes of each part and of what it renders, by the types of their `props`               |
+| `@kirana-style/states/ng-primitives` | Angular Primitives                                                              | each part's data and host bindings, its interactions, what it composes, and what its portal writes |
+| `@kirana-style/states/ui-sdk`        | ui-sdk, on React, Vue, Svelte, Solid and as web components                      | each slot's `attrs`, what its `bind` writes, and the helpers both reach                            |
+| `@kirana-style/states/kirana-ui`     | Kirana Primitives, on React, Vue, Svelte, Solid, Angular and as custom elements | the vocabulary the library publishes as data, `@kirana-ui/vocabulary`                              |
 
 They differ where the libraries do:
 
@@ -136,7 +136,7 @@ They differ where the libraries do:
 - **An element ui-sdk creates** and names with a `data-slot` of its own is a
   part too, with what its code writes on it: each token's host in a token
   input, `TokenInput.Host.selected`.
-- **Kirana UI Primitives** publishes its vocabulary as data, generated from the
+- **Kirana Primitives** publishes its vocabulary as data, generated from the
   part definitions its core runs on, the same on every framework and on its
   custom elements, so `@kirana-style/states/kirana-ui` is a copy of it, its
   exclusive groups included (a value's name camelCased as in every vocabulary
@@ -273,7 +273,7 @@ It returns `exclusive`, every vocabulary's groups once, and `exclusiveAcross`,
 which `exclusiveAcross()` from the same package also gives on its own.
 
 Keys that both libraries set, such as `[data-disabled]`, still meet as they would
-on any element, so a vocabulary that shares another's attribute names, as Kirana UI
+on any element, so a vocabulary that shares another's attribute names, as Kirana
 Primitives shares Base UI's, can stand beside it. A library that publishes its
 states in this shape works as a vocabulary too: `@kirana-ui/vocabulary/keys` is
 one.

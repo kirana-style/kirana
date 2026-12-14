@@ -406,7 +406,7 @@ function EcosystemPage() {
         number="06"
         label="The family"
         title="Kirana UI, its primitives, and a playground"
-        lede="Kirana UI is built with Kirana. Kirana UI Primitives stand beside it, a headless library of their own that Kirana UI uses as one of its bases. The playground compiles a project in your browser."
+        lede="Kirana UI is built with Kirana. Kirana Primitives stand beside it, a headless library of their own that Kirana UI uses as one of its bases. The playground compiles a project in your browser."
       >
         <div sx={styles.family}>
           <FamilyCards />

@@ -53,7 +53,7 @@ relation reads). A media or container query is read in one form, so `(min-width:
 them to hand-typed attributes for Base UI parts, and likewise `@kirana-style/states/ark-ui`
 (`Switch.Root.state.checked`), `/react-aria` (`Button.focusVisible`), `/reka-ui` and `/bits-ui`
 (`Switch.Root.state.checked`), `/ng-primitives` (`Switch.Root.checked`), `/ui-sdk` (`Popover.Content.open`)
-and `/kirana-ui` (Kirana UI Primitives, Base UI's names). Each exports `exclusive` for
+and `/kirana-ui` (Kirana Primitives, Base UI's names). Each exports `exclusive` for
 `conditions: { exclusive }` in `kirana.config`, so `checked` and `unchecked` on one property are not
 `ambiguous-precedence`; `conditionsOf(baseUi, kiranaUi)` from `@kirana-style/states` gives both
 `exclusive` and `exclusiveAcross` for several libraries. Nesting two conditions means both must match, and
@@ -180,20 +180,20 @@ counterStyle(descriptors): CounterStyle          // an @counter-style rule's nam
 `ConditionalValue<V>`, `Condition`, `SelectTarget`, `Token`, `Keyframes`, `PositionTry`,
 `Fallbacks<V>`, `ViewTransition`, `CounterStyle`.
 
-| Import                                                   | Gives                                                       |
-| -------------------------------------------------------- | ----------------------------------------------------------- |
-| `@kirana-style/core`                                     | the API above                                               |
-| `@kirana-style/core/config`                              | `defineConfig` for `kirana.config.ts`                       |
-| `@kirana-style/core/react`                               | the `sx` prop's types                                       |
-| `@kirana-style/core/preact`, `/solid`, `/qwik`, `/remix` | the `sx` prop's JSX types in that framework                 |
-| `@kirana-style/core/vue`, `/svelte`, `/astro`            | the `sx` prop's template types; in Vue, `useSx()` too       |
-| `@kirana-style/core/class-map`                           | `classMap()`, the class map server templates read           |
-| `@kirana-style/core/stylesheet.css`                      | the stylesheet entry, imported once by the app              |
-| `@kirana-style/states/base-ui`                           | Base UI parts' states as condition keys                     |
-| `@kirana-style/states/ark-ui`                            | Ark UI (Zag) parts' states as condition keys                |
-| `@kirana-style/states/react-aria`                        | React Aria components' states as condition keys             |
-| `@kirana-style/states/reka-ui`                           | Reka UI (Vue) parts' states as condition keys               |
-| `@kirana-style/states/bits-ui`                           | Bits UI (Svelte) parts' states as condition keys            |
-| `@kirana-style/states/ng-primitives`                     | Angular Primitives' states as condition keys                |
-| `@kirana-style/states/ui-sdk`                            | ui-sdk parts' states as condition keys                      |
-| `@kirana-style/states/kirana-ui`                         | Kirana UI Primitives' states, from its published vocabulary |
+| Import                                                   | Gives                                                    |
+| -------------------------------------------------------- | -------------------------------------------------------- |
+| `@kirana-style/core`                                     | the API above                                            |
+| `@kirana-style/core/config`                              | `defineConfig` for `kirana.config.ts`                    |
+| `@kirana-style/core/react`                               | the `sx` prop's types                                    |
+| `@kirana-style/core/preact`, `/solid`, `/qwik`, `/remix` | the `sx` prop's JSX types in that framework              |
+| `@kirana-style/core/vue`, `/svelte`, `/astro`            | the `sx` prop's template types; in Vue, `useSx()` too    |
+| `@kirana-style/core/class-map`                           | `classMap()`, the class map server templates read        |
+| `@kirana-style/core/stylesheet.css`                      | the stylesheet entry, imported once by the app           |
+| `@kirana-style/states/base-ui`                           | Base UI parts' states as condition keys                  |
+| `@kirana-style/states/ark-ui`                            | Ark UI (Zag) parts' states as condition keys             |
+| `@kirana-style/states/react-aria`                        | React Aria components' states as condition keys          |
+| `@kirana-style/states/reka-ui`                           | Reka UI (Vue) parts' states as condition keys            |
+| `@kirana-style/states/bits-ui`                           | Bits UI (Svelte) parts' states as condition keys         |
+| `@kirana-style/states/ng-primitives`                     | Angular Primitives' states as condition keys             |
+| `@kirana-style/states/ui-sdk`                            | ui-sdk parts' states as condition keys                   |
+| `@kirana-style/states/kirana-ui`                         | Kirana Primitives' states, from its published vocabulary |

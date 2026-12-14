@@ -36,7 +36,7 @@ change the API. Pages state what is built and what is planned.
 - [The compiler](https://site.kirana-style.workers.dev/compiler): the build-time pipeline, and what reaches the browser
 - [In your editor](https://site.kirana-style.workers.dev/editor): what the language server shows on every element, and where it runs
 - [Kirana UI](https://site.kirana-style.workers.dev/ui): shadcn/ui's design system, on your framework and your headless library, installed with `kirana-style ui add` ([its site](https://ui.kirana-style.workers.dev))
-- [Kirana UI Primitives](https://ui.kirana-style.workers.dev/docs/primitives): headless parts that are the same on every framework, checked state by state; a library of their own, which Kirana UI uses as one of its bases
+- [Kirana Primitives](https://ui.kirana-style.workers.dev/docs/primitives): headless parts that are the same on every framework, checked state by state; a library of their own, which Kirana UI uses as one of its bases
 - [Migrate](https://site.kirana-style.workers.dev/migrate): codemods for Tailwind, StyleX, CSS Modules and styled-components or Emotion; the Tailwind one measured on a whole codebase
 - [Compare](https://site.kirana-style.workers.dev/compare): runtime CSS-in-JS, StyleX, Panda CSS and Tailwind, with sources
 - [Ecosystem](https://site.kirana-style.workers.dev/ecosystem): every package, bundler, framework and tool, with status

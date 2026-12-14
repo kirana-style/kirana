@@ -1,5 +1,5 @@
 /**
- * Kirana's family on this site: Kirana UI (built with Kirana) and Kirana UI Primitives (a headless
+ * Kirana's family on this site: Kirana UI (built with Kirana) and Kirana Primitives (a headless
  * library of its own beside it), each with its own line and where it lives. The homepage's
  * components chapter and `/ecosystem` show it.
  */
@@ -54,7 +54,7 @@ function PrimitivesArt() {
 
 /**
  * The family beside the compiler, each product with its own line and where it lives: Kirana UI,
- * which is built with Kirana, and Kirana UI Primitives, a headless library of its own beside it,
+ * which is built with Kirana, and Kirana Primitives, a headless library of its own beside it,
  * which Kirana UI uses as one of its bases.
  */
 export function FamilyCards() {
@@ -78,7 +78,7 @@ export function FamilyCards() {
         tone={ui}
         way="orchid"
         art={<PrimitivesArt />}
-        title="Kirana UI Primitives"
+        title="Kirana Primitives"
         note="headless"
         href={UI_PAGES.primitives}
         text="Headless parts that are the same on every framework, checked state by state. A library of their own, not built on Kirana: style them with Kirana, CSS Modules or Tailwind. Kirana UI uses them as one of its bases, and @kirana-style/states types their states."

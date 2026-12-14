@@ -88,7 +88,7 @@ describe("conditionsOf", () => {
       baseUi,
       kiranaUi
     )
-    // Base UI and Kirana UI Primitives both declare open and closed: one group.
+    // Base UI and Kirana Primitives both declare open and closed: one group.
     expect(
       exclusive.filter(
         (group) => group.join(" ") === "[data-open] [data-closed]"
