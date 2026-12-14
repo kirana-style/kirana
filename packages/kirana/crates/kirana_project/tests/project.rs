@@ -224,7 +224,7 @@ const BARREL: &[(&str, &str)] = &[
 ];
 
 /// A namespace import holds what `export *` brings, as ECMAScript links a module, and each of its
-/// members is what a named import of that name is.
+/// members is what a named import of that name is, reported alike when two stars make it ambiguous.
 #[test]
 fn a_namespace_member_is_what_a_named_import_of_it_is() {
     let (root, project) = temp_project(BARREL);
@@ -253,7 +253,10 @@ fn a_namespace_member_is_what_a_named_import_of_it_is() {
             compile(format!("{css}import * as t from \"./t\"\nexport const s = css({{ width: t.{member} }})\n"));
         let named = compile(format!("{css}import {import} from \"./t\"\nexport const s = css({{ width: {read} }})\n"));
         assert_eq!(namespace, named, "{member}");
-        assert!(namespace.0.is_empty(), "{member}: {:?}", namespace.0);
+        // Undefined because two stars bring it with different values: reported, as the import and
+        // as the read of the namespace.
+        let reported: &[Code] = if member == "clash" { &[Code::AmbiguousExport] } else { &[] };
+        assert_eq!(namespace.0, reported, "{member}");
         match width {
             Some(width) => assert!(namespace.1.contains(&format!("width: {width}")), "{member}: {}", namespace.1),
             None => assert!(!namespace.1.contains("width"), "{member}: {}", namespace.1),

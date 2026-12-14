@@ -35,6 +35,8 @@ const FIXES: Record<string, string> = {
     "An import a style depends on did not resolve, so its value is treated as runtime. Check the specifier and `tsconfig` paths; when the message says the tsconfig was not read, fix what it extends.",
   "import-cycle":
     "A value a style reads comes through an import cycle (`a.ts → b.ts → a.ts`): the module that closes it reads the other before it is evaluated, so the value is treated as runtime. Move what both need into a module neither imports back. `import type` never makes a cycle.",
+  "ambiguous-export":
+    'A name a style reads is `undefined` because two `export *` re-exports of its module bring it with different values, so the module exports neither and the entry writes nothing. Re-export the one meant by name in the barrel (`export { accent } from "./warm"`), which wins over both stars.',
   "unknown-property":
     "Not a CSS property (a typo such as `colour`, or a Tailwind class name used as a key). Use the camelCase CSS property name.",
   "invalid-value":

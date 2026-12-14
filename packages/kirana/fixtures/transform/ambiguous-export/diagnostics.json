@@ -1,0 +1,72 @@
+[
+  {
+    "code": "KRN1105",
+    "name": "ambiguous-export",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 130,
+      "end": 136
+    },
+    "message": "`accent` is undefined: palette/index.ts re-exports it with `export *` from both palette/warm.ts and palette/cool.ts, which export different values, so it exports neither",
+    "help": [
+      "re-export the one meant by name in palette/index.ts: `export { accent } from \"./warm\"` or `from \"./cool\"`"
+    ]
+  },
+  {
+    "code": "KRN1105",
+    "name": "ambiguous-export",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 145,
+      "end": 148
+    },
+    "message": "`ink` is undefined: palette/index.ts re-exports it with `export *` from both palette/cool.ts and shared/brand.ts, which export different values, so it exports neither",
+    "help": [
+      "re-export the one meant by name in palette/index.ts: `export { ink } from \"./cool\"` or `from \"../shared/brand\"`"
+    ]
+  },
+  {
+    "code": "KRN1105",
+    "name": "ambiguous-export",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 637,
+      "end": 651
+    },
+    "message": "`accent` is undefined: palette/index.ts re-exports it with `export *` from both palette/warm.ts and palette/cool.ts, which export different values, so it exports neither",
+    "help": [
+      "re-export the one meant by name in palette/index.ts: `export { accent } from \"./warm\"` or `from \"./cool\"`"
+    ]
+  },
+  {
+    "code": "KRN1105",
+    "name": "ambiguous-export",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 672,
+      "end": 689
+    },
+    "message": "`accent` is undefined: palette/index.ts re-exports it with `export *` from both palette/warm.ts and palette/cool.ts, which export different values, so it exports neither",
+    "help": [
+      "re-export the one meant by name in palette/index.ts: `export { accent } from \"./warm\"` or `from \"./cool\"`"
+    ]
+  },
+  {
+    "code": "KRN1105",
+    "name": "ambiguous-export",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 707,
+      "end": 722
+    },
+    "message": "`accent` is undefined: palette/index.ts re-exports it with `export *` from both palette/warm.ts and palette/cool.ts, which export different values, so it exports neither",
+    "help": [
+      "re-export the one meant by name in palette/index.ts: `export { accent } from \"./warm\"` or `from \"./cool\"`"
+    ]
+  }
+]

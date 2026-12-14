@@ -1,0 +1,6 @@
+export const accent = "teal"
+export const muted = "gray"
+export const unread = "azure"
+export const quiet = "lavender"
+export const shade = "slateblue"
+export const ink = "black"

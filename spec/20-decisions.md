@@ -137,6 +137,13 @@ reopened by a named experiment).
   explicitly removes it.
 - **Rationale:** The natural spelling does the natural thing; the destructive operation must be
   written on purpose.
+- **Amended (2026-12-13):** an entry whose value is `undefined` is skipped wherever it is written,
+  as an omitted one is (KRN-API-008), and silently, since leaving a value out is the author's choice.
+  A name that is `undefined` only because two `export *` re-exports of its module bring it with
+  different values (ECMAScript leaves such a name out) is skipped the same way, but the author wrote a
+  value there: `ambiguous-export` (a warning) reports it where a style reads it, naming both modules.
+  A key an object read does not have is not reported: reading a table by a key it may lack is how
+  lookups over per-library tables and fallbacks behind `??` are written.
 - **Elaborated in:** [08-conditions-and-cascade](./08-conditions-and-cascade.md).
 
 ### D-014 — One global precedence ladder

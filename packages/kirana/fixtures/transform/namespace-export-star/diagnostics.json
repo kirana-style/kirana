@@ -1,1 +1,30 @@
-[]
+[
+  {
+    "code": "KRN1105",
+    "name": "ambiguous-export",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 90,
+      "end": 95
+    },
+    "message": "`clash` is undefined: tokens/index.ts re-exports it with `export *` from both tokens/a.ts and tokens/b.ts, which export different values, so it exports neither",
+    "help": [
+      "re-export the one meant by name in tokens/index.ts: `export { clash } from \"./a\"` or `from \"./b\"`"
+    ]
+  },
+  {
+    "code": "KRN1105",
+    "name": "ambiguous-export",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 463,
+      "end": 470
+    },
+    "message": "`clash` is undefined: tokens/index.ts re-exports it with `export *` from both tokens/a.ts and tokens/b.ts, which export different values, so it exports neither",
+    "help": [
+      "re-export the one meant by name in tokens/index.ts: `export { clash } from \"./a\"` or `from \"./b\"`"
+    ]
+  }
+]

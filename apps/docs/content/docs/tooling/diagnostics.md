@@ -141,6 +141,24 @@ value compiles as a runtime value. Move what both modules need into a module of
 its own that neither imports back. A type-only import (`import type`,
 `import { type … }`) holds no value and never makes a cycle.
 
+**`ambiguous-export`**: a name a style reads is `undefined` because two
+`export *` re-exports of its module bring it with different values. JavaScript
+leaves such a name out of the module, so a named import of it and the member of
+a namespace import are both undefined, and the entry that reads it writes
+nothing. It is reported where the name is imported, or where the namespace is
+read, and the message names both modules. Re-export the one you mean by name in
+the barrel, which wins over both stars:
+
+```ts
+// palette/index.ts
+export * from "./warm"
+export * from "./cool"
+export { accent } from "./warm"
+```
+
+Two stars that reach the same binding, or bring equal values, are one value and
+are not reported; neither is a name no style reads, nor a type.
+
 ## Reading one
 
 ```console

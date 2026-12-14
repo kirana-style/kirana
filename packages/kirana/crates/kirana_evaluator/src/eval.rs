@@ -219,7 +219,7 @@ pub struct Evaluator<'p, 'a, 'c> {
 }
 
 /// A report a quiet evaluation holds back: `unresolved-import` or `import-cycle`, with the name
-/// read, the import or the chain, and where.
+/// read, the import or the chain, and where; `ambiguous-export`, with its message and help.
 #[derive(Clone)]
 struct Held {
     code: Code,
@@ -387,6 +387,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
         for report in held {
             match report.code {
                 Code::ImportCycle => self.report_cycle(&report.name, &report.detail, report.span),
+                Code::AmbiguousExport => self.report_ambiguity(&report.name, &report.detail, report.span),
                 _ => self.report_unresolved(&report.name, &report.detail, report.span),
             }
         }
@@ -716,7 +717,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             }
             Expression::StaticMemberExpression(member) => {
                 let object = self.eval(&member.object);
-                self.member(&object, member.property.name.as_str(), span)
+                self.member_of(&member.object, &object, member.property.name.as_str(), span)
             }
             Expression::ComputedMemberExpression(member) => {
                 let object = self.eval(&member.object);
@@ -725,7 +726,9 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                     return found;
                 }
                 match ops::to_string(&property) {
-                    Some(key) if !matches!(object, Value::Token(_)) => self.member(&object, &key, span),
+                    Some(key) if !matches!(object, Value::Token(_)) => {
+                        self.member_of(&member.object, &object, &key, span)
+                    }
                     _ => open(),
                 }
             }
@@ -754,7 +757,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                 if matches!(object, Value::Undefined | Value::Null) {
                     return Value::Undefined;
                 }
-                self.member(&object, member.property.name.as_str(), span)
+                self.member_of(&member.object, &object, member.property.name.as_str(), span)
             }
             _ => Value::Dynamic(Arc::new(Dynamic::Open(span))),
         }
@@ -953,6 +956,31 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
         }
     }
 
+    /// Reports a name read from the module `specifier` names that is `undefined` because two of its
+    /// `export *` sources bring it with different values: ECMAScript leaves such a name out, but the
+    /// author wrote it meaning one of them, and the entry that reads it is dropped.
+    fn report_ambiguous(&self, specifier: &str, name: &str, span: (u32, u32)) {
+        let Some(ambiguous) = self.host.ambiguous(self.ctx.path, specifier, name) else { return };
+        let ([first, second], [one, other]) = (&ambiguous.sources, &ambiguous.specifiers);
+        let message = format!(
+            "`{name}` is undefined: {} re-exports it with `export *` from both {first} and {second}, which export \
+             different values, so it exports neither",
+            ambiguous.module
+        );
+        let help = format!(
+            "re-export the one meant by name in {}: `export {{ {name} }} from \"{one}\"` or `from \"{other}\"`",
+            ambiguous.module
+        );
+        self.report_ambiguity(&message, &help, span);
+    }
+
+    /// Reports an `ambiguous-export`, or holds it back in a quiet evaluation.
+    fn report_ambiguity(&self, message: &str, help: &str, span: (u32, u32)) {
+        if !self.hold(Code::AmbiguousExport, message, help, span) {
+            self.report(Code::AmbiguousExport, span, message, Some(help));
+        }
+    }
+
     /// The value a module-scope or local binding holds, or unknown.
     pub(crate) fn symbol_value(&self, symbol: SymbolId) -> Value {
         let slot = self.symbols.borrow().get(&symbol).cloned();
@@ -1083,7 +1111,42 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                 ImportName::Default => Value::unknown("@kirana-style/core has no default export"),
             };
         }
-        self.host.import(self.ctx.path, source, &name)
+        let value = self.host.import(self.ctx.path, source, &name);
+        if let ImportName::Named(name) = &name
+            && value == Value::Undefined
+        {
+            self.report_ambiguous(source, name, sp(self.parsed.semantic.nodes().kind(declaration).span()));
+        }
+        value
+    }
+
+    /// [`Evaluator::member`] of `object`, the value of `expression`. A namespace import has no member
+    /// for a name two `export *` sources of its module bring with different values: reported.
+    fn member_of(&self, expression: &Expression<'a>, object: &Value, key: &str, span: (u32, u32)) -> Value {
+        let value = self.member(object, key, span);
+        if value == Value::Undefined
+            && let Some(specifier) = self.namespace_import(expression)
+        {
+            self.report_ambiguous(specifier, key, span);
+        }
+        value
+    }
+
+    /// The specifier of the module `expression` names, when it is a namespace import's binding
+    /// (`import * as ns`). `@kirana-style/core`'s is the evaluator's own: no module holds it.
+    fn namespace_import(&self, expression: &Expression<'a>) -> Option<&'a str> {
+        let Expression::Identifier(identifier) = expression.without_parentheses() else { return None };
+        let semantic = &self.parsed.semantic;
+        let namespace = self.symbol_of(identifier).is_some_and(|symbol| {
+            matches!(
+                semantic.nodes().kind(semantic.scoping().symbol_declaration(symbol)),
+                AstKind::ImportNamespaceSpecifier(_)
+            )
+        });
+        if !namespace {
+            return None;
+        }
+        self.import_source(identifier).filter(|source| *source != "@kirana-style/core")
     }
 
     fn member(&self, object: &Value, key: &str, span: (u32, u32)) -> Value {
