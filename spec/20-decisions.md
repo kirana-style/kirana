@@ -2842,7 +2842,8 @@ Decisions adopted while building M0 and M1.
   class names carrying a five-character hash of its name in place of a table index (D-037), which
   cannot meet a table code. Each name must be a kebab-case property name that is not custom,
   vendor-prefixed, listed twice or known to the table; any other is `invalid-config`. The list is the
-  project's own: it is set around each module the project evaluates and nowhere else, so another
+  project's own: it is set around each module the project evaluates and each file the StyleX,
+  styled-components and CSS Modules codemods convert, and nowhere else, so another
   project compiled in the same process does not know the property, and an expansion or write plan of a
   listed property is never kept past the compile. `@kirana-style/core` exports an empty
   `ExtraProperties` interface the project augments with each listed property's values, which style
@@ -2861,8 +2862,6 @@ Decisions adopted while building M0 and M1.
   structure, and the editor completes only the CSS-wide keywords for them and links no MDN page. When
   a `mdn-data` upgrade names the property, the configuration rejects the entry, and its class names
   change from the hashed name to the table index, as every class name may at a data bump (D-037).
-  The CSS Modules codemod converts a module's CSS before it reads the configuration, and does not yet
-  know listed properties.
 - **Elaborated in:** [06-authoring-api](./06-authoring-api.md#css--styles),
   [11-integrations](./11-integrations.md#configuration).
 

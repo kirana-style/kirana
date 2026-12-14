@@ -112,7 +112,7 @@ export default defineConfig({
 
 `extraProperties` (default `[]`) lists CSS properties the property table (`mdn-data`) does not know,
 in kebab case (D-135). A listed property MUST be known wherever a property name is checked: a style key
-(camel or kebab case), a `@supports` condition, and the StyleX and styled-components codemods. It is a longhand that no shorthand covers,
+(camel or kebab case), a `@supports` condition, and the `kirana-style migrate` codemods. It is a longhand that no shorthand covers,
 its value is checked structurally but not against a grammar, and its class names hash its name, as a
 vendor-prefixed property's do. A name that is not a kebab-case property name, a custom or
 vendor-prefixed property, a duplicate, or a property the table knows MUST be `invalid-config`, so the

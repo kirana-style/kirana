@@ -523,7 +523,9 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
             for file in files.into_iter().filter(|file| kirana_migrate::css_modules::is_module(file)) {
                 let source = fs::read_to_string(&file).unwrap_or_default();
                 let typescript = file.ancestors().any(|directory| directory.join("tsconfig.json").is_file());
-                let (migration, module) = kirana_migrate::css_modules::convert(&file, &source, typescript);
+                let environment = kirana_migrate::environment::ProjectEnvironment { project: &project, file: &file };
+                let (migration, module) =
+                    kirana_migrate::css_modules::convert(&file, &source, typescript, &environment);
                 modules.insert(file.clone(), module);
                 converted.insert(file, migration);
             }

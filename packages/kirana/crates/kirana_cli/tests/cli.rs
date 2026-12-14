@@ -483,6 +483,32 @@ fn migrates_css_modules() {
     fs::remove_dir_all(root).unwrap();
 }
 
+/// `kirana-style migrate css-modules` takes a property the configuration lists as the compiler does
+/// (D-135): converted, with no report line. Unlisted, it is reported and left in a comment.
+#[test]
+fn migrate_css_modules_reads_the_listed_properties() {
+    let css = b".card { display: grid; wrap-inside: avoid; }\n";
+    let script =
+        b"import styles from \"./card.module.css\"\nexport const Card = () => <div className={styles.card} />\n";
+    let root = temp(&[("tsconfig.json", b"{}"), ("src/card.module.css", css), ("src/card.tsx", script)]);
+    let src = root.join("src").to_string_lossy().into_owned();
+    let unknown = "`wrap-inside: avoid;` is not a property Kirana knows";
+
+    let listed = serde_json::json!({ "root": root.to_string_lossy(), "extraProperties": ["wrap-inside"] }).to_string();
+    let (code, output) = run(&["--config-json", &listed, "migrate", "css-modules", &src]);
+    assert_eq!(code, 0, "{output}");
+    assert!(output.contains("\n+  display: \"grid\",\n+  wrapInside: \"avoid\",\n+})"), "{output}");
+    assert!(output.contains("2 file(s), 2 to rewrite, 0 report item(s)"), "{output}");
+    assert!(!output.contains(unknown), "{output}");
+
+    let plain = serde_json::json!({ "root": root.to_string_lossy() }).to_string();
+    let (code, output) = run(&["--config-json", &plain, "migrate", "css-modules", &src]);
+    assert_eq!(code, 0, "{output}");
+    assert!(output.contains("\n+  /* not migrated: wrap-inside: avoid; */\n"), "{output}");
+    assert!(output.contains(&format!("1 report item(s)\n  src/card.module.css:1:24: {unknown}")), "{output}");
+    fs::remove_dir_all(root).unwrap();
+}
+
 /// `kirana-style migrate styled-components` (and its other name, `emotion`): a styled component in a
 /// `.ts` file becomes a component, and the file `.tsx`.
 #[test]
