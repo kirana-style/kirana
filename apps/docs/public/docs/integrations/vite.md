@@ -119,7 +119,10 @@ import kiranaCss from "@kirana-style/core/stylesheet.css?url"
   fetches itself again ([Vitest](#vitest) below). Editing, creating or deleting
   `kirana.config.*` restarts the dev server, which compiles every module with
   the new configuration
-  ([when the configuration changes](/docs/config/file#when-it-changes)).
+  ([when the configuration changes](/docs/config/file#when-it-changes)). With
+  CSS source maps on (`dev: { sourcemap: { css: true } }`), the stylesheet
+  carries its map, and devtools name the property key behind each rule
+  ([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
 - **In a build** it replaces the placeholder rule with the real stylesheet and
   renames the asset to a content hash. One plugin serves every environment, and
   the stylesheet holds what has compiled when its build writes it. A framework

@@ -12,6 +12,7 @@ mod inspect;
 mod path;
 mod registry;
 mod resolve;
+mod source_map;
 mod trace;
 
 use std::path::{Path, PathBuf};
@@ -38,6 +39,7 @@ pub use export::{
 pub use files::{SCRIPT_EXTENSIONS, Tree, absolute, collect_sources, plain_path};
 pub use inspect::{Origin, RelationInfo, Site, SiteAtom, TokenInfo, split_light_dark};
 pub use registry::ModuleRecord;
+pub use source_map::MapOptions;
 pub use trace::{RecipePart, TraceAnswer, TraceLine, TraceQuery};
 
 /// The result of transforming one module.

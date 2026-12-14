@@ -1,9 +1,10 @@
 /**
- * `kirana-style dev [paths] [--out <file>] [--minify]` (KRN-DX-008): watch mode for projects without
- * a bundler (plain HTML, web components, server templates). It compiles every script under `paths`
- * and, on each change, the file and the modules that read a value from it (KRN-INT-009), rewriting
- * the stylesheet, and with `classes` the class map (D-069), only when it changed. Like `kirana-style
- * build`, it writes styles only; the scripts are left to the project's own toolchain.
+ * `kirana-style dev [paths] [--out <file>] [--minify] [--source-map]` (KRN-DX-008): watch mode for
+ * projects without a bundler (plain HTML, web components, server templates). It compiles every
+ * script under `paths` and, on each change, the file and the modules that read a value from it
+ * (KRN-INT-009), rewriting the stylesheet, its source map with `--source-map` (KRN-OUT-012), and with
+ * `classes` the class map (D-069), only when it changed. Like `kirana-style build`, it writes styles
+ * only; the scripts are left to the project's own toolchain.
  */
 import {
   existsSync,
@@ -68,6 +69,7 @@ export async function runDev(
   const paths: string[] = []
   let out = "kirana.css"
   let minify = false
+  let sourceMap = false
   for (let index = 0; index < argv.length; index++) {
     const argument = argv[index]!
     if (argument === "--out") {
@@ -78,9 +80,10 @@ export async function runDev(
       }
       out = value
     } else if (argument === "--minify") minify = true
+    else if (argument === "--source-map") sourceMap = true
     else if (argument.startsWith("-")) {
       write(
-        `unknown option ${argument}\nusage: kirana-style dev [paths] [--out <file>] [--minify]\n`
+        `unknown option ${argument}\nusage: kirana-style dev [paths] [--out <file>] [--minify] [--source-map]\n`
       )
       return idle
     } else paths.push(argument)
@@ -95,6 +98,7 @@ export async function runDev(
   }
   const target = path.resolve(root, out)
   const driver = await Driver.create({ root, native: options.native })
+  if (sourceMap) driver.recordWritten()
   /** What this pass printed: a class-map module under `paths` reports through both. */
   let printed = new Set<string>()
   const report = (
@@ -111,6 +115,7 @@ export async function runDev(
   }
 
   let stylesheet: string | undefined
+  let sourceMapText: string | undefined
   let classes: string | undefined
   /** Writes `text` to `file` when it changed since the last write, and says so. */
   const save = (
@@ -157,7 +162,17 @@ export async function runDev(
       classes = map.json
     }
     report(driver.diagnostics(), () => undefined)
-    const css = driver.stylesheet(minify)
+    let css: string
+    if (sourceMap) {
+      // `<out>.map` beside the stylesheet, which names it at its end.
+      const file = path.basename(target)
+      const result = driver.stylesheet(minify, {
+        map: { sourcesFrom: path.dirname(target), file },
+      })
+      save(`${target}.map`, result.map, sourceMapText, reason, started)
+      sourceMapText = result.map
+      css = `${result.css}${result.css.endsWith("\n") ? "" : "\n"}/*# sourceMappingURL=${file}.map */\n`
+    } else css = driver.stylesheet(minify)
     save(target, css, stylesheet, reason, started)
     stylesheet = css
   }

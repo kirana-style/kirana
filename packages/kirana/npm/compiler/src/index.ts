@@ -1,6 +1,7 @@
 export {
   Driver,
   type DriverOptions,
+  type StylesheetMapOptions,
   type TransformOptions,
   type TransformResult,
 } from "./driver.ts"

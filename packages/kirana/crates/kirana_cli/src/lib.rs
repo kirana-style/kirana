@@ -84,6 +84,10 @@ enum Command {
         /// Write minified CSS.
         #[arg(long)]
         minify: bool,
+        /// Also write a source map beside the stylesheet (`<out>.map`), so a browser's Styles pane
+        /// shows the `css()` call behind each rule.
+        #[arg(long)]
+        source_map: bool,
     },
     /// Watch files and rewrite the stylesheet when they change, for a project without a bundler
     /// plugin.
@@ -291,12 +295,16 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
         Command::Doctor { .. } => node_only(out, "doctor"),
         // The server owns stdin and stdout, and opens its own session; `out` stays empty.
         Command::Lsp => kirana_lsp::serve_stdio(&config.to_string(), None),
-        Command::Build { mut paths, out: target, minify } => {
+        Command::Build { mut paths, out: target, minify, source_map } => {
             if let Some(code) = missing_path(out, "build", &paths) {
                 return code;
             }
             if paths.is_empty() {
                 paths.push(project.root().to_path_buf());
+            }
+            // A map points each rule at the key that wrote it, which entries record when asked.
+            if source_map {
+                project.record_written();
             }
             let (mut diagnostics, mut sources) = project.compile_paths(&paths);
             // The class map compiles its modules first, so the stylesheet holds their atoms (D-069).
@@ -310,8 +318,15 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
                 }
             }
             print_diagnostics(out, &diagnostics, Format::Human, &sources, colour);
-            let css = project.stylesheet(minify);
-            let mut writes = vec![(target, css)];
+            let mut css = project.stylesheet(minify);
+            let mut writes = Vec::new();
+            if source_map {
+                let (file, text) = stylesheet_map(&project, &target, &css);
+                css.push_str(if css.ends_with('\n') { "" } else { "\n" });
+                css.push_str(&format!("/*# sourceMappingURL={} */\n", plain_name(&file)));
+                writes.push((file, text));
+            }
+            writes.insert(0, (target, css));
             writes.extend(map.map(|map| (map.out, map.json)));
             for (file, text) in writes {
                 // The folder the file goes in (`with_file_name("")`: empty for a bare file name).
@@ -575,6 +590,23 @@ fn missing_path(out: &mut dyn Write, command: &str, paths: &[PathBuf]) -> Option
     let path = paths.iter().find(|path| !path.exists())?;
     let _ = writeln!(out, "kirana-style {command}: {} does not exist", path.display());
     Some(2)
+}
+
+/// The source map of `css`, the stylesheet written to `target` (KRN-OUT-012): its file, `<target>.map`
+/// beside it, and its text, naming the sources from that folder so a browser finds them.
+fn stylesheet_map(project: &Project, target: &Path, css: &str) -> (PathBuf, String) {
+    let absolute = std::path::absolute(target).unwrap_or_default();
+    let folder = absolute.with_file_name("");
+    // The folder first, so the sources are named from where the map will be.
+    let _ = fs::create_dir_all(&folder);
+    let name = plain_name(target);
+    let options = kirana_project::MapOptions { file: Some(name.clone()), sources_from: folder };
+    (target.with_file_name(format!("{name}.map")), project.source_map(css, &options))
+}
+
+/// A file's name as text.
+fn plain_name(path: &Path) -> String {
+    path.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default()
 }
 
 /// A command the `kirana-style` package runs in Node.js ([`NODE_COMMANDS`]), reached through the

@@ -127,6 +127,11 @@ pub struct WrittenEntry {
     pub path: Vec<Key>,
     /// `None` for a removal, a value only known at runtime, or a named rule (`keyframes()`).
     pub value: Option<WrittenValue>,
+    /// Where the entry's key was written: the module and the key's byte offset in it, the nearest
+    /// key of `path` its module's compile saw written (KRN-OUT-012). It travels with the entry, so a
+    /// style written in one module and applied in another still names the first. `None` when no key
+    /// of the path was written in the module that built the entry (a key read through a binding).
+    pub site: Option<(Arc<std::path::Path>, u32)>,
 }
 
 /// A value as the source spells it, before it is compiled.

@@ -138,6 +138,14 @@ renaming the asset by its content hash and patching every chunk and asset that n
 Development and production share layer order and precedence (D-037, KRN-OUT-007 in
 [13](./13-output-and-performance.md)).
 
+**Stylesheet source map** (KRN-OUT-012 in [13](./13-output-and-performance.md)). `kirana-style build
+--source-map` and `kirana-style dev --source-map` write `<out>.map` beside the stylesheet and name it in
+a `sourceMappingURL` comment at its end; each rule points at the property key that wrote it. The Vite
+plugin's dev server gives the live stylesheet its map
+where the environment shows CSS source maps (`dev.sourcemap.css`), and Vite inlines it in the `<style>`
+it injects and in the text a CSS update fetches. A Vite build writes no stylesheet map yet: Vite writes
+none for its own CSS either, and the finished stylesheet is renamed to dense names after it is written.
+
 **Modules re-emitted under a query.** A host may serve a variant of a module under a query string —
 TanStack Start's route splitting serves `route.tsx?tsr-split=component`, and bundlers use `?worker` and
 similar. The adapter MUST compile those variants: it matches the extension before the query and strips

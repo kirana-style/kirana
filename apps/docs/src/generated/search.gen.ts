@@ -3700,7 +3700,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vite",
     "section": "bundlers",
     "heading": "The stylesheet",
-    "text": "Import the entry once, in your entry; a framework that renders the document as a component imports it as a URL for its : In development the plugin serves the live stylesheet and pushes updates over Vite's hot channel, so a style change restyles the page without a reload. A page that is still loading its modules on a cold start cannot take an update yet; when the stylesheet runs, it tells the server which one it holds, and the server sends a newer one. With Vite delivers no update, so the server tells the page the stylesheet changed and the stylesheet fetches itself again ( Vitest below). Editing, creating or deleting restarts the dev server, which compiles every module with the new configuration ( when the configuration changes ). In a build it replaces the placeholder rule with the real stylesheet and renames the asset to a content hash. One plugin serves every environment, and the stylesheet holds what has compiled when its build writes it. A framework that builds the client before the server (SolidStart) writes it before the modules only the server compiles: when the server build then needs styles the stylesheet lacks, the plugin warns and names those modules. Import the modules"
+    "text": "Import the entry once, in your entry; a framework that renders the document as a component imports it as a URL for its : In development the plugin serves the live stylesheet and pushes updates over Vite's hot channel, so a style change restyles the page without a reload. A page that is still loading its modules on a cold start cannot take an update yet; when the stylesheet runs, it tells the server which one it holds, and the server sends a newer one. With Vite delivers no update, so the server tells the page the stylesheet changed and the stylesheet fetches itself again ( Vitest below). Editing, creating or deleting restarts the dev server, which compiles every module with the new configuration ( when the configuration changes ). With CSS source maps on ( ), the stylesheet carries its map, and devtools name the property key behind each rule ( debugging ). In a build it replaces the placeholder rule with the real stylesheet and renames the asset to a content hash. One plugin serves every environment, and the stylesheet holds what has compiled when its build writes it. A framework that builds the client before the server (SolidStart) writes it before the modules only the server comp"
   },
   {
     "id": "/docs/integrations/vite#vitest",
@@ -5078,7 +5078,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "kirana-style build",
-    "text": "Compile files and write the stylesheet. With no paths it compiles the project root, as does; a path that does not exist fails with exit code 2. Useful when a bundler is not in the picture: a library build, a check in CI, or looking at the CSS for yourself. Applications normally let the Vite plugin do this."
+    "text": "Compile files and write the stylesheet. With no paths it compiles the project root, as does; a path that does not exist fails with exit code 2. Useful when a bundler is not in the picture: a library build, a check in CI, or looking at the CSS for yourself. Applications normally let the Vite plugin do this. also writes and ends the stylesheet with the comment that names it, so the browser's devtools show the property key behind each rule ( debugging ). takes the flag too. Without it nothing else is written, and the stylesheet is the same."
   },
   {
     "id": "/docs/tooling/cli#kirana-style-analyze",
@@ -5643,6 +5643,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "section": "tooling",
     "heading": "6 · Look at the CSS",
     "text": "The stylesheet is plain CSS with one declaration per rule, so devtools tell you the truth quickly: inspect the element, read the class list, and look for the declaration. A class that is present but crossed out is a precedence question (step 4, ask ). A declaration that is missing entirely is a compile question (check the terminal)."
+  },
+  {
+    "id": "/docs/tooling/debugging#which-key-wrote-this-rule",
+    "href": "/docs/tooling/debugging#which-key-wrote-this-rule",
+    "page": "Debugging styles",
+    "section": "tooling",
+    "heading": "Which key wrote this rule?",
+    "text": "A class name carries no path, so on its own a rule in devtools says nothing about where it came from. Turn on the stylesheet's source map and the Styles pane names the file and line of the property key that wrote every rule ( in , not the that applies it), and opens it on a click. Nothing is added to your markup, and it works in every browser's devtools. Vite : turn on CSS source maps in development, and the live stylesheet carries its map. The CLI : (or ) writes beside the stylesheet. Each rule maps to its own key: a rule to its key, a recipe's option to its key in the option. A class that several keys write maps to the first of them by file path. A key built by code has no place of its own, and its rule maps to the call that produces it instead. A token's declaration maps to its entry in ; themes, keyframes and the other definitions map nowhere."
   },
   {
     "id": "/docs/tooling/debugging#7-animations-that-do-nothing",

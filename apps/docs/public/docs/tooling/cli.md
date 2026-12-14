@@ -363,12 +363,19 @@ Compile files and write the stylesheet.
 ```bash
 kirana-style build src --out dist/kirana.css
 kirana-style build src --out dist/kirana.css --minify
+kirana-style build src --out dist/kirana.css --source-map
 ```
 
 With no paths it compiles the project root, as `check` does; a path that does
 not exist fails with exit code 2. Useful when a bundler is not in the picture: a
 library build, a check in CI, or looking at the CSS for yourself. Applications
 normally let the [Vite plugin](/docs/integrations/vite) do this.
+
+`--source-map` also writes `dist/kirana.css.map` and ends the stylesheet with the
+comment that names it, so the browser's devtools show the property key behind
+each rule ([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
+`kirana-style dev` takes the flag too. Without it nothing else is written, and the
+stylesheet is the same.
 
 ## `kirana-style analyze`
 
