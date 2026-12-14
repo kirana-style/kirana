@@ -120,6 +120,16 @@ impl Project {
             .collect()
     }
 
+    /// Whether `module`'s last compile read `file`, directly or through re-exports: a style `file`
+    /// declares can be one `module` applies only then.
+    pub fn reads(&self, module: &Path, file: &Path) -> bool {
+        let state = self.state.read().expect("not poisoned");
+        state
+            .importers
+            .get(&*crate::path::key(file))
+            .is_some_and(|importers| importers.contains(&*crate::path::key(module)))
+    }
+
     /// Where each of `classes` is produced: every site, in every module, whose atoms carry it: the
     /// `css()` an `sx` value took a declaration from, and the `sx` values that apply it. By module,
     /// then span. Answered from an index built the first time it is asked and kept in step with the

@@ -510,6 +510,24 @@ pub(crate) fn binding_name(text: &str, start: usize) -> Option<String> {
     Some(name.to_owned())
 }
 
+/// Whether `text` exports the binding `name`: `export const name`, `export { name }` or
+/// `export default name`.
+pub(crate) fn exports(text: &str, name: &str) -> bool {
+    let is_word = |c: char| c.is_ascii_alphanumeric() || c == '_' || c == '$';
+    text.match_indices("export").any(|(at, keyword)| {
+        let rest = text[at + keyword.len()..].trim_start();
+        if let Some(list) = rest.strip_prefix('{') {
+            // `export { card, title as heading }`: an entry's first word is the binding.
+            let list = list.find('}').map_or(list, |end| &list[..end]);
+            return list.split(',').any(|entry| entry.split_whitespace().next() == Some(name));
+        }
+        ["const ", "let ", "var ", "default "].iter().any(|declares| {
+            rest.strip_prefix(declares)
+                .is_some_and(|rest| rest.trim_start().split(|c: char| !is_word(c)).next() == Some(name))
+        })
+    })
+}
+
 /// The condition `label` is applied under in an `sx` value: `on` in `on && card`, `mono` in
 /// `mono ? card : null` and `!mono` in `mono ? null : card`.
 pub(crate) fn when(site: &str, label: &str) -> Option<String> {

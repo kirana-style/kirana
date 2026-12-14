@@ -226,7 +226,8 @@ pub(crate) struct Uses<'p> {
     classes: FxHashMap<&'p str, usize>,
     sites: Vec<UseSite<'p>>,
     /// The element sites whose `sx` holds each word: an element uses a definition when its `sx`
-    /// names it.
+    /// names it. The words are its expression's: an element recorded with its other attributes
+    /// would otherwise be named by one of those (`data-card`).
     words: FxHashMap<String, Vec<usize>>,
     /// The definition each class, site and named element was last marked for, by the count of
     /// definitions asked about (`asked`): marks need no clearing between definitions.
@@ -262,7 +263,8 @@ impl<'p> Uses<'p> {
                 let index = sites.len();
                 let text =
                     files.get(file).and_then(|source| source.get(span.0..span.1)).filter(|text| is_binding(text));
-                for word in text.into_iter().flat_map(|text| text.split(|c: char| !is_word(c))) {
+                let expression = text.map(crate::summary::binding_expression);
+                for word in expression.into_iter().flat_map(|text| text.split(|c: char| !is_word(c))) {
                     match words.get_mut(word) {
                         Some(sites) => sites.push(index),
                         None => {
@@ -291,7 +293,10 @@ impl<'p> Uses<'p> {
     }
 
     /// The elements that receive most of what the definition spanning `span` in `path` produces, as
-    /// `(file, span)` in the order the origins list them; `atoms` are the definition's.
+    /// `(file, span)` in the order the origins list them; `atoms` are the definition's. An element
+    /// of another file counts only when the definition's binding is exported and that file read
+    /// `path`: equal declarations share a class and two files may bind theirs to one name, so the
+    /// name and the classes alone would count the elements of a style that only looks the same.
     pub fn of(&mut self, path: &Path, span: (usize, usize), atoms: &[SiteAtom]) -> Vec<(PathBuf, (usize, usize))> {
         self.asked += 1;
         let asked = self.asked;
@@ -302,7 +307,14 @@ impl<'p> Uses<'p> {
         // The name the definition is bound to (`title` for `styles.title`): an element uses it when
         // its `sx` names it. Every `font-weight: 600` in a project shares one class, so classes
         // alone would count elements that never mention the handle.
-        let name = self.files.get(path).and_then(|source| model::binding_name(source, span.0));
+        let source = self.files.get(path);
+        let name = source.and_then(|source| model::binding_name(source, span.0));
+        // Whether the binding leaves its module (`styles` of `styles.title`): one a module keeps to
+        // itself reaches no other file's element, whatever that file names its own.
+        let exported = match (&name, source) {
+            (Some(name), Some(source)) => model::exports(source, name.split('.').next().unwrap_or(name)),
+            _ => true,
+        };
         let name = name.as_deref().map(|name| name.rsplit('.').next().unwrap_or(name));
         if let Some(name) = name {
             for &site in self.words.get(name).into_iter().flatten() {
@@ -310,6 +322,8 @@ impl<'p> Uses<'p> {
             }
         }
         let mut out: Vec<(PathBuf, (usize, usize))> = Vec::new();
+        // Whether the definition reaches each file an element is in, asked once per file.
+        let mut reached: FxHashMap<&OsStr, bool> = FxHashMap::default();
         for &(class, site) in &self.origins {
             let found = &self.sites[site];
             // An element is judged once: whether it counts depends on it alone, not on which of the
@@ -322,6 +336,11 @@ impl<'p> Uses<'p> {
             }
             self.seen[site] = asked;
             if !found.element || name.is_some() && self.named[site] != asked {
+                continue;
+            }
+            let server = self.server;
+            let reaches = || server.same_module(found.file, path) || exported && server.reads(found.file, path);
+            if !*reached.entry(found.file.as_os_str()).or_insert_with(reaches) {
                 continue;
             }
             // Equal declarations share a class: an element counts when it receives most of what the

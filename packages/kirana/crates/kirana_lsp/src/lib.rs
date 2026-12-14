@@ -785,6 +785,30 @@ impl Server {
         self.module_diagnostics.insert(path.to_path_buf(), result.diagnostics);
     }
 
+    /// The modules a file is compiled as: a component's blocks, or the file itself.
+    fn modules_of(&self, path: &Path) -> Vec<PathBuf> {
+        match self.components.get(path) {
+            Some(compiled) => compiled.modules.iter().map(|module| module.id.clone()).collect(),
+            None => vec![path.to_path_buf()],
+        }
+    }
+
+    /// Whether two files are one module: the same file, or a template in a file of its own and the
+    /// component whose block it is.
+    pub(crate) fn same_module(&self, file: &Path, other: &Path) -> bool {
+        file.as_os_str() == other.as_os_str() || {
+            let others = self.modules_of(other);
+            self.modules_of(file).iter().any(|module| others.contains(module))
+        }
+    }
+
+    /// Whether `file`'s compile read `declared`, directly or through re-exports: a component reads
+    /// through its blocks, and is read as its blocks.
+    pub(crate) fn reads(&self, file: &Path, declared: &Path) -> bool {
+        let declaring = self.modules_of(declared);
+        self.modules_of(file).iter().any(|module| declaring.iter().any(|declared| self.project.reads(module, declared)))
+    }
+
     /// The component a block module belongs to; the path itself for any other module.
     fn owner(&self, path: &Path) -> PathBuf {
         self.owners.get(path).cloned().unwrap_or_else(|| path.to_path_buf())
