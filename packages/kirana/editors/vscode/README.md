@@ -1,6 +1,6 @@
 # Kirana for VS Code
 
-[![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/kirana-style.kirana?label=VS%20Code%20Marketplace)](https://marketplace.visualstudio.com/items?itemName=kirana-style.kirana)
+[![VS Code Marketplace](https://img.shields.io/badge/VS%20Code%20Marketplace-install-0078d4)](https://marketplace.visualstudio.com/items?itemName=kirana-style.kirana)
 [![Open VSX](https://img.shields.io/open-vsx/v/kirana-style/kirana?label=Open%20VSX)](https://open-vsx.org/extension/kirana-style/kirana)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/kirana-style/kirana/blob/main/LICENSE)
 
