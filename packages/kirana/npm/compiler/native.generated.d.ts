@@ -22,6 +22,17 @@ export declare class Compiler {
   transformManyAsync(modules: Array<ModuleSource>, map?: boolean | undefined | null): Promise<Array<TransformResult>>
   stylesheet(minify: boolean): string
   /**
+   * From now on every entry records where its key was written, so a stylesheet's source map
+   * points at the key rather than the site that applies it (KRN-OUT-012). A module compiled before
+   * records it from its next compile.
+   */
+  recordWritten(): void
+  /**
+   * A source map (version 3) of `css`, a stylesheet this session wrote, as JSON (KRN-OUT-012):
+   * its sources named from the folder `sources_from`, and `file` its `file` when given.
+   */
+  stylesheetSourceMap(css: string, sourcesFrom: string, file?: string | undefined | null): string
+  /**
    * The stylesheet of a finished bundle (D-086): `named` is every variable token its chunks and
    * other stylesheets still name.
    */

@@ -5,6 +5,7 @@
 //! never re-serialized; Lightning CSS runs only for targets below the default floor.
 
 pub mod minify;
+pub mod source_map;
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;

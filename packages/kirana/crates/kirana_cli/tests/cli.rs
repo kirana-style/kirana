@@ -81,6 +81,42 @@ fn files_outside_the_root_are_named_from_it() {
     fs::remove_dir_all(root).unwrap();
 }
 
+/// `build --source-map` writes `<out>.map` beside the stylesheet and names it at the stylesheet's end;
+/// without the flag nothing else is written and the stylesheet is the same.
+#[test]
+fn builds_write_a_source_map_when_asked() {
+    let root = temp(&[("src/a.tsx", STYLE)]);
+    let config = format!(r#"{{"root":{:?}}}"#, root.to_string_lossy());
+    let src = root.join("src").to_string_lossy().into_owned();
+    let out = root.join("dist/out.css");
+    let map = root.join("dist/out.css.map");
+    let target = out.to_string_lossy().into_owned();
+    for minify in [false, true] {
+        let flags: &[&str] = if minify { &["--minify"] } else { &[] };
+        let (code, output) = run(&[&["--config-json", &config, "build", &src, "--out", &target], flags].concat());
+        assert_eq!(code, 0, "{output}");
+        let plain = fs::read_to_string(&out).unwrap();
+        assert!(!map.exists());
+        let (code, output) =
+            run(&[&["--config-json", &config, "build", &src, "--out", &target, "--source-map"], flags].concat());
+        assert_eq!(code, 0, "{output}");
+        let mapped = fs::read_to_string(&out).unwrap();
+        let comment = "/*# sourceMappingURL=out.css.map */\n";
+        assert_eq!(mapped, format!("{plain}{}{comment}", if minify { "\n" } else { "" }));
+        let json: serde_json::Value = serde_json::from_str(&fs::read_to_string(&map).unwrap()).unwrap();
+        assert_eq!(json["file"], "out.css");
+        assert_eq!(json["sources"], serde_json::json!(["../src/a.tsx"]));
+        assert_eq!(json["sourcesContent"][0].as_str().unwrap().as_bytes(), STYLE);
+        // The base rule maps to its `base` key, line 2, column 11 (`AEW`: the first source, two lines
+        // down, 11 columns in), and the `:hover` rule to its `":hover"` key, 15 columns on (`AAe`).
+        let mappings = json["mappings"].as_str().unwrap();
+        assert!(mappings.contains("AEW,") || mappings.contains("AEW;"), "{json}");
+        assert!(mappings.contains("AAe"), "{json}");
+        fs::remove_file(&map).unwrap();
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
 #[test]
 fn builds_checks_and_traces() {
     let root = temp(&[

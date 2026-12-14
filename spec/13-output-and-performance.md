@@ -50,6 +50,20 @@ architectures, thread counts and repeated runs.
 **KRN-OUT-007 — Dev and production share order.** Development output MUST use the same layer plan, class
 names and atom order as production; the only differences are source maps and minification (D-037).
 
+**KRN-OUT-012 — Stylesheet source map.** When a host asks for it, the compiler MUST give a source map
+(version 3) of the stylesheet's final text, after lowering and minifying. Each selector of an atom's
+rule, and each declaration the rule holds, MUST map to the property key that wrote the atom: of every
+key that writes it, the first by module path, then by place in the module, so a site that only applies
+a style never outranks the key that declares it. An atom no recorded key writes (a key built by code)
+maps to the first `css()`, `sx` or recipe site that produces it, in the same order. A rule shared by
+several atoms maps each selector to its own atom and its declarations to the first. Entries record
+where their keys were written only when a map is asked for. A token's `:root` and mode declarations and its `@property` rule MUST map to its entry in
+`defineTokens`. Every other rule MUST start an unmapped segment, so that it never reads as the rule
+before it. Sources MUST be named relative to the folder the map is served from and carry their text,
+as a transformed module's map does, so the map is byte-identical under KRN-OUT-006. Without the
+request nothing is collected or written, and the stylesheet is byte-identical to one built without it;
+production writes none unless asked.
+
 **KRN-OUT-009 — One rule per declaration body.** The writer MAY give one rule the selectors of
 several atoms that carry the same declaration, and MUST do so only when no rule between them decides
 a competing property (D-087). Two properties compete when:

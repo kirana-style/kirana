@@ -54,6 +54,34 @@ declaration. A class that is present but crossed out is a precedence question
 (step 4, ask `trace`). A declaration that is missing entirely is a compile
 question (check the terminal).
 
+### Which key wrote this rule?
+
+A class name carries no path, so on its own a rule in devtools says nothing about
+where it came from. Turn on the stylesheet's source map and the Styles pane names
+the file and line of the property key that wrote every rule (`color` in
+`button.styles.ts`, not the `sx` that applies it), and opens it on a click. Nothing is added to your markup, and it works in every
+browser's devtools.
+
+- **Vite**: turn on CSS source maps in development, and the live stylesheet
+  carries its map.
+
+  ```ts
+  // vite.config.ts
+  export default defineConfig({
+    plugins: [kirana()],
+    dev: { sourcemap: { css: true } },
+  })
+  ```
+
+- **The CLI**: `kirana-style build --source-map` (or `kirana-style dev
+  --source-map`) writes `kirana.css.map` beside the stylesheet.
+
+Each rule maps to its own key: a `:hover` rule to its `":hover"` key, a recipe's
+option to its key in the option. A class that several keys write maps to the
+first of them by file path. A key built by code has no place of its own, and its
+rule maps to the call that produces it instead. A token's declaration maps to its
+entry in `defineTokens`; themes, keyframes and the other definitions map nowhere.
+
 ## 7 · Animations that do nothing
 
 Transition the property you actually set: `translate`, `scale` and `rotate` are

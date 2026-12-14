@@ -1323,11 +1323,44 @@ describe("KRN-DX-008 kirana-style dev", () => {
     expect((await runDev(["--wat"], root, log)).code).toBe(2)
     expect((await runDev(["missing"], root, log)).code).toBe(2)
     expect(output).toBe(
-      "--out needs a file\nunknown option --wat\nusage: kirana-style dev [paths] [--out <file>] [--minify]\nmissing does not exist\n"
+      "--out needs a file\nunknown option --wat\nusage: kirana-style dev [paths] [--out <file>] [--minify] [--source-map]\nmissing does not exist\n"
     )
     const idle = await runDev(["--wat"], root, log)
     idle.flush()
     idle.close()
+  })
+
+  it("writes the stylesheet's source map beside it when asked", async () => {
+    const root = project({ "package.json": "{}", "src/a.ts": STYLE("red") })
+    const listeners: ((name: string) => void)[] = []
+    for (const minify of [[], ["--minify"]]) {
+      let output = ""
+      const session = await runDev(
+        ["--out", "out/k.css", "--source-map", ...minify],
+        root,
+        (text) => (output += text),
+        { watch: (_, listener) => (listeners.push(listener), { close() {} }) }
+      )
+      expect(session.code).toBe(0)
+      expect(read(root, "out/k.css")).toMatch(
+        /\n\/\*# sourceMappingURL=k\.css\.map \*\/\n$/
+      )
+      const map = JSON.parse(read(root, "out/k.css.map"))
+      expect(map).toMatchObject({ file: "k.css", sources: ["../src/a.ts"] })
+      expect(output).toMatch(/✓ out\/k\.css\.map \(\d+ bytes/)
+      // A change rewrites both; one that changes nothing rewrites neither.
+      writeFileSync(path.join(root, "src/a.ts"), STYLE("blue"))
+      listeners.at(-1)!("a.ts")
+      session.flush()
+      expect(read(root, "out/k.css")).toContain("blue")
+      const before = output
+      writeFileSync(path.join(root, "src/b.ts"), "export const b = 1\n")
+      listeners.at(-1)!("b.ts")
+      session.flush()
+      expect(output).toBe(before)
+      session.close()
+      writeFileSync(path.join(root, "src/a.ts"), STYLE("red"))
+    }
   })
 
   it("watches the file system by default", async () => {

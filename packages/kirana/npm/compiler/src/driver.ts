@@ -47,6 +47,17 @@ export type DriverOptions = {
   importModule?: ImportFile
 }
 
+/** How the stylesheet's source map is written (`Driver.stylesheet`). */
+export type StylesheetMapOptions = {
+  /**
+   * The folder the map names its sources from: the one the map, or the stylesheet that holds it
+   * inline, is served from, so a browser finds them. Default: the project root.
+   */
+  sourcesFrom?: string
+  /** The stylesheet's name, which the map gives as its `file`. */
+  file?: string
+}
+
 /** How one module is compiled. */
 export type TransformOptions = {
   /** Whether to build the source map; `true` unless the host writes none. */
@@ -504,10 +515,28 @@ export class Driver {
     return rest
   }
 
-  /** The stylesheet for every module compiled so far. A finished bundle uses `finishedStylesheet`. */
-  stylesheet(minify: boolean): string {
+  /**
+   * The stylesheet for every module compiled so far. A finished bundle uses `finishedStylesheet`.
+   * With `map`, also its source map (KRN-OUT-012), as JSON, as a module's map is: each rule maps to
+   * the `css()`, `sx` or recipe site that produced it, and a token's declaration to its entry.
+   */
+  stylesheet(minify: boolean): string
+  stylesheet(
+    minify: boolean,
+    options: { map: StylesheetMapOptions }
+  ): { css: string; map: string }
+  stylesheet(
+    minify: boolean,
+    options?: { map: StylesheetMapOptions }
+  ): string | { css: string; map: string } {
     this.#used()
-    return this.#compiler.stylesheet(minify)
+    const css = this.#compiler.stylesheet(minify)
+    if (options === undefined) return css
+    const { sourcesFrom = this.root, file } = options.map
+    return {
+      css,
+      map: this.#compiler.stylesheetSourceMap(css, sourcesFrom, file),
+    }
   }
 
   /**
@@ -519,6 +548,17 @@ export class Driver {
    */
   reuseTransforms(): void {
     this.#compiler.reuseTransforms()
+  }
+
+  /**
+   * From now on every entry records where its key was written, so `stylesheet(…, { map })` maps
+   * each rule to the property key that wrote it rather than to the site that applies it
+   * (KRN-OUT-012). Call it before the first transform: a module compiled before records it from its
+   * next compile.
+   */
+  recordWritten(): void {
+    this.#changed()
+    this.#compiler.recordWritten()
   }
 
   /**
