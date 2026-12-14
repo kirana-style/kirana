@@ -781,6 +781,18 @@
           "brotli": 520
         }
       },
+      "missing-key-entries": {
+        "css": {
+          "raw": 623,
+          "gzip": 318,
+          "brotli": 262
+        },
+        "js": {
+          "raw": 1217,
+          "gzip": 601,
+          "brotli": 538
+        }
+      },
       "misspelt-supports": {
         "css": {
           "raw": 1605,

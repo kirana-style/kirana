@@ -149,7 +149,14 @@ reopened by a named experiment).
   is not a lookup but the value the author meant, and the entry is skipped: `missing-key` (a warning)
   reports it at the read. A read used any other way stays quiet, as above: behind `??` or a
   conditional, in a helper by its parameter, in an object no style reads. A miss that is meant is
-  written `shared.missing ?? undefined`, which is not a bare read.
+  written `shared.missing ?? undefined`, which is not a bare read. The rule holds for every entry
+  the compiler reads from an object the module wrote, not only a style's: a keyframe's declaration,
+  a recipe's base, slots, variant options, defaults and compound selections. It covers a read that
+  finds nothing where the evaluator knows every member: an index past an array's end, a member a
+  relation lacks, a mode `mode` lacks. A compound selection dropped as `undefined` widens the
+  compound to every option of that variant, which is worse than a skipped entry, so it is said so.
+  A keyframe's `undefined` declaration is skipped as a style's entry is, however it came to be, and
+  not written into the stylesheet as `undefined`.
 - **Elaborated in:** [08-conditions-and-cascade](./08-conditions-and-cascade.md).
 
 ### D-014 — One global precedence ladder

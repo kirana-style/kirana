@@ -10,7 +10,7 @@ use kirana_lsp::text::{LineIndex, path_to_uri};
 use lsp_server::{Notification, Request, RequestId};
 use serde_json::{Value, json};
 
-const STYLES: &str = r##"import { css, defineTheme, defineTokens, recipe } from "@kirana-style/core"
+const STYLES: &str = r##"import { css, defineTheme, defineTokens, mode, recipe, relation } from "@kirana-style/core"
 export const theme = defineTokens("theme", { primary: "blue", surface: "white" }, { variable: true })
 export const dark = defineTheme(theme, { primray: "navy" })
 export const names = css({
@@ -23,6 +23,9 @@ export const names = css({
 })
 const palette: Record<string, string> = { accent: "teal" }
 export const read = css({ color: palette.accnet, backgroundColor: palette["accnet"] })
+const card = relation("card")
+export const members = css({ positionAnchor: card.nmae })
+export const scheme = recipe({ variants: { scheme: { dark: mode.drak, light: mode.light } } })
 export const keywords = css({
   display: "flx",
   border: "1px soild red",
@@ -136,6 +139,9 @@ fn every_did_you_mean_replaces_exactly_the_misspelt_word() {
         // `palette.accnet` and `palette["accnet"]`: the key, not the object.
         ("missing-key", "accnet", "accent"),
         ("missing-key", "accnet", "accent"),
+        // A member a relation or `mode` lacks: the nearest it has.
+        ("missing-key", "drak", "dark"),
+        ("missing-key", "nmae", "name"),
         ("unknown-condition", "::befor", "::before"),
         ("unknown-condition", ":focus-visble", ":focus-visible"),
         ("unknown-condition", "@meda", "@media"),

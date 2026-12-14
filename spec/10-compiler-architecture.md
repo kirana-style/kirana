@@ -218,6 +218,15 @@ lookup and stays quiet: behind `??`, a conditional, a call, a template or an opt
 helper by its parameter, or in an object no style reads. An object written in another module is
 reported there, by a style of that module that uses it; a name two stars make ambiguous is
 `ambiguous-export` only. A miss that is meant is written `shared.missing ?? undefined`.
+The same read is reported, by the same rule, when it finds no item past an array's end (`space[7]`
+on six; a word read on an array is not), no member of a relation or no mode of `mode`, with the
+nearest member or mode as help; and where an entry is read outside a style object, each message
+saying what becomes of the entry: a `keyframes()` frame skips the declaration as a style does (an
+`undefined` declaration is never written into a frame, reported or not), a recipe's `base`, slot or
+variant option adds no style, a `defaultVariants` selection leaves the variant without a default,
+and a `compoundVariants` selection is left out, so the compound applies whatever that variant is. An
+`undefined` entry that `"*"`, `positionTry()`, `viewTransition()` or `counterStyle()` refuses is
+already an error there, and is not reported twice.
 
 An entry is reused only when its content hash and every provenance hash still match. Descriptors are
 lowered while the module's AST is alive and stored as owned data, so cached modules do not pin arenas.

@@ -597,18 +597,25 @@ impl<'a> Evaluator<'_, 'a, '_> {
     /// reading a key the object may lack is written otherwise (`?? undefined`). `property` is the
     /// property whose conditional value holds the entry, or `None` for the property's own entry.
     fn check_missing(&self, key: &Arc<str>, value: &Value, property: Option<&str>) {
+        self.report_missed(key, value, &|| match property {
+            Some(property) => format!("the `{key}` entry of `{property}` is skipped"),
+            None => format!("`{key}` is skipped"),
+        });
+    }
+
+    /// `missing-key` for the entry `key` of an object written in this module, when its value is
+    /// `undefined` because it is written as a member read that found nothing ([`Missed`]): the
+    /// message says why, from what was read, then `outcome`, what becomes of the entry. A keyframe,
+    /// a recipe's variants and its selections report it as a style's entries do.
+    pub(crate) fn report_missed(&self, key: &Arc<str>, value: &Value, outcome: &dyn Fn() -> String) {
         if *value != Value::Undefined {
             return;
         }
         let Some(missed) = self.missed(key) else { return };
         let read = &self.parsed.source[missed.span.0 as usize..missed.span.1 as usize];
-        let entry = match property {
-            Some(property) => format!("the `{key}` entry of `{property}`"),
-            None => format!("`{key}`"),
-        };
-        let message = format!("`{read}` is undefined: the object has no key {:?}, so {entry} is skipped", missed.key);
+        let (reason, nearest) = missed.reason();
+        let message = format!("`{read}` is undefined: {reason}, so {}", outcome());
         let meant = format!("to leave it out on purpose, write `{read} ?? undefined`");
-        let nearest = crate::api::nearest_key(&missed.object, &missed.key);
         let help: Vec<&str> = nearest.as_deref().into_iter().chain([meant.as_str()]).collect();
         self.report_helps(Code::MissingKey, missed.span, message, &help);
     }
