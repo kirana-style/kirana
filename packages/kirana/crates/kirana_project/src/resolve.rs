@@ -624,36 +624,41 @@ impl<'p> ModuleHost<'p> {
             config: &self.project.config,
             written: self.project.records_written(),
         };
-        let (mut exports, definitions) = kirana_frontend::with_parsed(path, &file, &source, |parsed| {
-            let evaluator = Evaluator::new(parsed, context, &nested);
-            let values = evaluator
-                .export_names()
-                .into_iter()
-                .map(|name| {
-                    let before = nested.cycles.borrow().len();
-                    let value = portable(&evaluator.export(&name));
-                    // A value left unknown by a cycle closed while it was evaluated says so, however
-                    // far it travels: the module that reads it names the cycle.
-                    let value = match nested.cycles.borrow().get(before) {
-                        Some(chain) => through_cycle(value, chain),
-                        None => value,
+        // Evaluated with this project's listed properties, as a module it compiles is (D-135).
+        let (mut exports, definitions) = self
+            .project
+            .with_extra_properties(|| {
+                kirana_frontend::with_parsed(path, &file, &source, |parsed| {
+                    let evaluator = Evaluator::new(parsed, context, &nested);
+                    let values = evaluator
+                        .export_names()
+                        .into_iter()
+                        .map(|name| {
+                            let before = nested.cycles.borrow().len();
+                            let value = portable(&evaluator.export(&name));
+                            // A value left unknown by a cycle closed while it was evaluated says so, however
+                            // far it travels: the module that reads it names the cycle.
+                            let value = match nested.cycles.borrow().get(before) {
+                                Some(chain) => through_cycle(value, chain),
+                                None => value,
+                            };
+                            (name, value)
+                        })
+                        .collect();
+                    let exports = Exports {
+                        values,
+                        sx_roots: evaluator.sx_root_exports().into_iter().collect(),
+                        stars: evaluator.star_exports(),
+                        sx_forwarding: evaluator.sx_forwarding_exports().into_iter().collect(),
+                        loads: evaluator.top_level_loads(),
+                        groups: FxHashMap::default(),
+                        namespace: RwLock::default(),
                     };
-                    (name, value)
+                    let (_, definitions) = evaluator.finish();
+                    (exports, definitions)
                 })
-                .collect();
-            let exports = Exports {
-                values,
-                sx_roots: evaluator.sx_root_exports().into_iter().collect(),
-                stars: evaluator.star_exports(),
-                sx_forwarding: evaluator.sx_forwarding_exports().into_iter().collect(),
-                loads: evaluator.top_level_loads(),
-                groups: FxHashMap::default(),
-                namespace: RwLock::default(),
-            };
-            let (_, definitions) = evaluator.finish();
-            (exports, definitions)
-        })
-        .ok()?;
+            })
+            .ok()?;
         nested.keep_styles();
         // A group travels with the tokens of an export's value, whether the module declares it or
         // imported it: a barrel re-exporting a preset's groups carries each in its own export, so

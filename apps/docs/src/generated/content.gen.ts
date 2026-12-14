@@ -4459,7 +4459,8 @@ export const PAGES: readonly PageMeta[] = [
       "diagnostics",
       "exclusive",
       "classes",
-      "externals"
+      "externals",
+      "extraProperties"
     ],
     "kind": "config",
     "headings": [
@@ -4531,6 +4532,11 @@ export const PAGES: readonly PageMeta[] = [
       {
         "id": "externals",
         "text": "externals",
+        "level": 2
+      },
+      {
+        "id": "extraproperties",
+        "text": "extraProperties",
         "level": 2
       },
       {
@@ -6980,7 +6986,8 @@ export const NAV: readonly NavGroup[] = [
           "diagnostics",
           "exclusive",
           "classes",
-          "externals"
+          "externals",
+          "extraProperties"
         ],
         "kind": "config"
       }

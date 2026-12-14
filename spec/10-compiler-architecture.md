@@ -658,7 +658,8 @@ its code to the next one (D-132). From 1.0 a code is never given to another diag
 help, worded `did you mean `<name>`?`, when one is near enough to be meant: at most one edit away for a
 name of three to five characters, two from six on, and none for a shorter one (an edit inserts,
 removes or replaces a character, or swaps two neighbours). The names are the CSS properties for
-`unknown-property` (written as the property was, camel or kebab case), the pseudo-classes,
+`unknown-property` (written as the property was, camel or kebab case; with those the configuration
+lists in `extraProperties`, D-135), the pseudo-classes,
 pseudo-elements and condition at-rules for `unknown-condition` (with the colon a pseudo-class was
 written without, and the selector without nested CSS's `&`), the token group's tokens for
 `unknown-token`, the recipe's slots for `unknown-slot`, its variants and their options for

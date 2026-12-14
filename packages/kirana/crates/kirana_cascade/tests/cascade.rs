@@ -201,6 +201,43 @@ fn a_style_end_tag_outside_a_string_is_refused() {
 }
 
 #[test]
+fn a_listed_property_is_a_longhand_whose_value_no_grammar_judges() {
+    let listed: std::sync::Arc<[String]> = vec!["white-space-trim".to_owned(), "wrap-inside".to_owned()].into();
+    let unknown = |name: &str| DeclarationError::UnknownProperty { name: name.into() };
+    // Asked before, during and after the project's compile, on one thread: nothing one answer
+    // learnt is handed to another.
+    assert_eq!(declare("whiteSpaceTrim", RawValue::Str("discard-inner")), Err(unknown("whiteSpaceTrim")));
+    assert_eq!(write_plan("wrapInside").err(), Some(unknown("wrapInside")));
+    kirana_css_data::with_extra_properties(Some(&listed), || {
+        // Camel or kebab case, as any property is written.
+        assert_eq!(
+            expand("whiteSpaceTrim", " discard-inner   discard-after "),
+            ["white-space-trim=discard-inner discard-after"]
+        );
+        assert_eq!(expand("wrap-inside", "avoid"), ["wrap-inside=avoid"]);
+        // No grammar judges its value, so any word stands, with no near-miss warning.
+        assert!(declare("wrapInside", RawValue::Str("avoud")).unwrap().warnings.is_empty());
+        // The structural check still applies, and so does the rule on bare numbers.
+        assert!(matches!(
+            declare("wrapInside", RawValue::Str("avoid; color: red")),
+            Err(DeclarationError::InvalidValue { reason, .. }) if reason == "a value cannot contain ';'"
+        ));
+        assert_eq!(
+            declare("wrapInside", RawValue::Number(2.0)),
+            Err(DeclarationError::UnitlessLength { property: "wrap-inside".into(), number: "2".into() })
+        );
+        // A longhand that no shorthand covers or overlaps.
+        assert_eq!(longhands_of("wrapInside").unwrap(), [Property::longhand("wrap-inside")]);
+        let plan = write_plan("wrapInside").unwrap();
+        assert!(plan.covered.is_empty() && plan.overlapping.is_empty());
+        // An unlisted unknown property is still unknown.
+        assert_eq!(declare("wrapInsid", RawValue::Str("avoid")), Err(unknown("wrapInsid")));
+    });
+    assert_eq!(declare("whiteSpaceTrim", RawValue::Str("discard-inner")), Err(unknown("whiteSpaceTrim")));
+    assert_eq!(write_plan("wrapInside").err(), Some(unknown("wrapInside")));
+}
+
+#[test]
 fn semicolons_inside_brackets_belong_to_the_value() {
     // `if()` separates its branches with `;`; only a semicolon outside every bracket ends a declaration.
     assert_eq!(expand("lineHeight", "if(style(--x: 1): 2; else: 3)"), ["line-height=if(style(--x: 1): 2; else: 3)"]);

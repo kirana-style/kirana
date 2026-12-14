@@ -301,6 +301,18 @@
           "brotli": 150
         }
       },
+      "extra-properties": {
+        "css": {
+          "raw": 413,
+          "gzip": 248,
+          "brotli": 223
+        },
+        "js": {
+          "raw": 654,
+          "gzip": 418,
+          "brotli": 335
+        }
+      },
       "first-that-works": {
         "css": {
           "raw": 941,
@@ -1584,32 +1596,32 @@
   },
   "types": {
     "css": {
-      "types": 2060,
-      "instantiations": 261
+      "types": 2070,
+      "instantiations": 266
     },
     "recipe": {
-      "types": 2395,
-      "instantiations": 1338
+      "types": 2405,
+      "instantiations": 1343
     },
     "states": {
       "types": 3426,
       "instantiations": 120
     },
     "sx-react": {
-      "types": 2132,
-      "instantiations": 1208
+      "types": 2142,
+      "instantiations": 1213
     },
     "sx-svelte": {
-      "types": 1317,
-      "instantiations": 120
+      "types": 1327,
+      "instantiations": 125
     },
     "sx-vue": {
-      "types": 1308,
-      "instantiations": 68
+      "types": 1318,
+      "instantiations": 73
     },
     "tokens": {
-      "types": 1748,
-      "instantiations": 420
+      "types": 1758,
+      "instantiations": 425
     }
   }
 }

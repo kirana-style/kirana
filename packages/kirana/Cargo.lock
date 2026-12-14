@@ -892,6 +892,7 @@ dependencies = [
 name = "kirana_config"
 version = "0.4.7"
 dependencies = [
+ "kirana_css_data",
  "kirana_diagnostics",
  "kirana_ir",
  "kirana_shared",

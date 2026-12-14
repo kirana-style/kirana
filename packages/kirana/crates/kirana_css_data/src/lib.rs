@@ -12,7 +12,8 @@ pub mod media;
 pub mod supports;
 
 use std::borrow::Cow;
-use std::sync::OnceLock;
+use std::cell::RefCell;
+use std::sync::{Arc, OnceLock};
 
 use rustc_hash::{FxHashMap, FxHashSet};
 
@@ -102,10 +103,44 @@ pub fn sets(kebab: &str) -> Sets {
     Sets::Longhands(listed)
 }
 
-/// Whether the property is known: documented by MDN, or vendor-prefixed (`-webkit-box-orient`
-/// is still required for `-webkit-line-clamp` and is not in `mdn-data`).
+/// Whether the property is known: documented by MDN, vendor-prefixed (`-webkit-box-orient` is still
+/// required for `-webkit-line-clamp` and is not in `mdn-data`), or one the project's configuration
+/// lists in `extraProperties` ([`with_extra_properties`], D-135).
 pub fn is_known_property(kebab: &str) -> bool {
-    property_index(kebab).is_some() || ["-webkit-", "-moz-", "-ms-"].iter().any(|prefix| kebab.starts_with(prefix))
+    property_index(kebab).is_some() || is_vendor_property(kebab) || is_extra_property(kebab)
+}
+
+/// Whether the property is vendor-prefixed, which makes it known without the table.
+fn is_vendor_property(kebab: &str) -> bool {
+    ["-webkit-", "-moz-", "-ms-"].iter().any(|prefix| kebab.starts_with(prefix))
+}
+
+thread_local! {
+    /// The properties the configuration of the project compiling on this thread lists (D-135).
+    static EXTRA: RefCell<Option<Arc<[String]>>> = const { RefCell::new(None) };
+}
+
+/// Runs `body` with `extra` (kebab case, as `extraProperties` lists them) known as properties on this
+/// thread, then restores what was known before, so a project's list never reaches another's
+/// compile. A thread compiles one module at a time, and every module a compile evaluates is
+/// evaluated on its thread, so the project sets the list around each module it evaluates.
+pub fn with_extra_properties<R>(extra: Option<&Arc<[String]>>, body: impl FnOnce() -> R) -> R {
+    /// Puts the previous list back, also when `body` unwinds.
+    struct Restore(Option<Arc<[String]>>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            EXTRA.with(|names| *names.borrow_mut() = self.0.take());
+        }
+    }
+    let _restore = Restore(EXTRA.with(|names| names.replace(extra.cloned())));
+    body()
+}
+
+/// Whether the configuration of the project compiling on this thread lists the property
+/// ([`with_extra_properties`]). Whatever reads a listed property's answer must not keep it past the
+/// compile, since another project's list may not name it.
+pub fn is_extra_property(kebab: &str) -> bool {
+    EXTRA.with(|names| names.borrow().as_ref().is_some_and(|names| names.iter().any(|name| name == kebab)))
 }
 
 /// Whether the property's grammar accepts a bare number (`opacity: 0.5`, `zIndex: 10`).
@@ -165,14 +200,20 @@ pub fn obsolete(kebab: &str) -> Option<Replacement> {
 /// The known property nearest to a misspelt one ([`kirana_shared::nearest`]), written as the name
 /// is: camel case (`justifyContent`) for a camel-case name, kebab case (`justify-content`) for one
 /// written with dashes. What an `unknown-property` diagnostic's help names and the language
-/// server's quick fix writes.
+/// server's quick fix writes. The properties the configuration lists ([`with_extra_properties`]) are
+/// names it may give.
 pub fn nearest_property(name: &str) -> Option<String> {
-    let nearest = kirana_shared::nearest(&kirana_shared::kebab_case(name), PROPERTIES.iter().copied())?;
+    let kebab = kirana_shared::kebab_case(name);
+    let nearest = EXTRA.with(|extra| {
+        let extra = extra.borrow();
+        let listed = extra.iter().flat_map(|names| names.iter().map(String::as_str));
+        kirana_shared::nearest(&kebab, PROPERTIES.iter().copied().chain(listed)).map(str::to_owned)
+    })?;
     if name.contains('-') {
-        return Some(nearest.to_owned());
+        return Some(nearest);
     }
     // A vendor prefix other than `ms` is capitalised in camel case, as `kebab_case` reads it back.
-    let camel = kirana_shared::camel_case(nearest);
+    let camel = kirana_shared::camel_case(&nearest);
     Some(match nearest.strip_prefix('-') {
         Some(prefixed) if !prefixed.starts_with("ms-") => camel[..1].to_ascii_uppercase() + &camel[1..],
         _ => camel,

@@ -659,3 +659,18 @@ fn keyframes_and_dynamic_styles_are_read_as_styles() {
     assert!(out.contains("keyframes(frames)"), "{out}");
     assert!(out.contains("a: (x) => css({ height: \"4px\" })"), "{out}");
 }
+
+/// A property the configuration lists is a property to the codemod, as to the compiler (D-135): a
+/// bare number on it gets StyleX's unit, which an unknown name does not.
+#[test]
+fn a_property_the_configuration_lists_takes_a_unit() {
+    let root =
+        std::fs::canonicalize(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/migrate-styled")).unwrap();
+    let config = serde_json::json!({ "root": root.to_string_lossy(), "extraProperties": ["wrap-inside"] });
+    let project = kirana_project::Project::new(&config.to_string(), Arc::new(kirana_shared::OsFs)).unwrap();
+    let file = root.join("input.tsx");
+    let environment = kirana_migrate::environment::ProjectEnvironment { project: &project, file: &file };
+    let source = "import * as stylex from \"@stylexjs/stylex\"\nconst s = stylex.create({ a: { wrapInside: 2 } })\n";
+    assert!(migrate(&file, source, &environment).source.contains("wrapInside: \"2px\""));
+    assert!(rewritten(source).contains("wrapInside: 2"));
+}

@@ -1,0 +1,40 @@
+[
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 795,
+      "end": 826
+    },
+    "message": "wrap-inside: a value cannot contain ';'",
+    "help": []
+  },
+  {
+    "code": "KRN1201",
+    "name": "unknown-property",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 830,
+      "end": 849
+    },
+    "message": "wrapBefore is not a CSS property",
+    "help": []
+  },
+  {
+    "code": "KRN1201",
+    "name": "unknown-property",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 853,
+      "end": 885
+    },
+    "message": "whiteSpaceTrimm is not a CSS property",
+    "help": [
+      "did you mean `whiteSpaceTrim`?"
+    ]
+  }
+]

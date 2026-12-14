@@ -51,6 +51,14 @@ enum Kind {
 /// returned unchanged with a note. A `.ts` file that gains a component is renamed `.tsx`, since the
 /// component is JSX.
 pub fn migrate(path: &Path, source: &str, environment: &dyn Environment) -> Migration {
+    // A property the configuration lists is one, here as in the compiler (D-135).
+    kirana_css_data::with_extra_properties(environment.extra_properties().as_ref(), || {
+        migrate_listed(path, source, environment)
+    })
+}
+
+/// [`migrate`], with the configuration's listed properties known.
+fn migrate_listed(path: &Path, source: &str, environment: &dyn Environment) -> Migration {
     let extension = path.extension().and_then(|extension| extension.to_str()).unwrap_or_default();
     let typescript = TYPESCRIPT.contains(&extension);
     let file = path.display().to_string();

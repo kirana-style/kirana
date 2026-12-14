@@ -151,6 +151,13 @@ export type KiranaConfig = {
    */
   readonly externals?: readonly string[]
   /**
+   * CSS properties the compiler's property table does not know yet, in kebab case
+   * (`["white-space-trim"]`): a property a browser ships before the data names it. Each is a
+   * longhand whose value no grammar checks (D-135). Type it for `css()` through `ExtraProperties`.
+   * A property the table knows is `invalid-config`, so the list shrinks as the data catches up.
+   */
+  readonly extraProperties?: readonly string[]
+  /**
    * The class map for server templates (D-069): Blade, ERB, HEEx, Twig and Edge templates name the
    * handles these modules export, and `kirana-style build` and `kirana-style dev` write their class strings to
    * `out` as JSON for the template helpers.
