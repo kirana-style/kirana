@@ -586,12 +586,14 @@ jobs:
           path: packages/kirana/dist-packages
 
       - name: vite-react with ${{ matrix.pm }}
-        run: >-
-          docker run --rm -v "$PWD:/repo" -w /repo node:24.24.0-alpine3.25 sh -euc "
-          apk add --no-cache bash libstdc++ libgcc;
-          corepack enable; corepack prepare pnpm@12 --activate;
-          npm install --global bun@1.4.3;
-          node packages/kirana/examples/run.ts vite-react --pm ${{ matrix.pm }} --no-browser"
+        # Node.js and Bun at the versions the repository pins.
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo -e BUN="$(jq -r .packageManager package.json)" \
+            "node:$(cat .node-version)-alpine3.25" sh -euc '
+            apk add --no-cache bash libstdc++ libgcc
+            corepack enable; corepack prepare pnpm@12 --activate
+            npm install --global "$BUN"
+            node packages/kirana/examples/run.ts vite-react --pm ${{ matrix.pm }} --no-browser'
 
   # Debian 12 (glibc 2.36): the gnu platform packages on a glibc older than the runner's. The engines
   # link against glibc 2.17 and the build checks their symbols; installing them here finds an engine
@@ -617,10 +619,12 @@ jobs:
           path: packages/kirana/dist-packages
 
       - name: vite-react with npm
-        run: >-
-          docker run --rm -v "$PWD:/repo" -w /repo node:24.24.0-bookworm-slim bash -euc "
-          npm install --global bun@1.4.3;
-          node packages/kirana/examples/run.ts vite-react --pm npm --no-browser"
+        # Node.js and Bun at the versions the repository pins.
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo -e BUN="$(jq -r .packageManager package.json)" \
+            "node:$(cat .node-version)-bookworm-slim" bash -euc '
+            npm install --global "$BUN"
+            node packages/kirana/examples/run.ts vite-react --pm npm --no-browser'
 
   # The one check branch protection requires from this workflow. A skipped matrix job reports a
   # single check under its unexpanded name (`install (${{ matrix.os }} · ${{ matrix.pm }})`), so a
