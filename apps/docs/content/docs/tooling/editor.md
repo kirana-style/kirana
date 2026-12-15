@@ -327,8 +327,8 @@ Code actions also offer:
 The outline lists a file's styles, recipes, tokens and relations. With the cursor
 on a key, every element in the file that receives it is highlighted, and on an
 element, the keys it receives. Go to definition on a token opens its entry in
-`defineTokens`; on a relation read (`card.within(…)`) it goes to where the anchor
-is applied. On an element's `sx`, or a name in a server template, it goes to the
+`defineTokens`; on a relation read (`card.within(…)`, `card.nearest(…)`) it goes
+to where the anchor is applied. On an element's `sx`, or a name in a server template, it goes to the
 handles the element merges, the links the card's header holds; on one handle's
 name, to that handle; on a key, to where its value comes from. Find references
 lists a token's or relation's uses, and workspace symbols search every token and
