@@ -24,6 +24,16 @@ import type { Diagnostic } from "./diagnostics.ts"
 import type { Driver, TransformOptions, TransformResult } from "./driver.ts"
 
 export { definitionNames } from "./definition-names.ts"
+export {
+  decodeMappings,
+  encodeMappings,
+  fillStylesheetMap,
+  inlineMapUrl,
+  linkMap,
+  readInlineMap,
+  readMapComment,
+} from "./stylesheet-map.ts"
+export type { RawSourceMap } from "./stylesheet-map.ts"
 
 /** The placeholder rule the stylesheet entry compiles to until the adapter replaces it. */
 export const PLACEHOLDER = '.kirana-placeholder{--kirana:"stylesheet"}'

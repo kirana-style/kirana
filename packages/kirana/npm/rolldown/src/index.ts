@@ -16,18 +16,23 @@ import {
   cleanId,
   createReporter,
   fillStylesheet,
+  fillStylesheetMap,
   importCurrent,
+  inlineMapUrl,
+  linkMap,
   renameAsset,
   sameFile,
   stylesheetPath,
   definitionNames,
 } from "@kirana-style/compiler/host"
+import type { RawSourceMap } from "@kirana-style/compiler/host"
 import type { KiranaConfig } from "@kirana-style/core/config"
 import { readFile } from "node:fs/promises"
 import path from "node:path"
 import type {
   NormalizedOutputOptions,
   OutputBundle,
+  OutputOptions,
   Plugin,
   PluginContext,
   TransformPluginContext,
@@ -98,7 +103,9 @@ export type Host = {
  */
 export type KiranaPlugin = {
   name: string
-  buildStart: (this: PluginContext) => Promise<void>
+  /** Notes whether an output writes source maps, before the build starts. */
+  outputOptions: (options: OutputOptions) => null
+  buildStart: (this: PluginContext, input?: { cwd?: string }) => Promise<void>
   renderChunk: (
     this: { error: (message: string) => never },
     code: string,
@@ -151,7 +158,11 @@ export type Kirana = {
   state: { root: string; stylesheetFile: string }
   /** Stylesheet assets filled in place (`Host.renames` false), by output file name. */
   filled: Set<string>
-  fill: (bundle: OutputBundle, context: AssetContext) => Promise<void>
+  fill: (
+    bundle: OutputBundle,
+    context: AssetContext,
+    output?: Output
+  ) => Promise<void>
 }
 
 /** The plugin, with the session and the settings a host that extends it may change ({@link Kirana}). */
@@ -178,6 +189,17 @@ export function createKirana(
   const watching = (context: { meta?: { watchMode?: boolean } }) =>
     development() || context.meta?.watchMode !== false
   const fileName = options.fileName ?? "kirana.css"
+  /**
+   * Whether an output asks for source maps (`output.sourcemap`, Vite's `build.sourcemap`): Rolldown
+   * reads the output options before it builds, so every module then records where its keys were
+   * written, which the stylesheet's map points each rule at (KRN-OUT-012). Off, nothing is recorded.
+   */
+  let mapsAsked = false
+  const recording = new WeakSet<Driver>()
+  /** The folder a relative output `dir` is in: the build's `cwd`. */
+  let cwd = process.cwd()
+  /** The source maps this plugin emitted, which a later pass leaves as they are. */
+  const maps = new Set<string>()
   /**
    * The names a build writes, settled by `buildStart`: dense in production unless `names` asks for
    * hashed ones or a class map needs them (D-084).
@@ -229,7 +251,13 @@ export function createKirana(
   const plugin = {
     name: "kirana",
 
-    async buildStart() {
+    outputOptions(output: OutputOptions) {
+      if (output.sourcemap) mapsAsked = true
+      return null
+    },
+
+    async buildStart(input?: { cwd?: string }) {
+      cwd = input?.cwd ?? cwd
       named.set(environmentOf(this), new Set())
       // A watch rebuild after `kirana.config.*` changed compiles every module again, with a new
       // Driver; the file is watched for that. Vite's dev server restarts instead.
@@ -241,6 +269,10 @@ export function createKirana(
       // or a watch build sends unchanged ones again: each is answered from its first transform
       // while its source and what it read are unchanged.
       compiler.reuseTransforms()
+      if (mapsAsked && !recording.has(compiler)) {
+        recording.add(compiler)
+        compiler.recordWritten()
+      }
       const classMap = compiler.classModules.length > 0
       if (options.names === "dense" && classMap) {
         throw new Error(
@@ -396,14 +428,28 @@ export function createKirana(
     // chunk's `viteMetadata.importedCss`, which is renamed here along with the asset.
     generateBundle: {
       order: "pre",
-      async handler(_output, bundle) {
+      async handler(output, bundle) {
         if (!host.bundlesCss) {
           const css = await finished(bundle, this)
-          await write(bundle, this, css)
-          this.emitFile({ type: "asset", fileName, source: css })
+          await write(bundle, this, css, output)
+          const mode = output.sourcemap || undefined
+          const map = mode
+            ? (JSON.parse(
+                (await session()).sourceMap(css, {
+                  sourcesFrom: folderOf(output, fileName),
+                })
+              ) as RawSourceMap)
+            : undefined
+          this.emitFile({
+            type: "asset",
+            fileName,
+            source: map
+              ? withMap(this, fileName, { text: css, map }, mode!)
+              : css,
+          })
           return
         }
-        await fill(bundle, this)
+        await fill(bundle, this, output)
       },
     },
   } satisfies Plugin
@@ -448,7 +494,11 @@ export function createKirana(
    * finds nothing to do, so a host may run it again later in `generateBundle` for assets another
    * plugin added after the first pass (Qwik's).
    */
-  const fill = async (bundle: OutputBundle, context: AssetContext) => {
+  const fill = async (
+    bundle: OutputBundle,
+    context: AssetContext,
+    output?: Output
+  ) => {
     const css = await finished(bundle, context)
     const environment = environmentOf(context)
     if (
@@ -459,7 +509,7 @@ export function createKirana(
       if (css !== written.css) context.warn(lateStyles(written.environment))
       lateModules.clear()
     }
-    const wrote = await write(bundle, context, css)
+    const wrote = await write(bundle, context, css, output)
     if (wrote && !watching(context)) written ??= { environment, css }
   }
 
@@ -475,12 +525,13 @@ export function createKirana(
   const write = async (
     bundle: OutputBundle,
     context: AssetContext,
-    css: string
+    css: string,
+    output?: Output
   ) => {
     const compiler = await session()
     let wrote = false
     for (const [key, asset] of Object.entries(bundle)) {
-      if (asset.type !== "asset") continue
+      if (asset.type !== "asset" || maps.has(asset.fileName)) continue
       const stylesheet = fillStylesheet(String(asset.source), css)
       const text =
         stylesheet ??
@@ -502,8 +553,26 @@ export function createKirana(
         }
       }
       wrote ||= stylesheet !== undefined
+      // With source maps, the stylesheet's own (KRN-OUT-012), where it stands in the asset: the same
+      // text, the host's around it renamed before the stylesheet is placed.
+      const mode =
+        stylesheet === undefined ? undefined : output?.sourcemap || undefined
+      const mapped = mode
+        ? fillStylesheetMap(
+            (dense() ? compiler.denseAsset(String(asset.source)) : undefined) ??
+              String(asset.source),
+            css,
+            JSON.parse(
+              compiler.sourceMap(css, {
+                sourcesFrom: folderOf(output!, asset.fileName),
+              })
+            ) as RawSourceMap
+          )!
+        : undefined
       if (host.renames === false) {
-        asset.source = source
+        asset.source = mapped
+          ? withMap(context, asset.fileName, mapped, mode!)
+          : source
         filled.add(asset.fileName)
         continue
       }
@@ -511,7 +580,11 @@ export function createKirana(
         renamed.get(asset.fileName) ?? renameAsset(asset.fileName, source)
       renamed.set(asset.fileName, hashed)
       delete bundle[key]
-      context.emitFile({ type: "asset", fileName: hashed, source })
+      context.emitFile({
+        type: "asset",
+        fileName: hashed,
+        source: mapped ? withMap(context, hashed, mapped, mode!) : source,
+      })
     }
     // Every rename so far, not only this pass's: a server bundle names the client's asset.
     for (const [from, to] of renamed) {
@@ -532,8 +605,37 @@ export function createKirana(
     return wrote
   }
 
+  /** The folder a build writes `file` to, which the stylesheet's map names its sources from. */
+  const folderOf = (output: Output, file: string) =>
+    path.dirname(
+      path.resolve(cwd, output.dir ?? path.dirname(output.file ?? "."), file)
+    )
+
+  /**
+   * The stylesheet `text` written as `file`, with its map as the output's `sourcemap` asks, as
+   * Rolldown writes a chunk's: a `.map` file beside it, linked by a comment (`true`) or not
+   * (`"hidden"`), or the map inline in the comment (`"inline"`).
+   */
+  const withMap = (
+    context: AssetContext,
+    file: string,
+    { text, map }: { text: string; map: RawSourceMap },
+    mode: true | "inline" | "hidden"
+  ) => {
+    const json = JSON.stringify({ ...map, file: path.posix.basename(file) })
+    if (mode === "inline") return linkMap(text, inlineMapUrl(json))
+    maps.add(`${file}.map`)
+    context.emitFile({ type: "asset", fileName: `${file}.map`, source: json })
+    return mode === "hidden"
+      ? text
+      : linkMap(text, `${path.posix.basename(file)}.map`)
+  }
+
   return { plugin, session, state, filled, fill }
 }
+
+/** What the stylesheet's map reads of a build's output options. */
+type Output = Pick<NormalizedOutputOptions, "dir" | "file" | "sourcemap">
 
 /** What writing the stylesheet into a bundle's assets asks of a plugin context. */
 type AssetContext = {

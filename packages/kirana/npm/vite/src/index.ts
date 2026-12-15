@@ -416,8 +416,8 @@ export default function kirana(
     },
     generateBundle: {
       order: "post",
-      async handler(_output, bundle) {
-        await fill(bundle, this)
+      async handler(output, bundle) {
+        await fill(bundle, this, output)
       },
     },
   }

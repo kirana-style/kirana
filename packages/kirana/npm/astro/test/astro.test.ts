@@ -33,7 +33,9 @@ function output(files: Record<string, string>): string {
 describe("KRN-INT-004 Astro integration", () => {
   it("renames a filled stylesheet by its content and rewrites every reference", async () => {
     const dir = output({
-      "client/_astro/index.DslQtQbq.css": "@layer kirana{.a{color:red}}",
+      "client/_astro/index.DslQtQbq.css":
+        "@layer kirana{.a{color:red}}\n/*# sourceMappingURL=index.DslQtQbq.css.map */\n",
+      "client/_astro/index.DslQtQbq.css.map": '{"file":"index.DslQtQbq.css"}',
       "client/index.html": '<link href="/_astro/index.DslQtQbq.css">',
       "server/manifest.mjs": 'export const css = ["index.DslQtQbq.css"]',
       "client/other.css": ".b{}",
@@ -49,6 +51,16 @@ describe("KRN-INT-004 Astro integration", () => {
     expect(
       readFileSync(path.join(dir, "server/manifest.mjs"), "utf8")
     ).toContain(next)
+    // The source map beside it follows, and the stylesheet's link to it.
+    expect(
+      existsSync(path.join(dir, "client/_astro/index.DslQtQbq.css.map"))
+    ).toBe(false)
+    expect(
+      readFileSync(path.join(dir, "client/_astro", `${next}.map`), "utf8")
+    ).toBe(`{"file":"${next}"}`)
+    expect(
+      readFileSync(path.join(dir, "client/_astro", next), "utf8")
+    ).toContain(`/*# sourceMappingURL=${next}.map */`)
     expect(readFileSync(path.join(dir, "client/other.css"), "utf8")).toBe(
       ".b{}"
     )

@@ -129,7 +129,10 @@ import kiranaCss from "@kirana-style/core/stylesheet.css?url"
   that builds the client before the server (SolidStart) writes it before the
   modules only the server compiles: when the server build then needs styles the
   stylesheet lacks, the plugin warns and names those modules. Import the modules
-  their styles come from where the client builds them too.
+  their styles come from where the client builds them too. With
+  `build.sourcemap` on, the stylesheet gets its map as the chunks do: a
+  `.css.map` file beside it, linked or (`"hidden"`) not, or inline
+  ([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
 
 `kirana()` returns two plugins, which Vite flattens, so it is still one entry in
 `plugins`. The second, `kirana:late`, runs after Vite's own: at the end of a build

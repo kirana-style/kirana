@@ -8111,7 +8111,10 @@ import kiranaCss from "@kirana-style/core/stylesheet.css?url"
   that builds the client before the server (SolidStart) writes it before the
   modules only the server compiles: when the server build then needs styles the
   stylesheet lacks, the plugin warns and names those modules. Import the modules
-  their styles come from where the client builds them too.
+  their styles come from where the client builds them too. With
+  `build.sourcemap` on, the stylesheet gets its map as the chunks do: a
+  `.css.map` file beside it, linked or (`"hidden"`) not, or inline
+  ([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
 
 `kirana()` returns two plugins, which Vite flattens, so it is still one entry in
 `plugins`. The second, `kirana:late`, runs after Vite's own: at the end of a build
@@ -8239,6 +8242,10 @@ build writes it as `dist/kirana.css`.
 <link rel="stylesheet" href="/kirana.css" />
 ```
 
+With `output.sourcemap` on, the build writes the stylesheet's map beside it, as
+it writes the chunks' maps, and each rule maps to the key that wrote it
+([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
+
 ## Options
 
 ```ts
@@ -8308,6 +8315,11 @@ like any other. The plugin fills it in before the minifier runs and before
 `realContentHash` names the file after its real content, which is on by default
 in production; turn it off and the file name stops tracking the styles.
 
+With a `devtool` that writes source maps, the stylesheet carries its map and
+`devtool` writes it as any CSS file's. The plugin then fills the stylesheet in
+after the minifier, which would keep a single place for all of Kirana's rules
+([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
+
 Under a dev server or a watch build, an edited or deleted `kirana.config.*`, or
 one that failed to load, opens the compiler again at the rebuild it starts,
 which compiles every module. After creating a configuration where there was
@@ -8373,6 +8385,10 @@ export default defineConfig({
 ```ts file="src/main.tsx"
 import "@kirana-style/core/stylesheet.css"
 ```
+
+With a `devtool` that writes source maps, the stylesheet carries its map, which
+Rspack writes as any CSS file's
+([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
 
 Under a dev server or a watch build, an edited or deleted `kirana.config.*`, or
 one that failed to load, opens the compiler again at the rebuild it starts,
@@ -8486,6 +8502,11 @@ A `naming` pattern that hashes CSS assets keeps the placeholder's hash, and a
 build with `write: false` keeps the placeholder, because there is no file to
 finish.
 
+Bun writes no source map for CSS. With `sourcemap` set, the plugin writes the
+stylesheet's as Bun writes a script's, a `.css.map` file or the map inline
+([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)); the dev server
+serves the stylesheet without one.
+
 `Bun.build` reads `kirana.config.*` at every build, but the dev server reads it
 once: restart it after editing the file
 ([when the configuration changes](/docs/config/file#when-it-changes)).
@@ -8545,6 +8566,10 @@ An error fails the build.
 import "@kirana-style/core/stylesheet.css"
 ```
 
+With `sourcemap` set, the stylesheet's map goes into the map esbuild writes for
+the CSS file, beside it or inline, and each rule maps to the key that wrote it
+([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
+
 ## Next
 
 - [Styles](/docs/styling/styles) and [conditions](/docs/styling/conditions).
@@ -8582,6 +8607,10 @@ export default { plugins: { "@kirana-style/postcss": {} } }
 ```css file="app/globals.css"
 @kirana;
 ```
+
+When the host asks PostCSS for a source map, the stylesheet's own goes into it,
+and each rule maps to the key that wrote it
+([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
 
 ## Options
 
@@ -12958,19 +12987,32 @@ the file and line of the property key that wrote every rule (`color` in
 `button.styles.ts`, not the `sx` that applies it), and opens it on a click. Nothing is added to your markup, and it works in every
 browser's devtools.
 
-- **Vite**: turn on CSS source maps in development, and the live stylesheet
-  carries its map.
+The map follows your bundler's own source map setting, in development and in a
+build alike, and is off until you turn that on:
 
-  ```ts
-  // vite.config.ts
-  export default defineConfig({
-    plugins: [kirana()],
-    dev: { sourcemap: { css: true } },
-  })
-  ```
+| Where            | Turn on                                                   | The stylesheet's map                                                                                                             |
+| ---------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Vite, dev server | `dev: { sourcemap: { css: true } }`                       | inline in the `<style>` Vite injects                                                                                             |
+| Vite, build      | `build: { sourcemap: true }`                              | a `.css.map` file beside the stylesheet; `"hidden"` leaves out the comment that links it, `"inline"` puts the map in the comment |
+| Rolldown         | `output: { sourcemap: true }`                             | `kirana.css.map`, the same three ways                                                                                            |
+| webpack, Rspack  | a `devtool` with `source-map` in its name                 | written by `devtool`, as for any CSS file                                                                                        |
+| esbuild          | `sourcemap: true` (or `"inline"`, `"external"`)           | inside the map esbuild writes for the CSS file                                                                                   |
+| Bun              | `sourcemap: "linked"` (or `"inline"`, `"external"`)       | a `.css.map` file, as Bun writes a script's                                                                                      |
+| PostCSS          | the host asks PostCSS for a map (its `map` option)        | inside the map PostCSS writes                                                                                                    |
+| The CLI          | `kirana-style build --source-map` (or `dev --source-map`) | `kirana.css.map` beside the stylesheet                                                                                           |
 
-- **The CLI**: `kirana-style build --source-map` (or `kirana-style dev
-  --source-map`) writes `kirana.css.map` beside the stylesheet.
+```ts
+// vite.config.ts
+export default defineConfig({
+  plugins: [kirana()],
+  dev: { sourcemap: { css: true } },
+  build: { sourcemap: true },
+})
+```
+
+A map holds the text of every file it names, as a script's map does: publish it
+only where you would publish your scripts' maps. Bun's dev server, Remix's
+`stylesheet()` and the Angular builders serve the stylesheet without one.
 
 Each rule maps to its own key: a `:hover` rule to its `":hover"` key, a recipe's
 option to its key in the option. A class that several keys write maps to the

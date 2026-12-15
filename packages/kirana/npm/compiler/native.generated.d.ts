@@ -33,6 +33,11 @@ export declare class Compiler {
    */
   stylesheetSourceMap(css: string, sourcesFrom: string, file?: string | undefined | null): string
   /**
+   * The source map of `css`, a dense stylesheet, as JSON (D-084, KRN-OUT-012): `written` is the
+   * same stylesheet before its names were made dense, which the map reads each rule's atom from.
+   */
+  denseStylesheetSourceMap(css: string, written: string, sourcesFrom: string, file?: string | undefined | null): string
+  /**
    * The stylesheet of a finished bundle (D-086): `named` is every variable token its chunks and
    * other stylesheets still name.
    */

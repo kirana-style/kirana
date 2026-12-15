@@ -44,6 +44,11 @@ like any other. The plugin fills it in before the minifier runs and before
 `realContentHash` names the file after its real content, which is on by default
 in production; turn it off and the file name stops tracking the styles.
 
+With a `devtool` that writes source maps, the stylesheet carries its map and
+`devtool` writes it as any CSS file's. The plugin then fills the stylesheet in
+after the minifier, which would keep a single place for all of Kirana's rules
+([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
+
 Under a dev server or a watch build, an edited or deleted `kirana.config.*`, or
 one that failed to load, opens the compiler again at the rebuild it starts,
 which compiles every module. After creating a configuration where there was

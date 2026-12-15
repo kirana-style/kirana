@@ -3763,7 +3763,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Rolldown",
     "section": "bundlers",
     "heading": "3. Link the stylesheet",
-    "text": "Importing from a module gives you the stylesheet's file name, by default ( changes it); the build writes it as ."
+    "text": "Importing from a module gives you the stylesheet's file name, by default ( changes it); the build writes it as . With on, the build writes the stylesheet's map beside it, as it writes the chunks' maps, and each rule maps to the key that wrote it ( debugging )."
   },
   {
     "id": "/docs/integrations/rolldown#options",
@@ -3802,7 +3802,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "webpack",
     "section": "bundlers",
     "heading": "3. Import the stylesheet",
-    "text": "The stylesheet entry is ordinary CSS to webpack: it names, links and minifies it like any other. The plugin fills it in before the minifier runs and before names the file after its real content, which is on by default in production; turn it off and the file name stops tracking the styles. Under a dev server or a watch build, an edited or deleted , or one that failed to load, opens the compiler again at the rebuild it starts, which compiles every module. After creating a configuration where there was none, restart it ( when the configuration changes )."
+    "text": "The stylesheet entry is ordinary CSS to webpack: it names, links and minifies it like any other. The plugin fills it in before the minifier runs and before names the file after its real content, which is on by default in production; turn it off and the file name stops tracking the styles. With a that writes source maps, the stylesheet carries its map and writes it as any CSS file's. The plugin then fills the stylesheet in after the minifier, which would keep a single place for all of Kirana's rules ( debugging ). Under a dev server or a watch build, an edited or deleted , or one that failed to load, opens the compiler again at the rebuild it starts, which compiles every module. After creating a configuration where there was none, restart it ( when the configuration changes )."
   },
   {
     "id": "/docs/integrations/webpack#next",
@@ -3833,7 +3833,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Rspack and Rsbuild",
     "section": "bundlers",
     "heading": "3. Import the stylesheet",
-    "text": "Under a dev server or a watch build, an edited or deleted , or one that failed to load, opens the compiler again at the rebuild it starts, which compiles every module. After creating a configuration where there was none, restart it ( when the configuration changes )."
+    "text": "With a that writes source maps, the stylesheet carries its map, which Rspack writes as any CSS file's ( debugging ). Under a dev server or a watch build, an edited or deleted , or one that failed to load, opens the compiler again at the rebuild it starts, which compiles every module. After creating a configuration where there was none, restart it ( when the configuration changes )."
   },
   {
     "id": "/docs/integrations/rspack#next",
@@ -3903,7 +3903,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Bun",
     "section": "bundlers",
     "heading": "Limits",
-    "text": "A pattern that hashes CSS assets keeps the placeholder's hash, and a build with keeps the placeholder, because there is no file to finish. reads at every build, but the dev server reads it once: restart it after editing the file ( when the configuration changes )."
+    "text": "A pattern that hashes CSS assets keeps the placeholder's hash, and a build with keeps the placeholder, because there is no file to finish. Bun writes no source map for CSS. With set, the plugin writes the stylesheet's as Bun writes a script's, a file or the map inline ( debugging ); the dev server serves the stylesheet without one. reads at every build, but the dev server reads it once: restart it after editing the file ( when the configuration changes )."
   },
   {
     "id": "/docs/integrations/bun#next",
@@ -3945,6 +3945,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "Warnings and errors are esbuild's own messages, placed in the file and line they are about. esbuild prints them as its own, by its , and returns them in and , so tools built on esbuild show them too. An error fails the build."
   },
   {
+    "id": "/docs/integrations/esbuild#3-import-the-stylesheet",
+    "href": "/docs/integrations/esbuild#3-import-the-stylesheet",
+    "page": "esbuild",
+    "section": "bundlers",
+    "heading": "3. Import the stylesheet",
+    "text": "With set, the stylesheet's map goes into the map esbuild writes for the CSS file, beside it or inline, and each rule maps to the key that wrote it ( debugging )."
+  },
+  {
     "id": "/docs/integrations/esbuild#next",
     "href": "/docs/integrations/esbuild#next",
     "page": "esbuild",
@@ -3966,6 +3974,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "section": "bundlers",
     "heading": "PostCSS",
     "text": "replaces (or the stylesheet entry's placeholder) with the project's stylesheet. It compiles every script of the project, incrementally by modification time, and reports project-wide diagnostics as PostCSS warnings. It writes the stylesheet only: the scripts still need Kirana's compiler to turn into class names. That is why it comes with a script step wherever it is used: the loader in Next.js on Turbopack , the transformer in Parcel ."
+  },
+  {
+    "id": "/docs/integrations/postcss#3-mark-where-the-stylesheet-goes",
+    "href": "/docs/integrations/postcss#3-mark-where-the-stylesheet-goes",
+    "page": "PostCSS",
+    "section": "bundlers",
+    "heading": "3. Mark where the stylesheet goes",
+    "text": "When the host asks PostCSS for a source map, the stylesheet's own goes into it, and each rule maps to the key that wrote it ( debugging )."
   },
   {
     "id": "/docs/integrations/postcss#next",
@@ -5650,7 +5666,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Debugging styles",
     "section": "tooling",
     "heading": "Which key wrote this rule?",
-    "text": "A class name carries no path, so on its own a rule in devtools says nothing about where it came from. Turn on the stylesheet's source map and the Styles pane names the file and line of the property key that wrote every rule ( in , not the that applies it), and opens it on a click. Nothing is added to your markup, and it works in every browser's devtools. Vite : turn on CSS source maps in development, and the live stylesheet carries its map. The CLI : (or ) writes beside the stylesheet. Each rule maps to its own key: a rule to its key, a recipe's option to its key in the option. A class that several keys write maps to the first of them by file path. A key built by code has no place of its own, and its rule maps to the call that produces it instead. A token's declaration maps to its entry in ; themes, keyframes and the other definitions map nowhere."
+    "text": "A class name carries no path, so on its own a rule in devtools says nothing about where it came from. Turn on the stylesheet's source map and the Styles pane names the file and line of the property key that wrote every rule ( in , not the that applies it), and opens it on a click. Nothing is added to your markup, and it works in every browser's devtools. The map follows your bundler's own source map setting, in development and in a build alike, and is off until you turn that on: A map holds the text of every file it names, as a script's map does: publish it only where you would publish your scripts' maps. Bun's dev server, Remix's and the Angular builders serve the stylesheet without one. Each rule maps to its own key: a rule to its key, a recipe's option to its key in the option. A class that several keys write maps to the first of them by file path. A key built by code has no place of its own, and its rule maps to the call that produces it instead. A token's declaration maps to its entry in ; themes, keyframes and the other definitions map nowhere."
   },
   {
     "id": "/docs/tooling/debugging#7-animations-that-do-nothing",

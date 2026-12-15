@@ -16,9 +16,9 @@ import webpack from "webpack"
 import { Driver } from "@kirana-style/compiler"
 import { afterAll, describe, expect, it, vi } from "vite-plus/test"
 
-import { PLACEHOLDER } from "@kirana-style/compiler/host"
+import { PLACEHOLDER, decodeMappings } from "@kirana-style/compiler/host"
 
-import { KiranaPlugin } from "../src/index.ts"
+import { KiranaPlugin, writesMaps } from "../src/index.ts"
 import type { Compiler } from "../src/index.ts"
 import kiranaLoader from "../src/loader.ts"
 import type { LoaderContext } from "../src/loader.ts"
@@ -51,6 +51,8 @@ type Options = {
   plugin?: ConstructorParameters<typeof KiranaPlugin>[0]
   /** A persistent cache, which restores modules without running loaders. */
   cache?: boolean
+  /** Which source maps the compiler writes; none by default. */
+  devtool?: string
 }
 
 /** Builds the app and returns its stylesheet, its JavaScript, and what the compiler reported. */
@@ -70,7 +72,7 @@ async function bundle(root: string, options: Options = {}) {
         }
       : {}),
     entry: "./src/main.js",
-    devtool: false as const,
+    devtool: options.devtool ?? (false as const),
     output: {
       path: out,
       filename: "[name].[contenthash].js",
@@ -121,6 +123,7 @@ async function bundle(root: string, options: Options = {}) {
   return {
     files,
     css: read(".css"),
+    cssMap: read(".css.map"),
     js: read(".js"),
     errors: (json.errors ?? []).map((error) => error.message).join("\n"),
     warnings: (json.warnings ?? [])
@@ -188,6 +191,61 @@ describe("KRN-INT-003 webpack and Rspack", () => {
     expect(css).toContain("outline-offset:3px")
     expect(js).toContain("k5P_")
   })
+
+  it.each([
+    ["webpack", "native"],
+    ["webpack", "extract"],
+    ["rspack", "native"],
+  ] as const)(
+    "%s with %s CSS carries the stylesheet's map where devtool writes maps (KRN-OUT-012)",
+    async (bundler, css) => {
+      const main = readFileSync(
+        path.join(import.meta.dirname, "app/src/main.js"),
+        "utf8"
+      )
+      // Each in a folder of its own, so one's output is not read as another's.
+      const built = (devtool?: string) =>
+        bundle(app(), { bundler, css, devtool })
+      const linked = await built("source-map")
+      expect(linked.errors).toBe("")
+      const name = linked.files.find((file) => file.endsWith(".css"))!
+      expect(linked.css).toContain(`/*# sourceMappingURL=${name}.map*/`)
+      const map = JSON.parse(linked.cssMap)
+      // Named as devtool names every module, from the source the stylesheet's rules came from.
+      const source = map.sources.indexOf(
+        map.sources.find((found: string) => found.endsWith("/src/main.js"))
+      )
+      expect(map.sources[source]).toMatch(
+        /^webpack:\/\/[^/]*\/\.\/src\/main\.js$/
+      )
+      expect(map.sourcesContent[source]).toBe(main)
+      const lines = decodeMappings(map.mappings)
+      for (const declaration of ["display:grid", "gap:1rem"]) {
+        const at = linked.css.indexOf(declaration)
+        const line = linked.css.slice(0, at).split("\n").length - 1
+        const column = at - linked.css.lastIndexOf("\n", at - 1) - 1
+        // The segment the declaration is in: the last one starting at or before it.
+        const segment = lines[line]!.filter((found) => found[0]! <= column).at(
+          -1
+        )!
+        const key = main.indexOf(`${declaration.split(":")[0]}:`)
+        expect(segment.slice(1, 4)).toEqual([
+          source,
+          main.slice(0, key).split("\n").length - 1,
+          key - main.lastIndexOf("\n", key - 1) - 1,
+        ])
+      }
+      // `hidden-source-map`: the file, without the comment.
+      const hidden = await built("hidden-source-map")
+      expect(hidden.css).not.toContain("sourceMappingURL")
+      expect(JSON.parse(hidden.cssMap).mappings).toBe(map.mappings)
+      // Off, the default: no map, and the same stylesheet.
+      const off = await built()
+      expect(off.cssMap).toBe("")
+      expect(off.css).not.toContain("sourceMappingURL")
+      expect(linked.css.startsWith(off.css.trimEnd())).toBe(true)
+    }
+  )
 
   it("development mode writes the stylesheet unminified", async () => {
     const { css } = await bundle(app(), { mode: "development" })
@@ -446,6 +504,89 @@ describe("the loader and plugin contract", () => {
     await hooks.done!()
     expect(readFileSync(live, "utf8")).toContain("@layer kirana")
     await hooks.done!()
+  })
+
+  it("while watching with source maps, answers the stylesheet with its map (KRN-OUT-012)", async () => {
+    const hooks: Record<string, () => Promise<void>> = {}
+    const tap = (name: string) => ({
+      tap: () => {},
+      tapPromise: (_: string, hook: () => Promise<void>) =>
+        (hooks[name] = hook),
+    })
+    const root = app()
+    const compiler = {
+      context: root,
+      options: {
+        devtool: "eval-source-map",
+        module: { rules: [] as { use: { options: { session: string } }[] }[] },
+      },
+      webpack: { WebpackError: Error },
+      hooks: {
+        thisCompilation: tap("thisCompilation"),
+        watchRun: tap("watchRun"),
+        done: tap("done"),
+      },
+    }
+    new KiranaPlugin({ driver: { importModule: (url) => import(url) } }).apply(
+      compiler as unknown as Compiler
+    )
+    await hooks.watchRun!()
+    const id = compiler.options.module.rules[1]!.use[0]!.options.session
+    const session = sessions.get(id)!
+    expect(session.maps).toBe(true)
+    const run = (file: string, source: string, sourceMap: boolean) =>
+      new Promise<{ code?: string; map?: { sources: string[] } }>((resolve) =>
+        kiranaLoader.call(
+          {
+            resourcePath: file,
+            resourceQuery: "",
+            sourceMap,
+            getOptions: () => ({ session: id }),
+            async: () => (_: Error | null, code?: string, map?: unknown) =>
+              resolve({ code, map: map as { sources: string[] } }),
+            addDependency: () => {},
+            emitWarning: () => {},
+          },
+          source
+        )
+      )
+    const main = path.join(root, "src/main.js")
+    await run(main, readFileSync(main, "utf8"), true)
+    const answer = await run(session.stylesheetFile, "", true)
+    expect(answer.code).toContain("display:")
+    // Absolute sources, which the CSS loaders and `devtool` name as they name every module.
+    expect(answer.map!.sources).toContain(main)
+    // A loader context that writes no maps gets the stylesheet alone.
+    expect((await run(session.stylesheetFile, "", false)).map).toBeUndefined()
+  })
+
+  it("writes maps where devtool names them, or the configuration adds webpack's plugin itself", () => {
+    class SourceMapDevToolPlugin {}
+    const compiler = (options: object) =>
+      ({
+        options: { module: { rules: [] }, ...options },
+        webpack: { SourceMapDevToolPlugin },
+      }) as unknown as Compiler
+    expect(writesMaps(compiler({}))).toBe(false)
+    expect(writesMaps(compiler({ devtool: false }))).toBe(false)
+    expect(writesMaps(compiler({ devtool: "eval" }))).toBe(false)
+    expect(writesMaps(compiler({ devtool: "hidden-source-map" }))).toBe(true)
+    expect(
+      writesMaps(
+        compiler({ devtool: [{ type: "javascript", use: "source-map" }] })
+      )
+    ).toBe(false)
+    expect(
+      writesMaps(
+        compiler({
+          devtool: [{ type: "css" }, { type: "css", use: "source-map" }],
+        })
+      )
+    ).toBe(true)
+    expect(writesMaps(compiler({ plugins: [{}] }))).toBe(false)
+    expect(
+      writesMaps(compiler({ plugins: [new SourceMapDevToolPlugin()] }))
+    ).toBe(true)
   })
 
   it("hands every file changed or deleted since the last run to the Driver, before the run", async () => {

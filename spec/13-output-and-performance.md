@@ -12,7 +12,7 @@ D-036, D-037, D-039, D-044), [08-conditions-and-cascade](./08-conditions-and-cas
 | --------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Transformed modules   | every build                                  | Class strings, class expressions, bridged `style` objects, `@kirana-style/core/internal` imports, source maps.                |
 | Stylesheet            | every build                                  | One CSS file per application build: layer order statement, tokens, themes, contextual styles, atoms.                          |
-| Stylesheet source map | development; production when enabled         | Maps each atom rule to the source spans that produced it.                                                                     |
+| Stylesheet source map | where the host's source map setting is on    | Maps each atom rule to the property key that wrote it, beside the stylesheet or inline, as the host writes maps.              |
 | Class map             | `kirana-style build` or `dev` with `classes` | Every exported handle's class string, for server templates (D-069). A published library ships no artefact of its own (D-054). |
 | Name map              | development only                             | Class name → source spans, for the language server and future devtools.                                                       |
 
@@ -63,6 +63,18 @@ before it. Sources MUST be named relative to the folder the map is served from a
 as a transformed module's map does, so the map is byte-identical under KRN-OUT-006. Without the
 request nothing is collected or written, and the stylesheet is byte-identical to one built without it;
 production writes none unless asked.
+
+The request is the host's own source map setting, in development and in a build alike, never an
+option of Kirana's: the CLI's `--source-map`, Vite's `dev.sourcemap.css` and `build.sourcemap`,
+Rolldown's `output.sourcemap`, webpack's and Rspack's `devtool`, esbuild's and Bun's `sourcemap`, and
+PostCSS's `map`, which a host that runs PostCSS sets when it wants a map (each adapter's in
+[11](./11-integrations.md)). The map is written where the host writes its own: a
+`.map` file beside the stylesheet linked from a comment at its end, the file without the comment
+(`"hidden"`, `"external"`), or the map inline in the comment. Where the stylesheet shares its file with
+other CSS, the map MUST keep the host's own map of that CSS, moved past the stylesheet, or leave it
+unmapped where the host writes none. A stylesheet the adapter names by its content (Vite, Astro) takes
+the name of its text without the comment, so a build names it the same with and without a map. A dense stylesheet (D-084)
+maps each rule as the rule it was renamed from.
 
 **KRN-OUT-009 — One rule per declaration body.** The writer MAY give one rule the selectors of
 several atoms that carry the same declaration, and MUST do so only when no rule between them decides

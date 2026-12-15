@@ -10,6 +10,11 @@ import path from "node:path"
 import { rolldown, watch } from "rolldown"
 import type { OutputAsset, OutputChunk } from "rolldown"
 import { Driver } from "@kirana-style/compiler"
+import {
+  decodeMappings,
+  readInlineMap,
+  readMapComment,
+} from "@kirana-style/compiler/host"
 import { afterAll, describe, expect, it, vi } from "vite-plus/test"
 
 import kirana, { createKirana } from "../src/index.ts"
@@ -32,7 +37,7 @@ async function bundle(
   root: string,
   fileName?: string,
   names?: KiranaRolldownOptions["names"],
-  sourcemap = true
+  sourcemap: boolean | "inline" | "hidden" = true
 ) {
   const build = await rolldown({
     input: path.join(root, "src/main.ts"),
@@ -55,6 +60,71 @@ describe("KRN-INT-002 Rolldown on its own", () => {
     expect(String(css.source)).toContain("@layer kirana")
     expect(String(css.source)).toContain("display:grid")
     expect(String(css.source)).not.toContain("kirana-placeholder")
+  })
+
+  it("writes the stylesheet's source map as output.sourcemap asks (KRN-OUT-012)", async () => {
+    const built = async (sourcemap: boolean | "inline" | "hidden") => {
+      const root = app()
+      const output = await bundle(root, "styles/app.css", undefined, sourcemap)
+      const css = output.find(
+        (file) => file.fileName === "styles/app.css"
+      ) as OutputAsset
+      const map = output.find(
+        (file) => file.fileName === "styles/app.css.map"
+      ) as OutputAsset | undefined
+      return {
+        main: readFileSync(path.join(root, "src/main.ts"), "utf8"),
+        css: String(css.source),
+        map: map && JSON.parse(String(map.source)),
+      }
+    }
+    const linked = await built(true)
+    // A file beside the stylesheet, linked from its end, its sources named from its folder.
+    expect(linked.css.endsWith("/*# sourceMappingURL=app.css.map */\n")).toBe(
+      true
+    )
+    expect(linked.map.file).toBe("app.css")
+    expect(linked.map.sources).toEqual(["../../src/main.ts"])
+    expect(linked.map.sourcesContent).toEqual([linked.main])
+    // Each rule maps to the key that wrote it: every output asked for maps before the build.
+    const lines = decodeMappings(linked.map.mappings)
+    for (const key of ["display", "gap"]) {
+      const at = linked.css.indexOf(`${key}:`)
+      const segment = lines[0]!.find((found) => found[0] === at)!
+      const keyAt = linked.main.indexOf(`${key}:`)
+      expect(segment.slice(2)).toEqual([
+        linked.main.slice(0, keyAt).split("\n").length - 1,
+        keyAt - linked.main.lastIndexOf("\n", keyAt - 1) - 1,
+      ])
+    }
+    const hidden = await built("hidden")
+    expect(hidden.css).not.toContain("sourceMappingURL")
+    expect(hidden.map).toEqual(linked.map)
+    const inline = await built("inline")
+    expect(inline.map).toBeUndefined()
+    expect(readInlineMap(readMapComment(inline.css)!.url)).toEqual(linked.map)
+    // An output `file`: the stylesheet is written in its folder.
+    const root = app()
+    const build = await rolldown({
+      input: path.join(root, "src/main.ts"),
+      cwd: root,
+      logLevel: "silent",
+      plugins: [kirana({ root })],
+    })
+    const { output } = await build.generate({
+      file: "dist/out/main.js",
+      sourcemap: true,
+    })
+    const single = output.find(
+      (file) => file.fileName === "kirana.css.map"
+    ) as OutputAsset
+    expect(JSON.parse(String(single.source)).sources).toEqual([
+      "../../src/main.ts",
+    ])
+    // Off: the stylesheet alone, as before.
+    const off = await built(false)
+    expect(off.map).toBeUndefined()
+    expect(off.css).toBe(readMapComment(linked.css)!.text)
   })
 
   it("writes the stylesheet under a chosen name, which the import yields", async () => {
@@ -936,6 +1006,43 @@ describe("components and the stylesheet asset, hook by hook", () => {
     await (plugin.generateBundle.handler as Hook).call(context, {}, assets)
     expect(assets["index.abcdefgh.css"]!.source).toContain("@layer kirana")
     expect([...filled]).toEqual(["_astro/index.abcdefgh.css"])
+  })
+
+  it("fills the stylesheet in place with its map when something else renames it", async () => {
+    const root = app()
+    const { plugin, filled } = createKirana(
+      { root },
+      { bundlesCss: true, renames: false }
+    )
+    const emitted: { fileName: string; source: string }[] = []
+    const assets: Record<
+      string,
+      { type: string; fileName: string; source?: string }
+    > = {
+      "index.abcdefgh.css": {
+        type: "asset",
+        fileName: "_astro/index.abcdefgh.css",
+        source: '.kirana-placeholder{--kirana:"stylesheet"}',
+      },
+    }
+    await (plugin.generateBundle.handler as Hook).call(
+      {
+        ...context,
+        emitFile: (file: { fileName: string; source: string }) =>
+          emitted.push(file),
+      },
+      // Neither `dir` nor `file`: the stylesheet is in the working directory.
+      { sourcemap: true },
+      assets
+    )
+    expect(assets["index.abcdefgh.css"]!.source).toMatch(
+      /@layer kirana[^]*\/\*# sourceMappingURL=index\.abcdefgh\.css\.map \*\/\n$/
+    )
+    expect([...filled]).toEqual(["_astro/index.abcdefgh.css"])
+    expect(emitted.map((file) => file.fileName)).toEqual([
+      "_astro/index.abcdefgh.css.map",
+    ])
+    expect(JSON.parse(emitted[0]!.source).file).toBe("index.abcdefgh.css")
   })
 
   it("renames the filled stylesheet everywhere it is named", async () => {

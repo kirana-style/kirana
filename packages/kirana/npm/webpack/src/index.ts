@@ -6,7 +6,9 @@
  * have event sender") rebuilding a module under Rsbuild's CSS extraction. It never interprets styles
  * (D-028).
  */
+import type { Driver } from "@kirana-style/compiler"
 import {
+  PLACEHOLDER_RULE,
   fillStylesheet,
   shouldCompile,
   stylesheetPath,
@@ -17,7 +19,7 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 
-import { createSession, sessions } from "./session.ts"
+import { createSession, sessions, stylesheetMap } from "./session.ts"
 import type { KiranaWebpackOptions } from "./session.ts"
 
 export type { KiranaWebpackOptions } from "./session.ts"
@@ -30,7 +32,8 @@ const LOADER = fileURLToPath(
   )
 )
 
-type Asset = { name: string; source: { source: () => string | Buffer } }
+type Source = { source: () => string | Buffer }
+type Asset = { name: string; source: Source }
 type Compilation = {
   warnings: Error[]
   errors: Error[]
@@ -59,12 +62,36 @@ export type Compiler = {
   removedFiles?: ReadonlySet<string>
   options: {
     mode?: string
+    /**
+     * Which source maps the compiler writes: any that names `source-map` writes the stylesheet's.
+     * webpack also takes a list by asset type (`[{ type: "css", use: "source-map" }]`).
+     */
+    devtool?: string | false | { type: string; use?: string }[]
+    plugins?: unknown[]
     module: { rules: unknown[] }
   }
   webpack: {
     WebpackError: new (message: string) => Error
-    Compilation: { PROCESS_ASSETS_STAGE_OPTIMIZE: number }
-    sources: { RawSource: new (source: string) => unknown }
+    Compilation: {
+      PROCESS_ASSETS_STAGE_OPTIMIZE: number
+      PROCESS_ASSETS_STAGE_DEV_TOOLING: number
+    }
+    /** Rspack's version: set under Rspack, which implements this API. */
+    rspackVersion?: string
+    /** The plugin `devtool` adds, which a configuration may add itself instead. */
+    SourceMapDevToolPlugin?: abstract new (...args: never[]) => unknown
+    sources: {
+      RawSource: new (source: string) => unknown
+      ConcatSource: new (...sources: unknown[]) => unknown
+      ReplaceSource: new (source: Source) => {
+        replace: (start: number, end: number, text: string) => void
+      }
+      SourceMapSource: new (
+        source: string,
+        name: string,
+        map: object
+      ) => unknown
+    }
   }
   hooks: {
     thisCompilation: {
@@ -77,6 +104,24 @@ export type Compiler = {
 
 const NAME = "kirana"
 const SCRIPT_FILE = /\.[cm]?[jt]sx?$/
+
+/**
+ * Whether a compiler writes source maps, as webpack and Rspack decide it: a `devtool` that names
+ * them (`source-map`, `hidden-source-map`, `inline-source-map`, `eval-source-map`, …), or their
+ * `SourceMapDevToolPlugin` in `plugins`, which a configuration adds itself to choose its options.
+ */
+export function writesMaps(compiler: Compiler): boolean {
+  const { devtool, plugins = [] } = compiler.options
+  const Plugin = compiler.webpack.SourceMapDevToolPlugin
+  // A list names one for each asset type: the stylesheet's is CSS's, or all assets'.
+  const uses = Array.isArray(devtool)
+    ? devtool.filter(({ type }) => type !== "javascript").map(({ use }) => use)
+    : [devtool]
+  return (
+    uses.some((use) => typeof use === "string" && use.includes("source-map")) ||
+    (Plugin !== undefined && plugins.some((plugin) => plugin instanceof Plugin))
+  )
+}
 
 export class KiranaPlugin {
   readonly options: KiranaWebpackOptions
@@ -92,7 +137,8 @@ export class KiranaPlugin {
       this.options,
       root,
       stylesheetFile,
-      compiler.options.mode !== "development"
+      compiler.options.mode !== "development",
+      writesMaps(compiler)
     )
     const session = sessions.get(id)!
     const loader = {
@@ -151,6 +197,33 @@ export class KiranaPlugin {
         await writeFile(session.live, css)
     })
 
+    /**
+     * The asset `original` (its text `text`) with `css` in place of the placeholder, as a source
+     * that carries the stylesheet's map where it stands and the asset's own map around it: `devtool`
+     * writes the file and its comment, as for any CSS asset, after the CSS minimizer has kept
+     * them (KRN-OUT-012).
+     */
+    const mapped = (
+      original: Source,
+      text: string,
+      css: string,
+      driver: Driver
+    ) => {
+      const { ConcatSource, ReplaceSource, SourceMapSource } =
+        compiler.webpack.sources
+      const found = PLACEHOLDER_RULE.exec(text)!
+      const before = new ReplaceSource(original)
+      before.replace(found.index, text.length - 1, "")
+      const after = new ReplaceSource(original)
+      after.replace(0, found.index + found[0].length - 1, "")
+      const map = stylesheetMap(driver, css, root)
+      return new ConcatSource(
+        before,
+        new SourceMapSource(css, stylesheetFile, map),
+        after
+      )
+    }
+
     compiler.hooks.thisCompilation.tap(NAME, (compilation) => {
       const { Compilation, sources, WebpackError } = compiler.webpack
       compilation.hooks.finishModules.tapPromise(NAME, async (modules) => {
@@ -192,15 +265,31 @@ export class KiranaPlugin {
           compilation.errors.push(error as Error)
         }
       })
+      // Under webpack with source maps, after the CSS minimizer, just before `devtool` writes the
+      // maps: webpack's own keeps one place per top-level rule, and every rule of Kirana's is in one
+      // `@layer` block, which Kirana minifies itself in production. Rspack's keeps each rule's.
+      const late = session.maps && compiler.webpack.rspackVersion === undefined
       compilation.hooks.processAssets.tapPromise(
-        { name: NAME, stage: Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE },
+        {
+          name: NAME,
+          stage: late
+            ? Compilation.PROCESS_ASSETS_STAGE_DEV_TOOLING - 1
+            : Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE,
+        },
         async () => {
-          const css = (await session.driver()).stylesheet(session.minify)
+          const driver = await session.driver()
+          const css = driver.stylesheet(session.minify)
           for (const asset of compilation.getAssets()) {
             if (!asset.name.endsWith(".css")) continue
-            const source = fillStylesheet(String(asset.source.source()), css)
-            if (source !== undefined)
-              compilation.updateAsset(asset.name, new sources.RawSource(source))
+            const text = String(asset.source.source())
+            const source = fillStylesheet(text, css)
+            if (source === undefined) continue
+            compilation.updateAsset(
+              asset.name,
+              session.maps
+                ? mapped(asset.source, text, css, driver)
+                : new sources.RawSource(source)
+            )
           }
         }
       )

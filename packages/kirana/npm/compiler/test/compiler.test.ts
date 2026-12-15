@@ -174,6 +174,32 @@ describe("KRN-INT-001 Driver", () => {
     })
   })
 
+  it("maps a dense stylesheet through the text it was renamed from (D-084)", async () => {
+    const root = project({
+      "package.json": '{"name":"app"}',
+      "src/a.tsx": INPUT,
+    })
+    const driver = await Driver.create({ root })
+    driver.markDense()
+    driver.transform(path.join(root, "src/a.tsx"), INPUT)
+    const written = driver.finishedStylesheet([]).css
+    const { css } = driver.finishedStylesheet([], true)
+    expect(css).not.toBe(written)
+    const dense = JSON.parse(driver.sourceMap(css, { file: "kirana.css" }))
+    // The same segments as the written text's map has, at the places the dense text holds them.
+    expect(dense.sources).toEqual(["src/a.tsx"])
+    expect(dense.file).toBe("kirana.css")
+    expect(dense.mappings).not.toBe(
+      JSON.parse(driver.sourceMap(written)).mappings
+    )
+    expect(dense.mappings.split(",").length).toBe(
+      JSON.parse(driver.sourceMap(written)).mappings.split(",").length
+    )
+    // A text the session did not rename is read by its own names: a dense one maps nothing.
+    const other = `${css} `
+    expect(JSON.parse(driver.sourceMap(other)).sources).toEqual([])
+  })
+
   it("answers inspection questions for tooling (KRN-DX-001)", async () => {
     const tokens = `import { defineTokens } from "@kirana-style/core"
 export const color = defineTokens("color", { ink: { light: "black", dark: "white" } })

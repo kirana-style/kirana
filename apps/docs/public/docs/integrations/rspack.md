@@ -54,6 +54,10 @@ export default defineConfig({
 import "@kirana-style/core/stylesheet.css"
 ```
 
+With a `devtool` that writes source maps, the stylesheet carries its map, which
+Rspack writes as any CSS file's
+([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
+
 Under a dev server or a watch build, an edited or deleted `kirana.config.*`, or
 one that failed to load, opens the compiler again at the rebuild it starts,
 which compiles every module. After creating a configuration where there was

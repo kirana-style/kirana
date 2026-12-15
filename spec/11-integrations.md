@@ -138,13 +138,25 @@ renaming the asset by its content hash and patching every chunk and asset that n
 Development and production share layer order and precedence (D-037, KRN-OUT-007 in
 [13](./13-output-and-performance.md)).
 
-**Stylesheet source map** (KRN-OUT-012 in [13](./13-output-and-performance.md)). `kirana-style build
---source-map` and `kirana-style dev --source-map` write `<out>.map` beside the stylesheet and name it in
-a `sourceMappingURL` comment at its end; each rule points at the property key that wrote it. The Vite
-plugin's dev server gives the live stylesheet its map
-where the environment shows CSS source maps (`dev.sourcemap.css`), and Vite inlines it in the `<style>`
-it injects and in the text a CSS update fetches. A Vite build writes no stylesheet map yet: Vite writes
-none for its own CSS either, and the finished stylesheet is renamed to dense names after it is written.
+**Stylesheet source map** (KRN-OUT-012 in [13](./13-output-and-performance.md)). Each rule points at
+the property key that wrote it. An adapter writes the map under its host's own source map setting and
+records where keys are written only then; without the setting the stylesheet is byte-identical to one
+built before maps existed.
+
+| Host                        | Setting                                                                 | Where the map goes                                                                                                                                                                                                                                                                                                                                                      |
+| --------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kirana-style build`, `dev` | `--source-map`                                                          | `<out>.map` beside the stylesheet, named in a `sourceMappingURL` comment at its end.                                                                                                                                                                                                                                                                                    |
+| Vite dev server             | `dev.sourcemap.css`                                                     | The live stylesheet's `load` result; Vite inlines it in the `<style>` it injects and in the text a CSS update fetches.                                                                                                                                                                                                                                                  |
+| Vite build                  | `build.sourcemap`                                                       | Vite writes no map of its own CSS, so the plugin emits `<asset>.css.map` as Rolldown writes a chunk's: linked (`true`), unlinked (`"hidden"`), or inline (`"inline"`). Other CSS bundled into the asset stays unmapped. Astro renames the map with the stylesheet.                                                                                                      |
+| Rolldown                    | `output.sourcemap`                                                      | The same, beside the emitted `kirana.css`. The output options are read before the build, so keys are recorded from the first module.                                                                                                                                                                                                                                    |
+| webpack, Rspack             | `devtool` naming `source-map`, or `SourceMapDevToolPlugin` in `plugins` | The asset becomes a source that carries the stylesheet's map where it stands and the asset's own around it; `devtool` writes it as any CSS asset's, its sources named `webpack://…`. Under webpack the stylesheet is filled after the CSS minimizer, whose map keeps one place per top-level rule. While watching, the loader answers the live stylesheet with its map. |
+| esbuild                     | `sourcemap`                                                             | Spliced into the map esbuild wrote for the CSS file (beside it, inline, or both). A rebuild loads the live stylesheet with its map inline, which esbuild reads as the input's map.                                                                                                                                                                                      |
+| Bun                         | `sourcemap`                                                             | Bun writes no map for CSS, so `<file>.css.map` is written as Bun writes a script's: linked (`true`, `"linked"`), unlinked (`"external"`), or inline.                                                                                                                                                                                                                    |
+| PostCSS                     | the `map` option                                                        | The stylesheet is parsed as `@kirana-style/core/stylesheet.css` with its map as that input's, which PostCSS applies to the map it writes. A host that runs PostCSS sets `map` when it wants a map (postcss-loader does under `devtool`).                                                                                                                                |
+
+Bun's dev server, Remix's `stylesheet()` middleware and the Angular builders serve the stylesheet
+without a map: Remix has no source map setting for it, and Bun's dev server and the Angular mirror read
+the stylesheet from a file of their own, which carries none yet.
 
 **Modules re-emitted under a query.** A host may serve a variant of a module under a query string —
 TanStack Start's route splitting serves `route.tsx?tsr-split=component`, and bundlers use `?worker` and
