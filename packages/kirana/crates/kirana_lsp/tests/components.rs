@@ -389,6 +389,17 @@ fn angular_html_templates_read_their_component() {
     assert_eq!(hints, json!([]));
 }
 
+#[test]
+fn an_angular_bind_sx_attribute_is_a_use() {
+    let component = ANGULAR_COMPONENT.replace("list.component.html", "bound.component.html");
+    let template = "<p bind-sx=\"styles.card\"></p>\n";
+    let mut f = fixture(&[("bound.component.ts", &component), ("bound.component.html", template)]);
+    let lenses = f.ok("textDocument/codeLens", json!({ "textDocument": { "uri": f.uri("bound.component.ts") } }));
+    let titles: Vec<&str> =
+        lenses.as_array().unwrap().iter().filter_map(|lens| lens["command"]["title"].as_str()).collect();
+    assert!(titles.contains(&"used by 1 element"), "{lenses}");
+}
+
 /// A shared definition that many components' templates use: "used by" counts each element once,
 /// however many of the definition's classes reach it, and every use lands in its component.
 #[test]

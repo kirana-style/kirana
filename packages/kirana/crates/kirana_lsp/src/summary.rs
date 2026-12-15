@@ -267,10 +267,8 @@ pub(crate) fn code_lenses(server: &Server, params: &Value) -> Result<Value, Stri
         })
         .map(|span| (span, atoms_of(&sites, span)))
         .collect();
-    // One lookup of every class the definitions produce serves every "used by" count, and every
-    // file a count reads is read once.
-    let produced = model::produced(server, definitions.iter().flat_map(|(_, atoms)| atoms.iter()));
-    let mut uses = crate::outline::Uses::new(server, &produced);
+    // Every file a "used by" count reads, and its elements, are read once for every count.
+    let mut uses = crate::outline::Uses::new(server);
     let mut out = Vec::new();
     for (span, atoms) in definitions {
         let site = &text[span.0 as usize..span.1 as usize];

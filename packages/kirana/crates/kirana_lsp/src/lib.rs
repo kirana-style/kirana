@@ -809,6 +809,28 @@ impl Server {
         self.modules_of(file).iter().any(|module| declaring.iter().any(|declared| self.project.reads(module, declared)))
     }
 
+    /// The files a style declared in `path` can be applied in, in path order: those of its module
+    /// (a component's template in a file of its own), and, when it is exported, those of every module
+    /// whose compile read `path` ([`Server::reads`]).
+    pub(crate) fn reached(&self, path: &Path, exported: bool) -> Vec<PathBuf> {
+        let modules = self.modules_of(path);
+        let mut files = vec![path.to_path_buf()];
+        if exported {
+            for module in &modules {
+                files.extend(self.project.importers(module).iter().map(|importer| self.owner(importer)));
+            }
+        }
+        // A template in a file of its own is compiled as its component's module.
+        let read = files.clone();
+        files.extend(self.components.iter().filter_map(|(file, compiled)| {
+            let module = |other: &Path| compiled.modules.iter().any(|module| module.id == other);
+            read.iter().any(|read| module(read) || modules.iter().any(|own| module(own))).then(|| file.clone())
+        }));
+        files.sort();
+        files.dedup();
+        files
+    }
+
     /// The component a block module belongs to; the path itself for any other module.
     fn owner(&self, path: &Path) -> PathBuf {
         self.owners.get(path).cloned().unwrap_or_else(|| path.to_path_buf())
@@ -895,27 +917,6 @@ impl Server {
         let tokens = Arc::new(hover::Tokens::new(self.project.tokens()));
         *self.tokens.borrow_mut() = Some((revision, tokens.clone()));
         tokens
-    }
-
-    /// The classes the site spanning `span` in `file` carries, as its atoms list them: a module's from
-    /// the session, a component's from the block module whose site maps there.
-    pub(crate) fn site_classes(&self, file: &Path, span: (usize, usize)) -> Vec<String> {
-        match self.components.get(file) {
-            Some(compiled) => compiled
-                .modules
-                .iter()
-                .flat_map(|module| {
-                    self.project.classes_at(&module.id, &|site| {
-                        // An external block's own sites are in its file, not this document.
-                        !(module.external && module.in_block(site)) && {
-                            let mapped = module.span_to_component(site);
-                            (mapped.start as usize, mapped.end as usize) == span
-                        }
-                    })
-                })
-                .collect(),
-            None => self.project.classes_at(file, &|site| (site.start as usize, site.end as usize) == span),
-        }
     }
 
     /// Where each of `classes` is produced, as `(file, span in its text, class)`: a block module's

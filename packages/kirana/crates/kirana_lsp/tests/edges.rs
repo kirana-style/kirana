@@ -332,13 +332,19 @@ fn definitions_without_a_name_and_keys_that_cannot_be_found() {
     let on_split = f.at("outline.tsx", OUTLINE, "sx={split}", 1);
     let highlights = f.ok("textDocument/documentHighlight", on_split);
     assert_eq!(highlights.as_array().unwrap().len(), 2, "the key and the element: {highlights}");
-    // An element that names a handle but receives only a third of it (the rest merged away) does
-    // not use it.
+    // An element that names a handle uses it, though it receives only a third of it (the rest
+    // merged away by a later one).
     let lenses = f.ok("textDocument/codeLens", json!({ "textDocument": { "uri": uri } }));
     let line = OUTLINE[..OUTLINE.find("const a2").unwrap()].lines().count();
-    let uses: Vec<&Value> =
-        lenses.as_array().unwrap().iter().filter(|lens| lens["range"]["start"]["line"] == line).collect();
-    assert!(uses.iter().all(|lens| !lens["command"]["title"].as_str().unwrap().starts_with("used by")), "{uses:?}");
+    let uses: Vec<&str> = lenses
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|lens| lens["range"]["start"]["line"] == line)
+        .filter_map(|lens| lens["command"]["title"].as_str())
+        .filter(|title| title.starts_with("used by"))
+        .collect();
+    assert_eq!(uses, ["used by 2 elements"], "{lenses}");
     // A long expression is cut in the card's header; one declaration is singular.
     let long = f.hover("outline.tsx", OUTLINE, "sx={[a2, b2, a2");
     assert!(long.contains("…`"), "{long}");
@@ -459,6 +465,225 @@ export const U = () => <i sx={pill}><b sx={chip} /></i>
         .filter(|title| title.starts_with("used by"))
         .collect();
     assert_eq!(counts, ["used by 1 element", "used by 1 element", "used by 1 element"], "{lenses}");
+}
+
+#[test]
+fn uses_are_where_the_style_is_written_on_a_component_or_under_a_later_style() {
+    let own = r##"import { css } from "@kirana-style/core"
+const base = css({ color: "red" })
+const Link = ({ sx }: { sx?: unknown }) => <a sx={[base, sx]} />
+const styles = {
+  row: css({ display: "flex", gap: "2px", padding: "4px" }),
+  layout: css({ display: "grid", gridTemplateColumns: "1fr", alignItems: "start" }),
+  compact: css({ gridTemplateColumns: "2fr", alignItems: "end" }),
+  hidden: css({ opacity: 0.5 }),
+  shown: css({ opacity: 1 }),
+}
+const other = { row: css({ display: "flex", gap: "2px", padding: "6px" }) }
+const card = css({ paddingTop: "1px", marginTop: "1px" })
+export const frame = css({ display: "flex", rowGap: "7px" })
+export const A = () => (
+  <div>
+    <Link key="a" sx={styles.row} />
+    <div sx={[styles.layout, styles.compact]} />
+    <p sx={[styles.hidden, styles.shown]} />
+    <i sx={other.row} />
+    <u sx={card} />
+  </div>
+)
+export const S = () => {
+  const card = css({ paddingTop: "2px", marginTop: "2px" })
+  return <b sx={card} />
+}
+"##;
+    let card = r##"export const Card = ({ sx }: { sx?: unknown }) => <section sx={sx} />
+"##;
+    // A file that hands `frame` to a component and reads nothing else of `own.tsx`.
+    let user = r##"import { frame } from "./own"
+import { Card } from "./card"
+export const U = () => <Card sx={frame} />
+"##;
+    let mut f = fixture(&[("own.tsx", own), ("card.tsx", card), ("user.tsx", user)], json!({}));
+    let mut uses = |file: &str, text: &str, definition: &str| {
+        let offset = text.find(definition).unwrap() + definition.find("css(").unwrap();
+        let uses = f.ok(
+            "workspace/executeCommand",
+            json!({ "command": "kirana.showUses", "arguments": [f.uri(file), offset] }),
+        );
+        let places: Vec<(String, Value)> = uses
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|place| {
+                (place["uri"].as_str().unwrap().rsplit('/').next().unwrap().to_owned(), place["range"]["start"].clone())
+            })
+            .collect();
+        places
+    };
+    let at = |text: &str, needle: &str| json!(LineIndex::new(text).position(text.find(needle).unwrap()));
+    let got: Vec<Vec<(String, Value)>> = [
+        ("own.tsx", own, "row: css("),
+        ("own.tsx", own, "frame = css("),
+        ("own.tsx", own, "layout: css("),
+        ("own.tsx", own, "hidden: css("),
+        ("own.tsx", own, "other = { row: css("),
+        ("own.tsx", own, "const card = css({ paddingTop: \"1px\""),
+        ("own.tsx", own, "const card = css({ paddingTop: \"2px\""),
+    ]
+    .into_iter()
+    .map(|(file, text, definition)| uses(file, text, definition))
+    .collect();
+    let place = |file: &str, text: &str, needle: &str| vec![(file.to_owned(), at(text, needle))];
+    assert_eq!(
+        got,
+        [
+            // Given to a component, which hands it to an element of its own: in its file, and in
+            // a file that imports it for nothing else.
+            place("own.tsx", own, "sx={styles.row}"),
+            place("user.tsx", user, "sx={frame}"),
+            // Under a later style that replaces most of it, or all of it.
+            place("own.tsx", own, "sx={[styles.layout"),
+            place("own.tsx", own, "sx={[styles.hidden"),
+            // A member of another object with the same last name is another style.
+            place("own.tsx", own, "sx={other.row}"),
+            // Two bindings of one name: each element is the one whose classes it receives.
+            place("own.tsx", own, "sx={card} />\n  </div>"),
+            place("own.tsx", own, "sx={card} />\n}"),
+        ]
+    );
+}
+
+#[test]
+fn uses_read_the_sx_a_component_is_given_from_the_text() {
+    let scan = r##"import { css } from "@kirana-style/core"
+import { Card } from "./card"
+const ring = css({ outlineStyle: "solid" })
+const pick = <T,>(styles: T) => styles
+const made = pick({ row: css({ margin: "9px" }) })
+const styles = { row: css({ margin: "8px" }) }
+const glow = css({ opacity: 0.4 })
+const spaced = css({ letterSpacing: "1px", wordSpacing: "2px", textIndent: "3px" })
+const list = [1, 2]
+export const tone = css({ color: "teal" })
+export const less = list[0]! < list[1]!
+type Box<T> = { value: T }
+export const Scan = ({ on, maybe }: { on: boolean; maybe?: number[]; box?: Box<number> }) => (
+  <>
+    <Card {...{ title: "a" }} hidden label="it's" sx={[ring, on ? null : `${list.length}`]} />
+    <Card title={"}"} data={1 / 2} sx={/* the ring */ ring} />
+    <Card render={() => <p>Don't {"stop"}</p>} sx={ring} />
+    <Card sx="ring" />
+    <Card sx={ring} badge=<b /> />
+    <Card sx={pick({ ring: 1 }).ring} />
+    <Card sx={{ ...ring }} />
+    <Card sx={[ring, on && <i>Don't</i>]} />
+    <Card sx={[maybe?.[0], 1e3, made?.row]} />
+    <Card sx={styles.row} />
+    <Card sx={css({ margin: "2px" })} />
+    <em sx={spaced} />
+  </>
+)
+export const G = () => {
+  const glow = css({ opacity: 0.6 })
+  return <Card sx={glow} />
+}
+// <a {
+// <k l={`${
+// <h i={ // open
+// <b c={/* open
+// <d e={`open
+// <f g='open
+"##;
+    let card = "export const Card = (props: { sx?: unknown }) => <section sx={props.sx} />\n";
+    // Through a namespace import; `scanx` is another name.
+    let ns = "import * as scanx from \"./scan\"\nimport * as scan from \"./scan\"\nimport { Card } from \"./card\"\nexport const N = () => <Card sx={scan.tone} />\n// <j k={ // open";
+    // Its own `tone`, which hides the one it could import, and another object's.
+    let hide = "import { css } from \"@kirana-style/core\"\nimport { tone as teal } from \"./scan\"\nconst tone = css({ color: \"teal\" })\nconst other = { tone: css({ color: \"navy\" }) }\nexport const H = () => <i sx={tone}><b sx={teal} /><u sx={other.tone} /></i>\n// <j";
+    // A definition bound to no name, and a file that imports it.
+    let plain = "import { css } from \"@kirana-style/core\"\nexport default css({ letterSpacing: \"1px\", wordSpacing: \"2px\", textIndent: \"3px\" })\n";
+    let reader = "import { css } from \"@kirana-style/core\"\nimport plain from \"./plain\"\nconst near = css({ letterSpacing: \"1px\", color: \"red\" })\nexport const P = () => <i sx={plain}><b sx={near} /></i>\n";
+    let mut f = fixture(
+        &[
+            ("scan.tsx", scan),
+            ("card.tsx", card),
+            ("ns.tsx", ns),
+            ("hide.tsx", hide),
+            ("plain.ts", plain),
+            ("reader.tsx", reader),
+        ],
+        json!({}),
+    );
+    // Its uses are the elements that receive most of it, in a file that read it: not `spaced`,
+    // which declares the same, nor the element given `spaced`, nor `near`'s, which shares one
+    // declaration with it.
+    let offset = plain.find("css({").unwrap();
+    let places = f.ok(
+        "workspace/executeCommand",
+        json!({ "command": "kirana.showUses", "arguments": [f.uri("plain.ts"), offset] }),
+    );
+    let place = &places.as_array().unwrap()[..];
+    assert_eq!(place.len(), 1, "{places}");
+    assert!(place[0]["uri"].as_str().unwrap().ends_with("/reader.tsx"), "{places}");
+    let mut uses = |definition: &str| {
+        let offset = scan.find(definition).unwrap() + definition.find("css(").unwrap();
+        let uses = f.ok(
+            "workspace/executeCommand",
+            json!({ "command": "kirana.showUses", "arguments": [f.uri("scan.tsx"), offset] }),
+        );
+        uses.as_array()
+            .unwrap()
+            .iter()
+            .map(|place| {
+                (place["uri"].as_str().unwrap().rsplit('/').next().unwrap().to_owned(), place["range"]["start"].clone())
+            })
+            .collect::<Vec<(String, Value)>>()
+    };
+    let got: Vec<Vec<(String, Value)>> = [
+        "ring = css(",
+        "row: css({ margin: \"9px\"",
+        "row: css({ margin: \"8px\"",
+        "tone = css(",
+        "css({ margin: \"2px\"",
+        "glow = css({ opacity: 0.4",
+        "glow = css({ opacity: 0.6",
+    ]
+    .into_iter()
+    .map(&mut uses)
+    .collect();
+    let at = |text: &str, needle: &str| {
+        let found = text.find(needle).unwrap_or_else(|| panic!("{needle}"));
+        let attribute = found + needle.find("sx=").unwrap();
+        json!(LineIndex::new(text).position(attribute))
+    };
+    let here = |needles: &[&str]| -> Vec<(String, Value)> {
+        needles.iter().map(|needle| ("scan.tsx".to_owned(), at(scan, needle))).collect()
+    };
+    assert_eq!(
+        got,
+        [
+            // Every attribute that names it, whatever stands around it; a string, and another
+            // value's member of that name, do not.
+            here(&[
+                "hidden label=\"it's\" sx={[ring",
+                "sx={/* the ring */",
+                "</p>} sx={ring}",
+                "<Card sx={ring} badge",
+                "sx={{ ...ring }}",
+                "sx={[ring, on &&",
+            ]),
+            // A name that is only an unbound object's key: what names it as a member, unless a
+            // definition is named more closely (`styles.row`).
+            here(&["sx={[maybe"]),
+            here(&["sx={styles.row}"]),
+            vec![("ns.tsx".to_owned(), at(ns, "sx={scan.tone}"))],
+            // Written in a component's `sx`.
+            here(&["sx={css({ margin"]),
+            // A component's `sx` carries no classes to tell two bindings of one name apart: it
+            // counts for both.
+            here(&["sx={glow}"]),
+            here(&["sx={glow}"]),
+        ]
+    );
 }
 
 #[test]
