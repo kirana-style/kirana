@@ -1,0 +1,154 @@
+[
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 453,
+      "end": 459
+    },
+    "message": "token t.script: `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
+    "help": [
+      "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
+    ]
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 520,
+      "end": 539
+    },
+    "message": "token t.inline: `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
+    "help": [
+      "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
+    ]
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 543,
+      "end": 547
+    },
+    "message": "token t.mode: `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
+    "help": [
+      "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
+    ]
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 668,
+      "end": 684
+    },
+    "message": "theme value for t.size: `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
+    "help": [
+      "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
+    ]
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 701,
+      "end": 777
+    },
+    "message": "keyframe declaration opacity: \"</style>\" is invalid: `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet; write it inside a quoted string, where the stylesheet holds it as `<\\/style`",
+    "help": []
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 713,
+      "end": 729
+    },
+    "message": "keyframe selector \"from, </style>\": `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
+    "help": [
+      "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
+    ]
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 793,
+      "end": 821
+    },
+    "message": "\"@media screen and </style>\": `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
+    "help": [
+      "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
+    ]
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 835,
+      "end": 855
+    },
+    "message": "\"@supports </style>\": `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
+    "help": [
+      "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
+    ]
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 869,
+      "end": 911
+    },
+    "message": "\"@container card</style> (width > 1px)\": `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
+    "help": [
+      "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
+    ]
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1106,
+      "end": 1127
+    },
+    "message": "\"@container </style>\": `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
+    "help": [
+      "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
+    ]
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1180,
+      "end": 1204
+    },
+    "message": "\"::part(label </style>)\": `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
+    "help": [
+      "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
+    ]
+  }
+]

@@ -962,7 +962,9 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                 (value, is_static)
             }
         };
-        if is_static {
+        // A binding whose value was refused where it was made (`const m = media("…")`) reads as that
+        // value, so a use of it is not a second error: a `dynamic-key`, or a runtime value.
+        if is_static || matches!(&value, Value::Unknown(reason) if &**reason == crate::helpers::REPORTED) {
             return value;
         }
         if let Some(import) = value.unresolved_import() {

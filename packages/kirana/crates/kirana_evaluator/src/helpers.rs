@@ -453,6 +453,8 @@ impl Evaluator<'_, '_, '_> {
                 }
             },
             Value::Fallbacks(members) => self.fallbacks(name, members, span),
+            // A conditional value keyed by a refused `media()` is reported where the key is made.
+            Value::Unknown(reason) if &**reason == REPORTED => None,
             value if !value.is_static() => {
                 self.report(code, span, format!("{name}: a definition's values must be known at build time"), None);
                 None

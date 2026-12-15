@@ -1213,6 +1213,18 @@
           "brotli": 389
         }
       },
+      "style-closing-tag-definitions": {
+        "css": {
+          "raw": 847,
+          "gzip": 391,
+          "brotli": 364
+        },
+        "js": {
+          "raw": 806,
+          "gzip": 471,
+          "brotli": 394
+        }
+      },
       "style-helpers": {
         "css": {
           "raw": 1191,

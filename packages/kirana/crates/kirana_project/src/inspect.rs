@@ -25,7 +25,9 @@ pub struct SiteAtom {
     pub target: String,
     pub class: String,
     pub layer: &'static str,
-    /// The CSS rule as the stylesheet writes it, at-rules included, unminified.
+    /// The CSS rule as the stylesheet writes it, at-rules included, unminified. A `</style` in a
+    /// string stays as authored: the stylesheet's `<\/style` (KRN-OUT-011) is the same CSS, and an
+    /// editor shows what was written.
     pub rule: String,
     /// Identities (`namespace.path`) of the variable tokens the value reads.
     pub tokens: Vec<String>,
