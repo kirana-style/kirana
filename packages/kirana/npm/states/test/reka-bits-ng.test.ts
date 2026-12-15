@@ -277,6 +277,19 @@ describe("@kirana-style/states for Vue, Svelte and Angular libraries", () => {
     expect(bits.TimeRangeField.Root.invalid).toBe("[data-invalid]")
   })
 
+  it("names the typeahead text Bits UI writes on every menu's items", () => {
+    for (const menu of [bits.ContextMenu, bits.DropdownMenu, bits.Menubar])
+      for (const item of [
+        menu.Item,
+        menu.CheckboxItem,
+        menu.RadioItem,
+        menu.SubTrigger,
+      ])
+        expect(item.textValue).toBe("[data-text-value]")
+    // A select's item reads its text from its label, not from this attribute.
+    expect(bits.Select.Item).not.toHaveProperty("textValue")
+  })
+
   it("names a floating content's side and alignment wherever its arrow has a side", () => {
     // Read more simply than the generator: an arrow follows the floating content's side, so a
     // component with one positions its content.
