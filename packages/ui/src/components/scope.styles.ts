@@ -38,7 +38,7 @@ export const joinedInButtonGroup = {
       ":focus-visible": 10,
     },
   },
-  borderTopLeftRadius: {
+  borderStartStartRadius: {
     ':is([data-slot="button-group"] *)': {
       "[data-slot]": {
         ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]) ~ :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -52,7 +52,7 @@ export const joinedInButtonGroup = {
       },
     },
   },
-  borderTopRightRadius: {
+  borderStartEndRadius: {
     ':is([data-slot="button-group"] *)': {
       "[data-slot]": {
         ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -94,7 +94,7 @@ export const joinedInButtonGroup = {
       },
     },
   },
-  borderBottomLeftRadius: {
+  borderEndStartRadius: {
     ':is([data-slot="button-group"] *)': {
       "[data-slot]": {
         ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]) ~ :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -134,7 +134,7 @@ export const joinedInButtonGroup = {
       },
     },
   },
-  borderBottomRightRadius: {
+  borderEndEndRadius: {
     ':is([data-slot="button-group"] *)': {
       "[data-slot]": {
         ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -202,7 +202,7 @@ export const joinedInButtonGroup = {
       },
     },
   },
-  borderLeftWidth: {
+  borderInlineStartWidth: {
     ':is([data-slot="button-group"] *)': {
       ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]) ~ :is([data-slot], [data-scope="select"][data-part="root"]))':
         "0",

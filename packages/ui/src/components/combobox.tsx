@@ -32,6 +32,10 @@ import {
 
 type RootProps = React.ComponentProps<typeof ComboboxPrimitive.Root<unknown>>
 type ChangeDetails = Parameters<NonNullable<RootProps["onValueChange"]>>[1]
+type Highlight<Value> = Pick<
+  React.ComponentProps<typeof ComboboxPrimitive.Root<Value>>,
+  "highlightedValue" | "defaultHighlightedValue" | "onHighlightedValueChange"
+>
 
 const Items = React.createContext<readonly unknown[]>([])
 const GroupItems = React.createContext<readonly unknown[]>([])
@@ -45,6 +49,8 @@ function labelOf(item: unknown): string {
     ? String((item as { label: unknown }).label)
     : String(item)
 }
+
+type ComboboxGroupItems<Value> = { value: unknown; items: readonly Value[] }
 
 function flat(items: readonly unknown[]): unknown[] {
   return items.flatMap((item) =>
@@ -64,6 +70,7 @@ function Combobox<Value, Multiple extends boolean | undefined = false>({
   value,
   defaultValue,
   onValueChange,
+  onHighlightedValueChange,
   children,
   ...props
 }: Omit<
@@ -78,18 +85,20 @@ function Combobox<Value, Multiple extends boolean | undefined = false>({
   | "onValuesChange"
   | "itemToStringValue"
   | "itemToStringLabel"
-> & {
-  items?: readonly Value[]
-  multiple?: Multiple
-  value?: Multiple extends true ? Value[] : Value | null
-  defaultValue?: Multiple extends true ? Value[] : Value | null
-  onValueChange?: (
-    value: Multiple extends true ? Value[] : Value | null,
-    details: ChangeDetails
-  ) => void
-  itemToStringValue?: (item: Value) => string
-  itemToStringLabel?: (item: Value) => string
-}) {
+  | keyof Highlight<Value>
+> &
+  Highlight<Value> & {
+    items?: readonly (Value | ComboboxGroupItems<Value>)[]
+    multiple?: Multiple
+    value?: Multiple extends true ? Value[] : Value | null
+    defaultValue?: Multiple extends true ? Value[] : Value | null
+    onValueChange?: (
+      value: Multiple extends true ? Value[] : Value | null,
+      details: ChangeDetails
+    ) => void
+    itemToStringValue?: (item: Value) => string
+    itemToStringLabel?: (item: Value) => string
+  }) {
   const label = (itemToStringLabel ?? labelOf) as (item: unknown) => string
   const [own, setOwn] = React.useState<unknown>(
     defaultValue ?? (multiple ? [] : null)
@@ -113,6 +122,9 @@ function Combobox<Value, Multiple extends boolean | undefined = false>({
           value={value}
           defaultValue={defaultValue}
           onValueChange={change}
+          onHighlightedValueChange={
+            onHighlightedValueChange as RootProps["onHighlightedValueChange"]
+          }
           itemToStringValue={
             itemToStringValue as ((item: unknown) => string) | undefined
           }

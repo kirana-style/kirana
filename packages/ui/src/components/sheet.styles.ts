@@ -100,7 +100,11 @@ export const sheet = {
     gap: "inherit",
     outlineStyle: "none",
   }),
-  close: css({ position: "absolute", top: "0.75rem", right: "0.75rem" }),
+  close: css({
+    position: "absolute",
+    top: "0.75rem",
+    insetInlineEnd: "0.75rem",
+  }),
   header: css({
     display: "flex",
     flexDirection: "column",

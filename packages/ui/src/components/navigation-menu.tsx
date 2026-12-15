@@ -111,7 +111,7 @@ function NavigationMenuContent({
     <NavigationMenuPrimitive.Content
       data-slot="navigation-menu-content"
       {...props}
-      {...styleProps(navigationMenu.content, navigationMenu.contentBits, sx)}
+      {...styleProps(navigationMenu.content, sx)}
     />
   )
 }

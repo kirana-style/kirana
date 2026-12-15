@@ -20,7 +20,7 @@ export const tooltip = {
     color: theme.background,
     transformOrigin:
       "var(--transform-origin, var(--trigger-anchor-point, var(--reka-popper-transform-origin, var(--bits-floating-transform-origin))))",
-    paddingRight: { ':has([data-slot="kbd"])': "0.375rem" },
+    paddingInlineEnd: { ':has([data-slot="kbd"])': "0.375rem" },
     borderRadius: radius.md,
   }),
   arrow: css({

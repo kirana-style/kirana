@@ -36,7 +36,7 @@ export const accordion = {
     borderColor: { base: "transparent", ":focus-visible": theme.ring },
     borderRadius: radius.lg,
     outlineStyle: "none",
-    textAlign: "left",
+    textAlign: "start",
     fontSize: "0.875rem",
     lineHeight: "1.42858",
     fontWeight: "500",

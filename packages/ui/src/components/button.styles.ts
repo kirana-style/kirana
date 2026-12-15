@@ -30,7 +30,7 @@ export const button = recipe({
     backgroundClip: "padding-box",
     borderRadius: radius.lg,
     zIndex: { ':is([data-slot="button-group"] *)': { ":focus-visible": 10 } },
-    borderTopLeftRadius: {
+    borderStartStartRadius: {
       ':is([data-slot="button-group"] *)': {
         "[data-slot]": {
           ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]) ~ :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -44,7 +44,7 @@ export const button = recipe({
         },
       },
     },
-    borderTopRightRadius: {
+    borderStartEndRadius: {
       ':is([data-slot="button-group"] *)': {
         "[data-slot]": {
           ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -68,7 +68,7 @@ export const button = recipe({
         },
       },
     },
-    borderBottomLeftRadius: {
+    borderEndStartRadius: {
       ':is([data-slot="button-group"] *)': {
         "[data-slot]": {
           ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]) ~ :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -90,7 +90,7 @@ export const button = recipe({
         },
       },
     },
-    borderBottomRightRadius: {
+    borderEndEndRadius: {
       ':is([data-slot="button-group"] *)': {
         "[data-slot]": {
           ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -122,7 +122,7 @@ export const button = recipe({
         },
       },
     },
-    borderLeftWidth: {
+    borderInlineStartWidth: {
       ':is([data-slot="button-group"] *)': {
         ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]) ~ :is([data-slot], [data-scope="select"][data-part="root"]))':
           "0",
