@@ -79,15 +79,74 @@ fn value_helpers() {
     assert_eq!(Value::unknown("x").truthy(), None);
 }
 
+/// `String(x)` as Node 26 prints it, for the double whose bits are given: each layout of
+/// `Number::toString` (an integer, a point inside the digits, leading zeros, an exponent of either
+/// sign with one digit or more) and the edges between them.
+const JAVASCRIPT: &[(u64, &str)] = &[
+    (0x0000000000000000, "0"),
+    (0x8000000000000000, "0"),
+    (0x3ff0000000000000, "1"),
+    (0xbff0000000000000, "-1"),
+    (0x401c000000000000, "7"),
+    (0x4059000000000000, "100"),
+    (0x3fb999999999999a, "0.1"),
+    (0x3fd0000000000000, "0.25"),
+    (0xc00c000000000000, "-3.5"),
+    (0x3fd3333333333334, "0.30000000000000004"),
+    (0x3fd5555555555555, "0.3333333333333333"),
+    (0x3fe5555555555555, "0.6666666666666666"),
+    (0x40c81cd6e631f8a1, "12345.6789"),
+    (0x4011666666666666, "4.35"),
+    (0x4340000000000000, "9007199254740992"),
+    (0x4340000000000001, "9007199254740994"),
+    (0x441ac53a7e04bcda, "123456789012345680000"),
+    (0x4415af1d78b58c40, "100000000000000000000"),
+    (0x444b1ae4d6e2ef4f, "999999999999999900000"),
+    (0x444b1ae4d6e2ef50, "1e+21"),
+    (0xc44b1ae4d6e2ef50, "-1e+21"),
+    (0x4454542ba12a337c, "1.5e+21"),
+    (0x4450bb448ec2f608, "1.2345678901234568e+21"),
+    (0x4480f0cf064dd592, "1e+22"),
+    (0x54b249ad2594c37d, "1e+100"),
+    (0x7e37e43c8800759c, "1e+300"),
+    (0x7fefffffffffffff, "1.7976931348623157e+308"),
+    (0x3eb0c6f7a0b5ed8d, "0.000001"),
+    (0x3eb4b6231abfd271, "0.0000012345"),
+    (0xbeb0c6f7a0b5ed8d, "-0.000001"),
+    (0x3e7ad7f29abcaf48, "1e-7"),
+    (0xbe7ad7f29abcaf48, "-1e-7"),
+    (0x3e8421f5f40d8376, "1.5e-7"),
+    (0x3e8091b5aeffdb8e, "1.2345e-7"),
+    (0x3eb0c2ac1dbbe3d8, "9.99e-7"),
+    (0x3c36b082c2148b8e, "1.23e-18"),
+    (0x0000000000000001, "5e-324"),
+    (0x0010000000000000, "2.2250738585072014e-308"),
+    (0x7ff8000000000000, "NaN"),
+    (0x7ff0000000000000, "Infinity"),
+    (0xfff0000000000000, "-Infinity"),
+];
+
 #[test]
-fn numbers_print_like_javascript() {
-    assert_eq!(number_to_string(f64::NAN), "NaN");
-    assert_eq!(number_to_string(f64::INFINITY), "Infinity");
-    assert_eq!(number_to_string(f64::NEG_INFINITY), "-Infinity");
-    assert_eq!(number_to_string(-0.0), "0");
-    assert_eq!(number_to_string(1.0), "1");
-    assert_eq!(number_to_string(0.25), "0.25");
-    assert_eq!(number_to_string(-3.5), "-3.5");
+fn numbers_become_text_as_javascript_writes_them() {
+    for &(bits, expected) in JAVASCRIPT {
+        let number = f64::from_bits(bits);
+        assert_eq!(number_to_js_string(number), expected, "{number:?}");
+    }
+}
+
+#[test]
+fn css_numbers_are_plain_decimals() {
+    assert_eq!(number_to_css(f64::NAN), "NaN");
+    assert_eq!(number_to_css(f64::INFINITY), "Infinity");
+    assert_eq!(number_to_css(f64::NEG_INFINITY), "-Infinity");
+    assert_eq!(number_to_css(-0.0), "0");
+    assert_eq!(number_to_css(1.0), "1");
+    assert_eq!(number_to_css(0.25), "0.25");
+    assert_eq!(number_to_css(-3.5), "-3.5");
+    // An exponent is never written: `<integer>` takes none, and an author's `1e21` means the integer.
+    assert_eq!(number_to_css(1e21), "1000000000000000000000");
+    assert_eq!(number_to_css(-1.5e21), "-1500000000000000000000");
+    assert_eq!(number_to_css(1e-7), "0.0000001");
 }
 
 #[test]

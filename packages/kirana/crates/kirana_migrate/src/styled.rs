@@ -684,7 +684,7 @@ impl<'s, 'e> Walker<'s, 'e> {
         }
         if !value.contains(OPEN) {
             let text = if is_number(&value) && accepts_number(&kebab) {
-                kirana_ir::number_to_string(value.parse().unwrap_or_default())
+                kirana_ir::number_to_css(value.parse().unwrap_or_default())
             } else {
                 js_string(&value)
             };

@@ -26,7 +26,7 @@ type Lowered = (Vec<String>, String, Value);
 /// An expression's value: the token itself, or CSS text around it.
 fn value_of(expr: Expr) -> Value {
     // A scale value is a string or a token, whose CSS text always exists.
-    let text = |expr: Expr| ops::to_string(&value_of(expr)).unwrap_or_default();
+    let text = |expr: Expr| ops::css_text(&value_of(expr)).unwrap_or_default();
     match expr {
         Expr::Text(text) => Value::str(text),
         Expr::Token { value, .. } => value,

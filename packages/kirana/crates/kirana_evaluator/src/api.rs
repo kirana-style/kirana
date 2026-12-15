@@ -440,7 +440,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                     at,
                     namespace,
                     &inner_path,
-                    TokenValue::Plain(ops::to_string(value).expect("printable")),
+                    TokenValue::Plain(css_text(value).expect("printable")),
                     group_variable,
                     group_runtime,
                     None,
@@ -880,9 +880,10 @@ pub(crate) fn nearest_key(group: &Value, name: &str) -> Option<String> {
     kirana_shared::nearest(name, group.keys()).map(kirana_shared::did_you_mean)
 }
 
+/// A token's or a theme's value as CSS text, when it is a string, a number or a token.
 fn css_text(value: &Value) -> Option<String> {
     match value {
-        Value::Str(_) | Value::Number(_) | Value::Token(_) => ops::to_string(value),
+        Value::Str(_) | Value::Number(_) | Value::Token(_) => ops::css_text(value),
         _ => None,
     }
 }

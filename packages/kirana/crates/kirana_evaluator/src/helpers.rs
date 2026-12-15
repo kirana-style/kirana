@@ -162,7 +162,7 @@ impl Evaluator<'_, '_, '_> {
         }
         let end = match last {
             Value::Token(token) => token.css.clone(),
-            Value::Str(_) | Value::Number(_) => crate::ops::to_string(last).expect("strings and numbers print"),
+            Value::Str(_) | Value::Number(_) => crate::ops::css_text(last).expect("strings and numbers print"),
             value if !value.is_static() => {
                 return self.invalid(
                     Code::InvalidFallback,
@@ -277,7 +277,7 @@ impl Evaluator<'_, '_, '_> {
             let text = match value {
                 Value::Unknown(reason) if &**reason == REPORTED => return Value::unknown(REPORTED),
                 Value::Str(_) | Value::Number(_) | Value::Token(_) | Value::CounterStyle(_) => {
-                    crate::ops::to_string(value).expect("css-bearing values print").trim().to_owned()
+                    crate::ops::css_text(value).expect("css-bearing values print").trim().to_owned()
                 }
                 value if !value.is_static() => {
                     return self.invalid(

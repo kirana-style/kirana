@@ -1,0 +1,14 @@
+[
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1305,
+      "end": 1322
+    },
+    "message": "z-index: `1e+21` is not a value it takes (auto | <integer>)",
+    "help": []
+  }
+]

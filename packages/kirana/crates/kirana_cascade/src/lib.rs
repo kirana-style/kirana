@@ -11,7 +11,7 @@ use std::sync::{Arc, OnceLock};
 use kirana_css_data::{accepts_number, is_known_property, physical_counterpart};
 use kirana_ir::{
     ConditionSet, EntryKey, Handle, Op, Property, STYLE_END_HELP, STYLE_END_REASON, Target, find_style_end,
-    number_to_string, style_end_outside_string,
+    number_to_css, style_end_outside_string,
 };
 use kirana_shared::kebab_case;
 use lightningcss::properties::{Property as LProperty, PropertyId};
@@ -227,7 +227,7 @@ fn expand(
     if property.starts_with("--") {
         let text = match raw {
             RawValue::Str(text) => normalize_text(text),
-            RawValue::Number(number) => number_to_string(number),
+            RawValue::Number(number) => number_to_css(number),
         };
         // A custom property takes almost any tokens, but not an end tag its stylesheet's page
         // would read (KRN-OUT-011), in its value or its name.
@@ -246,9 +246,9 @@ fn expand(
         return Err(DeclarationError::UnknownProperty { name: name.to_owned() });
     }
     let text = match raw {
-        RawValue::Number(number) if number == 0.0 || accepts_number(&property) => number_to_string(number),
+        RawValue::Number(number) if number == 0.0 || accepts_number(&property) => number_to_css(number),
         RawValue::Number(number) => {
-            return Err(DeclarationError::UnitlessLength { property, number: number_to_string(number) });
+            return Err(DeclarationError::UnitlessLength { property, number: number_to_css(number) });
         }
         RawValue::Str(text) => normalize_text(text),
     };

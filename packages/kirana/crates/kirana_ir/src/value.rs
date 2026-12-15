@@ -473,8 +473,48 @@ impl Value {
     }
 }
 
-/// JavaScript `Number.prototype.toString` for the values style code uses.
-pub fn number_to_string(number: f64) -> String {
+/// A number as JavaScript writes it in text: ECMAScript's `Number::toString(x, 10)`, which a
+/// template literal, `+` with a string and a property key call. The digits are the fewest that read
+/// back as the number, as Rust's are; outside 1e-6 to 1e21 JavaScript lays them out with an
+/// exponent (`1e+21`, `1.5e-7`), which Rust never writes.
+pub fn number_to_js_string(number: f64) -> String {
+    if number.is_nan() {
+        return "NaN".to_owned();
+    }
+    if number == 0.0 {
+        return "0".to_owned();
+    }
+    if number < 0.0 {
+        return format!("-{}", number_to_js_string(-number));
+    }
+    if number.is_infinite() {
+        return "Infinity".to_owned();
+    }
+    // `{:e}` writes the shortest digits as `d.ddde±x`: the number is 0.ddd × 10^n with n = x + 1.
+    let scientific = format!("{number:e}");
+    let (mantissa, exponent) = scientific.split_once('e').expect("`{:e}` writes an exponent");
+    let digits = mantissa.replace('.', "");
+    let k = digits.len() as i32;
+    let n = exponent.parse::<i32>().expect("`{:e}` writes a whole exponent") + 1;
+    if k <= n && n <= 21 {
+        format!("{digits}{}", "0".repeat((n - k) as usize))
+    } else if 0 < n && n <= 21 {
+        let (whole, fraction) = digits.split_at(n as usize);
+        format!("{whole}.{fraction}")
+    } else if -6 < n && n <= 0 {
+        format!("0.{}{digits}", "0".repeat(-n as usize))
+    } else {
+        let (first, rest) = digits.split_at(1);
+        let point = if rest.is_empty() { "" } else { "." };
+        let sign = if n > 0 { '+' } else { '-' };
+        format!("{first}{point}{rest}e{sign}{}", (n - 1).abs())
+    }
+}
+
+/// A number as CSS text: the fewest digits that read back as it, written out in full, never with
+/// an exponent, so `zIndex: 1e21` is `1000000000000000000000`, which `<integer>` takes and `1e+21`
+/// is not. A style's bare number, a token's, and the codemods' are written so; `-0` is `0`.
+pub fn number_to_css(number: f64) -> String {
     if number.is_nan() {
         "NaN".to_owned()
     } else if number.is_infinite() {
