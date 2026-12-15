@@ -25,7 +25,7 @@
   },
   "devDependencies": {
     "@kirana-style/vite": "0.1.0",
-    "vitepress": "2.0.0-alpha.20",
+    "vitepress": "2.0.0-alpha.21",
     "vue": "^3.5.44"
   }
 }

@@ -18,7 +18,7 @@
     "edit": "src/app/pages/index.page.ts"
   },
   "dependencies": {
-    "@analogjs/router": "^2.8.0",
+    "@analogjs/router": "^3.2.0",
     "@angular/common": "^22.2.1",
     "@angular/compiler": "^22.2.1",
     "@angular/core": "^22.2.1",
@@ -31,8 +31,9 @@
     "tslib": "^2.3.0"
   },
   "devDependencies": {
-    "@analogjs/platform": ">=2.8.0 <2.9.3 || ^2.9.4",
-    "@analogjs/vite-plugin-angular": "^2.8.0",
+    "@analogjs/platform": "^3.2.0",
+    "@analogjs/vite-plugin-angular": "^3.2.0",
+    "@analogjs/vite-plugin-nitro": "^3.2.0",
     "@angular/build": "^22.2.1",
     "@angular/compiler-cli": "^22.2.1",
     "typescript": "~6.0.0",

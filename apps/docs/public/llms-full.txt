@@ -6882,18 +6882,23 @@ npm install -D @kirana-style/vite
 
 ### 2. Add the plugin
 
-Kirana goes after Analog. Angular compiles each file from disk, and Kirana
-compiles the JavaScript it emitted:
+Kirana goes last, after Analog's own plugins. Angular compiles each file from
+disk, and Kirana compiles the JavaScript it emitted:
 
 ```ts file="vite.config.ts"
 import analog from "@analogjs/platform"
+import angular from "@analogjs/vite-plugin-angular"
+import nitro from "@analogjs/vite-plugin-nitro"
 import { kiranaAngular } from "@kirana-style/angular/vite"
 import { defineConfig } from "vite"
 
 export default defineConfig({
-  plugins: [analog(), kiranaAngular()],
+  plugins: [analog(), angular(), nitro(), kiranaAngular()],
 })
 ```
+
+That is Analog 3. In Analog 2, `analog()` includes Angular's and Nitro's
+plugins, so the list is `[analog(), kiranaAngular()]`.
 
 ### 3. Import the stylesheet
 

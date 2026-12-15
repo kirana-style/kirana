@@ -1577,6 +1577,16 @@ describe("D-067, D-068 Qwik and Angular", () => {
       status: "done",
       detail: "SxDirective types [sx]",
     })
+    // Analog 3 lists Angular's and Nitro's plugins beside its own; Kirana's goes after them.
+    const three = project({
+      "package.json": pkg({ "@angular/core": "22", "@analogjs/platform": "3" }),
+      "vite.config.ts":
+        "export default defineConfig({ plugins: [analog(), angular(), nitro()] })\n",
+      "src/main.ts": "bootstrap()\n",
+    })
+    expect(files(three)["vite.config.ts"]).toContain(
+      "plugins: [analog(), angular(), nitro(), kiranaAngular()]"
+    )
     expect(plan(root).dependencies).toEqual([
       "@kirana-style/core",
       "@kirana-style/angular",

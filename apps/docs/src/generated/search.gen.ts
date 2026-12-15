@@ -3028,7 +3028,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Angular",
     "section": "frameworks",
     "heading": "2. Add the plugin",
-    "text": "Kirana goes after Analog. Angular compiles each file from disk, and Kirana compiles the JavaScript it emitted:"
+    "text": "Kirana goes last, after Analog's own plugins. Angular compiles each file from disk, and Kirana compiles the JavaScript it emitted: That is Analog 3. In Analog 2, includes Angular's and Nitro's plugins, so the list is ."
   },
   {
     "id": "/docs/frameworks/angular#write-a-component",
