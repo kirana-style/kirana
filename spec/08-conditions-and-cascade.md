@@ -35,8 +35,13 @@ A `@container` key is read as CSS Conditional Rules 5 writes the rule, an option
 then the query: its first word names the container when it is an identifier other than `none`, `and`,
 `not` and `or`, in any case (`"@container card (width >= 28rem)"`). A first word that opens a group or a
 function belongs to the query, so `"@container style(--x: 1)"` and `"@container scroll-state(stuck: top)"`
-name no container, whatever the function. A function's argument is no media or container feature: it
-gets one space after a declaration's colon and nothing else, keeping its case (a custom property's name
+name no container, whatever the function. `container(query, name?)` is the key `@container name query`,
+and its query is read as that key reads the text after `@container`: `container("card (width >= 28rem)")`
+names the container `card`, the same condition as `container("(width >= 28rem)", "card")` and as the key,
+so one written after another replaces it. A name given both ways, even the same one, and a second
+argument the grammar does not read as a name (`"none"`, `"card x"`, `""`) are `unknown-condition` at the
+call, since the key they make would name another container or none. A function's argument is no media
+or container feature: it gets one space after a declaration's colon and nothing else, keeping its case (a custom property's name
 is case-sensitive) and its range syntax, so `style(--x:1)` and `style(--x: 1)` are one condition and
 `style(min-width: 10px)` stays a query on the `min-width` property, ranked with the features other than
 width (step 4), not as a width query.

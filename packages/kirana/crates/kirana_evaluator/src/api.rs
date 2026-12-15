@@ -95,22 +95,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                 }
                 _ => self.not_evaluable(span, "condition constructors take a query string"),
             },
-            Api::Container => match arguments.as_slice() {
-                [(Value::Str(query), _), rest @ ..] if !query.trim().is_empty() => {
-                    let name = match rest.first() {
-                        Some((Value::Str(name), _)) => Some(name.to_string()),
-                        _ => None,
-                    };
-                    // The name is written before the query, so the two are judged as the key they make.
-                    let named = name.as_deref().map_or_else(String::new, |name| format!("{name} "));
-                    if kirana_ir::style_end_outside_string(&format!("{named}{query}")) {
-                        return self.refused_condition(&format!("@container {named}{query}"), span);
-                    }
-                    self.check_features(&format!("@container {query}"), span);
-                    Value::Conditions(Arc::new(vec![Condition::Container { name, query: query_form(query) }]))
-                }
-                _ => self.not_evaluable(span, "container() takes a query string and an optional name"),
-            },
+            Api::Container => self.container(&arguments, span),
             Api::FirstThatWorks => self.first_that_works(&arguments, span),
             Api::Fallback => self.fallback(&arguments, span),
             Api::PositionTry => self.position_try(arguments.first(), span),
@@ -135,6 +120,56 @@ impl<'a> Evaluator<'_, 'a, '_> {
         let message = format!("{key:?}: {}", kirana_ir::STYLE_END_REASON);
         self.report(Code::UnknownCondition, span, message, Some(kirana_ir::STYLE_END_HELP));
         Value::unknown(crate::helpers::REPORTED)
+    }
+
+    /// `container(query, name?)`: the condition of the key `@container name query`. The query is read
+    /// as that key reads the text after its at-keyword ([`kirana_ir::container_parts`]), so a name
+    /// written at its start is the container's, and the helper and the key never make one condition
+    /// text for two conditions. A name given both ways, even the same one, would write the key
+    /// `@container card card (…)`, and a second argument the grammar does not read as a name (`none`,
+    /// `card x`) a key whose name is another, so either is `unknown-condition`, reported here so the
+    /// key it becomes is not a `dynamic-key` too.
+    fn container(&self, arguments: &[(Value, (u32, u32))], span: (u32, u32)) -> Value {
+        let (query, given) = match arguments {
+            [(Value::Str(query), _), rest @ ..] if !query.trim().is_empty() => match rest.first() {
+                Some((Value::Str(name), _)) => (query, Some(name)),
+                _ => (query, None),
+            },
+            _ => return self.not_evaluable(span, "container() takes a query string and an optional name"),
+        };
+        // The name is written before the query, so the two are judged as the key they make.
+        let named = given.map_or_else(String::new, |name| format!("{name} "));
+        let key = format!("@container {named}{query}");
+        if kirana_ir::style_end_outside_string(&format!("{named}{query}")) {
+            return self.refused_condition(&key, span);
+        }
+        let (written, query) = kirana_ir::container_parts(query);
+        let refused = |reason: String, help: &str| {
+            self.report(Code::UnknownCondition, span, format!("{key:?}: {reason}"), Some(help));
+            Value::unknown(crate::helpers::REPORTED)
+        };
+        let name = match (written, given) {
+            (written, None) => written,
+            (Some(written), Some(given)) => {
+                return refused(
+                    if written == given.trim() {
+                        format!("the container `{written}` is named twice, in the query and as the second argument")
+                    } else {
+                        format!("the query names the container `{written}` and the second argument names it `{given}`")
+                    },
+                    "write the container's name once: at the start of the query or as the second argument",
+                );
+            }
+            (None, Some(given)) if kirana_ir::is_container_name(given.trim()) => Some(given.trim().to_owned()),
+            (None, Some(given)) => {
+                return refused(
+                    format!("{given:?} is not a container name"),
+                    "a container's name is an identifier other than `none`, `and`, `not` and `or`",
+                );
+            }
+        };
+        self.check_features(&key, span);
+        Value::Conditions(Arc::new(vec![Condition::Container { name, query }]))
     }
 
     fn check_budget(&self, parts: &Parts, span: (u32, u32)) {

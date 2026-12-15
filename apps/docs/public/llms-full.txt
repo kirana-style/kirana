@@ -1330,6 +1330,10 @@ no container, so `"@container style(--compact: 1)"` is a style query on the
 nearest container. A function's spacing does not count: `style(--compact:1)`
 and `style(--compact: 1)` are one condition, and the later replaces the earlier.
 
+The helper reads its query the same way, so `container("card (width >= 24rem)")`
+is the condition above; name the container once, in the query or as the second
+argument, not both.
+
 ## What the compiler checks
 
 - An unrecognised condition is an error (`unknown-condition`), including the
