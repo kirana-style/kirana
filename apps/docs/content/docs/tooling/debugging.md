@@ -62,19 +62,32 @@ the file and line of the property key that wrote every rule (`color` in
 `button.styles.ts`, not the `sx` that applies it), and opens it on a click. Nothing is added to your markup, and it works in every
 browser's devtools.
 
-- **Vite**: turn on CSS source maps in development, and the live stylesheet
-  carries its map.
+The map follows your bundler's own source map setting, in development and in a
+build alike, and is off until you turn that on:
 
-  ```ts
-  // vite.config.ts
-  export default defineConfig({
-    plugins: [kirana()],
-    dev: { sourcemap: { css: true } },
-  })
-  ```
+| Where            | Turn on                                                   | The stylesheet's map                                                                                                             |
+| ---------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Vite, dev server | `dev: { sourcemap: { css: true } }`                       | inline in the `<style>` Vite injects                                                                                             |
+| Vite, build      | `build: { sourcemap: true }`                              | a `.css.map` file beside the stylesheet; `"hidden"` leaves out the comment that links it, `"inline"` puts the map in the comment |
+| Rolldown         | `output: { sourcemap: true }`                             | `kirana.css.map`, the same three ways                                                                                            |
+| webpack, Rspack  | a `devtool` with `source-map` in its name                 | written by `devtool`, as for any CSS file                                                                                        |
+| esbuild          | `sourcemap: true` (or `"inline"`, `"external"`)           | inside the map esbuild writes for the CSS file                                                                                   |
+| Bun              | `sourcemap: "linked"` (or `"inline"`, `"external"`)       | a `.css.map` file, as Bun writes a script's                                                                                      |
+| PostCSS          | the host asks PostCSS for a map (its `map` option)        | inside the map PostCSS writes                                                                                                    |
+| The CLI          | `kirana-style build --source-map` (or `dev --source-map`) | `kirana.css.map` beside the stylesheet                                                                                           |
 
-- **The CLI**: `kirana-style build --source-map` (or `kirana-style dev
-  --source-map`) writes `kirana.css.map` beside the stylesheet.
+```ts
+// vite.config.ts
+export default defineConfig({
+  plugins: [kirana()],
+  dev: { sourcemap: { css: true } },
+  build: { sourcemap: true },
+})
+```
+
+A map holds the text of every file it names, as a script's map does: publish it
+only where you would publish your scripts' maps. Bun's dev server, Remix's
+`stylesheet()` and the Angular builders serve the stylesheet without one.
 
 Each rule maps to its own key: a `:hover` rule to its `":hover"` key, a recipe's
 option to its key in the option. A class that several keys write maps to the

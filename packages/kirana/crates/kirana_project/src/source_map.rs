@@ -59,14 +59,31 @@ impl Project {
     /// The sources are named from `options.sources_from` and carry their text, as a transformed
     /// module's map does.
     pub fn source_map(&self, css: &str, options: &MapOptions) -> String {
-        let places = places(css);
+        self.map_of(css, None, options)
+    }
+
+    /// A source map of `css`, a dense stylesheet (D-084, [`Project::dense_stylesheet`]), as
+    /// [`Project::source_map`] gives one: `written` is the same stylesheet before its names were made
+    /// dense, which names each rule's atom as the session knows it. Renaming changes no rule's shape,
+    /// so the two texts hold the same places in the same order: each is read in `written` and mapped
+    /// from where `css` holds it. Two texts that differ in shape (`written` is not `css`'s) map by
+    /// `css`'s own names.
+    pub fn dense_source_map(&self, css: &str, written: &str, options: &MapOptions) -> String {
+        self.map_of(css, Some(written), options)
+    }
+
+    fn map_of(&self, css: &str, written: Option<&str>, options: &MapOptions) -> String {
+        let held = places(css);
+        let read = written.map(places).filter(|read| read.len() == held.len());
         let segments = {
             let mut state = self.state.write().expect("not poisoned");
             if !state.origins.built {
                 let State { origins, modules, .. } = &mut *state;
                 origins.build(&self.names, modules.iter());
             }
-            self.map_sites(&state, &places)
+            let sites = self.map_sites(&state, read.as_deref().unwrap_or(&held));
+            // Each site at the place `css` holds, in the same order.
+            sites.into_iter().zip(&held).map(|((_, site), place)| (place.offset, site)).collect::<Vec<_>>()
         };
         // The modules read so far, each once, and the place each segment maps to: the first of its
         // sites that a file holds. A site past its module's own text (a template binding appended to a

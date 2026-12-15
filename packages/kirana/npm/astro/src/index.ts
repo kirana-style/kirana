@@ -8,14 +8,17 @@ import { readFile, readdir, rename, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 
-import { renameAsset } from "@kirana-style/compiler/host"
+import { readMapComment, renameAsset } from "@kirana-style/compiler/host"
 import vite from "@kirana-style/vite"
 import type { KiranaViteOptions } from "@kirana-style/vite"
 
 export type KiranaAstroOptions = Omit<KiranaViteOptions, "renameStylesheet">
 
-/** Files whose text can name the stylesheet: pages, server chunks, manifests, other stylesheets. */
-const TEXT = /\.(?:html|m?js|json|css)$/
+/**
+ * Files whose text can name the stylesheet: pages, server chunks, manifests, other stylesheets, and
+ * source maps, whose `file` names the file they map.
+ */
+const TEXT = /\.(?:html|m?js|json|css|map)$/
 
 /** Every file under a directory. */
 async function files(directory: string): Promise<string[]> {
@@ -29,8 +32,9 @@ async function files(directory: string): Promise<string[]> {
 }
 
 /**
- * Renames each filled stylesheet in `outDir` by its content hash and replaces its old name in every
- * text file there. Returns the renames, old name to new.
+ * Renames each filled stylesheet in `outDir` by its content hash, and its source map beside it with
+ * it (KRN-OUT-012), and replaces its old name in every text file there. Returns the renames, old name
+ * to new.
  */
 export async function renameStylesheets(
   outDir: string,
@@ -43,11 +47,16 @@ export async function renameStylesheets(
     for (const file of all.filter(
       (candidate) => path.basename(candidate) === base
     )) {
+      // Named by its content without the comment linking its map, which names the stylesheet.
+      const text = await readFile(file, "utf8")
       const next = path.basename(
-        renameAsset(base, await readFile(file, "utf8"))
+        renameAsset(base, readMapComment(text)?.text ?? text)
       )
       if (next === base) continue
-      await rename(file, path.join(path.dirname(file), next))
+      const target = path.join(path.dirname(file), next)
+      await rename(file, target)
+      if (all.includes(`${file}.map`))
+        await rename(`${file}.map`, `${target}.map`)
       renames.set(base, next)
     }
   }

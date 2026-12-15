@@ -10,6 +10,7 @@ import path from "node:path"
 
 import postcss from "postcss"
 import { Driver } from "@kirana-style/compiler"
+import { decodeMappings } from "@kirana-style/compiler/host"
 import { afterAll, describe, expect, it, vi } from "vite-plus/test"
 
 import kirana, { Project, WATCHED, projectFor, sources } from "../src/index.ts"
@@ -111,6 +112,46 @@ describe("KRN-INT-010 PostCSS", () => {
     const third = await run(root, "@kirana;")
     expect(third.css).not.toContain("rgb(4, 5, 6)")
     compiled()
+  })
+
+  it("carries the stylesheet's map into the one PostCSS writes when the host asks (KRN-OUT-012)", async () => {
+    const root = project({ "src/card.tsx": CARD })
+    const from = path.join(root, "app/globals.css")
+    const input = ".before {\n  color: red;\n}\n@kirana;\n"
+    // Compiled once without a map, as a dev server's first run may be.
+    await run(root, "@kirana;")
+    const result = await postcss([kirana({ root })]).process(input, {
+      from,
+      to: path.join(root, "dist/globals.css"),
+      map: { inline: false, annotation: false },
+    })
+    const map = result.map.toJSON()
+    // Named from the map's folder, each resolving to its file.
+    const files = map.sources.map((name) => path.resolve(root, "dist", name))
+    const card = files.indexOf(path.join(root, "src/card.tsx"))
+    expect(card).toBeGreaterThan(-1)
+    expect(map.sources[0]).toBe("../app/globals.css")
+    expect(map.sourcesContent![card]).toBe(CARD)
+    const lines = decodeMappings(map.mappings)
+    const place = (text: string, at: number) => [
+      text.slice(0, at).split("\n").length - 1,
+      at - text.lastIndexOf("\n", at - 1) - 1,
+    ]
+    // The rule maps to the `color` key, recorded though the project compiled before the map was
+    // asked for; the host's own rule to its file.
+    const [line, column] = place(result.css, result.css.indexOf("color: rgb"))
+    const segment = lines[line!]!.filter((found) => found[0]! <= column!).at(
+      -1
+    )!
+    expect(segment.slice(1, 4)).toEqual([
+      card,
+      ...place(CARD, CARD.indexOf("color")),
+    ])
+    expect(lines[0]![0]!.slice(1, 4)).toEqual([0, 0, 0])
+    // Without the host's `map`, the stylesheet as before, and no map.
+    const plain = await run(root, input)
+    expect(plain.css).toBe(result.css)
+    expect(plain.map).toBeUndefined()
   })
 
   it("minifies in production or when asked", async () => {

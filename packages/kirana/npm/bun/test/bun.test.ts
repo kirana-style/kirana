@@ -1,4 +1,5 @@
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -7,7 +8,13 @@ import {
   writeFileSync,
 } from "node:fs"
 import path from "node:path"
-import { stylesheetPath, PLACEHOLDER } from "@kirana-style/compiler/host"
+import {
+  PLACEHOLDER,
+  decodeMappings,
+  readInlineMap,
+  readMapComment,
+  stylesheetPath,
+} from "@kirana-style/compiler/host"
 import { Driver } from "@kirana-style/compiler"
 import { afterAll, describe, expect, it, vi } from "vite-plus/test"
 
@@ -37,12 +44,16 @@ function project(files: Record<string, string>) {
 }
 
 /** Runs the plugin's hooks the way `Bun.build` (or, `serve`, the dev server) would. */
-function builder(minify = false, serve = false) {
+function builder(
+  minify = false,
+  serve = false,
+  sourcemap?: PluginBuilder["config"]["sourcemap"]
+) {
   const loads: [RegExp, (args: { path: string }) => unknown][] = []
   const resolves: [RegExp, (args: { path: string }) => unknown][] = []
   let end: (result: { outputs: { path: string }[] }) => unknown = () => {}
   const build: PluginBuilder = {
-    config: serve ? {} : { minify, entrypoints: ["src/main.tsx"] },
+    config: serve ? {} : { minify, entrypoints: ["src/main.tsx"], sourcemap },
     onResolve: (options, resolve) =>
       void resolves.push([options.filter, resolve]),
     onLoad: (options, load) => void loads.push([options.filter, load]),
@@ -130,6 +141,59 @@ describe("KRN-INT-003 Bun bundler", () => {
       "b{}\n"
     )
   })
+
+  it.each([true, "linked", "external", "inline", "none"] as const)(
+    "writes the stylesheet's map as Bun writes a script's (sourcemap %s, KRN-OUT-012)",
+    async (sourcemap) => {
+      const main =
+        'import { css } from "@kirana-style/core"\nexport const App = () => <p sx={css({ display: "grid" })} />\n'
+      const root = project({
+        "src/main.tsx": main,
+        "dist/main.css": `/* a.css */\n.a {\n  color: red;\n}\n${PLACEHOLDER}\n`,
+        "dist/other.css": "b{}\n",
+      })
+      const { build, load, end } = builder(false, false, sourcemap)
+      kirana({ root }).setup(build)
+      await load(path.join(root, "src/main.tsx"))
+      await end([
+        path.join(root, "dist/main.css"),
+        path.join(root, "dist/other.css"),
+      ])
+      const css = readFileSync(path.join(root, "dist/main.css"), "utf8")
+      expect(css).toContain("display: grid;")
+      expect(readFileSync(path.join(root, "dist/other.css"), "utf8")).toBe(
+        "b{}\n"
+      )
+      const file = path.join(root, "dist/main.css.map")
+      const written = existsSync(file)
+      expect(written).toBe(sourcemap !== "inline" && sourcemap !== "none")
+      const comment = readMapComment(css)
+      if (sourcemap === "none" || sourcemap === "external") {
+        expect(comment).toBeUndefined()
+        if (sourcemap === "none") return
+      }
+      const map = written
+        ? JSON.parse(readFileSync(file, "utf8"))
+        : readInlineMap(comment!.url)
+      if (sourcemap === true || sourcemap === "linked")
+        expect(comment!.url).toBe("main.css.map")
+      expect(map.file).toBe("main.css")
+      expect(map.sources).toEqual(["../src/main.tsx"])
+      // `display: grid` maps to its key; what Bun wrote before the stylesheet maps nowhere.
+      const at = css.indexOf("display:")
+      const line = css.slice(0, at).split("\n").length - 1
+      const column = at - css.lastIndexOf("\n", at - 1) - 1
+      const lines = decodeMappings(map.mappings)
+      expect(lines.slice(0, 4)).toEqual([[], [], [], []])
+      const segment = lines[line]!.filter((found) => found[0]! <= column).at(
+        -1
+      )!
+      expect(segment.slice(2)).toEqual([
+        1,
+        main.indexOf("display") - main.indexOf("\n") - 1,
+      ])
+    }
+  )
 
   it("minifies with the build, warns, and fails on errors", async () => {
     const root = project({

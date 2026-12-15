@@ -49,6 +49,10 @@ An error fails the build.
 import "@kirana-style/core/stylesheet.css"
 ```
 
+With `sourcemap` set, the stylesheet's map goes into the map esbuild writes for
+the CSS file, beside it or inline, and each rule maps to the key that wrote it
+([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
+
 ## Next
 
 - [Styles](/docs/styling/styles) and [conditions](/docs/styling/conditions).

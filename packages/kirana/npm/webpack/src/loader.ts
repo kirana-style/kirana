@@ -5,7 +5,7 @@
  */
 import { PLACEHOLDER, shouldCompile } from "@kirana-style/compiler/host"
 
-import { sessions } from "./session.ts"
+import { sessions, stylesheetMap } from "./session.ts"
 
 /** The part of webpack's and Rspack's loader context the loader uses. */
 export type LoaderContext = {
@@ -45,7 +45,11 @@ export default function kiranaLoader(
       if (file === session.stylesheetFile) {
         if (session.live) {
           this.addDependency(session.live)
-          callback(null, driver.stylesheet(false))
+          const css = driver.stylesheet(false)
+          // With its map where the compiler writes maps, which the CSS loaders carry on (KRN-OUT-012).
+          if (this.sourceMap)
+            callback(null, css, stylesheetMap(driver, css, session.root))
+          else callback(null, css)
         } else callback(null, PLACEHOLDER)
         return
       }

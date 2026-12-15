@@ -371,3 +371,44 @@ fn keys_through_blocks_bindings_and_other_modules() {
     assert_eq!(mapped(&map, &css, "", "color:gold"), at("related.ts", related, "color"));
     fs::remove_dir_all(root).unwrap();
 }
+
+/// A dense stylesheet (D-084) maps as the stylesheet it was renamed from: each rule is read where the
+/// written text names its atom, and mapped from where the dense text holds it. A text of another
+/// shape is read by its own names, which a dense stylesheet's codes are not.
+#[test]
+fn a_dense_stylesheet_maps_through_the_text_it_was_renamed_from() {
+    let (root, project) = temp_project(&[("src/a.ts", A), ("src/b.ts", B)], "");
+    project.mark_dense();
+    project.record_written();
+    for name in ["src/a.ts", "src/b.ts"] {
+        let path = root.join(name);
+        project.transform(&path, &fs::read_to_string(&path).unwrap());
+    }
+    let written = project.stylesheet(true);
+    let dense = project.dense_stylesheet(&written, &[]);
+    assert_ne!(dense, written);
+    let options = MapOptions { file: Some("kirana.css".to_owned()), sources_from: root.clone() };
+    let json: serde_json::Value = serde_json::from_str(&project.dense_source_map(&dense, &written, &options)).unwrap();
+    let map = Map { lines: decode(json["mappings"].as_str().unwrap()).unwrap(), json };
+    assert_eq!(map.sources(), vec!["src/a.ts", "src/b.ts"]);
+    // Every rule of the written text maps, at the place the dense text holds it, where the written
+    // text's map has it.
+    let (_, plain) = Map::of(&project, &written, &root);
+    let (from, to) = (places(&written), places(&dense));
+    assert_eq!(from.len(), to.len());
+    let mut mapped = 0;
+    for (written_place, dense_place) in from.iter().zip(&to) {
+        let expected = plain.at(&written, written_place.offset);
+        assert_eq!(map.at(&dense, dense_place.offset), expected);
+        mapped += usize::from(expected.is_some());
+    }
+    // `color`, `padding` and `margin`'s two rules, each a selector and a declaration.
+    assert!(mapped >= 8, "{mapped} places mapped");
+    // Read by its own names, the dense text maps none of its rules; nor does it through a written
+    // text of another shape.
+    let unread = project.source_map(&dense, &options);
+    let other = project.dense_source_map(&dense, "", &options);
+    assert_eq!(other, unread);
+    assert!(unread.contains(r#""sources":[]"#), "{unread}");
+    fs::remove_dir_all(root).unwrap();
+}

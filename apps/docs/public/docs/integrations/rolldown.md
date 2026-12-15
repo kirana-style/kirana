@@ -47,6 +47,10 @@ build writes it as `dist/kirana.css`.
 <link rel="stylesheet" href="/kirana.css" />
 ```
 
+With `output.sourcemap` on, the build writes the stylesheet's map beside it, as
+it writes the chunks' maps, and each rule maps to the key that wrote it
+([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
+
 ## Options
 
 ```ts

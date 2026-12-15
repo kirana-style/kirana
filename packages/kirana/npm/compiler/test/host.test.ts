@@ -25,8 +25,15 @@ import {
   configVersion,
   createReporter,
   digestOf,
+  decodeMappings,
+  encodeMappings,
   fillStylesheet,
+  fillStylesheetMap,
   fsUrl,
+  inlineMapUrl,
+  linkMap,
+  readInlineMap,
+  readMapComment,
   importCurrent,
   modifiedAt,
   packageDirectory,
@@ -36,6 +43,7 @@ import {
   slashed,
   compilesModule,
 } from "../src/host.ts"
+import type { RawSourceMap } from "../src/host.ts"
 
 const created: string[] = []
 afterAll(() =>
@@ -574,5 +582,130 @@ describe("a host's session", () => {
     await failing
     edit(path.join(root, "kirana.config.json"), "{}")
     expect(await session.driver()).not.toBe(first)
+  })
+})
+
+describe("the stylesheet's map in a host's output (KRN-OUT-012)", () => {
+  it("decodes and encodes mappings, segments of one to five fields", () => {
+    const lines = [
+      [[0], [2, 0, 3, 4], [9, 1, 0, 0, 2]],
+      [],
+      [
+        [1, 0, 5, 1],
+        [40, 1, 70, 3000],
+      ],
+    ]
+    const text = encodeMappings(lines)
+    // As `@jridgewell/sourcemap-codec` encodes them.
+    expect(text).toBe("A,EAGI,OCHJE;;CDKC,uCCiEu7F")
+    expect(decodeMappings(text)).toEqual(lines)
+    expect(decodeMappings("")).toEqual([[]])
+  })
+
+  const own: RawSourceMap = {
+    version: 3,
+    file: "kirana.css",
+    sources: ["src/a.ts"],
+    sourcesContent: ["const a = css({})"],
+    names: [],
+    // `.a{…}` from the start, then an unmapped run from column 6.
+    mappings: encodeMappings([[[0, 0, 0, 10], [3, 0, 0, 16], [6]]]),
+  }
+
+  it("splices the stylesheet's map into the host's, moving what follows", () => {
+    const host: RawSourceMap = {
+      version: 3,
+      file: "out.css",
+      sources: ["b.css"],
+      names: ["n"],
+      mappings: encodeMappings([
+        [[0, 0, 0, 0]],
+        [
+          [0, 0, 1, 0],
+          [4, 0, 1, 2, 0],
+        ],
+        [[1, 0, 2, 0]],
+        [
+          [0, 0, 3, 0],
+          [1, 0, 3, 1],
+        ],
+        [[0, 0, 4, 0]],
+      ]),
+    }
+    // The placeholder from line 1 column 4 to line 3 column 1, as esbuild prints it.
+    const source = `.x{}\n.y{}.kirana-placeholder {\n  --kirana: "stylesheet";\n}.z{}\n.w{}`
+    const css = ".a{x:1}\n.b{y:2}"
+    const filled = fillStylesheetMap(source, css, own, host)!
+    expect(filled.text).toBe(".x{}\n.y{}.a{x:1}\n.b{y:2}.z{}\n.w{}")
+    expect(filled.map).toMatchObject({
+      version: 3,
+      file: "out.css",
+      sources: ["b.css", "src/a.ts"],
+      sourcesContent: [null, "const a = css({})"],
+      names: ["n"],
+    })
+    expect(decodeMappings(filled.map.mappings)).toEqual([
+      [[0, 0, 0, 0]],
+      // The host's `.y`, then the stylesheet's first line from column 4.
+      [[0, 0, 1, 0], [4, 1, 0, 10], [7, 1, 0, 16], [10]],
+      // Its second line, which has no segment of its own; the host's `.z` moves to its end.
+      [[7, 0, 3, 1]],
+      [[0, 0, 4, 0]],
+    ])
+  })
+
+  it("maps only the stylesheet when the host writes no map, apart from what is around it", () => {
+    const unmapped: RawSourceMap = {
+      ...own,
+      sourcesContent: undefined,
+      mappings: encodeMappings([[[1, 0, 0, 10]]]),
+    }
+    const filled = fillStylesheetMap(
+      `.p{}${PLACEHOLDER}.q{}`,
+      ".a{}",
+      unmapped
+    )!
+    expect(filled.text).toBe(".p{}.a{}.q{}")
+    expect(filled.map).toEqual({
+      version: 3,
+      file: "kirana.css",
+      sources: ["src/a.ts"],
+      sourcesContent: [null],
+      names: [],
+      mappings: encodeMappings([[[4], [5, 0, 0, 10], [8]]]),
+    })
+    expect(fillStylesheetMap(".p{}", ".a{}", own)).toBeUndefined()
+    // A placeholder on a later line, a map with names, and a stylesheet line without segments.
+    const named = fillStylesheetMap(`.p{}\n\n${PLACEHOLDER}\n`, ".a{}\n.b{}", {
+      ...own,
+      names: ["x"],
+      mappings: encodeMappings([[[0, 0, 0, 10, 0]]]),
+    })!
+    expect(named.text).toBe(".p{}\n\n.a{}\n.b{}\n")
+    expect(named.map.names).toEqual(["x"])
+    expect(decodeMappings(named.map.mappings)).toEqual([
+      [],
+      [],
+      [[0, 0, 0, 10, 0]],
+      [[4]],
+    ])
+  })
+
+  it("links a map from the end of a stylesheet, by file or inline, and reads it back", () => {
+    expect(linkMap(".a{}", "a.css.map")).toBe(
+      ".a{}\n/*# sourceMappingURL=a.css.map */\n"
+    )
+    expect(linkMap(".a{}\n", "a.css.map")).toBe(
+      ".a{}\n/*# sourceMappingURL=a.css.map */\n"
+    )
+    const url = inlineMapUrl(own)
+    expect(url).toBe(inlineMapUrl(JSON.stringify(own)))
+    expect(readInlineMap(url)).toEqual(own)
+    expect(
+      readInlineMap(url.replace(";base64", ";charset=utf-8;base64"))
+    ).toEqual(own)
+    expect(readInlineMap("a.css.map")).toBeUndefined()
+    expect(readMapComment(linkMap(".a{}", url))).toEqual({ text: ".a{}", url })
+    expect(readMapComment(".a{}")).toBeUndefined()
   })
 })

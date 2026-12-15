@@ -187,6 +187,8 @@ export class Driver {
   #pending: Pending[] = []
   /** Whether `markDense` has started the dense build. */
   #dense = false
+  /** The last dense stylesheet `finishedStylesheet` gave, and the text it was renamed from. */
+  #renamed: { css: string; written: string } | undefined
 
   private constructor(
     root: string,
@@ -532,11 +534,7 @@ export class Driver {
     this.#used()
     const css = this.#compiler.stylesheet(minify)
     if (options === undefined) return css
-    const { sourcesFrom = this.root, file } = options.map
-    return {
-      css,
-      map: this.#compiler.stylesheetSourceMap(css, sourcesFrom, file),
-    }
+    return { css, map: this.sourceMap(css, options.map) }
   }
 
   /**
@@ -587,10 +585,30 @@ export class Driver {
   ): { css: string; pruned: { variable: string; identity: string }[] } {
     const list = [...named]
     const { css, pruned } = this.#compiler.finishedStylesheet(true, list)
-    return {
-      css: dense ? this.#compiler.denseStylesheet(css, list) : css,
-      pruned,
-    }
+    if (!dense) return { css, pruned }
+    const renamed = this.#compiler.denseStylesheet(css, list)
+    this.#renamed = { css: renamed, written: css }
+    return { css: renamed, pruned }
+  }
+
+  /**
+   * The source map of `css`, a stylesheet this session wrote (`stylesheet`, `finishedStylesheet`),
+   * as JSON (KRN-OUT-012), as `stylesheet(…, { map })` gives it. The last dense stylesheet
+   * `finishedStylesheet` gave maps through the text it was renamed from, which names each rule's
+   * atom as the session knows it (D-084).
+   */
+  sourceMap(css: string, options: StylesheetMapOptions = {}): string {
+    this.#used()
+    const { sourcesFrom = this.root, file } = options
+    const renamed = this.#renamed
+    return renamed?.css === css
+      ? this.#compiler.denseStylesheetSourceMap(
+          css,
+          renamed.written,
+          sourcesFrom,
+          file
+        )
+      : this.#compiler.stylesheetSourceMap(css, sourcesFrom, file)
   }
 
   /**

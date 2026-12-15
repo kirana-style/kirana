@@ -11,7 +11,42 @@ import * as esbuild from "esbuild"
 import { Driver } from "@kirana-style/compiler"
 import { afterAll, describe, expect, it, vi } from "vite-plus/test"
 
+import {
+  decodeMappings,
+  readInlineMap,
+  readMapComment,
+} from "@kirana-style/compiler/host"
+import type { RawSourceMap } from "@kirana-style/compiler/host"
+
 import kirana from "../src/index.ts"
+
+/**
+ * Where the rules declaring `keys` in `css` map, by `map`, and where each key is in `main.tsx`: a
+ * pair of `[source, line, column]` for each.
+ */
+function resolved(
+  css: string,
+  map: RawSourceMap,
+  keys: string[],
+  find: (key: string) => string,
+  main = MAIN
+) {
+  const lines = decodeMappings(map.mappings)
+  const place = (text: string, at: number) => [
+    text.slice(0, at).split("\n").length - 1,
+    at - text.lastIndexOf("\n", at - 1) - 1,
+  ]
+  return keys.map((key) => {
+    const [line, column] = place(css, css.search(new RegExp(`${key}: ?[^;]`)))
+    const segment = lines[line!]!.filter((found) => found[0]! <= column!).at(
+      -1
+    )!
+    return {
+      mapped: [map.sources[segment[1]!], ...segment.slice(2, 4)],
+      key: ["../src/main.tsx", ...place(main, main.indexOf(find(key)))],
+    }
+  })
+}
 
 const created: string[] = []
 afterAll(() =>
@@ -94,6 +129,108 @@ describe("KRN-INT-003 esbuild", () => {
     const compiled = offThread()
     await esbuild.build(options(root))
     compiled()
+  })
+
+  it.each([true, "linked", "external", "both"] as const)(
+    "splices the stylesheet's map into esbuild's (sourcemap %s, KRN-OUT-012)",
+    async (sourcemap) => {
+      const root = project({
+        ...FILES,
+        "src/main.tsx": `import "./before.css"\n${MAIN}`,
+        "src/before.css": ".before {\n  color: red;\n}\n",
+      })
+      await esbuild.build({ ...options(root), sourcemap })
+      const css = readFileSync(path.join(root, "out/main.css"), "utf8")
+      const map = JSON.parse(
+        readFileSync(path.join(root, "out/main.css.map"), "utf8")
+      ) as RawSourceMap
+      expect(css).not.toContain("kirana-placeholder")
+      // esbuild's own sources, then the stylesheet's, named from the map's folder.
+      expect(map.sources).toContain("../src/before.css")
+      expect(map.sources).toContain("../src/main.tsx")
+      for (const { mapped, key } of resolved(
+        css,
+        map,
+        ["display", "gap"],
+        (name) => `${name}:`,
+        readFileSync(path.join(root, "src/main.tsx"), "utf8")
+      ))
+        expect(mapped).toEqual(key)
+      // What esbuild mapped before the stylesheet still maps there.
+      const before = css.indexOf(".before")
+      const line = css.slice(0, before).split("\n").length - 1
+      const segment = decodeMappings(map.mappings)[line]![0]!
+      expect(map.sources[segment[1]!]).toBe("../src/before.css")
+      expect(segment.slice(2, 4)).toEqual([0, 0])
+      if (sourcemap === "external")
+        expect(css).not.toContain("sourceMappingURL")
+      if (sourcemap === "both")
+        expect(readInlineMap(readMapComment(css)!.url)).toEqual(map)
+    }
+  )
+
+  it("splices the stylesheet's map into esbuild's inline map, and in memory", async () => {
+    const root = project(FILES)
+    await esbuild.build({ ...options(root), sourcemap: "inline", minify: true })
+    const css = readFileSync(path.join(root, "out/main.css"), "utf8")
+    const map = readInlineMap(readMapComment(css)!.url)!
+    for (const { mapped, key } of resolved(
+      css,
+      map,
+      ["display", "gap"],
+      (name) => `${name}:`
+    ))
+      expect(mapped).toEqual(key)
+    const result = await esbuild.build({
+      ...options(project(FILES)),
+      sourcemap: true,
+      write: false,
+    })
+    const file = (suffix: string) =>
+      result.outputFiles.find((output) => output.path.endsWith(suffix))!
+    expect(file("main.css").text).toContain("display: grid;")
+    expect(file("main.css").text).toContain(
+      "/*# sourceMappingURL=main.css.map */"
+    )
+    const memory = JSON.parse(file("main.css.map").text) as RawSourceMap
+    for (const { mapped, key } of resolved(
+      file("main.css").text,
+      memory,
+      ["display", "gap"],
+      (name) => `${name}:`
+    ))
+      expect(mapped).toEqual(key)
+    // In memory, inline, and beside a stylesheet without the placeholder, which stays as it is.
+    for (const sourcemap of [false, "inline"] as const) {
+      const other = project({ ...FILES, "src/plain.css": ".plain{}" })
+      const built = await esbuild.build({
+        ...options(other),
+        entryPoints: [
+          path.join(other, "src/main.tsx"),
+          path.join(other, "src/plain.css"),
+        ],
+        sourcemap,
+        write: false,
+      })
+      const text = (suffix: string) =>
+        built.outputFiles.find((output) => output.path.endsWith(suffix))!.text
+      expect(text("plain.css")).toContain(".plain")
+      expect(text("main.css")).toContain("display: grid;")
+      expect(readMapComment(text("main.css"))?.url.startsWith("data:")).toBe(
+        sourcemap === "inline" ? true : undefined
+      )
+    }
+    // Without `sourcemap`, the stylesheet as before.
+    const off = await esbuild.build({
+      ...options(project(FILES)),
+      write: false,
+    })
+    expect(
+      off.outputFiles.map((output) => output.path.endsWith(".map"))
+    ).not.toContain(true)
+    expect(
+      off.outputFiles.find((output) => output.path.endsWith(".css"))!.text
+    ).toBe(`${readMapComment(file("main.css").text)!.text}\n`)
   })
 
   it("finishes the stylesheet in memory when esbuild does not write", async () => {
@@ -209,6 +346,33 @@ describe("KRN-INT-003 esbuild", () => {
       expect(third).toContain("width: 20px")
       expect(third).toMatch(/\.ds[\w-]+\{|\.ds[\w-]+ \{/)
       expect(third).not.toMatch(/\.k5P_/)
+    } finally {
+      await context.dispose()
+    }
+  })
+
+  it("in watch and serve, loads the live stylesheet with its map, which esbuild carries", async () => {
+    const root = project(FILES)
+    const context = await esbuild.context({
+      ...options(root),
+      sourcemap: true,
+    })
+    try {
+      await context.rebuild()
+      await context.rebuild()
+      const css = readFileSync(path.join(root, "out/main.css"), "utf8")
+      const map = JSON.parse(
+        readFileSync(path.join(root, "out/main.css.map"), "utf8")
+      ) as RawSourceMap
+      // The live stylesheet's own comment is not in the output: esbuild read it as its input's map.
+      expect(css.match(/sourceMappingURL/g)).toHaveLength(1)
+      for (const { mapped, key } of resolved(
+        css,
+        map,
+        ["display", "gap"],
+        (name) => `${name}:`
+      ))
+        expect(mapped).toEqual(key)
     } finally {
       await context.dispose()
     }

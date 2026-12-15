@@ -3,7 +3,8 @@
  * writes the stylesheet in place of the `@kirana;` directive. A host with loaders but no plugins
  * (Turbopack) transforms modules in `@kirana-style/next/loader`, in another session; the two agree
  * because a class name hashes what it styles, not the compile order (D-037). A run transforms only
- * the files whose modification time changed, and what they invalidated.
+ * the files whose modification time changed, and what they invalidated. Where the host asks PostCSS
+ * for a source map (its `map` option), the stylesheet's own is carried into it (KRN-OUT-012).
  */
 import { readFileSync, statSync } from "node:fs"
 import path from "node:path"
@@ -17,6 +18,7 @@ import {
   importCurrent,
   packageDirectory,
   sources,
+  stylesheetPath,
 } from "@kirana-style/compiler/host"
 import postcss from "postcss"
 import type { AtRule, PluginCreator, Rule } from "postcss"
@@ -44,6 +46,8 @@ export class Project {
   readonly #session: HostSession
   /** Each compiled file's modification time at its last transform. */
   readonly #seen = new Map<string, number>()
+  /** The Driver that records where keys were written, once a run asked for a map. */
+  #recording: Driver | undefined
 
   constructor(root: string, driver?: Promise<Driver>) {
     this.root = root
@@ -71,10 +75,19 @@ export class Project {
     return [this.root, ...libraries]
   }
 
-  /** Compiles what changed since the last run; returns the stylesheet. */
-  async stylesheet(minify: boolean): Promise<string> {
+  /**
+   * Compiles what changed since the last run; returns the stylesheet. With `map`, every module
+   * records where its keys were written from then on, which the stylesheet's map points each rule
+   * at (KRN-OUT-012): the first run that asks compiles them all again.
+   */
+  async stylesheet(minify: boolean, map = false): Promise<string> {
     if (this.#session.refresh()) this.#seen.clear()
     const driver = await this.#session.driver()
+    if (map && this.#recording !== driver) {
+      this.#recording = driver
+      driver.recordWritten()
+      this.#seen.clear()
+    }
     const files = this.directories(driver).flatMap((directory) =>
       sources(directory)
     )
@@ -128,6 +141,17 @@ function target(root: postcss.Root): AtRule | Rule | undefined {
   return found
 }
 
+/**
+ * The stylesheet parsed as the input it is: `@kirana-style/core/stylesheet.css`, whose map is the
+ * stylesheet's own. PostCSS applies an input's map to the map it writes, so each rule maps through
+ * it to the key that wrote it, and the host's stylesheet around it to its own file.
+ */
+function parseMapped(css: string, driver: Driver): postcss.Root {
+  const from = stylesheetPath(driver.root)
+  const prev = driver.sourceMap(css, { sourcesFrom: path.dirname(from) })
+  return postcss.parse(css, { from, map: { prev } })
+}
+
 const plugin: PluginCreator<KiranaPostcssOptions> = (options = {}) => {
   const reporter = createReporter({ reportInfo: options.reportInfo })
   return {
@@ -137,7 +161,8 @@ const plugin: PluginCreator<KiranaPostcssOptions> = (options = {}) => {
       if (!node) return
       const project = projectFor(path.resolve(options.root ?? process.cwd()))
       const minify = options.minify ?? process.env.NODE_ENV === "production"
-      const css = await project.stylesheet(minify)
+      const mapped = Boolean(result.opts.map)
+      const css = await project.stylesheet(minify, mapped)
       const driver = await project.driver()
       reporter.project(
         {
@@ -151,7 +176,12 @@ const plugin: PluginCreator<KiranaPostcssOptions> = (options = {}) => {
         driver.root,
         driver.diagnostics()
       )
-      node.replaceWith(postcss.parse(css, { from: result.opts.from }).nodes)
+      node.replaceWith(
+        (mapped
+          ? parseMapped(css, driver)
+          : postcss.parse(css, { from: result.opts.from })
+        ).nodes
+      )
       // A dev server runs the plugin again when any script of the project changes, or the config.
       for (const directory of project.directories(driver)) {
         result.messages.push({

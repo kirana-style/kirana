@@ -16,6 +16,11 @@ import { build, createServer } from "vite"
 import type { Rolldown } from "vite"
 
 import { Driver } from "@kirana-style/compiler"
+import {
+  decodeMappings,
+  readInlineMap,
+  readMapComment,
+} from "@kirana-style/compiler/host"
 
 import kirana, {
   PLACEHOLDER,
@@ -332,6 +337,106 @@ describe("KRN-INT-002 production build", () => {
     expect(withMaps.asked).toEqual(withMaps.asked.map(() => ({ map: true })))
     expect(withMaps.maps.length).toBeGreaterThan(0)
     asked.mockRestore()
+  })
+
+  it("writes the stylesheet's source map as build.sourcemap asks (KRN-OUT-012)", async () => {
+    const buildWith = async (
+      sourcemap: boolean | "inline" | "hidden",
+      names?: "hashed"
+    ) => {
+      const root = app()
+      // Another stylesheet before Kirana's, bundled into the same asset.
+      writeFileSync(
+        path.join(root, "src/before.css"),
+        ".before { color: red }\n"
+      )
+      const main = path.join(root, "src/main.ts")
+      writeFileSync(
+        main,
+        `import "./before.css"\n${readFileSync(main, "utf8")}`
+      )
+      const output = (await build({
+        root,
+        logLevel: "silent",
+        configFile: false,
+        plugins: [kirana({ names })],
+        build: { write: false, minify: false, sourcemap, assetsInlineLimit: 0 },
+      })) as Rolldown.RolldownOutput
+      const css = output.output.find((file) =>
+        file.fileName.endsWith(".css")
+      ) as Rolldown.OutputAsset
+      const map = output.output.find(
+        (file) => file.fileName === `${css.fileName}.map`
+      ) as Rolldown.OutputAsset | undefined
+      return {
+        main: readFileSync(main, "utf8"),
+        name: css.fileName,
+        css: String(css.source),
+        map: map && JSON.parse(String(map.source)),
+      }
+    }
+    /** Where each rule declaring `display` and `gap` maps to in `main.ts`, and where its key is. */
+    const resolved = (
+      output: { main: string; css: string },
+      map: { mappings: string }
+    ) => {
+      const { main, css } = output
+      const lines = decodeMappings(map.mappings)
+      return ["display", "gap"].map((key) => {
+        const at = css.indexOf(`${key}:`)
+        const [line, column] = [
+          css.slice(0, at).split("\n").length - 1,
+          at - css.lastIndexOf("\n", at - 1) - 1,
+        ]
+        const segment = lines[line]!.find((found) => found[0] === column)!
+        const keyAt = main.indexOf(`${key}:`)
+        return {
+          mapped: segment.slice(2, 4),
+          key: [
+            main.slice(0, keyAt).split("\n").length - 1,
+            keyAt - main.lastIndexOf("\n", keyAt - 1) - 1,
+          ],
+        }
+      })
+    }
+    const linked = await buildWith(true)
+    const base = path.posix.basename(linked.name)
+    // A file beside the stylesheet, linked from its end, its sources named from its folder.
+    expect(linked.css.endsWith(`/*# sourceMappingURL=${base}.map */\n`)).toBe(
+      true
+    )
+    expect(linked.map.file).toBe(base)
+    expect(linked.map.sources).toEqual(["../../src/main.ts"])
+    expect(linked.map.sourcesContent).toEqual([linked.main])
+    for (const { mapped, key } of resolved(linked, linked.map))
+      expect(mapped).toEqual(key)
+    // The stylesheet bundled before Kirana's is unmapped: Vite writes no map of its own CSS.
+    expect(linked.css.startsWith(".before { color: red }\n@layer kirana")).toBe(
+      true
+    )
+    const lines = decodeMappings(linked.map.mappings)
+    expect(lines[0]).toEqual([])
+    expect(lines[1]![0]).toEqual([0])
+    // `"hidden"`: the file, and no comment.
+    const hidden = await buildWith("hidden")
+    expect(hidden.name).toBe(linked.name)
+    expect(hidden.css).not.toContain("sourceMappingURL")
+    expect(hidden.map).toEqual(linked.map)
+    // `"inline"`: the map in the comment, and no file.
+    const inline = await buildWith("inline")
+    expect(inline.map).toBeUndefined()
+    const url = readMapComment(inline.css)!.url
+    expect(readInlineMap(url)).toEqual(linked.map)
+    // Hashed names map the same.
+    const hashed = await buildWith(true, "hashed")
+    for (const { mapped, key } of resolved(hashed, hashed.map))
+      expect(mapped).toEqual(key)
+    // Off, Vite's default: no map, no comment, and the same stylesheet.
+    const off = await buildWith(false)
+    expect(off.map).toBeUndefined()
+    expect(off.css).not.toContain("sourceMappingURL")
+    expect(off.name).toBe(linked.name)
+    expect(readMapComment(linked.css)!.text).toBe(off.css.trimEnd())
   })
 
   it("compiles modules and replaces the stylesheet placeholder", async () => {

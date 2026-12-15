@@ -220,6 +220,20 @@ impl Compiler {
         self.project.source_map(&css, &options)
     }
 
+    /// The source map of `css`, a dense stylesheet, as JSON (D-084, KRN-OUT-012): `written` is the
+    /// same stylesheet before its names were made dense, which the map reads each rule's atom from.
+    #[napi]
+    pub fn dense_stylesheet_source_map(
+        &self,
+        css: String,
+        written: String,
+        sources_from: String,
+        file: Option<String>,
+    ) -> String {
+        let options = kirana_project::MapOptions { file, sources_from: sources_from.into() };
+        self.project.dense_source_map(&css, &written, &options)
+    }
+
     /// The stylesheet of a finished bundle (D-086): `named` is every variable token its chunks and
     /// other stylesheets still name.
     #[napi]

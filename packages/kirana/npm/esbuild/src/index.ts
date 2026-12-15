@@ -2,10 +2,11 @@
  * The esbuild host adapter (KRN-INT-001, KRN-INT-003): `onLoad` compiles modules and loads the
  * stylesheet entry as the placeholder rule, and `onEnd` replaces it in the written CSS or in
  * `outputFiles` (`write: false`). It never interprets styles (D-028). A `naming` pattern that hashes
- * CSS keeps the placeholder's hash.
+ * CSS keeps the placeholder's hash. With `sourcemap`, the stylesheet's map is spliced into the map
+ * esbuild wrote for the CSS, linked, external or inline (KRN-OUT-012).
  */
 import { createHash } from "node:crypto"
-import { existsSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { readFile, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
@@ -16,13 +17,21 @@ import {
   HostSession,
   PLACEHOLDER,
   fillStylesheet,
+  fillStylesheetMap,
   importCurrent,
+  inlineMapUrl,
+  linkMap,
   placeDiagnostics,
+  readInlineMap,
+  readMapComment,
   readSource,
   shouldCompile,
   stylesheetPath,
 } from "@kirana-style/compiler/host"
-import type { PlacedDiagnostic } from "@kirana-style/compiler/host"
+import type {
+  PlacedDiagnostic,
+  RawSourceMap,
+} from "@kirana-style/compiler/host"
 import type { KiranaConfig } from "@kirana-style/core/config"
 import type {
   Loader,
@@ -86,6 +95,37 @@ function outputFile(file: EsbuildOutputFile, text: string): EsbuildOutputFile {
   return { ...file, contents: new TextEncoder().encode(text), text }
 }
 
+/**
+ * `text`, a stylesheet esbuild wrote at `file`, with `css` in place of the placeholder, and its map
+ * beside it (`<file>.map`, read with `read`) or in its comment with the stylesheet's spliced in
+ * (KRN-OUT-012). `undefined` when it holds no placeholder.
+ */
+function filled(
+  text: string,
+  css: string,
+  map: (file: string) => RawSourceMap,
+  file: string,
+  read: (file: string) => string | undefined
+): { text: string; map?: string } | undefined {
+  const comment = readMapComment(text)
+  const body = comment?.text ?? text
+  const inline = comment && readInlineMap(comment.url)
+  const beside = read(`${file}.map`)
+  // esbuild writes a map for every output it writes when `sourcemap` is set.
+  const around = inline ?? (JSON.parse(beside!) as RawSourceMap)
+  const result = fillStylesheetMap(body, css, map(path.dirname(file)), around)
+  if (result === undefined) return undefined
+  const json = JSON.stringify(result.map)
+  const rest = text.slice(body.length)
+  return {
+    text:
+      result.text +
+      (inline ? rest.replace(comment.url, inlineMapUrl(json)) : rest),
+    // Both the file and the comment (`"both"`) hold the same map.
+    map: beside === undefined ? undefined : json,
+  }
+}
+
 export default function kirana(options: KiranaEsbuildOptions = {}): Plugin {
   return {
     name: "kirana",
@@ -104,6 +144,25 @@ export default function kirana(options: KiranaEsbuildOptions = {}): Plugin {
         })
       )
       const session = () => hosted.driver()
+      /**
+       * Whether esbuild writes source maps (`sourcemap`): every module then records where its keys
+       * were written, which the stylesheet's map points each rule at (KRN-OUT-012).
+       */
+      const maps = Boolean(build.initialOptions.sourcemap)
+      let recorded: Driver | undefined
+      const opened = async () => {
+        const driver = await session()
+        if (maps && recorded !== driver) {
+          recorded = driver
+          driver.recordWritten()
+        }
+        return driver
+      }
+      /** The stylesheet's map, its sources named from `folder`. */
+      const mapOf = (driver: Driver, css: string) => (folder: string) =>
+        JSON.parse(
+          driver.sourceMap(css, { sourcesFrom: folder })
+        ) as RawSourceMap
       // A rebuild (watch, serve, `rebuild()`): a changed `kirana.config.*` opens a new Driver, and
       // files changed on disk reach the engine, which keeps what it read until told.
       build.onStart(() => hosted.sync())
@@ -121,19 +180,34 @@ export default function kirana(options: KiranaEsbuildOptions = {}): Plugin {
         file === stylesheetFile
           ? {
               contents:
-                written === undefined
-                  ? PLACEHOLDER
-                  : (await session()).stylesheet(
-                      Boolean(build.initialOptions.minify)
-                    ),
+                written === undefined ? PLACEHOLDER : await liveStylesheet(),
               loader: "css" as const,
               watchFiles: [live],
             }
           : undefined
       )
 
+      /**
+       * The live stylesheet, and with source maps its map inline, which esbuild reads as the map
+       * of what it loaded and carries into its own: sources named from the entry's folder.
+       */
+      const liveStylesheet = async () => {
+        const driver = await opened()
+        const css = driver.stylesheet(Boolean(build.initialOptions.minify))
+        return maps
+          ? linkMap(
+              css,
+              inlineMapUrl(
+                driver.sourceMap(css, {
+                  sourcesFrom: path.dirname(stylesheetFile),
+                })
+              )
+            )
+          : css
+      }
+
       build.onLoad({ filter: /\.[cm]?[jt]sx?$/ }, async ({ path: file }) => {
-        const compiler = await session()
+        const compiler = await opened()
         if (!compiler.compiles(file)) return undefined
         const code = await readFile(file, "utf8")
         if (!shouldCompile(file, code, compiler.libraries)) return undefined
@@ -157,7 +231,7 @@ export default function kirana(options: KiranaEsbuildOptions = {}): Plugin {
       })
 
       build.onEnd(async (result) => {
-        const compiler = await session()
+        const compiler = await opened()
         const project = messages(
           placeDiagnostics(
             compiler.diagnostics(),
@@ -175,21 +249,43 @@ export default function kirana(options: KiranaEsbuildOptions = {}): Plugin {
           written = css
           await writeFile(live, css)
         }
+        const map = mapOf(compiler, css)
         if (result.outputFiles) {
-          result.outputFiles.forEach((file, index) => {
-            const source = file.path.endsWith(".css")
-              ? fillStylesheet(file.text, css)
-              : undefined
-            if (source !== undefined)
-              result.outputFiles![index] = outputFile(file, source)
+          const files = result.outputFiles
+          const at = new Map(files.map((file, index) => [file.path, index]))
+          files.forEach((file, index) => {
+            if (!file.path.endsWith(".css")) return
+            if (!maps) {
+              const source = fillStylesheet(file.text, css)
+              if (source !== undefined) files[index] = outputFile(file, source)
+              return
+            }
+            const done = filled(file.text, css, map, file.path, (name) =>
+              at.has(name) ? files[at.get(name)!]!.text : undefined
+            )
+            if (done === undefined) return
+            files[index] = outputFile(file, done.text)
+            const beside = at.get(`${file.path}.map`)
+            if (done.map !== undefined)
+              files[beside!] = outputFile(files[beside!]!, done.map)
           })
           return project
         }
         for (const output of Object.keys(result.metafile!.outputs)) {
           const file = path.resolve(base(), output)
           if (!file.endsWith(".css") || !existsSync(file)) continue
-          const source = fillStylesheet(await readFile(file, "utf8"), css)
-          if (source !== undefined) await writeFile(file, source)
+          const text = await readFile(file, "utf8")
+          if (!maps) {
+            const source = fillStylesheet(text, css)
+            if (source !== undefined) await writeFile(file, source)
+            continue
+          }
+          const done = filled(text, css, map, file, (name) =>
+            existsSync(name) ? readFileSync(name, "utf8") : undefined
+          )
+          if (done === undefined) continue
+          await writeFile(file, done.text)
+          if (done.map !== undefined) await writeFile(`${file}.map`, done.map)
         }
         return project
       })

@@ -2,13 +2,15 @@
  * The Bun bundler host adapter (KRN-INT-001, KRN-INT-003): `onLoad` compiles modules and loads the
  * stylesheet entry as the placeholder rule, and `onEnd` replaces it in the CSS Bun wrote. It never
  * interprets styles (D-028). A `naming` pattern that hashes assets keeps the placeholder's hash, and
- * a build with `write: false` keeps the placeholder, since there is no file to finish.
+ * a build with `write: false` keeps the placeholder, since there is no file to finish. With
+ * `sourcemap`, the stylesheet's map is written as Bun writes a script's, since Bun writes none for
+ * CSS (KRN-OUT-012).
  */
 import { createHash } from "node:crypto"
 import { existsSync, writeFileSync } from "node:fs"
 import { readFile, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { basename, dirname, join } from "node:path"
 
 import { Driver } from "@kirana-style/compiler"
 import type { DriverOptions } from "@kirana-style/compiler"
@@ -18,9 +20,13 @@ import {
   createReporter,
   importCurrent,
   fillStylesheet,
+  fillStylesheetMap,
+  inlineMapUrl,
+  linkMap,
   shouldCompile,
   stylesheetPath,
 } from "@kirana-style/compiler/host"
+import type { RawSourceMap } from "@kirana-style/compiler/host"
 import type { KiranaConfig } from "@kirana-style/core/config"
 
 export type KiranaBunOptions = {
@@ -38,7 +44,12 @@ type Loaded = { contents: string; loader: string } | undefined
 /** The part of Bun's plugin builder the plugin uses. */
 export type PluginBuilder = {
   /** `Bun.build` passes its options, `entrypoints` included; the dev server (`bun ./index.html`) does not. */
-  config: { minify?: boolean | object; entrypoints?: unknown }
+  config: {
+    minify?: boolean | object
+    entrypoints?: unknown
+    /** `true` is `"linked"`; `"none"` and `false` write none. */
+    sourcemap?: boolean | "none" | "linked" | "inline" | "external"
+  }
   onResolve: (
     options: { filter: RegExp },
     resolve: (args: { path: string }) => { path: string } | undefined
@@ -76,7 +87,21 @@ export default function kirana(options: KiranaBunOptions = {}) {
           ...options.driver,
         })
       )
-      const session = () => hosted.driver()
+      /**
+       * How Bun writes source maps (`sourcemap`): with any, every module records where its keys
+       * were written, which the stylesheet's map points each rule at (KRN-OUT-012).
+       */
+      const { sourcemap } = build.config
+      const mode = sourcemap === true ? "linked" : sourcemap || "none"
+      let recorded: Driver | undefined
+      const session = async () => {
+        const driver = await hosted.driver()
+        if (mode !== "none" && recorded !== driver) {
+          recorded = driver
+          driver.recordWritten()
+        }
+        return driver
+      }
       const reporter = createReporter(options)
       const context = {
         warn: (message: string) => console.warn(message),
@@ -140,8 +165,30 @@ export default function kirana(options: KiranaBunOptions = {}) {
         const css = compiled.stylesheet(Boolean(build.config.minify))
         for (const { path } of outputs) {
           if (!path.endsWith(".css") || !existsSync(path)) continue
-          const source = fillStylesheet(await readFile(path, "utf8"), css)
-          if (source !== undefined) await writeFile(path, source)
+          const text = await readFile(path, "utf8")
+          if (mode === "none") {
+            const source = fillStylesheet(text, css)
+            if (source !== undefined) await writeFile(path, source)
+            continue
+          }
+          const map = JSON.parse(
+            compiled.sourceMap(css, { sourcesFrom: dirname(path) })
+          ) as RawSourceMap
+          const filled = fillStylesheetMap(text, css, map)
+          if (filled === undefined) continue
+          const json = JSON.stringify({ ...filled.map, file: basename(path) })
+          if (mode !== "inline") await writeFile(`${path}.map`, json)
+          await writeFile(
+            path,
+            mode === "external"
+              ? filled.text
+              : linkMap(
+                  filled.text,
+                  mode === "inline"
+                    ? inlineMapUrl(json)
+                    : `${basename(path)}.map`
+                )
+          )
         }
       })
     },

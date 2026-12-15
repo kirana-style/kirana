@@ -35,6 +35,10 @@ export default { plugins: { "@kirana-style/postcss": {} } }
 @kirana;
 ```
 
+When the host asks PostCSS for a source map, the stylesheet's own goes into it,
+and each rule maps to the key that wrote it
+([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
+
 ## Options
 
 | Option       | Default               | What it does                                          |

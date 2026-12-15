@@ -53,6 +53,11 @@ A `naming` pattern that hashes CSS assets keeps the placeholder's hash, and a
 build with `write: false` keeps the placeholder, because there is no file to
 finish.
 
+Bun writes no source map for CSS. With `sourcemap` set, the plugin writes the
+stylesheet's as Bun writes a script's, a `.css.map` file or the map inline
+([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)); the dev server
+serves the stylesheet without one.
+
 `Bun.build` reads `kirana.config.*` at every build, but the dev server reads it
 once: restart it after editing the file
 ([when the configuration changes](/docs/config/file#when-it-changes)).
