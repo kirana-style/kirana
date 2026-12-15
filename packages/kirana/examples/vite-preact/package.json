@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
   },
   "kirana-example": {
     "dev": [
@@ -18,11 +19,12 @@
   },
   "dependencies": {
     "@kirana-style/core": "0.1.0",
-    "preact": "^10.29.8"
+    "preact": "^11.3.0"
   },
   "devDependencies": {
     "@kirana-style/vite": "0.1.0",
     "@preact/preset-vite": "^2.10.6",
+    "typescript": "^7.0.2",
     "vite": "^8.3.0"
   }
 }

@@ -48,6 +48,8 @@
     "ng-primitives": "0.132.0",
     "vue": "catalog:",
     "svelte": "catalog:",
+    "preact-10": "npm:preact@10.29.8",
+    "preact-11": "npm:preact@11.3.0",
     "solid-js-1": "npm:solid-js@1.9.20",
     "solid-js-2": "npm:solid-js@2.0.5",
     "solidjs-web-2": "npm:@solidjs/web@2.0.5",
