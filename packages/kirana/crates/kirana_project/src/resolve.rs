@@ -4,7 +4,7 @@
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, RwLock, Weak};
+use std::sync::{Arc, OnceLock, RwLock, Weak};
 
 use kirana_evaluator::{Ambiguous, Context, Evaluator, Host, ImportName, portable};
 use kirana_ir::{Dep, Key, Value};
@@ -24,15 +24,44 @@ pub(crate) fn plug_n_play(root: &Path) -> Option<PathBuf> {
     root.ancestors().find(|directory| directory.join(".pnp.cjs").is_file()).map(Path::to_path_buf)
 }
 
-/// The resolver for a project. Under Yarn's Plug'n'Play (`pnp`, the manifest's directory) there is
-/// no `node_modules`: each bare import is looked up in the manifest, as Yarn's runtime does, and
+/// The project's resolvers. Under Yarn's Plug'n'Play (`pnp`, the manifest's directory) there is no
+/// `node_modules`: each bare import is looked up in the manifest, as Yarn's runtime does, and
 /// resolves into the zip archive Yarn keeps the package in. Without a manifest the lookup stays off:
 /// the resolver would fail every bare import for want of one, rather than walk `node_modules`.
-pub(crate) fn resolver(pnp: Option<&Path>) -> Resolver {
-    Resolver::new(options(pnp))
+pub(crate) struct Resolvers {
+    pnp: Option<PathBuf>,
+    resolver: Resolver,
+    /// The resolver without tsconfigs, what an import falls back to when the importer's tsconfig
+    /// cannot be loaded: made the first time one cannot. It keeps a cache of its own, cleared with
+    /// the other's.
+    untyped: OnceLock<Resolver>,
 }
 
-/// The resolver's options (`resolver`).
+impl Resolvers {
+    pub fn new(pnp: Option<&Path>) -> Self {
+        Self { pnp: pnp.map(Path::to_path_buf), resolver: Resolver::new(options(pnp)), untyped: OnceLock::new() }
+    }
+
+    pub fn typed(&self) -> &Resolver {
+        &self.resolver
+    }
+
+    pub fn untyped(&self) -> &Resolver {
+        self.untyped.get_or_init(|| {
+            self.resolver.clone_with_options(ResolveOptions { tsconfig: None, ..options(self.pnp.as_deref()) })
+        })
+    }
+
+    /// Forgets every file either resolver has looked at: one may have appeared or gone.
+    pub fn clear(&self) {
+        self.resolver.clear_cache();
+        if let Some(untyped) = self.untyped.get() {
+            untyped.clear_cache();
+        }
+    }
+}
+
+/// The resolver's options (`Resolvers`).
 fn options(pnp: Option<&Path>) -> ResolveOptions {
     ResolveOptions {
         yarn_pnp: pnp.is_some(),
@@ -45,11 +74,6 @@ fn options(pnp: Option<&Path>) -> ResolveOptions {
         symlinks: true,
         ..ResolveOptions::default()
     }
-}
-
-/// The project's resolver without tsconfigs, sharing its cache.
-pub(crate) fn untyped(resolver: &Resolver, pnp: Option<&Path>) -> Resolver {
-    resolver.clone_with_options(ResolveOptions { tsconfig: None, ..options(pnp) })
 }
 
 /// Why a resolution failed, when it failed because a tsconfig could not be loaded: one it extends
@@ -71,30 +95,54 @@ pub(crate) fn unread_tsconfig(error: &ResolveError, tsconfig: &str, shown: &dyn 
     }
 }
 
-/// The project's file system under Yarn's Plug'n'Play: a package resolves to a path inside a zip
-/// archive (`.yarn/cache/<package>.zip/node_modules/<name>/index.js`), or to a `__virtual__` path
-/// standing for one with its peer dependencies, which only a reader of Yarn's archives can open.
-/// Those paths are read through the resolver's own reader; every other path through the project's
-/// file system.
-pub(crate) struct Archives {
+/// The project's file system: the host's, and under Yarn's Plug'n'Play the resolver's own reader
+/// for the paths only it can open. There a package resolves to a path inside a zip archive
+/// (`.yarn/cache/<package>.zip/node_modules/<name>/index.js`), or to a `__virtual__` path standing
+/// for one with its peer dependencies.
+///
+/// Whether a manifest governs the root is asked the first time an import is resolved or such a path
+/// is read, not when the session opens: a session that resolves nothing, as a host opening one per
+/// file often does, never walks the folders above its root.
+pub(crate) struct Files {
     fs: Arc<dyn Fs>,
-    archives: FileSystemOs,
+    root: PathBuf,
+    pnp: OnceLock<Option<PathBuf>>,
+    archives: OnceLock<FileSystemOs>,
 }
 
-impl Archives {
-    pub fn new(fs: Arc<dyn Fs>) -> Self {
-        Self { fs, archives: FileSystemOs::new(true) }
+impl Files {
+    pub fn new(fs: Arc<dyn Fs>, root: PathBuf) -> Self {
+        Self { fs, root, pnp: OnceLock::new(), archives: OnceLock::new() }
+    }
+
+    /// The directory of the Plug'n'Play manifest that governs the root, looked for once.
+    pub fn plug_n_play(&self) -> Option<&Path> {
+        self.pnp.get_or_init(|| plug_n_play(&self.root)).as_deref()
+    }
+
+    /// Whether the manifest has been looked for.
+    #[cfg(test)]
+    pub fn looked(&self) -> bool {
+        self.pnp.get().is_some()
+    }
+
+    /// Reads a whole UTF-8 file.
+    pub fn read_to_string(&self, path: &Path) -> std::io::Result<String> {
+        if archived(path) && self.plug_n_play().is_some() {
+            self.archives.get_or_init(|| FileSystemOs::new(true)).read_to_string(path)
+        } else {
+            self.fs.read_to_string(path)
+        }
     }
 }
 
-impl Fs for Archives {
-    fn read_to_string(&self, path: &Path) -> std::io::Result<String> {
-        let archived = path.components().any(|component| {
-            let name = component.as_os_str().to_string_lossy();
-            name == "__virtual__" || name.ends_with(".zip")
-        });
-        if archived { self.archives.read_to_string(path) } else { self.fs.read_to_string(path) }
-    }
+/// Whether `path` is inside a zip archive or a `__virtual__` folder, which only a reader of Yarn's
+/// archives opens.
+fn archived(path: &Path) -> bool {
+    path.components().any(|component| {
+        let name = component.as_os_str().to_string_lossy();
+        name == "__virtual__" || name.ends_with(".zip")
+    })
 }
 
 /// A module's evaluated exports and its `export *` sources.
@@ -1052,6 +1100,37 @@ mod tests {
         let host = ModuleHost::new(&project, vec![app.clone()]).compiling(vec![app.clone()]);
         assert!(host.droppable(&app, "./barrel"));
         assert_eq!(project.work.checked.load(std::sync::atomic::Ordering::Relaxed), PARTS as u64 + 2);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    /// A session looks for a Plug'n'Play manifest, and makes its resolvers, the first time it resolves
+    /// an import or reads a path only Yarn's archives hold, not when it opens: one that compiles a
+    /// module importing nothing but the core walks no folder above its root.
+    #[test]
+    fn the_manifest_is_looked_for_when_first_needed() {
+        let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+        let root = std::env::temp_dir().join(format!("kirana-lazy-pnp-{}-{nanos}", std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(root.join("package.json"), "{\"name\":\"app\"}").unwrap();
+        std::fs::write(root.join("tokens.ts"), "export const red = \"red\"\n").unwrap();
+        let config = format!(r#"{{"root":{:?}}}"#, root.to_string_lossy());
+        let open = || Project::new(&config, Arc::new(kirana_shared::OsFs)).unwrap();
+        let project = open();
+        let asked = |project: &Project| (project.fs.looked(), project.resolvers.get().is_some());
+        assert_eq!(asked(&project), (false, false));
+        let alone = "import { css } from \"@kirana-style/core\"\nexport const a = css({ color: \"red\" })\n";
+        assert!(project.transform(&root.join("alone.ts"), alone).diagnostics.is_empty());
+        project.invalidate(&root.join("tokens.ts"));
+        assert_eq!(asked(&project), (false, false));
+        let reading = "import { css } from \"@kirana-style/core\"\nimport { red } from \"./tokens\"\nexport const b = css({ color: red })\n";
+        assert!(project.transform(&root.join("reading.ts"), reading).diagnostics.is_empty());
+        assert_eq!(asked(&project), (true, true));
+        project.invalidate(&root.join("new.ts"));
+        assert!(project.transform(&root.join("reading.ts"), reading).diagnostics.is_empty());
+        // A path inside an archive asks; without a manifest it is read as any other.
+        let archived = open();
+        assert!(archived.fs.read_to_string(&root.join("cache/a.zip/index.js")).is_err());
+        assert_eq!(asked(&archived), (true, false));
         std::fs::remove_dir_all(root).unwrap();
     }
 }

@@ -188,3 +188,6 @@ These rules guide implementation; changing a default requires benchmark data rec
    `kirana-style build --trace`, and disabled at zero cost in release builds unless requested.
 9. **The native engine allocates with mimalloc** and gives the memory it freed back once a session goes
    idle (D-123); the WASI engine keeps wasi-libc's allocator.
+10. **Opening a session reads no file:** what only resolution needs (the resolvers, whether a Yarn
+    Plug'n'Play manifest governs the root) is made the first time an import resolves, since a host
+    that opens a session per file pays whatever opening one costs on every file.

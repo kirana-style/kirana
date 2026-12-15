@@ -103,11 +103,9 @@ pub struct Project {
     /// `state`, where a transform on another thread may be writing.
     pub(crate) work: Counters,
     pub(crate) root: PathBuf,
-    pub(crate) fs: Arc<dyn Fs>,
-    pub(crate) resolver: oxc_resolver::Resolver,
-    /// The resolver without tsconfigs, sharing the other's cache: what an import falls back to when
-    /// the importer's tsconfig cannot be loaded.
-    pub(crate) untyped: oxc_resolver::Resolver,
+    pub(crate) fs: resolve::Files,
+    /// Made the first time an import is resolved ([`Project::resolvers`]).
+    pub(crate) resolvers: std::sync::OnceLock<resolve::Resolvers>,
     /// Why each importing file's tsconfig could not be loaded, where one could not, cleared with
     /// `resolutions`.
     pub(crate) unread_tsconfigs: RwLock<FxHashMap<ModulePath, String>>,
@@ -363,12 +361,9 @@ impl Project {
         let names = Names { prefix: config.names.prefix.clone(), mark: false };
         let marked = Names { mark: true, ..names.clone() };
         let root = PathBuf::from(&config.root);
-        let pnp = resolve::plug_n_play(&root);
-        let fs: Arc<dyn Fs> = if pnp.is_some() { Arc::new(resolve::Archives::new(fs)) } else { fs };
-        let resolver = resolve::resolver(pnp.as_deref());
         Ok(Project {
-            untyped: resolve::untyped(&resolver, pnp.as_deref()),
-            resolver,
+            fs: resolve::Files::new(fs, root.clone()),
+            resolvers: std::sync::OnceLock::new(),
             unread_tsconfigs: RwLock::default(),
             resolutions: RwLock::default(),
             names,
@@ -379,13 +374,18 @@ impl Project {
             serial: std::sync::atomic::AtomicBool::new(false),
             record_written: std::sync::atomic::AtomicBool::new(false),
             root,
-            fs,
             extra_properties: (!config.extra_properties.is_empty()).then(|| config.extra_properties.as_slice().into()),
             config,
             state: RwLock::default(),
             styles: RwLock::default(),
             work: Counters::default(),
         })
+    }
+
+    /// The session's resolvers, made the first time an import is resolved: they read whether a
+    /// Plug'n'Play manifest governs the root, which a session that resolves nothing never asks.
+    pub(crate) fn resolvers(&self) -> &resolve::Resolvers {
+        self.resolvers.get_or_init(|| resolve::Resolvers::new(self.fs.plug_n_play()))
     }
 
     /// Whether entries record how they were written.
@@ -478,7 +478,8 @@ impl Project {
             return resolved;
         }
         let shown = |path: &Path| self.display_name(path);
-        let resolved = match self.resolver.resolve_file(from, specifier) {
+        let resolvers = self.resolvers();
+        let resolved = match resolvers.typed().resolve_file(from, specifier) {
             Ok(resolution) => Some(resolution.full_path()),
             // A tsconfig that cannot be loaded fails every import of the files it governs, relative
             // ones too: they resolve without it, its `paths` unread, and why is kept for the import
@@ -486,14 +487,14 @@ impl Project {
             // resolution: it loads without that base and keeps why as a diagnostic, read here.
             Err(error) => resolve::unread_tsconfig(&error, &self.tsconfig_of(from), &shown)
                 .or_else(|| {
-                    let tsconfig = self.resolver.find_tsconfig(from).ok().flatten()?;
+                    let tsconfig = resolvers.typed().find_tsconfig(from).ok().flatten()?;
                     tsconfig.diagnostics().iter().find_map(|diagnostic| {
                         resolve::unread_tsconfig(&diagnostic.error, &self.tsconfig_of(from), &shown)
                     })
                 })
                 .and_then(|reason| {
                     self.unread_tsconfigs.write().expect("not poisoned").insert(ModulePath::new(from), reason);
-                    self.untyped.resolve_file(from, specifier).ok().map(|resolution| resolution.full_path())
+                    resolvers.untyped().resolve_file(from, specifier).ok().map(|resolution| resolution.full_path())
                 }),
         };
         self.resolutions
@@ -847,7 +848,9 @@ impl Project {
         // during one, as clearing the resolver's cache requires.
         let reshaped = !exists || !state.hashes.contains_key(&*key(path));
         if reshaped {
-            self.resolver.clear_cache();
+            if let Some(resolvers) = self.resolvers.get() {
+                resolvers.clear();
+            }
             self.resolutions.write().expect("not poisoned").clear();
             self.unread_tsconfigs.write().expect("not poisoned").clear();
             state.exports.clear();

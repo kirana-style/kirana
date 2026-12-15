@@ -382,7 +382,10 @@ Plug'n'Play) and Bun (D-029):
   `@kirana-style/compiler-wasm32-wasi` as the fallback.
 - Under Yarn's Plug'n'Play the engine resolves packages through the project's `.pnp.cjs` and reads them
   from Yarn's zip archives itself (KRN-CMP-004); the configuration file and the adapters rely on
-  Yarn's runtime, which `yarn <command>` loads into Node.js.
+  Yarn's runtime, which `yarn <command>` loads into Node.js. A session looks for the manifest, at or
+  above its root, the first time it resolves an import or reads a file inside an archive, not when
+  it opens: a host that opens a session per file and compiles a module importing only
+  `@kirana-style/core` walks no folder above the root.
 - No Kirana package runs `preinstall`, `install` or `postinstall` scripts, so no allow-list
   (`trustedDependencies`, `onlyBuiltDependencies`) is required.
 - All packages are ESM with type declarations. The command line is the `kirana-style` package on
