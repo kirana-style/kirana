@@ -408,6 +408,9 @@ function Meter({ value, tone }: { value: number; tone: "ok" | "warn" }) {
 
 **KRN-API-011** — Runtime-dependent values MUST be accepted in `css()` at the call site and compiled
 according to [09-dynamic-styles](./09-dynamic-styles.md). Kirana never generates CSS at runtime (D-017).
+A runtime value costs only the style that holds it: in an object of styles with one member known
+only at runtime, every other member stays a constant class string, and an element that names one
+compiles to it ([10](./10-compiler-architecture.md#restricted-evaluator)).
 
 ## The utility surface
 

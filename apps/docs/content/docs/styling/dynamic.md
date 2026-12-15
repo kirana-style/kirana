@@ -40,6 +40,31 @@ where runtime values enter your styles.
 
 <!-- ::figure-dynamic -->
 
+## One runtime value in an object
+
+A runtime value costs only the style that holds it. In an object of styles, each
+member is read on its own:
+
+```tsx
+const styles = {
+  text: css({ color: "red" }),
+  bar: css({ inlineSize: `${measure()}px` }), // dynamic-bridged
+}
+
+<span sx={styles.text} /> // className="k…", nothing runs
+<div sx={styles.bar} />   // merged at runtime
+```
+
+`styles.bar` is bridged, and the element that uses it merges at runtime.
+`styles.text` is still a class, and so is every other static member: nested ones,
+array items, a key that folds, a member you destructure, or one read from an object
+imported from another module.
+
+The object as a whole is a runtime value when the name is assigned again, or when
+it is spread into another object, which then holds a runtime value it cannot name.
+Never write to a member of an object of styles after it is declared: the compiler
+does not see the write.
+
 ## The branch budget
 
 A finite dynamic value with too many branches would multiply classes, so there is

@@ -1,0 +1,58 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.atoms {
+  .k0_NlYA {
+    padding: var(--k0);
+  }
+  .k5_wwfA {
+    margin: 0;
+  }
+  .k4e_BjPW {
+    block-size: var(--k4e);
+  }
+  .k76_7YFQ {
+    inline-size: var(--k76);
+  }
+  .k50_LB88 {
+    color: blue;
+  }
+  .k50_wB7n {
+    color: crimson;
+  }
+  .k50_49ob {
+    color: green;
+  }
+  .k50_4FEr {
+    color: lime;
+  }
+  .k50_mjaJ {
+    color: navy;
+  }
+  .k50_u0lV {
+    color: olive;
+  }
+  .k50_QvDx {
+    color: plum;
+  }
+  .k50_D9ur {
+    color: red;
+  }
+  .k50_s0K3 {
+    color: teal;
+  }
+  .k5P_Kh8G {
+    display: inline-flex;
+  }
+  .k6z_vXXk {
+    font-weight: 600;
+  }
+  .k6z_xnnw {
+    font-weight: 700;
+  }
+  .k7e_pSfp {
+    letter-spacing: var(--k7e);
+  }
+  .k7i_mirG {
+    line-height: var(--k7i);
+  }
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "code": "KRN1601",
+    "name": "dynamic-bridged",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 332,
+      "end": 343
+    },
+    "message": "lineHeight is set at runtime through --k7i",
+    "help": []
+  },
+  {
+    "code": "KRN1601",
+    "name": "dynamic-bridged",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 416,
+      "end": 427
+    },
+    "message": "inlineSize is set at runtime through --k76",
+    "help": []
+  },
+  {
+    "code": "KRN1601",
+    "name": "dynamic-bridged",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 485,
+      "end": 496
+    },
+    "message": "padding is set at runtime through --k0",
+    "help": []
+  },
+  {
+    "code": "KRN1601",
+    "name": "dynamic-bridged",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 581,
+      "end": 592
+    },
+    "message": "blockSize is set at runtime through --k4e",
+    "help": []
+  },
+  {
+    "code": "KRN1601",
+    "name": "dynamic-bridged",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 796,
+      "end": 807
+    },
+    "message": "inlineSize is set at runtime through --k76",
+    "help": []
+  },
+  {
+    "code": "KRN1601",
+    "name": "dynamic-bridged",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 1185,
+      "end": 1196
+    },
+    "message": "letterSpacing is set at runtime through --k7e",
+    "help": []
+  },
+  {
+    "code": "KRN1601",
+    "name": "dynamic-bridged",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 1497,
+      "end": 1508
+    },
+    "message": "lineHeight is set at runtime through --k7i",
+    "help": []
+  },
+  {
+    "code": "KRN1601",
+    "name": "dynamic-bridged",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 1588,
+      "end": 1599
+    },
+    "message": "lineHeight is set at runtime through --k7i",
+    "help": []
+  },
+  {
+    "code": "KRN1601",
+    "name": "dynamic-bridged",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 1674,
+      "end": 1685
+    },
+    "message": "lineHeight is set at runtime through --k7i",
+    "help": []
+  },
+  {
+    "code": "KRN1601",
+    "name": "dynamic-bridged",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 1767,
+      "end": 1778
+    },
+    "message": "lineHeight is set at runtime through --k7i",
+    "help": []
+  }
+]

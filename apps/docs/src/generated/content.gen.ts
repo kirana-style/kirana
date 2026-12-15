@@ -1005,6 +1005,11 @@ export const PAGES: readonly PageMeta[] = [
         "level": 2
       },
       {
+        "id": "one-runtime-value-in-an-object",
+        "text": "One runtime value in an object",
+        "level": 2
+      },
+      {
         "id": "the-branch-budget",
         "text": "The branch budget",
         "level": 2
