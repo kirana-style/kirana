@@ -65,12 +65,21 @@ export function findConfigAbove(start: string): string | undefined {
  * then the root, as `--config <file>` makes it, so the paths it names resolve from where it is.
  */
 export function hostRoot(root: string): string {
-  for (let directory = root; ; directory = path.dirname(directory)) {
-    if (findConfigFile(directory)) return directory
+  return hostConfig(root).root
+}
+
+/**
+ * `hostRoot`, with the configuration file it found there, or none: the walk has looked for it
+ * already, so a Driver that opens a session per file does not look again (`resolveFoundConfig`).
+ */
+export function hostConfig(start: string): { root: string; file?: string } {
+  for (let directory = start; ; directory = path.dirname(directory)) {
+    const file = findConfigFile(directory)
+    if (file) return { root: directory, file }
     const top =
       existsSync(path.join(directory, "package.json")) ||
       path.dirname(directory) === directory
-    if (top) return root
+    if (top) return { root: start }
   }
 }
 
@@ -212,10 +221,20 @@ async function importOrRequire(
 /** The JSON the engine receives: file configuration, overridden key by key by inline options. */
 export async function resolveConfig(
   root: string,
-  inline: KiranaConfig = {},
+  inline?: KiranaConfig,
   load?: ImportFile
 ): Promise<{ file?: string; json: string }> {
-  const { file, config } = await loadConfigFile(root, load)
+  return resolveFoundConfig(root, findConfigFile(root), inline, load)
+}
+
+/** `resolveConfig` for a root whose configuration file, `file` or none, was looked for already. */
+export async function resolveFoundConfig(
+  root: string,
+  file: string | undefined,
+  inline: KiranaConfig = {},
+  load: ImportFile = importFile
+): Promise<{ file?: string; json: string }> {
+  const config = file ? await loadConfig(file, load) : {}
   return { file, json: engineJson(root, config, inline) }
 }
 
@@ -237,10 +256,19 @@ export async function resolveConfigFile(
  */
 export function resolveConfigSync(
   root: string,
+  inline?: KiranaConfig,
+  load?: (file: string) => unknown
+): { file?: string; json: string } {
+  return resolveFoundConfigSync(root, findConfigFile(root), inline, load)
+}
+
+/** `resolveConfigSync` for a root whose configuration file, `file` or none, was looked for already. */
+export function resolveFoundConfigSync(
+  root: string,
+  file: string | undefined,
   inline: KiranaConfig = {},
   load: (file: string) => unknown = createRequire(import.meta.url)
 ): { file?: string; json: string } {
-  const file = findConfigFile(root)
   const config = file
     ? configOf(file, () => asWrittenSync(() => load(file)))
     : {}

@@ -664,6 +664,19 @@ fn packages_resolve_through_yarn_plug_n_play() {
     )
     .unwrap();
     let box_path = root.join("src/box.ts");
+    let virtual_index =
+        root.join(".yarn/__virtual__/scales-virtual-1/0/cache/scales-npm-1.0.0.zip/node_modules/scales/index.js");
+    // A session that reads a path inside an archive before it has resolved anything still reads it
+    // through the archive.
+    let config = |root: &Path| format!(r#"{{"root":{:?}}}"#, root.to_string_lossy());
+    let fresh = Project::new(&config(&root), Arc::new(OsFs)).unwrap();
+    let built = fresh.build(std::slice::from_ref(&virtual_index));
+    assert!(built[0].1.is_ok(), "{:?}", built[0].1);
+    // A root below the manifest's folder finds it, past a `node_modules` that tools write their caches
+    // in under Plug'n'Play too.
+    fs::create_dir_all(root.join("src/node_modules/.cache")).unwrap();
+    let nested = Project::new(&config(&root.join("src")), Arc::new(OsFs)).unwrap();
+    assert_eq!(nested.resolve(&box_path, "scales").as_deref(), Some(virtual_index.as_path()));
     let scales = project.resolve(&box_path, "scales").unwrap();
     assert!(
         scales
@@ -729,6 +742,30 @@ fn imports_resolve_past_a_tsconfig_that_cannot_be_loaded() {
         assert!(unresolved[0].contains(expected), "{}", unresolved[0]);
         fs::remove_dir_all(root).unwrap();
     }
+}
+
+/// An import that resolves without the importer's tsconfig, which cannot be loaded, finds a file
+/// that appears later, as every other import does: both resolvers forget what they saw.
+#[test]
+fn an_import_past_an_unread_tsconfig_finds_a_file_that_appears() {
+    let input = "import { css } from \"@kirana-style/core\"\nimport { red } from \"./tokens\"\nexport const box = css({ color: red })\n";
+    let (root, project) = temp_project(&[
+        ("package.json", "{\"name\":\"app\"}"),
+        ("tsconfig.json", "{ \"compilerOptions\": "),
+        ("src/box.ts", input),
+    ]);
+    let box_path = root.join("src/box.ts");
+    let unresolved = || {
+        let result = project.transform(&box_path, input);
+        result.diagnostics.iter().filter(|d| d.code == Code::UnresolvedImport).count()
+    };
+    assert_eq!(unresolved(), 1);
+    let tokens = root.join("src/tokens.ts");
+    fs::write(&tokens, "export const red = \"rgb(255, 0, 0)\"\n").unwrap();
+    assert_eq!(project.invalidate(&tokens), std::slice::from_ref(&box_path));
+    assert_eq!(unresolved(), 0);
+    assert!(project.stylesheet(false).contains("color: rgb(255, 0, 0)"));
+    fs::remove_dir_all(root).unwrap();
 }
 
 /// A spread of a state from `states.ts`, which re-exports it from `kirana.ts`.

@@ -11,10 +11,10 @@ import type { SourceMap } from "magic-string"
 import type { KiranaConfig } from "@kirana-style/core/config"
 
 import {
-  hostRoot,
+  hostConfig,
   importFile,
-  resolveConfig,
-  resolveConfigSync,
+  resolveFoundConfig,
+  resolveFoundConfigSync,
 } from "./config.ts"
 import type { ImportFile } from "./config.ts"
 import type { Diagnostic } from "./diagnostics.ts"
@@ -215,9 +215,12 @@ export class Driver {
   /** Loads configuration and opens a session; invalid configuration throws with diagnostics. */
   static async create(options: DriverOptions = {}): Promise<Driver> {
     // Absolute, so the configuration module, the engine and the class map resolve from it alike.
-    const root = hostRoot(path.resolve(options.root ?? process.cwd()))
-    const { file, json } = await resolveConfig(
+    const { root, file: found } = hostConfig(
+      path.resolve(options.root ?? process.cwd())
+    )
+    const { file, json } = await resolveFoundConfig(
       root,
+      found,
       options.config,
       options.importModule
     )
@@ -232,9 +235,12 @@ export class Driver {
     options: DriverOptions & { requireModule?: (file: string) => unknown } = {}
   ): Driver {
     // Absolute, so the configuration module, the engine and the class map resolve from it alike.
-    const root = hostRoot(path.resolve(options.root ?? process.cwd()))
-    const { file, json } = resolveConfigSync(
+    const { root, file: found } = hostConfig(
+      path.resolve(options.root ?? process.cwd())
+    )
+    const { file, json } = resolveFoundConfigSync(
       root,
+      found,
       options.config,
       options.requireModule
     )

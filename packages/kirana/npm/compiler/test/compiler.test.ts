@@ -12,6 +12,7 @@ import { pathToFileURL } from "node:url"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import {
+  hostConfig,
   hostRoot,
   moduleHooks,
   moduleTypeScript,
@@ -1641,9 +1642,18 @@ export const b = css({ "--pad": firstThatWorks("1dvw", "1vw") })
     // A folder with its own configuration keeps it; a package of its own stops the search.
     expect(hostRoot(path.join(root, "own"))).toBe(path.join(root, "own"))
     expect(hostRoot(path.join(root, "nested"))).toBe(path.join(root, "nested"))
+    // The walk hands on the file it found, so the Driver does not look for it again.
+    expect(hostConfig(path.join(root, "viewer"))).toEqual({
+      root,
+      file: path.join(root, "kirana.config.json"),
+    })
+    expect(hostConfig(path.join(root, "nested"))).toEqual({
+      root: path.join(root, "nested"),
+    })
     // No package and no configuration up to the file system's root: the root asked for.
     const bare = project({})
     expect(hostRoot(bare)).toBe(bare)
+    expect(hostConfig(bare)).toEqual({ root: bare })
   })
 
   it("hands `kirana-style lsp` to the language server with the resolved configuration", async () => {
