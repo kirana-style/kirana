@@ -42,7 +42,7 @@
     "@zag-js/docs": "1.49.2",
     "react-aria-components": "1.23.0",
     "reka-ui": "2.12.0",
-    "bits-ui": "2.24.0",
+    "bits-ui": "2.24.1",
     "@kirana-ui/vocabulary": "0.4.4",
     "@ui-sdk/core": "0.1.0-beta.25",
     "ng-primitives": "0.132.0",
