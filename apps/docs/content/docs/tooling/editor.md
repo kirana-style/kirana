@@ -234,9 +234,16 @@ it. Other editors show it in the hint colour.
 
 Above each `css()` and `recipe()`, a code lens counts declarations, conditional
 entries and bridged values, and **used by N elements** counts the elements whose
-`sx` names it, in its own file and in every file that imports it. In VS Code, clicking the counts opens the compiled
-CSS beside the file, read-only, in one reused tab, and clicking **used by** lists
-the elements. Other editors show the lenses as titles.
+`sx` names it, in its own file and in every file that imports it. In VS Code,
+clicking the counts opens the compiled CSS beside the file, read-only, in one
+reused tab, and clicking **used by** lists the elements. Other editors show the
+lenses as titles.
+
+An element counts however much of the style a later one in its `sx` replaces,
+and a component given the style counts as well (`<Card sx={styles.row}>`), which
+applies it on an element of its own. A name counts for the style it names most
+closely, so `other.row` is not `styles.row`, and a file's own binding of a name
+hides one it imports.
 
 ### Style Inspector (VS Code)
 

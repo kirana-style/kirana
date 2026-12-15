@@ -3,8 +3,8 @@
 //! highlights between a key and the elements that receive it; and the "used by" count.
 
 use std::collections::BTreeSet;
-use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use kirana_project::SiteAtom;
 use kirana_shared::FxHashMap;
@@ -189,7 +189,7 @@ fn key_length(text: &str, at: usize) -> usize {
 /// a code lens over twenty definitions reads a file once, not twenty times.
 struct Files<'s> {
     server: &'s Server,
-    loaded: FxHashMap<PathBuf, Option<String>>,
+    loaded: FxHashMap<PathBuf, Option<Rc<str>>>,
 }
 
 impl<'s> Files<'s> {
@@ -197,167 +197,382 @@ impl<'s> Files<'s> {
         Files { server, loaded: FxHashMap::default() }
     }
 
-    fn get(&mut self, file: &Path) -> Option<&str> {
+    fn get(&mut self, file: &Path) -> Option<Rc<str>> {
         if !self.loaded.contains_key(file) {
-            let loaded = self.server.source(file);
+            let loaded = self.server.source(file).map(Rc::from);
             self.loaded.insert(file.to_path_buf(), loaded);
         }
-        self.loaded[file].as_deref()
+        self.loaded[file].clone()
     }
 }
 
-/// The elements across the project that receive anything a `css()` or `recipe()` site produces:
-/// `(file, span)` of each, the definition itself excluded.
+/// The elements across the project that use a `css()` or `recipe()` site: `(file, span)` of each,
+/// the definition itself excluded.
 pub(crate) fn uses(server: &Server, path: &Path, span: (usize, usize)) -> Vec<(PathBuf, (usize, usize))> {
     let atoms = atoms_of(&server.sites(path), (span.0 as u32, span.1 as u32));
-    let produced = model::produced(server, atoms.iter());
-    Uses::new(server, &produced).of(path, span, &atoms)
+    Uses::new(server).of(path, span, &atoms)
 }
 
-/// The origins of some definitions' classes, read once for every definition asked about: a code
-/// lens counts the uses of each definition in a document, and a common declaration's origins are in
-/// most of a project's files.
+/// The "used by" counts of some definitions, every file they read, and every file's elements and
+/// definitions, read once: a code lens counts the uses of each definition in a document, and an
+/// exported one reaches every file that imports it.
 pub(crate) struct Uses<'p> {
     server: &'p Server,
     files: Files<'p>,
-    /// Each origin as its class and its site, indexes into `classes` and `sites`, in the order the
-    /// origins list them.
-    origins: Vec<(usize, usize)>,
-    classes: FxHashMap<&'p str, usize>,
-    sites: Vec<UseSite<'p>>,
-    /// The element sites whose `sx` holds each word: an element uses a definition when its `sx`
-    /// names it. The words are its expression's: an element recorded with its other attributes
-    /// would otherwise be named by one of those (`data-card`).
-    words: FxHashMap<String, Vec<usize>>,
-    /// The definition each class, site and named element was last marked for, by the count of
-    /// definitions asked about (`asked`): marks need no clearing between definitions.
-    asked: u32,
-    class_marks: Vec<u32>,
-    seen: Vec<u32>,
-    named: Vec<u32>,
+    /// Each file's elements, in the order of their spans.
+    elements: FxHashMap<PathBuf, Rc<[Element]>>,
+    /// Each file's named definitions.
+    named: FxHashMap<PathBuf, Rc<[Named]>>,
 }
 
-/// A site an origin is at.
-struct UseSite<'p> {
-    file: &'p Path,
+/// An element: an `sx` the compiler recorded as a site, or one it recorded none for, with the
+/// member chains its expression names.
+struct Element {
     span: (usize, usize),
-    /// Whether its text is an element's `sx`; a definition, and a span its file's text no longer
-    /// has, are not.
-    element: bool,
+    chains: Vec<String>,
+    site: bool,
+}
+
+/// A definition's span and the name it is bound to (`styles.row`); `partial` when that name is
+/// only the key of an object bound to no name (`row` of `make({ row: css(…) })`).
+#[derive(Clone)]
+struct Named {
+    span: (usize, usize),
+    name: String,
+    partial: bool,
 }
 
 impl<'p> Uses<'p> {
-    pub fn new(server: &'p Server, produced: &'p model::Produced) -> Self {
-        let mut files = Files::new(server);
-        let mut classes: FxHashMap<&str, usize> = FxHashMap::default();
-        // Paths compare by their bytes here: the session's are normalized, and `Path`'s comparison
-        // and hash walk components, which thousands of origins would pay for.
-        let mut slots: FxHashMap<(&OsStr, (usize, usize)), usize> = FxHashMap::default();
-        let mut sites: Vec<UseSite<'p>> = Vec::new();
-        let mut words: FxHashMap<String, Vec<usize>> = FxHashMap::default();
-        let mut origins = Vec::with_capacity(produced.len());
-        for (file, span, class) in produced {
-            let next = classes.len();
-            let class = *classes.entry(class.as_str()).or_insert(next);
-            let site = *slots.entry((file.as_os_str(), *span)).or_insert_with(|| {
-                let index = sites.len();
-                let text =
-                    files.get(file).and_then(|source| source.get(span.0..span.1)).filter(|text| is_binding(text));
-                let expression = text.map(crate::summary::binding_expression);
-                for word in expression.into_iter().flat_map(|text| text.split(|c: char| !is_word(c))) {
-                    match words.get_mut(word) {
-                        Some(sites) => sites.push(index),
-                        None => {
-                            words.insert(word.to_owned(), vec![index]);
-                        }
-                    }
-                }
-                sites.push(UseSite { file, span: *span, element: text.is_some() });
-                index
-            });
-            origins.push((class, site));
-        }
-        let (class_count, site_count) = (classes.len(), sites.len());
-        Uses {
-            server,
-            files,
-            origins,
-            classes,
-            sites,
-            words,
-            asked: 0,
-            class_marks: vec![0; class_count],
-            seen: vec![0; site_count],
-            named: vec![0; site_count],
-        }
+    pub fn new(server: &'p Server) -> Self {
+        Uses { server, files: Files::new(server), elements: FxHashMap::default(), named: FxHashMap::default() }
     }
 
-    /// The elements that receive most of what the definition spanning `span` in `path` produces, as
-    /// `(file, span)` in the order the origins list them; `atoms` are the definition's. An element
-    /// of another file counts only when the definition's binding is exported and that file read
-    /// `path`: equal declarations share a class and two files may bind theirs to one name, so the
-    /// name and the classes alone would count the elements of a style that only looks the same.
+    /// The elements that use the definition spanning `span` in `path`, as `(file, span)` by file and
+    /// then span; `atoms` are the definition's.
+    ///
+    /// A named definition is used where an `sx` names it: in its own module, and, when its binding is
+    /// exported, in a file whose compile read its file. Equal declarations share a class and two files
+    /// may bind theirs to one name, so neither the classes nor the name alone say which style an
+    /// element was given; the name and where it can be read from do. The element counts whatever a
+    /// later style in its `sx` replaces, and on a component, which applies its `sx` on an element of
+    /// its own: the compiler records no site there, so the attribute is read from the text.
     pub fn of(&mut self, path: &Path, span: (usize, usize), atoms: &[SiteAtom]) -> Vec<(PathBuf, (usize, usize))> {
-        self.asked += 1;
-        let asked = self.asked;
-        let classes: BTreeSet<&str> = atoms.iter().map(|atom| atom.class.as_str()).collect();
-        for &class in classes.iter().filter_map(|class| self.classes.get(class)) {
-            self.class_marks[class] = asked;
-        }
-        // The name the definition is bound to (`title` for `styles.title`): an element uses it when
-        // its `sx` names it. Every `font-weight: 600` in a project shares one class, so classes
-        // alone would count elements that never mention the handle.
-        let source = self.files.get(path);
-        let name = source.and_then(|source| model::binding_name(source, span.0));
-        // Whether the binding leaves its module (`styles` of `styles.title`): one a module keeps to
-        // itself reaches no other file's element, whatever that file names its own.
-        let exported = match (&name, source) {
-            (Some(name), Some(source)) => model::exports(source, name.split('.').next().unwrap_or(name)),
-            _ => true,
+        let Some(named) = self.named(path).iter().find(|named| named.span == span).cloned() else {
+            return self.unnamed(path, span, atoms);
         };
-        let name = name.as_deref().map(|name| name.rsplit('.').next().unwrap_or(name));
-        if let Some(name) = name {
-            for &site in self.words.get(name).into_iter().flatten() {
-                self.named[site] = asked;
-            }
-        }
-        let mut out: Vec<(PathBuf, (usize, usize))> = Vec::new();
-        // Whether the definition reaches each file an element is in, asked once per file.
-        let mut reached: FxHashMap<&OsStr, bool> = FxHashMap::default();
-        for &(class, site) in &self.origins {
-            let found = &self.sites[site];
-            // An element is judged once: whether it counts depends on it alone, not on which of the
-            // definition's classes found it.
-            if self.class_marks[class] != asked
-                || found.file.as_os_str() == path.as_os_str() && found.span == span
-                || self.seen[site] == asked
-            {
-                continue;
-            }
-            self.seen[site] = asked;
-            if !found.element || name.is_some() && self.named[site] != asked {
-                continue;
-            }
-            let server = self.server;
-            let reaches = || server.same_module(found.file, path) || exported && server.reads(found.file, path);
-            if !*reached.entry(found.file.as_os_str()).or_insert_with(reaches) {
-                continue;
-            }
-            // Equal declarations share a class: an element counts when it receives most of what the
-            // definition produces, not one declaration it happens to share.
-            let received = self
-                .server
-                .site_classes(found.file, found.span)
-                .into_iter()
-                .filter(|class| classes.contains(class.as_str()))
-                .collect::<BTreeSet<String>>()
-                .len();
-            if received * 2 >= classes.len().max(1) {
-                out.push((found.file.to_path_buf(), found.span));
+        let head = named.name.split('.').next().unwrap_or(&named.name);
+        let exported = self.files.get(path).is_some_and(|source| model::exports(&source, head));
+        let classes: BTreeSet<&str> = atoms.iter().map(|atom| atom.class.as_str()).collect();
+        let mut out = Vec::new();
+        for file in self.server.reached(path, exported) {
+            let here = self.server.same_module(&file, path);
+            let source = self.files.get(&file).unwrap_or_default();
+            let elements = self.elements(&file);
+            let rivals = self.named(&file);
+            let rivals: Vec<&Named> = rivals.iter().filter(|other| !(here && other.span == span)).collect();
+            for element in elements.iter() {
+                let uses = element.chains.iter().any(|chain| {
+                    let fit = match chain.strip_suffix(named.name.as_str()).and_then(|head| head.strip_suffix('.')) {
+                        // Through a namespace import in another file: `ui.card` for `import * as ui`.
+                        Some(namespace) if !here && imports_namespace(&source, namespace) => 1,
+                        _ => fit(chain, &named),
+                    };
+                    fit > 0 && self.wins(&file, element, chain, (fit, here), &classes, &rivals)
+                });
+                if uses {
+                    out.push((file.clone(), element.span));
+                }
             }
         }
         out
     }
+
+    /// Whether `chain` in `element` is the counted definition's and not one of `rivals`, the other
+    /// definitions in the element's `file`: one it names more closely wins (`other.row` is not
+    /// `styles.row`), and so does the file's own of one name over an imported one, which it hides.
+    /// Two bindings of one name in one file (one shadowing the other) are told apart by their
+    /// classes: the element is the one it receives more of.
+    fn wins(
+        &self,
+        file: &Path,
+        element: &Element,
+        chain: &str,
+        (fit, here): (u8, bool),
+        classes: &BTreeSet<&str>,
+        rivals: &[&Named],
+    ) -> bool {
+        let sites = self.server.sites(file);
+        let received = |of: &BTreeSet<&str>| {
+            atoms_of(&sites, (element.span.0 as u32, element.span.1 as u32))
+                .iter()
+                .map(|atom| atom.class.as_str())
+                .filter(|class| of.contains(class))
+                .collect::<BTreeSet<&str>>()
+                .len()
+        };
+        rivals.iter().all(|other| {
+            let other_fit = crate::outline::fit(chain, other);
+            if other_fit != fit || other_fit == 0 {
+                return other_fit < fit;
+            }
+            if !here {
+                return false;
+            }
+            if !element.site {
+                return true;
+            }
+            let theirs = atoms_of(&sites, (other.span.0 as u32, other.span.1 as u32));
+            let theirs: BTreeSet<&str> = theirs.iter().map(|atom| atom.class.as_str()).collect();
+            received(classes) >= received(&theirs)
+        })
+    }
+
+    /// An unnamed definition (`sx={css(…)}`, `export default css(…)`): the elements its module, or a
+    /// file that read it, applies most of it on, and the component whose `sx` it is written in.
+    fn unnamed(&mut self, path: &Path, span: (usize, usize), atoms: &[SiteAtom]) -> Vec<(PathBuf, (usize, usize))> {
+        let classes: BTreeSet<&str> = atoms.iter().map(|atom| atom.class.as_str()).collect();
+        let mut seen = BTreeSet::new();
+        let mut out: Vec<(PathBuf, (usize, usize))> = self
+            .elements(path)
+            .iter()
+            .filter(|element| !element.site && element.span.0 <= span.0 && span.1 <= element.span.1)
+            .map(|element| (path.to_path_buf(), element.span))
+            .collect();
+        for (file, found, _) in self.server.origins(&classes) {
+            if file == path && found == span || !seen.insert((file.clone(), found)) {
+                continue;
+            }
+            let element = self.files.get(&file).and_then(|source| source.get(found.0..found.1).map(is_binding));
+            if element != Some(true) || !(self.server.same_module(&file, path) || self.server.reads(&file, path)) {
+                continue;
+            }
+            // Equal declarations share a class: an element counts when it receives most of what the
+            // definition produces, not one declaration it happens to share.
+            let sites = self.server.sites(&file);
+            let received = atoms_of(&sites, (found.0 as u32, found.1 as u32))
+                .iter()
+                .map(|atom| atom.class.as_str())
+                .filter(|class| classes.contains(class))
+                .collect::<BTreeSet<&str>>()
+                .len();
+            if received * 2 >= classes.len().max(1) {
+                out.push((file, found));
+            }
+        }
+        out
+    }
+
+    /// A file's elements: the `sx` sites the compiler recorded, and the `sx={…}` attributes it
+    /// recorded none for.
+    fn elements(&mut self, file: &Path) -> Rc<[Element]> {
+        if let Some(elements) = self.elements.get(file) {
+            return elements.clone();
+        }
+        let sites = self.server.sites(file);
+        let source = self.files.get(file).unwrap_or_default();
+        let mut elements: Vec<Element> = Vec::new();
+        let mut seen = BTreeSet::new();
+        for site in sites.iter() {
+            let span = (site.span.start as usize, site.span.end as usize);
+            let Some(text) = source.get(span.0..span.1).filter(|text| is_binding(text)) else { continue };
+            if seen.insert(span) {
+                elements.push(Element { span, chains: chains(expression(text)), site: true });
+            }
+        }
+        let recorded = elements.len();
+        for (attribute, expression) in sx_attributes(&source) {
+            let overlaps = |element: &Element| element.span.0 < attribute.1 && attribute.0 < element.span.1;
+            if !elements[..recorded].iter().any(overlaps) {
+                let chains = chains(&source[expression.0..expression.1]);
+                elements.push(Element { span: attribute, chains, site: false });
+            }
+        }
+        elements.sort_by_key(|element| element.span);
+        let elements: Rc<[Element]> = elements.into();
+        self.elements.insert(file.to_path_buf(), elements.clone());
+        elements
+    }
+
+    /// A file's definitions that are bound to a name.
+    fn named(&mut self, file: &Path) -> Rc<[Named]> {
+        if let Some(named) = self.named.get(file) {
+            return named.clone();
+        }
+        let source = self.files.get(file).unwrap_or_default();
+        let named: Rc<[Named]> = definitions(self.server, file, &source)
+            .into_iter()
+            .filter_map(|(span, _, _)| {
+                let name = model::binding_name(&source, span.0)?;
+                let partial = !name.contains('.') && source[..span.0].trim_end().ends_with(':');
+                Some(Named { span, name, partial })
+            })
+            .collect();
+        self.named.insert(file.to_path_buf(), named.clone());
+        named
+    }
+}
+
+/// The expression an element's site holds: Angular's `[sx]="…"` and `bind-sx="…"` keep it in quotes.
+fn expression(site: &str) -> &str {
+    let expression = crate::summary::binding_expression(site);
+    match expression.split_once('=') {
+        Some(("[sx]" | "bind-sx", value)) => value.trim_matches(['"', '\'']),
+        _ => expression,
+    }
+}
+
+/// How closely `chain` (`styles.row`) names `named`: 2 when it is its name, 1 when the name is
+/// partial and the chain ends with it, 0 when the chain names something else.
+fn fit(chain: &str, named: &Named) -> u8 {
+    if chain == named.name {
+        2
+    } else if named.partial && chain.strip_suffix(named.name.as_str()).is_some_and(|head| head.ends_with('.')) {
+        1
+    } else {
+        0
+    }
+}
+
+/// Whether `source` imports a module as `namespace` (`import * as ui from …`).
+fn imports_namespace(source: &str, namespace: &str) -> bool {
+    source.match_indices("* as ").any(|(at, prefix)| {
+        source[at + prefix.len()..].strip_prefix(namespace).is_some_and(|rest| !rest.starts_with(is_word))
+    })
+}
+
+/// The member chains an `sx` expression names, `?.` read as `.`: `styles.row` and `dock` in
+/// `dock ? styles.row : null`. Strings, numbers and an object's keys name nothing, and a member of
+/// a call or an index (`.row` of `pick().row`) keeps its leading dot.
+fn chains(expression: &str) -> Vec<String> {
+    let bytes = expression.as_bytes();
+    let mut out = Vec::new();
+    let mut at = 0;
+    while at < bytes.len() {
+        let byte = bytes[at];
+        if matches!(byte, b'"' | b'\'' | b'`') {
+            at = expression[at + 1..].find(byte as char).map_or(bytes.len(), |end| at + end + 2);
+            continue;
+        }
+        if !is_word(byte as char) {
+            at += 1;
+            continue;
+        }
+        let word_end =
+            |from: usize| from + expression[from..].find(|c: char| !is_word(c)).unwrap_or(bytes.len() - from);
+        if byte.is_ascii_digit() {
+            at = word_end(at);
+            continue;
+        }
+        let prior = expression[..at].trim_end();
+        let mut chain = String::from(if prior.ends_with('.') && !prior.ends_with("...") { "." } else { "" });
+        loop {
+            let end = word_end(at);
+            chain.push_str(&expression[at..end]);
+            at = end;
+            let dot =
+                if expression[at..].starts_with("?.") { 2 } else { usize::from(expression[at..].starts_with('.')) };
+            if dot == 0 || !bytes.get(at + dot).is_some_and(|&next| is_word(next as char) && !next.is_ascii_digit()) {
+                break;
+            }
+            chain.push('.');
+            at += dot;
+        }
+        let key = prior.ends_with(['{', ',']) && expression[at..].trim_start().starts_with(':');
+        if !key {
+            out.push(chain);
+        }
+    }
+    out
+}
+
+/// The `sx={…}` attributes of the JSX tags in `text`: each attribute's span and its expression's.
+/// The compiler records no site for an `sx` given to a component, which applies it on an element of
+/// its own, nor for one it merges at runtime: the text says where the author wrote them.
+fn sx_attributes(text: &str) -> Vec<((usize, usize), (usize, usize))> {
+    let bytes = text.as_bytes();
+    let mut out = Vec::new();
+    for (open, _) in text.match_indices('<') {
+        let start = open + 1;
+        if !bytes.get(start).is_some_and(|&first| first.is_ascii_alphabetic() || first == b'_' || first == b'$') {
+            continue;
+        }
+        let name = |from: usize| {
+            from + text[from..]
+                .find(|c: char| !(is_word(c) || matches!(c, '.' | '-' | ':')))
+                .unwrap_or(text.len() - from)
+        };
+        let mut at = name(start);
+        loop {
+            let spaced = text[at..].len() - text[at..].trim_start().len();
+            at += spaced;
+            if bytes.get(at) == Some(&b'{') {
+                // A spread: `{...props}`.
+                match skip_braces(text, at) {
+                    Some(end) => at = end,
+                    None => break,
+                }
+                continue;
+            }
+            let attribute = at;
+            at = name(at);
+            if at == attribute || spaced == 0 {
+                break;
+            }
+            let after = text[at..].trim_start();
+            let Some(value) = after.strip_prefix('=') else { continue };
+            let value_at = text.len() - value.trim_start().len();
+            let end = match bytes.get(value_at) {
+                Some(&quote @ (b'"' | b'\'')) => text[value_at + 1..].find(quote as char).map(|end| value_at + end + 2),
+                Some(b'{') => skip_braces(text, value_at),
+                _ => None,
+            };
+            let Some(end) = end else { break };
+            if &text[attribute..at] == "sx" && bytes[value_at] == b'{' {
+                out.push(((attribute, end), (value_at + 1, end - 1)));
+            }
+            at = end;
+        }
+    }
+    out
+}
+
+/// The end of the braces opening at `open`, past strings, template literals and comments; `None`
+/// when they never close. A quote that does not close on its line is text (`{on && <p>Don't</p>}`).
+fn skip_braces(text: &str, open: usize) -> Option<usize> {
+    let bytes = text.as_bytes();
+    let mut depth = 0usize;
+    let mut at = open;
+    while at < bytes.len() {
+        match bytes[at] {
+            b'{' => depth += 1,
+            b'}' => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some(at + 1);
+                }
+            }
+            quote @ (b'"' | b'\'') => {
+                let line = text[at + 1..].find('\n').map_or(text.len(), |end| at + 1 + end);
+                if let Some(end) = text[at + 1..line].find(quote as char) {
+                    at += end + 1;
+                }
+            }
+            b'`' => {
+                at += 1;
+                while bytes.get(at).is_some_and(|&byte| byte != b'`') {
+                    if bytes[at..].starts_with(b"${") {
+                        at = skip_braces(text, at + 1)? - 1;
+                    }
+                    at += 1;
+                }
+            }
+            b'/' if text[at..].starts_with("//") => at += text[at..].find('\n').unwrap_or(text.len() - at),
+            b'/' if text[at..].starts_with("/*") => at += text[at..].find("*/")? + 1,
+            _ => {}
+        }
+        at += 1;
+    }
+    None
 }
 
 /// Whether a character belongs to a name, as an element's `sx` is split into the names it holds.

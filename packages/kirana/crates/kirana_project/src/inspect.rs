@@ -3,7 +3,7 @@
 //! answers instead of re-implementing the compiler, so they never disagree with the build.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use kirana_diagnostics::Span;
 use kirana_ir::{Atom, Condition, ConditionSet, Dep, Op, RelationKind, TokenValue};
@@ -130,6 +130,21 @@ impl Project {
             .importers
             .get(&*crate::path::key(file))
             .is_some_and(|importers| importers.contains(&*crate::path::key(module)))
+    }
+
+    /// The modules whose last compile read `file`, directly or through re-exports, in path order:
+    /// those [`Project::reads`] answers yes for.
+    pub fn importers(&self, file: &Path) -> Vec<PathBuf> {
+        let state = self.state.read().expect("not poisoned");
+        let mut importers: Vec<PathBuf> = state
+            .importers
+            .get(&*crate::path::key(file))
+            .into_iter()
+            .flatten()
+            .map(|module| module.as_path().to_path_buf())
+            .collect();
+        importers.sort();
+        importers
     }
 
     /// Where each of `classes` is produced: every site, in every module, whose atoms carry it: the
