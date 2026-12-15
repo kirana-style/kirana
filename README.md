@@ -24,7 +24,9 @@ npx kirana-style@latest init
 ```
 
 `init` detects your framework and bundler, shows the changes and writes them. Every framework has
-a guide at <https://kirana.style/docs/frameworks/overview>.
+a guide at <https://kirana.style/docs/frameworks/overview>. To see what it compiles to before
+installing anything, the playground shows examples beside the CSS the compiler wrote for them:
+<https://kirana.style/play>.
 
 ## What it compiles to
 
@@ -61,10 +63,10 @@ export function Badge(props: React.ComponentProps<"span">) {
   .k44_4U33 {
     background-color: white;
   }
-  .k5O_Kh8G {
+  .k5P_Kh8G {
     display: inline-flex;
   }
-  .k6f_1Rdu {
+  .k6g_1Rdu {
     font-size: 0.75rem;
   }
   .k44-KFHz_tiHX:where(:hover) {
