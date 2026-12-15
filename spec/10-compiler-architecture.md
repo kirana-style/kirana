@@ -154,6 +154,23 @@ A ternary whose test does not fold but whose branches do yields a finite-dynamic
 ([09](./09-dynamic-styles.md#classification)). A position that requires a static value (token definitions,
 relation names) and receives a non-foldable expression produces `not-evaluable`.
 
+A binding whose value is not static as a whole (an object or array with one member known only at
+runtime, or a namespace import of a module that exports one) is read member by member. A member read
+whose own value is static is that value, whatever the members beside it hold: a static or computed
+key that folds, through nested objects and arrays, an optional chain, a destructuring pattern, an
+import of the binding (`export const` or `export default`), and inside a pure-function descriptor when
+no parameter decides the read. An element that names such a member compiles to its class and records
+its site. The binding is held to the test a static one is, `const` or a `let` or `var` never assigned
+again: a reassigned binding, or what a call returns, is read at runtime whole. A read that reaches a
+member known only at runtime, a key that does not fold, or the binding itself is the runtime value of
+the expression as written, and reports what the binding depends on (`unresolved-import`,
+`import-cycle`) as a read of the binding does; a static member depends on nothing and reports
+nothing. A spread of such an object (`{ ...styles, more }`) makes the new object a runtime value: a
+member known only at runtime is written where its object is declared, and no expression at the
+spread stands for it. A write through a member (`styles.text = …`, `Object.assign(styles, …)`) is
+not seen, for this object as for a static one: an object of styles is never written to after it is
+declared.
+
 A string that holds a lone surrogate (`"\uD800"`, which the parser keeps as written) is not folded: no
 CSS value, key, class or module specifier can carry one. As a value it produces `not-evaluable`; an
 import or re-export from such a specifier is a runtime value; an `enum` member named by one is left
@@ -531,7 +548,7 @@ and those of every module its `export *` re-exports reach, stay cached) and by c
 Each binding is read either way, so a module answered from the cache still depends on the module it imports from. What a style
 compiles to holds no source position, so it is the same in any module that reads the same values; the
 cache starts over past 16,384 styles, since an editor compiles every keystroke of one it types. A call
-that reports a diagnostic, reads a binding known only at runtime, or names a token or rule by its
+that reports a diagnostic, reads a binding not static as a whole, or names a token or rule by its
 emitted name, in its source or in a value it reads (a variable token's `var(--kv…)`), compiles where
 it is written, so its diagnostics keep their place and it reads what the definition declares now.
 

@@ -135,14 +135,14 @@
       },
       "constants-folded": {
         "css": {
-          "raw": 915,
-          "gzip": 406,
-          "brotli": 344
+          "raw": 908,
+          "gzip": 399,
+          "brotli": 335
         },
         "js": {
-          "raw": 1273,
-          "gzip": 756,
-          "brotli": 644
+          "raw": 1131,
+          "gzip": 675,
+          "brotli": 566
         }
       },
       "constants-folded-values": {
@@ -1235,6 +1235,18 @@
           "raw": 549,
           "gzip": 348,
           "brotli": 280
+        }
+      },
+      "static-member-of-dynamic-object": {
+        "css": {
+          "raw": 815,
+          "gzip": 353,
+          "brotli": 293
+        },
+        "js": {
+          "raw": 3892,
+          "gzip": 1302,
+          "brotli": 1153
         }
       },
       "style-closing-tag": {

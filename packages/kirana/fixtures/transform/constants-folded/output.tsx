@@ -1,4 +1,3 @@
-import { kClassName as __k } from "@kirana-style/core/internal";
 
 
 
@@ -28,7 +27,7 @@ const MIXED = { known: "2px", later: now() }
 const same = (value: unknown) => value
 const LATER = same(globalThis.innerWidth)
 
-export const box = /* @__PURE__ */ __k.cx("k5_wwfA kf_GvB4 kk_hzJB", /* @__PURE__ */ __k.b("k8f_jXCf", "--k8f", (MIXED.known)), "kaP_tIfm")
+export const box = "k5_wwfA kf_GvB4 kk_hzJB k8f_kbjD kaP_tIfm"
 
 export function Box({ wide }: { wide: boolean }) {
   return <div className="kJ_iExv" data-gap={wide ? GAP : undefined} />

@@ -1254,6 +1254,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "Static. Known at build time. Compiles to a class. Nothing else happens. Finite dynamic. A choice between a known set of static values: Both values are compiled to classes, and the element gets a class expression , a ternary between two class strings. Still no CSS at runtime. Open dynamic. A value the compiler cannot enumerate: The declaration becomes , and the element gets that custom property in its attribute. One rule, any value, and the browser does the rest. The compiler reports it as (informational), so you can see where runtime values enter your styles."
   },
   {
+    "id": "/docs/styling/dynamic#one-runtime-value-in-an-object",
+    "href": "/docs/styling/dynamic#one-runtime-value-in-an-object",
+    "page": "Values known at runtime",
+    "section": "dynamic",
+    "heading": "One runtime value in an object",
+    "text": "A runtime value costs only the style that holds it. In an object of styles, each member is read on its own: is bridged, and the element that uses it merges at runtime. is still a class, and so is every other static member: nested ones, array items, a key that folds, a member you destructure, or one read from an object imported from another module. The object as a whole is a runtime value when the name is assigned again, or when it is spread into another object, which then holds a runtime value it cannot name. Never write to a member of an object of styles after it is declared: the compiler does not see the write."
+  },
+  {
     "id": "/docs/styling/dynamic#the-branch-budget",
     "href": "/docs/styling/dynamic#the-branch-budget",
     "page": "Values known at runtime",

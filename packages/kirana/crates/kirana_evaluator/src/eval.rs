@@ -277,6 +277,43 @@ enum Memo {
     Call((u32, u32)),
 }
 
+/// What reading a binding, or a member of one, gives.
+enum Read<'e, 'a> {
+    /// The value read: static, or the runtime value the expression is.
+    Value(Value),
+    /// A read inside a binding that is not static as a whole, not static so far itself.
+    Partial(Partial<'e, 'a>),
+}
+
+/// A read of a binding whose value is not static as a whole (an object with one member known only
+/// at runtime), or of a member of one, before it is known whether the value it reaches is static. A
+/// member whose own value is static reads as that value, whatever its siblings hold: the binding is
+/// held to the same test as a static one (`const`, or never assigned), and an object's keys are all
+/// known once it evaluates to one. Anything else the read reaches is the runtime value of the read
+/// itself: a dynamic member is written where its object is declared, so its parts' spans are only
+/// meaningful there, and the binding is reported as it would be read whole.
+struct Partial<'e, 'a> {
+    /// The binding read.
+    root: &'e IdentifierReference<'a>,
+    /// The binding's value, which a runtime read depends on and reports.
+    whole: Value,
+    /// The value the read has reached so far, only ever looked into.
+    reached: Value,
+    /// The read so far, without parentheses or TypeScript's wrappers around it: what a runtime read
+    /// copies into the output.
+    span: (u32, u32),
+}
+
+impl<'e, 'a> Partial<'e, 'a> {
+    /// The read one member further, at `span`: the member's value when it is static.
+    fn reach(self, reached: Value, span: (u32, u32)) -> Read<'e, 'a> {
+        if reached.is_static() {
+            return Read::Value(reached);
+        }
+        Read::Partial(Partial { reached, span, ..self })
+    }
+}
+
 /// Takes a key off the path when the value under it is done; `None` when no path is kept.
 pub(crate) struct PathKey<'e>(Option<&'e RefCell<Vec<Key>>>);
 
@@ -374,12 +411,10 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             if names.contains(&root.name.as_str()) {
                 continue;
             }
-            // Static, or `Dynamic` with whatever it reports reported: a binding's static check is
-            // made once per module, not again over a preset's whole token group.
-            let value = self.identifier(root);
-            if matches!(value, Value::Dynamic(_)) {
-                return compile();
-            }
+            // A binding's static check is made once per module, not again over a preset's whole token
+            // group. One that is not static as a whole is compiled where it is written, whose reads
+            // report what they depend on: a static member of it depends on nothing.
+            let Read::Value(value) = self.binding(root) else { return compile() };
             names.push(root.name.as_str());
             bound.push(value);
         }
@@ -606,14 +641,79 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
     }
 
     pub fn eval(&self, expression: &Expression<'a>) -> Value {
+        self.settle(self.read(expression))
+    }
+
+    /// Evaluates `expression`, holding a read inside a binding that is not static as a whole open
+    /// for a member read around it ([`Partial`]).
+    fn read<'e>(&self, expression: &'e Expression<'a>) -> Read<'e, 'a> {
         let span = sp(expression.span());
         if self.depth.get() >= MAX_DEPTH {
-            return Value::Dynamic(Arc::new(Dynamic::Open(span)));
+            return Read::Value(Value::Dynamic(Arc::new(Dynamic::Open(span))));
         }
         self.depth.set(self.depth.get() + 1);
-        let value = self.eval_inner(expression, span);
+        let read = self.read_inner(expression, span);
         self.depth.set(self.depth.get() - 1);
-        value
+        read
+    }
+
+    /// A read as the value it is: a partial one is the runtime value of the read.
+    fn settle(&self, read: Read<'_, 'a>) -> Value {
+        match read {
+            Read::Value(value) => value,
+            Read::Partial(partial) => self.runtime_read(partial),
+        }
+    }
+
+    fn read_inner<'e>(&self, expression: &'e Expression<'a>, span: (u32, u32)) -> Read<'e, 'a> {
+        match expression {
+            Expression::Identifier(identifier) => self.binding(identifier),
+            Expression::ParenthesizedExpression(inner) => self.read(&inner.expression),
+            Expression::TSAsExpression(inner) => self.read(&inner.expression),
+            Expression::TSSatisfiesExpression(inner) => self.read(&inner.expression),
+            Expression::TSNonNullExpression(inner) => self.read(&inner.expression),
+            Expression::TSTypeAssertion(inner) => self.read(&inner.expression),
+            Expression::TSInstantiationExpression(inner) => self.read(&inner.expression),
+            Expression::StaticMemberExpression(member) => {
+                let key = member.property.name.as_str();
+                match self.read(&member.object) {
+                    Read::Value(object) => Read::Value(self.member_of(&member.object, &object, key, span)),
+                    Read::Partial(partial) => {
+                        let reached = self.member_of(&member.object, &partial.reached, key, span);
+                        partial.reach(reached, span)
+                    }
+                }
+            }
+            Expression::ComputedMemberExpression(member) => {
+                let object = self.read(&member.object);
+                let property = self.eval(&member.expression);
+                match object {
+                    Read::Value(object) => Read::Value(self.computed_member(&member.object, &object, &property, span)),
+                    Read::Partial(partial) => {
+                        let reached = self.computed_member(&member.object, &partial.reached, &property, span);
+                        partial.reach(reached, span)
+                    }
+                }
+            }
+            other => Read::Value(self.eval_inner(other, span)),
+        }
+    }
+
+    /// `object[property]`, `object` the value of `expression`.
+    fn computed_member(
+        &self,
+        expression: &Expression<'a>,
+        object: &Value,
+        property: &Value,
+        span: (u32, u32),
+    ) -> Value {
+        if let Some(found) = keyed(object, property) {
+            return found;
+        }
+        match ops::to_string(property) {
+            Some(key) if !matches!(object, Value::Token(_)) => self.member_of(expression, object, &key, span),
+            _ => Value::Dynamic(Arc::new(Dynamic::Open(span))),
+        }
     }
 
     fn eval_inner(&self, expression: &Expression<'a>, span: (u32, u32)) -> Value {
@@ -661,7 +761,6 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                 }
                 Value::Str(text)
             }
-            Expression::Identifier(identifier) => self.identifier(identifier),
             Expression::ArrayExpression(array) => {
                 let mut items = Vec::new();
                 for element in &array.elements {
@@ -743,12 +842,6 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                 }
                 Value::Object(Arc::new(entries))
             }
-            Expression::ParenthesizedExpression(inner) => self.eval(&inner.expression),
-            Expression::TSAsExpression(inner) => self.eval(&inner.expression),
-            Expression::TSSatisfiesExpression(inner) => self.eval(&inner.expression),
-            Expression::TSNonNullExpression(inner) => self.eval(&inner.expression),
-            Expression::TSTypeAssertion(inner) => self.eval(&inner.expression),
-            Expression::TSInstantiationExpression(inner) => self.eval(&inner.expression),
             Expression::UnaryExpression(unary) => {
                 let operator = match unary.operator {
                     UnaryOperator::LogicalNot => UnaryOp::Not,
@@ -806,23 +899,6 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                     })),
                 }
             }
-            Expression::StaticMemberExpression(member) => {
-                let object = self.eval(&member.object);
-                self.member_of(&member.object, &object, member.property.name.as_str(), span)
-            }
-            Expression::ComputedMemberExpression(member) => {
-                let object = self.eval(&member.object);
-                let property = self.eval(&member.expression);
-                if let Some(found) = keyed(&object, &property) {
-                    return found;
-                }
-                match ops::to_string(&property) {
-                    Some(key) if !matches!(object, Value::Token(_)) => {
-                        self.member_of(&member.object, &object, &key, span)
-                    }
-                    _ => open(),
-                }
-            }
             Expression::ChainExpression(chain) => match &chain.expression {
                 ChainElement::CallExpression(call) => self.call(call),
                 ChainElement::TSNonNullExpression(inner) => self.eval(&inner.expression),
@@ -844,11 +920,15 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
     fn eval_member_element(&self, element: &ChainElement<'a>, span: (u32, u32)) -> Value {
         match element.as_member_expression() {
             Some(oxc_ast::ast::MemberExpression::StaticMemberExpression(member)) => {
-                let object = self.eval(&member.object);
-                if matches!(object, Value::Undefined | Value::Null) {
-                    return Value::Undefined;
+                let key = member.property.name.as_str();
+                match self.read(&member.object) {
+                    Read::Value(Value::Undefined | Value::Null) => Value::Undefined,
+                    Read::Value(object) => self.member_of(&member.object, &object, key, span),
+                    Read::Partial(partial) => {
+                        let reached = self.member_of(&member.object, &partial.reached, key, span);
+                        self.settle(partial.reach(reached, span))
+                    }
                 }
-                self.member_of(&member.object, &object, member.property.name.as_str(), span)
             }
             _ => Value::Dynamic(Arc::new(Dynamic::Open(span))),
         }
@@ -944,7 +1024,12 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
     }
 
     fn identifier(&self, identifier: &IdentifierReference<'a>) -> Value {
-        let span = sp(identifier.span);
+        self.settle(self.binding(identifier))
+    }
+
+    /// The value of the binding `identifier` reads when it is static, else the read held open for a
+    /// member read around it ([`Partial`]).
+    fn binding<'e>(&self, identifier: &'e IdentifierReference<'a>) -> Read<'e, 'a> {
         let (value, is_static) = match self.symbol_of(identifier) {
             None => {
                 let value = match identifier.name.as_str() {
@@ -965,26 +1050,37 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
         // A binding whose value was refused where it was made (`const m = media("…")`) reads as that
         // value, so a use of it is not a second error: a `dynamic-key`, or a runtime value.
         if is_static || matches!(&value, Value::Unknown(reason) if &**reason == crate::helpers::REPORTED) {
-            return value;
+            return Read::Value(value);
         }
-        if let Some(import) = value.unresolved_import() {
-            self.report_unresolved(identifier.name.as_str(), import, span);
+        Read::Partial(Partial { root: identifier, whole: value.clone(), reached: value, span: sp(identifier.span) })
+    }
+
+    /// A read inside a binding that is not static as a whole, of a value that is not static itself:
+    /// the runtime value of the read, with what the binding depends on reported.
+    fn runtime_read(&self, partial: Partial<'_, 'a>) -> Value {
+        let Partial { root, whole, span, .. } = partial;
+        let name = root.name.as_str();
+        let at = sp(root.span);
+        if let Some(import) = whole.unresolved_import() {
+            self.report_unresolved(name, import, at);
         }
-        if let Some(chain) = value.import_cycle() {
-            self.report_cycle(identifier.name.as_str(), chain, span);
+        if let Some(chain) = whole.import_cycle() {
+            self.report_cycle(name, chain, at);
         }
-        // A binding of a plain object (`const s = Object.fromEntries(…)`) is one as well.
-        if let Value::Dynamic(dynamic) = &value
-            && let Dynamic::Open(bound) = &**dynamic
-        {
-            let builder = self.plain_objects.borrow().get(bound).cloned();
-            if let Some(builder) = builder {
-                self.plain_objects.borrow_mut().insert(span, builder);
+        if span == at {
+            // A binding of a plain object (`const s = Object.fromEntries(…)`) is one as well.
+            if let Value::Dynamic(dynamic) = &whole
+                && let Dynamic::Open(bound) = &**dynamic
+            {
+                let builder = self.plain_objects.borrow().get(bound).cloned();
+                if let Some(builder) = builder {
+                    self.plain_objects.borrow_mut().insert(span, builder);
+                }
             }
-        }
-        // So is a binding of an object with a key or spread decided at runtime, or of such a binding.
-        if let Some(reason) = self.runtime_reason(&value) {
-            self.runtime_objects.borrow_mut().insert(span, reason);
+            // So is a binding of an object with a key or spread decided at runtime, or of such a binding.
+            if let Some(reason) = self.runtime_reason(&whole) {
+                self.runtime_objects.borrow_mut().insert(span, reason);
+            }
         }
         Value::Dynamic(Arc::new(Dynamic::Open(span)))
     }
@@ -1113,7 +1209,19 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                 if scoping.symbol_is_mutated(symbol) {
                     return Value::unknown("reassigned");
                 }
-                let value = declarator.init.as_ref().map_or(Value::Undefined, |init| self.eval(init));
+                let value = match declarator.init.as_ref().map(|init| self.read(init)) {
+                    None => Value::Undefined,
+                    Some(Read::Value(value)) => value,
+                    // A pattern that takes a static member of a binding that is not static as a whole
+                    // holds that member, as a member read of it is (`const { title } = styles`).
+                    Some(Read::Partial(partial)) => {
+                        let member = self.destructure(&declarator.id, partial.reached.clone(), symbol);
+                        if let Some(member) = member.filter(Value::is_static) {
+                            return member;
+                        }
+                        self.runtime_read(partial)
+                    }
+                };
                 self.destructure(&declarator.id, value, symbol).unwrap_or_else(|| Value::unknown("pattern"))
             }
             AstKind::ImportSpecifier(specifier) if specifier.import_kind.is_type() => Value::unknown(TYPE_ONLY),
@@ -1544,13 +1652,16 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                     .map(|inner| self.lower(inner, params))
                     .collect::<Option<_>>()?,
             },
-            Expression::StaticMemberExpression(member) => Expr::Member {
-                object: lower(&member.object)?,
-                property: Box::new(Expr::Value(Value::str(member.property.name.as_str()))),
+            Expression::StaticMemberExpression(member) => match lower(&member.object) {
+                Some(object) => {
+                    Expr::Member { object, property: Box::new(Expr::Value(Value::str(member.property.name.as_str()))) }
+                }
+                None => self.bound_member(expression, params)?,
             },
-            Expression::ComputedMemberExpression(member) => {
-                Expr::Member { object: lower(&member.object)?, property: lower(&member.expression)? }
-            }
+            Expression::ComputedMemberExpression(member) => match lower(&member.object) {
+                Some(object) => Expr::Member { object, property: lower(&member.expression)? },
+                None => self.bound_member(expression, params)?,
+            },
             Expression::BinaryExpression(binary) => Expr::Binary {
                 operator: binary_op(binary.operator)?,
                 left: lower(&binary.left)?,
@@ -1625,6 +1736,19 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             Expression::CallExpression(call) => self.lower_call(call, params)?,
             other => Expr::Value(Some(self.eval(other)).filter(Value::is_static)?),
         })
+    }
+
+    /// A member read in a function's body whose object does not lower, as the value it reads: a
+    /// member of a binding that is not static as a whole is static when its own value is. Only a
+    /// read of bindings with keys written out, none of them a parameter.
+    fn bound_member(&self, expression: &Expression<'a>, params: &[Option<SymbolId>]) -> Option<Expr> {
+        let mut roots = Vec::new();
+        if !written_out(expression, &mut roots)
+            || roots.iter().any(|root| self.symbol_of(root).is_some_and(|symbol| params.contains(&Some(symbol))))
+        {
+            return None;
+        }
+        Some(Expr::Value(Some(self.eval(expression)).filter(Value::is_static)?))
     }
 
     /// A call in a function's body: `Object.entries(…)` and its kin, `array.map(callback)`, or a
@@ -1818,7 +1942,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                     }
                     declaration => declaration.as_expression().map_or_else(
                         || Value::unknown("default export"),
-                        |expression| crate::portable(&self.eval(expression)),
+                        |expression| crate::portable(&self.exported(expression)),
                     ),
                 }),
                 Statement::ExportAllDeclaration(export) => export
@@ -1830,6 +1954,20 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             }
         };
         self.parsed.program.body.iter().find_map(found).unwrap_or(Value::Undefined)
+    }
+
+    /// The value `export default` gives: a binding that is not static as a whole is exported as it
+    /// is, as `export const` exports it, and the importer's copy keeps only what is static in it
+    /// ([`crate::portable`]).
+    fn exported(&self, expression: &Expression<'a>) -> Value {
+        match self.read(expression) {
+            Read::Value(value) => value,
+            Read::Partial(partial) => {
+                let reached = partial.reached.clone();
+                self.runtime_read(partial);
+                reached
+            }
+        }
     }
 
     /// What a re-export names from its module; unknown when the specifier holds a lone surrogate.
