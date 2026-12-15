@@ -41,12 +41,86 @@ fn to_number(value: &Value) -> f64 {
         Value::Null => 0.0,
         Value::Bool(value) => f64::from(u8::from(*value)),
         Value::Number(number) => *number,
-        Value::Str(text) => {
-            let trimmed = text.trim();
-            if trimmed.is_empty() { 0.0 } else { trimmed.parse().unwrap_or(f64::NAN) }
-        }
+        Value::Str(text) => string_to_number(text),
         _ => f64::NAN,
     }
+}
+
+/// ECMAScript's `StringToNumber`: the text, trimmed of JavaScript's white space and line
+/// terminators, read as a `StringNumericLiteral`, and `NaN` when it is not one. Rust's own parse
+/// is not that: it reads `inf` and `nan` in any case and has no `0x`, `0o` or `0b` form, and
+/// `str::trim` keeps a byte order mark and drops U+0085.
+fn string_to_number(text: &str) -> f64 {
+    let literal = text.trim_matches(js_white_space);
+    if literal.is_empty() {
+        return 0.0;
+    }
+    let radix = match literal.get(..2) {
+        Some("0x" | "0X") => 16,
+        Some("0o" | "0O") => 8,
+        Some("0b" | "0B") => 2,
+        _ => return decimal(literal),
+    };
+    non_decimal(&literal[2..], radix)
+}
+
+/// `StrWhiteSpaceChar`: `WhiteSpace` (tab, vertical tab, form feed, the byte order mark and every
+/// `Space_Separator`) or `LineTerminator`.
+fn js_white_space(c: char) -> bool {
+    let white_space = matches!(c, '\t' | '\u{B}' | '\u{C}' | '\u{FEFF}' | ' ' | '\u{A0}' | '\u{1680}')
+        || matches!(c, '\u{2000}'..='\u{200A}' | '\u{202F}' | '\u{205F}' | '\u{3000}');
+    white_space || matches!(c, '\n' | '\r' | '\u{2028}' | '\u{2029}')
+}
+
+/// `StrDecimalLiteral`: an optional sign, then `Infinity` spelled so, or ASCII digits with an
+/// optional dot (a digit on one side of it at least) and exponent, and no separators. Once the text
+/// has that shape, Rust's parse gives the correctly rounded value, as engines do.
+fn decimal(literal: &str) -> f64 {
+    let unsigned = literal.strip_prefix(['+', '-']).unwrap_or(literal);
+    if unsigned == "Infinity" {
+        return if literal.starts_with('-') { f64::NEG_INFINITY } else { f64::INFINITY };
+    }
+    let digits = |text: &str| text.bytes().take_while(u8::is_ascii_digit).count();
+    let whole = digits(unsigned);
+    let mut rest = &unsigned[whole..];
+    let mut fraction = 0;
+    if let Some(after) = rest.strip_prefix('.') {
+        fraction = digits(after);
+        rest = &after[fraction..];
+    }
+    if whole + fraction == 0 {
+        return f64::NAN;
+    }
+    if let Some(exponent) = rest.strip_prefix(['e', 'E']) {
+        let exponent = exponent.strip_prefix(['+', '-']).unwrap_or(exponent);
+        rest = &exponent[digits(exponent)..];
+        if rest.len() == exponent.len() {
+            return f64::NAN;
+        }
+    }
+    if rest.is_empty() { literal.parse().unwrap_or(f64::NAN) } else { f64::NAN }
+}
+
+/// `NonDecimalIntegerLiteral` without separators, its digits after the prefix: the integer they
+/// write, rounded to the nearest double, ties to even. The leading 61 bits or more are kept exact
+/// and the rest only as whether any is set, which is all the rounding needs; past the largest
+/// double the scale makes it `Infinity`.
+fn non_decimal(digits: &str, radix: u32) -> f64 {
+    if digits.is_empty() {
+        return f64::NAN;
+    }
+    let width = radix.trailing_zeros();
+    let (mut kept, mut dropped, mut sticky) = (0u64, 0i32, false);
+    for c in digits.chars() {
+        let Some(digit) = c.to_digit(radix) else { return f64::NAN };
+        if kept >> (64 - width) == 0 {
+            kept = kept << width | u64::from(digit);
+        } else {
+            dropped += width as i32;
+            sticky |= digit != 0;
+        }
+    }
+    (kept | u64::from(sticky)) as f64 * 2f64.powi(dropped)
 }
 
 fn is_primitive(value: &Value) -> bool {
@@ -132,7 +206,7 @@ pub fn binary(operator: BinaryOp, left: &Value, right: &Value) -> Option<Value> 
             let key = to_string(left)?;
             Value::Bool(match right {
                 Value::Object(entries) => property(entries, &key).is_some(),
-                Value::Array(items) => key == "length" || key.parse::<usize>().is_ok_and(|index| index < items.len()),
+                Value::Array(items) => key == "length" || array_index(&key).is_some_and(|index| index < items.len()),
                 _ => return None,
             })
         }
@@ -141,11 +215,14 @@ pub fn binary(operator: BinaryOp, left: &Value, right: &Value) -> Option<Value> 
                 return None;
             }
             if let (Value::Str(a), Value::Str(b)) = (left, right) {
+                // JavaScript orders strings by UTF-16 code units, not by code points as UTF-8
+                // bytes do: U+FFFF comes after U+10000, whose first unit is a surrogate.
+                let order = a.encode_utf16().cmp(b.encode_utf16());
                 return Some(Value::Bool(match operator {
-                    BinaryOp::Lt => a < b,
-                    BinaryOp::LtEq => a <= b,
-                    BinaryOp::Gt => a > b,
-                    _ => a >= b,
+                    BinaryOp::Lt => order.is_lt(),
+                    BinaryOp::LtEq => order.is_le(),
+                    BinaryOp::Gt => order.is_gt(),
+                    _ => order.is_ge(),
                 }));
             }
             let (a, b) = (to_number(left), to_number(right));
@@ -157,6 +234,12 @@ pub fn binary(operator: BinaryOp, left: &Value, right: &Value) -> Option<Value> 
             })
         }
     })
+}
+
+/// The array index a property key names: only the canonical text of one, so `"01"`, `"+0"` and
+/// `" 1"` name no element, as in JavaScript, though Rust's parse reads each as a number.
+fn array_index(key: &str) -> Option<usize> {
+    key.parse::<usize>().ok().filter(|index| index.to_string() == key)
 }
 
 /// A unary operator on a static value.

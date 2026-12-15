@@ -853,6 +853,18 @@
           "brotli": 201
         }
       },
+      "number-from-string-folded": {
+        "css": {
+          "raw": 400,
+          "gzip": 209,
+          "brotli": 175
+        },
+        "js": {
+          "raw": 601,
+          "gzip": 359,
+          "brotli": 297
+        }
+      },
       "own-attributes": {
         "css": {
           "raw": 307,
