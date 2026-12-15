@@ -1374,9 +1374,10 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             },
             Value::Array(items) => match key {
                 "length" => Value::Number(items.len() as f64),
-                _ => match key.parse::<usize>() {
-                    Ok(index) => items.get(index).cloned().unwrap_or_else(|| self.miss(object, key, span)),
-                    Err(_) => Value::Undefined,
+                // Only an index's canonical text names an element: `list["01"]` is no element.
+                _ => match ops::array_index(key) {
+                    Some(index) => items.get(index).cloned().unwrap_or_else(|| self.miss(object, key, span)),
+                    None => Value::Undefined,
                 },
             },
             Value::Str(text) if key == "length" => Value::Number(text.encode_utf16().count() as f64),

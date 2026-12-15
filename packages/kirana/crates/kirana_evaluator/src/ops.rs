@@ -238,7 +238,7 @@ pub fn binary(operator: BinaryOp, left: &Value, right: &Value) -> Option<Value> 
 
 /// The array index a property key names: only the canonical text of one, so `"01"`, `"+0"` and
 /// `" 1"` name no element, as in JavaScript, though Rust's parse reads each as a number.
-fn array_index(key: &str) -> Option<usize> {
+pub(crate) fn array_index(key: &str) -> Option<usize> {
     key.parse::<usize>().ok().filter(|index| index.to_string() == key)
 }
 
