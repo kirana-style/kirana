@@ -1,0 +1,73 @@
+name: Chromium
+description: Playwright's Chromium at the version the lockfile asks for, with its system libraries, from a cache kept by Playwright's version.
+
+runs:
+  using: composite
+
+  steps:
+    # What both caches are kept by: a lockfile that changes without it saves neither again.
+    - name: Playwright's version
+      id: playwright
+      shell: bash
+      working-directory: packages/kirana
+      run: echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+
+    # Saved from `main` only, as the Cargo cache is (setup-rust): every run restores main's entry,
+    # and a branch's own would count against the repository's cache quota. No other version's is
+    # restored: its browser would never be used, and would be saved beside the one that is.
+    - name: Cache the browser
+      if: github.ref == 'refs/heads/main'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.os == 'macOS' && '~/Library/Caches/ms-playwright' || runner.os == 'Windows' && '~/AppData/Local/ms-playwright' || '~/.cache/ms-playwright' }}
+        key: chromium-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+
+    - name: Restore the browser
+      if: github.ref != 'refs/heads/main'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.os == 'macOS' && '~/Library/Caches/ms-playwright' || runner.os == 'Windows' && '~/AppData/Local/ms-playwright' || '~/.cache/ms-playwright' }}
+        key: chromium-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+
+    # The system libraries as apt downloaded them, so a job does not wait for the runner's Ubuntu
+    # mirror, which can crawl.
+    - name: Restore the system libraries
+      id: apt
+      if: runner.os == 'Linux'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/apt-archives
+        key: chromium-apt-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+
+    # apt takes the packages it already has from ~/apt-archives. A stalled connection is given up
+    # after 30 seconds and tried again, five times, and a held package lock is waited for.
+    - name: Let apt keep what it downloads
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        mkdir -p "$HOME/apt-archives/partial"
+        printf '%s\n' "Dir::Cache::Archives \"$HOME/apt-archives/\";" \
+          'APT::Keep-Downloaded-Packages "true";' \
+          'Binary::apt-get::APT::Keep-Downloaded-Packages "true";' \
+          'Acquire::Retries "5";' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' \
+          'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99-ci > /dev/null
+
+    - name: Install Chromium
+      shell: bash
+      working-directory: packages/kirana
+      run: bunx playwright install --with-deps chromium
+
+    # Readable for the cache to save, without apt's own lock file.
+    - name: Open the system libraries to the cache
+      if: runner.os == 'Linux' && github.ref == 'refs/heads/main' && steps.apt.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        sudo rm -f "$HOME/apt-archives/lock"
+        sudo chmod -R a+rX "$HOME/apt-archives"
+
+    - name: Save the system libraries
+      if: runner.os == 'Linux' && github.ref == 'refs/heads/main' && steps.apt.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/apt-archives
+        key: chromium-apt-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}

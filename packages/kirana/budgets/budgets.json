@@ -325,6 +325,18 @@
           "brotli": 280
         }
       },
+      "hashbang-alone": {
+        "css": {
+          "raw": 143,
+          "gzip": 110,
+          "brotli": 92
+        },
+        "js": {
+          "raw": 310,
+          "gzip": 246,
+          "brotli": 223
+        }
+      },
       "host-elements": {
         "css": {
           "raw": 179,

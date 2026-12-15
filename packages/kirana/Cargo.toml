@@ -5,11 +5,8 @@ members = ["crates/*"]
 [workspace.package]
 version = "0.4.7"
 edition = "2024"
-rust-version = "1.98.1"
+rust-version = "1.100.1"
 license = "MIT"
-repository = "https://github.com/kirana-style/kirana"
-homepage = "https://kirana.style"
-authors = ["The Kirana authors"]
 publish = false
 
 [workspace.dependencies]
@@ -63,6 +60,9 @@ proptest = "=1.12.0"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+
+[workspace.lints.cargo]
+unused_dependencies = "warn"
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
