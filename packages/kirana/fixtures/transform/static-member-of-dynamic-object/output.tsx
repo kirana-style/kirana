@@ -10,23 +10,23 @@ const ROW = 1.8
 // `code` is known only at runtime, so it is bridged; every other member is a class.
 const styles = {
   text: "k50_D9ur",
-  code: /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k7i_mirG", "--k7i", (String(ROW)))),
-  card: { title: "k6z_vXXk", width: /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k76_7YFQ", "--k76", (String(ROW)))) },
+  code: /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k7i_mirG", "--k7i", (String(Date.now())))),
+  card: { title: "k6z_vXXk", width: /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k76_7YFQ", "--k76", (String(Date.now())))) },
 }
-const list = ["k5_wwfA", /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k0_NlYA", "--k0", (String(ROW))))]
+const list = ["k5_wwfA", /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k0_NlYA", "--k0", (String(Date.now()))))]
 const plain = { text: "k50_LB88" }
-const runtime = /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k4e_BjPW", "--k4e", (String(ROW))))
-const palette = { red: "crimson", later: String(ROW) }
+const runtime = /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k4e_BjPW", "--k4e", (String(Date.now()))))
+const palette = { red: "crimson", later: String(Date.now()) }
 
 // A static object spread into one with a runtime member: what it brought is still known.
-const extended = { ...plain, extra: /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k76_7YFQ", "--k76", (String(ROW)))) }
+const extended = { ...plain, extra: /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k76_7YFQ", "--k76", (String(Date.now())))) }
 // An object that is not static as a whole, spread: a member known at runtime has no expression
 // here to stand for it, so the new object is read at runtime.
 const respread = { ...styles, more: "k50_49ob" }
 
 const kit = {
   button: /* @__PURE__ */ __kirana_recipe(__k, {"s": null, "b": ["k5P_Kh8G"], "v": {"tone": {"loud": ["k6z_xnnw"]}}, "c": [], "d": {}}),
-  code: /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k7e_pSfp", "--k7e", (String(ROW)))),
+  code: /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k7e_pSfp", "--k7e", (String(Date.now())))),
 }
 
 const { text, code } = styles
@@ -34,10 +34,10 @@ const { text, code } = styles
 
 // Held to the test a static object is: a `let` never assigned again is read, one that is, or a
 // function's result, is not.
-let settled = { text: "k50_mjaJ", code: /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k7i_mirG", "--k7i", (String(ROW)))) }
-let reassigned = { text: "k50_u0lV", code: /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k7i_mirG", "--k7i", (String(ROW)))) }
-reassigned = { text: "k50_4FEr", code: /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k7i_mirG", "--k7i", (String(ROW)))) }
-const made = () => ({ text: "k50_QvDx", code: /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k7i_mirG", "--k7i", (String(ROW)))) })
+let settled = { text: "k50_mjaJ", code: /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k7i_mirG", "--k7i", (String(Date.now())))) }
+let reassigned = { text: "k50_u0lV", code: /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k7i_mirG", "--k7i", (String(Date.now())))) }
+reassigned = { text: "k50_4FEr", code: /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k7i_mirG", "--k7i", (String(Date.now())))) }
+const made = () => ({ text: "k50_QvDx", code: /* @__PURE__ */ __k.cx(/* @__PURE__ */ __k.b("k7i_mirG", "--k7i", (String(Date.now())))) })
 
 export function Card({ tone }: { tone: string }) {
   return (

@@ -1,0 +1,38 @@
+[
+  {
+    "code": "KRN1601",
+    "name": "dynamic-bridged",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 1390,
+      "end": 1403
+    },
+    "message": "inlineSize is set at runtime through --k76",
+    "help": []
+  },
+  {
+    "code": "KRN1601",
+    "name": "dynamic-bridged",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 1444,
+      "end": 1459
+    },
+    "message": "blockSize is set at runtime through --k4e",
+    "help": []
+  },
+  {
+    "code": "KRN1601",
+    "name": "dynamic-bridged",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 1501,
+      "end": 1516
+    },
+    "message": "lineHeight is set at runtime through --k7i",
+    "help": []
+  }
+]

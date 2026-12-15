@@ -1452,6 +1452,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                     Value::Dynamic(Arc::new(Dynamic::Open(span)))
                 })
             }
+            _ if let Some(builtin) = self.global_function(&call.callee) => self.global_call(builtin, call),
             _ => {
                 if let Some(name) = self.plain_object_builder(&call.callee) {
                     self.plain_objects
@@ -1551,6 +1552,48 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             }
             _ => None,
         }
+    }
+
+    /// The global function `callee` names when the evaluator runs it on values known at build time
+    /// (`String`), and no binding of the module, declared or imported, shadows it.
+    pub(crate) fn global_function(&self, callee: &Expression<'a>) -> Option<Builtin> {
+        let Expression::Identifier(identifier) = callee.without_parentheses() else { return None };
+        if self.symbol_of(identifier).is_some() {
+            return None;
+        }
+        match identifier.name.as_str() {
+            "String" => Some(Builtin::String),
+            _ => None,
+        }
+    }
+
+    /// A call of a global function, run when every argument is known at build time and each one
+    /// after the first, which the function ignores, also only builds its value, so that dropping the
+    /// call drops nothing it does. A spread argument, or one known only at runtime, leaves the call a
+    /// runtime value.
+    fn global_call(&self, builtin: Builtin, call: &oxc_ast::ast::CallExpression<'a>) -> Value {
+        let open = || Value::Dynamic(Arc::new(Dynamic::Open(sp(call.span))));
+        let mut values = Vec::with_capacity(call.arguments.len());
+        for (index, argument) in call.arguments.iter().enumerate() {
+            let Some(argument) = argument.as_expression() else { return open() };
+            if index > 0 && !self.builds_only(argument) {
+                return open();
+            }
+            let value = self.eval(argument);
+            if !value.is_static() {
+                return open();
+            }
+            values.push(value);
+        }
+        let Some(value) = run_builtin(builtin, &values) else { return open() };
+        // `String(token)` is written as the token, as `${token}` is.
+        if let (Some(Value::Token(token)), Value::Str(text)) = (values.first(), &value) {
+            self.templates.borrow_mut().insert(
+                Arc::as_ptr(text).cast::<u8>() as usize,
+                (text.clone(), vec![WrittenValue::Token(token.clone())]),
+            );
+        }
+        value
     }
 
     /// Evaluates call arguments; a spread of a static array is flattened.
@@ -1762,20 +1805,25 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                 argument => Some(argument.to_expression()),
             })
             .collect::<Option<_>>()?;
+        let lowered = |arguments: Vec<&Expression<'a>>| {
+            arguments.into_iter().map(|argument| self.lower(argument, params)).collect::<Option<Vec<_>>>()
+        };
+        // Every argument of a global function is lowered, so none acts, and run, so none is unknown:
+        // the ones after the first, which the function ignores, as well.
+        if let Some(builtin) = self.global_function(&call.callee) {
+            return Some(Expr::Builtin { builtin, arguments: lowered(arguments)? });
+        }
         if let Expression::StaticMemberExpression(member) = call.callee.without_parentheses()
             && let [argument] = arguments.as_slice()
         {
             if let Some(builtin) = self.builtin(&member.object, member.property.name.as_str()) {
-                return Some(Expr::Builtin { builtin, argument: Box::new(self.lower(argument, params)?) });
+                return Some(Expr::Builtin { builtin, arguments: vec![self.lower(argument, params)?] });
             }
             if member.property.name == "map" {
                 return self.lower_map(&member.object, argument, params);
             }
         }
-        Some(Expr::Call {
-            callee: Box::new(self.lower(&call.callee, params)?),
-            arguments: arguments.into_iter().map(|argument| self.lower(argument, params)).collect::<Option<_>>()?,
-        })
+        Some(Expr::Call { callee: Box::new(self.lower(&call.callee, params)?), arguments: lowered(arguments)? })
     }
 
     /// `Object.<name>` as a builtin, when `object` is the global `Object` no binding shadows.
@@ -2224,7 +2272,10 @@ pub(crate) fn apply(
                     call_arguments.iter().map(|argument| run(argument, arguments)).collect::<Option<Vec<_>>>()?;
                 apply(&inner, &values, evaluator, span)?
             }
-            Expr::Builtin { builtin, argument } => run_builtin(*builtin, run(argument, arguments)?)?,
+            Expr::Builtin { builtin, arguments: builtin_arguments } => run_builtin(
+                *builtin,
+                &builtin_arguments.iter().map(|argument| run(argument, arguments)).collect::<Option<Vec<_>>>()?,
+            )?,
             Expr::Map { array, slots, body } => {
                 let Value::Array(items) = run(array, arguments)? else { return None };
                 let mut mapped = Vec::with_capacity(items.len());
@@ -2259,26 +2310,31 @@ pub(crate) fn apply(
     run(&descriptor.body, &arguments, evaluator, span)
 }
 
-/// Runs `Object.entries`, `keys`, `values` or `fromEntries` on a static value. A key reads back as
-/// the value it was written with, so a condition key stays a condition.
-fn run_builtin(builtin: Builtin, value: Value) -> Option<Value> {
+/// Runs `Object.entries`, `keys`, `values` or `fromEntries`, or `String`, on static values. A key
+/// reads back as the value it was written with, so a condition key stays a condition. `String` of a
+/// value is what a template literal makes of it, by the one conversion both use, and a string is
+/// itself, so a template it holds keeps its tokens.
+fn run_builtin(builtin: Builtin, arguments: &[Value]) -> Option<Value> {
     let key_value = |key: &Key| match key {
         Key::Str(text) => Value::Str(text.clone()),
         Key::Conditions(conditions) => Value::Conditions(conditions.clone()),
         Key::Select(target) => Value::Select(target.clone()),
         Key::Token(token) => Value::Token(token.clone()),
     };
-    Some(match (builtin, value) {
-        (Builtin::ObjectEntries, Value::Object(entries)) => Value::Array(Arc::new(
+    Some(match (builtin, arguments) {
+        (Builtin::String, []) => Value::str(""),
+        (Builtin::String, [text @ Value::Str(_), ..]) => text.clone(),
+        (Builtin::String, [value, ..]) => Value::str(ops::to_string(value)?),
+        (Builtin::ObjectEntries, [Value::Object(entries)]) => Value::Array(Arc::new(
             entries.iter().map(|(key, value)| Value::Array(Arc::new(vec![key_value(key), value.clone()]))).collect(),
         )),
-        (Builtin::ObjectKeys, Value::Object(entries)) => {
+        (Builtin::ObjectKeys, [Value::Object(entries)]) => {
             Value::Array(Arc::new(entries.iter().map(|(key, _)| key_value(key)).collect()))
         }
-        (Builtin::ObjectValues, Value::Object(entries)) => {
+        (Builtin::ObjectValues, [Value::Object(entries)]) => {
             Value::Array(Arc::new(entries.iter().map(|(_, value)| value.clone()).collect()))
         }
-        (Builtin::ObjectFromEntries, Value::Array(pairs)) => Value::Object(Arc::new(
+        (Builtin::ObjectFromEntries, [Value::Array(pairs)]) => Value::Object(Arc::new(
             pairs
                 .iter()
                 .map(|pair| match pair {

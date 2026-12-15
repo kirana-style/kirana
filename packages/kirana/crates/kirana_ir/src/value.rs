@@ -267,10 +267,10 @@ pub enum Expr {
     },
     Object(Vec<(ExprKey, Expr)>),
     Array(Vec<Expr>),
-    /// `Object.entries(x)` and its kin, over a value known at build time.
+    /// `Object.entries(x)` and its kin, or `String(x)`, over values known at build time.
     Builtin {
         builtin: Builtin,
-        argument: Box<Expr>,
+        arguments: Vec<Expr>,
     },
     /// `array.map(callback)`: the callback's parameters follow the enclosing function's, so its
     /// body reads both; each is the item, one element of it (`([key, value]) =>`) or the index.
@@ -288,6 +288,8 @@ pub enum Builtin {
     ObjectKeys,
     ObjectValues,
     ObjectFromEntries,
+    /// The global `String`: its first argument as a template literal writes it.
+    String,
 }
 
 /// What a `map` callback's parameter receives.

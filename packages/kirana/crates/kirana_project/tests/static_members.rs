@@ -22,7 +22,7 @@ fn temp_project(files: &[(&str, &str)]) -> (PathBuf, Project) {
     (root.clone(), Project::new(&config, Arc::new(OsFs)).unwrap())
 }
 
-const PRELUDE: &str = "import { css } from \"@kirana-style/core\"\nconst ROW = 1.8\nconst styles = { text: css({ color: \"red\" }), code: css({ lineHeight: String(ROW) }) }\n";
+const PRELUDE: &str = "import { css } from \"@kirana-style/core\"\nconst styles = { text: css({ color: \"red\" }), code: css({ lineHeight: String(Date.now()) }) }\n";
 
 fn transform(body: &str) -> (Transformed, String) {
     let (root, project) = temp_project(&[]);
@@ -54,6 +54,17 @@ fn a_static_member_is_a_class_with_its_site() {
         site.atoms.iter().map(|atom| (atom.property.as_str(), atom.value.as_str())).collect::<Vec<_>>(),
         [("color", "red")]
     );
+}
+
+/// A pattern that takes a static member holds it, as a member read does; one that takes the member
+/// known only at runtime is read at runtime.
+#[test]
+fn a_destructured_static_member_is_a_class() {
+    let (result, _) =
+        transform("const { text, code } = styles\nexport const A = () => <p><span sx={text} /><code sx={code} /></p>");
+    let code = result.code.unwrap();
+    assert!(code.contains("<span className=\"k50_D9ur\" />"), "{code}");
+    assert!(code.contains("<code {...__k.sx([(code)])} />"), "{code}");
 }
 
 /// A read that stays at runtime reports what the object depends on, as before; a static member

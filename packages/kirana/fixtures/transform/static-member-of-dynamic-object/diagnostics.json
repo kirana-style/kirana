@@ -6,7 +6,7 @@
     "file": "input.tsx",
     "span": {
       "start": 332,
-      "end": 343
+      "end": 350
     },
     "message": "lineHeight is set at runtime through --k7i",
     "help": []
@@ -17,8 +17,8 @@
     "severity": "info",
     "file": "input.tsx",
     "span": {
-      "start": 416,
-      "end": 427
+      "start": 423,
+      "end": 441
     },
     "message": "inlineSize is set at runtime through --k76",
     "help": []
@@ -29,8 +29,8 @@
     "severity": "info",
     "file": "input.tsx",
     "span": {
-      "start": 485,
-      "end": 496
+      "start": 499,
+      "end": 517
     },
     "message": "padding is set at runtime through --k0",
     "help": []
@@ -41,8 +41,8 @@
     "severity": "info",
     "file": "input.tsx",
     "span": {
-      "start": 581,
-      "end": 592
+      "start": 602,
+      "end": 620
     },
     "message": "blockSize is set at runtime through --k4e",
     "help": []
@@ -53,8 +53,8 @@
     "severity": "info",
     "file": "input.tsx",
     "span": {
-      "start": 796,
-      "end": 807
+      "start": 831,
+      "end": 849
     },
     "message": "inlineSize is set at runtime through --k76",
     "help": []
@@ -65,8 +65,8 @@
     "severity": "info",
     "file": "input.tsx",
     "span": {
-      "start": 1185,
-      "end": 1196
+      "start": 1227,
+      "end": 1245
     },
     "message": "letterSpacing is set at runtime through --k7e",
     "help": []
@@ -77,8 +77,8 @@
     "severity": "info",
     "file": "input.tsx",
     "span": {
-      "start": 1497,
-      "end": 1508
+      "start": 1546,
+      "end": 1564
     },
     "message": "lineHeight is set at runtime through --k7i",
     "help": []
@@ -89,8 +89,8 @@
     "severity": "info",
     "file": "input.tsx",
     "span": {
-      "start": 1588,
-      "end": 1599
+      "start": 1644,
+      "end": 1662
     },
     "message": "lineHeight is set at runtime through --k7i",
     "help": []
@@ -101,8 +101,8 @@
     "severity": "info",
     "file": "input.tsx",
     "span": {
-      "start": 1674,
-      "end": 1685
+      "start": 1737,
+      "end": 1755
     },
     "message": "lineHeight is set at runtime through --k7i",
     "help": []
@@ -113,8 +113,8 @@
     "severity": "info",
     "file": "input.tsx",
     "span": {
-      "start": 1767,
-      "end": 1778
+      "start": 1837,
+      "end": 1855
     },
     "message": "lineHeight is set at runtime through --k7i",
     "help": []
