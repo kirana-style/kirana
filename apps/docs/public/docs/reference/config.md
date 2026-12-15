@@ -298,6 +298,8 @@ reads. Without the list, `css({ whiteSpaceTrim: "discard-inner" })` is
 - it is a longhand that no shorthand covers. A shorthand that sets it in the
   browser (`whiteSpace` resets `white-space-trim`) neither removes it in a merge
   nor comes before it in the stylesheet, so set one or the other on an element;
+- the codemods of `kirana-style migrate` convert a declaration of it as they do
+  any other property's, instead of leaving it for you to port by hand;
 - its class names hash its name, as a vendor-prefixed property's do. They change
   once the data knows it.
 

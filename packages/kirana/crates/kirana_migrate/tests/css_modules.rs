@@ -45,7 +45,7 @@ fn run(directory: &Path, files: &[(&str, &str)]) -> Vec<(String, Migration)> {
     let mut modules = Modules::new();
     let mut out = Vec::new();
     for (name, source) in files.iter().filter(|(name, _)| is_module(Path::new(name))) {
-        let (migration, module) = convert(&directory.join(name), source, true);
+        let (migration, module) = convert(&directory.join(name), source, true, &Aliases);
         modules.insert(directory.join(name), module);
         out.push(((*name).to_owned(), migration));
     }
@@ -57,7 +57,7 @@ fn run(directory: &Path, files: &[(&str, &str)]) -> Vec<(String, Migration)> {
 
 /// One module converted.
 fn module(css: &str) -> Migration {
-    convert(Path::new("/app/a.module.css"), css, true).0
+    convert(Path::new("/app/a.module.css"), css, true, &Aliases).0
 }
 
 fn notes(migration: &Migration) -> Vec<String> {
@@ -268,7 +268,7 @@ fn composition() {
         assert!(messages.iter().any(|message| message.starts_with(expected)), "{expected}: {messages:#?}");
     }
     // A module with only global rules imports nothing; a JavaScript project gets `.js`.
-    let (migration, module) = convert(Path::new("/app/g.module.css"), "body { margin: 0; }\n", false);
+    let (migration, module) = convert(Path::new("/app/g.module.css"), "body { margin: 0; }\n", false, &Aliases);
     assert!(migration.source.starts_with("\n/* not migrated: body { … } */"), "{}", migration.source);
     assert_eq!(migration.rename.as_deref(), Some("g.styles.js"));
     assert!(module.classes.is_empty());
@@ -374,5 +374,28 @@ fn order_is_reported() {
     assert!(
         messages[0].starts_with("`.open` comes after `.root` in a.module.css, so it won where both set color"),
         "{messages:#?}"
+    );
+}
+
+/// A property the configuration lists is converted as the compiler takes it (D-135); unlisted, it is
+/// reported as any unknown property is.
+#[test]
+fn a_property_the_configuration_lists_is_converted() {
+    let root = root();
+    let config = serde_json::json!({ "root": root.to_string_lossy(), "extraProperties": ["wrap-inside"] });
+    let project = Project::new(&config.to_string(), Arc::new(OsFs)).unwrap();
+    let file = root.join("card.module.css");
+    let environment = kirana_migrate::environment::ProjectEnvironment { project: &project, file: &file };
+    let css = ".card { display: grid; wrap-inside: avoid; }\n";
+    let (listed, handles) = convert(&file, css, true, &environment);
+    assert!(listed.source.contains("display: \"grid\",\n  wrapInside: \"avoid\",\n"), "{}", listed.source);
+    assert!(listed.notes.is_empty(), "{:?}", notes(&listed));
+    assert!(handles.classes[0].properties.contains("wrapInside"), "{:?}", handles.classes[0].properties);
+    let unlisted = module(css);
+    assert!(unlisted.source.contains("/* not migrated: wrap-inside: avoid; */"), "{}", unlisted.source);
+    assert!(
+        notes(&unlisted).iter().any(|note| note.starts_with("`wrap-inside: avoid;` is not a property Kirana knows")),
+        "{:?}",
+        notes(&unlisted)
     );
 }

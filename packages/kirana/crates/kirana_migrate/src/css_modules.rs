@@ -121,7 +121,16 @@ fn export_name(class: &str) -> String {
 }
 
 /// Converts one CSS module into its module of handles, written as `.ts` when `typescript`, else `.js`.
-pub fn convert(path: &Path, css: &str, typescript: bool) -> (Migration, Module) {
+/// `environment` gives the properties the configuration lists.
+pub fn convert(path: &Path, css: &str, typescript: bool, environment: &dyn Environment) -> (Migration, Module) {
+    // A property the configuration lists is one, here as in the compiler (D-135).
+    kirana_css_data::with_extra_properties(environment.extra_properties().as_ref(), || {
+        convert_listed(path, css, typescript)
+    })
+}
+
+/// [`convert`], with the configuration's listed properties known.
+fn convert_listed(path: &Path, css: &str, typescript: bool) -> (Migration, Module) {
     let name = path.file_name().and_then(|name| name.to_str()).unwrap_or_default();
     let stem = format!("{}.styles", name.trim_end_matches(".module.css"));
     let mut converter = Converter { source: css, ..Converter::default() };
