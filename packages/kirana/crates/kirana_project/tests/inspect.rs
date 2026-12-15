@@ -18,6 +18,7 @@ const INPUT: &str = r##"import { css, firstThatWorks, keyframes, relation, selec
 import { color } from "./tokens"
 const card = relation("card")
 const peer = relation("peer")
+const content = relation("content")
 const spin = keyframes({ to: { rotate: "1turn" } })
 export const box = css({
   animationName: spin,
@@ -27,12 +28,15 @@ export const box = css({
   minHeight: firstThatWorks("100dvh", "100vh"),
   opacity: { [card.within(":hover")]: 0.5, [peer.after(":checked")]: 0.7, [peer.before()]: 0.9 },
   zIndex: { [card.parent()]: 2 },
+  order: { [card.nearest(":focus")]: 1 },
+  flexGrow: { [card.nearest({ outside: peer })]: 1 },
+  flexShrink: { [card.nearest(":hover", { outside: [peer, content] })]: 1 },
   "::before": { content: "''" },
   [select.child('[data-slot="icon"]')]: { width: "1rem", "::after": { content: "''" } },
   [select.descendant("svg")]: { height: "1rem" },
 })
 export function C() {
-  return <div sx={card.anchor}><input sx={peer.anchor} /><p sx={box} /></div>
+  return <div sx={card.anchor}><input sx={peer.anchor} /><section sx={content.anchor} /><p sx={box} /></div>
 }
 "##;
 
@@ -81,6 +85,15 @@ fn sites_describe_every_atom_readably() {
     find("opacity", "peer.after(:checked)");
     find("opacity", "peer.before()");
     find("z-index", "card.parent()");
+    // A `nearest()` read as it is written, its limits by name, and its rule in its style query.
+    let focused = find("order", "card.nearest(:focus)");
+    assert!(
+        focused.rule.starts_with("@container style(--kv") && focused.rule.ends_with("{ order: 1 } }"),
+        "{}",
+        focused.rule
+    );
+    find("flex-grow", "card.nearest({ outside: peer })");
+    find("flex-shrink", "card.nearest(:hover, { outside: [content, peer] })");
     let targets: Vec<(&str, &str)> = atoms.iter().map(|atom| (atom.property.as_str(), atom.target.as_str())).collect();
     assert!(targets.contains(&("content", "::before")));
     assert!(targets.contains(&("width", r##"> [data-slot="icon"]"##)));
@@ -114,10 +127,12 @@ fn relations_list_declarations_anchors_and_reads() {
     let (_, project) = project();
     let relations = project.relations();
     let names: Vec<&str> = relations.iter().map(|relation| relation.name.as_str()).collect();
-    assert_eq!(names, ["card", "peer"]);
+    assert_eq!(names, ["card", "content", "peer"]);
     assert_eq!(relations[0].declared_in, ["input.tsx"]);
     assert_eq!(relations[0].anchored_in, ["input.tsx"]);
     assert_eq!(relations[0].read_in, ["input.tsx"]);
+    // Read only as what is outside a `nearest()` read: a read all the same (D-136).
+    assert_eq!(relations[1].read_in, ["input.tsx"]);
 }
 
 #[test]
@@ -183,4 +198,24 @@ fn origins_find_every_site_producing_a_class() {
         .collect();
     assert_eq!(elsewhere, ["sx={box}"]);
     std::fs::remove_dir_all(root).unwrap();
+}
+
+/// `trace` gives a `nearest()` read as a relation read placed `nearest`, with the relations outside it
+/// by name (D-136).
+#[test]
+fn trace_names_a_nearest_read_and_what_is_outside_it() {
+    let (root, project) = project();
+    let line = INPUT.lines().position(|line| line.contains("flexShrink")).unwrap() + 1;
+    let traced = project.trace(&root.join("input.tsx"), INPUT, line, "flex-shrink");
+    let conditions = serde_json::to_value(&traced[0].conditions).unwrap();
+    assert_eq!(
+        conditions,
+        serde_json::json!([{
+            "kind": "relation",
+            "text": ":hover",
+            "relation": "card",
+            "placement": "nearest",
+            "outside": ["content", "peer"],
+        }])
+    );
 }

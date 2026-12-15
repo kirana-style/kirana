@@ -886,3 +886,52 @@ fn escaping_style_end_tags_rewrites_only_them() {
     // Written twice, it is written once: an escaped tag is no tag.
     assert_eq!(escape_style_end(escape_style_end("\"</style>\"".to_owned())), "\"<\\/style>\"");
 }
+
+fn nearest(marker: &str, state: &str, outside: &[&str], property: &str) -> Condition {
+    Condition::Nearest {
+        marker: marker.into(),
+        state: state.into(),
+        outside: outside.iter().map(|limit| (*limit).to_owned()).collect(),
+        property: property.into(),
+    }
+}
+
+/// A `nearest()` read is a style query on no named container, every read of a set in one, inside
+/// the set's other at-rules; the selector keeps the set's own state (D-136).
+#[test]
+fn a_nearest_read_is_written_as_a_style_query() {
+    let dark = nearest("krTone", "[data-tone=\"dark\"]", &[], "--kvDark");
+    let card = nearest("krCard", "", &["krContent"], "--kvCard");
+    let mut conditions = cond("@container panel (width >= 20rem)");
+    conditions.extend([dark.clone(), card, Condition::Pseudo(":hover".into())]);
+    let read = atom(Target::Element, "color", conditions, "red", vec![]);
+    assert_eq!(
+        at_rules(&read),
+        ["@container panel (width >= 20rem)", "@container style(--kvCard: 1) and style(--kvDark: 1)"]
+    );
+    assert_eq!(selector(&read), format!(".{}:where(:hover)", read.class));
+    let plain = atom(Target::Element, "color", vec![dark], "red", vec![]);
+    assert_eq!(atom_rule(&plain, true), format!("@container style(--kvDark:1){{.{}{{color:red}}}}", plain.class));
+}
+
+/// The anchors publish each read in `kirana.tokens`: every `0` before every `1`, so an element that
+/// anchors both the relation and one outside it is the relation's; a read with no state is `1` on
+/// any anchor of its relation. A stylesheet with no such read writes none of it (D-136).
+#[test]
+fn the_anchors_publish_each_nearest_read() {
+    let atoms = vec![
+        atom(Target::Element, "color", vec![nearest("krTone", ":hover", &[], "--kvA")], "red", vec![]),
+        atom(Target::Element, "width", vec![nearest("krTone", "[data-on]", &["krSlot"], "--kvB")], "1px", vec![]),
+        atom(Target::Element, "height", vec![nearest("krCard", "", &["krSlot", "krTone"], "--kvC")], "1px", vec![]),
+        // The same read twice is published once.
+        atom(Target::Element, "margin", vec![nearest("krTone", ":hover", &[], "--kvA")], "0", vec![]),
+    ];
+    let css = emit(&atoms, &[], &EmitOptions { minify: true, ..EmitOptions::default() }).css;
+    let tokens = css.split("@layer kirana.tokens{").nth(1).unwrap().split("}@layer").next().unwrap();
+    assert_eq!(
+        tokens,
+        ".krSlot{--kvB:0;--kvC:0}.krTone{--kvA:0;--kvB:0;--kvC:0}.krCard{--kvC:1}.krTone:where(:hover){--kvA:1}.krTone:where([data-on]){--kvB:1}"
+    );
+    let plain = emit(&[atom(Target::Element, "color", cond(":hover"), "red", vec![])], &[], &EmitOptions::default());
+    assert!(!plain.css.contains("kirana.tokens {"), "{}", plain.css);
+}

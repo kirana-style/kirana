@@ -637,7 +637,9 @@ pub fn exported_condition(
     match export_value(scales, source) {
         Some(Value::Str(key)) => Ok(Exported::Key(key.to_string())),
         Some(Value::Conditions(conditions)) => match conditions.as_slice() {
-            [kirana_ir::Condition::Relation { .. }, ..] => Ok(Exported::Relation),
+            [kirana_ir::Condition::Relation { .. } | kirana_ir::Condition::Nearest { .. }, ..] => {
+                Ok(Exported::Relation)
+            }
             [condition] => Ok(Exported::Key(condition.canonical())),
             _ => Err(not_a_condition(source, variant, utility)),
         },

@@ -1772,3 +1772,26 @@ fn serve_ends_when_the_client_stops_listening() {
     assert!(thread.join().unwrap().is_err());
     std::fs::remove_dir_all(root).unwrap();
 }
+
+/// A `nearest()` read in the editor (D-136): its key is a condition, which a hover answers with its
+/// rule in the style query; the property's precedence names the read as it is written; and go to
+/// definition on it finds the anchors, as on any relation read.
+#[test]
+fn a_nearest_read_is_hovered_and_followed_as_a_relation_read() {
+    let mut f = fixture(json!({}));
+    let text = "import { css, relation } from \"@kirana-style/core\"\nconst tone = relation(\"tone\")\nconst box = css({ color: { base: \"red\", [tone.nearest(\":focus\")]: \"blue\" } })\nexport const A = () => <div sx={tone.anchor}><p sx={box} /></div>\n";
+    let path = f.root.join("tone.tsx");
+    std::fs::write(&path, text).unwrap();
+    let uri = path_to_uri(&path).as_str().to_owned();
+    f.notify(
+        "textDocument/didOpen",
+        json!({ "textDocument": { "uri": uri, "languageId": "typescriptreact", "version": 1, "text": text } }),
+    );
+    let at = |needle: &str, delta: usize| json!({ "textDocument": { "uri": uri }, "position": LineIndex::new(text).position(text.find(needle).unwrap() + delta) });
+    let key = hover_text(&f.ok("textDocument/hover", at("[tone.nearest", 2)));
+    assert!(key.contains("@container style(--kv") && key.contains("color: blue"), "{key}");
+    let property = hover_text(&f.ok("textDocument/hover", at("color: {", 2)));
+    assert!(property.contains("tone.nearest(:focus)"), "{property}");
+    let anchors = f.ok("textDocument/definition", at("tone.nearest", 6));
+    assert_eq!(anchors.as_array().unwrap().len(), 1, "{anchors}");
+}

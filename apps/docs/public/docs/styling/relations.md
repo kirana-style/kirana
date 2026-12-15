@@ -50,6 +50,108 @@ The `state` argument is any selector the anchor may match, such as
 `'[data-open]'`, `":hover"` or `'[data-size="lg"]'`. Omit it to mean "the anchor exists", which is
 how you style by structure rather than state.
 
+## The nearest anchor
+
+`within` reads any anchor above the element, and anchors nest. A dark surface
+inside a light one inside a dark one gives a paragraph in the innermost both the
+dark and the light value, and the stylesheet's order picks one. `nearest(state?)`
+reads only the nearest anchor above the element:
+
+```tsx
+import { css, relation } from "@kirana-style/core"
+
+export const tone = relation("tone")
+
+const styles = {
+  surface: css(tone.anchor, {
+    backgroundColor: { base: "white", '[data-tone="dark"]': "black" },
+  }),
+  text: css({
+    color: {
+      base: "black",
+      [tone.nearest('[data-tone="dark"]')]: "white",
+      [tone.nearest('[data-tone="light"]')]: "black",
+    },
+  }),
+}
+
+export function Surface({ tone: value, children }) {
+  return (
+    <section data-tone={value} sx={styles.surface}>
+      {children}
+    </section>
+  )
+}
+
+// White: the nearest surface is dark, whatever is around it.
+;<Surface tone="dark">
+  <Surface tone="light">
+    <Surface tone="dark">
+      <p sx={styles.text}>Fine print</p>
+    </Surface>
+  </Surface>
+</Surface>
+```
+
+The one nearest anchor cannot be dark and light at once, so the two values need
+no order between them, and a key that asks for both is `unreachable-entry`.
+
+### Where the search stops
+
+`outside` names relations whose anchors end the search, one or an array. A card
+pads its own parts but not the content slotted into it, until a card inside that
+content starts again:
+
+```tsx
+const card = relation("card")
+const content = relation("content")
+
+const styles = {
+  part: css({
+    padding: { base: 0, [card.nearest({ outside: content })]: "1rem" },
+  }),
+}
+```
+
+An element that anchors both is a card to what is inside it. With neither a
+state nor `outside`, the read is `within()`.
+
+### How it compiles
+
+Each anchor publishes the read in a custom property, `0` on the anchor and `1` in
+the read's state, and an `outside` anchor sets it back to `0`. A custom property
+inherits, so an element sees its nearest anchor's value, and the read is a
+container style query on it:
+
+```css
+@layer kirana.tokens {
+  .kr7anx {
+    --kvxQnF: 0;
+  }
+  .kr7anx:where([data-tone="dark"]) {
+    --kvxQnF: 1;
+  }
+}
+@layer kirana.atoms {
+  @container style(--kvxQnF: 1) {
+    .k50-FLz0_4U33 {
+      color: white;
+    }
+  }
+}
+```
+
+The query reads the value the element's parent holds, so an anchor that reads
+its own relation reads the one above it, as `within` does. Style queries on
+custom properties need Chrome 111, Safari 18 and Firefox 151; for older targets
+the stylesheet keeps them as written and the read never matches there.
+
+A container query is answered for the element a rule styles, which under a
+`select` target is the target and under a pseudo-element is the pseudo-element.
+The element carrying the style is among its ancestors there, so an anchor would
+read itself: the read is refused in both places, as
+`unsupported-contextual-target` and `unknown-condition`.
+
 ## Why declare it at all
 
 Because the compiler checks it. Two errors you get for free:
@@ -74,6 +176,8 @@ would share one marker without meaning to: `relation-name-collision` names both
 files. Export the relation from one module and import it where it is read.
 
 A module that holds only the reads, with no `css()` of its own, compiles them too.
+A relation named in a `nearest()` read's `outside` is read too: its anchor must
+be applied somewhere, and the read keeps it from `relation-unused`.
 
 A component set installed one item at a time can have a reader whose anchor's
 component is not installed: a select that fills the Field it sits in, in a
@@ -164,6 +268,9 @@ pseudo-classes on the element itself, and above at-rules
 ([ladder](/docs/styling/precedence), step 3). So an element's own `:hover` beats a
 value that depends on an ancestor's `:hover`, which is what an author usually
 means.
+
+A `nearest()` read ranks as `within()` does: the query that writes it is not an
+at-rule condition on the ladder.
 
 A parent read is the exception: it ranks as a pseudo-class, as the
 `:where([data-slot] > *)` selector it replaces does. A group inside another group

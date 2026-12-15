@@ -655,3 +655,49 @@ fn a_style_end_tag_outside_a_string_is_no_condition() {
     assert_eq!(parse("[title=\"</style>\"]"), [Condition::Attribute("[title=\"</style>\"]".into())]);
     assert_eq!(parse("@supports (content: '</style>')"), [Condition::Supports("(content: '</style>')".into())]);
 }
+
+fn nearest(marker: &str, state: &str, outside: &[&str]) -> Condition {
+    Condition::Nearest {
+        marker: marker.into(),
+        state: state.into(),
+        outside: outside.iter().map(|limit| (*limit).to_owned()).collect(),
+        property: format!("--kv{marker}"),
+    }
+}
+
+/// A `nearest()` read ranks as a relation read and is written with its limits (D-136).
+#[test]
+fn a_nearest_read_is_a_relation_read() {
+    let read = nearest("krA", ":hover", &["krB", "krC"]);
+    assert_eq!(read.class(), ConditionClass::Relation);
+    assert!(read.is_selector());
+    assert_eq!(read.canonical(), "relation Nearest .krA:hover outside .krB outside .krC");
+    let within = Condition::Relation { marker: "krA".into(), kind: RelationKind::Within, state: ":focus".into() };
+    // Ranked as `within()` is: nothing about precedence comes from the query that writes it.
+    assert_eq!(compare_sets(&ConditionSet::new(vec![read]), &ConditionSet::new(vec![within])), Ordering::Equal);
+}
+
+/// Two `nearest()` reads of one relation with one `outside` set read one element, so two states it
+/// never holds together never meet; with another relation or another `outside` set nothing is
+/// proved, and a `within()` read is no `nearest()` one (D-136).
+#[test]
+fn nearest_reads_of_one_anchor_are_exclusive_by_their_states() {
+    let one = |condition: Condition| ConditionSet::new(vec![condition]);
+    let declared = Declared::default();
+    let dark = nearest("krA", "[data-tone=\"dark\"]", &["krC"]);
+    let light = nearest("krA", "[data-tone=\"light\"]", &["krC"]);
+    assert!(mutually_exclusive(&one(dark.clone()), &one(light.clone()), declared));
+    assert!(mutually_exclusive(
+        &one(nearest("krA", ":hover", &[])),
+        &one(nearest("krA", ":not(:hover)", &[])),
+        declared
+    ));
+    assert!(!mutually_exclusive(&one(dark.clone()), &one(nearest("krA", "[data-tone=\"light\"]", &[])), declared));
+    assert!(!mutually_exclusive(&one(dark.clone()), &one(nearest("krB", "[data-tone=\"light\"]", &["krC"])), declared));
+    assert!(!mutually_exclusive(&one(dark.clone()), &one(nearest("krA", ":hover", &["krC"])), declared));
+    let within =
+        Condition::Relation { marker: "krA".into(), kind: RelationKind::Within, state: "[data-tone=\"light\"]".into() };
+    assert!(!mutually_exclusive(&one(dark.clone()), &one(within), declared));
+    let both = ConditionSet::new(vec![dark, light]);
+    assert!(unreachable_pair(&both, declared).is_some());
+}

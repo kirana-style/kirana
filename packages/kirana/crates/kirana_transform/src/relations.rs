@@ -14,7 +14,7 @@ use oxc_ast_visit::{Visit, walk};
 struct Info {
     markers: Vec<String>,
     reads: Vec<(String, RelationKind)>,
-    /// `(marker, state)` of each `within` or `parent` read with a state: an ancestor's state.
+    /// `(marker, state)` of each `within`, `parent` or `nearest` read with a state: an ancestor's state.
     stated: Vec<(String, String)>,
     span: (u32, u32),
 }
@@ -43,8 +43,8 @@ fn info<'a>(evaluator: &Evaluator<'_, 'a, '_>, element: &JSXElement<'a>) -> Info
                 result.reads.extend(relation_reads(&handle));
                 for (key, _) in handle.entries() {
                     for condition in key.conditions.conditions() {
-                        if let Condition::Relation { marker, kind: RelationKind::Within | RelationKind::Parent, state } =
-                            condition
+                        if let Condition::Relation { marker, kind: RelationKind::Within | RelationKind::Parent, state }
+                        | Condition::Nearest { marker, state, .. } = condition
                             && !state.is_empty()
                             && !result.stated.iter().any(|(m, s)| m == marker && s == state)
                         {

@@ -191,22 +191,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
         let arguments = self.arguments(call);
         match method {
             Method::RelationRead(relation, kind) => {
-                let state = match arguments.first() {
-                    None => Some(String::new()),
-                    Some((Value::Str(text), _)) => match parse_simple_selectors(text.trim()) {
-                        Ok(conditions) => Some(conditions.iter().map(Condition::canonical).collect()),
-                        Err(reason) => {
-                            let help = kirana_ir::condition_help(text);
-                            self.report(Code::UnknownCondition, span, format!("{text:?}: {reason}"), help.as_deref());
-                            None
-                        }
-                    },
-                    Some(_) => {
-                        self.report(Code::NotEvaluable, span, "a relation state must be a selector string", None);
-                        None
-                    }
-                };
-                match state {
+                match self.relation_state(arguments.first(), span) {
                     Some(state) => Value::Conditions(Arc::new(vec![Condition::Relation {
                         marker: relation.marker.clone(),
                         kind: *kind,
@@ -236,7 +221,82 @@ impl<'a> Evaluator<'_, 'a, '_> {
                     Value::unknown(crate::helpers::REPORTED)
                 }
             },
+            Method::Nearest(relation) => self.nearest(relation, &arguments, span),
         }
+    }
+
+    /// A relation read's state: the anchor's own selectors as one string, empty when none is given.
+    /// `None` once a state that is not one has been reported, so the key it becomes is not a
+    /// `dynamic-key` too.
+    fn relation_state(&self, argument: Option<&(Value, (u32, u32))>, span: (u32, u32)) -> Option<String> {
+        match argument {
+            None => Some(String::new()),
+            Some((Value::Str(text), _)) => match parse_simple_selectors(text.trim()) {
+                Ok(conditions) => Some(conditions.iter().map(Condition::canonical).collect()),
+                Err(reason) => {
+                    let help = kirana_ir::condition_help(text);
+                    self.report(Code::UnknownCondition, span, format!("{text:?}: {reason}"), help.as_deref());
+                    None
+                }
+            },
+            Some(_) => {
+                self.report(Code::NotEvaluable, span, "a relation state must be a selector string", None);
+                None
+            }
+        }
+    }
+
+    /// `field.nearest(state?, { outside? })` (D-136): the nearest anchor above the element is the
+    /// relation's and in `state`, with no anchor of an `outside` relation nearer. With neither, that
+    /// is some anchor above it, which `within()` already reads, and the read is that one.
+    fn nearest(&self, relation: &RelationValue, arguments: &[(Value, (u32, u32))], span: (u32, u32)) -> Value {
+        const USAGE: &str = "nearest() takes a state, then `{ outside: relation }` or `{ outside: [relations] }`";
+        // Reported here, so the key it becomes is not a `dynamic-key` too.
+        let refuse = |message: &str| {
+            self.report(Code::NotEvaluable, span, message, None);
+            Value::unknown(crate::helpers::REPORTED)
+        };
+        let (state, options) = match arguments {
+            [] => (None, None),
+            [(Value::Object(options), _)] | [(Value::Undefined, _), (Value::Object(options), _)] => {
+                (None, Some(options))
+            }
+            [state] => (Some(state), None),
+            [state, (Value::Object(options), _)] => (Some(state), Some(options)),
+            _ => return refuse(USAGE),
+        };
+        let mut outside = Vec::new();
+        for (key, value) in options.into_iter().flat_map(|options| options.iter()) {
+            let limits = match value {
+                Value::Array(items) => items.iter().collect(),
+                one => vec![one],
+            };
+            for limit in limits {
+                match (key.as_str(), limit) {
+                    (Some("outside"), Value::Relation(limit)) if limit.marker != relation.marker => {
+                        outside.push(limit.marker.clone());
+                    }
+                    (Some("outside"), Value::Relation(_)) => {
+                        return refuse("a relation's own anchor is never outside it");
+                    }
+                    _ => return refuse(USAGE),
+                }
+            }
+        }
+        outside.sort_unstable();
+        outside.dedup();
+        let Some(state) = self.relation_state(state, span) else { return Value::unknown(crate::helpers::REPORTED) };
+        let marker = relation.marker.clone();
+        let condition = if state.is_empty() && outside.is_empty() {
+            Condition::Relation { marker, kind: kirana_ir::RelationKind::Within, state }
+        } else {
+            // Named as a variable token is, from what makes the read: a dense build renames it (D-084).
+            let mut parts = vec!["nearest", marker.as_str(), state.as_str()];
+            parts.extend(outside.iter().map(String::as_str));
+            let property = self.ctx.names.token_variable(&parts);
+            Condition::Nearest { marker, state, outside, property }
+        };
+        Value::Conditions(Arc::new(vec![condition]))
     }
 
     pub(crate) fn mode(&self, name: &str) -> Option<Value> {

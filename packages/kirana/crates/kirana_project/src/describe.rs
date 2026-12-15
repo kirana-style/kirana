@@ -17,9 +17,13 @@ pub struct ConditionInfo {
     /// The relation read, by its name.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub relation: Option<String>,
-    /// Where the reader sits: `within`, `parent`, `after` or `before` the anchor.
+    /// Where the reader sits: `within`, `parent`, `after` or `before` the anchor, or `nearest` for a
+    /// read of the nearest anchor above it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub placement: Option<&'static str>,
+    /// For a `nearest` read, the relations whose anchors end the search, by their names.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub outside: Option<Vec<String>>,
 }
 
 /// Each condition of `set`; `relations` names a relation by its marker class.
@@ -27,8 +31,15 @@ pub(crate) fn conditions(set: &ConditionSet, relations: &BTreeMap<String, String
     set.conditions()
         .iter()
         .map(|condition| {
-            let plain =
-                |kind, text: &str| ConditionInfo { kind, text: text.to_owned(), relation: None, placement: None };
+            let plain = |kind, text: &str| ConditionInfo {
+                kind,
+                text: text.to_owned(),
+                relation: None,
+                placement: None,
+                outside: None,
+            };
+            // A marker the session no longer declares reads as itself.
+            let name = |marker: &String| relations.get(marker).unwrap_or(marker).clone();
             match condition {
                 Condition::Pseudo(text) => plain("pseudo", text),
                 Condition::Attribute(text) => plain("attribute", text),
@@ -40,13 +51,24 @@ pub(crate) fn conditions(set: &ConditionSet, relations: &BTreeMap<String, String
                 Condition::Relation { marker, kind, state } => ConditionInfo {
                     kind: "relation",
                     text: state.clone(),
-                    // A marker the session no longer declares reads as itself.
-                    relation: Some(relations.get(marker).unwrap_or(marker).clone()),
+                    relation: Some(name(marker)),
                     placement: Some(match kind {
                         RelationKind::Within => "within",
                         RelationKind::Parent => "parent",
                         RelationKind::After => "after",
                         RelationKind::Before => "before",
+                    }),
+                    outside: None,
+                },
+                Condition::Nearest { marker, state, outside, .. } => ConditionInfo {
+                    kind: "relation",
+                    text: state.clone(),
+                    relation: Some(name(marker)),
+                    placement: Some("nearest"),
+                    outside: (!outside.is_empty()).then(|| {
+                        let mut names: Vec<String> = outside.iter().map(name).collect();
+                        names.sort_unstable();
+                        names
                     }),
                 },
             }

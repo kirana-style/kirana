@@ -95,6 +95,11 @@ tester.run("sort-properties", rules["sort-properties"] as never, {
         'css({ color: { base: "a", "@media x": "b", ":hover": "c", "[data-x]": "d" } })'
     ),
     at(CSS + 'css({ ...rest, color: "red", display: "grid" })'),
+    // A `nearest()` read keys a conditional value, whose keys are not properties.
+    at(
+      CSS +
+        'css({ [card.nearest(":focus")]: { color: "red", display: "grid" } })'
+    ),
     at(CSS + 'css({ color: "red" })'),
     at(CSS + 'css(base, { display: "grid" })'),
     at(

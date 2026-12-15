@@ -91,6 +91,8 @@ impl Api {
 pub enum Method {
     /// `field.within` / `field.parent` / `field.after` / `field.before`.
     RelationRead(Arc<RelationValue>, crate::condition::RelationKind),
+    /// `field.nearest` (D-136).
+    Nearest(Arc<RelationValue>),
     /// `select.descendant` / `select.child`.
     Select { child: bool },
 }

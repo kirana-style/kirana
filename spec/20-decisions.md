@@ -2865,21 +2865,65 @@ Decisions adopted while building M0 and M1.
 - **Elaborated in:** [06-authoring-api](./06-authoring-api.md#css--styles),
   [11-integrations](./11-integrations.md#configuration).
 
+### D-136 — A relation reads its nearest anchor
+
+- **Status:** Accepted (2026-12-15). Adds a read to KRN-API-010.
+- **Decision:** a relation has a read `nearest(state?, { outside? })`: the nearest anchor of the
+  relation above the element is in `state`, and, with `outside` (a relation or an array of them), no
+  anchor of those relations is nearer. Each anchor publishes every distinct read of its relation the
+  stylesheet holds in a custom property of its own, named as a variable token is from the relation,
+  the state and the `outside` set: `0` on the relation's anchor (`.kr…{--kv…:0}`), `1` in the state
+  (`.kr…:where(state){--kv…:1}`), or on any anchor for a read with no state, and `0` on each
+  `outside` relation's anchor. Every `0` rule precedes every `1` rule, all of specificity (0,1,0), so
+  an element that anchors both the relation and an `outside` one is the relation's to what is inside
+  it. The rules sit in `kirana.tokens`, beside the custom properties the compiler declares, and a
+  stylesheet with no such read writes none. The reader's atom is written in
+  `@container style(--kv…: 1)`, on no named container and inside the set's other at-rules; several
+  reads in one set share one query (`style(…) and style(…)`). Every element is a style container and
+  the query reads the parent's computed value, so an anchor reads the one above it, as `within` does
+  (D-101). The read ranks as `within` (ladder step 3, the relation class; nothing about precedence
+  comes from the query), counts as a `within` read for R1 to R4 and `relation-read-on-anchor`, and
+  reads each `outside` relation for R1 and R2. Two reads of one relation with one `outside` set are
+  exclusive when their states are. With neither a state nor `outside`, the read is `within()`. It is
+  refused under a `select` target (`unsupported-contextual-target`) and a pseudo-element
+  (`unknown-condition`): a container query is answered for the element the rule styles, whose
+  ancestors there include the element carrying the style, so an anchor would read itself.
+- **Rationale:** anchors nest: a dark surface inside a light one inside a dark one. Under `within`,
+  an element in the innermost matches the dark and the light rule, and the stylesheet's order
+  decides; no selector can say which of two anchors is nearer, but an inherited custom property is
+  the nearest setter's. `@scope` was the other way to write it and was dropped: in one layer a scoped
+  rule beats every unscoped rule of equal specificity wherever it is written, so a read would outrank
+  atoms the ladder puts above it unless every tier became a layer, which costs the docs site's
+  stylesheet 16,019 to 16,360 bytes gzipped (+2.1 %) and `packages/ui`'s 16,984 to 17,541 (+3.3 %);
+  and it recalculates slower. A style query is an ordinary rule, so the ladder's order holds as it is.
+  Measured on 2026-12-15, headless, the median of 15 runs of a page of 6,000 elements, each under 20
+  properties in two states, below 120 anchors nested four deep, in milliseconds: everything
+  recalculated, Chromium 160 35.1 for `within`, 47.8 as `@scope`, 33.3 as a style query, WebKit 27.2
+  53, 124 and 91; one outer anchor changing state, Chromium 0.90, 1.40 and 0.40, WebKit 3, 6 and 5.
+- **Trade-off:** style queries on custom properties need Chrome 111, Safari 18 and Firefox 151, and no
+  lowering writes them for older browsers, so for targets below those a read never matches there.
+  WebKit recalculates a whole page with the reads slower than with `within` (91 against 53 ms above).
+  Each read costs its anchors two declarations and its readers an at-rule around their rules. A
+  `select` target or a pseudo-element cannot read the nearest anchor of the element that carries the
+  style. Firefox was not measured.
+- **Elaborated in:** [06-authoring-api](./06-authoring-api.md#relation--styling-by-another-elements-state),
+  [08-conditions-and-cascade](./08-conditions-and-cascade.md#relations).
+
 ## Index by document
 
-| Document                                                      | Decisions                                                                                                                                                                                                        |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| the brand notes                                               | D-001                                                                                                                                                                                                            |
-| [06-authoring-api](./06-authoring-api.md)                     | D-003, D-004, D-006, D-019, D-020, D-035, D-038, D-041, D-043, D-047, D-057, D-058, D-060, D-061, D-074, D-075, D-076, D-088, D-091, D-094, D-096, D-098, D-101, D-112, D-115, D-117, D-120, D-121, D-122, D-135 |
-| [07-tokens-themes-presets](./07-tokens-themes-presets.md)     | D-005, D-007, D-008, D-009, D-010, D-035, D-047, D-057, D-058, D-059, D-086, D-099, D-115, D-117, D-132, D-134                                                                                                   |
-| [08-conditions-and-cascade](./08-conditions-and-cascade.md)   | D-011, D-012, D-013, D-014, D-015, D-016, D-036, D-038, D-042, D-061, D-062, D-089, D-090, D-092, D-096, D-098, D-099, D-101, D-104, D-105, D-112, D-114, D-117, D-119, D-131, D-133                             |
-| [09-dynamic-styles](./09-dynamic-styles.md)                   | D-017, D-018, D-037, D-043, D-083, D-084, D-095                                                                                                                                                                  |
-| [10-compiler-architecture](./10-compiler-architecture.md)     | D-006, D-021, D-022, D-023, D-024, D-025, D-037, D-039, D-041, D-044, D-045, D-084, D-085, D-113, D-116, D-118, D-123, D-131, D-132                                                                              |
-| [11-integrations](./11-integrations.md)                       | D-027, D-028, D-029, D-050, D-052, D-053, D-054, D-055, D-065, D-067, D-068, D-069, D-070, D-071, D-072, D-073, D-099, D-100, D-102, D-113, D-130, D-135                                                         |
-| [12-tooling-and-dx](./12-tooling-and-dx.md)                   | D-003, D-030, D-031, D-063, D-064, D-066, D-077, D-078, D-079, D-080, D-081, D-082, D-093, D-096, D-097, D-103, D-106, D-107, D-108, D-109, D-110, D-111, D-116, D-120, D-124, D-125, D-126, D-127, D-128, D-129 |
-| [13-output-and-performance](./13-output-and-performance.md)   | D-020, D-026, D-027, D-036, D-037, D-039, D-044, D-048, D-083, D-087, D-114, D-123, D-134                                                                                                                        |
-| [14-benchmark-methodology](./14-benchmark-methodology.md)     | D-032                                                                                                                                                                                                            |
-| [15-testing-and-conformance](./15-testing-and-conformance.md) | D-032, D-046                                                                                                                                                                                                     |
-| the repository notes                                          | D-029, D-033, D-034, D-040, D-050, D-064                                                                                                                                                                         |
-| the licensing notes                                           | D-002, D-010, D-025, D-044                                                                                                                                                                                       |
-| the roadmap                                                   | D-033, D-051, D-056                                                                                                                                                                                              |
+| Document                                                      | Decisions                                                                                                                                                                                                               |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| the brand notes                                               | D-001                                                                                                                                                                                                                   |
+| [06-authoring-api](./06-authoring-api.md)                     | D-003, D-004, D-006, D-019, D-020, D-035, D-038, D-041, D-043, D-047, D-057, D-058, D-060, D-061, D-074, D-075, D-076, D-088, D-091, D-094, D-096, D-098, D-101, D-112, D-115, D-117, D-120, D-121, D-122, D-135, D-136 |
+| [07-tokens-themes-presets](./07-tokens-themes-presets.md)     | D-005, D-007, D-008, D-009, D-010, D-035, D-047, D-057, D-058, D-059, D-086, D-099, D-115, D-117, D-132, D-134                                                                                                          |
+| [08-conditions-and-cascade](./08-conditions-and-cascade.md)   | D-011, D-012, D-013, D-014, D-015, D-016, D-036, D-038, D-042, D-061, D-062, D-089, D-090, D-092, D-096, D-098, D-099, D-101, D-104, D-105, D-112, D-114, D-117, D-119, D-131, D-133, D-136                             |
+| [09-dynamic-styles](./09-dynamic-styles.md)                   | D-017, D-018, D-037, D-043, D-083, D-084, D-095                                                                                                                                                                         |
+| [10-compiler-architecture](./10-compiler-architecture.md)     | D-006, D-021, D-022, D-023, D-024, D-025, D-037, D-039, D-041, D-044, D-045, D-084, D-085, D-113, D-116, D-118, D-123, D-131, D-132                                                                                     |
+| [11-integrations](./11-integrations.md)                       | D-027, D-028, D-029, D-050, D-052, D-053, D-054, D-055, D-065, D-067, D-068, D-069, D-070, D-071, D-072, D-073, D-099, D-100, D-102, D-113, D-130, D-135                                                                |
+| [12-tooling-and-dx](./12-tooling-and-dx.md)                   | D-003, D-030, D-031, D-063, D-064, D-066, D-077, D-078, D-079, D-080, D-081, D-082, D-093, D-096, D-097, D-103, D-106, D-107, D-108, D-109, D-110, D-111, D-116, D-120, D-124, D-125, D-126, D-127, D-128, D-129        |
+| [13-output-and-performance](./13-output-and-performance.md)   | D-020, D-026, D-027, D-036, D-037, D-039, D-044, D-048, D-083, D-087, D-114, D-123, D-134                                                                                                                               |
+| [14-benchmark-methodology](./14-benchmark-methodology.md)     | D-032                                                                                                                                                                                                                   |
+| [15-testing-and-conformance](./15-testing-and-conformance.md) | D-032, D-046                                                                                                                                                                                                            |
+| the repository notes                                          | D-029, D-033, D-034, D-040, D-050, D-064                                                                                                                                                                                |
+| the licensing notes                                           | D-002, D-010, D-025, D-044                                                                                                                                                                                              |
+| the roadmap                                                   | D-033, D-051, D-056                                                                                                                                                                                                     |

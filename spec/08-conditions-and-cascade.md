@@ -12,14 +12,14 @@ opposite behaviour produced a real bug in the StyleX port
 
 ## Condition kinds
 
-| Kind             | Written as                                                                              | Compiled selector or wrapper                                                        |
-| ---------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| **Pseudo-class** | `":hover"`, `":focus-visible"`, `":nth-child(2n)"`, `":has(> svg)"`, `":not([hidden])"` | `.k…:where(:hover)`                                                                 |
-| **Attribute**    | `'[data-state="open"]'`, `'[aria-invalid="true"]'`, `"[data-disabled]"`                 | `.k…:where([data-state="open"])`                                                    |
-| **Media**        | `media("(width >= 48rem)")` or the key `"@media (width >= 48rem)"`                      | `@media (width >= 48rem) { … }`                                                     |
-| **Container**    | `container("(width >= 28rem)", "card")` or `"@container card (width >= 28rem)"`         | `@container card (width >= 28rem) { … }`                                            |
-| **Supports**     | `supports("(display: grid)")` or `"@supports (display: grid)"`                          | `@supports (display: grid) { … }`                                                   |
-| **Relation**     | `field.within(":hover")`, `field.after(":checked")`, `field.before()`                   | `.k…:where(.kr…:hover *)`, `.k…:where(.kr…:checked ~ *)`, `.k…:where(:has(~ .kr…))` |
+| Kind             | Written as                                                                                       | Compiled selector or wrapper                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| **Pseudo-class** | `":hover"`, `":focus-visible"`, `":nth-child(2n)"`, `":has(> svg)"`, `":not([hidden])"`          | `.k…:where(:hover)`                                                                                                     |
+| **Attribute**    | `'[data-state="open"]'`, `'[aria-invalid="true"]'`, `"[data-disabled]"`                          | `.k…:where([data-state="open"])`                                                                                        |
+| **Media**        | `media("(width >= 48rem)")` or the key `"@media (width >= 48rem)"`                               | `@media (width >= 48rem) { … }`                                                                                         |
+| **Container**    | `container("(width >= 28rem)", "card")` or `"@container card (width >= 28rem)"`                  | `@container card (width >= 28rem) { … }`                                                                                |
+| **Supports**     | `supports("(display: grid)")` or `"@supports (display: grid)"`                                   | `@supports (display: grid) { … }`                                                                                       |
+| **Relation**     | `field.within(":hover")`, `field.after(":checked")`, `field.before()`, `field.nearest(":hover")` | `.k…:where(.kr…:hover *)`, `.k…:where(.kr…:checked ~ *)`, `.k…:where(:has(~ .kr…))`, `@container style(--kv…: 1) { … }` |
 
 A key may combine selector conditions in one string: `"[aria-haspopup]:active"` is the condition set
 `{ [aria-haspopup], :active }`, exactly as if the two were nested (D-038). Under a `select` target a
@@ -247,7 +247,7 @@ decided by this global ladder (D-014). Compare in order; the first difference de
 | ---- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1    | **Origin**                                   | Element's own style beats a contextual style (D-016).                                                                                                                                                                                                                               |
 | 2    | **Condition count**                          | More conditions beat fewer (`[md] + :hover` beats `:hover` beats `base`).                                                                                                                                                                                                           |
-| 3    | **Strongest condition class**, then the next | `attribute` > `pseudo-class` > `relation` > `at-rule`; a `parent()` read ranks as a pseudo-class (D-104). Compare the sorted classes of both sets from strongest down.                                                                                                              |
+| 3    | **Strongest condition class**, then the next | `attribute` > `pseudo-class` > `relation` > `at-rule`; a `parent()` read ranks as a pseudo-class (D-104), and a `nearest()` read as a relation, though a query writes it (D-136). Compare the sorted classes of both sets from strongest down.                                      |
 | 4    | **Within a class**                           | Pseudo-classes by the table below. At-rules: `@container` > `@media` > `@supports`; width queries by range (larger `min-width` wins; smaller `max-width` wins); non-width media features (`prefers-*`, `print`) above width queries. Attributes and relations: see step 6.          |
 | 5    | **Declaration breadth**                      | The narrower declaration wins: a longhand beats a shorthand atom, `borderWidth` beats `border`; breadth is the number of longhands, adjusted for secondary shorthands (D-045); at an equal breadth a physical longhand beats a logical one, and both beat a shorthand atom (D-042). |
 | 6    | **Deterministic tie-break**                  | Lexicographic order of the normalized condition text. This step never reflects author intent; reaching it emits `ambiguous-precedence` (below).                                                                                                                                     |
@@ -274,7 +274,9 @@ nesting one condition inside the other. Two entries with the same value are not 
 renders the same. Two condition sets cannot match together when, on the element itself or on the same relation
 anchor, they test one attribute for different values (`[data-size="sm"]` / `[data-size="lg"]`), test a
 selector and its negation (`X` / `:not(X)`), or test different fixed positions counted from the same end
-(`:last-child` / `:nth-last-child(2)`). Nor can a query and the same query after `not`, in one `@media`,
+(`:last-child` / `:nth-last-child(2)`). Two `nearest()` reads of one relation with one `outside` set read one
+element, the nearest anchor, so they cannot match together when their states cannot (D-136); two
+`within()` reads are taken the same way. Nor can a query and the same query after `not`, in one `@media`,
 `@supports` or `@container` on one container (`@media (hover: hover)` / `@media not (hover: hover)`): a
 leading `not` negates all that follows it, and the legacy `not all and (…)` is `not (…)`. Only that pair is
 proved, up to parentheses around a whole condition; a negation of a larger or another condition
@@ -292,7 +294,7 @@ every library: a condition on it is named by no vocabulary for this rule, whiche
 (KRN-API-021), so a library's popups keep the vocabulary's meaning of the same attribute.
 
 An entry whose own condition set holds two conditions the compiler knows never match one element
-together (two values of one attribute, a selector and its `:not()`, a `conditions.exclusive` group, keys
+together (two values of one attribute, a selector and its `:not()`, two states of one `nearest()` read's anchor, a `conditions.exclusive` group, keys
 of two `conditions.exclusiveAcross` vocabularies that no vocabulary holds together, two ranges of one media
 feature in one unit that no value meets, a query and its negation) is not emitted (D-105).
 The key that made it unreachable is the `unreachable-entry` info, unless only `exclusiveAcross` keeps
@@ -308,12 +310,12 @@ begins with a single order statement:
 @layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
 ```
 
-| Layer               | Contains                                                                                                                                    |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kirana.tokens`     | Variable-token declarations on `:root`, with the `@media (prefers-color-scheme: dark)` and mode-marker overrides of non-colour mode tokens. |
-| `kirana.themes`     | `defineTheme` overrides, including their per-mode values.                                                                                   |
-| `kirana.contextual` | `select.*` styles, written in ladder order.                                                                                                 |
-| `kirana.atoms`      | Element-own atoms (including `mode` handles' `color-scheme`), written in ladder order (D-036).                                              |
+| Layer               | Contains                                                                                                                                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kirana.tokens`     | Variable-token declarations on `:root`, with the `@media (prefers-color-scheme: dark)` and mode-marker overrides of non-colour mode tokens; the custom properties relation anchors publish for `nearest()` reads (D-136). |
+| `kirana.themes`     | `defineTheme` overrides, including their per-mode values.                                                                                                                                                                 |
+| `kirana.contextual` | `select.*` styles, written in ladder order.                                                                                                                                                                               |
+| `kirana.atoms`      | Element-own atoms (including `mode` handles' `color-scheme`), written in ladder order (D-036).                                                                                                                            |
 
 With `layers.tiers` (D-114), `kirana.atoms` holds one sub-layer per tier of the ladder, an atom's
 condition set's rank (steps 2 to 4), breadth and property rank (step 5), declared in ladder order at the
@@ -360,25 +362,47 @@ same ladder among themselves.
 
 A relation named `field` owns one marker class (`.kr…`), applied through `field.anchor`.
 
-| Read                             | Compiles to                       | Meaning                                                      |
-| -------------------------------- | --------------------------------- | ------------------------------------------------------------ |
-| `field.within()`                 | `.k…:where(.kr… *)`               | Reader is inside an anchor.                                  |
-| `field.within(":hover")`         | `.k…:where(.kr…:hover *)`         | Reader is inside a hovered anchor.                           |
-| `field.after(":checked")`        | `.k…:where(.kr…:checked ~ *)`     | Reader is a later sibling of a checked anchor.               |
-| `field.before()`                 | `.k…:where(:has(~ .kr…))`         | Reader is an earlier sibling of an anchor.                   |
-| `field.within(":has(:invalid)")` | `.k…:where(.kr…:has(:invalid) *)` | Reader is inside an anchor that contains an invalid control. |
+| Read                                  | Compiles to                          | Meaning                                                      |
+| ------------------------------------- | ------------------------------------ | ------------------------------------------------------------ |
+| `field.within()`                      | `.k…:where(.kr… *)`                  | Reader is inside an anchor.                                  |
+| `field.within(":hover")`              | `.k…:where(.kr…:hover *)`            | Reader is inside a hovered anchor.                           |
+| `field.after(":checked")`             | `.k…:where(.kr…:checked ~ *)`        | Reader is a later sibling of a checked anchor.               |
+| `field.before()`                      | `.k…:where(:has(~ .kr…))`            | Reader is an earlier sibling of an anchor.                   |
+| `field.within(":has(:invalid)")`      | `.k…:where(.kr…:has(:invalid) *)`    | Reader is inside an anchor that contains an invalid control. |
+| `field.nearest(":hover")`             | `@container style(--kv…: 1) { .k… }` | The nearest anchor above the reader is hovered.              |
+| `field.nearest({ outside: content })` | `@container style(--kv…: 1) { .k… }` | Reader is inside an anchor, with no `content` anchor nearer. |
+
+A `nearest()` read (D-136) compiles to a container style query on a custom property
+the anchors publish, one per distinct read (relation, state and `outside` set) the stylesheet holds,
+named as a variable token is. In `kirana.tokens`, the property is `0` on the relation's anchor and `1`
+on it in the read's state (on any anchor, for a read with no state), and `0` on each `outside`
+relation's anchor; every `0` rule is written before every `1` rule, all of specificity (0,1,0), so an
+element that anchors both the relation and an `outside` one is the relation's. A custom property
+inherits, so the value an element's parent holds is its nearest anchor's; the reader's atom is
+written inside `@container style(--kv…: 1)`, on no named container, which every element is for a
+style query, and which reads the parent, so an anchor reads the one above it (D-101). The query is
+the innermost at-rule; several reads of one set share it (`style(--a: 1) and style(--b: 1)`), and a
+size query on a named container stays its own rule around it. A stylesheet with no `nearest()` read
+writes none of this. A container query is answered for the element a rule styles, so the read is
+refused under a `select` target (`unsupported-contextual-target`) and a pseudo-element
+(`unknown-condition`), where the element carrying the style is among that element's ancestors and an
+anchor would read itself.
 
 ### Relation validation
 
 **KRN-CAS-005** — The compiler MUST validate relations project-wide (D-015):
 
-| Rule | Condition                                                                                                                                                                                                                                               | Diagnostic                        |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| R1   | A relation is read but its `anchor` is never referenced anywhere in the project; not for a relation declared `{ optional: true }` (D-112).                                                                                                              | `relation-without-anchor` (error) |
-| R2   | An `anchor` is applied but the relation is never read; an exported relation only where the whole project was compiled (D-090), and not for a relation declared `{ optional: true }` (D-112).                                                            | `relation-unused` (warning)       |
-| R3   | In one JSX tree, a `within` reader has no anchor among its ancestors (a `parent` reader: on its parent) but an anchor is applied to a sibling or a descendant. A reader that carries the anchor itself reads an outer instance and is accepted (D-101). | `relation-placement` (error)      |
-| R4   | In one JSX tree, an `after` reader has no earlier sibling carrying the anchor (a `before` reader: no later sibling) but one is applied elsewhere in that tree. A reader that carries the anchor itself reads another instance and is accepted (D-101).  | `relation-placement` (error)      |
-| R5   | Two modules of one package declare a relation with the same name, so both share one marker.                                                                                                                                                             | `relation-name-collision` (error) |
+| Rule | Condition                                                                                                                                                                                                                                                            | Diagnostic                        |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| R1   | A relation is read but its `anchor` is never referenced anywhere in the project; not for a relation declared `{ optional: true }` (D-112).                                                                                                                           | `relation-without-anchor` (error) |
+| R2   | An `anchor` is applied but the relation is never read; an exported relation only where the whole project was compiled (D-090), and not for a relation declared `{ optional: true }` (D-112).                                                                         | `relation-unused` (warning)       |
+| R3   | In one JSX tree, a `within` or `nearest` reader has no anchor among its ancestors (a `parent` reader: on its parent) but an anchor is applied to a sibling or a descendant. A reader that carries the anchor itself reads an outer instance and is accepted (D-101). | `relation-placement` (error)      |
+| R4   | In one JSX tree, an `after` reader has no earlier sibling carrying the anchor (a `before` reader: no later sibling) but one is applied elsewhere in that tree. A reader that carries the anchor itself reads another instance and is accepted (D-101).               | `relation-placement` (error)      |
+| R5   | Two modules of one package declare a relation with the same name, so both share one marker.                                                                                                                                                                          | `relation-name-collision` (error) |
+
+A `nearest()` read reads each relation it names in `outside` too: R1 reports one whose anchor is never
+applied, and the read keeps it from R2. Being outside a read places nothing, so R3 does not apply to it
+(D-136).
 
 R1 is reported at the read: the property entry whose condition reads the relation first in the first
 module, in path order, that reads it, or the site that writes the style when it was evaluated in another
@@ -389,7 +413,7 @@ module the build never compiled (a shared component reading an ancestor this app
 render) is left to `kirana-style check`, which compiles every module, the script blocks of Vue, Svelte and
 Astro components and Angular templates' `[sx]` included (D-062).
 
-An element whose own `sx` carries a relation's anchor and a `within` or `parent` read of it with a
+An element whose own `sx` carries a relation's anchor and a `within`, `parent` or `nearest` read of it with a
 state (`form.within('[data-disabled="true"]')`) is accepted by R3, as an outer instance, but it never
 reads the element's own state: `relation-read-on-anchor` (info) names the state and the condition key
 that reads it on the element itself (D-101). A read with no state, as a group nested in its
@@ -425,6 +449,7 @@ compound variant, and its slot). Two entries of one slot with the same key are o
 merge, the later part replacing the earlier, not by the ladder (step 0, `merge`). For tools,
 `kirana-style trace --format json` gives each entry as data: value, each condition with its kind
 (`pseudo`, `attribute`, `media`, `container`, `supports`, `relation` with the relation's name and
-placement), layer, target, class, recipe part, step and reason. Several `file:line property` pairs are
+placement, and for a `nearest` read the relations `outside` it), layer, target, class, recipe part, step
+and reason; the text format names a relation read as it is written (`card.nearest(:hover)`). Several `file:line property` pairs are
 answered in one run, each file compiled once, and `Driver.trace()` answers the same from code
 (D-096).

@@ -20,7 +20,7 @@ use kirana_ir::{
 };
 
 pub use eval::Evaluator;
-pub use style::{Parts, relation_reads};
+pub use style::{Parts, read_markers, read_relations, relation_reads};
 
 /// Which binding an import names.
 #[derive(Debug, Clone, PartialEq, Eq)]

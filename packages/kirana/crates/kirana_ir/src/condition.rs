@@ -48,6 +48,11 @@ pub enum Condition {
     Supports(String),
     /// A relation read: the anchor's marker class and the anchor's own state selectors.
     Relation { marker: String, kind: RelationKind, state: String },
+    /// A `nearest()` read (D-136): the nearest anchor above the element, of the relation whose
+    /// marker this is or of one whose marker is in `outside` (sorted, without repeats), is the
+    /// relation's own and is in `state`. Each anchor publishes it in the custom property `property`,
+    /// named from the rest, which an atom reads with a container style query.
+    Nearest { marker: String, state: String, outside: Vec<String>, property: String },
 }
 
 /// The four condition classes of ladder step 3, weakest first.
@@ -85,7 +90,7 @@ impl Condition {
             Condition::Pseudo(_) => ConditionClass::PseudoClass,
             Condition::Attribute(_) => ConditionClass::Attribute,
             Condition::Relation { kind: RelationKind::Parent, .. } => ConditionClass::PseudoClass,
-            Condition::Relation { .. } => ConditionClass::Relation,
+            Condition::Relation { .. } | Condition::Nearest { .. } => ConditionClass::Relation,
             Condition::Media(_) | Condition::Container { .. } | Condition::Supports(_) => ConditionClass::AtRule,
         }
     }
@@ -109,6 +114,10 @@ impl Condition {
             Condition::Supports(query) => write!(out, "@supports {query}"),
             Condition::Relation { marker, kind, state } => {
                 write!(out, "relation {} .{marker}{state}", kind.canonical())
+            }
+            Condition::Nearest { marker, state, outside, .. } => {
+                let _ = write!(out, "relation Nearest .{marker}{state}");
+                outside.iter().try_for_each(|limit| write!(out, " outside .{limit}"))
             }
         };
     }
@@ -666,7 +675,7 @@ fn within_class_rank(condition: &Condition) -> (u8, i64) {
             let name = text.split('(').next().unwrap_or(text);
             (pseudo_class_rank(name), 0)
         }
-        Condition::Attribute(_) | Condition::Relation { .. } => (0, 0),
+        Condition::Attribute(_) | Condition::Relation { .. } | Condition::Nearest { .. } => (0, 0),
         Condition::Supports(_) => (0, 0),
         Condition::Media(query) => (1, query_rank(query)),
         Condition::Container { query, .. } => (2, query_rank(query)),
@@ -761,16 +770,23 @@ pub fn mutually_exclusive(a: &ConditionSet, b: &ConditionSet, declared: Declared
             (
                 Condition::Relation { marker: marker_a, kind: kind_a, state: state_a },
                 Condition::Relation { marker: marker_b, kind: kind_b, state: state_b },
-            ) if marker_a == marker_b && kind_a == kind_b => {
-                let (a, b) = (
-                    parse_simple_selectors(state_a).unwrap_or_default(),
-                    parse_simple_selectors(state_b).unwrap_or_default(),
-                );
-                a.iter().any(|left| b.iter().any(|right| simple_exclusive(left, right, declared)))
-            }
+            ) if marker_a == marker_b && kind_a == kind_b => states_exclusive(state_a, state_b, declared),
+            // Two `nearest()` reads with one `outside` set read one element, the nearest anchor, so
+            // two states it never holds together never meet (D-136).
+            (
+                Condition::Nearest { marker: marker_a, state: state_a, outside: outside_a, .. },
+                Condition::Nearest { marker: marker_b, state: state_b, outside: outside_b, .. },
+            ) if marker_a == marker_b && outside_a == outside_b => states_exclusive(state_a, state_b, declared),
             _ => simple_exclusive(x, y, declared),
         })
     })
+}
+
+/// Whether two states of one anchor, each a relation read's selectors, never hold together.
+fn states_exclusive(state_a: &str, state_b: &str, declared: Declared<'_>) -> bool {
+    let (a, b) =
+        (parse_simple_selectors(state_a).unwrap_or_default(), parse_simple_selectors(state_b).unwrap_or_default());
+    a.iter().any(|left| b.iter().any(|right| simple_exclusive(left, right, declared)))
 }
 
 /// Two conditions of one set that can never match together, so an entry under the set can never

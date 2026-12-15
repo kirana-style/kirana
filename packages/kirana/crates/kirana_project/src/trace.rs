@@ -176,6 +176,8 @@ impl Project {
             }
         }
         let relations = crate::describe::relation_names(&state);
+        let named: BTreeMap<&str, &str> =
+            relations.iter().map(|(marker, name)| (marker.as_str(), name.as_str())).collect();
         atoms.sort_by(|a, b| {
             let merged = merged(a, b);
             b.0.key
@@ -210,10 +212,11 @@ impl Project {
                     part: part.clone(),
                     step,
                     reason,
+                    // A relation read as it is written, by the relation's name, not its marker.
                     condition_text: if atom.key.conditions.is_empty() {
                         "base".to_owned()
                     } else {
-                        atom.key.conditions.canonical()
+                        crate::inspect::readable(&atom.key.conditions, &named).join(" & ")
                     },
                 }
             })

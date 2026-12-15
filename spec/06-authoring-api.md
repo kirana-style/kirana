@@ -218,6 +218,15 @@ export const label = css({
 export const hint = css({
   display: { base: "none", [field.after(":focus-within")]: "block" }, // like peer-focus-within
 })
+
+// the nearest anchor: of nested surfaces, only the innermost is read
+export const tone = relation("tone")
+export const card = relation("card")
+export const content = relation("content")
+export const text = css({
+  color: { base: "black", [tone.nearest('[data-tone="dark"]')]: "white" },
+  padding: { base: 0, [card.nearest({ outside: content })]: "1rem" }, // a card's own parts, not its content
+})
 ```
 
 **KRN-API-010** — `relation(name)` MUST return an object with `anchor` (a handle applied to the anchor
@@ -227,6 +236,15 @@ a child of the anchor, D-101), `after(condition?)` (reader is a later sibling of
 any pseudo-class, attribute selector, or `:has(...)`. Plain "this element contains X" needs no relation:
 use a `":has(X)"` condition key. Validation rules are owned by
 [08](./08-conditions-and-cascade.md#relation-validation).
+
+The object MUST also have `nearest(condition?, { outside? })`: the reader is a descendant of the
+anchor and the **nearest** anchor above it matches `condition`, so of nested anchors only the innermost
+is read. `outside` is a relation or an array of relations whose anchors end the search: with
+`card.nearest({ outside: content })`, a `content` anchor nearer than any `card` anchor makes the read
+false. An element that anchors both is the relation's to what is inside it. With neither a condition
+nor `outside`, the read is `within()`. The options take `outside` alone, and a relation is never
+outside itself (`not-evaluable`). A `nearest` read cannot be written under a `select` target or a
+pseudo-element (D-136).
 
 `relation(name, { optional: true })` declares a relation its readers may meet without its anchor, and
 its anchor without its readers: a reader installed without the component that applies the anchor, as

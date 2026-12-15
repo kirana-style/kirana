@@ -1026,6 +1026,30 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "The argument is any selector the anchor may match, such as , or . Omit it to mean \"the anchor exists\", which is how you style by structure rather than state."
   },
   {
+    "id": "/docs/styling/relations#the-nearest-anchor",
+    "href": "/docs/styling/relations#the-nearest-anchor",
+    "page": "Relations",
+    "section": "composition",
+    "heading": "The nearest anchor",
+    "text": "reads any anchor above the element, and anchors nest. A dark surface inside a light one inside a dark one gives a paragraph in the innermost both the dark and the light value, and the stylesheet's order picks one. reads only the nearest anchor above the element: The one nearest anchor cannot be dark and light at once, so the two values need no order between them, and a key that asks for both is ."
+  },
+  {
+    "id": "/docs/styling/relations#where-the-search-stops",
+    "href": "/docs/styling/relations#where-the-search-stops",
+    "page": "Relations",
+    "section": "composition",
+    "heading": "Where the search stops",
+    "text": "names relations whose anchors end the search, one or an array. A card pads its own parts but not the content slotted into it, until a card inside that content starts again: An element that anchors both is a card to what is inside it. With neither a state nor , the read is ."
+  },
+  {
+    "id": "/docs/styling/relations#how-it-compiles",
+    "href": "/docs/styling/relations#how-it-compiles",
+    "page": "Relations",
+    "section": "composition",
+    "heading": "How it compiles",
+    "text": "Each anchor publishes the read in a custom property, on the anchor and in the read's state, and an anchor sets it back to . A custom property inherits, so an element sees its nearest anchor's value, and the read is a container style query on it: The query reads the value the element's parent holds, so an anchor that reads its own relation reads the one above it, as does. Style queries on custom properties need Chrome 111, Safari 18 and Firefox 151; for older targets the stylesheet keeps them as written and the read never matches there. A container query is answered for the element a rule styles, which under a target is the target and under a pseudo-element is the pseudo-element. The element carrying the style is among its ancestors there, so an anchor would read itself: the read is refused in both places, as and ."
+  },
+  {
     "id": "/docs/styling/relations#why-declare-it-at-all",
     "href": "/docs/styling/relations#why-declare-it-at-all",
     "page": "Relations",
@@ -1063,7 +1087,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Relations",
     "section": "composition",
     "heading": "Precedence",
-    "text": "A relation read is its own condition class, ranked below attributes and pseudo-classes on the element itself, and above at-rules ( ladder , step 3). So an element's own beats a value that depends on an ancestor's , which is what an author usually means. A parent read is the exception: it ranks as a pseudo-class, as the selector it replaces does. A group inside another group takes the nested gap over a style's wider one without restating it under every style."
+    "text": "A relation read is its own condition class, ranked below attributes and pseudo-classes on the element itself, and above at-rules ( ladder , step 3). So an element's own beats a value that depends on an ancestor's , which is what an author usually means. A read ranks as does: the query that writes it is not an at-rule condition on the ladder. A parent read is the exception: it ranks as a pseudo-class, as the selector it replaces does. A group inside another group takes the nested gap over a style's wider one without restating it under every style."
   },
   {
     "id": "/docs/styling/contextual",

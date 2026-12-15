@@ -58,6 +58,15 @@ fn scales() -> Fake {
         }),
     );
     map.insert(
+        ("./c".to_owned(), "tone".to_owned()),
+        condition(Condition::Nearest {
+            marker: "krT".to_owned(),
+            state: "[data-tone=dark]".to_owned(),
+            outside: Vec::new(),
+            property: "--kvT".to_owned(),
+        }),
+    );
+    map.insert(
         ("./c".to_owned(), "both".to_owned()),
         Value::Conditions(Arc::new(vec![
             Condition::Pseudo(":hover".to_owned()),
@@ -119,6 +128,7 @@ fn grammar() -> Grammar {
             "@xl": {"module": "./c", "export": "query", "path": ["lg"]},
             "dark": {"module": "./c", "export": "DARK"},
             "mode-dark": {"module": "./c", "export": "mode"},
+            "tone-dark": {"module": "./c", "export": "tone"},
             "both": {"module": "./c", "export": "both"},
             "@both": {"module": "./c", "export": "both"},
             "nothing": {"module": "./c", "export": "missing", "path": ["x"]}
@@ -561,6 +571,8 @@ fn exported_variants_read_their_condition() {
     assert_eq!(relation.code, Code::UtilityUnsupported);
     assert_eq!(relation.message, "`u`: `mode-dark` is a relation's condition, which a utility string cannot hold");
     assert_eq!(relation.help.as_deref(), Some("write the style with css() and the condition as a key: [mode]"));
+    // A `nearest()` read is a relation's condition too (D-136).
+    assert_eq!(condition("tone-dark").unwrap_err().code, Code::UtilityUnsupported);
     for variant in ["both", "nothing"] {
         let failure = condition(variant).unwrap_err();
         assert_eq!(failure.code, Code::UnknownUtilityVariant);

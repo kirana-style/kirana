@@ -7,7 +7,7 @@ use std::sync::{Arc, OnceLock};
 
 use kirana_diagnostics::{Code, Diagnostic, Span, apply_level};
 use kirana_emit::{Body, EmitOptions, EmitOutput, emit_body, emit_with_body};
-use kirana_evaluator::{Definitions, relation_reads};
+use kirana_evaluator::{Definitions, read_markers, read_relations};
 use kirana_ir::canonical;
 use kirana_ir::dense::{self, Edit, Use};
 use kirana_ir::{
@@ -81,7 +81,7 @@ impl ModuleRecord {
                     }
                 }
             }
-            for (marker, _) in relation_reads(handle) {
+            for marker in read_relations(handle) {
                 if !record.reads.iter().any(|(read, _)| *read == marker) {
                     // The entry that reads it, when this module wrote it; else the site of the
                     // handle, a style evaluated elsewhere.
@@ -381,9 +381,9 @@ pub(crate) struct Cached {
 /// relation as surely as one that exports the relation; an exported anchor alone does not, since no
 /// other module could read it.
 fn relation_markers(value: &kirana_ir::Value, out: &mut BTreeSet<String>) {
-    use kirana_ir::{Condition, Method, Value};
+    use kirana_ir::{Method, Value};
     let handle = |handle: &kirana_ir::Handle, out: &mut BTreeSet<String>| {
-        out.extend(relation_reads(handle).into_iter().map(|(marker, _)| marker));
+        out.extend(read_relations(handle));
     };
     match value {
         Value::Relation(relation) => {
@@ -400,12 +400,11 @@ fn relation_markers(value: &kirana_ir::Value, out: &mut BTreeSet<String>) {
             );
             parts.for_each(|found| handle(found, out));
         }
-        Value::Conditions(conditions) => out.extend(conditions.iter().filter_map(|condition| match condition {
-            Condition::Relation { marker, .. } => Some(marker.clone()),
-            _ => None,
-        })),
+        Value::Conditions(conditions) => {
+            out.extend(conditions.iter().flat_map(read_markers).map(str::to_owned));
+        }
         Value::Method(method) => {
-            if let Method::RelationRead(relation, _) = &**method {
+            if let Method::RelationRead(relation, _) | Method::Nearest(relation) = &**method {
                 out.insert(relation.marker.clone());
             }
         }

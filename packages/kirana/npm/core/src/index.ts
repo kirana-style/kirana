@@ -220,6 +220,21 @@ export type Relation = {
   readonly after: (state?: string) => Condition
   /** The reader is an earlier sibling of the anchor. */
   readonly before: (state?: string) => Condition
+  /**
+   * The nearest anchor above the reader is in this state (D-136): of nested anchors, only the
+   * innermost is read. An anchor of an `outside` relation nearer than any of this one's ends the
+   * search. With neither, the read is `within()`.
+   */
+  readonly nearest: {
+    (state?: string, options?: NearestOptions): Condition
+    (options: NearestOptions): Condition
+  }
+}
+
+/** What ends a `nearest()` read's search. */
+export type NearestOptions = {
+  /** Relations whose anchors stand between the reader and this relation's anchors. */
+  readonly outside?: Relation | readonly Relation[]
 }
 
 /** How a relation is checked. */

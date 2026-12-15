@@ -88,7 +88,7 @@ With `slots: ["root", "label"]`, `base` and each option hold one style per slot,
 ## Relations and contextual styles
 
 ```ts
-relation(name, { optional? }): { name, anchor: StyleHandle, within(state?), parent(state?), after(state?), before(state?) }
+relation(name, { optional? }): { name, anchor: StyleHandle, within(state?), parent(state?), after(state?), before(state?), nearest(state?, { outside? }) }
 select.descendant(target) · select.child(target)
 ```
 
@@ -102,6 +102,10 @@ const field = relation("field")
 // plain key ('[data-disabled="true"]'), never a read through the anchor it carries.
 // relation("field", { optional: true }): a reader installed without the anchor's component (a
 // registry item) never matches, instead of failing relation-without-anchor.
+// nearest: only the nearest anchor above is read, so nested anchors (dark > light > dark) give the
+// innermost's value: [tone.nearest('[data-tone="dark"]')]. { outside: content } (a relation or an
+// array) ends the search at a nearer content anchor: a card's own parts, not what it slots in.
+// Not under select.* or a pseudo-element; needs Chrome 111, Safari 18, Firefox 151.
 
 css({ [select.descendant("svg")]: { width: "1rem", height: "1rem" } })
 // ranks below the svg's own styles, so an icon that sets its size keeps it.
