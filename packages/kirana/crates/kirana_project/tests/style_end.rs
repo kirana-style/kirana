@@ -162,12 +162,12 @@ fn the_query_helpers_are_refused_as_condition_keys_are() {
     assert!(!sheet.contains("@media") && !sheet.contains("@supports") && !sheet.contains("@container"), "{sheet}");
     // Inside a string each is a query, written with the escape.
     let (diagnostics, sheet) = compile(
-        "export const a = css({ padding: { base: \"1px\", [supports('(content: \"</style>\")')]: \"2px\", [container('style(--x: \"</style>\")', '\"</style>\"')]: \"3px\", [media('(--x: \"</style>\")')]: \"4px\" } })\n",
+        "export const a = css({ padding: { base: \"1px\", [supports('(content: \"</style>\")')]: \"2px\", [container('style(--x: \"</style>\")', 'card')]: \"3px\", [media('(--x: \"</style>\")')]: \"4px\" } })\n",
     );
     assert!(diagnostics.iter().all(|(code, ..)| *code != Code::UnknownCondition), "{diagnostics:?}");
     for kept in [
         "@supports (content: \"<\\/style>\")",
-        "@container \"<\\/style>\" style(--x: \"<\\/style>\")",
+        "@container card style(--x: \"<\\/style>\")",
         "@media (--x: \"<\\/style>\")",
     ] {
         assert!(sheet.contains(kept), "{kept} in {sheet}");

@@ -140,21 +140,29 @@ pub fn parse_condition_key(key: &str) -> Result<Vec<Condition>, ConditionError> 
         };
     }
     if let Some(rest) = trimmed.strip_prefix("@container") {
-        let rest = collapse_whitespace(rest);
-        if rest.is_empty() {
+        if rest.trim().is_empty() {
             return Err(error("empty @container query"));
         }
-        return Ok(vec![match rest.split_once(' ') {
-            Some((name, query)) if is_container_name(name) => {
-                Condition::Container { name: Some(name.to_owned()), query: query_form(query) }
-            }
-            _ => Condition::Container { name: None, query: query_form(&rest) },
-        }]);
+        let (name, query) = container_parts(rest);
+        return Ok(vec![Condition::Container { name, query }]);
     }
     if trimmed.starts_with('@') {
         return Err(error("only @media, @container and @supports conditions are supported"));
     }
     parse_simple_selectors(trimmed).map_err(|reason| ConditionError { key: key.to_owned(), reason })
+}
+
+/// The container name and the query, in [`query_form`]'s form, of the text a `@container` rule writes
+/// after its at-keyword: the one reading of a `@container` key and of the `container()` helper's
+/// query, so a name written at the start of either is the container's and the two never make one
+/// condition text for two conditions. The first word names the container when
+/// [`is_container_name`] says it does; otherwise the whole text is the query.
+pub fn container_parts(text: &str) -> (Option<String>, String) {
+    let text = collapse_whitespace(text);
+    match text.split_once(' ') {
+        Some((name, query)) if is_container_name(name) => (Some(name.to_owned()), query_form(query)),
+        _ => (None, query_form(&text)),
+    }
 }
 
 /// Whether the first word of a `@container` key names the container: `<container-name>?
@@ -163,7 +171,7 @@ pub fn parse_condition_key(key: &str) -> Result<Vec<Condition>, ConditionError> 
 /// group (`(width > 40rem)`) or a function (`style(--x: 1)`, `scroll-state(stuck: top)`), whichever
 /// functions the grammar comes to hold. An identifier written with an escape is read as the query's,
 /// which writes the same text.
-fn is_container_name(word: &str) -> bool {
+pub fn is_container_name(word: &str) -> bool {
     let name_character = |character: char| is_name_character(character) || !character.is_ascii();
     let after_dash = word.strip_prefix('-').unwrap_or(word);
     after_dash.starts_with(|first: char| !first.is_ascii_digit() && name_character(first))

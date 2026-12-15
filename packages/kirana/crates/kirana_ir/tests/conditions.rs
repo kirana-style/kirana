@@ -110,6 +110,23 @@ fn a_container_name_is_an_identifier() {
     }
 }
 
+/// The text after `@container` has one reading, a key's and the `container()` helper's query's alike:
+/// a name at its start is the container's, and the rest is the query in its one form.
+#[test]
+fn a_container_text_has_one_reading() {
+    let parts = |name: Option<&str>, query: &str| (name.map(str::to_owned), query.to_owned());
+    assert_eq!(container_parts("  card   (min-width:1px) "), parts(Some("card"), "(width >= 1px)"));
+    assert_eq!(container_parts("(min-width:1px)"), parts(None, "(width >= 1px)"));
+    assert_eq!(container_parts("none (width > 1px)"), parts(None, "none (width > 1px)"));
+    assert_eq!(container_parts("card"), parts(None, "card"));
+    for name in ["card", "-card", "--card", "_card2", "carte-é"] {
+        assert!(is_container_name(name), "{name}");
+    }
+    for word in ["", "none", "AND", "2col", "card x", "(width)", "style(--x:1)"] {
+        assert!(!is_container_name(word), "{word}");
+    }
+}
+
 /// A function's argument in a media or container query is no feature: its spacing is one form, and
 /// nothing else about it changes, so `style(min-width: 10px)` stays a query on that property.
 #[test]
