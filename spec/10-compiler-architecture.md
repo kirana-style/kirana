@@ -122,6 +122,13 @@ are rejected by stage 1, making transform cost proportional to styled modules. T
 | Kirana values: tokens, handles, relations, conditions, keyframes, recipes                                                                                     |                                                                             |
 | **Pure-function descriptors:** arrow or function declarations with simple parameters and an expression or single `return` body, applied with folded arguments |                                                                             |
 
+Operators convert their operands as ECMAScript does. A string becomes a number by `StringToNumber`:
+trimmed of JavaScript's white space and line terminators (a byte order mark is one, U+0085 is not),
+empty as 0, `Infinity` only when spelled so, and the hexadecimal, octal and binary forms read by
+their prefix, with no sign or separator; anything else is `NaN`. Two strings compare by their UTF-16
+code units, and a key names an array's element only when it is the index's own text (`"01"` names
+none).
+
 A parameter may have a default, evaluated in the function's scope (earlier parameters included) when
 its argument is absent or `undefined`. A key an object lacks reads as `undefined`, whatever
 the object holds (a read written as a style entry's own value is reported, as `missing-key` below);
