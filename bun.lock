@@ -98,7 +98,7 @@
         "@kirana-style/preset-scales": "workspace:*",
         "@kirana-style/states": "workspace:*",
         "@kirana-style/vite": "workspace:*",
-        "@kirana-ui/vocabulary": "0.4.4",
+        "@kirana-ui/vocabulary": "0.4.6",
         "@napi-rs/cli": "catalog:",
         "@napi-rs/wasm-runtime": "catalog:",
         "@types/node": "catalog:",
@@ -106,7 +106,7 @@
         "@ui-sdk/core": "0.1.0-beta.25",
         "@vitest/coverage-v8": "catalog:",
         "@zag-js/docs": "1.49.2",
-        "bits-ui": "2.24.0",
+        "bits-ui": "2.24.1",
         "emnapi": "catalog:",
         "mdn-data": "2.38.1",
         "ng-primitives": "0.132.0",
@@ -1332,7 +1332,7 @@
 
     "@kirana-ui/react": ["@kirana-ui/react@0.4.4", "", { "dependencies": { "@kirana-ui/core": "0.4.4" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-h+/XoSOaZhzywMTF5/WOBCF1BsYbV2bVPXTiCXa90rSJst+CP7eyamLAIdeVwii5yXQ7ee1USOFV8nSLeJUqFg=="],
 
-    "@kirana-ui/vocabulary": ["@kirana-ui/vocabulary@0.4.4", "", {}, "sha512-qXb/nVSa5gyrf5pGXKTl2gl/6pL6gqSMJ7h/PpcQzFKaPw2zsTqTdhRjhWrNdhnMnQCiocMFhG17ARCwdoWzyA=="],
+    "@kirana-ui/vocabulary": ["@kirana-ui/vocabulary@0.4.6", "", {}, "sha512-3/LArMym2szX7cvkacHpYrQROdrjRXK3MQWS68Fj8yEhcquDIrhsQ6/uA1K1Aniv+MmSS7i8PYvmmp8gqKk4Bw=="],
 
     "@lezer/common": ["@lezer/common@1.5.3", "", {}, "sha512-H0iErY4e43LpXbYDyBci5W4v/RwTgGV3YzYOlJPiGZ8RY8w51kVE+xLn1tg3Z6UmSfyETvtsUK3r7YsgDQEI7Q=="],
 
@@ -2824,7 +2824,7 @@
 
     "binaryextensions": ["binaryextensions@6.11.0", "", { "dependencies": { "editions": "^6.21.0" } }, "sha512-sXnYK/Ij80TO3lcqZVV2YgfKN5QjUWIRk/XSm2J/4bd/lPko3lvk0O4ZppH6m+6hB2/GTu+ptNwVFe1xh+QLQw=="],
 
-    "bits-ui": ["bits-ui@2.24.0", "", { "dependencies": { "@floating-ui/core": "^1.8.0", "@floating-ui/dom": "^1.8.0", "esm-env": "^1.2.2", "runed": "^0.35.1", "svelte-toolbelt": "^0.10.7", "tabbable": "^6.5.1" }, "peerDependencies": { "@internationalized/date": "^3.8.1", "svelte": "^5.33.0" } }, "sha512-g5WmXDkmEogO1CpAsDAKroWi8hJDT6ornUTvctuAx/EYxShALY0p9LFCUe8cj1awx4k1Xe1pu9k4tmB/YeDrCA=="],
+    "bits-ui": ["bits-ui@2.24.1", "", { "dependencies": { "@floating-ui/core": "^1.8.0", "@floating-ui/dom": "^1.8.0", "esm-env": "^1.2.2", "runed": "^0.35.1", "svelte-toolbelt": "^0.10.7", "tabbable": "^6.5.1" }, "peerDependencies": { "@internationalized/date": "^3.8.1", "svelte": "^5.33.0" } }, "sha512-K6ELwdhmiI3Xyk+hsOl1TjCLjxXYAyLihb2awDSk/proa88SPBJeXgfSiXrRwySbKnMEZVTWhihUVT0rjokC6A=="],
 
     "bl": ["bl@4.1.0", "", { "dependencies": { "buffer": "^5.5.0", "inherits": "^2.0.4", "readable-stream": "^3.4.0" } }, "sha512-1W07cM9gS6DcLperZfFSj+bWLtaPGSOHWhPiGzXmvVJbRLdG82sH/Kn8EtW1VqWVA54AKf2h5k5BbnIbwF3h6w=="],
 
