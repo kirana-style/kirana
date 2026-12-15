@@ -145,7 +145,7 @@ pub fn parse_condition_key(key: &str) -> Result<Vec<Condition>, ConditionError> 
             return Err(error("empty @container query"));
         }
         return Ok(vec![match rest.split_once(' ') {
-            Some((name, query)) if !name.starts_with('(') && !name.eq_ignore_ascii_case("not") => {
+            Some((name, query)) if is_container_name(name) => {
                 Condition::Container { name: Some(name.to_owned()), query: query_form(query) }
             }
             _ => Condition::Container { name: None, query: query_form(&rest) },
@@ -157,6 +157,20 @@ pub fn parse_condition_key(key: &str) -> Result<Vec<Condition>, ConditionError> 
     parse_simple_selectors(trimmed).map_err(|reason| ConditionError { key: key.to_owned(), reason })
 }
 
+/// Whether the first word of a `@container` key names the container: `<container-name>?
+/// <container-query>`, where a name is an identifier other than the keywords `none`, `and`, `not`
+/// and `or`, in any case (CSS Conditional Rules 5). A word holding anything else opens the query: a
+/// group (`(width > 40rem)`) or a function (`style(--x: 1)`, `scroll-state(stuck: top)`), whichever
+/// functions the grammar comes to hold. An identifier written with an escape is read as the query's,
+/// which writes the same text.
+fn is_container_name(word: &str) -> bool {
+    let name_character = |character: char| is_name_character(character) || !character.is_ascii();
+    let after_dash = word.strip_prefix('-').unwrap_or(word);
+    after_dash.starts_with(|first: char| !first.is_ascii_digit() && name_character(first))
+        && word.chars().all(name_character)
+        && !["none", "and", "not", "or"].iter().any(|keyword| word.eq_ignore_ascii_case(keyword))
+}
+
 /// A media or container query in one form, so that two spellings of one query are one condition and
 /// the later replaces the earlier, as a merge does, instead of tying with it on the ladder:
 /// whitespace collapsed; `(min-width: 40rem)` and `(max-width: 40rem)` in range syntax,
@@ -164,27 +178,51 @@ pub fn parse_condition_key(key: &str) -> Result<Vec<Condition>, ConditionError> 
 /// and the minified output writes every one; a range with its value first turned round
 /// (`(40rem <= width)`); one space around a range's operator and after a feature's colon; feature
 /// names in lower case. A prefixed feature (`-webkit-min-device-pixel-ratio`) has no range form and
-/// keeps its own; a two-sided range only gets its spacing.
+/// keeps its own; a two-sided range only gets its spacing. A function's argument (`style(--x:1)`,
+/// `scroll-state(stuck:top)`) and every group inside one is not a media or container feature: it only
+/// gets its spacing ([`argument_form`]), since `style(min-width: 10px)` asks for the `min-width`
+/// property, not a container's width.
 pub fn query_form(query: &str) -> String {
     let query = collapse_whitespace(query);
     let mut out = String::with_capacity(query.len());
+    // For each group open around the text read so far, whether it is a function's or inside one.
+    let mut arguments: Vec<bool> = Vec::new();
     let mut rest = query.as_str();
-    while let Some(open) = rest.find('(') {
-        out.push_str(&rest[..=open]);
-        rest = &rest[open + 1..];
-        let close = rest.find(')');
-        let nested = rest.find('(');
-        match close {
-            // A feature: a group with no group inside it.
-            Some(close) if nested.is_none_or(|nested| close < nested) => {
-                out.push_str(&feature_form(&rest[..close]));
-                rest = &rest[close..];
+    while let Some(at) = rest.find(['(', ')']) {
+        out.push_str(&rest[..at]);
+        let opens = rest.as_bytes()[at] == b'(';
+        rest = &rest[at + 1..];
+        if !opens {
+            arguments.pop();
+            out.push(')');
+            continue;
+        }
+        let argument = arguments.last() == Some(&true) || out.ends_with(is_name_character);
+        out.push('(');
+        match rest.find(['(', ')']) {
+            // A leaf: a group with no group inside it.
+            Some(close) if rest.as_bytes()[close] == b')' => {
+                let inside = &rest[..close];
+                out.push_str(&if argument { argument_form(inside) } else { feature_form(inside) });
+                out.push(')');
+                rest = &rest[close + 1..];
             }
-            _ => {}
+            _ => arguments.push(argument),
         }
     }
     out.push_str(rest);
     out
+}
+
+/// One group's inside, in a function's argument, in [`query_form`]'s form: a declaration or feature
+/// written `name:value` with one space after its colon, as `style(--x: 1)` and `scroll-state(stuck:
+/// top)` read the same either way; the name's case and anything else are kept as written, since a
+/// custom property's name is case-sensitive and a range (`style(--x > 1)`) is left alone.
+fn argument_form(argument: &str) -> String {
+    match declaration_parts(argument) {
+        Some((name, value)) => format!("{name}: {}", value.trim()),
+        None => argument.trim().to_owned(),
+    }
 }
 
 /// One `(feature)`'s inside in [`query_form`]'s form.
@@ -637,7 +675,7 @@ pub fn query_rank(query: &str) -> i64 {
     {
         return -query_rank(positive);
     }
-    let lower = query.to_ascii_lowercase();
+    let lower = without_arguments(&query.to_ascii_lowercase());
     let min = find_width(&lower, &["min-width:", "width>=", "width>"]);
     let max = find_width(&lower, &["max-width:", "width<=", "width<"]);
     match (min, max) {
@@ -645,6 +683,26 @@ pub fn query_rank(query: &str) -> i64 {
         (None, Some(px)) => -(px * 1000.0) as i64,
         (None, None) => 2 * WIDTH_BAND,
     }
+}
+
+/// `query` without its functions' arguments: a width named inside a function is not the container's
+/// or the viewport's, as `style(min-width: 10px)` asks for the `min-width` property whatever the
+/// container's size.
+fn without_arguments(query: &str) -> String {
+    let mut out = String::with_capacity(query.len());
+    // How many groups deep the text read is inside a function's argument.
+    let mut depth = 0usize;
+    let mut previous = ' ';
+    for character in query.chars() {
+        match character {
+            '(' if depth > 0 || is_name_character(previous) => depth += 1,
+            ')' if depth > 0 => depth -= 1,
+            _ if depth > 0 => {}
+            _ => out.push(character),
+        }
+        previous = character;
+    }
+    out
 }
 
 fn find_width(query: &str, needles: &[&str]) -> Option<f64> {

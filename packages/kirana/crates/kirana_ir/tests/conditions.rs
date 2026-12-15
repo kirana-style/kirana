@@ -76,6 +76,84 @@ fn one_query_spelt_two_ways_is_one_condition() {
     assert_eq!(query_form("not ((min-width: 1px) or (hover:none))"), "not ((width >= 1px) or (hover: none))");
 }
 
+/// A container's name is an identifier before the query (CSS Conditional Rules 5): a first word that
+/// opens a group or a function, or is a keyword the grammar reserves, is the query's.
+#[test]
+fn a_container_name_is_an_identifier() {
+    let container = |name: Option<&str>, query: &str| Condition::Container {
+        name: name.map(str::to_owned),
+        query: query.to_owned(),
+    };
+    for (key, name, query) in [
+        ("@container style(--x: 1)", None, "style(--x: 1)"),
+        ("@container scroll-state(stuck: top)", None, "scroll-state(stuck: top)"),
+        ("@container card style(--x: 1)", Some("card"), "style(--x: 1)"),
+        ("@container not style(--x: 1)", None, "not style(--x: 1)"),
+        ("@container NOT (width > 1px)", None, "NOT (width > 1px)"),
+        ("@container (width > 1px) and style(--x: 1)", None, "(width > 1px) and style(--x: 1)"),
+        ("@container -card (width > 1px)", Some("-card"), "(width > 1px)"),
+        ("@container --card (width > 1px)", Some("--card"), "(width > 1px)"),
+        ("@container _card2 (width > 1px)", Some("_card2"), "(width > 1px)"),
+        ("@container carte-é (width > 1px)", Some("carte-é"), "(width > 1px)"),
+        // Not an identifier, or a reserved keyword: invalid as a name, so read whole as the query.
+        ("@container 2col (width > 1px)", None, "2col (width > 1px)"),
+        ("@container -2col (width > 1px)", None, "-2col (width > 1px)"),
+        ("@container - (width > 1px)", None, "- (width > 1px)"),
+        ("@container c:d (width > 1px)", None, "c:d (width > 1px)"),
+        ("@container none (width > 1px)", None, "none (width > 1px)"),
+        ("@container And (width > 1px)", None, "And (width > 1px)"),
+        ("@container or (width > 1px)", None, "or (width > 1px)"),
+    ] {
+        assert_eq!(parse(key), [container(name, query)], "{key}");
+        // The text written is the text read, whichever part holds a word.
+        assert_eq!(parse(key)[0].canonical(), collapse_whitespace(key), "{key}");
+    }
+}
+
+/// A function's argument in a media or container query is no feature: its spacing is one form, and
+/// nothing else about it changes, so `style(min-width: 10px)` stays a query on that property.
+#[test]
+fn a_function_argument_only_gets_its_spacing() {
+    // Two spellings of one style query, named or not, are one condition.
+    assert_eq!(parse("@container style(--x: 1)"), parse("@container style(--x:1)"));
+    assert_eq!(parse("@container style( --x : 1 )"), parse("@container style(--x:1)"));
+    assert_eq!(parse("@container card style(--x: 1)"), parse("@container card style(--x:1)"));
+    assert_eq!(parse("@container scroll-state(stuck: top)"), parse("@container scroll-state(stuck:top)"));
+    for (written, form) in [
+        ("style(--x:1)", "style(--x: 1)"),
+        ("style(min-width:10px)", "style(min-width: 10px)"),
+        ("not style(MAX-WIDTH:10px)", "not style(MAX-WIDTH: 10px)"),
+        ("style((--x:1) and (min-width:2px))", "style((--x: 1) and (min-width: 2px))"),
+        ("style(not (--x:a:b))", "style(not (--x: a:b))"),
+        ("(min-width:1px) and style(--x:1)", "(width >= 1px) and style(--x: 1)"),
+        ("style( --x )", "style(--x)"),
+        ("style(--x>1)", "style(--x>1)"),
+        ("style(--x)) and (min-width:1px)", "style(--x)) and (width >= 1px)"),
+    ] {
+        assert_eq!(query_form(written), form, "{written}");
+    }
+    // A custom property's name is case-sensitive: `--X` and `--x` are two properties.
+    assert_ne!(parse("@container style(--X: 1)"), parse("@container style(--x: 1)"));
+}
+
+/// A width named inside a function is no width query: it ranks as the other features do.
+#[test]
+fn a_function_argument_is_no_width_query() {
+    for query in [
+        "style(min-width: 10px)",
+        "style(width >= 10px)",
+        "style((--x: 1) and (max-width: 10px))",
+        "scroll-state(stuck: top)",
+    ] {
+        assert_eq!(query_rank(query), 2_000_000_000, "{query}");
+    }
+    assert_eq!(query_rank("style(--x: 1) and (width >= 10px)"), 10_000);
+    assert_eq!(query_rank("(MIN-WIDTH: 10px) and style(--x: 1)"), 10_000);
+    let rank = |key: &str| compare_sets(&one(key), &one("@container (width >= 50px)"));
+    assert_eq!(rank("@container style(min-width:10px)"), Ordering::Greater);
+    assert_eq!(rank("@container style(min-width: 10px)"), Ordering::Greater);
+}
+
 #[test]
 fn parses_compound_selectors() {
     assert_eq!(

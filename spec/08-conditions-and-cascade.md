@@ -31,6 +31,15 @@ A media or container query is first written in one form (D-133): `(min-width: 40
 `(width >= 40rem)`, `(max-width: 48rem)` as `(width <= 48rem)`, `(40rem <= width)` turned round to
 `(width >= 40rem)`, with one space around an operator and after a feature's colon. Two spellings of one
 breakpoint are then one condition, and a later entry replaces an earlier one (KRN-CAS-004).
+A `@container` key is read as CSS Conditional Rules 5 writes the rule, an optional container name and
+then the query: its first word names the container when it is an identifier other than `none`, `and`,
+`not` and `or`, in any case (`"@container card (width >= 28rem)"`). A first word that opens a group or a
+function belongs to the query, so `"@container style(--x: 1)"` and `"@container scroll-state(stuck: top)"`
+name no container, whatever the function. A function's argument is no media or container feature: it
+gets one space after a declaration's colon and nothing else, keeping its case (a custom property's name
+is case-sensitive) and its range syntax, so `style(--x:1)` and `style(--x: 1)` are one condition and
+`style(min-width: 10px)` stays a query on the `min-width` property, ranked with the features other than
+width (step 4), not as a width query.
 
 **Specificity rule:** every compiled selector is exactly one class plus conditions wrapped in `:where()`,
 so all atoms have specificity (0,1,0). Precedence is decided only by the ladder below, never by
