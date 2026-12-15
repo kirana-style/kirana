@@ -5341,7 +5341,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Structure and navigation",
-    "text": "The outline lists a file's styles, recipes, tokens and relations. With the cursor on a key, every element in the file that receives it is highlighted, and on an element, the keys it receives. Go to definition on a token opens its entry in ; on a relation read ( ) it goes to where the anchor is applied. On an element's , or a name in a server template, it goes to the handles the element merges, the links the card's header holds; on one handle's name, to that handle; on a key, to where its value comes from. Find references lists a token's or relation's uses, and workspace symbols search every token and relation in the project."
+    "text": "The outline lists a file's styles, recipes, tokens and relations. With the cursor on a key, every element in the file that receives it is highlighted, and on an element, the keys it receives. Go to definition on a token opens its entry in ; on a relation read ( , ) it goes to where the anchor is applied. On an element's , or a name in a server template, it goes to the handles the element merges, the links the card's header holds; on one handle's name, to that handle; on a key, to where its value comes from. Find references lists a token's or relation's uses, and workspace symbols search every token and relation in the project."
   },
   {
     "id": "/docs/tooling/editor#vue-svelte-and-astro",

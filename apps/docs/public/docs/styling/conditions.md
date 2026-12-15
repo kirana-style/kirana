@@ -24,15 +24,15 @@ the compiler can tell you when two of those values could both apply.
 
 ## What a key may be
 
-| Key                     | Example                                                                       |
-| ----------------------- | ----------------------------------------------------------------------------- |
-| A pseudo-class          | `":hover"`, `":focus-visible"`, `":disabled"`, `":nth-child(2)"`              |
-| An attribute selector   | `'[data-state="open"]'`, `"[aria-expanded]"`                                  |
-| A compound of both      | `'[aria-haspopup]:active'`                                                    |
-| An at-rule, as a string | `"@media (min-width: 40rem)"`, `"@supports (height: 100dvh)"`                 |
-| A condition value       | `[breakpoint.md]`, `[container("(width >= 20rem)")]`, `[media("print")]`      |
-| A relation read         | `[group.within('[data-disabled]')]`; see [relations](/docs/styling/relations) |
-| A component state       | `[Switch.Root.checked]`; see [component states](/docs/styling/states)         |
+| Key                     | Example                                                                                                               |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| A pseudo-class          | `":hover"`, `":focus-visible"`, `":disabled"`, `":nth-child(2)"`                                                      |
+| An attribute selector   | `'[data-state="open"]'`, `"[aria-expanded]"`                                                                          |
+| A compound of both      | `'[aria-haspopup]:active'`                                                                                            |
+| An at-rule, as a string | `"@media (min-width: 40rem)"`, `"@supports (height: 100dvh)"`                                                         |
+| A condition value       | `[breakpoint.md]`, `[container("(width >= 20rem)")]`, `[media("print")]`                                              |
+| A relation read         | `[group.within('[data-disabled]')]`, `[tone.nearest('[data-tone="dark"]')]`; see [relations](/docs/styling/relations) |
+| A component state       | `[Switch.Root.checked]`; see [component states](/docs/styling/states)                                                 |
 
 Condition values come from `media()`, `container()` and `supports()`, and from
 presets:

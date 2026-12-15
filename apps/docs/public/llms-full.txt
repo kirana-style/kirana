@@ -1215,15 +1215,15 @@ the compiler can tell you when two of those values could both apply.
 
 ## What a key may be
 
-| Key                     | Example                                                                       |
-| ----------------------- | ----------------------------------------------------------------------------- |
-| A pseudo-class          | `":hover"`, `":focus-visible"`, `":disabled"`, `":nth-child(2)"`              |
-| An attribute selector   | `'[data-state="open"]'`, `"[aria-expanded]"`                                  |
-| A compound of both      | `'[aria-haspopup]:active'`                                                    |
-| An at-rule, as a string | `"@media (min-width: 40rem)"`, `"@supports (height: 100dvh)"`                 |
-| A condition value       | `[breakpoint.md]`, `[container("(width >= 20rem)")]`, `[media("print")]`      |
-| A relation read         | `[group.within('[data-disabled]')]`; see [relations](/docs/styling/relations) |
-| A component state       | `[Switch.Root.checked]`; see [component states](/docs/styling/states)         |
+| Key                     | Example                                                                                                               |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| A pseudo-class          | `":hover"`, `":focus-visible"`, `":disabled"`, `":nth-child(2)"`                                                      |
+| An attribute selector   | `'[data-state="open"]'`, `"[aria-expanded]"`                                                                          |
+| A compound of both      | `'[aria-haspopup]:active'`                                                                                            |
+| An at-rule, as a string | `"@media (min-width: 40rem)"`, `"@supports (height: 100dvh)"`                                                         |
+| A condition value       | `[breakpoint.md]`, `[container("(width >= 20rem)")]`, `[media("print")]`                                              |
+| A relation read         | `[group.within('[data-disabled]')]`, `[tone.nearest('[data-tone="dark"]')]`; see [relations](/docs/styling/relations) |
+| A component state       | `[Switch.Root.checked]`; see [component states](/docs/styling/states)                                                 |
 
 Condition values come from `media()`, `container()` and `supports()`, and from
 presets:
@@ -12325,8 +12325,8 @@ Code actions also offer:
 The outline lists a file's styles, recipes, tokens and relations. With the cursor
 on a key, every element in the file that receives it is highlighted, and on an
 element, the keys it receives. Go to definition on a token opens its entry in
-`defineTokens`; on a relation read (`card.within(…)`) it goes to where the anchor
-is applied. On an element's `sx`, or a name in a server template, it goes to the
+`defineTokens`; on a relation read (`card.within(…)`, `card.nearest(…)`) it goes
+to where the anchor is applied. On an element's `sx`, or a name in a server template, it goes to the
 handles the element merges, the links the card's header holds; on one handle's
 name, to that handle; on a key, to where its value comes from. Find references
 lists a token's or relation's uses, and workspace symbols search every token and
