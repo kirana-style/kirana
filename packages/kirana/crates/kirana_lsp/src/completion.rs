@@ -263,7 +263,7 @@ fn flatten(value: &IrValue, prefix: &str, out: &mut Vec<(String, String)>) {
         }
         IrValue::Token(token) => out.push((prefix.to_owned(), token.css.clone())),
         IrValue::Str(text) => out.push((prefix.to_owned(), text.to_string())),
-        IrValue::Number(number) => out.push((prefix.to_owned(), kirana_ir::number_to_string(*number))),
+        IrValue::Number(number) => out.push((prefix.to_owned(), kirana_ir::number_to_css(*number))),
         _ => {}
     }
 }

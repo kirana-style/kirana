@@ -150,14 +150,15 @@ Rules:
 
 ## Value normalization
 
-**KRN-CAS-009** — Before atom identity is computed, values MUST be normalized: whitespace collapsed outside
-quoted strings, numbers written as JavaScript prints them, and token references replaced by their
-representation ([07](./07-tokens-themes-presets.md#inlined-or-variable)). A longhand keeps the author's
-text otherwise; a value produced by splitting a shorthand is printed by the typed parser (`transparent`
-may print as `#0000`), and a component the shorthand does not carry is reset with `initial`, as the
-shorthand itself resets it. Colours are never converted between colour functions or spaces, and `calc()`
-is never simplified (the minified output may still write a constant `calc()` as the number it equals,
-D-044; identity is computed first). Equal normalized atoms are one rule project-wide.
+**KRN-CAS-009** — Before atom identity is computed, values MUST be normalized: whitespace collapsed
+outside quoted strings, a bare number written in full with the fewest digits that read back as it (never
+with an exponent, which `<integer>` refuses: `1e21` is `1000000000000000000000`), and token references
+replaced by their representation ([07](./07-tokens-themes-presets.md#inlined-or-variable)). A longhand
+keeps the author's text otherwise; a value produced by splitting a shorthand is printed by the typed
+parser (`transparent` may print as `#0000`), and a component the shorthand does not carry is reset with
+`initial`, as the shorthand itself resets it. Colours are never converted between colour functions or
+spaces, and `calc()` is never simplified (the minified output may still write a constant `calc()` as the
+number it equals, D-044; identity is computed first). Equal normalized atoms are one rule project-wide.
 
 Values are checked for structure — empty values, unbalanced brackets, a `;` outside brackets (`if()`
 separates its branches with one), unterminated strings and `!important` are `invalid-value`. So is a

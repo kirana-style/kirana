@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use kirana_evaluator::ops::{binary, logical_pick_left, property, to_string, unary};
+use kirana_evaluator::ops::{binary, css_text, logical_pick_left, property, to_string, unary};
 use kirana_ir::{BinaryOp, Descriptor, Expr, Key, LogicalOp, TokenRef, UnaryOp, Value};
 
 fn num(value: f64) -> Value {
@@ -53,6 +53,16 @@ fn tokens_compare_as_their_text() {
     assert_eq!(binary(BinaryOp::Eq, &space, &Value::str("2rem")), Some(Value::Bool(true)));
     assert_eq!(binary(BinaryOp::Eq, &ring, &Value::Object(Arc::default())), None);
     assert_eq!(unary(UnaryOp::TypeOf, &ring), Some(Value::str("string")));
+}
+
+/// A number written as a value of its own is CSS, in plain decimals; anything else is its text.
+#[test]
+fn css_text_writes_numbers_in_full() {
+    assert_eq!(css_text(&num(1e21)).as_deref(), Some("1000000000000000000000"));
+    assert_eq!(css_text(&num(1e-7)).as_deref(), Some("0.0000001"));
+    assert_eq!(css_text(&token("2rem", "space.8")).as_deref(), Some("2rem"));
+    assert_eq!(css_text(&Value::str("1e+21")).as_deref(), Some("1e+21"));
+    assert_eq!(css_text(&Value::Handle(Arc::default())), None);
 }
 
 /// `in` asks a static object or array for one of its own keys.

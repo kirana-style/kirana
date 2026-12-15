@@ -273,7 +273,7 @@ fn with_unit(name: &str, value: &Expression<'_>) -> Option<String> {
         return None;
     }
     let unit = if DURATIONS.contains(&name) { "ms" } else { "px" };
-    Some(format!("\"{}{unit}\"", kirana_ir::number_to_string(number)))
+    Some(format!("\"{}{unit}\"", kirana_ir::number_to_css(number)))
 }
 
 /// One property's value in a style rebuilt when its condition blocks move into its properties: its

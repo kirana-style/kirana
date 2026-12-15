@@ -1,0 +1,40 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.atoms {
+  .k11_8tR3 {
+    inset-inline: 1e-7px;
+  }
+  .k50_D9ur {
+    color: red;
+  }
+  .k62_GLV2 {
+    flex-grow: 0.0000001;
+  }
+  .k6a_UaMA {
+    font-family: f1.5e+21;
+  }
+  .k6a_pS6X {
+    font-family: f1e+21;
+  }
+  .k6a_zpTx {
+    font-family: f1e-7;
+  }
+  .k7i_AUU5 {
+    line-height: 1e+21;
+  }
+  .k88_GLV2 {
+    opacity: 0.0000001;
+  }
+  .k89_IjOK {
+    order: 1000000000000000000000;
+  }
+  .k8c_mjaJ {
+    outline-color: navy;
+  }
+  .kaG_UHSr {
+    width: 1e+21px;
+  }
+  .kaP_IjOK {
+    z-index: 1000000000000000000000;
+  }
+}

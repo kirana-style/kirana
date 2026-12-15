@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use kirana_ir::{BinaryOp, Key, LogicalOp, UnaryOp, Value, number_to_string};
+use kirana_ir::{BinaryOp, Key, LogicalOp, UnaryOp, Value, number_to_css, number_to_js_string};
 
 /// `ToString` for static primitives and CSS-bearing Kirana values; `None` for anything else.
 pub fn to_string(value: &Value) -> Option<String> {
@@ -10,7 +10,7 @@ pub fn to_string(value: &Value) -> Option<String> {
         Value::Undefined => "undefined".to_owned(),
         Value::Null => "null".to_owned(),
         Value::Bool(value) => value.to_string(),
-        Value::Number(number) => number_to_string(*number),
+        Value::Number(number) => number_to_js_string(*number),
         Value::Str(text) => text.to_string(),
         Value::Token(token) => token.css.clone(),
         Value::Keyframes(frames) => frames.name.clone(),
@@ -18,6 +18,17 @@ pub fn to_string(value: &Value) -> Option<String> {
         Value::CounterStyle(style) => style.name.clone(),
         _ => return None,
     })
+}
+
+/// The CSS text a CSS-bearing value writes where it stands alone, as a token's, a theme's, the last
+/// of `fallback()` or a `@counter-style` descriptor's: a number in plain decimals
+/// ([`number_to_css`]), as a style's bare number is, and anything else as [`to_string`] makes it. A
+/// number that reaches CSS through a template literal or `+` is text by then, as JavaScript wrote it.
+pub fn css_text(value: &Value) -> Option<String> {
+    match value {
+        Value::Number(number) => Some(number_to_css(*number)),
+        _ => to_string(value),
+    }
 }
 
 /// The value an object's entries hold under `key`, read as the compiled code reads it: a token key is its CSS

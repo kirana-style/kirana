@@ -7,7 +7,7 @@ use kirana_diagnostics::{Code, Diagnostic, Span};
 use kirana_frontend::Parsed;
 use kirana_ir::{
     Api, BinaryOp, Builtin, Descriptor, Dynamic, Expr, ExprKey, Key, LogicalOp, Method, Slot, UnaryOp, Value, Written,
-    WrittenEntry, WrittenValue, number_to_string,
+    WrittenEntry, WrittenValue, number_to_js_string,
 };
 use kirana_shared::FxHashMap;
 use oxc_ast::AstKind;
@@ -812,7 +812,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                                     None => return Value::unknown(LONE_SURROGATE),
                                 },
                                 PropertyKey::StaticNumericLiteral(literal) => {
-                                    Key::Str(Arc::from(number_to_string(literal.value)))
+                                    Key::Str(Arc::from(number_to_js_string(literal.value)))
                                 }
                                 key if key.is_computed() => match self.eval(key.to_expression()) {
                                     // A key whose own problem was reported, as a refused `select` target is,
@@ -2159,7 +2159,7 @@ fn property_span(property: &oxc_ast::ast::ObjectProperty<'_>, value: &Value) -> 
 pub(crate) fn to_key(value: &Value) -> Option<Key> {
     Some(match value {
         Value::Str(text) => Key::Str(text.clone()),
-        Value::Number(number) => Key::Str(Arc::from(number_to_string(*number))),
+        Value::Number(number) => Key::Str(Arc::from(number_to_js_string(*number))),
         Value::Conditions(conditions) => Key::Conditions(conditions.clone()),
         Value::Select(target) => Key::Select(target.clone()),
         Value::Token(token) => Key::Token(token.clone()),

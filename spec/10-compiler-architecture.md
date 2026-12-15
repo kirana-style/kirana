@@ -141,6 +141,16 @@ the same way, written or read: `shared[ctx.highlight]` and `ctx.highlight in sha
 `select` target written as a key is found by the same condition or target; read by one the object
 lacks, it is a runtime value.
 
+A number becomes text by ECMAScript's `Number::toString`: the fewest digits that read back as it,
+with an exponent when its magnitude is 1e21 or more or under 1e-6 (`1e+21`, `1.5e-7`), and `-0` as
+`0`. A template literal, `+` with a string, a key written or read and a descriptor's body convert so,
+as the same code does at run time, and a number that reaches CSS through that text keeps its
+exponent: `` `${1e21}px` `` is `1e+21px`, which a length takes, while `` zIndex: `${1e21}` `` is
+`invalid-value`, since `<integer>` takes no exponent. A number written as a value of its own (a
+style's, a token's, a theme's, the last of `fallback()`, a `@counter-style` descriptor's) is CSS,
+written in full ([08](./08-conditions-and-cascade.md#value-normalization)): `zIndex: 1e21` is
+`1000000000000000000000`.
+
 Inside a descriptor, the global `Object`'s `entries`, `keys`, `values` and `fromEntries` run on folded
 values, and `array.map(callback)` runs a callback written in place as an arrow or function expression
 with an expression or single `return` body, whose parameters are the item (a name, or an array pattern

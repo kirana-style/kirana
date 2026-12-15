@@ -382,7 +382,7 @@ impl Converter<'_> {
         }
         let name = camel(property);
         if is_number(&value) && accepts_number(&kebab) {
-            return Ok((name, kirana_ir::number_to_string(value.parse().unwrap_or_default())));
+            return Ok((name, kirana_ir::number_to_css(value.parse().unwrap_or_default())));
         }
         if kebab == "animation" || kebab == "animation-name" {
             // A keyframes name is the module's own (CSS Modules scope it), now a constant.
