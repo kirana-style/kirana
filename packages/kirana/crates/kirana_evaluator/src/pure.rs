@@ -141,7 +141,9 @@ impl<'a> Evaluator<'_, 'a, '_> {
             // bundler takes it, once its callee and arguments do not act either. Kirana's own calls
             // (`defineTokens`, `css`, a recipe or relation method) are compiled. With `applied`, so is
             // a call of a project function the evaluator applied to a value known at build time: it
-            // lowers only a single `return` of reads, literals and such calls, which acts on nothing.
+            // lowers only a single `return` of reads, literals and such calls, which acts on nothing;
+            // and a call of the global `String`, which converts as a template literal does and acts
+            // no more than one. What lets a module go unloaded stays the syntax alone (D-118).
             Expression::CallExpression(call) => {
                 let compiled = if call.pure {
                     self.pure(&call.callee, applied)
@@ -149,7 +151,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                     match self.quietly(|| self.eval(&call.callee)) {
                         Value::Api(_) | Value::Method(_) | Value::Recipe(_) => true,
                         Value::Function(_) => applied && self.quietly(|| self.eval(expression)).is_static(),
-                        _ => false,
+                        _ => applied && self.global_function(&call.callee).is_some(),
                     }
                 };
                 compiled && self.pure_arguments(&call.arguments, applied)

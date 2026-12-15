@@ -9,23 +9,23 @@ const KEY = "text"
 // `code` is known only at runtime, so it is bridged; every other member is a class.
 const styles = {
   text: css({ color: "red" }),
-  code: css({ lineHeight: String(ROW) }),
-  card: { title: css({ fontWeight: 600 }), width: css({ inlineSize: String(ROW) }) },
+  code: css({ lineHeight: String(Date.now()) }),
+  card: { title: css({ fontWeight: 600 }), width: css({ inlineSize: String(Date.now()) }) },
 }
-const list = [css({ margin: 0 }), css({ padding: String(ROW) })]
+const list = [css({ margin: 0 }), css({ padding: String(Date.now()) })]
 const plain = { text: css({ color: "blue" }) }
-const runtime = css({ blockSize: String(ROW) })
-const palette = { red: "crimson", later: String(ROW) }
+const runtime = css({ blockSize: String(Date.now()) })
+const palette = { red: "crimson", later: String(Date.now()) }
 
 // A static object spread into one with a runtime member: what it brought is still known.
-const extended = { ...plain, extra: css({ inlineSize: String(ROW) }) }
+const extended = { ...plain, extra: css({ inlineSize: String(Date.now()) }) }
 // An object that is not static as a whole, spread: a member known at runtime has no expression
 // here to stand for it, so the new object is read at runtime.
 const respread = { ...styles, more: css({ color: "green" }) }
 
 const kit = {
   button: recipe({ base: { display: "inline-flex" }, variants: { tone: { loud: { fontWeight: 700 } } } }),
-  code: css({ letterSpacing: String(ROW) }),
+  code: css({ letterSpacing: String(Date.now()) }),
 }
 
 const { text, code } = styles
@@ -33,10 +33,10 @@ const pick = (loud: boolean) => (loud ? styles.text : plain.text)
 
 // Held to the test a static object is: a `let` never assigned again is read, one that is, or a
 // function's result, is not.
-let settled = { text: css({ color: "navy" }), code: css({ lineHeight: String(ROW) }) }
-let reassigned = { text: css({ color: "olive" }), code: css({ lineHeight: String(ROW) }) }
-reassigned = { text: css({ color: "lime" }), code: css({ lineHeight: String(ROW) }) }
-const made = () => ({ text: css({ color: "plum" }), code: css({ lineHeight: String(ROW) }) })
+let settled = { text: css({ color: "navy" }), code: css({ lineHeight: String(Date.now()) }) }
+let reassigned = { text: css({ color: "olive" }), code: css({ lineHeight: String(Date.now()) }) }
+reassigned = { text: css({ color: "lime" }), code: css({ lineHeight: String(Date.now()) }) }
+const made = () => ({ text: css({ color: "plum" }), code: css({ lineHeight: String(Date.now()) }) })
 
 export function Card({ tone }: { tone: string }) {
   return (

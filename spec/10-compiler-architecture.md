@@ -150,6 +150,14 @@ callback passed by name, a default, a third parameter, a value that is not an ob
 leaves the call a runtime value. Outside a descriptor these globals are not folded: `Object.fromEntries()`
 there still builds a plain object at runtime, which `not-evaluable` reports.
 
+A call of the global `String`, in a descriptor or not, folds to what a template literal makes of its
+first argument, by the one conversion both use: `String(ROW)` is `` `${ROW}` ``, and `String()` is
+the empty string. JavaScript ignores the arguments after the first; the call folds once each of them
+folds too and only builds its value, so dropping the call drops nothing it does. A `String` the
+module declares, takes as a parameter or imports is the author's own function. An argument that is
+spread, that does not fold, or that the conversion does not take (a handle, an array, an object),
+`new String(…)`, and the members of `String` leave the call a runtime value.
+
 A function whose every `return` is an object literal builds a plain object whatever it is given. When
 the evaluator cannot fold a call of it, the call is not taken for a handle: `not-evaluable` reports it
 where a handle is expected (D-095), saying where folding stopped: a body of more than one
@@ -419,7 +427,8 @@ every other module it MUST return "unchanged" so the host keeps the original byt
    a `select` target, a condition, a relation or fixed tokens written as a literal add nothing), and
    whose every binding is read only inside code it folded away or inside another declaration it
    removes, when each initializer only builds its value: the syntax a module that can go unloaded
-   may declare, or a call of a project function it applied at build time (D-118). A read of such a
+   may declare, a call of a project function it applied at build time, or a call of the global
+   `String`, which acts no more than a template literal (D-118). A read of such a
    declaration no longer keeps an import; a component's script block keeps every declaration;
 4. applies all edits in one pass with span-based string editing (`string_wizard`, from the Rolldown
    ecosystem) and emits a source map (`oxc_sourcemap`) whose `sources` entry is the module id the host

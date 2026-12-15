@@ -1,0 +1,34 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.atoms {
+  .k0_zgUg {
+    padding: 4px;
+  }
+  .k4e_BjPW {
+    block-size: var(--k4e);
+  }
+  .k76_4aEo {
+    inline-size: 1.8rem;
+  }
+  .k76_7YFQ {
+    inline-size: var(--k76);
+  }
+  .k5o_Fwx3 {
+    content: "";
+  }
+  .k7i_aXik {
+    line-height: 1.5;
+  }
+  .k7i_8N0Z {
+    line-height: 1.8;
+  }
+  .k7i_rR2i {
+    line-height: 3.6;
+  }
+  .k7i_mirG {
+    line-height: var(--k7i);
+  }
+  .k88_ufrO {
+    opacity: 0.5;
+  }
+}
