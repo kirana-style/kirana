@@ -5,7 +5,7 @@
  * where `css()` calls and their imports are as written. The stylesheet and its hot updates work as
  * they do in every Vite app.
  *
- *   plugins: [analog(), kiranaAngular()]
+ *   plugins: [analog(), angular(), nitro(), kiranaAngular()]
  */
 import kirana from "@kirana-style/vite"
 import type { KiranaViteOptions } from "@kirana-style/vite"

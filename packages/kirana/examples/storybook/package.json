@@ -27,12 +27,12 @@
   },
   "devDependencies": {
     "@kirana-style/vite": "0.1.0",
-    "@storybook/react-vite": "^10.6.3",
+    "@storybook/react-vite": "^11.0.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
-    "storybook": "^10.6.3",
-    "typescript": "^7.0.2",
+    "storybook": "^11.0.6",
+    "typescript": "^6.0.3",
     "vite": "^8.3.4"
   }
 }

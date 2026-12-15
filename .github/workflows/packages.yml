@@ -456,7 +456,7 @@ jobs:
 
       - name: Install Meteor
         if: matrix.meteor
-        run: npx -y meteor@3.5.2 && echo "$HOME/.meteor" >> "$GITHUB_PATH"
+        run: npx -y meteor@3.6.3 && echo "$HOME/.meteor" >> "$GITHUB_PATH"
 
       - name: Build, then develop, each example
         env:
