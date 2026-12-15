@@ -1,5 +1,5 @@
 # Electrobun
-Source: https://site.kirana-style.workers.dev/docs/frameworks/electrobun
+Source: https://kirana.style/docs/frameworks/electrobun
 
 # Electrobun
 

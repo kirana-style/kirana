@@ -28,19 +28,18 @@ import { More } from "@/components/page-section"
 import { Accent, Page, PageHero, PageSection } from "@/components/site/page"
 import { CHANGELOG } from "@/data/changelog"
 import { RELEASES } from "@/data/releases"
+import { pageHead } from "@/lib/page-head"
 
 export const Route = createFileRoute("/changelog")({
   component: ChangelogPage,
-  head: () => ({
-    meta: [
-      { title: "Changelog · Kirana" },
-      {
-        name: "description",
-        content:
-          "Every published version of Kirana and what changed in it, read from the repository's changelog.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "Changelog · Kirana",
+      description:
+        "Every published version of Kirana and what changed in it, read from the repository's changelog.",
+      path: "/changelog",
+      card: "changelog",
+    }),
 })
 
 const label = {

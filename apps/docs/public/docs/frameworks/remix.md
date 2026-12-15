@@ -1,5 +1,5 @@
 # Remix
-Source: https://site.kirana-style.workers.dev/docs/frameworks/remix
+Source: https://kirana.style/docs/frameworks/remix
 
 # Remix
 

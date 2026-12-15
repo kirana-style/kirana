@@ -1,5 +1,5 @@
 # VitePress
-Source: https://site.kirana-style.workers.dev/docs/frameworks/vitepress
+Source: https://kirana.style/docs/frameworks/vitepress
 
 # VitePress
 

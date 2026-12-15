@@ -42,6 +42,10 @@
  *                 `play.`/`ui.kirana.style`), or this site's `cloudflare.config.ts` serving its
  *                 domain while `SITES.docs.live` still sends links to the Worker
  *   peers         a package's peer range that admits no version of what an example installs with it
+ *   share cards   a page or a post whose card is not in `public/share`, or a picture there that
+ *                 neither has
+ *   headers       a header `public/_headers` gives every path and the Worker's own answers do not
+ *                 (`src/lib/response-headers.ts`), or the other way round
  *   cache         a file in `public/assets`, which `public/_headers` would cache for a year under a
  *                 name that does not change with its content
  *
@@ -64,6 +68,9 @@ import { PACKAGES } from "../src/generated/packages.gen.ts"
 import { COUNTS, LISTS, PUBLISHED } from "../src/data/facts.ts"
 import { LINT_RULES } from "../src/data/tooling.ts"
 import { SITES } from "../src/data/links.ts"
+import { SHARE_CARDS } from "../src/data/share-cards.ts"
+import { POSTS } from "../src/generated/content.gen.ts"
+import { RESPONSE_HEADERS } from "../src/lib/response-headers.ts"
 import { NOTED, NOTES } from "../src/data/benchmarks.ts"
 import { SCENES } from "../src/brand/scenes.ts"
 import type { SceneId } from "../src/brand/scenes.ts"
@@ -1242,6 +1249,42 @@ if (existsSync(join(app, "public/assets")))
     "apps/docs/public/_headers",
     1,
     "public/assets holds files the year-long cache of /assets/* would cover under a name that never changes: import them from src, or keep them in another folder of public"
+  )
+
+// The card a link to a page shows is drawn by hand (`scripts/share-cards.ts`), so a new post or page
+// is shared with a picture that is not there until it is run.
+const SHARE = join(app, "public/share")
+const drawn = new Set(
+  (await files(SHARE, /\.jpg$/)).map((path) =>
+    relative(SHARE, path).replace(/\.jpg$/, "")
+  )
+)
+const shared = new Set([
+  ...Object.keys(SHARE_CARDS),
+  ...POSTS.map((post) => post.href.slice(1)),
+])
+for (const name of new Set([...shared, ...drawn])) {
+  if (shared.has(name) && drawn.has(name)) continue
+  report(
+    `apps/docs/public/share/${name}.jpg`,
+    1,
+    shared.has(name)
+      ? `no card: run bun scripts/share-cards.ts ${name} in apps/docs`
+      : "a card no page or post has"
+  )
+}
+
+// A static file's headers come from `_headers`, the Worker's own answers' from its middleware.
+const headers = await readFile(join(app, "public/_headers"), "utf8")
+const everywhere = /^\/\*\n((?: {2}.+\n)+)/m.exec(headers)?.[1] ?? ""
+const answered = Object.entries(RESPONSE_HEADERS)
+  .map(([name, value]) => `  ${name}: ${value}\n`)
+  .join("")
+if (everywhere !== answered)
+  report(
+    "apps/docs/public/_headers",
+    lineOf(headers, headers.indexOf("\n/*\n") + 1),
+    "the headers of every path differ from RESPONSE_HEADERS in src/lib/response-headers.ts"
   )
 
 /**

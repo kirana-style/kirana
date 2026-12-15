@@ -1,5 +1,5 @@
 # Electron
-Source: https://site.kirana-style.workers.dev/docs/frameworks/electron
+Source: https://kirana.style/docs/frameworks/electron
 
 # Electron
 

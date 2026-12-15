@@ -1,5 +1,5 @@
 # Migrating from CSS Modules
-Source: https://site.kirana-style.workers.dev/docs/migration/from-css-modules
+Source: https://kirana.style/docs/migration/from-css-modules
 
 # Migrating from CSS Modules
 

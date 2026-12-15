@@ -29,6 +29,7 @@ import { ChapterLabel, chapter } from "@/components/site/chapter"
 import { Rail } from "@/components/site/patterns"
 import { SITE_URL } from "@/data/links"
 import { POSTS } from "@/generated/content.gen"
+import { postHead } from "@/lib/page-head"
 
 const documents = import.meta.glob<{ default: MarkdownDocument }>(
   "../generated/pages/blog/*.json"
@@ -41,18 +42,7 @@ export const Route = createFileRoute("/blog/$slug")({
     if (!meta || !load) throw notFound()
     return { meta, document: (await load()).default }
   },
-  head: ({ loaderData }) =>
-    loaderData
-      ? {
-          meta: [
-            { title: `${loaderData.meta.title} · Kirana` },
-            { name: "description", content: loaderData.meta.summary },
-            ...(loaderData.meta.cover
-              ? [{ property: "og:image", content: loaderData.meta.cover }]
-              : []),
-          ],
-        }
-      : {},
+  head: ({ loaderData }) => (loaderData ? postHead(loaderData.meta) : {}),
   component: Post,
 })
 

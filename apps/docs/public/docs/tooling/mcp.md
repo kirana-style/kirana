@@ -1,5 +1,5 @@
 # Registries for AI assistants
-Source: https://site.kirana-style.workers.dev/docs/tooling/mcp
+Source: https://kirana.style/docs/tooling/mcp
 
 # Registries for AI assistants
 

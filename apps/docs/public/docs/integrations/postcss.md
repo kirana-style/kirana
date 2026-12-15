@@ -1,5 +1,5 @@
 # PostCSS
-Source: https://site.kirana-style.workers.dev/docs/integrations/postcss
+Source: https://kirana.style/docs/integrations/postcss
 
 # PostCSS
 

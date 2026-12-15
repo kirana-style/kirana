@@ -1,5 +1,5 @@
 # Vite
-Source: https://site.kirana-style.workers.dev/docs/integrations/vite
+Source: https://kirana.style/docs/integrations/vite
 
 # Vite
 

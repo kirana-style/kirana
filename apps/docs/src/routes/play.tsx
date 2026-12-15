@@ -30,13 +30,21 @@ import {
 import { Page, PageHero, PageSection } from "@/components/site/page"
 import { PLAYGROUND } from "@/data/links"
 import { engine, examples } from "@/lib/compile"
+import { pageHead } from "@/lib/page-head"
 
 export const Route = createFileRoute("/play")({
   validateSearch: (search: Record<string, unknown>) => ({
     example: typeof search.example === "string" ? search.example : undefined,
   }),
   component: Play,
-  head: () => ({ meta: [{ title: "Playground · Kirana" }] }),
+  head: () =>
+    pageHead({
+      title: "Playground · Kirana",
+      description:
+        "Pick an example: its source, the CSS Kirana's compiler wrote for it, and the classes it defines, all from the build of this site.",
+      path: "/play",
+      card: "play",
+    }),
 })
 
 const UI_FONT =

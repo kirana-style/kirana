@@ -17,19 +17,18 @@ import { NextStep } from "@/components/site/accents"
 import { Card, CardGrid, Steps } from "@/components/site/cards"
 import { Accent, Page, PageHero, PageSection } from "@/components/site/page"
 import { GOALS } from "@/components/sponsors/data"
+import { pageHead } from "@/lib/page-head"
 
 export const Route = createFileRoute("/open-source")({
   component: OpenSourcePage,
-  head: () => ({
-    meta: [
-      { title: "Open source · Kirana" },
-      {
-        name: "description",
-        content:
-          "Why Kirana is MIT licensed, where sponsorship goes, and how to take part.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "Open source · Kirana",
+      description:
+        "Why Kirana is MIT licensed, where sponsorship goes, and how to take part.",
+      path: "/open-source",
+      card: "project",
+    }),
 })
 
 /** The principles the project is funded by. */

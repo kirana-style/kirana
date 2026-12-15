@@ -45,19 +45,18 @@ import { CLAIMS } from "@/data/benchmarks"
 import { GROUPED, ROWS, TOOLS } from "@/data/compare"
 import type { Cell, Row, Tool } from "@/data/compare"
 import { SVGL } from "@/generated/svgl-icons.gen"
+import { pageHead } from "@/lib/page-head"
 
 export const Route = createFileRoute("/compare")({
   component: ComparePage,
-  head: () => ({
-    meta: [
-      { title: "Compare · Kirana" },
-      {
-        name: "description",
-        content:
-          "Kirana next to runtime CSS-in-JS, StyleX, Panda CSS and Tailwind, on plain questions, every cell taken from the tool's own documentation.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "Compare · Kirana",
+      description:
+        "Kirana next to runtime CSS-in-JS, StyleX, Panda CSS and Tailwind, on plain questions, every cell taken from the tool's own documentation.",
+      path: "/compare",
+      card: "compare",
+    }),
 })
 
 /** The table's width: the question, then a column per tool on a wide screen. */

@@ -23,6 +23,7 @@ import { schemeMarker } from "@workspace/docs-ui/scheme.ts"
 
 import { SiteDocsProvider } from "@/components/docs-config"
 import { NotFound } from "@/components/not-found"
+import { shareMeta } from "@/lib/page-head"
 import {
   THEME_COOKIE,
   ThemeColorMeta,
@@ -59,12 +60,9 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      ...shareMeta,
+      // For an address nothing lives at; every page gives its own.
       { title: "Kirana: styling, compiled" },
-      {
-        name: "description",
-        content:
-          "CSS-in-JS with a Rust engine of its own. Write typed style objects, read every element's CSS on its line in your editor, and ship one small, atomic stylesheet.",
-      },
     ],
     links: [
       // First, so its `@layer reset, base, kirana` statement fixes the layer

@@ -1,5 +1,5 @@
 # Layers and global CSS
-Source: https://site.kirana-style.workers.dev/docs/config/layers
+Source: https://kirana.style/docs/config/layers
 
 # Layers and global CSS
 

@@ -1,5 +1,5 @@
 # Desktop and mobile apps
-Source: https://site.kirana-style.workers.dev/docs/frameworks/desktop
+Source: https://kirana.style/docs/frameworks/desktop
 
 # Desktop and mobile apps
 

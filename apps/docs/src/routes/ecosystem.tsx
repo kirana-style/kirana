@@ -33,19 +33,18 @@ import { PackageGroups } from "@/components/site/packages"
 import { Page, PageHero, PageSection } from "@/components/site/page"
 import { PACKAGES } from "@/generated/packages.gen"
 import { COUNTS, LISTS, sentence } from "@/data/facts"
+import { pageHead } from "@/lib/page-head"
 
 export const Route = createFileRoute("/ecosystem")({
   component: EcosystemPage,
-  head: () => ({
-    meta: [
-      { title: "Ecosystem · Kirana" },
-      {
-        name: "description",
-        content:
-          "Every Kirana package, bundler, framework and tool, with what works today and what is planned.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "Ecosystem · Kirana",
+      description:
+        "Every Kirana package, bundler, framework and tool, with what works today and what is planned.",
+      path: "/ecosystem",
+      card: "ecosystem",
+    }),
 })
 
 /** What a row says when it is not there to use as it is; a row without one works today. */

@@ -1,5 +1,5 @@
 # Capacitor
-Source: https://site.kirana-style.workers.dev/docs/frameworks/capacitor
+Source: https://kirana.style/docs/frameworks/capacitor
 
 # Capacitor
 

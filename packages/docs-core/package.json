@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "type": "module",
   "private": true,
-  "description": "The content engine of the Kirana docs framework: markdown to parsed documents, nav, search index, llms.txt and markdown twins, built on @tanstack/markdown and @tanstack/highlight.",
+  "description": "The content engine of the Kirana docs framework: markdown to parsed documents, nav, search index, llms.txt, markdown twins and sitemap, built on @tanstack/markdown and @tanstack/highlight.",
   "scripts": {
     "test": "vp test run"
   },

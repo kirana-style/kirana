@@ -1,5 +1,5 @@
 # Precedence
-Source: https://site.kirana-style.workers.dev/docs/styling/precedence
+Source: https://kirana.style/docs/styling/precedence
 
 # Precedence
 

@@ -1,5 +1,5 @@
 # Vike
-Source: https://site.kirana-style.workers.dev/docs/frameworks/vike
+Source: https://kirana.style/docs/frameworks/vike
 
 # Vike
 

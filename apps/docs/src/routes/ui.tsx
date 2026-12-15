@@ -31,19 +31,18 @@ import { UI_AGENTS, UI_ON } from "@/data/kirana-ui"
 import { UI_PAGES } from "@/data/links"
 import { Terminal } from "@/components/bloom/terminal"
 import { SHOWCASE } from "@/generated/showcase.gen"
+import { pageHead } from "@/lib/page-head"
 
 export const Route = createFileRoute("/ui")({
   component: UiPage,
-  head: () => ({
-    meta: [
-      { title: "Kirana UI · Kirana" },
-      {
-        name: "description",
-        content:
-          "shadcn/ui's design system, on your framework and your headless library: components, blocks and charts in typed styles compiled by Kirana, installed with kirana-style ui add as code you own, by you or your agent.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "Kirana UI · Kirana",
+      description:
+        "shadcn/ui's design system, on your framework and your headless library: components, blocks and charts in typed styles compiled by Kirana, installed with kirana-style ui add as code you own, by you or your agent.",
+      path: "/ui",
+      card: "ui",
+    }),
 })
 
 const REDUCED = "@media (prefers-reduced-motion: reduce)"

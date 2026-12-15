@@ -1,5 +1,5 @@
 # Meteor
-Source: https://site.kirana-style.workers.dev/docs/frameworks/meteor
+Source: https://kirana.style/docs/frameworks/meteor
 
 # Meteor
 

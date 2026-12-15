@@ -30,19 +30,18 @@ import { SHOWCASE } from "@/generated/showcase.gen"
 import { ShowcaseScene } from "@/components/home/showcase"
 import { Terminal } from "@/components/bloom/terminal"
 import { MIGRATION } from "@/data/benchmarks"
+import { pageHead } from "@/lib/page-head"
 
 export const Route = createFileRoute("/migrate")({
   component: MigratePage,
-  head: () => ({
-    meta: [
-      { title: "Migrate to Kirana" },
-      {
-        name: "description",
-        content:
-          "kirana-style migrate rewrites Tailwind, StyleX, styled-components, Emotion and CSS Modules styles, prints a diff and a report of what it would not decide, and writes nothing until you say so.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "Migrate to Kirana",
+      description:
+        "kirana-style migrate rewrites Tailwind, StyleX, styled-components, Emotion and CSS Modules styles, prints a diff and a report of what it would not decide, and writes nothing until you say so.",
+      path: "/migrate",
+      card: "migrate",
+    }),
 })
 
 /** From the mapping table in `/docs/migration/from-tailwind`. */

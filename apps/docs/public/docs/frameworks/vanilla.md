@@ -1,5 +1,5 @@
 # No framework
-Source: https://site.kirana-style.workers.dev/docs/frameworks/vanilla
+Source: https://kirana.style/docs/frameworks/vanilla
 
 # No framework
 

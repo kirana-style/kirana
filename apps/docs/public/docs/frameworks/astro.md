@@ -1,5 +1,5 @@
 # Astro
-Source: https://site.kirana-style.workers.dev/docs/frameworks/astro
+Source: https://kirana.style/docs/frameworks/astro
 
 # Astro
 

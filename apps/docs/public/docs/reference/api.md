@@ -1,5 +1,5 @@
 # API reference
-Source: https://site.kirana-style.workers.dev/docs/reference/api
+Source: https://kirana.style/docs/reference/api
 
 # API reference
 

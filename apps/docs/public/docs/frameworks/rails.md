@@ -1,5 +1,5 @@
 # Ruby on Rails
-Source: https://site.kirana-style.workers.dev/docs/frameworks/rails
+Source: https://kirana.style/docs/frameworks/rails
 
 # Ruby on Rails
 

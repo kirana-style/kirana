@@ -1,5 +1,5 @@
 # Storybook
-Source: https://site.kirana-style.workers.dev/docs/integrations/storybook
+Source: https://kirana.style/docs/integrations/storybook
 
 # Storybook
 

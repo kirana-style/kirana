@@ -2,5 +2,7 @@
 User-agent: *
 Disallow:
 
+Sitemap: https://kirana.style/sitemap.xml
+
 # The documentation, written for language models.
 # https://llmstxt.org
