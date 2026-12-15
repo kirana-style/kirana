@@ -1,0 +1,23 @@
+{
+  // Preact 11, installed as `preact-11`, under its own name. Library files are checked too.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "verbatimModuleSyntax": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "paths": {
+      "preact": ["../../../../../node_modules/preact-11/src/index.d.ts"],
+      "preact/jsx-runtime": [
+        "../../../../../node_modules/preact-11/jsx-runtime/src/index.d.ts"
+      ]
+    },
+    "types": ["@kirana-style/core/preact"]
+  },
+  "include": ["case.tsx"]
+}
