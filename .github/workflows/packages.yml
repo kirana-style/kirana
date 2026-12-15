@@ -102,10 +102,10 @@ jobs:
         if: matrix.zig
         shell: bash
         run: |
-          version=0.16.0
+          version=0.17.1
           case "$(uname -m)" in
-            x86_64) arch=x86_64 sum=70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00 ;;
-            aarch64) arch=aarch64 sum=ea4b09bfb22ec6f6c6ceac57ab63efb6b46e17ab08d21f69f3a48b38e1534f17 ;;
+            x86_64) arch=x86_64 sum=3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a ;;
+            aarch64) arch=aarch64 sum=a1546d5646eb184437918d6635ca6b762a0e889eac09cef720ee7a1ed3fe7795 ;;
           esac
           curl -fsSL -o zig.tar.xz "https://ziglang.org/download/$version/zig-$arch-linux-$version.tar.xz"
           echo "$sum  zig.tar.xz" | sha256sum -c -
@@ -223,9 +223,7 @@ jobs:
           name: kirana-packages
           path: packages/kirana/dist-packages
 
-      - name: Install Chromium
-        working-directory: packages/kirana
-        run: bunx playwright install --with-deps chromium
+      - uses: ./.github/actions/chromium
 
       - name: vite-react with ${{ matrix.pm }}
         run: bun run kirana:example vite-react --pm ${{ matrix.pm }}
@@ -256,9 +254,7 @@ jobs:
           name: kirana-packages
           path: packages/kirana/dist-packages
 
-      - name: Install Chromium
-        working-directory: packages/kirana
-        run: bunx playwright install --with-deps chromium
+      - uses: ./.github/actions/chromium
 
       - name: vite-react on the WASI engine
         run: bun run kirana:example vite-react --pm npm --wasi
@@ -290,9 +286,7 @@ jobs:
           name: native-linux-x64-gnu
           path: packages/kirana/npm/compiler
 
-      - name: Install Chromium
-        working-directory: packages/kirana
-        run: bunx playwright install --with-deps chromium
+      - uses: ./.github/actions/chromium
 
       - name: Compile in the browser
         working-directory: packages/kirana
@@ -341,9 +335,7 @@ jobs:
           name: kirana-packages
           path: packages/kirana/dist-packages
 
-      - name: Install Chromium
-        working-directory: packages/kirana
-        run: bunx playwright install --with-deps chromium
+      - uses: ./.github/actions/chromium
 
       # Laravel's own dependencies, which the example's prepare step installs with Composer.
       - if: matrix.example == 'laravel-inertia'
@@ -433,9 +425,7 @@ jobs:
           name: kirana-packages
           path: packages/kirana/dist-packages
 
-      - name: Install Chromium
-        working-directory: packages/kirana
-        run: bunx playwright install --with-deps chromium
+      - uses: ./.github/actions/chromium
 
       - if: matrix.servers
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
@@ -552,9 +542,7 @@ jobs:
           name: kirana-packages
           path: packages/kirana/dist-packages
 
-      - name: Install Chromium
-        working-directory: packages/kirana
-        run: bunx playwright install --with-deps chromium
+      - uses: ./.github/actions/chromium
 
       - name: ${{ matrix.example }} built on Deno
         run: bun run kirana:example ${{ matrix.example }} --pm npm --runtime deno

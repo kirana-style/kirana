@@ -1,4 +1,8 @@
-# Updates arrive as pull requests, grouped so a week's updates are one review, not twenty.
+# Updates arrive as pull requests, grouped so a week's updates are one review, not twenty: for the
+# packages, one for what is minor or a patch and one for what is major. What moves by hand is left
+# out, with why. A release is a week old before it is proposed (`cooldown`): what is wrong with one
+# is found by then, and the next does not replace the pull request the day after. Security updates
+# do not wait for any of this.
 version: 2
 updates:
   # `/` is the workflows; the composite actions are folders of their own, which `/` does not reach.
@@ -8,6 +12,9 @@ updates:
       - /.github/actions/*
     schedule:
       interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: ci
     groups:
@@ -18,6 +25,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: deps
     ignore:
@@ -58,17 +68,33 @@ updates:
       # cross toolchain's gcc 4.8 for a native linux gnu build, which rejects mimalloc's
       # `-Wno-error=date-time`; `npm/compiler/scripts/build-native.ts` sets the runner's `cc` instead.
       - dependency-name: "@napi-rs/cli"
-      # The Ark UI states vocabulary is generated from it, at the Zag version Ark UI depends on
-      # (npm/states/README.md): it moves by hand with `@ark-ui/react`, and `gen:states` with it.
+      # The headless libraries `gen:states` reads their component states from: a new version without
+      # the states regenerated fails CI's check of them, and the whole group with it. They move by
+      # hand, `bun run gen:states` with them; `@zag-js/docs` stays at the Zag version
+      # `@ark-ui/react` depends on (npm/states/README.md).
+      - dependency-name: "@base-ui/react"
+      - dependency-name: "@ark-ui/react"
       - dependency-name: "@zag-js/docs"
+      - dependency-name: "react-aria-components"
+      - dependency-name: "reka-ui"
+      - dependency-name: "bits-ui"
+      - dependency-name: "ng-primitives"
+      - dependency-name: "@ui-sdk/core"
+      # The family's own: they move by hand the day they are released, the site's components with them.
+      - dependency-name: "@kirana-ui/*"
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+      major:
+        update-types: [major]
 
   - package-ecosystem: cargo
     directory: /packages/kirana
     schedule:
       interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: deps
     groups:
@@ -95,6 +121,8 @@ updates:
     directory: /packages/kirana/helpers/ruby
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: deps
 
@@ -102,6 +130,8 @@ updates:
     directory: /packages/kirana/helpers/elixir
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: deps
 
@@ -109,5 +139,7 @@ updates:
     directory: /packages/kirana/helpers/php
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: deps
