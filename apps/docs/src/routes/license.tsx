@@ -14,19 +14,18 @@ import {
 } from "@workspace/docs-ui/kit/typography"
 
 import { Accent, Page, PageHero, PageSection } from "@/components/site/page"
+import { pageHead } from "@/lib/page-head"
 
 export const Route = createFileRoute("/license")({
   component: LicensePage,
-  head: () => ({
-    meta: [
-      { title: "License · Kirana" },
-      {
-        name: "description",
-        content:
-          "Kirana is MIT licensed: the compiler, every package and the documentation.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "License · Kirana",
+      description:
+        "Kirana is MIT licensed: the compiler, every package and the documentation.",
+      path: "/license",
+      card: "project",
+    }),
 })
 
 /** The copyright line every file and package carries (KRN-LEGAL-001). */

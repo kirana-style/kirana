@@ -19,6 +19,9 @@ From `content/docs/**.md` (plus `sections.json`) and `content/blog/*.md`:
 | `public/llms.txt`, `public/llms-full.txt` | the docs for language models                             |
 | `public/docs/<slug>.md`                   | a markdown twin of every page                            |
 
+After a build, `writeSitemap` (`sitemap.ts`) lists the HTML files it wrote in `sitemap.xml`, and fails
+on a page whose canonical link is not its own address.
+
 It fails the build on unknown sections or groups, missing frontmatter, and `sx=` in prose (markdown is not
 compiled by Kirana, so it would be silently unstyled).
 

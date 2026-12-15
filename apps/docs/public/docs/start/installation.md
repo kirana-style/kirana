@@ -1,5 +1,5 @@
 # Installation
-Source: https://site.kirana-style.workers.dev/docs/start/installation
+Source: https://kirana.style/docs/start/installation
 
 # Installation
 

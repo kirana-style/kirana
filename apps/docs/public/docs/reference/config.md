@@ -1,5 +1,5 @@
 # Configuration reference
-Source: https://site.kirana-style.workers.dev/docs/reference/config
+Source: https://kirana.style/docs/reference/config
 
 # Configuration reference
 

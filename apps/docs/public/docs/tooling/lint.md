@@ -1,5 +1,5 @@
 # Lint
-Source: https://site.kirana-style.workers.dev/docs/tooling/lint
+Source: https://kirana.style/docs/tooling/lint
 
 # Lint
 

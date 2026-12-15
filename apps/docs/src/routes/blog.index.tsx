@@ -21,19 +21,18 @@ import { PostLabel, PostRow, blog, slugOf } from "@/components/blog/post-row"
 import { Page, PageHero, PageSection } from "@/components/site/page"
 import { Rail } from "@/components/site/patterns"
 import { POSTS } from "@/generated/content.gen"
+import { pageHead } from "@/lib/page-head"
 
 export const Route = createFileRoute("/blog/")({
   component: BlogIndex,
-  head: () => ({
-    meta: [
-      { title: "Blog · Kirana" },
-      {
-        name: "description",
-        content:
-          "Notes from building Kirana: the design, the measurements, and what we got wrong.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "Blog · Kirana",
+      description:
+        "Notes from building Kirana: the design, the measurements, and what we got wrong.",
+      path: "/blog",
+      card: "blog",
+    }),
 })
 
 const TAGS = [...new Set(POSTS.flatMap((post) => post.tags))].sort()

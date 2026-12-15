@@ -31,19 +31,18 @@ import { Accent, Page, PageHero, PageSection } from "@/components/site/page"
 import { BuildArt, RuntimeArt } from "@/components/art/why-art"
 import { InlineCode } from "@/components/site/code-tokens"
 import { CLAIMS } from "@/data/benchmarks"
+import { pageHead } from "@/lib/page-head"
 
 export const Route = createFileRoute("/why")({
   component: WhyPage,
-  head: () => ({
-    meta: [
-      { title: "Why Kirana" },
-      {
-        name: "description",
-        content:
-          "Runtime CSS-in-JS earned its reputation. Writing styles next to components did not. Why Kirana compiles them instead.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "Why Kirana",
+      description:
+        "Runtime CSS-in-JS earned its reputation. Writing styles next to components did not. Why Kirana compiles them instead.",
+      path: "/why",
+      card: "why",
+    }),
 })
 
 const styles = {

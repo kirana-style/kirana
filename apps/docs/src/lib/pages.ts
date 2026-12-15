@@ -16,8 +16,7 @@ export const { findPage, pageHref, loadDocument, neighbours } = createPages({
 })
 
 /**
- * Old docs addresses and where each page lives now, answered with a permanent redirect. Empty while
- * the site has no public domain: nothing outside the repository links to an old address yet. Once
- * kirana.style serves the docs, a page that moves adds its old address here.
+ * Old docs addresses and where each page lives now, answered with a permanent redirect: a page that
+ * moves adds its old address here. Empty, as none has moved since kirana.style serves the docs.
  */
 export const MOVED: Readonly<Record<string, string>> = {}

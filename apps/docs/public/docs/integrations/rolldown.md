@@ -1,5 +1,5 @@
 # Rolldown
-Source: https://site.kirana-style.workers.dev/docs/integrations/rolldown
+Source: https://kirana.style/docs/integrations/rolldown
 
 # Rolldown
 

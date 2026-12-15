@@ -1,5 +1,5 @@
 # Svelte
-Source: https://site.kirana-style.workers.dev/docs/frameworks/svelte
+Source: https://kirana.style/docs/frameworks/svelte
 
 # Svelte
 

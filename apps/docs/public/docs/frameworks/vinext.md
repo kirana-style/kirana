@@ -1,5 +1,5 @@
 # vinext
-Source: https://site.kirana-style.workers.dev/docs/frameworks/vinext
+Source: https://kirana.style/docs/frameworks/vinext
 
 # vinext
 

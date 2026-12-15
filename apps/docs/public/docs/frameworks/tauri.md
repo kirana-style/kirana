@@ -1,5 +1,5 @@
 # Tauri
-Source: https://site.kirana-style.workers.dev/docs/frameworks/tauri
+Source: https://kirana.style/docs/frameworks/tauri
 
 # Tauri
 

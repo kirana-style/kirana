@@ -11,6 +11,7 @@ import {
   neighbours,
   pageHref,
 } from "@/lib/pages"
+import { pageHead } from "@/lib/page-head"
 
 export const Route = createFileRoute("/docs/$")({
   loader: async ({ params }) => {
@@ -23,12 +24,12 @@ export const Route = createFileRoute("/docs/$")({
   },
   head: ({ loaderData }) =>
     loaderData
-      ? {
-          meta: [
-            { title: `${loaderData.meta.title} · Kirana` },
-            { name: "description", content: loaderData.meta.description },
-          ],
-        }
+      ? pageHead({
+          title: `${loaderData.meta.title} · Kirana`,
+          description: loaderData.meta.description,
+          path: loaderData.meta.href,
+          card: "docs",
+        })
       : {},
   component: Page,
 })

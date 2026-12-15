@@ -1,5 +1,5 @@
 # Symfony
-Source: https://site.kirana-style.workers.dev/docs/frameworks/symfony
+Source: https://kirana.style/docs/frameworks/symfony
 
 # Symfony
 

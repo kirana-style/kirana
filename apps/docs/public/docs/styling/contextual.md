@@ -1,5 +1,5 @@
 # Contextual styles
-Source: https://site.kirana-style.workers.dev/docs/styling/contextual
+Source: https://kirana.style/docs/styling/contextual
 
 # Contextual styles
 

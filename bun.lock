@@ -43,6 +43,7 @@
         "@types/react-dom": "catalog:",
         "@workspace/vite-config": "workspace:*",
         "cf": "^1.1.0",
+        "playwright": "catalog:",
         "vite": "catalog:",
         "vite-plus": "catalog:",
       },

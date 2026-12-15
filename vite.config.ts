@@ -30,6 +30,8 @@ const SOURCES = [
   "!**/.wrangler/**",
   "!**/.cloudflare/**",
   "packages/kirana/npm/compiler/*.node",
+  // What the site serves as it is, whatever its kind: the headers, the share cards, the icons.
+  "apps/docs/public/**",
 ]
 
 /**

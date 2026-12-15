@@ -15,7 +15,7 @@
 export const SITES = {
   /** This site: the docs, the product pages and the blog. */
   docs: {
-    live: false,
+    live: true,
     domain: "https://kirana.style",
     worker: "https://site.kirana-style.workers.dev",
   },

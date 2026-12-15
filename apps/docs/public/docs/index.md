@@ -1,5 +1,5 @@
 # Introduction
-Source: https://site.kirana-style.workers.dev/docs
+Source: https://kirana.style/docs
 
 # Introduction
 

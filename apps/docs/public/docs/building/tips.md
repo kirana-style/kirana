@@ -1,5 +1,5 @@
 # Habits for a new project
-Source: https://site.kirana-style.workers.dev/docs/building/tips
+Source: https://kirana.style/docs/building/tips
 
 # Habits for a new project
 

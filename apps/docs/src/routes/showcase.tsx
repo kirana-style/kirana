@@ -23,19 +23,18 @@ import {
   StatesArt,
 } from "@/components/art/showcase-art"
 import { Stage } from "@/components/site/visuals"
+import { pageHead } from "@/lib/page-head"
 
 export const Route = createFileRoute("/showcase")({
   component: Showcase,
-  head: () => ({
-    meta: [
-      { title: "Showcase · Kirana" },
-      {
-        name: "description",
-        content:
-          "Applications built with Kirana, and what each of them put through the compiler.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "Showcase · Kirana",
+      description:
+        "Applications built with Kirana, and what each of them put through the compiler.",
+      path: "/showcase",
+      card: "project",
+    }),
 })
 
 const styles = {

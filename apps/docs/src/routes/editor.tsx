@@ -31,19 +31,18 @@ import { HEADLINES } from "@/data/benchmarks"
 import { GITHUB, PLAYGROUND } from "@/data/links"
 import { DIAGNOSTICS } from "@/generated/diagnostics.gen"
 import { EDITOR_SAMPLE } from "@/generated/editor.gen"
+import { pageHead } from "@/lib/page-head"
 
 export const Route = createFileRoute("/editor")({
   component: EditorPage,
-  head: () => ({
-    meta: [
-      { title: "In your editor · Kirana" },
-      {
-        name: "description",
-        content:
-          "Kirana's language server shows every element's CSS on its line, explains which value wins, and reports the compiler's diagnostics as you type, in VS Code, Zed, Neovim, Helix and any LSP editor.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "In your editor · Kirana",
+      description:
+        "Kirana's language server shows every element's CSS on its line, explains which value wins, and reports the compiler's diagnostics as you type, in VS Code, Zed, Neovim, Helix and any LSP editor.",
+      path: "/editor",
+      card: "editor",
+    }),
 })
 
 const styles = {

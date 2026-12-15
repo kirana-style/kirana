@@ -28,19 +28,18 @@ import { Card, CardGrid, Figures } from "@/components/site/cards"
 import { Accent, Page, PageHero, PageSection } from "@/components/site/page"
 import { PipelineArt } from "@/components/art/compiler-art"
 import { InlineCode } from "@/components/site/code-tokens"
+import { pageHead } from "@/lib/page-head"
 
 export const Route = createFileRoute("/compiler")({
   component: CompilerPage,
-  head: () => ({
-    meta: [
-      { title: "The compiler · Kirana" },
-      {
-        name: "description",
-        content:
-          "Kirana reads your modules at build time, writes one stylesheet, and rewrites the modules to reference classes. Nothing styles your page at runtime.",
-      },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "The compiler · Kirana",
+      description:
+        "Kirana reads your modules at build time, writes one stylesheet, and rewrites the modules to reference classes. Nothing styles your page at runtime.",
+      path: "/compiler",
+      card: "compiler",
+    }),
 })
 
 /** The pipeline, as `/docs/start/how-it-works` states it. */

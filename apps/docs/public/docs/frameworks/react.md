@@ -1,5 +1,5 @@
 # React
-Source: https://site.kirana-style.workers.dev/docs/frameworks/react
+Source: https://kirana.style/docs/frameworks/react
 
 # React
 

@@ -1,5 +1,5 @@
 # Parcel
-Source: https://site.kirana-style.workers.dev/docs/integrations/parcel
+Source: https://kirana.style/docs/integrations/parcel
 
 # Parcel
 

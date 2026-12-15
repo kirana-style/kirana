@@ -1,5 +1,5 @@
 # Qwik
-Source: https://site.kirana-style.workers.dev/docs/frameworks/qwik
+Source: https://kirana.style/docs/frameworks/qwik
 
 # Qwik
 

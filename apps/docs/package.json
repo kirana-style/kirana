@@ -7,7 +7,7 @@
     "predev": "bun run generate:content",
     "dev": "vp dev --port 3000",
     "prebuild": "bun run generate",
-    "build": "vp build",
+    "build": "vp build && bun scripts/write-sitemap.ts",
     "preview": "vp preview",
     "test": "vp test run",
     "generate": "bun run generate:reference && bun run generate:schemas && bun run generate:content && bun run generate:skills && bun run generate:examples && bun run generate:brand && bun run generate:editor",
@@ -18,6 +18,7 @@
     "check:consistency": "bun scripts/check-consistency.ts",
     "generate:examples": "bun scripts/generate-examples.ts",
     "verify:generated": "bun scripts/generate-content.ts --check && bun scripts/generate-svgl.ts --check && bun scripts/generate-reference.ts --check && bun scripts/generate-schemas.ts --check && bun scripts/generate-skills.ts --check && bun scripts/generate-examples.ts --check && bun scripts/generate-brand.ts --check && bun scripts/generate-editor.ts --check && bun scripts/check-consistency.ts && bun scripts/check-contrast.ts",
+    "draw:share-cards": "bun scripts/share-cards.ts",
     "generate:brand": "bun scripts/generate-brand.ts",
     "generate:editor": "bun scripts/generate-editor.ts",
     "generate:svgl": "bun scripts/generate-svgl.ts",
@@ -55,6 +56,7 @@
     "@types/react-dom": "catalog:",
     "@workspace/vite-config": "workspace:*",
     "cf": "^1.1.0",
+    "playwright": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   }

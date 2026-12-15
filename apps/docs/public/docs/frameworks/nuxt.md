@@ -1,5 +1,5 @@
 # Nuxt
-Source: https://site.kirana-style.workers.dev/docs/frameworks/nuxt
+Source: https://kirana.style/docs/frameworks/nuxt
 
 # Nuxt
 

@@ -109,6 +109,11 @@ on:
   lists and every sibling those depend on (`examples/meteor` reaches the Rspack peer of
   `@kirana-style/webpack` through `@kirana-style/rspack`). The examples install without a lockfile,
   so their range is what they run on;
+- **a share card missing from `public/share`**, for a page (`src/data/share-cards.ts`) or a blog
+  post, or a picture there that neither has: `scripts/share-cards.ts` draws them by hand, so a new
+  post would otherwise be shared with a picture that is not there;
+- **headers that differ**: `public/_headers` gives every static file its security headers, and
+  `src/lib/response-headers.ts` gives them to what the Worker answers itself;
 - **a file in `public/assets`**: `public/_headers` lets a browser keep `/assets/*` for a year,
   which is right for what the build writes there, named after its content, and wrong for a file
   copied as it is, whose name outlives a change.

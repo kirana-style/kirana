@@ -1,5 +1,5 @@
 # Preact
-Source: https://site.kirana-style.workers.dev/docs/frameworks/preact
+Source: https://kirana.style/docs/frameworks/preact
 
 # Preact
 

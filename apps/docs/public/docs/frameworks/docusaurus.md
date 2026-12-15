@@ -1,5 +1,5 @@
 # Docusaurus
-Source: https://site.kirana-style.workers.dev/docs/frameworks/docusaurus
+Source: https://kirana.style/docs/frameworks/docusaurus
 
 # Docusaurus
 

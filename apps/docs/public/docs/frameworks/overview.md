@@ -1,5 +1,5 @@
 # Choose a framework
-Source: https://site.kirana-style.workers.dev/docs/frameworks/overview
+Source: https://kirana.style/docs/frameworks/overview
 
 # Choose a framework
 
