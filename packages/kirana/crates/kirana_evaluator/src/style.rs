@@ -746,6 +746,9 @@ impl<'a> Evaluator<'_, 'a, '_> {
                             }
                         }
                         Key::Conditions(parsed) => {
+                            if self.refused_nearest(parsed, target, span) {
+                                continue;
+                            }
                             self.check_select_state(parsed, target, span);
                             self.record_relation_reads(parsed, span);
                             self.nested(name, inner, target, &conditions.with(&parsed[..]), span, parts);
@@ -941,13 +944,38 @@ impl<'a> Evaluator<'_, 'a, '_> {
     /// Records where each relation `conditions` read is first read in the module.
     fn record_relation_reads(&self, conditions: &[Condition], span: (u32, u32)) {
         let mut definitions = self.definitions.borrow_mut();
-        for condition in conditions {
-            if let Condition::Relation { marker, .. } = condition
-                && !definitions.relation_reads.iter().any(|(read, _)| read == marker)
-            {
-                definitions.relation_reads.push((marker.clone(), span));
+        for marker in conditions.iter().flat_map(read_markers) {
+            if !definitions.relation_reads.iter().any(|(read, _)| read == marker) {
+                definitions.relation_reads.push((marker.to_owned(), span));
             }
         }
+    }
+
+    /// `unsupported-contextual-target` for a `nearest()` read under a `select` target, and
+    /// `unknown-condition` under a pseudo-element (D-136): a container query is answered for the
+    /// element the rule styles, which there is the target or the pseudo-element, and the element
+    /// carrying the style counts among its ancestors, so it would read its own anchor, or one inside
+    /// it, rather than the nearest one above it.
+    fn refused_nearest(&self, conditions: &[Condition], target: &Target, span: (u32, u32)) -> bool {
+        if !conditions.iter().any(|condition| matches!(condition, Condition::Nearest { .. })) {
+            return false;
+        }
+        match target {
+            Target::Element => return false,
+            Target::Contextual { selector, .. } => self.report(
+                Code::UnsupportedContextualTarget,
+                span,
+                format!("a `nearest()` read cannot be written under a select target: the {selector} would read the nearest anchor above itself, which may be this element or one inside it"),
+                Some("read the relation with `within()` here, or style the target on its own element"),
+            ),
+            Target::PseudoElement(name) => self.report(
+                Code::UnknownCondition,
+                span,
+                format!("a `nearest()` read cannot be written under {name}: a pseudo-element reads the element that carries it, so an anchor would read its own state"),
+                Some("read the relation with `within()` here, or give the pseudo-element's value a custom property this element sets"),
+            ),
+        }
+        true
     }
 
     /// Once per property and value in the module, with how many declarations write it: a
@@ -1122,19 +1150,48 @@ pub(crate) fn static_handle(value: &Value) -> Option<Handle> {
     }
 }
 
-/// The relation conditions (for validation) a handle reads.
+/// The relation conditions (for validation) a handle reads: where the reader is placed against each
+/// relation's anchor. A `nearest()` read is placed as a `within()` read is (D-136).
 pub fn relation_reads(handle: &Handle) -> Vec<(String, kirana_ir::RelationKind)> {
     let mut reads = Vec::new();
     for (key, _) in handle.entries() {
         for condition in key.conditions.conditions() {
-            if let Condition::Relation { marker, kind, .. } = condition
-                && !reads.contains(&(marker.clone(), *kind))
-            {
-                reads.push((marker.clone(), *kind));
+            let (marker, kind) = match condition {
+                Condition::Relation { marker, kind, .. } => (marker, *kind),
+                Condition::Nearest { marker, .. } => (marker, kirana_ir::RelationKind::Within),
+                _ => continue,
+            };
+            if !reads.contains(&(marker.clone(), kind)) {
+                reads.push((marker.clone(), kind));
             }
         }
     }
     reads
+}
+
+/// The markers of every relation a condition reads (KRN-CAS-005, R1 and R2): a read's relation, and
+/// each relation a `nearest()` read names in `outside`, whose anchors it reads too (D-136).
+pub fn read_markers(condition: &Condition) -> Vec<&str> {
+    match condition {
+        Condition::Relation { marker, .. } => vec![marker],
+        Condition::Nearest { marker, outside, .. } => {
+            std::iter::once(marker).chain(outside).map(String::as_str).collect()
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// [`read_markers`] of every condition a handle's entries hold, each once.
+pub fn read_relations(handle: &Handle) -> Vec<String> {
+    let mut markers: Vec<String> = Vec::new();
+    for (key, _) in handle.entries() {
+        for marker in key.conditions.conditions().iter().flat_map(read_markers) {
+            if !markers.iter().any(|read| read == marker) {
+                markers.push(marker.to_owned());
+            }
+        }
+    }
+    markers
 }
 
 #[cfg(test)]

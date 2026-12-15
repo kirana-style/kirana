@@ -29,7 +29,9 @@ default floor is Chrome 123, Safari 17.5, Firefox 120 — the floor at which `li
 `color-mix()`, cascade layers, `:has()` and range media queries are emitted as written. When configured
 targets require lowering, the engine lowers through Lightning CSS and reports each lowered feature once
 with `target-lowering`. Colour functions and colour spaces are never rewritten unless a target lacks
-support for them.
+support for them. What no lowering can write for an older browser, such as the container style query
+a relation's `nearest()` read compiles to (Chrome 111, Safari 18, Firefox 151; D-136), is written as it
+is and the rest is still lowered.
 
 **KRN-OUT-003 — One layer order statement.** The stylesheet MUST begin with the complete layer order
 declared in [08](./08-conditions-and-cascade.md#layer-plan), so every rule's position is fixed before

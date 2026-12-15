@@ -365,7 +365,7 @@ pub(crate) fn site_atom(atom: &Atom, rank: u32, relations: &BTreeMap<&str, &str>
 }
 
 /// Conditions as an author writes them, with relation markers replaced by relation names.
-fn readable(conditions: &ConditionSet, relations: &BTreeMap<&str, &str>) -> Vec<String> {
+pub(crate) fn readable(conditions: &ConditionSet, relations: &BTreeMap<&str, &str>) -> Vec<String> {
     conditions
         .conditions()
         .iter()
@@ -379,6 +379,19 @@ fn readable(conditions: &ConditionSet, relations: &BTreeMap<&str, &str>) -> Vec<
                     RelationKind::Before => "before",
                 };
                 format!("{name}.{kind}({state})")
+            }
+            // `tone.nearest([data-tone="dark"])`, `card.nearest({ outside: content })`.
+            Condition::Nearest { marker, state, outside, .. } => {
+                let name = |marker: &String| relations.get(marker.as_str()).copied().unwrap_or(marker).to_owned();
+                let mut names: Vec<String> = outside.iter().map(name).collect();
+                names.sort_unstable();
+                let limits = match names.as_slice() {
+                    [] => String::new(),
+                    [one] => format!("{{ outside: {one} }}"),
+                    many => format!("{{ outside: [{}] }}", many.join(", ")),
+                };
+                let separator = if state.is_empty() || limits.is_empty() { "" } else { ", " };
+                format!("{}.nearest({state}{separator}{limits})", name(marker))
             }
             other => other.canonical(),
         })

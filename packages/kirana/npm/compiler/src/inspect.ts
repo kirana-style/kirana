@@ -12,7 +12,7 @@ export type SiteAtom = {
   /** Kebab-case property; a shorthand atom names the shorthand. */
   property: string
   value: string
-  /** Readable conditions (`:hover`, `@media (width >= 40rem)`, `card.within(:hover)`). */
+  /** Readable conditions (`:hover`, `@media (width >= 40rem)`, `card.within(:hover)`, `tone.nearest([data-tone="dark"])`). */
   conditions: string[]
   /** `""` for the element, `::before`, or a contextual target such as `> [data-slot="x"]`. */
   target: string
@@ -59,7 +59,9 @@ export type ConditionInfo = {
   text: string
   /** The relation read, by name. */
   relation?: string
-  placement?: "within" | "after" | "before"
+  placement?: "within" | "parent" | "after" | "before" | "nearest"
+  /** For a `nearest` read, the relations whose anchors end the search, by name. */
+  outside?: string[]
 }
 
 /** Where in a `recipe()` an entry is declared. */

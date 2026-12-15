@@ -225,6 +225,7 @@ fn is_condition(key: &str) -> bool {
         || key.contains(".within(")
         || key.contains(".parent(")
         || key.contains(".after(")
+        || key.contains(".nearest(")
 }
 
 /// A key that holds a style object (pseudo-element, `select.*`), not a property's value.

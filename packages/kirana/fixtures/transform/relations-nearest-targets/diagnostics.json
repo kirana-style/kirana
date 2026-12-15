@@ -1,0 +1,108 @@
+[
+  {
+    "code": "KRN1303",
+    "name": "unsupported-contextual-target",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 517,
+      "end": 521
+    },
+    "message": "a `nearest()` read cannot be written under a select target: the svg would read the nearest anchor above itself, which may be this element or one inside it",
+    "help": [
+      "read the relation with `within()` here, or style the target on its own element"
+    ]
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 579,
+      "end": 584
+    },
+    "message": "a `nearest()` read cannot be written under ::before: a pseudo-element reads the element that carries it, so an anchor would read its own state",
+    "help": [
+      "read the relation with `within()` here, or give the pseudo-element's value a custom property this element sets"
+    ]
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 792,
+      "end": 813
+    },
+    "message": "\"hover\": expected a pseudo-class, an attribute selector or an at-rule",
+    "help": [
+      "did you mean `:hover`?"
+    ]
+  },
+  {
+    "code": "KRN1101",
+    "name": "not-evaluable",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 841,
+      "end": 871
+    },
+    "message": "nearest() takes a state, then `{ outside: relation }` or `{ outside: [relations] }`",
+    "help": []
+  },
+  {
+    "code": "KRN1101",
+    "name": "not-evaluable",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 894,
+      "end": 935
+    },
+    "message": "a relation's own anchor is never outside it",
+    "help": []
+  },
+  {
+    "code": "KRN1101",
+    "name": "not-evaluable",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 959,
+      "end": 1010
+    },
+    "message": "nearest() takes a state, then `{ outside: relation }` or `{ outside: [relations] }`",
+    "help": []
+  },
+  {
+    "code": "KRN1302",
+    "name": "ambiguous-precedence",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 1092,
+      "end": 1095
+    },
+    "message": "gap: `relation Within .kr0nqa` and `relation Nearest .kr0nqa:focus` have equal precedence and can match together",
+    "help": [
+      "nest one condition inside the other to state which wins"
+    ]
+  },
+  {
+    "code": "KRN1405",
+    "name": "relation-read-on-anchor",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 1325,
+      "end": 1368
+    },
+    "message": "reads `:focus` through a relation whose anchor this element carries: the read matches inside another element with the anchor, never on this element's own state",
+    "help": [
+      "for this element's own state, use `:focus` as the condition key; to read an outer instance's, keep the read"
+    ]
+  }
+]

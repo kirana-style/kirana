@@ -167,7 +167,7 @@ pub(crate) struct Missed {
 }
 
 /// The members a relation has, as [`Evaluator::member`] reads them.
-const RELATION_MEMBERS: [&str; 6] = ["anchor", "name", "within", "parent", "after", "before"];
+const RELATION_MEMBERS: [&str; 7] = ["anchor", "name", "within", "parent", "after", "before", "nearest"];
 
 /// The modes `mode` has.
 const MODES: [&str; 3] = ["system", "light", "dark"];
@@ -1290,6 +1290,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                 "before" => {
                     Value::Method(Arc::new(Method::RelationRead(relation.clone(), kirana_ir::RelationKind::Before)))
                 }
+                "nearest" => Value::Method(Arc::new(Method::Nearest(relation.clone()))),
                 _ => self.miss(object, key, span),
             },
             Value::Api(Api::Select) => match key {

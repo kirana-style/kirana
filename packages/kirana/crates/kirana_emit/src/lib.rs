@@ -302,7 +302,52 @@ pub fn at_rules(atom: &Atom) -> Vec<String> {
             preludes.push(condition.canonical());
         }
     }
+    // Every `nearest()` read in one query on no named container, innermost: each element is a style
+    // container, so the query reads the property the element's parent holds (D-136). A size query
+    // stays in its own rule, as its container is another element.
+    let queries: Vec<String> = conditions
+        .iter()
+        .filter_map(|condition| match condition {
+            Condition::Nearest { property, .. } => Some(format!("style({property}: 1)")),
+            _ => None,
+        })
+        .collect();
+    if !queries.is_empty() {
+        preludes.push(format!("@container {}", queries.join(" and ")));
+    }
     preludes
+}
+
+/// The rules by which the anchors of every `nearest()` read `atoms` hold publish it (D-136): its
+/// property is `0` on the relation's anchor and on each `outside` relation's, and `1` on the
+/// relation's anchor in the read's state, or on any of its anchors for a read with no state. Every
+/// `0` rule comes before every `1` rule, all of one specificity, so an element that is both the
+/// relation's anchor and an `outside` one is the relation's. Each list is `(selector, properties)`,
+/// in selector order; empty when no atom reads one.
+type Published<'a> = (BTreeMap<String, Vec<&'a str>>, BTreeMap<String, Vec<&'a str>>);
+
+fn published<'a>(atoms: &[(&LadderRank, &'a Atom)]) -> Published<'a> {
+    let mut reads: BTreeMap<&'a str, (&'a str, &'a str, &'a [String])> = BTreeMap::new();
+    for (_, atom) in atoms {
+        for condition in atom.key.conditions.conditions() {
+            if let Condition::Nearest { marker, state, outside, property } = condition {
+                reads.insert(property, (marker, state, outside));
+            }
+        }
+    }
+    let (mut resets, mut sets): Published<'a> = Default::default();
+    for (property, (marker, state, outside)) in reads {
+        for limit in outside {
+            resets.entry(format!(".{limit}")).or_default().push(property);
+        }
+        if state.is_empty() {
+            sets.entry(format!(".{marker}")).or_default().push(property);
+        } else {
+            resets.entry(format!(".{marker}")).or_default().push(property);
+            sets.entry(format!(".{marker}:where({state})")).or_default().push(property);
+        }
+    }
+    (resets, sets)
 }
 
 /// Writes ladder-ordered atoms, one at-rule block at a time. `own` says the atoms style the element
@@ -771,6 +816,9 @@ pub fn emit_with_body(
         writer.close();
     }
 
+    // The custom properties `nearest()` reads, published by the anchors: the compiler's own, as a
+    // token's are, so they sit beside them.
+    let (resets, sets) = published(atoms);
     let declarations: Vec<(String, &TokenValue)> = deps
         .tokens
         .values()
@@ -782,6 +830,8 @@ pub fn emit_with_body(
         || !deps.position_tries.is_empty()
         || !deps.counter_styles.is_empty()
         || !deps.view_transitions.is_empty()
+        || !resets.is_empty()
+        || !sets.is_empty()
     {
         writer.open("@layer kirana.tokens");
         // One declaration per token, each name once (`deps.tokens` is keyed by it), so they can go
@@ -822,6 +872,16 @@ pub fn emit_with_body(
         }
         for transition in deps.view_transitions.values() {
             write_view_transition(&mut writer, transition);
+        }
+        for (rules, value) in [(&resets, "0"), (&sets, "1")] {
+            for (selector, properties) in rules {
+                write_rule(
+                    &mut writer,
+                    selector,
+                    properties.iter().map(|property| (*property, value)).collect(),
+                    false,
+                );
+            }
         }
         writer.close();
     }

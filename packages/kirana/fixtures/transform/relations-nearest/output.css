@@ -1,0 +1,56 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.tokens {
+  .kr7anx {
+    --kv1BaF: 0;
+    --kvxQnF: 0;
+  }
+  .kr7anx:where([data-tone="dark"]) {
+    --kvxQnF: 1;
+  }
+  .kr7anx:where([data-tone="light"]) {
+    --kv1BaF: 1;
+  }
+}
+@layer kirana.atoms {
+  .k0_HV2H {
+    padding: 1rem;
+  }
+  .k50_W0yl {
+    color: black;
+  }
+  .k5-ueiW_wwfA:where(.kr7anx *) {
+    margin: 0;
+  }
+  @container style(--kvxQnF: 1) {
+    .k50-FLz0_4U33 {
+      color: white;
+    }
+  }
+  @container style(--kv1BaF: 1) {
+    .k50-GzoN_W0yl {
+      color: black;
+    }
+  }
+  @media (width >= 40rem) {
+    @container style(--kvxQnF: 1) {
+      .k6z-ADrE_vXXk {
+        font-weight: 600;
+      }
+    }
+  }
+  @container style(--kvxQnF: 1) {
+    .k9E-zBKp_UnUb:where(:hover) {
+      text-decoration-color: currentColor;
+    }
+    .k9G-zBKp_k0XC:where(:hover) {
+      text-decoration-line: underline;
+    }
+    .k9J-zBKp_H6xW:where(:hover) {
+      text-decoration-style: solid;
+    }
+    .k9K-zBKp_JLlq:where(:hover) {
+      text-decoration-thickness: initial;
+    }
+  }
+}

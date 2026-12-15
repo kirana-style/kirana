@@ -808,6 +808,8 @@ export const PAGES: readonly PageMeta[] = [
       "parent",
       "after",
       "before",
+      "nearest",
+      "outside",
       "state"
     ],
     "headings": [
@@ -815,6 +817,21 @@ export const PAGES: readonly PageMeta[] = [
         "id": "the-four-reads",
         "text": "The four reads",
         "level": 2
+      },
+      {
+        "id": "the-nearest-anchor",
+        "text": "The nearest anchor",
+        "level": 2
+      },
+      {
+        "id": "where-the-search-stops",
+        "text": "Where the search stops",
+        "level": 3
+      },
+      {
+        "id": "how-it-compiles",
+        "text": "How it compiles",
+        "level": 3
       },
       {
         "id": "why-declare-it-at-all",
@@ -5914,6 +5931,8 @@ export const NAV: readonly NavGroup[] = [
           "parent",
           "after",
           "before",
+          "nearest",
+          "outside",
           "state"
         ]
       },

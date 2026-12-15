@@ -985,6 +985,42 @@
           "brotli": 140
         }
       },
+      "relations-nearest": {
+        "css": {
+          "raw": 1092,
+          "gzip": 442,
+          "brotli": 368
+        },
+        "js": {
+          "raw": 1160,
+          "gzip": 560,
+          "brotli": 492
+        }
+      },
+      "relations-nearest-outside": {
+        "css": {
+          "raw": 986,
+          "gzip": 395,
+          "brotli": 338
+        },
+        "js": {
+          "raw": 1258,
+          "gzip": 444,
+          "brotli": 365
+        }
+      },
+      "relations-nearest-targets": {
+        "css": {
+          "raw": 586,
+          "gzip": 291,
+          "brotli": 249
+        },
+        "js": {
+          "raw": 742,
+          "gzip": 433,
+          "brotli": 342
+        }
+      },
       "relations-nested-trees": {
         "css": {
           "raw": 165,

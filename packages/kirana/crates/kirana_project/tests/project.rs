@@ -2627,3 +2627,73 @@ fn dense_codes_follow_a_change_after_a_compile_that_changed_nothing() {
     assert_ne!(rule(&project.dense_rename(&css)), rule(&css));
     fs::remove_dir_all(root).unwrap();
 }
+
+/// A `nearest()` read reads its own relation and each relation it names in `outside` (KRN-CAS-005,
+/// D-136): an `outside` relation whose anchor is never applied is `relation-without-anchor` at the
+/// read, and one read only that way is not `relation-unused`.
+#[test]
+fn a_nearest_read_reads_the_relations_outside_it() {
+    let relations = "import { relation } from \"@kirana-style/core\"\nexport const card = relation(\"card\")\nexport const content = relation(\"content\")\nexport const footer = relation(\"footer\")\n";
+    let reader = "import { css } from \"@kirana-style/core\"\nimport { card, content, footer } from \"./relations\"\nexport const part = css({ padding: { [card.nearest({ outside: [content, footer] })]: \"1rem\" } })\nexport const Page = () => <div sx={card.anchor}><section sx={content.anchor}><p sx={part} /></section></div>\n";
+    let (root, project) = temp_project(&[("relations.ts", relations), ("page.tsx", reader)]);
+    project.transform(&root.join("relations.ts"), relations);
+    project.transform(&root.join("page.tsx"), reader);
+    let found: Vec<(Code, String)> = project
+        .diagnostics()
+        .into_iter()
+        .filter(|diagnostic| matches!(diagnostic.code, Code::RelationWithoutAnchor | Code::RelationUnused))
+        .map(|diagnostic| (diagnostic.code, diagnostic.message))
+        .collect();
+    assert_eq!(
+        found,
+        [(Code::RelationWithoutAnchor, "relation \"footer\" is read but its anchor is never applied".to_owned())]
+    );
+    fs::remove_dir_all(root).unwrap();
+}
+
+/// The bound `nearest` leaving a module exports its relation, as the bound `within` does: a build that
+/// reaches the anchor and no reader says nothing.
+#[test]
+fn a_relation_whose_nearest_read_is_exported_is_exported() {
+    let axes = "import { relation } from \"@kirana-style/core\"\nconst ui = relation(\"ui\")\nexport const axes = { anchor: ui.anchor, read: ui.nearest }\n";
+    let app = "import { axes } from \"./axes\"\nexport const App = () => <div sx={axes.anchor} />\n";
+    let (root, project) = temp_project(&[("package.json", "{\"name\":\"app\"}"), ("axes.ts", axes), ("app.tsx", app)]);
+    project.transform(&root.join("app.tsx"), app);
+    let unused: Vec<_> =
+        project.diagnostics().into_iter().filter(|diagnostic| diagnostic.code == Code::RelationUnused).collect();
+    assert!(unused.is_empty(), "{unused:?}");
+    fs::remove_dir_all(root).unwrap();
+}
+
+/// The custom property a `nearest()` read is published in is a definition like a variable token's:
+/// a dense build gives it a code, in the anchors' rules and the reader's query alike (D-084, D-136).
+#[test]
+fn a_nearest_read_is_renamed_in_a_dense_build() {
+    let page = "import { css, relation } from \"@kirana-style/core\"\nconst tone = relation(\"tone\")\nexport const surface = css(tone.anchor)\nexport const text = css({ color: { [tone.nearest(\"[data-tone=dark]\")]: \"white\" } })\n";
+    let (root, project) = temp_project(&[("package.json", "{\"name\":\"app\"}"), ("page.ts", page)]);
+    project.mark_dense();
+    project.transform(&root.join("page.ts"), page);
+    let css = project.stylesheet(true);
+    let property = css.split("style(").nth(1).and_then(|rest| rest.split(':').next()).unwrap().to_owned();
+    assert!(property.starts_with("--kv") && css.matches(property.as_str()).count() == 3, "{css}");
+    let dense = project.dense_stylesheet(&css, &[]);
+    assert!(!dense.contains(property.as_str()) && dense.contains("@container style(--kv0:1)"), "{dense}");
+    assert_eq!(dense.matches("--kv0:").count(), 3, "{dense}");
+    fs::remove_dir_all(root).unwrap();
+}
+
+/// A style query cannot be lowered: for targets below the floor it is written as it is, and the rest
+/// of the stylesheet is still lowered (KRN-OUT-002, D-136).
+#[test]
+fn a_nearest_read_is_kept_when_the_stylesheet_is_lowered() {
+    let page = "import { css, relation } from \"@kirana-style/core\"\nconst tone = relation(\"tone\")\nexport const surface = css(tone.anchor)\nexport const text = css({ color: { [tone.nearest(\"[data-tone=dark]\")]: \"oklch(70% 0.1 200)\" } })\n";
+    let root = std::env::temp_dir().join(format!("kirana-project-{}-{}", std::process::id(), rand_suffix()));
+    fs::create_dir_all(&root).unwrap();
+    fs::write(root.join("page.ts"), page).unwrap();
+    let config = format!(r#"{{"root":{:?},"targets":{{"chrome":"100"}}}}"#, root.to_string_lossy());
+    let project = Project::new(&config, Arc::new(OsFs)).unwrap();
+    project.transform(&root.join("page.ts"), page);
+    let css = project.stylesheet(true);
+    assert!(css.contains("@container style(--kv") && !css.contains("oklch"), "{css}");
+    fs::remove_dir_all(root).unwrap();
+}

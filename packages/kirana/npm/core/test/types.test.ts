@@ -30,6 +30,9 @@ describe("type entries", () => {
   it("types the properties a project lists in ExtraProperties", () =>
     check("extra-properties"))
 
+  it("types a relation's reads, nearest() with its options", () =>
+    check("relations"))
+
   // One entry for both: Solid 1's JSX is `solid-js`'s, Solid 2's is `@solidjs/web`'s.
   it.each(["solid-elements", "solid2-elements"])(
     "types sx on the elements of %s with @kirana-style/core/solid",
