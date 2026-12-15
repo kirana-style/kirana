@@ -22,7 +22,11 @@ export const breadcrumb = {
   }),
   page: css({ color: theme.foreground, fontWeight: "400" }),
   separator: css({
-    [select.child("svg")]: { width: "0.875rem", height: "0.875rem" },
+    [select.child("svg")]: {
+      width: "0.875rem",
+      height: "0.875rem",
+      rotate: { "&:dir(rtl)": "180deg" },
+    },
   }),
   ellipsis: css({
     display: "flex",

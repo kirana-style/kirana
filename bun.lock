@@ -481,7 +481,7 @@
         "@kirana-style/core": "workspace:*",
         "@kirana-style/preset-scales": "workspace:*",
         "@kirana-style/states": "workspace:*",
-        "@kirana-ui/react": "0.4.4",
+        "@kirana-ui/react": "0.4.6",
         "@tanstack/charts": "catalog:",
         "react": "catalog:",
         "react-dom": "catalog:",
@@ -1328,9 +1328,9 @@
 
     "@kirana-style/workspace": ["@kirana-style/workspace@workspace:packages/kirana"],
 
-    "@kirana-ui/core": ["@kirana-ui/core@0.4.4", "", { "dependencies": { "@floating-ui/dom": "^1.8.0", "@internationalized/date": "^3.12.4" } }, "sha512-rS5Buvn+PxJFCtZQKAgRr1dcdqfqA1eyjge/Ic8q2vPPjbGOOvEJVNv+2YI36JeawtAU63DMMrBpZmH67ujf1g=="],
+    "@kirana-ui/core": ["@kirana-ui/core@0.4.6", "", { "dependencies": { "@floating-ui/dom": "^1.8.0", "@internationalized/date": "^3.12.4" } }, "sha512-rDkHqC8maqqnXkg0cGiriCCxwbDM0V8TcyV9O41sslmaP3+3LGftpkIqDCl8PiDWcGsDVSKZXXf2ToXi6MI3Ig=="],
 
-    "@kirana-ui/react": ["@kirana-ui/react@0.4.4", "", { "dependencies": { "@kirana-ui/core": "0.4.4" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-h+/XoSOaZhzywMTF5/WOBCF1BsYbV2bVPXTiCXa90rSJst+CP7eyamLAIdeVwii5yXQ7ee1USOFV8nSLeJUqFg=="],
+    "@kirana-ui/react": ["@kirana-ui/react@0.4.6", "", { "dependencies": { "@kirana-ui/core": "0.4.6" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-XUYfv41Cb8Qyk5oYQ3M80Bw+J8Nwn5ILk54NqJIBzmZisRVthNfP3Lim3RT0JB5IKqHPcrpcP+8pOP/I5DU30g=="],
 
     "@kirana-ui/vocabulary": ["@kirana-ui/vocabulary@0.4.4", "", {}, "sha512-qXb/nVSa5gyrf5pGXKTl2gl/6pL6gqSMJ7h/PpcQzFKaPw2zsTqTdhRjhWrNdhnMnQCiocMFhG17ARCwdoWzyA=="],
 

@@ -114,7 +114,6 @@ export const navigationMenu = {
     },
     padding: "0.25rem",
   }),
-  contentBits: css({ width: "max-content", height: "max-content" }),
   positioner: css({
     isolation: "isolate",
     zIndex: "50",

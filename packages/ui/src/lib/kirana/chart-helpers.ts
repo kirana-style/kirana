@@ -95,6 +95,17 @@ export function seriesColors(
   return vars
 }
 
+/**
+ * A row a tooltip's content shows in place of the focused points (its `rows`): the config key it
+ * takes its name and colour from, its value, and whether it is the focused one, which is set in
+ * the foreground.
+ */
+export type ChartTooltipRow = {
+  name: string
+  value: string | number
+  active?: boolean
+}
+
 /** A point's number, and its category: on y and x for a vertical bar or a line, the other way for a horizontal bar. (Not `valueOf`: a module-level one shadows the global, which Biome refuses.) */
 export function pointValue(point: ChartPoint): ChartValue {
   const slice = point.datum as { value?: unknown; fraction?: unknown } | null

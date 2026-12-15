@@ -38,37 +38,37 @@ export const toast = {
     willChange: "transform",
     outlineStyle: "none",
     userSelect: "none",
-    [toastCtx.offsetY]: `calc(var(--toast-offset-y) * -1 + calc(var(--toast-index) * ${toastCtx.gap} * -1) + var(--toast-swipe-movement-y))`,
+    [toastCtx.offsetY]: `calc(var(--toast-offset-y) * -1 + calc(var(--toast-index) * ${toastCtx.gap} * -1) + var(--toast-swipe-movement-y, 0px))`,
     [toastCtx.height]: "var(--toast-frontmost-height, var(--toast-height))",
     [toastCtx.scale]: "calc(max(0, 1 - (var(--toast-index) * 0.1)))",
     [toastCtx.shrink]: `calc(1 - ${toastCtx.scale})`,
     height: { base: toastCtx.height, "[data-expanded]": "var(--toast-height)" },
     opacity: { "[data-limited]": 0 },
     transform: {
-      base: `translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--toast-swipe-movement-y) - (var(--toast-index) * ${toastCtx.peek}) - (${toastCtx.shrink} * ${toastCtx.height}))) scale(${toastCtx.scale})`,
+      base: `translateX(var(--toast-swipe-movement-x, 0px)) translateY(calc(var(--toast-swipe-movement-y, 0px) - (var(--toast-index) * ${toastCtx.peek}) - (${toastCtx.shrink} * ${toastCtx.height}))) scale(${toastCtx.scale})`,
       "[data-expanded]": {
-        base: `translateX(var(--toast-swipe-movement-x)) translateY(${toastCtx.offsetY})`,
+        base: `translateX(var(--toast-swipe-movement-x, 0px)) translateY(${toastCtx.offsetY})`,
         "[data-starting-style]": "translateY(150%)",
         "[data-ending-style]": {
           ":not([data-limited]):not([data-swipe-direction])":
             "translateY(150%)",
           '[data-swipe-direction="down"]':
-            "translateY(calc(var(--toast-swipe-movement-y) + 150%))",
+            "translateY(calc(var(--toast-swipe-movement-y, 0px) + 150%))",
           '[data-swipe-direction="up"]':
-            "translateY(calc(var(--toast-swipe-movement-y) - 150%))",
-          '[data-swipe-direction="left"]': `translateX(calc(var(--toast-swipe-movement-x) - 150%)) translateY(${toastCtx.offsetY})`,
-          '[data-swipe-direction="right"]': `translateX(calc(var(--toast-swipe-movement-x) + 150%)) translateY(${toastCtx.offsetY})`,
+            "translateY(calc(var(--toast-swipe-movement-y, 0px) - 150%))",
+          '[data-swipe-direction="left"]': `translateX(calc(var(--toast-swipe-movement-x, 0px) - 150%)) translateY(${toastCtx.offsetY})`,
+          '[data-swipe-direction="right"]': `translateX(calc(var(--toast-swipe-movement-x, 0px) + 150%)) translateY(${toastCtx.offsetY})`,
         },
       },
       "[data-starting-style]": "translateY(150%)",
       "[data-ending-style]": {
         ":not([data-limited]):not([data-swipe-direction])": "translateY(150%)",
         '[data-swipe-direction="down"]':
-          "translateY(calc(var(--toast-swipe-movement-y) + 150%))",
+          "translateY(calc(var(--toast-swipe-movement-y, 0px) + 150%))",
         '[data-swipe-direction="up"]':
-          "translateY(calc(var(--toast-swipe-movement-y) - 150%))",
-        '[data-swipe-direction="left"]': `translateX(calc(var(--toast-swipe-movement-x) - 150%)) translateY(${toastCtx.offsetY})`,
-        '[data-swipe-direction="right"]': `translateX(calc(var(--toast-swipe-movement-x) + 150%)) translateY(${toastCtx.offsetY})`,
+          "translateY(calc(var(--toast-swipe-movement-y, 0px) - 150%))",
+        '[data-swipe-direction="left"]': `translateX(calc(var(--toast-swipe-movement-x, 0px) - 150%)) translateY(${toastCtx.offsetY})`,
+        '[data-swipe-direction="right"]': `translateX(calc(var(--toast-swipe-movement-x, 0px) + 150%)) translateY(${toastCtx.offsetY})`,
       },
     },
     transitionProperty: "transform, opacity, height",

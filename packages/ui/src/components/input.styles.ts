@@ -24,7 +24,7 @@ export const input = css({
   flex: { ':is([data-slot="button-group"] > *)': "1 1 0%" },
   borderRadius: radius.lg,
   zIndex: { ':is([data-slot="button-group"] *)': { ":focus-visible": 10 } },
-  borderTopLeftRadius: {
+  borderStartStartRadius: {
     ':is([data-slot="button-group"] *)': {
       "[data-slot]": {
         ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]) ~ :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -38,7 +38,7 @@ export const input = css({
       },
     },
   },
-  borderTopRightRadius: {
+  borderStartEndRadius: {
     ':is([data-slot="button-group"] *)': {
       "[data-slot]": {
         ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -62,7 +62,7 @@ export const input = css({
       },
     },
   },
-  borderBottomLeftRadius: {
+  borderEndStartRadius: {
     ':is([data-slot="button-group"] *)': {
       "[data-slot]": {
         ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]) ~ :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -84,7 +84,7 @@ export const input = css({
       },
     },
   },
-  borderBottomRightRadius: {
+  borderEndEndRadius: {
     ':is([data-slot="button-group"] *)': {
       "[data-slot]": {
         ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -116,7 +116,7 @@ export const input = css({
       },
     },
   },
-  borderLeftWidth: {
+  borderInlineStartWidth: {
     ':is([data-slot="button-group"] *)': {
       ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]) ~ :is([data-slot], [data-scope="select"][data-part="root"]))':
         "0",

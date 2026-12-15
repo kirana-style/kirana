@@ -254,8 +254,7 @@ function RoleField({
         >
           <Icon icon={ArrowLeft01Icon} />
         </Button>
-        {/* Grouped items: the registry's `Combobox` would take a group for the value's type. */}
-        <Combobox<unknown>
+        <Combobox
           items={GROUPS}
           value={family}
           open={open}
@@ -265,10 +264,10 @@ function RoleField({
             else onPreview(undefined)
           }}
           onValueChange={(next) => {
-            if (next) onChoose(next as string)
+            if (next) onChoose(next)
           }}
-          // No preview as an item is highlighted: Kirana Primitives' Combobox has no counterpart of
-          // Base UI's `onItemHighlighted` yet.
+          // The family the list is on is shown before it is chosen; `null` as the list closes.
+          onHighlightedValueChange={(next) => onPreview(next ?? undefined)}
         >
           <ComboboxInput
             sx={styles.input}

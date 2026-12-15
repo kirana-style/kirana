@@ -23,7 +23,7 @@ export const alert = {
         ':has([data-slot="alert-action"])': "4.5rem",
       },
       paddingBlock: "0.5rem",
-      textAlign: "left",
+      textAlign: "start",
       fontSize: "0.875rem",
       lineHeight: "1.42858",
       [select.child("svg")]: {
@@ -36,7 +36,7 @@ export const alert = {
       "::after": {
         position: "absolute",
         insetBlock: "-1px",
-        left: "-1px",
+        insetInlineStart: "-1px",
         width: "0.125rem",
       },
     },
@@ -80,5 +80,9 @@ export const alert = {
     },
     [select.descendant("a:hover")]: { color: theme.foreground },
   }),
-  action: css({ position: "absolute", top: "0.5rem", right: "0.5rem" }),
+  action: css({
+    position: "absolute",
+    top: "0.5rem",
+    insetInlineEnd: "0.5rem",
+  }),
 }

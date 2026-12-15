@@ -68,6 +68,7 @@ export const chart = {
   tooltipBodyFlat: css({ alignItems: "center" }),
   tooltipNames: css({ display: "grid", gap: "0.375rem" }),
   tooltipName: css({ color: theme.mutedForeground }),
+  tooltipActive: css({ color: theme.foreground, fontWeight: "500" }),
   tooltipValue: css({
     fontFamily:
       "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
