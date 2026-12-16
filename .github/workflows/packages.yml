@@ -349,10 +349,14 @@ jobs:
 
       # The same as an app in an npm workspace (KRN-DX-029, D-129): `ui init --workspace packages/ui`
       # from `apps/nuxt`, then `nuxt typecheck`, which reads the alias it writes into the app's
-      # configuration. One example, in the job that has its toolchain ready.
+      # configuration. One example, in the job that has its toolchain ready. `init` adds this version
+      # of @kirana-style/core to the package with npm, which has no such version until the release
+      # this gates is published: npm asks the packed tarballs for it.
       - name: nuxt in a workspace with kirana-style ui
         if: matrix.example == 'nuxt'
-        run: bun run kirana:example nuxt --pm npm --workspace
+        run: >-
+          node .github/scripts/tarball-registry.mjs packages/kirana/dist-packages --
+          bun run kirana:example nuxt --pm npm --workspace
 
   # The compatibility matrix (one example per host and framework, built) and the development servers
   # (KRN-INT-009: the page is styled, and a style edit reaches it, as a CSS hot update without a reload
