@@ -22,7 +22,7 @@ Every one of those happened. This file is how the site keeps from saying two thi
 | The runtime's size                              | KRN-DYN-005, asserted in `npm/core/test/internal.test.ts` → `RUNTIME_SIZE` in `src/data/benchmarks.ts`                               | `RUNTIME_SIZE`; `{{fact:runtime-size}}`                                                                                     |
 | Whether the packages are on npm                 | `npm/*/package.json` (`private`) → `PUBLISHED` in `src/data/release.ts`                                                              | the `<!-- ::npm-status -->` embed (`kind="helpers"` on a server framework's guide), from `src/data/npm-status.ts`           |
 | The mental model's ideas                        | its numbered headings (`## 1 · …`) in `content/docs/start/mental-model.md`                                                           | the number is checked wherever a page says "N ideas"                                                                        |
-| The sites' addresses                            | `SITES` in `src/data/links.ts`: each site's Worker and its domain, and whether the domain is live                                    | `SITE_URL`, `PLAYGROUND`, `UI_SITE`, `UI_PAGES`                                                                             |
+| The sites' addresses                            | `SITE_URL`, `PLAYGROUND` and `UI_SITE` in `src/data/links.ts`                                                                        | the same names, and `UI_PAGES` for Kirana UI's pages                                                                        |
 | Kirana UI's frameworks and bases                | kirana-ui's `FRAMEWORK_BASES` (`packages/builder/src/items.ts`), copied in its order into `UI_FRAMEWORKS` in `src/data/kirana-ui.ts` | `UiFrameworks`, `UI_STATUS`                                                                                                 |
 | The examples                                    | the folders of `packages/kirana/examples`                                                                                            | each named on its guide (the frameworks table's last column, a bundler's page)                                              |
 | The Node.js floor                               | `NODE` in `packages/kirana/scripts/pack.ts` → `NODE_FLOOR` in `src/generated/packages.gen.ts`                                        | `{{fact:node-floor}}`                                                                                                       |
@@ -98,12 +98,10 @@ on:
 - **an editor window's hint** (`//:`) on a line of its own, or a lone `{" "}`: the formatter's damage
   when the block has no `<!-- prettier-ignore -->`;
 - **a package in no group** of `/ecosystem`'s cards, or in two, or a group naming no package;
-- **a site's address written outside `src/data/links.ts`**: a `workers.dev` address, or
-  `play.`/`ui.kirana.style`. Until a site's domain is added, its links go to its Worker; on the day
-  it is, one `live` in `SITES` changes every link, and an address written anywhere else would still
-  point at the Worker (or, written early, at a domain nothing answers yet);
-- **the docs site's domain routed while its links are not**: `cloudflare.config.ts`'s `domains`
-  added with `SITES.docs.live` still false, or the other way round;
+- **a site's address written outside `src/data/links.ts`**: `play.`/`ui.kirana.style`, or a
+  `workers.dev` address, which is where a Worker answers for a preview and is never linked;
+- **a `cloudflare.config.ts` that does not serve the site's address**, the one every canonical link
+  names;
 - **a peer range an example contradicts**: a range in a package's `peerDependencies` that shares no
   version with the range an example installs that peer at, for every Kirana package the example
   lists and every sibling those depend on (`examples/meteor` reaches the Rspack peer of

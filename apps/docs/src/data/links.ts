@@ -5,45 +5,22 @@
  */
 
 /**
- * Kirana's three sites. Each answers at its Cloudflare Worker's address until its custom domain is
- * added (the domain its Worker configuration keeps commented out), and `live` says which one a link
- * should use. Set a site's `live` in the change that adds its domain, and every link on this site
- * follows. No other file writes a site's address: `scripts/check-consistency.ts` refuses a
- * `workers.dev` or `play.`/`ui.kirana.style` address anywhere else, and a docs site whose
- * `cloudflare.config.ts` serves its domain while `docs.live` is false.
+ * Kirana's three sites. No other file writes a site's address: `scripts/check-consistency.ts` refuses
+ * one anywhere else, and a `cloudflare.config.ts` that does not serve this site's.
  */
-export const SITES = {
-  /** This site: the docs, the product pages and the blog. */
-  docs: {
-    live: true,
-    domain: "https://kirana.style",
-    worker: "https://site.kirana-style.workers.dev",
-  },
-  /** Kirana Play: a project compiled in the browser by a released engine (`kirana-play`). */
-  playground: {
-    live: false,
-    domain: "https://play.kirana.style",
-    worker: "https://play.kirana-style.workers.dev",
-  },
-  /** Kirana UI: its components, their docs and the registry `kirana-style ui add` reads (`kirana-ui`). */
-  ui: {
-    live: false,
-    domain: "https://ui.kirana.style",
-    worker: "https://ui.kirana-style.workers.dev",
-  },
-} as const
+/** This site, for what needs its address absolute: canonical links, `llms.txt`, a share card. */
+export const SITE_URL = "https://kirana.style"
+/** Kirana Play: a project compiled in the browser by a released engine (`kirana-play`). */
+export const PLAYGROUND = "https://play.kirana.style"
+/** Kirana UI: its components, their docs and the registry `kirana-style ui add` reads (`kirana-ui`). */
+export const UI_SITE = "https://ui.kirana.style"
+/**
+ * Where each site's Worker answers too, under its name: a pull request's preview, or a look at a
+ * deploy. Never linked, and kept from search engines (`lib/response-headers.ts`).
+ */
+export const WORKERS = "https://*.kirana-style.workers.dev"
 
-type Site = { live: boolean; domain: string; worker: string }
-
-/** The address a link to a site uses today. */
-const addressOf = (site: Site) => (site.live ? site.domain : site.worker)
-
-/** This site's own address, for what needs it absolute: `llms.txt`, a post's canonical link. */
-export const SITE_URL = addressOf(SITES.docs)
-/** Kirana Play. */
-export const PLAYGROUND = addressOf(SITES.playground)
-/** Kirana UI's site, and the pages on it this site links to. */
-export const UI_SITE = addressOf(SITES.ui)
+/** The pages of Kirana UI's site this one links to. */
 export const UI_PAGES = {
   components: `${UI_SITE}/docs`,
   blocks: `${UI_SITE}/blocks`,

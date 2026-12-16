@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "items": {
     "@kirana/accordion": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-r685adc75",
       "framework": "react",
       "base": "kirana",
@@ -21,7 +21,7 @@
       }
     },
     "@kirana/alert": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-r59add5fd",
       "framework": "react",
       "base": "kirana",
@@ -40,7 +40,7 @@
       }
     },
     "@kirana/badge": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "framework": "react",
       "base": "kirana",
@@ -59,7 +59,7 @@
       }
     },
     "@kirana/breadcrumb": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-rb07daf17",
       "framework": "react",
       "base": "kirana",
@@ -78,7 +78,7 @@
       }
     },
     "@kirana/button": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-r2aa6810b",
       "framework": "react",
       "base": "kirana",
@@ -97,7 +97,7 @@
       }
     },
     "@kirana/card": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "framework": "react",
       "base": "kirana",
@@ -116,7 +116,7 @@
       }
     },
     "@kirana/chart": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-rb93ff0f2",
       "framework": "react",
       "base": "kirana",
@@ -140,7 +140,7 @@
       }
     },
     "@kirana/check-styles": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "design": "style=nova",
       "files": {
@@ -152,7 +152,7 @@
       }
     },
     "@kirana/code-block": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "framework": "react",
       "base": "kirana",
@@ -171,7 +171,7 @@
       }
     },
     "@kirana/collapsible": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "framework": "react",
       "base": "kirana",
@@ -190,7 +190,7 @@
       }
     },
     "@kirana/combobox": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-rfd89e779",
       "framework": "react",
       "base": "kirana",
@@ -209,7 +209,7 @@
       }
     },
     "@kirana/command": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "framework": "react",
       "base": "kirana",
@@ -228,7 +228,7 @@
       }
     },
     "@kirana/control-styles": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-r8a782887",
       "files": {
         "src/components/control.ts": {
@@ -239,7 +239,7 @@
       }
     },
     "@kirana/dialog": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "framework": "react",
       "base": "kirana",
@@ -258,7 +258,7 @@
       }
     },
     "@kirana/direction": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "framework": "react",
       "base": "kirana",
@@ -271,7 +271,7 @@
       }
     },
     "@kirana/dropdown-menu": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "framework": "react",
       "base": "kirana",
@@ -290,7 +290,7 @@
       }
     },
     "@kirana/field": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "framework": "react",
       "base": "kirana",
@@ -309,7 +309,7 @@
       }
     },
     "@kirana/field-scope-styles": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-ree0d82db",
       "design": "style=nova",
       "files": {
@@ -321,17 +321,17 @@
       }
     },
     "@kirana/font-eb-garamond": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "files": {}
     },
     "@kirana/font-inter": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "files": {}
     },
     "@kirana/input": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-r1ae4482e",
       "framework": "react",
       "base": "kirana",
@@ -350,7 +350,7 @@
       }
     },
     "@kirana/input-group": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-rac988a5c",
       "framework": "react",
       "base": "kirana",
@@ -369,7 +369,7 @@
       }
     },
     "@kirana/kbd": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "framework": "react",
       "base": "kirana",
@@ -388,7 +388,7 @@
       }
     },
     "@kirana/kirana": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-r51ca6ba2",
       "design": "style=nova, baseColor=neutral, theme=neutral, chartColor=neutral",
       "files": {
@@ -465,7 +465,7 @@
       }
     },
     "@kirana/label": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "framework": "react",
       "base": "kirana",
@@ -484,7 +484,7 @@
       }
     },
     "@kirana/menu-styles": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "design": "style=nova",
       "files": {
@@ -496,7 +496,7 @@
       }
     },
     "@kirana/navigation-menu": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-rbcb509db",
       "framework": "react",
       "base": "kirana",
@@ -515,7 +515,7 @@
       }
     },
     "@kirana/overlay-styles": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-re4f7ea20",
       "design": "style=nova",
       "files": {
@@ -527,7 +527,7 @@
       }
     },
     "@kirana/popover": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "framework": "react",
       "base": "kirana",
@@ -546,7 +546,7 @@
       }
     },
     "@kirana/scope-styles": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-re2e52cc5",
       "design": "style=nova",
       "files": {
@@ -558,7 +558,7 @@
       }
     },
     "@kirana/scroll-fade-styles": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "design": "style=nova",
       "files": {
@@ -570,7 +570,7 @@
       }
     },
     "@kirana/select": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "framework": "react",
       "base": "kirana",
@@ -589,7 +589,7 @@
       }
     },
     "@kirana/separator": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "framework": "react",
       "base": "kirana",
@@ -608,7 +608,7 @@
       }
     },
     "@kirana/sheet": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-r4800d56e",
       "framework": "react",
       "base": "kirana",
@@ -627,7 +627,7 @@
       }
     },
     "@kirana/skeleton": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "framework": "react",
       "base": "kirana",
@@ -646,7 +646,7 @@
       }
     },
     "@kirana/switch": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "framework": "react",
       "base": "kirana",
@@ -665,7 +665,7 @@
       }
     },
     "@kirana/sx": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-rab270190",
       "framework": "react",
       "base": "kirana",
@@ -678,7 +678,7 @@
       }
     },
     "@kirana/table": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-r6e280626",
       "framework": "react",
       "base": "kirana",
@@ -697,7 +697,7 @@
       }
     },
     "@kirana/tabs": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0",
       "framework": "react",
       "base": "kirana",
@@ -716,7 +716,7 @@
       }
     },
     "@kirana/textarea": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-r7f6cae7c",
       "framework": "react",
       "base": "kirana",
@@ -735,7 +735,7 @@
       }
     },
     "@kirana/toast": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-r838d0daa",
       "framework": "react",
       "base": "kirana",
@@ -754,7 +754,7 @@
       }
     },
     "@kirana/toggle": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-r6d72fc31",
       "framework": "react",
       "base": "kirana",
@@ -773,7 +773,7 @@
       }
     },
     "@kirana/toggle-group": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-r3058cf22",
       "framework": "react",
       "base": "kirana",
@@ -792,7 +792,7 @@
       }
     },
     "@kirana/tooltip": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-rc16d372a",
       "framework": "react",
       "base": "kirana",
@@ -811,7 +811,7 @@
       }
     },
     "@kirana/visually-hidden-styles": {
-      "registry": "https://ui.kirana-style.workers.dev/r/{name}.json",
+      "registry": "https://ui.kirana.style/r/{name}.json",
       "version": "0.0.0-r84d94129",
       "design": "style=nova",
       "files": {

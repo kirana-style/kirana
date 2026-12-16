@@ -39,8 +39,8 @@
  *   editors       an editor window's hint the formatter moved onto a line of its own
  *   groups        a package in no group of `/ecosystem`'s cards, or in two
  *   addresses     a site's address written outside `src/data/links.ts` (a `workers.dev` one, or
- *                 `play.`/`ui.kirana.style`), or this site's `cloudflare.config.ts` serving its
- *                 domain while `SITES.docs.live` still sends links to the Worker
+ *                 `play.`/`ui.kirana.style`), or a `cloudflare.config.ts` that does not serve this
+ *                 site's
  *   peers         a package's peer range that admits no version of what an example installs with it
  *   share cards   a page or a post whose card is not in `public/share`, or a picture there that
  *                 neither has
@@ -67,7 +67,7 @@ import { LINT } from "../src/generated/lint.gen.ts"
 import { PACKAGES } from "../src/generated/packages.gen.ts"
 import { COUNTS, LISTS, PUBLISHED } from "../src/data/facts.ts"
 import { LINT_RULES } from "../src/data/tooling.ts"
-import { SITES } from "../src/data/links.ts"
+import { SITE_URL } from "../src/data/links.ts"
 import { SHARE_CARDS } from "../src/data/share-cards.ts"
 import { POSTS } from "../src/generated/content.gen.ts"
 import { RESPONSE_HEADERS } from "../src/lib/response-headers.ts"
@@ -1208,8 +1208,7 @@ for (const name of grouped)
       `${name} is in a package group but not a package`
     )
 
-// The sites' addresses, in one place (`src/data/links.ts`): a Worker's address written anywhere else
-// outlives the day its domain goes live, and a domain written early is a dead link until then.
+// The sites' addresses, in one place (`src/data/links.ts`), so a site that moves is one line here.
 const ADDRESS = /[a-z0-9.-]+\.workers\.dev|\b(?:play|ui)\.kirana\.style\b/g
 const LINKS = join(app, "src/data/links.ts")
 const SELF = join(app, "scripts/check-consistency.ts")
@@ -1226,20 +1225,16 @@ for (const path of [
     report(
       relativePath(path),
       lineOf(text, match.index),
-      `${match[0]} is a site's address: read it from SITES in src/data/links.ts`
+      `${match[0]} is a site's address: read it from src/data/links.ts`
     )
 }
-// This site's domain goes live with its Worker's `domains`; links must follow in the same change.
+// Every canonical link names this address, so the Worker must answer at it.
 const worker = await readFile(join(app, "cloudflare.config.ts"), "utf8")
-const routed = /^\s*domains\s*:/m.test(worker)
-const links = await readFile(LINKS, "utf8")
-if (routed !== SITES.docs.live)
+if (!worker.includes(`domains: ["${new URL(SITE_URL).host}"]`))
   report(
-    "apps/docs/src/data/links.ts",
-    lineOf(links, links.indexOf("docs: {")),
-    routed
-      ? "cloudflare.config.ts serves kirana.style, but SITES.docs.live is false: links still go to the Worker"
-      : "SITES.docs.live is true, but cloudflare.config.ts serves no domain: links go to an address nothing answers"
+    "apps/docs/cloudflare.config.ts",
+    1,
+    `\`domains\` does not serve ${SITE_URL}, the site's address in src/data/links.ts`
   )
 
 // `public/_headers` lets browsers keep /assets/* for a year, which is right for what the build

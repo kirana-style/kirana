@@ -12,9 +12,8 @@ export default defineConfig({
     observability: {
       enabled: true,
     },
-    // The deploy makes the domain's DNS record and its certificate. `SITES.docs.live` in
-    // src/data/links.ts sends the site's own links here; the consistency check refuses one without
-    // the other.
+    // The deploy makes the domain's DNS record and its certificate. It is the address in
+    // src/data/links.ts, which the consistency check holds it to.
     domains: ["kirana.style"],
     // The workers.dev address stays, for a look at a deploy when the domain is in doubt. Search
     // engines are kept off it (`public/_headers`).

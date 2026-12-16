@@ -82,7 +82,7 @@ worth handing to an agent alongside the pages above.
   gives each diagnostic as data, and
   [`kirana-style trace --format json`](/docs/tooling/cli#kirana-style-trace)
   says which entry wins for a property at a line, and why.
-- [Kirana Play](https://play.kirana-style.workers.dev) compiles a project in your browser with a
+- [Kirana Play](https://play.kirana.style) compiles a project in your browser with a
   released engine, and [`/play`](/play) shows this site's curated examples with
   the CSS the compiler produced from them. To check an agent's change in its own
   project, run `kirana-style check` on it.

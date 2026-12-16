@@ -24,7 +24,7 @@ export const REKA_UI: SvglIcon = {
 }
 export const NG_PRIMITIVES: SvglIcon = {
   title: "ng-primitives",
-  url: "https://ng-primitives.com",
+  url: "https://angularprimitives.com",
   route: ngLogo,
 }
 

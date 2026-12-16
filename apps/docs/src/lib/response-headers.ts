@@ -4,14 +4,14 @@
  * without the Worker, with the same headers from `public/_headers`; the consistency check holds the
  * two together.
  */
-import { SITES, SITE_URL } from "@/data/links"
+import { SITE_URL, WORKERS } from "@/data/links"
 
-/** The family's sites, at their domain and at their Workers' addresses: who may frame a page. */
+/** The family's sites, at their domains and at their Workers' addresses: who may frame a page. */
 const FRAMED_BY = [
   "'self'",
-  SITES.docs.domain,
-  SITES.docs.domain.replace("://", "://*."),
-  SITES.docs.worker.replace("://site.", "://*."),
+  SITE_URL,
+  SITE_URL.replace("://", "://*."),
+  WORKERS,
 ].join(" ")
 
 /** Every answer's, as `_headers` gives them to all paths. */

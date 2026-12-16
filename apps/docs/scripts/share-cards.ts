@@ -18,7 +18,7 @@ import { chromium } from "playwright"
 
 import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
 
-import { SITES } from "../src/data/links.ts"
+import { SITE_URL } from "../src/data/links.ts"
 import { SHARE_CARDS } from "../src/data/share-cards.ts"
 import { POSTS } from "../src/generated/content.gen.ts"
 
@@ -115,7 +115,7 @@ function page(card: {
 }) {
   const { ground, mesh } = field(card.field)
   const more = card.more ? `<span>${escape(card.more)}</span>` : ""
-  const address = new URL(SITES.docs.domain).host + card.path
+  const address = new URL(SITE_URL).host + card.path
   return `<!doctype html><meta charset="utf-8"><style>${STYLE}</style><div class="field" style="background-color:${ground};--mesh:${mesh}"><div class="pane"><div class="name">${MARK}<span>kirana</span></div><h1>${escape(card.words)}${more}</h1><p>${address}</p></div></div>`
 }
 

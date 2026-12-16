@@ -24,8 +24,5 @@ export default defineConfig({
       chartColor: "neutral",
       fontHeading: "eb-garamond",
     },
-    registries: {
-      "@kirana": "https://ui.kirana-style.workers.dev/r/{name}.json",
-    },
   },
 })

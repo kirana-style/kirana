@@ -24,9 +24,8 @@ npx kirana-style@latest init
 ```
 
 `init` detects your framework and bundler, shows the changes and writes them. Every framework has
-a guide at <https://kirana.style/docs/frameworks/overview>. To see what it compiles to before
-installing anything, the playground shows examples beside the CSS the compiler wrote for them:
-<https://kirana.style/play>.
+a guide at <https://kirana.style/docs/frameworks/overview>. To try it before installing anything,
+write a project in the playground, which compiles it in your browser: <https://play.kirana.style>.
 
 ## What it compiles to
 

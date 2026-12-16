@@ -41,7 +41,7 @@ export const UI_FRAMEWORKS: readonly UiFramework[] = [
   {
     name: "Angular",
     logo: "angular",
-    bases: ["ng-primitives", "Kirana Primitives"],
+    bases: ["ng-primitives", "Kirana Primitives", "ui-sdk"],
   },
 ]
 
