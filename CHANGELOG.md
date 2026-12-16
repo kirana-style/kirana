@@ -1,5 +1,69 @@
 # Changelog
 
+## [0.4.8](https://github.com/kirana-style/kirana/compare/v0.4.7...v0.4.8) (2026-12-16)
+
+
+### Features
+
+* a call of String() with a known value is folded ([#523](https://github.com/kirana-style/kirana/issues/523)) ([4651974](https://github.com/kirana-style/kirana/commit/4651974e9735b816f0ceda96b66f43ac563a739b))
+* a name export * makes ambiguous is reported, not dropped ([#497](https://github.com/kirana-style/kirana/issues/497)) ([fa1376e](https://github.com/kirana-style/kirana/commit/fa1376eef7ee46f5188396782f50d8c8c7952908))
+* a property the table does not know can be listed in the config ([#503](https://github.com/kirana-style/kirana/issues/503)) ([4b9a1e7](https://github.com/kirana-style/kirana/commit/4b9a1e76f8f3b59d4314273a9430796f6eea3c5f))
+* a relation reads its nearest anchor ([#517](https://github.com/kirana-style/kirana/issues/517)) ([a01d0f3](https://github.com/kirana-style/kirana/commit/a01d0f37b4feef4ffbb0b2c64bd14770a94eaf03))
+* a style entry whose read finds no key is reported ([#498](https://github.com/kirana-style/kirana/issues/498)) ([4187bd0](https://github.com/kirana-style/kirana/commit/4187bd018d0f4d05a1e69d750d61c0c523b6f064))
+* missing-key covers arrays, relations, keyframes and variants ([#500](https://github.com/kirana-style/kirana/issues/500)) ([b07007b](https://github.com/kirana-style/kirana/commit/b07007bec88b66a066ca951fbabf5205e454043b))
+* states for kirana primitives 0.4.6 and bits-ui 2.24.1 ([#529](https://github.com/kirana-style/kirana/issues/529)) ([c450a3f](https://github.com/kirana-style/kirana/commit/c450a3fe6503a3e901cc232482935bed5add0d7a))
+* the stylesheet has a source map ([#506](https://github.com/kirana-style/kirana/issues/506)) ([d9ab2b8](https://github.com/kirana-style/kirana/commit/d9ab2b859b93941e0a15e6261765bcf8843433ed))
+* the stylesheet's source map in a build ([#515](https://github.com/kirana-style/kirana/issues/515)) ([9ee7b56](https://github.com/kirana-style/kirana/commit/9ee7b564e0f13b18995f888a0ad8d56c31cc3fae))
+
+
+### Bug fixes
+
+* a constant folded to a literal goes once nothing reads it ([#495](https://github.com/kirana-style/kirana/issues/495)) ([281e3d7](https://github.com/kirana-style/kirana/commit/281e3d742b55cc298a473e3a067da3415c4ed0a5))
+* a container style query is not read as a container name ([#512](https://github.com/kirana-style/kirana/issues/512)) ([cd55acf](https://github.com/kirana-style/kirana/commit/cd55acf65db43b09fda481b37f013ad1dca56310))
+* a namespace import holds the names export * brings ([#492](https://github.com/kirana-style/kirana/issues/492)) ([f4cb274](https://github.com/kirana-style/kirana/commit/f4cb274719b2739d825718611e58d96868e137b5))
+* a number becomes text as javascript makes it ([#524](https://github.com/kirana-style/kirana/issues/524)) ([7c33e16](https://github.com/kirana-style/kirana/commit/7c33e160b7181662e75970ebead91d73f0266e45))
+* a query and its negation are not reported as ambiguous ([#502](https://github.com/kirana-style/kirana/issues/502)) ([d00c7f2](https://github.com/kirana-style/kirana/commit/d00c7f29b1a4624cccd115284644f4a891282aa2))
+* a quick fix no longer depends on the client returning its data ([#488](https://github.com/kirana-style/kirana/issues/488)) ([7f96410](https://github.com/kirana-style/kirana/commit/7f96410f3ec8377494895e5dedfbb3b1b0252bd4))
+* a select target kept at runtime is written as its selector ([#491](https://github.com/kirana-style/kirana/issues/491)) ([20dcca0](https://github.com/kirana-style/kirana/commit/20dcca039a0452fc5537bb55a2a63cd581a48d99))
+* a string becomes a number as javascript makes it ([#522](https://github.com/kirana-style/kirana/issues/522)) ([66a7409](https://github.com/kirana-style/kirana/commit/66a740907dd292e064c84d37be8df557e6dc81ce))
+* a token, keyframe or query helper cannot end the style element ([#513](https://github.com/kirana-style/kirana/issues/513)) ([ec55123](https://github.com/kirana-style/kirana/commit/ec55123979e5eb2897e0d7d437af0cee0f6348d7))
+* a type-only export * is not followed ([#493](https://github.com/kirana-style/kirana/issues/493)) ([886dcae](https://github.com/kirana-style/kirana/commit/886dcae8a15ece6ba9ce81086ea79d81fee4280d))
+* a value cannot end the style element its stylesheet is inlined in ([#501](https://github.com/kirana-style/kirana/issues/501)) ([3fa7031](https://github.com/kirana-style/kirana/commit/3fa70315501bac0e576fd1eb0b9a6afab83bec92))
+* a value read from an object by a token's key is found ([#489](https://github.com/kirana-style/kirana/issues/489)) ([385d063](https://github.com/kirana-style/kirana/commit/385d0631385c2388787615463a15f058f3672eff))
+* an array is read by an index's canonical text alone ([#525](https://github.com/kirana-style/kirana/issues/525)) ([8ea5b50](https://github.com/kirana-style/kirana/commit/8ea5b50b456466759d4b22df8aa44a195b4d96a4))
+* init --workspace on nuxt brings node's types for its alias ([#480](https://github.com/kirana-style/kirana/issues/480)) ([604fdac](https://github.com/kirana-style/kirana/commit/604fdac1861e098747599a1a1e1ddb7459854a75))
+* sx is typed on preact 11's elements ([#530](https://github.com/kirana-style/kirana/issues/530)) ([18e1281](https://github.com/kirana-style/kirana/commit/18e1281599284cac6dbf8302ca63903cac0f24f9))
+* the check after a write judges no relation it read half of ([#481](https://github.com/kirana-style/kirana/issues/481)) ([a51149d](https://github.com/kirana-style/kirana/commit/a51149db3cdd28d7b6b0d23ac44e1cf0e313da19))
+* the container helper reads a name written in its query ([#514](https://github.com/kirana-style/kirana/issues/514)) ([2bcea67](https://github.com/kirana-style/kirana/commit/2bcea67683ecbe921bca519f2f648eef4a86ba56))
+* the css modules codemod reads the config's property list ([#511](https://github.com/kirana-style/kirana/issues/511)) ([738bdb7](https://github.com/kirana-style/kirana/commit/738bdb796dda4c3d4c1703b80cdd1df7738149ec))
+* ui outdated leaves out an item whose new version changes nothing ([#505](https://github.com/kirana-style/kirana/issues/505)) ([5a277d8](https://github.com/kirana-style/kirana/commit/5a277d8c12b3365e6c1746dba9c8d9ca822780ee))
+* used by counts a style given to a component ([#516](https://github.com/kirana-style/kirana/issues/516)) ([00eaf3a](https://github.com/kirana-style/kirana/commit/00eaf3af985cfe46e65c54832e227952a94317d2))
+* used by counts only the elements a style can reach ([#509](https://github.com/kirana-style/kirana/issues/509)) ([3b1338b](https://github.com/kirana-style/kirana/commit/3b1338be2ad277c91eb5ea216796a7019feb3cf8))
+
+
+### Performance
+
+* dependency edges and the dropped-import walk take linear time ([#494](https://github.com/kirana-style/kirana/issues/494)) ([6573a1d](https://github.com/kirana-style/kirana/commit/6573a1d03479a521a472e6fdf9a60da12d17be35))
+* one dynamic style does not make its whole object dynamic ([#519](https://github.com/kirana-style/kirana/issues/519)) ([446f746](https://github.com/kirana-style/kirana/commit/446f746bf08ad65030ee1c036e1fd60eaf8d09b3))
+* opening a session does not walk the folders above its root ([#520](https://github.com/kirana-style/kirana/issues/520)) ([4dcff7c](https://github.com/kirana-style/kirana/commit/4dcff7c48869df24dcb4a1cdbe9b9dff4a97c7bb))
+* **site:** fingerprinted files are cached for a year ([#487](https://github.com/kirana-style/kirana/issues/487)) ([40814b1](https://github.com/kirana-style/kirana/commit/40814b1df772ab41d9ba0991ec1514bdb81961ba))
+
+
+### Documentation
+
+* nearest beside within on the conditions and editor pages ([#518](https://github.com/kirana-style/kirana/issues/518)) ([9bbd2b2](https://github.com/kirana-style/kirana/commit/9bbd2b21c3a9c5f9a00710c5124431b7fdda42a7))
+* take the benchmarks of kirana 0.4.7 from kirana-lab ([#483](https://github.com/kirana-style/kirana/issues/483)) ([3e63204](https://github.com/kirana-style/kirana/commit/3e632047df9a6e9a4c6eaea024a58c44f1aeb3c5))
+* the analog steps are analog 3's, and examples on current majors ([#531](https://github.com/kirana-style/kirana/issues/531)) ([221c93c](https://github.com/kirana-style/kirana/commit/221c93c3e3cdb1fa88be9e32e46828dd58cc0bff))
+* the cli page says what ui outdated counts without listing ([#508](https://github.com/kirana-style/kirana/issues/508)) ([50253f3](https://github.com/kirana-style/kirana/commit/50253f3532a0c10337df3f80c071b5de97d52d06))
+* the headless library is named kirana primitives ([#507](https://github.com/kirana-style/kirana/issues/507)) ([85a06dc](https://github.com/kirana-style/kirana/commit/85a06dc8f6d5ce4768fbbab4845e49936ab6bd08))
+* the readme names the playground, and its sample is current ([#521](https://github.com/kirana-style/kirana/issues/521)) ([d41215d](https://github.com/kirana-style/kirana/commit/d41215d0a1bd5b7bde1cd2e1e3b3e8744a816414))
+
+
+### Dependencies
+
+* oxc 0.163, bun 1.4.5, svelte 5.61 and the minor moves ([#528](https://github.com/kirana-style/kirana/issues/528)) ([02b72dc](https://github.com/kirana-style/kirana/commit/02b72dc6d0556ae32877f3b1a8ccf32279dc4c64))
+* the cloudflare vite plugin 2, on cloudflare.config.ts ([#482](https://github.com/kirana-style/kirana/issues/482)) ([1609aab](https://github.com/kirana-style/kirana/commit/1609aabb8c6b71d17370bf3f7e82ee1e163ee4a8))
+
 ## [0.4.7](https://github.com/kirana-style/kirana/compare/v0.4.6...v0.4.7) (2026-12-12)
 
 
