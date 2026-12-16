@@ -587,11 +587,13 @@ jobs:
   # is a warning and a missing hand upload to the Marketplace a notice, so neither keeps the release
   # waiting. It runs after the publish jobs even when one failed, so the summary is complete; public
   # APIs only. After a failed publish job it asks once and waits for nothing: no wait brings what
-  # was not published, and the failed jobs can be run again only once this run has ended.
+  # was not published, and the failed jobs can be run again only once this run has ended. After a
+  # failed gate it does not run: every publish job was skipped, so no registry has anything new.
   verify:
-    needs: [release-please, npm, rubygems, hex, editors, php]
+    needs: [release-please, packages, npm, rubygems, hex, editors, php]
     if: >-
       !cancelled() && needs.release-please.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.packages.result) &&
       (needs.release-please.outputs.created == 'true' || inputs.publish != '')
     runs-on: ubuntu-26.04
     timeout-minutes: 40
