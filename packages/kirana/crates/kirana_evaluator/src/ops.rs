@@ -35,14 +35,13 @@ pub fn css_text(value: &Value) -> Option<String> {
 /// text there, as a token compared is, so `shared[ctx.highlight]` finds what `{ [ctx.highlight]: … }`
 /// wrote. The last entry under a key wins, as in an object literal.
 pub fn property<'v>(entries: &'v [(Key, Value)], key: &str) -> Option<&'v Value> {
-    entries.iter().rev().find_map(|(own, value)| {
-        let text = match own {
-            Key::Str(text) => &**text,
-            Key::Token(token) => &token.css,
-            Key::Conditions(_) | Key::Select(_) => return None,
-        };
-        (text == key).then_some(value)
-    })
+    let holds = |own: &Key| {
+        if let Key::Str(text) = own {
+            return **text == *key;
+        }
+        matches!(own, Key::Token(token) if token.css == key)
+    };
+    entries.iter().rev().find(|(own, _)| holds(own)).map(|(_, value)| value)
 }
 
 /// `ToNumber` for a primitive: `undefined` and every non-primitive give `NaN`, and callers rule the

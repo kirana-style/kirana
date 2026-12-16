@@ -701,3 +701,13 @@ fn nearest_reads_of_one_anchor_are_exclusive_by_their_states() {
     let both = ConditionSet::new(vec![dark, light]);
     assert!(unreachable_pair(&both, declared).is_some());
 }
+
+/// The first `</style` at or after a byte, in any case: a `<` that opens something else is passed
+/// over, whatever follows it.
+#[test]
+fn a_style_end_tag_is_found_past_other_angle_brackets() {
+    assert_eq!(kirana_ir::find_style_end("(400px < width) and (a <= b)", 0), None);
+    assert_eq!(kirana_ir::find_style_end("é < </styl </ <</STYLE>", 0), Some("é < </styl </ <".len()));
+    assert_eq!(kirana_ir::find_style_end("</style></style>", 1), Some(8));
+    assert_eq!(kirana_ir::find_style_end("</style", 7), None);
+}

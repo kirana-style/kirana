@@ -12,8 +12,9 @@ use kirana_css_data::media::FeatureMiss;
 use kirana_diagnostics::Code;
 use kirana_ir::{
     AtomValue, Condition, ConditionSet, Dep, Dynamic, EntryKey, Handle, Key, Op, Property, StylePart, Target, Value,
-    ambiguous_pairs, parse_condition_key, push_dep,
+    ambiguous_pairs, parse_condition_key,
 };
+use kirana_shared::FxHashSet;
 
 use crate::eval::{DYNAMIC_SPREAD, Evaluator, PlainObject, RuntimePart};
 
@@ -1044,9 +1045,13 @@ impl<'a> Evaluator<'_, 'a, '_> {
         let bytes = text.as_bytes();
         let mut found: Vec<(usize, &str)> = Vec::new();
         let mut from = 0;
-        while let Some(at) = find_from(text, prefix, from) {
+        while let Some(at) = find_from(bytes, prefix.as_bytes(), from) {
             from = at + 1;
             let Some(&letter) = bytes.get(at + prefix.len()) else { break };
+            // Every class name starts with the prefix too, and a marker's letter follows few of them.
+            if !matches!(letter, b'v' | b'f' | b'p' | b'w' | b'c') {
+                continue;
+            }
             let bridged = at >= 2 && &bytes[at - 2..at] == b"--";
             let Some(rank) = self
                 .markers
@@ -1068,8 +1073,11 @@ impl<'a> Evaluator<'_, 'a, '_> {
         if !found.is_empty() {
             self.named.set(self.named.get() + 1);
         }
-        // In the order the markers are listed, then the text's.
+        // In the order the markers are listed, then the text's, each name once: a theme's text names
+        // its tokens many times over, and a definition is compared by all it declares.
         found.sort_by_key(|(rank, _)| *rank);
+        let mut named = FxHashSet::default();
+        found.retain(|(_, name)| named.insert(*name));
         let mut deps = Vec::new();
         for (rank, name) in found {
             let kind = self.markers[rank].1;
@@ -1099,7 +1107,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                 }
             };
             if let Some(dep) = local.or_else(|| self.host.lookup_dep(name)) {
-                push_dep(&mut deps, dep);
+                deps.push(dep);
             }
         }
         deps
@@ -1107,17 +1115,16 @@ impl<'a> Evaluator<'_, 'a, '_> {
 }
 
 /// Where `needle` (never empty) first occurs in `text` at or after `from`. A scan for its first
-/// character, which most CSS text lacks, then a comparison: `str::find` prepares a substring searcher
+/// byte, which most CSS text lacks, then a comparison: `str::find` prepares a substring searcher
 /// on every call, which costs more than the scan on text as short as a value or a `css()` call, and
-/// [`Evaluator::deps_in`] searches each of them for every marker.
-fn find_from(text: &str, needle: &str, mut from: usize) -> Option<usize> {
-    let first = needle.chars().next().expect("a marker is never empty");
-    while let Some(offset) = text[from..].find(first) {
+/// [`Evaluator::deps_in`] searches each of them.
+fn find_from(text: &[u8], needle: &[u8], mut from: usize) -> Option<usize> {
+    while let Some(offset) = text[from..].iter().position(|byte| *byte == needle[0]) {
         let at = from + offset;
-        if text.as_bytes()[at..].starts_with(needle.as_bytes()) {
+        if text[at..].starts_with(needle) {
             return Some(at);
         }
-        from = at + first.len_utf8();
+        from = at + 1;
     }
     None
 }

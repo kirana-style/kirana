@@ -31,8 +31,18 @@ impl Canonical for str {
     /// U+001F, U+007F to U+009F) as `\u{…}`, its code point in lower-case hex without leading zeros;
     /// every other character as itself.
     fn write_canonical(&self, out: &mut String) {
+        // PERF: what needs no escape is copied as one run, found byte by byte: a theme's name is
+        // hashed from every value it sets. Every character escaped is ASCII or starts with the byte
+        // 0xC2, which the characters up to U+00BF start with as well.
+        let mut copied = 0;
         out.push('"');
-        for character in self.chars() {
+        for (at, byte) in self.bytes().enumerate() {
+            if !matches!(byte, b'"' | b'\\' | 0..=0x1f | 0x7f | 0xc2) {
+                continue;
+            }
+            let character = self[at..].chars().next().expect("a character starts at this byte");
+            out.push_str(&self[copied..at]);
+            copied = at + character.len_utf8();
             match character {
                 '"' => out.push_str("\\\""),
                 '\\' => out.push_str("\\\\"),
@@ -47,6 +57,7 @@ impl Canonical for str {
                 _ => out.push(character),
             }
         }
+        out.push_str(&self[copied..]);
         out.push('"');
     }
 }

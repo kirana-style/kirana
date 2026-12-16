@@ -16,16 +16,18 @@ fn is_style_end(bytes: &[u8], at: usize) -> bool {
     bytes.get(at..at + 7).is_some_and(|tag| tag.eq_ignore_ascii_case(b"</style"))
 }
 
-/// Where the first `</style`, in any case, starts in `text` at or after byte `from`. One search for
-/// `</`, with no allocation: most stylesheets hold none.
+/// Where the first `</style`, in any case, starts in `text` at or after byte `from`. A scan for
+/// `<`, which most CSS lacks: every value and condition is asked, and `str::find` on a string
+/// prepares a substring searcher on every call, which costs more than the scan on text that short.
 pub fn find_style_end(text: &str, from: usize) -> Option<usize> {
+    let bytes = text.as_bytes();
     let mut at = from;
-    while let Some(offset) = text[at..].find("</") {
+    while let Some(offset) = bytes[at..].iter().position(|byte| *byte == b'<') {
         let start = at + offset;
-        if is_style_end(text.as_bytes(), start) {
+        if is_style_end(bytes, start) {
             return Some(start);
         }
-        at = start + 2;
+        at = start + 1;
     }
     None
 }

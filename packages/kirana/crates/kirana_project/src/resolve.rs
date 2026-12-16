@@ -348,6 +348,9 @@ pub(crate) struct ModuleHost<'p> {
     compiling: Vec<PathBuf>,
     /// The token groups, as `(package, namespace)`, the bindings this module imported carry.
     carried: RefCell<BTreeSet<(String, String)>>,
+    /// Whether the project evaluates each module asked of so far ([`ModuleHost::evaluates`]): every
+    /// binding a module imports asks it of each file between it and the value.
+    evaluated: RefCell<FxHashMap<ModulePath, bool>>,
 }
 
 impl<'p> ModuleHost<'p> {
@@ -363,6 +366,7 @@ impl<'p> ModuleHost<'p> {
             styles: RefCell::default(),
             compiling: Vec::new(),
             carried: RefCell::default(),
+            evaluated: RefCell::default(),
         }
     }
 
@@ -395,11 +399,16 @@ impl<'p> ModuleHost<'p> {
     /// values it does as a workspace package (KRN-TOK-008 rule 4), while evaluating every icon set
     /// or utility library would multiply build time.
     fn evaluates(&self, path: &Path) -> bool {
+        if let Some(evaluates) = self.evaluated.borrow().get(&*key(path)) {
+            return *evaluates;
+        }
         let installed = path.components().any(|component| component.as_os_str() == "node_modules");
         let script = path
             .extension()
             .is_some_and(|extension| ["ts", "tsx", "js", "jsx", "mts", "mjs"].iter().any(|known| extension == *known));
-        script && (!installed || self.project.package(path).kirana)
+        let evaluates = script && (!installed || self.project.package(path).kirana);
+        self.evaluated.borrow_mut().insert(ModulePath::new(path), evaluates);
+        evaluates
     }
 
     /// Whether loading the module at `path` does nothing but declare values and load modules that do
@@ -415,13 +424,14 @@ impl<'p> ModuleHost<'p> {
         module: &Path,
         path: &mut Vec<PathBuf>,
         closure: &mut Vec<PathBuf>,
-        found: &mut FxHashSet<PathBuf>,
+        found: &mut FxHashSet<ModulePath>,
     ) -> bool {
         crate::Counters::count(&self.project.work.checked);
-        if found.contains(module) {
+        let name = key(module);
+        if found.contains(&*name) {
             return true;
         }
-        if path.iter().chain(&self.stack).chain(&self.compiling).any(|entered| entered == module)
+        if path.iter().chain(&self.stack).chain(&self.compiling).any(|entered| key(entered) == name)
             || !self.evaluates(module)
         {
             return false;
@@ -434,7 +444,7 @@ impl<'p> ModuleHost<'p> {
         });
         path.pop();
         if only {
-            found.insert(module.to_path_buf());
+            found.insert(ModulePath::new(module));
             closure.push(module.to_path_buf());
         }
         only
@@ -460,7 +470,8 @@ impl<'p> ModuleHost<'p> {
 
     /// The cycle importing `path` closes, when it is already on the stack: noted as a cut.
     fn closes_cycle(&self, path: &Path) -> Option<String> {
-        let at = self.stack.iter().position(|entry| entry == path)?;
+        let name = key(path);
+        let at = self.stack.iter().position(|entry| key(entry) == name)?;
         self.cut.set(self.cut.get().min(at));
         let chain: Vec<String> = self.stack[at..]
             .iter()
@@ -472,7 +483,8 @@ impl<'p> ModuleHost<'p> {
         Some(chain)
     }
 
-    /// `(file, hash seen)` for every file read, directly or through re-exports, deduplicated.
+    /// `(file, hash seen)` for every file read, directly or through re-exports, deduplicated and
+    /// sorted by file.
     pub fn provenance(&self) -> Vec<(PathBuf, u64)> {
         // Deduplicated before sorting: a path compares component by component, and each import of
         // a preset brings every file the preset reads.
@@ -483,17 +495,11 @@ impl<'p> ModuleHost<'p> {
         read
     }
 
-    /// Files read directly or through re-exports, deduplicated and sorted.
-    pub fn dependencies(&self) -> Vec<PathBuf> {
-        let mut seen = FxHashSet::default();
-        let mut paths: Vec<PathBuf> = self
-            .read
-            .borrow()
-            .iter()
-            .filter(|(path, _)| seen.insert(path.as_os_str()))
-            .map(|(path, _)| path.clone())
-            .collect();
-        paths.sort();
+    /// The files of `provenance`, each once and in its order.
+    pub fn dependencies(provenance: &[(PathBuf, u64)]) -> Vec<PathBuf> {
+        let mut paths: Vec<PathBuf> = provenance.iter().map(|(path, _)| path.clone()).collect();
+        // A file read before and after it changed is listed with each hash.
+        paths.dedup_by(|a, b| a.as_os_str() == b.as_os_str());
         paths
     }
 
@@ -719,10 +725,15 @@ impl<'p> ModuleHost<'p> {
             .chain(carried)
             .collect();
         if !groups.is_empty() {
+            let mut by_namespace: FxHashMap<&str, Vec<usize>> = FxHashMap::default();
+            for (index, (_, namespace)) in groups.iter().enumerate() {
+                by_namespace.entry(namespace).or_default().push(index);
+            }
             for (name, value) in &exports.values {
-                let held: Vec<(String, String)> =
-                    groups.iter().filter(|(_, namespace)| carries(value, namespace)).cloned().collect();
+                let mut held = BTreeSet::new();
+                carried_groups(value, &by_namespace, &mut held);
                 if !held.is_empty() {
+                    let held = held.into_iter().map(|index| groups[index].clone()).collect();
                     exports.groups.insert(name.clone(), held);
                 }
             }
@@ -906,13 +917,19 @@ fn through_cycle(value: Value, chain: &str) -> Value {
     }
 }
 
-/// Whether `value` holds a token of `namespace`, in a group, a nested object or a list.
-fn carries(value: &Value, namespace: &str) -> bool {
+/// Adds to `held` the groups, listed in `groups` by their namespace, whose tokens `value` holds in a
+/// group, a nested object or a list. One walk of the value whatever the number of groups: a preset
+/// declares a dozen, and a token's identity (`color.red.500`) names the ones it can be of.
+fn carried_groups(value: &Value, groups: &FxHashMap<&str, Vec<usize>>, held: &mut BTreeSet<usize>) {
     match value {
-        Value::Token(token) => token.identity.strip_prefix(namespace).is_some_and(|rest| rest.starts_with('.')),
-        Value::Object(entries) => entries.iter().any(|(_, value)| carries(value, namespace)),
-        Value::Array(items) => items.iter().any(|item| carries(item, namespace)),
-        _ => false,
+        Value::Token(token) => {
+            for (end, _) in token.identity.match_indices('.') {
+                held.extend(groups.get(&token.identity[..end]).into_iter().flatten());
+            }
+        }
+        Value::Object(entries) => entries.iter().for_each(|(_, value)| carried_groups(value, groups, held)),
+        Value::Array(items) => items.iter().for_each(|item| carried_groups(item, groups, held)),
+        _ => {}
     }
 }
 
@@ -929,6 +946,43 @@ mod tests {
                 .collect(),
             ..Exports::default()
         })
+    }
+
+    /// A value carries each group one of its tokens is of, wherever the token is, in the order the
+    /// groups are listed: both of two packages that declare one namespace, and a namespace written
+    /// inside another. A name that only starts as a namespace does is none of its tokens.
+    #[test]
+    fn a_value_carries_the_groups_of_the_tokens_it_holds() {
+        let token = |identity: &str| {
+            let (css, identity) = ("1px".to_owned(), identity.to_owned());
+            Value::Token(Arc::new(kirana_ir::TokenRef { css, variable: None, identity, deps: Vec::new() }))
+        };
+        let object = |value: Value| Value::Object(Arc::new(vec![(kirana_ir::Key::Str("key".into()), value)]));
+        let namespaces = ["space", "color", "color.red", "color"];
+        let mut groups: FxHashMap<&str, Vec<usize>> = FxHashMap::default();
+        for (index, namespace) in namespaces.into_iter().enumerate() {
+            groups.entry(namespace).or_default().push(index);
+        }
+        let held = |value: Value| {
+            let mut held = BTreeSet::new();
+            carried_groups(&value, &groups, &mut held);
+            held.into_iter().collect::<Vec<_>>()
+        };
+        assert_eq!(held(token("color.blue")), [1, 3]);
+        assert_eq!(held(object(object(token("color.red.500")))), [1, 2, 3]);
+        assert_eq!(held(Value::Array(Arc::new(vec![token("color.blue"), token("space.4")]))), [0, 1, 3]);
+        for none in [token("colors.blue"), token("color"), Value::str("color.blue"), object(Value::Null)] {
+            assert_eq!(held(none), Vec::<usize>::new());
+        }
+    }
+
+    /// A file read before and after it changed is listed with each hash, and is one dependency.
+    #[test]
+    fn a_file_read_with_two_hashes_is_one_dependency() {
+        let read = [("/app/a.ts", 1), ("/app/b.ts", 1), ("/app/b.ts", 2), ("/app/c.ts", 1)];
+        let provenance = read.map(|(path, hash)| (PathBuf::from(path), hash));
+        let files = ["/app/a.ts", "/app/b.ts", "/app/c.ts"].map(PathBuf::from);
+        assert_eq!(ModuleHost::dependencies(&provenance), files);
     }
 
     /// A barrel and the modules its `export *` re-exports reach, linked by hand: the root stars `a`,
