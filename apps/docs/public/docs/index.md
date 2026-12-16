@@ -57,9 +57,9 @@ install guide, and each is built and checked in a browser on every change:
 
 ## The family
 
-[Kirana UI](https://ui.kirana-style.workers.dev/docs) is shadcn/ui's design system on your framework and
+[Kirana UI](https://ui.kirana.style/docs) is shadcn/ui's design system on your framework and
 your headless library, every style compiled by Kirana and installed with
-[`kirana-style ui`](/docs/tooling/components). [Kirana Primitives](https://ui.kirana-style.workers.dev/docs/primitives)
+[`kirana-style ui`](/docs/tooling/components). [Kirana Primitives](https://ui.kirana.style/docs/primitives)
 are headless parts that are the same on every framework, checked state by state:
 a library of their own, not built on Kirana, which Kirana UI uses as one of its
 bases and whose states [`@kirana-style/states`](/docs/styling/states) types.

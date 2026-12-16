@@ -35,12 +35,12 @@ change the API. Pages state what is built and what is planned.
 
 - [The compiler](https://kirana.style/compiler): the build-time pipeline, and what reaches the browser
 - [In your editor](https://kirana.style/editor): what the language server shows on every element, and where it runs
-- [Kirana UI](https://kirana.style/ui): shadcn/ui's design system, on your framework and your headless library, installed with `kirana-style ui add` ([its site](https://ui.kirana-style.workers.dev))
-- [Kirana Primitives](https://ui.kirana-style.workers.dev/docs/primitives): headless parts that are the same on every framework, checked state by state; a library of their own, which Kirana UI uses as one of its bases
+- [Kirana UI](https://kirana.style/ui): shadcn/ui's design system, on your framework and your headless library, installed with `kirana-style ui add` ([its site](https://ui.kirana.style))
+- [Kirana Primitives](https://ui.kirana.style/docs/primitives): headless parts that are the same on every framework, checked state by state; a library of their own, which Kirana UI uses as one of its bases
 - [Migrate](https://kirana.style/migrate): codemods for Tailwind, StyleX, CSS Modules and styled-components or Emotion; the Tailwind one measured on a whole codebase
 - [Compare](https://kirana.style/compare): runtime CSS-in-JS, StyleX, Panda CSS and Tailwind, with sources
 - [Ecosystem](https://kirana.style/ecosystem): every package, bundler, framework and tool, with status
-- [Playground](https://play.kirana-style.workers.dev): a project compiled in your browser by a released engine
+- [Playground](https://play.kirana.style): a project compiled in your browser by a released engine
 - [Changelog](https://kirana.style/changelog): every release and what came with it
 - [Why Kirana](https://kirana.style/why), [Open source](https://kirana.style/open-source), [License](https://kirana.style/license)
 

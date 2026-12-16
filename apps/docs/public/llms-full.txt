@@ -61,9 +61,9 @@ install guide, and each is built and checked in a browser on every change:
 
 ## The family
 
-[Kirana UI](https://ui.kirana-style.workers.dev/docs) is shadcn/ui's design system on your framework and
+[Kirana UI](https://ui.kirana.style/docs) is shadcn/ui's design system on your framework and
 your headless library, every style compiled by Kirana and installed with
-[`kirana-style ui`](/docs/tooling/components). [Kirana Primitives](https://ui.kirana-style.workers.dev/docs/primitives)
+[`kirana-style ui`](/docs/tooling/components). [Kirana Primitives](https://ui.kirana.style/docs/primitives)
 are headless parts that are the same on every framework, checked state by state:
 a library of their own, not built on Kirana, which Kirana UI uses as one of its
 bases and whose states [`@kirana-style/states`](/docs/styling/states) types.
@@ -14729,9 +14729,9 @@ dates for the same reason.
 
 | Product | Status | What it is |
 | --- | --- | --- |
-| [Kirana UI](https://ui.kirana-style.workers.dev) | Available | A registry of components styled with Kirana, on React, Vue, Svelte, Solid and Angular, installed with `kirana-style ui add` |
+| [Kirana UI](https://ui.kirana.style) | Available | A registry of components styled with Kirana, on React, Vue, Svelte, Solid and Angular, installed with `kirana-style ui add` |
 | Kirana Docs | Planned | Markdown pages built ahead of time on TanStack Start, with a twin of each page for agents |
-| [Kirana Primitives](https://ui.kirana-style.workers.dev/docs/primitives) | Available | The behaviour of menus, dialogs and fields with no styles of their own, a library apart from the compiler; its states are typed in `@kirana-style/states` |
+| [Kirana Primitives](https://ui.kirana.style/docs/primitives) | Available | The behaviour of menus, dialogs and fields with no styles of their own, a library apart from the compiler; its states are typed in `@kirana-style/states` |
 | Kirana Email | Planned | Styles inlined and checked against what email clients support |
 | Kirana PDF | Planned | Pages, margins and breaks written as typed styles |
 | Kirana Native | Planned | The same `css()` handles, compiled to style objects for mobile apps |
@@ -15425,7 +15425,7 @@ worth handing to an agent alongside the pages above.
   gives each diagnostic as data, and
   [`kirana-style trace --format json`](/docs/tooling/cli#kirana-style-trace)
   says which entry wins for a property at a line, and why.
-- [Kirana Play](https://play.kirana-style.workers.dev) compiles a project in your browser with a
+- [Kirana Play](https://play.kirana.style) compiles a project in your browser with a
   released engine, and [`/play`](/play) shows this site's curated examples with
   the CSS the compiler produced from them. To check an agent's change in its own
   project, run `kirana-style check` on it.
