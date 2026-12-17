@@ -1562,7 +1562,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
     }
 
     /// The global function `callee` names when the evaluator runs it on values known at build time
-    /// (`String`), and no binding of the module, declared or imported, shadows it.
+    /// (`String`, `Number`), and no binding of the module, declared or imported, shadows it.
     pub(crate) fn global_function(&self, callee: &Expression<'a>) -> Option<Builtin> {
         let Expression::Identifier(identifier) = callee.without_parentheses() else { return None };
         if self.symbol_of(identifier).is_some() {
@@ -1570,6 +1570,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
         }
         match identifier.name.as_str() {
             "String" => Some(Builtin::String),
+            "Number" => Some(Builtin::Number),
             _ => None,
         }
     }
@@ -2317,10 +2318,10 @@ pub(crate) fn apply(
     run(&descriptor.body, &arguments, evaluator, span)
 }
 
-/// Runs `Object.entries`, `keys`, `values` or `fromEntries`, or `String`, on static values. A key
-/// reads back as the value it was written with, so a condition key stays a condition. `String` of a
-/// value is what a template literal makes of it, by the one conversion both use, and a string is
-/// itself, so a template it holds keeps its tokens.
+/// Runs `Object.entries`, `keys`, `values` or `fromEntries`, `String` or `Number`, on static values.
+/// A key reads back as the value it was written with, so a condition key stays a condition. `String`
+/// of a value is what a template literal makes of it, by the one conversion both use, and a string is
+/// itself, so a template it holds keeps its tokens. `Number` of one is what the unary `+` makes of it.
 fn run_builtin(builtin: Builtin, arguments: &[Value]) -> Option<Value> {
     let key_value = |key: &Key| match key {
         Key::Str(text) => Value::Str(text.clone()),
@@ -2332,6 +2333,8 @@ fn run_builtin(builtin: Builtin, arguments: &[Value]) -> Option<Value> {
         (Builtin::String, []) => Value::str(""),
         (Builtin::String, [text @ Value::Str(_), ..]) => text.clone(),
         (Builtin::String, [value, ..]) => Value::str(ops::to_string(value)?),
+        (Builtin::Number, []) => Value::Number(0.0),
+        (Builtin::Number, [value, ..]) => ops::unary(UnaryOp::Plus, value)?,
         (Builtin::ObjectEntries, [Value::Object(entries)]) => Value::Array(Arc::new(
             entries.iter().map(|(key, value)| Value::Array(Arc::new(vec![key_value(key), value.clone()]))).collect(),
         )),

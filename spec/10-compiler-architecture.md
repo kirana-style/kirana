@@ -111,16 +111,16 @@ are rejected by stage 1, making transform cost proportional to styled modules. T
 
 **KRN-CMP-003** — The evaluator MUST compute style values without executing user code (D-022). It folds:
 
-| Supported                                                                                                                                                     | Not supported (→ dynamic classification or diagnostic)                      |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| String, number, boolean, `null`, `undefined` literals; template literals                                                                                      | Calls to unknown or impure functions                                        |
-| Object and array literals, static spreads, computed keys that fold                                                                                            | `this`, assignments, `delete`, `new`, `await`, generators                   |
-| Unary, binary, logical and conditional operators with JavaScript coercion rules; `in` on a folded object or array                                             | Mutable `let`/`var` after reassignment                                      |
-| `const` bindings; imports through the cross-file resolver; TypeScript wrappers (`as`, `satisfies`, `!`)                                                       | Globals other than `undefined`, `NaN`, `Infinity`                           |
-| Member access on folded objects and arrays; optional chaining                                                                                                 | Dynamic `import()`                                                          |
-| TypeScript `enum` members with literal initializers                                                                                                           | Anything exceeding the evaluation depth limit (64) or descriptor size limit |
-| Kirana values: tokens, handles, relations, conditions, keyframes, recipes                                                                                     |                                                                             |
-| **Pure-function descriptors:** arrow or function declarations with simple parameters and an expression or single `return` body, applied with folded arguments |                                                                             |
+| Supported                                                                                                                                                     | Not supported (→ dynamic classification or diagnostic)                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| String, number, boolean, `null`, `undefined` literals; template literals                                                                                      | Calls to unknown or impure functions                                            |
+| Object and array literals, static spreads, computed keys that fold                                                                                            | `this`, assignments, `delete`, `new`, `await`, generators                       |
+| Unary, binary, logical and conditional operators with JavaScript coercion rules; `in` on a folded object or array                                             | Mutable `let`/`var` after reassignment                                          |
+| `const` bindings; imports through the cross-file resolver; TypeScript wrappers (`as`, `satisfies`, `!`)                                                       | Globals other than `undefined`, `NaN`, `Infinity`, `Object`, `String`, `Number` |
+| Member access on folded objects and arrays; optional chaining                                                                                                 | Dynamic `import()`                                                              |
+| TypeScript `enum` members with literal initializers                                                                                                           | Anything exceeding the evaluation depth limit (64) or descriptor size limit     |
+| Kirana values: tokens, handles, relations, conditions, keyframes, recipes                                                                                     |                                                                                 |
+| **Pure-function descriptors:** arrow or function declarations with simple parameters and an expression or single `return` body, applied with folded arguments |                                                                                 |
 
 Operators convert their operands as ECMAScript does. A string becomes a number by `StringToNumber`:
 trimmed of JavaScript's white space and line terminators (a byte order mark is one, U+0085 is not),
@@ -167,6 +167,11 @@ folds too and only builds its value, so dropping the call drops nothing it does.
 module declares, takes as a parameter or imports is the author's own function. An argument that is
 spread, that does not fold, or that the conversion does not take (a handle, an array, an object),
 `new String(…)`, and the members of `String` leave the call a runtime value.
+
+A call of the global `Number` folds by the same rules to what the unary `+` makes of its first
+argument, by the one conversion both use: `Number("1.8")` is `+"1.8"`, and `Number()` is `0`. What the
+operator does not take (a token, a handle, an array, an object) leaves the call a runtime value, and a
+text that is no number gives `NaN`, reported as `invalid-value` by a property that takes none.
 
 A function whose every `return` is an object literal builds a plain object whatever it is given. When
 the evaluator cannot fold a call of it, the call is not taken for a handle: `not-evaluable` reports it
@@ -438,7 +443,7 @@ every other module it MUST return "unchanged" so the host keeps the original byt
    whose every binding is read only inside code it folded away or inside another declaration it
    removes, when each initializer only builds its value: the syntax a module that can go unloaded
    may declare, a call of a project function it applied at build time, or a call of the global
-   `String`, which acts no more than a template literal (D-118). A read of such a
+   `String` or `Number`, which act no more than a template literal or the unary `+` (D-118). A read of such a
    declaration no longer keeps an import; a component's script block keeps every declaration;
 4. applies all edits in one pass with span-based string editing (`string_wizard`, from the Rolldown
    ecosystem) and emits a source map (`oxc_sourcemap`) whose `sources` entry is the module id the host

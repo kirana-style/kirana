@@ -1,0 +1,38 @@
+[
+  {
+    "code": "KRN1601",
+    "name": "dynamic-bridged",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 1382,
+      "end": 1395
+    },
+    "message": "zIndex is set at runtime through --kaP",
+    "help": []
+  },
+  {
+    "code": "KRN1601",
+    "name": "dynamic-bridged",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 1432,
+      "end": 1447
+    },
+    "message": "order is set at runtime through --k89",
+    "help": []
+  },
+  {
+    "code": "KRN1601",
+    "name": "dynamic-bridged",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 1487,
+      "end": 1502
+    },
+    "message": "flexGrow is set at runtime through --k62",
+    "help": []
+  }
+]

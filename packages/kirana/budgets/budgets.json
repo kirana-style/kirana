@@ -865,6 +865,18 @@
           "brotli": 201
         }
       },
+      "number-call-folded": {
+        "css": {
+          "raw": 498,
+          "gzip": 261,
+          "brotli": 217
+        },
+        "js": {
+          "raw": 1339,
+          "gzip": 662,
+          "brotli": 533
+        }
+      },
       "number-from-string-folded": {
         "css": {
           "raw": 400,

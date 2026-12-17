@@ -267,7 +267,7 @@ pub enum Expr {
     },
     Object(Vec<(ExprKey, Expr)>),
     Array(Vec<Expr>),
-    /// `Object.entries(x)` and its kin, or `String(x)`, over values known at build time.
+    /// `Object.entries(x)` and its kin, `String(x)` or `Number(x)`, over values known at build time.
     Builtin {
         builtin: Builtin,
         arguments: Vec<Expr>,
@@ -290,6 +290,8 @@ pub enum Builtin {
     ObjectFromEntries,
     /// The global `String`: its first argument as a template literal writes it.
     String,
+    /// The global `Number`: its first argument as the unary `+` reads it.
+    Number,
 }
 
 /// What a `map` callback's parameter receives.
