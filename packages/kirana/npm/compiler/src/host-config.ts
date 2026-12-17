@@ -29,7 +29,18 @@ function holeEnd(text: string, start: number): number {
   return text.length
 }
 
-const REGULAR_EXPRESSION = /\/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/\w*/y
+/** The end of the regular expression that opens at `start`, past its flags, if its line closes it. */
+function expressionEnd(text: string, start: number): number | undefined {
+  let inClass = false
+  for (let at = start + 1; at < text.length && text[at] !== "\n"; at++) {
+    if (text[at] === "\\") at++
+    else if (text[at] === "[") inClass = true
+    else if (text[at] === "]") inClass = false
+    else if (text[at] === "/" && !inClass)
+      return at + 1 + /^\w*/.exec(text.slice(at + 1))![0].length
+  }
+  return undefined
+}
 
 /** The end of the comment, string or regular expression at `at`, or undefined for code. */
 function skipped(text: string, at: number, code: string): number | undefined {
@@ -45,10 +56,7 @@ function skipped(text: string, at: number, code: string): number | undefined {
   const before = code.trimEnd()
   if (/[\w$)\]}"'`]$/.test(before) && !/\breturn$/.test(before))
     return undefined
-  REGULAR_EXPRESSION.lastIndex = at
-  return REGULAR_EXPRESSION.test(text)
-    ? REGULAR_EXPRESSION.lastIndex
-    : undefined
+  return expressionEnd(text, at)
 }
 
 /**
