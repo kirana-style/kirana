@@ -10,7 +10,12 @@
 import { existsSync } from "node:fs"
 import path from "node:path"
 
-import { addImport, readPackage, readTsconfig } from "@kirana-style/compiler"
+import {
+  addImport,
+  addProperty,
+  readPackage,
+  readTsconfig,
+} from "@kirana-style/compiler"
 
 import { aliasDirectory, pathsOf } from "./project.ts"
 import type { ReadFile } from "./project.ts"
@@ -302,16 +307,16 @@ export function vitePaths(
   if (vite === undefined || files.read(vite)!.includes("tsconfigPaths")) return
   const text = files.read(vite)!
   const resolve = /\bresolve\s*:\s*\{/
-  if (resolve.test(text) || /defineConfig\(\s*\{/.test(text)) {
-    files.write(
-      vite,
-      resolve.test(text)
-        ? text.replace(resolve, (open) => `${open} tsconfigPaths: true,`)
-        : text.replace(
-            /defineConfig\(\s*\{/,
-            (open) => `${open}\n  resolve: { tsconfigPaths: true },`
-          )
-    )
+  const edited = resolve.test(text)
+    ? text.replace(resolve, (open) => `${open} tsconfigPaths: true,`)
+    : addProperty(
+        text,
+        /defineConfig\(\s*\{/,
+        ["resolve"],
+        "resolve: { tsconfigPaths: true }"
+      )
+  if (edited !== undefined) {
+    files.write(vite, edited)
     report.push(`${vite}: resolve: { tsconfigPaths: true }`)
   } else
     manual.push(

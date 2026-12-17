@@ -457,6 +457,35 @@ export function readTsconfig(
 }
 
 /**
+ * Whether a tsconfig's `include` takes `file`, relative and with forward slashes, as TypeScript
+ * reads it: `*` within a folder, `**` across folders, a last segment without a wildcard or an
+ * extension as everything in that folder, and a pattern without an extension as scripts only. `./`
+ * and `${configDir}/` name the tsconfig's own folder.
+ */
+export function compiles(include: readonly string[], file: string): boolean {
+  return include.some((entry) => {
+    const pattern =
+      entry.replace(/^(?:\.|\$\{configDir\})(?:\/|$)/, "").replace(/\/$/, "") ||
+      "**/*"
+    const last = pattern.split("/").at(-1)!
+    const extension = /\.\w+$/.test(last)
+    const glob = extension || last.includes("*") ? pattern : `${pattern}/**/*`
+    const source = glob
+      .split("/")
+      .map((segment) =>
+        segment === "**"
+          ? "(?:[^/]+/)*"
+          : `${segment.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replaceAll("*", "[^/]*")}/`
+      )
+      .join("")
+    return (
+      new RegExp(`^${source.slice(0, -1)}$`).test(file) &&
+      (extension || /\.[cm]?[jt]sx?$/.test(file))
+    )
+  })
+}
+
+/**
  * The `jsx` mode `tsconfig.json`'s `compilerOptions.jsxImportSource` implies (KRN-INT-004), with what
  * it `extends` read as TypeScript reads it, and the tsconfig files read. The mode is
  * undefined for React and when there is no readable `tsconfig.json`.

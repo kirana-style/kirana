@@ -450,10 +450,93 @@ describe("KRN-DX-029 kirana-style ui init", () => {
     expect(read(cwd, "resources/views/app.blade.php")).toContain(
       "<html dir=\"rtl\" lang=\"{{ str_replace('_', '-', app()->getLocale()) }}\">"
     )
+    // The entry is also the server's, which has no document.
+    expect(read(cwd, "resources/js/app.tsx")).toContain(
+      'if (typeof document !== "undefined") {\n  document.documentElement.classList.add(\n    ...(props(htmlStyles).className ?? "").split(" ").filter(Boolean)\n  )\n}\n'
+    )
     // The view is static to the scheme too: the entry sets the classes.
     expect(read(cwd, "resources/views/app.blade.php")).toContain(
       '<head><meta name="color-scheme" content="light dark" />@vite('
     )
+  })
+
+  it("sets a Laravel starter kit up: one plugins key, an entry the server can run, sx where tsconfig looks", async () => {
+    const cwd = project({
+      "package.json": JSON.stringify({
+        type: "module",
+        dependencies: { "@inertiajs/svelte": "^3.0.0", svelte: "^5.0.0" },
+        devDependencies: { vite: "^8.0.0", "vite-plus": "^1.0.0" },
+      }),
+      "composer.json": '{"require":{"laravel/framework":"^13"}}',
+      "vite.config.ts":
+        "import inertia from '@inertiajs/vite';\nimport laravel from 'laravel-vite-plugin';\nimport { defineConfig, lazyPlugins } from 'vite-plus';\n\nexport default defineConfig({\n    plugins: lazyPlugins(() => [\n        laravel({ input: ['resources/js/app.ts'] }),\n        inertia(),\n    ]),\n});\n",
+      "tsconfig.json":
+        '{ "compilerOptions": { "noEmit": true, "paths": { "@/*": ["./resources/js/*"] } }, "include": ["resources/js/**/*.ts", "resources/js/**/*.svelte"] }',
+      "resources/views/app.blade.php":
+        "<!DOCTYPE html>\n<html @class(['dark' => true])>\n  <head></head>\n  <body><x-inertia::app /></body>\n</html>\n",
+      "resources/js/app.ts":
+        "import { createInertiaApp } from '@inertiajs/svelte';\n\nvoid createInertiaApp({});\n",
+      "acme/kit.json": JSON.stringify(kit()),
+      "acme/index.json": JSON.stringify(INDEX),
+    })
+    const { code, text } = await init(cwd, "--registry", ACME)
+    expect(code).toBe(0)
+    expect(text).not.toContain("by hand")
+    const config = read(cwd, "vite.config.ts")
+    expect(config).toContain(
+      "plugins: lazyPlugins(() => [\n        kirana(),\n        laravel("
+    )
+    expect(config.match(/plugins:/g)).toHaveLength(1)
+    expect(text).toContain("kirana: types: create resources/js/kirana.d.ts\n")
+    expect(read(cwd, "resources/js/kirana.d.ts")).toBe(
+      `/// <reference types="@kirana-style/core/svelte" />\n`
+    )
+    // The server runs the entry too; the page keeps the classes its view wrote.
+    expect(read(cwd, "resources/js/app.ts")).toContain(`
+// Inertia runs this entry on the server too, which has no document.
+if (typeof document !== 'undefined') {
+  document.documentElement.classList.add(
+    ...(props(htmlStyles).className ?? '').split(' ').filter(Boolean)
+  )
+}
+
+void createInertiaApp({});
+`)
+    // Set up already: nothing is added again.
+    const entry = read(cwd, "resources/js/app.ts")
+    expect((await init(withCore(cwd), "--registry", ACME)).code).toBe(0)
+    expect(read(cwd, "resources/js/app.ts")).toBe(entry)
+    expect(read(cwd, "vite.config.ts")).toBe(config)
+  })
+
+  it("stops first in a server framework's app, whose templates take no component", async () => {
+    const blade = (extra: Record<string, string> = {}) =>
+      project({
+        "package.json": '{ "private": true }',
+        "composer.json": '{"require":{"laravel/framework":"^13"}}',
+        "acme/kit.json": JSON.stringify(kit()),
+        "acme/index.json": JSON.stringify(INDEX),
+        ...extra,
+      })
+    const cwd = blade()
+    const { code, text, commands } = await init(cwd, "--registry", ACME)
+    expect(code).toBe(1)
+    expect(text)
+      .toBe(`kirana-style ui init: this Laravel app renders Blade templates, and a registry's components are React, Vue or Svelte code: nothing written
+  to use them here, render your pages with Inertia first (@inertiajs/react, @inertiajs/vue3 or @inertiajs/svelte)
+  to use Kirana itself in Blade: npx kirana-style init
+`)
+    expect(commands).toEqual([])
+    expect(existsSync(path.join(cwd, "kirana.config.mjs"))).toBe(false)
+    // A framework named is taken at its word: what stops it then is the alias.
+    const named = await init(
+      blade(),
+      "--registry",
+      ACME,
+      "--framework",
+      "react"
+    )
+    expect(named.text).toContain("no compilerOptions.paths entry")
   })
 
   it("puts the styles on <html> where a layout renders it, and follows the aliases the project has", async () => {
@@ -986,6 +1069,14 @@ describe("KRN-DX-029 kirana-style ui init", () => {
     )
     expect(read(resolved, "vite.config.ts")).toContain(
       "resolve: { tsconfigPaths: true, alias: {} }"
+    )
+    // A second `resolve` would replace the first.
+    const shared = vite({
+      "vite.config.ts":
+        "export default defineConfig({ plugins: [], resolve })\n",
+    })
+    expect((await init(shared, "--registry", ACME)).text).toContain(
+      "by hand: vite.config.ts: add resolve: { tsconfigPaths: true }"
     )
     const plain = vite({
       "vite.config.ts": "export default { plugins: [] }\n",

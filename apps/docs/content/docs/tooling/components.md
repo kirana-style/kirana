@@ -62,9 +62,17 @@ Around the alias, `init` also:
   where Nuxt has it, and imports it in the `<script>` of SvelteKit's
   `src/routes/+layout.svelte`, where SvelteKit imports Kirana's stylesheet; a
   font a design names goes in the same place;
+- in an Inertia app, sets the design system's classes on `<html>` only where
+  there is a document, since the same entry runs on the server, and keeps the
+  classes your view wrote there;
 - on the Angular CLI, lists the reset and the fonts in the `styles` of
   `angular.json`, after `.kirana/kirana.css`: Angular bundles a stylesheet a
   script imports as code, without loading its fonts.
+
+In an app whose pages are server templates (Blade, Twig, ERB), `init` stops before
+it writes anything: the components are React, Vue or Svelte code, so the pages
+need Inertia first. [Server templates](/docs/frameworks/server-templates) use
+Kirana itself.
 
 To start from nothing, take one of Kirana's examples, as the release you run has
 it:

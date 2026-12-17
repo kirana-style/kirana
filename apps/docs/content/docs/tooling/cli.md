@@ -117,11 +117,19 @@ Router, Gatsby, Ember, Meteor and Parcel; React, Preact, Solid, Vue, Svelte or
 plain DOM on Vite, Rsbuild, Rspack, webpack and Rolldown; and the server frameworks
 Laravel, Symfony, Rails, Phoenix and AdonisJS, which get a class map and a starter
 style module. A server framework whose pages Inertia renders is set up as its
-front end on Vite, and TanStack Start on Solid as on React. Edits follow the
-file's own quotes and semicolons. Where a
-configuration is not in a shape it can edit safely (`module.exports`, a function,
-a plugin list built elsewhere), it prints the step to do by hand instead of
-guessing. The install command is your package manager's own (Deno's takes each
+front end on Vite, and TanStack Start on Solid as on React.
+
+How it edits a file:
+
+- an edit follows the file's own quotes and semicolons;
+- a plugin goes first in the list your configuration has, written out or returned
+  by the function Vite+'s `lazyPlugins` takes;
+- a key the configuration has already is never written a second time: for a shape
+  it cannot edit safely (a plugin list built elsewhere, two configurations to
+  choose from), it prints the step to do by hand instead of guessing;
+- the types for `sx` go in a folder your `tsconfig.json` compiles.
+
+The install command is your package manager's own (Deno's takes each
 package as `npm:…`), printed, never run unless you pass `--install`, so your
 lockfile stays yours.
 
@@ -160,7 +168,9 @@ All good.
 It reports the engine in use (native, or the WebAssembly fallback), every
 installed `@kirana-style/*` version and whether they match, whether the configuration
 loads, and whether the adapter, stylesheet and types are in place, which it learns
-by running `kirana-style init`'s plan without writing. The exit code is 1 when something fails.
+by running `kirana-style init`'s plan without writing. An adapter your configuration
+imports but never runs fails too: nothing calls it, or a second `plugins` key
+replaces the one it is in, which no bundler reports. The exit code is 1 when something fails.
 There is no cache to clear: Kirana keeps nothing on disk between builds.
 
 In a monorepo, run it in the app. A setup the app takes from the workspace counts:

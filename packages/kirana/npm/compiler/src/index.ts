@@ -13,6 +13,7 @@ export {
   type Plan as InitPlan,
   type Step as InitStep,
 } from "./init.ts"
+export { addProperty } from "./host-config.ts"
 export { sources } from "./host.ts"
 export {
   commandLine,
@@ -33,6 +34,7 @@ export {
 } from "./diagnostics.ts"
 export {
   ConfigLoadError,
+  compiles,
   detectJsx,
   jsxDetection,
   readJsonc,
