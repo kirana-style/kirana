@@ -429,7 +429,7 @@ Decisions adopted while building M0 and M1.
 - **Status:** Accepted; amended 2026-10-28: the scan also passes a relation's read; amended
   2026-11-10: and a relation's anchor.
 - **Decision:** The prefilter is one byte scan for `@kirana-style/`, an `sx` attribute, a call of a
-  method named as a relation's read (`.within(`, `.parent(`, `.after(`, `.before(`), or a member named
+  method named as a relation's read (`.within(`, `.parent(`, `.after(`, `.before(`, `.nearest(`), or a member named
   `anchor`. Modules that only use imported style values are left untouched; imported modules are parsed
   on demand when an importer needs their values evaluated.
 - **Rationale:** Compiled style values are ordinary runtime strings and objects, so static inlining

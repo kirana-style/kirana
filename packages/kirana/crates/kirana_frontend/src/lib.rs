@@ -42,7 +42,7 @@ pub fn may_be_style_bearing(source: &str) -> bool {
 }
 
 /// The methods a relation reads with (KRN-API-010), each written as a call.
-const RELATION_READS: [&str; 4] = [".within", ".parent", ".after", ".before"];
+const RELATION_READS: [&str; 5] = [".within", ".parent", ".after", ".before", ".nearest"];
 
 /// Whether `source` calls a method named as a relation's read. A DOM `node.after(…)` matches too, and
 /// costs one parse that rewrites nothing.
