@@ -18,8 +18,11 @@ import {
 } from "@workspace/docs-ui/kit/typography"
 
 import { PostLabel, PostRow, blog, slugOf } from "@/components/blog/post-row"
+import { DocsLink } from "@/components/docs-link"
+import { More } from "@/components/page-section"
 import { Page, PageHero, PageSection } from "@/components/site/page"
 import { Rail } from "@/components/site/patterns"
+import { FEEDS } from "@/data/links"
 import { POSTS } from "@/generated/content.gen"
 import { pageHead } from "@/lib/page-head"
 
@@ -174,6 +177,11 @@ function BlogIndex() {
         label="Blog"
         title="Notes from building Kirana"
         lede="The design, the measurements with their method, and what we got wrong on the way."
+        actions={
+          <DocsLink href={FEEDS.blog.address}>
+            <More>RSS feed</More>
+          </DocsLink>
+        }
       />
       <div sx={styles.bar}>
         <Rail sx={styles.barInner}>

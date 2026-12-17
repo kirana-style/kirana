@@ -8,6 +8,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { css } from "@kirana-style/core"
 import { LinkSquare02Icon } from "@hugeicons/core-free-icons"
 
+import { sectionTitle, sentence } from "@workspace/docs-core/changelog.ts"
 import type { Release } from "@workspace/docs-core/changelog.ts"
 import { accent } from "@workspace/docs-ui/accent.ts"
 import { Icon } from "@workspace/docs-ui/kit/icon"
@@ -27,6 +28,7 @@ import { DocsLink } from "@/components/docs-link"
 import { More } from "@/components/page-section"
 import { Accent, Page, PageHero, PageSection } from "@/components/site/page"
 import { CHANGELOG } from "@/data/changelog"
+import { FEEDS } from "@/data/links"
 import { RELEASES } from "@/data/releases"
 import { pageHead } from "@/lib/page-head"
 
@@ -169,16 +171,6 @@ function format(date: string) {
   })
 }
 
-/** Commit subjects are lower case; a row reads as a sentence. */
-function sentence(text: string) {
-  return text.charAt(0).toUpperCase() + text.slice(1)
-}
-
-/** Release-please writes "BREAKING CHANGES" in capitals; the label row sets every title in them. */
-function sectionTitle(title: string) {
-  return title.toLowerCase() === "breaking changes" ? "Breaking changes" : title
-}
-
 function ReleaseRow({
   release,
   latest,
@@ -264,9 +256,14 @@ function ChangelogPage() {
         }
         lede="Every version on npm and what came with it, read from the repository's changelog. Until 1.0, a minor version may change the API, and its notes say how to move."
         actions={
-          <DocsLink href="/docs/project/releases">
-            <More>Releases and upgrading</More>
-          </DocsLink>
+          <>
+            <DocsLink href="/docs/project/releases">
+              <More>Releases and upgrading</More>
+            </DocsLink>
+            <DocsLink href={FEEDS.releases.address}>
+              <More>RSS feed</More>
+            </DocsLink>
+          </>
         }
       />
       {RELEASES.map((release, index) => (
