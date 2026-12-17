@@ -440,6 +440,7 @@ pub fn handle_burst(server: &mut Server, connection: &Connection, batch: Vec<Mes
                 if connection.handle_shutdown(&request).map_err(|error| error.to_string())? {
                     return Ok(true);
                 }
+                let mut notice = None;
                 let response = if cancelled.contains(&request.id) {
                     Response::new_err(
                         request.id,
@@ -447,9 +448,18 @@ pub fn handle_burst(server: &mut Server, connection: &Connection, batch: Vec<Mes
                         "cancelled by the client".to_owned(),
                     )
                 } else {
+                    if request.method == ExecuteCommand::METHOD {
+                        notice = actions::notice(server, &request.params);
+                    }
                     respond(request.id.clone(), &request.method, || server.request(&request))
                 };
-                send(Message::Response(response))?;
+                let notice = notice.map(|message| {
+                    let params = json!({ "type": 3, "message": message });
+                    Message::Notification(Notification::new(ShowMessage::METHOD.to_owned(), params))
+                });
+                for out in std::iter::once(Message::Response(response)).chain(notice) {
+                    send(out)?;
+                }
             }
             Message::Notification(notification) => {
                 let superseded = notification.method == DidChangeTextDocument::METHOD

@@ -12187,6 +12187,50 @@ connect over stdio. It runs beside the TypeScript server and answers styling
 questions only: property names and token keys are TypeScript's, through
 `@kirana-style/core`'s types.
 
+### What each feature needs
+
+With `kirana-style` in the project and the server running, hovers, diagnostics, quick
+fixes, colours and navigation work with no setting. The rest needs one thing more:
+
+| Feature                                                                       | What it needs                                                                     |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [Inline summary](#inline-summary)                                             | Inlay hints on in the editor, as below.                                           |
+| Counts above `css()`                                                          | Code lenses on in the editor, as below.                                           |
+| Convert Tailwind classes to `css()`                                           | The [scales preset](/docs/reference/config#presets) in `kirana.config.ts`.        |
+| Completion in `sx="…"` strings                                                | The same preset, or a [grammar](/docs/reference/config#utilities) of your own.    |
+| [Server templates](#server-templates)                                         | The [`classes`](/docs/reference/config#classes) setting of `kirana.config.ts`.    |
+| [Vue, Svelte and Astro](#vue-svelte-and-astro)                                | The editor's own extension for the framework, so it knows the file's language.    |
+| [Style Inspector](#style-inspector-vs-code), compiled CSS, explain precedence | VS Code or one of its forks.                                                      |
+| [Style Fold](#style-fold-vs-code)                                             | VS Code or one of its forks, with `kirana.fold.enabled`, which is off by default. |
+
+VS Code shows inlay hints and lenses by default, and cuts a hint at 43 characters.
+These settings show the whole summary, in a fork that hides hints too:
+
+```json
+{ "editor.inlayHints.enabled": "on", "editor.inlayHints.maximumLength": 0 }
+```
+
+Zed, Neovim and Helix start with inlay hints off. In Zed's `settings.json`, which
+turns the lenses on as well:
+
+```json
+{ "inlay_hints": { "enabled": true }, "code_lens": "on" }
+```
+
+In Neovim, beside the configuration above:
+
+```lua
+vim.lsp.inlay_hint.enable(true)
+vim.lsp.codelens.enable(true) -- the counts; Neovim 0.12 and later
+```
+
+In Helix's `config.toml`:
+
+```toml
+[editor.lsp]
+display-inlay-hints = true
+```
+
 ### An editor in a web page
 
 A playground or a web IDE runs the same server in the page, on the in-memory
@@ -12360,7 +12404,11 @@ Code actions also offer:
 - **Vary at md** and **Vary on :hover** on a plain value: it becomes
   `{ base: …, "@media (width >= 48rem)": … }`, ready to change.
 - **Convert Tailwind classes to `css()`** on a `className` string, with the engine
-  of [`kirana-style migrate tailwind`](/docs/migration/from-tailwind).
+  of [`kirana-style migrate tailwind`](/docs/migration/from-tailwind). Put the
+  cursor in the classes and open the quick fix menu (Ctrl+. or ⌘.). It converts one
+  element at a time. It needs the [scales preset](/docs/reference/config#presets) in
+  `kirana.config.ts`. Without one the action says so, and choosing it shows what to
+  add.
 - **Show compiled CSS** and **Explain precedence** for the property under the
   cursor, in VS Code, which opens what they return beside the file. Other editors
   would drop it, so the server leaves these two out there.
@@ -12522,15 +12570,11 @@ budgets are 50 ms, 200 ms and 300 MB.
   folder, or start the server there (Neovim's `cmd_cwd`).
 - **Answers look stale after changing the configuration.** Run **Kirana: Restart
   Language Server**.
-- **No hint after `sx={…}`.** Check that your editor shows inlay hints at all:
-  `editor.inlayHints.enabled` must be `on` (some editors default to showing them
-  only while you hold Ctrl+Alt). Set it in
-  your workspace's `.vscode/settings.json`:
-
-  ```json
-  { "editor.inlayHints.enabled": "on", "editor.inlayHints.maximumLength": 0 }
-  ```
-
+- **No hint after `sx={…}`.** Check that your editor shows inlay hints at all
+  ([what each feature needs](#what-each-feature-needs)): Zed, Neovim and Helix start
+  with them off, and some forks of VS Code show them only while you hold Ctrl+Alt.
+- **No Tailwind conversion on a `className`.** The cursor must be inside the string,
+  and the project needs the [scales preset](/docs/reference/config#presets).
 - **The summary ends in `…`.** VS Code cuts every inlay hint at 43 characters. Set
   `editor.inlayHints.maximumLength` to `0` and Kirana's own limit applies
   (`kirana.inlayHints.maxLength`), counting what it leaves out at the end.

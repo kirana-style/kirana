@@ -99,6 +99,19 @@ value** and **Convert Tailwind classes to `css()`**.
 
 ![Every editor, every framework](https://raw.githubusercontent.com/kirana-style/kirana/main/packages/kirana/editors/vscode/images/editors.webp)
 
+## What each feature needs
+
+Hovers, diagnostics, quick fixes, colours and navigation work as soon as `kirana-style` is in your
+project. The rest needs one thing more:
+
+| Feature                                                                 | What it needs                                                          |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| The summary after each element                                          | Inlay hints on: the settings below                                     |
+| Convert Tailwind classes to `css()`, and completion in `sx="…"` strings | The scales preset (`@kirana-style/preset-scales`) in `kirana.config.*` |
+| Blade, ERB, Twig, HEEx and Edge templates                               | The `classes` setting in `kirana.config.*`                             |
+| Vue, Svelte and Astro components                                        | The framework's own VS Code extension                                  |
+| Style Fold                                                              | `kirana.fold.enabled`, off by default                                  |
+
 ## Recommended VS Code settings
 
 The summary is an inlay hint, so inlay hints must be on. Some editors default
@@ -130,7 +143,9 @@ Which entry wins for the property under the cursor, and why the others lose.
 
 ### `Kirana: Convert Tailwind Classes to css()`
 
-Rewrites the class list under the cursor as a `css()` object, with Kirana's migration engine.
+Rewrites the class list under the cursor as a `css()` object, with Kirana's migration engine. It
+needs the scales preset (`@kirana-style/preset-scales`) in `kirana.config.*`, and says how to add it
+when the project has none.
 
 ### `Kirana: Toggle Style Fold` and `Kirana: Fold Styles`
 

@@ -4752,6 +4752,11 @@ export const PAGES: readonly PageMeta[] = [
         "level": 3
       },
       {
+        "id": "what-each-feature-needs",
+        "text": "What each feature needs",
+        "level": 3
+      },
+      {
         "id": "an-editor-in-a-web-page",
         "text": "An editor in a web page",
         "level": 3

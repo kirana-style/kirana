@@ -5280,6 +5280,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "Run in the project, at its root or in any folder under it, and connect over stdio. It runs beside the TypeScript server and answers styling questions only: property names and token keys are TypeScript's, through 's types."
   },
   {
+    "id": "/docs/tooling/editor#what-each-feature-needs",
+    "href": "/docs/tooling/editor#what-each-feature-needs",
+    "page": "Editor support",
+    "section": "tooling",
+    "heading": "What each feature needs",
+    "text": "With in the project and the server running, hovers, diagnostics, quick fixes, colours and navigation work with no setting. The rest needs one thing more: VS Code shows inlay hints and lenses by default, and cuts a hint at 43 characters. These settings show the whole summary, in a fork that hides hints too: Zed, Neovim and Helix start with inlay hints off. In Zed's , which turns the lenses on as well: In Neovim, beside the configuration above: In Helix's :"
+  },
+  {
     "id": "/docs/tooling/editor#an-editor-in-a-web-page",
     "href": "/docs/tooling/editor#an-editor-in-a-web-page",
     "page": "Editor support",
@@ -5341,7 +5349,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Diagnostics, fixes and refactorings",
-    "text": "Every compiler diagnostic appears as you type, at the property it is about. A diagnostic that names its fix offers it as a quick fix: a unit for a length without one, and the name for every misspelling whose help reads \"did you mean ?\". The fix replaces the misspelt word and nothing else, and is offered only where that word is written once in what the diagnostic underlines. Where the help names several, each gets its own fix. Code actions also offer: Extract to on an inline in an element's : a named handle above the component. Inline a handle used once. Vary at md and Vary on :hover on a plain value: it becomes , ready to change. Convert Tailwind classes to on a string, with the engine of . Show compiled CSS and Explain precedence for the property under the cursor, in VS Code, which opens what they return beside the file. Other editors would drop it, so the server leaves these two out there."
+    "text": "Every compiler diagnostic appears as you type, at the property it is about. A diagnostic that names its fix offers it as a quick fix: a unit for a length without one, and the name for every misspelling whose help reads \"did you mean ?\". The fix replaces the misspelt word and nothing else, and is offered only where that word is written once in what the diagnostic underlines. Where the help names several, each gets its own fix. Code actions also offer: Extract to on an inline in an element's : a named handle above the component. Inline a handle used once. Vary at md and Vary on :hover on a plain value: it becomes , ready to change. Convert Tailwind classes to on a string, with the engine of . Put the cursor in the classes and open the quick fix menu (Ctrl+. or ⌘.). It converts one element at a time. It needs the scales preset in . Without one the action says so, and choosing it shows what to add. Show compiled CSS and Explain precedence for the property under the cursor, in VS Code, which opens what they return beside the file. Other editors would drop it, so the server leaves these two out there."
   },
   {
     "id": "/docs/tooling/editor#structure-and-navigation",
@@ -5413,7 +5421,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Troubleshooting",
-    "text": "The status bar shows Kirana with a warning sign. No binary was found: install in the project, or set . The sign shows only in a project that uses Kirana: one with a configuration file, or whose lists a Kirana package. The server stops as soon as it starts. failed to load. The server writes the file and what failed in it to standard error, never into the protocol, and exits with code 2. VS Code shows it in the Kirana output channel, with Kirana and an error sign in the status bar, and starts the server again when you save the file. Zed shows it in the language server's log, and Neovim warns that the client quit and names its log; once the file loads, restart the server there (in Zed, editor: restart language server ). The server reads no configuration. It reads the nearest at or above the folder your editor starts it in, as does, and indexes the project from that file's folder. Started above it, at a monorepo's root when only has one, it reads none: open the app's folder, or start the server there (Neovim's ). Answers look stale after changing the configuration. Run Kirana: Restart Language Server . No hint after . Check that your editor shows inlay hints at all: must be (some edito"
+    "text": "The status bar shows Kirana with a warning sign. No binary was found: install in the project, or set . The sign shows only in a project that uses Kirana: one with a configuration file, or whose lists a Kirana package. The server stops as soon as it starts. failed to load. The server writes the file and what failed in it to standard error, never into the protocol, and exits with code 2. VS Code shows it in the Kirana output channel, with Kirana and an error sign in the status bar, and starts the server again when you save the file. Zed shows it in the language server's log, and Neovim warns that the client quit and names its log; once the file loads, restart the server there (in Zed, editor: restart language server ). The server reads no configuration. It reads the nearest at or above the folder your editor starts it in, as does, and indexes the project from that file's folder. Started above it, at a monorepo's root when only has one, it reads none: open the app's folder, or start the server there (Neovim's ). Answers look stale after changing the configuration. Run Kirana: Restart Language Server . No hint after . Check that your editor shows inlay hints at all ( what each feature "
   },
   {
     "id": "/docs/tooling/lint",
