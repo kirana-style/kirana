@@ -16,11 +16,13 @@ import path from "node:path"
 import {
   addImport,
   commandLine,
+  compiles,
   findConfigAbove,
   readJsonc,
   installArgs,
   planInit,
   REGISTRY,
+  runCommand,
 } from "@kirana-style/compiler"
 import type { PackageManager } from "@kirana-style/compiler"
 
@@ -202,6 +204,13 @@ class Files {
   /** Whether the project is a Nuxt app, whose Vue components render `<Html>` for `<html>`. */
   get nuxt(): boolean {
     return "nuxt" in this.listed
+  }
+
+  /** Whether the project's pages are Inertia's: its entry may also be the server's. */
+  get inertia(): boolean {
+    return Object.keys(this.listed).some((name) =>
+      name.startsWith("@inertiajs/")
+    )
   }
 
   /** The components that render the document's `<html>`, Nuxt's `<Html>` in a Nuxt app. */
@@ -544,32 +553,6 @@ function generatorScript(
     manual.push(
       `package.json: scripts.${name} does not run ${runs}: add it and run it, for the tsconfig the aliases are in`
     )
-}
-
-/**
- * Whether a tsconfig's `include` takes `file`, relative and with forward slashes, as TypeScript
- * reads it: `*` within a folder, `**` across folders, a last segment without a wildcard or an
- * extension as everything in that folder, and a pattern without an extension as scripts only.
- */
-function compiles(include: readonly string[], file: string): boolean {
-  return include.some((entry) => {
-    const pattern = entry.replace(/^\.\//, "").replace(/\/$/, "")
-    const last = pattern.split("/").at(-1)!
-    const extension = /\.\w+$/.test(last)
-    const glob = extension || last.includes("*") ? pattern : `${pattern}/**/*`
-    const source = glob
-      .split("/")
-      .map((segment) =>
-        segment === "**"
-          ? "(?:[^/]+/)*"
-          : `${segment.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replaceAll("*", "[^/]*")}/`
-      )
-      .join("")
-    return (
-      new RegExp(`^${source.slice(0, -1)}$`).test(file) &&
-      (extension || /\.[cm]?[jt]sx?$/.test(file))
-    )
-  })
 }
 
 /** The files a framework's components are in, which no `include` pattern without their extension takes. */
@@ -1254,9 +1237,14 @@ function wire(
       const end = imports.at(-1)!.index + imports.at(-1)![0].length
       // `props()` gives Solid `class`, as its JSX spells it, and every other framework `className`.
       const field = settings.framework === "solid" ? "class" : "className"
+      const empty = quotes(imported)
+      const classes = `props(${name}).${field} ?? ${empty}`
+      const statement = files.inertia
+        ? guarded(classes, empty[0]!)
+        : `document.documentElement.className = ${classes}`
       files.write(
         entry,
-        `${imported.slice(0, end)}\n\ndocument.documentElement.className = props(${name}).${field} ?? ${quotes(imported)}${imported.slice(end)}`
+        `${imported.slice(0, end)}\n\n${statement}${imported.slice(end)}`
       )
       report.push(`${entry}: sets <html>'s classes from ${name}`)
       schemeMeta(files, report, manual)
@@ -1282,6 +1270,19 @@ function wire(
     }
   }
 }
+
+/**
+ * `<html>`'s classes in an Inertia app's entry, which `@inertiajs/vite` also builds for the server,
+ * where there is no document; added to the ones the server's view wrote there (`dark`). `quote` is
+ * the module's own.
+ */
+const guarded = (classes: string, quote: string): string =>
+  `// Inertia runs this entry on the server too, which has no document.
+if (typeof document !== ${quote}undefined${quote}) {
+  document.documentElement.classList.add(
+    ...(${classes}).split(${quote} ${quote}).filter(Boolean)
+  )
+}`
 
 /** A server's entry, which renders the document and which only the server build compiles. */
 const SERVER_ENTRY = /(?:^|\/)entry-server\.[cm]?[jt]sx?$/
@@ -1542,6 +1543,13 @@ export async function runInit(
   const starter = starterOf(app, appProject.listed, generator)
   const next = starter === NEXT_STARTER
   const kirana = planInit(app, { typescript: starter !== undefined })
+  // A server framework's templates take no component: said before the aliases, which would stop this
+  // at a tsconfig such an app has no use for.
+  const server = SERVERS[kirana.project.framework]
+  if (settings.framework === undefined && server !== undefined) {
+    write(serverOnly(server, appProject.manager))
+    return 1
+  }
   const appFiles = new Files(app, generator?.generated)
   const files = root === app ? appFiles : new Files(root)
   const report: string[] = []
@@ -1838,6 +1846,26 @@ export async function runInit(
   return (await checkWritten(placed, root, write, designSystemsOf(planned)))
     ? 0
     : 1
+}
+
+/** The server frameworks as a message names them, and what renders their pages. */
+const SERVERS: Partial<Record<string, readonly [string, string]>> = {
+  laravel: ["Laravel", "Blade"],
+  symfony: ["Symfony", "Twig"],
+  rails: ["Ruby on Rails", "ERB"],
+  phoenix: ["Phoenix", "HEEx"],
+  adonisjs: ["AdonisJS", "Edge"],
+}
+
+/** Why `init` stops in a server framework's app that lists no front-end framework. */
+function serverOnly(
+  [name, templates]: readonly [string, string],
+  manager: PackageManager
+): string {
+  return `kirana-style ui init: this ${name} app renders ${templates} templates, and a registry's components are React, Vue or Svelte code: nothing written
+  to use them here, render your pages with Inertia first (@inertiajs/react, @inertiajs/vue3 or @inertiajs/svelte)
+  to use Kirana itself in ${templates}: ${runCommand(manager, "kirana-style init")}
+`
 }
 
 /** The core a workspace package's files import (D-129). */

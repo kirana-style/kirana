@@ -9,11 +9,12 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  statSync,
   writeFileSync,
 } from "node:fs"
 import path from "node:path"
 
-import { detectJsx } from "./config.ts"
+import { compiles, detectJsx, readJsonc } from "./config.ts"
 import type { Detected } from "./detect.ts"
 import {
   adapterOf,
@@ -24,6 +25,7 @@ import {
   runtimeOf,
   typesOf,
 } from "./detect.ts"
+import { addProperty, findList, neverRuns } from "./host-config.ts"
 import { sources } from "./host.ts"
 
 /** One file written: created when `before` is undefined. */
@@ -315,8 +317,13 @@ export function insertFirst(
   entry: string
 ): string | undefined {
   const match = opener.exec(text)
-  if (!match) return undefined
-  const at = match.index + match[0].length
+  return match
+    ? insertAt(text, match.index + match[0].length, entry)
+    : undefined
+}
+
+/** `insertFirst` in the array or object whose first entry follows `at`. */
+function insertAt(text: string, at: number, entry: string): string {
   const space = /^\s*/.exec(text.slice(at))![0]
   // On its own line, indented like the entry after it; inline, before the first entry.
   if (space.includes("\n"))
@@ -362,32 +369,26 @@ export function insertLast(
   return `${text.slice(0, start)}${body}${comma}${separator}${entry}${line ? "," : ""}${inner.slice(body.length)}${text.slice(close)}`
 }
 
-/** Adds `property` as the first property of the object `opener` opens (`defineConfig({`). */
-function addProperty(
-  text: string,
-  opener: RegExp,
-  property: string
-): string | undefined {
-  const match = opener.exec(text)
-  if (!match) return undefined
-  const at = match.index + match[0].length
-  const empty = /^\s*}/.test(text.slice(at))
-  return `${text.slice(0, at)}${empty ? ` ${property} ` : `\n  ${property},`}${text.slice(at)}`
-}
-
-/** A plugin added to `plugins: [` or, without one, to `defineConfig({`. */
+/**
+ * A plugin added first to the configuration's list under `key` or, where it has no such key, to
+ * `defineConfig({`. Undefined for any other shape: a second key would replace the first.
+ */
 function withPlugin(
   text: string,
   key: string,
   importLine: string,
   entry: string
 ): string | undefined {
+  const list = findList(text, key)
+  if (list === undefined) return undefined
   const edited =
-    insertFirst(text, new RegExp(`\\b${key}\\s*:\\s*\\[`), entry) ??
-    addProperty(text, /defineConfig\(\s*\{/, `${key}: [${entry}]`)
+    list === "none"
+      ? addProperty(text, DEFINE_CONFIG, [key], `${key}: [${entry}]`)
+      : insertAt(text, list, entry)
   return edited && addImport(edited, importLine)
 }
 
+const DEFINE_CONFIG = /defineConfig\(\s*\{/
 const KIRANA_VITE = `import kirana from "@kirana-style/vite"`
 
 /**
@@ -402,7 +403,12 @@ function withVitePlugins(
 ): string | undefined {
   const edited = /\bvite\s*:/.test(text)
     ? insertFirst(text, /\bvite\s*:\s*\{[^}]*?\bplugins\s*:\s*\[/, entry)
-    : addProperty(text, /defineConfig\(\s*\{/, `vite: { plugins: [${entry}] }`)
+    : addProperty(
+        text,
+        DEFINE_CONFIG,
+        ["vite"],
+        `vite: { plugins: [${entry}] }`
+      )
   return edited && addImport(edited, importLine)
 }
 
@@ -558,7 +564,12 @@ function adapterStep(files: Files, project: Detected): Step {
       ])
     }
     const text = files.read(file)!
-    if (text.includes(marker)) return done("adapter", file)
+    if (text.includes(marker)) {
+      const problem = neverRuns(text, marker)
+      return problem
+        ? manual("adapter", `${file}: ${problem}; ${help}`)
+        : done("adapter", file)
+    }
     const shared = sharedConfig(text, project, marker)
     if (shared) return done("adapter", `${file}, through ${shared}`)
     const edited = apply(text)
@@ -617,6 +628,7 @@ function adapterStep(files: Files, project: Detected): Step {
           const edited = addProperty(
             text,
             /defineNuxtConfig\(\s*\{/,
+            ["css", "vite"],
             `css: ["${STYLESHEET}"],\n  vite: { plugins: [kirana()] }`
           )
           return (
@@ -1254,19 +1266,68 @@ function typesStep(files: Files, project: Detected): Step {
   if (!types) return done("types", "no JSX: nothing to type")
   if (!project.typescript) return done("types", "no tsconfig.json")
   const directory = existsSync(path.join(project.root, "src")) ? "src" : ""
+  const { takes, folders } = tsconfigFiles(files, project.root)
+  // Beside the sources, else in a folder `include` names (Laravel's `resources/js`).
+  const directories = [...new Set([directory, ...folders])].filter((folder) =>
+    takes(path.posix.join(folder, "kirana.d.ts"))
+  )
   const declared = [
     "tsconfig.json",
     "tsconfig.app.json",
-    ...listDirectory(files, project.root, directory || ".", ".d.ts"),
+    ...[...new Set([directory, ...directories])]
+      .flatMap((folder) =>
+        listDirectory(files, project.root, folder || ".", ".d.ts")
+      )
+      .filter(takes),
   ].find((file) => files.read(file)?.includes("@kirana-style/core/"))
   if (declared) return done("types", declared)
   // A shared UI package that imports the types brings them into every app that uses it.
   const shared = project.local.find((entry) => mentions(entry.directory, types))
   if (shared) return done("types", `through ${shared.name}`)
-  const file = path.posix.join(directory, "kirana.d.ts")
-  return step("types", `create ${file}`, [
-    files.write(file, `/// <reference types="${types}" />\n`),
-  ])
+  const reference = `/// <reference types="${types}" />`
+  if (directories.length === 0)
+    return manual(
+      "types",
+      `create kirana.d.ts with ${reference}, and add it to tsconfig.json's include`
+    )
+  const file = path.posix.join(directories[0]!, "kirana.d.ts")
+  return step("types", `create ${file}`, [files.write(file, `${reference}\n`)])
+}
+
+/**
+ * Which files `tsconfig.json` compiles, by its own `include` and `files`, and the project's folders
+ * `include` names, generated ones (`.next/types`) aside. It takes every file where it has no
+ * `include` or cannot be read.
+ */
+function tsconfigFiles(
+  files: Files,
+  root: string
+): { takes: (file: string) => boolean; folders: string[] } {
+  let tsconfig: { include?: string[]; files?: string[] } = {}
+  try {
+    tsconfig = readJsonc(files.read("tsconfig.json") ?? "{}") as typeof tsconfig
+  } catch {
+    // Not JSON: TypeScript's to report.
+  }
+  const { include, files: named = [] } = tsconfig
+  if (include === undefined) return { takes: () => true, folders: [] }
+  const folders = include.flatMap((pattern) => {
+    const segments = pattern.replace(/^(?:\.|\$\{configDir\})\//, "").split("/")
+    const wildcard = segments.findIndex((segment) => segment.includes("*"))
+    const folder = segments
+      .slice(0, wildcard < 0 ? undefined : wildcard)
+      .join("/")
+    return segments.some((segment) => segment.startsWith(".")) ||
+      !statSync(path.join(root, folder), {
+        throwIfNoEntry: false,
+      })?.isDirectory()
+      ? []
+      : [folder]
+  })
+  return {
+    takes: (file) => compiles(include, file) || named.includes(file),
+    folders,
+  }
 }
 
 /** What `kirana-style init` would do in `root`. */

@@ -927,7 +927,10 @@ Decisions adopted while building M0 and M1.
   `kirana.config.ts`, wires the adapter into the host's configuration and adds the stylesheet. It shows
   every change as a diff and asks before writing (`--yes` skips the question, `--dry-run` only shows).
   It prints the install command and runs it only with `--install`. Where a configuration file is not in
-  a shape it recognises, it prints the step to do by hand instead of guessing.
+  a shape it recognises, it prints the step to do by hand instead of guessing. It reads the
+  configuration's own keys, comments, strings and nested objects aside, and never writes one that is
+  there already: the later of two keys wins and no bundler says so. `doctor` reports an adapter in a
+  replaced key, or imported and never used, for the same reason.
 - **Rationale:** setup touches files a project owns; a diff makes the change reviewable, and a printed
   command keeps the package manager's lockfile under the user's control.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md#cli).
@@ -1908,7 +1911,8 @@ Decisions adopted while building M0 and M1.
   third-party registry's design system installs the same way, and `<html sx={…}>` uses the
   compiler's own element prop, which every React framework's document already renders.
 - **Trade-off:** an app whose document is static HTML (a Vite SPA) gets its `<html>` classes set at
-  run time in its entry, one line, since HTML cannot take `sx`. A layout the installer cannot edit
+  run time in its entry, one line, since HTML cannot take `sx`. An Inertia app's entry is also its
+  server's, so there the classes are added only where there is a document. A layout the installer cannot edit
   safely is printed as a step to do by hand. Nuxt writes the document itself, from the `<Html>` a
   Vue component renders, so that component takes the attributes and `:sx` (one added to `app.vue`
   where none renders it); SvelteKit's `app.html` is static and Svelte has no

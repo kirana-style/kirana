@@ -20,8 +20,14 @@ framework's:
 
 - `examples/laravel-inertia` tests Inertia's React pages, built into
   `public/build` and served by `php artisan serve`;
-- `kirana-style ui init` sets them up, with the design system's attributes on
-  `<html>` in `resources/views/app.blade.php`.
+- `kirana-style ui init` sets up Laravel's starter kits: the plugin first in their
+  Vite configuration, and the design system's attributes on `<html>` in
+  `resources/views/app.blade.php`;
+- where the entry also runs on the server, the classes on `<html>` are set in the
+  browser only.
+
+In an app with Blade templates alone, `ui init` stops and says so: its components
+are React, Vue or Svelte code.
 
 <!-- ::npm-status kind="helpers" -->
 

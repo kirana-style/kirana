@@ -7346,8 +7346,14 @@ framework's:
 
 - `examples/laravel-inertia` tests Inertia's React pages, built into
   `public/build` and served by `php artisan serve`;
-- `kirana-style ui init` sets them up, with the design system's attributes on
-  `<html>` in `resources/views/app.blade.php`.
+- `kirana-style ui init` sets up Laravel's starter kits: the plugin first in their
+  Vite configuration, and the design system's attributes on `<html>` in
+  `resources/views/app.blade.php`;
+- where the entry also runs on the server, the classes on `<html>` are set in the
+  browser only.
+
+In an app with Blade templates alone, `ui init` stops and says so: its components
+are React, Vue or Svelte code.
 
 
 
@@ -11222,11 +11228,19 @@ Router, Gatsby, Ember, Meteor and Parcel; React, Preact, Solid, Vue, Svelte or
 plain DOM on Vite, Rsbuild, Rspack, webpack and Rolldown; and the server frameworks
 Laravel, Symfony, Rails, Phoenix and AdonisJS, which get a class map and a starter
 style module. A server framework whose pages Inertia renders is set up as its
-front end on Vite, and TanStack Start on Solid as on React. Edits follow the
-file's own quotes and semicolons. Where a
-configuration is not in a shape it can edit safely (`module.exports`, a function,
-a plugin list built elsewhere), it prints the step to do by hand instead of
-guessing. The install command is your package manager's own (Deno's takes each
+front end on Vite, and TanStack Start on Solid as on React.
+
+How it edits a file:
+
+- an edit follows the file's own quotes and semicolons;
+- a plugin goes first in the list your configuration has, written out or returned
+  by the function Vite+'s `lazyPlugins` takes;
+- a key the configuration has already is never written a second time: for a shape
+  it cannot edit safely (a plugin list built elsewhere, two configurations to
+  choose from), it prints the step to do by hand instead of guessing;
+- the types for `sx` go in a folder your `tsconfig.json` compiles.
+
+The install command is your package manager's own (Deno's takes each
 package as `npm:…`), printed, never run unless you pass `--install`, so your
 lockfile stays yours.
 
@@ -11265,7 +11279,9 @@ All good.
 It reports the engine in use (native, or the WebAssembly fallback), every
 installed `@kirana-style/*` version and whether they match, whether the configuration
 loads, and whether the adapter, stylesheet and types are in place, which it learns
-by running `kirana-style init`'s plan without writing. The exit code is 1 when something fails.
+by running `kirana-style init`'s plan without writing. An adapter your configuration
+imports but never runs fails too: nothing calls it, or a second `plugins` key
+replaces the one it is in, which no bundler reports. The exit code is 1 when something fails.
 There is no cache to clear: Kirana keeps nothing on disk between builds.
 
 In a monorepo, run it in the app. A setup the app takes from the workspace counts:
@@ -13290,9 +13306,17 @@ Around the alias, `init` also:
   where Nuxt has it, and imports it in the `<script>` of SvelteKit's
   `src/routes/+layout.svelte`, where SvelteKit imports Kirana's stylesheet; a
   font a design names goes in the same place;
+- in an Inertia app, sets the design system's classes on `<html>` only where
+  there is a document, since the same entry runs on the server, and keeps the
+  classes your view wrote there;
 - on the Angular CLI, lists the reset and the fonts in the `styles` of
   `angular.json`, after `.kirana/kirana.css`: Angular bundles a stylesheet a
   script imports as code, without loading its fonts.
+
+In an app whose pages are server templates (Blade, Twig, ERB), `init` stops before
+it writes anything: the components are React, Vue or Svelte code, so the pages
+need Inertia first. [Server templates](/docs/frameworks/server-templates) use
+Kirana itself.
 
 To start from nothing, take one of Kirana's examples, as the release you run has
 it:

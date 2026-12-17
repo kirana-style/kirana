@@ -853,6 +853,35 @@ describe("KRN-DX-008 kirana-style init's plan", () => {
     expect(config.development).toContain("@kirana-style/preset-scales")
   })
 
+  it("adds the plugin to Vite+'s lazyPlugins, and never a second plugins key", () => {
+    const vite = (config: string) =>
+      plan(
+        project({
+          "package.json": pkg({ react: "19", vite: "8" }),
+          "vite.config.ts": config,
+        })
+      ).steps.find((step) => step.name === "adapter")!
+    // As Laravel's starter kits write it.
+    const lazy = vite(
+      "import { defineConfig, lazyPlugins } from 'vite-plus';\n\nexport default defineConfig({\n    plugins: lazyPlugins(() => [\n        laravel(),\n    ]),\n});\n"
+    )
+    expect(lazy.status === "change" && lazy.changes[0]!.after).toBe(
+      "import { defineConfig, lazyPlugins } from 'vite-plus';\nimport kirana from '@kirana-style/vite';\n\nexport default defineConfig({\n    plugins: lazyPlugins(() => [\n        kirana(),\n        laravel(),\n    ]),\n});\n"
+    )
+    for (const value of ["shared", "lazyPlugins(load)"])
+      expect(
+        vite(`export default defineConfig({ plugins: ${value} })\n`)
+      ).toEqual({
+        name: "adapter",
+        status: "manual",
+        detail:
+          'vite.config.ts: add kirana() first in plugins (import kirana from "@kirana-style/vite")',
+      })
+    expect(vite("export default defineConfig({ ...shared })\n").status).toBe(
+      "manual"
+    )
+  })
+
   it("types sx where tsconfig.json sees it, once", () => {
     const typed = project({
       "package.json": pkg({ react: "19" }),
@@ -888,6 +917,62 @@ describe("KRN-DX-008 kirana-style init's plan", () => {
       plan(project({ "package.json": pkg({}), "tsconfig.json": "{}" }))
         .steps[3]!.detail
     ).toBe("no JSX: nothing to type")
+  })
+
+  it("types sx in a folder tsconfig.json's include takes", () => {
+    const types = (tsconfig: string, files: Record<string, string> = {}) =>
+      plan(
+        project({
+          "package.json": pkg({ svelte: "5" }),
+          "tsconfig.json": tsconfig,
+          ...files,
+        })
+      ).steps[3]!
+    const including = (...include: string[]) => JSON.stringify({ include })
+    // Laravel's starter kits compile resources/js alone.
+    const laravel = including(
+      ".svelte-kit/types/**/*.ts",
+      "resources/js/**/*.ts",
+      "resources/js/**/*.svelte"
+    )
+    const app = {
+      ".svelte-kit/types/a.ts": "",
+      "resources/js/app.ts": "",
+    }
+    expect(types(laravel, app)).toMatchObject({
+      status: "change",
+      detail: "create resources/js/kirana.d.ts",
+    })
+    const reference = `/// <reference types="@kirana-style/core/svelte" />\n`
+    // One at the root, which no pattern takes, types nothing.
+    expect(types(laravel, { ...app, "kirana.d.ts": reference })).toMatchObject({
+      status: "change",
+      detail: "create resources/js/kirana.d.ts",
+    })
+    expect(
+      types(laravel, { ...app, "resources/js/kirana.d.ts": reference })
+    ).toMatchObject({ status: "done", detail: "resources/js/kirana.d.ts" })
+    expect(
+      types('{ "files": ["env.d.ts"], "include": ["main.ts"] }', {
+        "env.d.ts": reference,
+      })
+    ).toMatchObject({ status: "done", detail: "env.d.ts" })
+    expect(types(including("main.ts"), { "main.ts": "" })).toEqual({
+      name: "types",
+      status: "manual",
+      detail: `create kirana.d.ts with ${reference.trim()}, and add it to tsconfig.json's include`,
+    })
+    // Its own folder, as TypeScript names it, and a tsconfig that is not JSON.
+    for (const tsconfig of [
+      including("."),
+      including("./"),
+      including("${configDir}/**/*"),
+      "{",
+    ])
+      expect(types(tsconfig), tsconfig).toMatchObject({
+        status: "change",
+        detail: "create kirana.d.ts",
+      })
   })
 
   it("names Solid's JSX in the configuration where tsconfig.json does not", () => {
@@ -1122,6 +1207,40 @@ describe("KRN-DX-008 kirana-style doctor", () => {
       )
     ).toBe(1)
     expect(JSON.parse(output)).toEqual(checks)
+  })
+
+  it("fails where the configuration imports the plugin and never runs it", async () => {
+    const adapter = async (config: string) =>
+      (
+        await diagnose(
+          project({
+            "package.json": pkg({ react: "19", vite: "8" }),
+            "vite.config.ts": `import kirana from "@kirana-style/vite"\n${config}`,
+          }),
+          () => native
+        )
+      ).find((check) => check.name === "adapter")
+    expect(
+      await adapter(
+        "export default defineConfig({\n  plugins: [kirana()],\n  plugins: lazyPlugins(() => [react()]),\n})\n"
+      )
+    ).toEqual({
+      name: "adapter",
+      status: "fail",
+      detail:
+        'not set up: vite.config.ts: a second plugins key replaces the one with kirana, so Kirana never runs: keep one; add kirana() first in plugins (import kirana from "@kirana-style/vite")',
+    })
+    expect(
+      await adapter("export default defineConfig({ plugins: [react()] })\n")
+    ).toMatchObject({
+      status: "fail",
+      detail: expect.stringContaining("kirana is imported and never used"),
+    })
+    expect(
+      await adapter(
+        "export default defineConfig({ plugins: lazyPlugins(() => [kirana(), react()]) })\n"
+      )
+    ).toEqual({ name: "adapter", status: "ok", detail: "vite.config.ts" })
   })
 
   it("finds a package whose exports hide its package.json, in a parent's node_modules too", async () => {
@@ -2176,7 +2295,7 @@ describe("D-069 to D-072: the frameworks Tailwind has a guide for", () => {
     const js = project({
       "package.json": pkg({ "@docusaurus/core": "3", react: "19" }),
       "docusaurus.config.js":
-        'const { KiranaPlugin } = require("@kirana-style/webpack")\n',
+        'const { KiranaPlugin } = require("@kirana-style/webpack")\nmodule.exports = { plugins: [() => ({ name: "kirana", configureWebpack: () => ({ plugins: [new KiranaPlugin()] }) })] }\n',
       "src/theme/Root.js": "export default 1\n",
     })
     expect(steps(js).adapter!.status).toBe("done")
