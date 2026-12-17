@@ -62,7 +62,7 @@ export const NODE_MODULES = /[\\/]node_modules[\\/]/
  * prefilter is exact.
  */
 export const STYLE_BEARING =
-  /@kirana-style\/|\bsx\s*[=:]|\.(?:within|parent|after|before)\s*\(|\.anchor(?![\w$])/
+  /@kirana-style\/|\bsx\s*[=:]|\.(?:within|parent|after|before|nearest)\s*\(|\.anchor(?![\w$])/
 
 /** A script a project's styles are written in, by file name. */
 export const SCRIPT_FILE = /\.[cm]?[jt]sx?$/

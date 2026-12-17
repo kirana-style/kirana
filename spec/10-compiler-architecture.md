@@ -86,7 +86,7 @@ is never treated as a Kirana call.
 
 **KRN-CMP-002** — Before any parse, each module MUST pass a byte-level prefilter (D-023, D-039): a scan for
 `@kirana-style/`, an `sx` attribute (`sx=`, and `sx:` for Vue and Svelte binding forms, not preceded by an
-identifier character), a call of a relation's read (`.within(`, `.parent(`, `.after(`, `.before(`), or a
+identifier character), a call of a relation's read (`.within(`, `.parent(`, `.after(`, `.before(`, `.nearest(`), or a
 member named `anchor` (`.anchor` before no identifier character). No match: the module is returned
 unchanged with no parse.
 

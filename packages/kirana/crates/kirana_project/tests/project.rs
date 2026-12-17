@@ -1106,6 +1106,20 @@ fn a_module_that_names_only_a_relations_anchor_applies_it() {
     fs::remove_dir_all(root).unwrap();
 }
 
+/// A module that names Kirana only through a relation's read is compiled, whichever read it is: the
+/// compiled relation has no methods, so the call would throw as the module loads.
+#[test]
+fn a_module_that_holds_only_a_relations_read_is_compiled() {
+    let scope = "import { relation } from \"@kirana-style/core\"\nexport const card = relation(\"card\")\n";
+    for read in ["within", "parent", "after", "before", "nearest"] {
+        let keys = format!("import {{ card }} from \"./scope\"\nexport const hovered = card.{read}(\":hover\")\n");
+        let (root, project) = temp_project(&[("scope.ts", scope), ("keys.ts", &keys)]);
+        let code = project.transform(&root.join("keys.ts"), &keys).code.unwrap_or_default();
+        assert!(code.contains("hovered = \"") && !code.contains(&format!(".{read}(")), "{read}: {code}");
+        fs::remove_dir_all(root).unwrap();
+    }
+}
+
 #[test]
 fn unreadable_and_missing_components_forward_nothing() {
     let input = "import { css } from \"@kirana-style/core\"\nimport Logo from \"./logo.png\"\nimport { Missing } from \"./missing\"\nconst s = css({ color: \"red\" })\nexport const a = <Logo sx={s} />\nexport const b = <Missing sx={s} />\n";

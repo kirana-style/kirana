@@ -90,9 +90,8 @@ const diagnostic = (severity: Diagnostic["severity"]): Diagnostic => ({
 
 describe("host helpers", () => {
   it("passes a module that reads a relation it imports to the engine", () => {
-    expect(STYLE_BEARING.test('scope.within(":has(:focus-visible)")')).toBe(
-      true
-    )
+    for (const read of ["within", "parent", "after", "before", "nearest"])
+      expect(STYLE_BEARING.test(`scope.${read}(":hover")`), read).toBe(true)
     expect(STYLE_BEARING.test("scope\n  .parent ()")).toBe(true)
     expect(STYLE_BEARING.test("scope.within; node.parentNode")).toBe(false)
   })

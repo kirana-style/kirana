@@ -14,6 +14,7 @@ fn prefilter_accepts_style_bearing_modules() {
     assert!(may_be_style_bearing("scope.parent()"));
     assert!(may_be_style_bearing("scope.after ()"));
     assert!(may_be_style_bearing("scope\n  .before(\":hover\")"));
+    assert!(may_be_style_bearing("scope.nearest(\":hover\")"));
     // A relation's anchor, applied: what the build appends to a component's block.
     assert!(may_be_style_bearing(";() => [toggleScope.anchor];"));
     assert!(may_be_style_bearing("[item?.anchor, x]"));
