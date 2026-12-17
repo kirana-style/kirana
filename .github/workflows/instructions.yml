@@ -1,0 +1,57 @@
+name: instructions
+
+# What a pull request adds to the work of compiling: the engine's instructions for six works (a
+# session's start, a library's first build, one edit, themes, …) before and with the change, as a
+# table in the job summary. A time varies by more than most slowdowns add, so several of one or two
+# percent pass unseen, each in its own pull request; a count repeats.
+#
+# It fails when a work grew by more than 1 %, and stops nothing: no branch rule requires it, since a
+# slower compile can be worth what it buys. It is a workflow of its own for that reason: its failure
+# is not `ci`'s, which retry.yml and the merge queue read. Not being required, it can also start only
+# when a file the engine is built from changes.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - packages/kirana/crates/**
+      - packages/kirana/Cargo.toml
+      - packages/kirana/Cargo.lock
+      - packages/kirana/rust-toolchain.toml
+      - packages/kirana/budgets/instructions/**
+      - packages/kirana/scripts/instructions.ts
+      - .github/workflows/instructions.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  count:
+    runs-on: ubuntu-26.04
+    name: kirana · instructions
+    timeout-minutes: 20
+
+    steps:
+      # The merge commit and its parents: HEAD^1 is the base branch.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # What the counted modules import.
+      - uses: ./.github/actions/setup
+
+      - name: Install Valgrind
+        run: |
+          sudo apt-get update -o Acquire::Retries=5
+          sudo apt-get install --yes --no-install-recommends -o Acquire::Retries=5 valgrind
+
+      # Both engines are built from nothing, with no Cargo cache: it is a few minutes of a job nothing
+      # waits for, and the repository's cache quota is full.
+      - name: Count instructions
+        working-directory: packages/kirana
+        run: node scripts/instructions.ts --base HEAD^1 --check --summary
