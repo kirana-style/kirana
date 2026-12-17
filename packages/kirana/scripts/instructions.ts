@@ -116,15 +116,21 @@ function build(name: string, place: (tree: string) => void): string {
 }
 
 async function callgrind(program: string, work: string): Promise<number> {
-  const { stderr } = await promisify(execFile)("valgrind", [
-    "--tool=callgrind",
-    "--callgrind-out-file=/dev/null",
-    "--collect-atstart=no",
-    "--toggle-collect=*instructions*counted*",
-    program,
-    work,
-    workspace,
-  ])
+  const { stderr } = await promisify(execFile)(
+    "valgrind",
+    [
+      "--tool=callgrind",
+      "--callgrind-out-file=/dev/null",
+      "--collect-atstart=no",
+      "--toggle-collect=*instructions*counted*",
+      program,
+      work,
+      workspace,
+    ],
+    // mimalloc gives freed memory back once some milliseconds have passed, so on a busy machine that
+    // lands inside a count now and then, more than one percent of a small one. Here it never does.
+    { env: { ...process.env, MIMALLOC_PURGE_DELAY: "-1" } }
+  )
   return collected(stderr)
 }
 
