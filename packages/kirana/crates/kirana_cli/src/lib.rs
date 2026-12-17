@@ -550,7 +550,7 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
         }
         Command::Migrate { from: From::Tailwind { paths, write, report } } => {
             let Some(grammar) = project.config().utilities.clone() else {
-                let _ = writeln!(out, "kirana-style migrate tailwind {NO_GRAMMAR}");
+                let _ = writeln!(out, "kirana-style migrate tailwind {}", kirana_migrate::tailwind::NO_GRAMMAR);
                 return 2;
             };
             let (custom_variants, custom_utilities) = custom_declarations(&paths);
@@ -618,11 +618,6 @@ fn node_only(out: &mut dyn Write, name: &str) -> i32 {
     2
 }
 
-/// What the Tailwind lowering needs and a project without a utility grammar lacks. The preset is the
-/// module's default export, so the hint writes the import as it must be written.
-const NO_GRAMMAR: &str = "needs a utility grammar: add `import scales from \"@kirana-style/preset-scales/preset\"` \
-     to kirana.config with `presets: [scales()]`, and your theme's scales under `utilities`";
-
 /// One class string lowered as `migrate tailwind` lowers a `className` in `file`, with no
 /// custom variants or utilities declared; an error without a utility grammar.
 pub fn lower_tailwind(
@@ -630,7 +625,11 @@ pub fn lower_tailwind(
     file: &Path,
     classes: &str,
 ) -> Result<kirana_migrate::tailwind::Lowering, String> {
-    let grammar = project.config().utilities.clone().ok_or_else(|| format!("the Tailwind lowering {NO_GRAMMAR}"))?;
+    let grammar = project
+        .config()
+        .utilities
+        .clone()
+        .ok_or_else(|| format!("the Tailwind lowering {}", kirana_migrate::tailwind::NO_GRAMMAR))?;
     let none = BTreeSet::new();
     let map = kirana_migrate::tailwind::ProjectMap::default();
     let options = kirana_migrate::tailwind::Options {

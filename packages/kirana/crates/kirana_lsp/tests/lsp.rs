@@ -691,6 +691,40 @@ fn utilities_need_a_grammar() {
     std::fs::remove_dir_all(root).unwrap();
 }
 
+/// Without a utility grammar nothing can be converted, so a class list that reads as Tailwind's gets
+/// the action under a title that says what is missing, its command answering with how to add it. A
+/// stylesheet's own class names get nothing.
+#[test]
+fn converting_without_a_grammar_says_what_is_missing() {
+    let root = std::env::temp_dir().join(format!("kirana-lsp-hint-{}", std::process::id()));
+    std::fs::create_dir_all(&root).unwrap();
+    let path = root.join("a.tsx");
+    let uri = path_to_uri(&path).as_str().to_owned();
+    let mut server = Server::start(&json!({ "root": root }).to_string(), &json!({})).unwrap();
+    let mut offered = |attribute: &str| {
+        let text = format!("export const A = () => <p {attribute} />\n");
+        std::fs::write(&path, &text).unwrap();
+        let at = LineIndex::new(&text).position(text.find('"').unwrap() + 1);
+        let request = json!({ "textDocument": { "uri": uri }, "range": { "start": at, "end": at }, "context": { "diagnostics": [] } });
+        server.call("textDocument/codeAction", request).unwrap()
+    };
+    for list in
+        ["bg-blue-500 p-4 text-white", "mt-2", "card -mt-2", "md:hover:w-full", "!gap-x-[3px]", "flex items-center"]
+    {
+        let actions = offered(&format!("className=\"{list}\""));
+        let [action] = actions.as_array().unwrap().as_slice() else { panic!("{list}: {actions}") };
+        assert_eq!(action["title"], "Kirana: convert Tailwind classes to css() (needs the scales preset)", "{list}");
+        assert_eq!(action["kind"], "refactor.rewrite");
+        assert_eq!(action["command"]["command"], "kirana.convertTailwind");
+        assert_eq!(action["command"]["arguments"], json!([uri, 37]));
+    }
+    for other in ["card", "card-header btn--wide", "p-", "m-auto-ish", "", "text-"] {
+        assert_eq!(offered(&format!("className=\"{other}\"")), json!([]), "{other}");
+    }
+    assert_eq!(offered("title=\"mt-2\""), json!([]));
+    std::fs::remove_dir_all(root).unwrap();
+}
+
 #[test]
 fn navigation_finds_definitions_uses_anchors_and_symbols() {
     let mut f = fixture(json!({}));

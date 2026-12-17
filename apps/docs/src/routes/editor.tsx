@@ -245,7 +245,7 @@ const ACTIONS = [
   },
   {
     title: "Convert Tailwind classes",
-    text: "A className string becomes css(), with the engine of kirana-style migrate tailwind.",
+    text: "A className string becomes css(), with the engine of kirana-style migrate tailwind and the scales preset. Without the preset, the editor says how to add it.",
   },
 ] as const
 

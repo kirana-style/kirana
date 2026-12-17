@@ -6,7 +6,7 @@
 use std::path::PathBuf;
 
 use kirana_lsp::text::{LineIndex, path_to_uri};
-use kirana_lsp::{OPTIONS, RESTART, Server};
+use kirana_lsp::{OPTIONS, RESTART, Server, handle_messages};
 use lsp_server::{Connection, Message, Notification, Request, RequestId};
 use serde_json::{Value, json};
 
@@ -171,6 +171,45 @@ fn the_server_asks_a_client_that_can_to_watch_what_it_reads() {
     // A client that cannot register watchers is not asked.
     let mut f = fixture(json!({ "capabilities": {} }));
     assert!(f.server.watch_request().is_none());
+}
+
+/// Converting Tailwind classes in a project without a utility grammar changes nothing, so the person
+/// is shown what the project needs, in any editor: after the command's answer, and for that command
+/// alone. A project with one is converted and told nothing.
+#[test]
+fn converting_without_a_grammar_shows_what_to_set_up() {
+    let root = std::env::temp_dir().join(format!("kirana-client-hint-{}", std::process::id()));
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(root.join("a.tsx"), "export const A = () => <p className=\"mt-2\" />\n").unwrap();
+    let uri = path_to_uri(&root.join("a.tsx")).as_str().to_owned();
+    let run = |config: Value, command: &str| {
+        let (connection, client) = Connection::memory();
+        let mut server = Server::start(&config.to_string(), &json!({})).unwrap();
+        let params = json!({ "command": command, "arguments": [uri, 38] });
+        let request = Request::new(RequestId::from(1), "workspace/executeCommand".to_owned(), params);
+        assert!(!handle_messages(&mut server, &connection, vec![Message::Request(request)]).unwrap());
+        drop(connection);
+        client.receiver.iter().collect::<Vec<_>>()
+    };
+    let sent = run(json!({ "root": root }), "kirana.convertTailwind");
+    let [Message::Response(answer), Message::Notification(shown)] = sent.as_slice() else { panic!("{sent:?}") };
+    assert_eq!(answer.response_result.as_ref().unwrap(), &Value::Null);
+    assert_eq!(shown.method, "window/showMessage");
+    assert_eq!(shown.params["type"], 3);
+    let message = shown.params["message"].as_str().unwrap();
+    assert!(message.starts_with("Kirana: converting Tailwind classes needs a utility grammar: install"), "{message}");
+    assert!(message.contains("import scales from \"@kirana-style/preset-scales/preset\""), "{message}");
+    assert_eq!(run(json!({ "root": root }), "kirana.showCompiledCss").len(), 1);
+    let grammar = json!({ "scales": {}, "utilities": {}, "variants": {} });
+    assert_eq!(run(json!({ "root": root, "utilities": grammar }), "kirana.convertTailwind").len(), 1);
+    // A client that has gone away ends the session at the message.
+    let (connection, client) = Connection::memory();
+    let mut server = Server::start(&json!({ "root": root }).to_string(), &json!({})).unwrap();
+    drop(client);
+    let params = json!({ "command": "kirana.convertTailwind", "arguments": [uri, 38] });
+    let request = Request::new(RequestId::from(1), "workspace/executeCommand".to_owned(), params);
+    assert!(handle_messages(&mut server, &connection, vec![Message::Request(request)]).is_err());
+    std::fs::remove_dir_all(root).unwrap();
 }
 
 #[test]

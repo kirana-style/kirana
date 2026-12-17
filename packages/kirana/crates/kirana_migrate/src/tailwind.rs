@@ -233,6 +233,13 @@ pub fn survey(path: &Path, source: &str, options: &Options<'_>, environment: &dy
     .unwrap_or_default()
 }
 
+/// What a project without a utility grammar is told when it asks for Tailwind classes to be
+/// converted, on the command line and in an editor. The preset is its module's default export, so the
+/// hint writes the import as it must be written.
+pub const NO_GRAMMAR: &str = "needs a utility grammar: install `@kirana-style/preset-scales`, add \
+     `import scales from \"@kirana-style/preset-scales/preset\"` to kirana.config with `presets: [scales()]`, and \
+     your theme's scales under `utilities`";
+
 /// The project-wide inputs of a Tailwind migration.
 pub struct Options<'o> {
     /// The configured grammar; its relative modules are already absolute (`kirana_config`).

@@ -10,7 +10,7 @@ use std::path::Path;
 
 use kirana_diagnostics::{Code, Diagnostic};
 use kirana_migrate::environment::ProjectEnvironment;
-use kirana_migrate::tailwind::{Options, ProjectMap};
+use kirana_migrate::tailwind::{NO_GRAMMAR, Options, ProjectMap};
 use kirana_project::SCRIPT_EXTENSIONS;
 use serde::Deserialize as _;
 use serde_json::{Value, json};
@@ -66,6 +66,16 @@ pub(crate) fn code_actions(server: &Server, params: &Value) -> Result<Value, Str
     }
     if let Some(edit) = convert(server, &path, &text, offset) {
         out.push(json!({ "title": edit.0, "kind": "refactor.rewrite", "edit": edit.1 }));
+    } else if server.project.config().utilities.is_none()
+        && class_list(&text, offset).is_some_and(|list| reads_as_tailwind(&text[list.start..list.end]))
+    {
+        // A `disabled` action would say why too, but an editor leaves those out of the menu a person
+        // opens; this one is in it, and its command answers with what to set up ([`notice`]).
+        out.push(json!({
+            "title": "Kirana: convert Tailwind classes to css() (needs the scales preset)",
+            "kind": "refactor.rewrite",
+            "command": { "title": "Convert Tailwind classes", "command": CONVERT, "arguments": [uri, offset] },
+        }));
     }
     let edits = [extract(server, &path, &text, offset), inline(server, &path, &text, offset)];
     for (title, kind, changes) in edits.into_iter().flatten().chain(vary(server, &path, &text, offset)) {
@@ -285,6 +295,14 @@ pub(crate) fn execute(server: &Server, params: &Value) -> Result<Value, String> 
     }
 }
 
+/// What the person is told beside a command's result, when the result is nothing because the project
+/// lacks what the command needs: the conversion of Tailwind classes without a utility grammar.
+pub(crate) fn notice(server: &Server, params: &Value) -> Option<String> {
+    let asked = params.get("command").and_then(Value::as_str) == Some(CONVERT);
+    (asked && server.project.config().utilities.is_none())
+        .then(|| format!("Kirana: converting Tailwind classes {NO_GRAMMAR}."))
+}
+
 /// The CSS of one site (`only` is its start), or of every site in the file, each under a comment
 /// naming its line.
 fn compiled_css(server: &Server, path: &Path, text: &str, only: Option<u64>) -> String {
@@ -309,14 +327,72 @@ fn compiled_css(server: &Server, path: &Path, text: &str, only: Option<u64>) -> 
     out
 }
 
+/// A `className="…"` attribute: where it starts, its string's content and quote.
+struct ClassList {
+    attribute: usize,
+    start: usize,
+    end: usize,
+    quote: u8,
+}
+
+fn class_list(text: &str, offset: usize) -> Option<ClassList> {
+    let (start, end, quote) = string_at(text, offset)?;
+    let before = text[..start - 1].trim_end().strip_suffix('=')?.trim_end();
+    Some(ClassList { attribute: before.strip_suffix("className")?.len(), start, end, quote })
+}
+
+/// Tailwind's commonest utilities whose value is a name (`bg-white`, `items-center`) …
+const NAMED: [&str; 11] =
+    ["bg", "text", "font", "items", "justify", "rounded", "border", "shadow", "tracking", "leading", "max-w"];
+/// … and those whose value is a number, an arbitrary value or a size's word (`mt-2`, `w-full`).
+const MEASURED: [&str; 24] = [
+    "p",
+    "px",
+    "py",
+    "pt",
+    "pr",
+    "pb",
+    "pl",
+    "m",
+    "mx",
+    "my",
+    "mt",
+    "mr",
+    "mb",
+    "ml",
+    "gap",
+    "gap-x",
+    "gap-y",
+    "w",
+    "h",
+    "size",
+    "inset",
+    "z",
+    "opacity",
+    "grid-cols",
+];
+
+/// Whether a class list reads as Tailwind's, for a project whose configuration holds no grammar to
+/// ask: one class of it has the shape of a common utility. A stylesheet's own names (`card`,
+/// `card-header`, `btn btn--wide`) have none.
+fn reads_as_tailwind(classes: &str) -> bool {
+    classes.split_whitespace().any(|class| {
+        let utility = class.rsplit(':').next().unwrap_or(class).trim_start_matches(['!', '-']);
+        let value = |root: &&str| utility.strip_prefix(*root)?.strip_prefix('-').filter(|value| !value.is_empty());
+        NAMED.iter().any(|root| value(root).is_some())
+            || MEASURED.iter().filter_map(value).any(|value| {
+                value.starts_with(|c: char| c.is_ascii_digit() || c == '[' || c == '(')
+                    || ["auto", "full", "screen", "px"].contains(&value)
+            })
+    })
+}
+
 /// "Convert Tailwind classes to `css()`": a `className="…"` string at `offset` becomes
 /// `sx={css({…})}`, lowered by the same engine as `kirana-style migrate tailwind`, with the imports the
 /// object needs. Returns the action's title and workspace edit.
 fn convert(server: &Server, path: &Path, text: &str, offset: usize) -> Option<(String, Value)> {
     let grammar = server.project.config().utilities.as_ref()?;
-    let (start, end, quote) = string_at(text, offset)?;
-    let before = text[..start - 1].trim_end().strip_suffix('=')?.trim_end();
-    let attribute_start = before.strip_suffix("className")?.len();
+    let ClassList { attribute: attribute_start, start, end, quote } = class_list(text, offset)?;
     let classes = text[start..end].trim();
     if classes.is_empty() {
         return None;
