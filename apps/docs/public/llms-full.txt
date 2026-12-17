@@ -14764,6 +14764,9 @@ release and what came with it is on the [changelog](/changelog), read from
 `@kirana-style/compiler` carry a copy of that file; the other packages leave it
 out, since every project installs those two.
 
+To hear of each release, give your feed reader the address of the
+[changelog](/changelog): it finds the RSS feed there. The [blog](/blog) has one too.
+
 <!-- ::packages -->
 
 ## How versions work

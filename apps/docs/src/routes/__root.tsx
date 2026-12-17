@@ -23,6 +23,7 @@ import { schemeMarker } from "@workspace/docs-ui/scheme.ts"
 
 import { SiteDocsProvider } from "@/components/docs-config"
 import { NotFound } from "@/components/not-found"
+import { FEEDS } from "@/data/links"
 import { shareMeta } from "@/lib/page-head"
 import {
   THEME_COOKIE,
@@ -73,6 +74,13 @@ export const Route = createRootRoute({
       { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/manifest.json" },
+      // On every page, so a feed reader given any address of the site finds both.
+      ...Object.values(FEEDS).map(({ title, address }) => ({
+        rel: "alternate",
+        type: "application/rss+xml",
+        title,
+        href: address,
+      })),
     ],
   }),
   // The saved colour mode, before the document renders: the server writes `<html>` in it.

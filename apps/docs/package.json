@@ -7,7 +7,7 @@
     "predev": "bun run generate:content",
     "dev": "vp dev --port 3000",
     "prebuild": "bun run generate",
-    "build": "vp build && bun scripts/write-sitemap.ts",
+    "build": "vp build && bun scripts/write-sitemap.ts && bun scripts/write-feeds.ts",
     "preview": "vp preview",
     "test": "vp test run",
     "generate": "bun run generate:reference && bun run generate:schemas && bun run generate:content && bun run generate:skills && bun run generate:examples && bun run generate:brand && bun run generate:editor",

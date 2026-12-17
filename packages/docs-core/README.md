@@ -20,7 +20,8 @@ From `content/docs/**.md` (plus `sections.json`) and `content/blog/*.md`:
 | `public/docs/<slug>.md`                   | a markdown twin of every page                            |
 
 After a build, `writeSitemap` (`sitemap.ts`) lists the HTML files it wrote in `sitemap.xml`, and fails
-on a page whose canonical link is not its own address.
+on a page whose canonical link is not its own address, and `writeFeeds` (`feed.ts`) writes the RSS feeds:
+the releases `changelog.ts` reads from a `CHANGELOG.md`, and the blog's posts.
 
 It fails the build on unknown sections or groups, missing frontmatter, and `sx=` in prose (markdown is not
 compiled by Kirana, so it would be silently unstyled).

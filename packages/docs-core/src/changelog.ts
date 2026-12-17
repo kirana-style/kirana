@@ -35,8 +35,18 @@ const ITEM = /^\*\s+(.*)$/
 const PR = /\s*\(\[#(\d+)\]\(([^)]+)\)\)/
 const COMMIT = /\s*\(\[([0-9a-f]{7,40})\]\(([^)]+)\)\)/
 
-/** Release-please marks breaking changes with a warning sign; the page shows the words. */
-function sectionTitle(raw: string): string {
+/** A change's text as a sentence: commit subjects are lower case. */
+export function sentence(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** A section's title as a page or a feed sets it: release-please writes "BREAKING CHANGES". */
+export function sectionTitle(title: string): string {
+  return title.toLowerCase() === "breaking changes" ? "Breaking changes" : title
+}
+
+/** Release-please marks breaking changes with a warning sign; the title is the words. */
+function words(raw: string): string {
   return raw.replace(/^⚠\s*/u, "").trim()
 }
 
@@ -60,7 +70,7 @@ export function parseChangelog(source: string): Release[] {
     }
     const title = SECTION.exec(line)
     if (title && release) {
-      section = { title: sectionTitle(title[1]!), changes: [] }
+      section = { title: words(title[1]!), changes: [] }
       release.sections.push(section)
       continue
     }

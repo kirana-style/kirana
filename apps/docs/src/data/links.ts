@@ -10,6 +10,17 @@
  */
 /** This site, for what needs its address absolute: canonical links, `llms.txt`, a share card. */
 export const SITE_URL = "https://kirana.style"
+/**
+ * This site's RSS feeds, which `scripts/write-feeds.ts` writes after a build. Linked by their whole
+ * address: the prerender renders every path a page links to, and takes these for pages.
+ */
+export const FEEDS = {
+  releases: {
+    title: "Kirana releases",
+    address: `${SITE_URL}/changelog/rss.xml`,
+  },
+  blog: { title: "Kirana blog", address: `${SITE_URL}/blog/rss.xml` },
+} as const
 /** Kirana Play: a project compiled in the browser by a released engine (`kirana-play`). */
 export const PLAYGROUND = "https://play.kirana.style"
 /** Kirana UI: its components, their docs and the registry `kirana-style ui add` reads (`kirana-ui`). */
