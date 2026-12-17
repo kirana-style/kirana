@@ -125,7 +125,7 @@ Measured on the three applications of
 dense names against hashed names: the CSS in gzip, 20 % smaller; the
 CSS and JavaScript a page downloads, 3 % smaller; cold builds,
 level. On this site, the stylesheet is 12.7 % smaller in
-gzip and brotli.
+gzip and 12.9 % in brotli.
 
 They have one cost besides the build time: a code goes to the most used
 segments first, so when a new segment outranks an old one between two deploys,

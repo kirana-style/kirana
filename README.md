@@ -154,18 +154,18 @@ notes say how to move. Documentation: <https://kirana.style>. Changes: [CHANGELO
 
 ## What is here
 
-| Path                                            | What it is                                                                                                                                                |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/kirana/crates`                        | The Rust engine: parser front ends, evaluator, cascade, emitter, CLI and language server                                                                  |
-| `packages/kirana/npm`                           | The npm packages: `@kirana-style/core`, `@kirana-style/compiler` and an adapter per framework and bundler                                                 |
-| `packages/kirana/helpers`                       | Template helpers for server frameworks: PHP (Laravel, Symfony), Ruby (Rails), Elixir (Phoenix) <!-- consistency: subset; AdonisJS has its own package --> |
-| `packages/kirana/editors`                       | The VS Code and Zed extensions                                                                                                                            |
-| `packages/kirana/examples`                      | One example app per framework and bundler, built and checked in a browser in CI                                                                           |
-| `packages/kirana/fixtures`                      | Golden fixtures: every transform, diagnostic and merge vector                                                                                             |
-| `packages/kirana/design-notes`                  | Why each subsystem is built the way it is, with measurements                                                                                              |
-| `spec/`                                         | The specification and the decision log (`D-…`, `KRN-…`) the code cites                                                                                    |
-| `apps/docs`                                     | The documentation site, kirana.style, styled with Kirana                                                                                                  |
-| `packages/docs-*`, `ui`, `shell`, `vite-config` | The docs site's components, tokens and shared Vite config                                                                                                 |
+| Path                                   | What it is                                                                                                                                                |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/kirana/crates`               | The Rust engine: parser front ends, evaluator, cascade, emitter, CLI and language server                                                                  |
+| `packages/kirana/npm`                  | The npm packages: `@kirana-style/core`, `@kirana-style/compiler` and an adapter per framework and bundler                                                 |
+| `packages/kirana/helpers`              | Template helpers for server frameworks: PHP (Laravel, Symfony), Ruby (Rails), Elixir (Phoenix) <!-- consistency: subset; AdonisJS has its own package --> |
+| `packages/kirana/editors`              | The VS Code and Zed extensions                                                                                                                            |
+| `packages/kirana/examples`             | One example app per framework and bundler, built and checked in a browser in CI                                                                           |
+| `packages/kirana/fixtures`             | Golden fixtures: every transform, diagnostic and merge vector                                                                                             |
+| `packages/kirana/design-notes`         | Why each subsystem is built the way it is, with measurements                                                                                              |
+| `spec/`                                | The specification and the decision log (`D-…`, `KRN-…`) the code cites                                                                                    |
+| `apps/docs`                            | The documentation site, kirana.style, styled with Kirana                                                                                                  |
+| `packages/docs-*`, `ui`, `vite-config` | The docs site's components, tokens and shared Vite config                                                                                                 |
 
 ## Developing Kirana
 

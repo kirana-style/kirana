@@ -201,7 +201,7 @@ function Showcase() {
       <PageHero
         label="Showcase"
         title="Built with Kirana"
-        lede="Kirana is new, so this page is short and honest: these are the four applications built on it today, all of them in the repository, all of them verified against independent builds of the same markup."
+        lede="Kirana is new, so this page is short and honest: this site, and the three applications its conformance runs verify against independent builds of the same markup. Kirana UI’s site and the playground are built on it too."
       />
       <PageSection>
         <div sx={styles.list}>
@@ -255,9 +255,8 @@ function Showcase() {
             />
           }
         >
-          This page fills up once Kirana is published and people can install it.
-          Until then, if you have built something on it, open an issue. An entry
-          here needs a name, a link and one line about what it put through the
+          If you have built something on Kirana, open an issue. An entry here
+          needs a name, a link and one line about what it put through the
           compiler.
         </NextStep>
       </PageSection>

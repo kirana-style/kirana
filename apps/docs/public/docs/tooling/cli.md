@@ -598,8 +598,9 @@ conditions, the layer, and the ladder step that decided it.
 
 ```console
 $ kirana-style trace src/components/card.tsx:24 padding-top
-✓ 2px   base   kirana.atoms   step 5 (set 1 longhand < 4)
-  1px   base   kirana.atoms
+padding-top at src/components/card.tsx:24
+  ✓ 2px   base   kirana.atoms   step 5 (set 1 longhand < 4)
+    1px   base   kirana.atoms
 ```
 
 The property may be written the way you wrote it (`paddingTop`) or the way CSS

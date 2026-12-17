@@ -3,7 +3,7 @@
  * or this site's for Kirana and for the measured StyleX port. A cell with nothing sourced says so.
  * Checked 2026-09-29; the editor, lint, migration and agent rows 2026-10-05; Panda against 2.2.0,
  * and the fallback, anchor, view-transition, bug-report, agent-skill, design-system and CI rows,
- * 2026-10-12.
+ * 2026-10-12; Panda again against its release notes to 2.6.0, 2026-12-17.
  */
 import { RUNTIME_SIZE } from "@/data/benchmarks"
 import { COUNTS, LISTS, sentence, Word } from "@/data/facts"
@@ -90,7 +90,7 @@ const PANDA_V2 = "https://panda-css.com/blog/panda-css-v2"
 const PANDA_DIAGNOSTICS = "https://panda-css.com/docs/reference/diagnostics"
 const PANDA_LINT = "https://panda-css.com/docs/get-started/linting"
 const PANDA_CHANGELOG =
-  "https://github.com/chakra-ui/panda/blob/main/CHANGELOG.md"
+  "https://github.com/chakra-ui/panda/blob/v2/CHANGELOG.md"
 const PANDA_STYLEX = "https://panda-css.com/docs/get-started/stylex"
 const PANDA_CLI = "https://panda-css.com/docs/reference/cli"
 const PANDA_FALLBACKS = "https://panda-css.com/docs/styling/first-that-works"
@@ -98,7 +98,7 @@ const PANDA_POSITION_TRY = "https://panda-css.com/docs/styling/position-try"
 const PANDA_VIEW_TRANSITION =
   "https://panda-css.com/docs/styling/view-transition"
 const STYLEX_API = "https://stylexjs.com/docs/api/javascript"
-const PANDA_SKILLS = "https://github.com/chakra-ui/panda/tree/main/skills"
+const PANDA_SKILLS = "https://github.com/chakra-ui/panda/tree/v2/skills"
 const PANDA_SPEC = "https://panda-css.com/docs/theming/json-spec"
 const PANDA_WRITING = "https://panda-css.com/docs/concepts/writing-styles"
 const STYLEX_WHEN = "https://stylexjs.com/docs/api/javascript/when/"
@@ -577,7 +577,7 @@ export const ROWS: readonly Row[] = [
       panda: {
         short: "Three skills",
         tone: "good",
-        text: "panda-css, panda-css-theming and panda-css-migrate (v1 to v2), installed with npx skills add chakra-ui/panda",
+        text: "panda-css, panda-css-theming and panda-css-migrate (v1 to v2), installed with npx skills add chakra-ui/panda, and shipped in @pandacss/dev",
         source: PANDA_SKILLS,
       },
       tailwind: none,

@@ -562,7 +562,7 @@ function ChannelRow({ channel }: { channel: Channel }) {
           }
         />
       ) : (
-        <Badge variant="secondary">At launch</Badge>
+        <Badge variant="secondary">Not open yet</Badge>
       )}
     </div>
   )

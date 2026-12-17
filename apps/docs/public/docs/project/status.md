@@ -22,6 +22,8 @@ own test suite keeps 100 % line coverage. The [changelog](/changelog) lists ever
 - Dynamic values: class expressions, the custom-property bridge, the runtime of under 1.1 kB
 - 55 diagnostics, each with a code and a stable name
 - `@kirana-style/vite` for Vite 8, with hot updates
+- A source map for the stylesheet, from each rule to the line that wrote it; see
+  [debugging](/docs/tooling/debugging)
 - An adapter package for every other bundler, and one for Jest; see
   [bundlers](/docs/integrations/bundlers)
 - `@kirana-style/next` and `@kirana-style/postcss`: Next.js on Turbopack and on webpack; see
@@ -82,8 +84,9 @@ own test suite keeps 100 % line coverage. The [changelog](/changelog) lists ever
 - Every package on npm, with the native engine for eight platforms and a WASI
   build, released together from CI with provenance; the template helpers on
   Packagist, RubyGems and Hex; the VS Code extension on the Marketplace and Open
-  VSX. CI installs the packed packages with npm, pnpm, Yarn (both linkers) and Bun
-  on Linux, macOS, Windows and Alpine on every change
+  VSX. CI installs the packed packages on Linux on every change, and on macOS,
+  Windows and Alpine too before every release, with npm, pnpm, Yarn (both linkers)
+  and Bun
 
 ## Partial
 

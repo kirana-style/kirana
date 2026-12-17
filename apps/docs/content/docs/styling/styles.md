@@ -28,6 +28,9 @@ Properties are camelCase: `backgroundColor`, `paddingInlineStart`, `gridTemplate
 Anything CSS knows about is allowed; anything else is an error
 (`unknown-property`), so a typo fails the build instead of disappearing.
 
+A property too new for Kirana's list goes in
+[`extraProperties`](/docs/reference/config#extraproperties).
+
 Custom properties are written as they are in CSS, in quotes:
 
 ```tsx

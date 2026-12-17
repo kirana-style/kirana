@@ -122,7 +122,8 @@ Everything Kirana emits is inside layers, in this order:
 ```
 
 Your own global CSS (a reset, base element styles) goes in layers you name in
-[configuration](/docs/config/layers), which sit below every Kirana rule. Nothing
+[configuration](/docs/config/layers): those in `layers.before` sit below every
+Kirana rule, and those in `layers.after` above. Nothing
 Kirana writes is unlayered, custom-property assignments included.
 
 ## Asking why

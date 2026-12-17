@@ -27,7 +27,7 @@ not listed, add it here first.
 | **Recipe**          | A component styling definition with `base`, `variants`, `compoundVariants`, `defaultVariants`, and optional `slots`, created with `recipe()`.                   |
 | **Slot**            | A named part of a multi-element recipe (for example `root`, `label`, `icon`).                                                                                   |
 | **`sx` prop**       | The compiler-recognised prop that applies style handles. On host elements it compiles to `class`/`style`; on components it is an ordinary prop.                 |
-| **Utility surface** | The deferred authoring form in which styles are written as class-like strings (`"px-4 hover:bg-primary"`) parsed by a preset grammar.                           |
+| **Utility surface** | The authoring form, enabled by a preset, in which styles are written as class-like strings (`"px-4 hover:bg-primary"`) parsed by a preset grammar.              |
 | **Codemod**         | A one-shot source migration (`kirana-style migrate stylex`, `tailwind`, `styled-components`, `css-modules`) that rewrites existing code into Kirana authoring.  |
 
 ## Tokens and theming

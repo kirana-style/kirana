@@ -33,7 +33,7 @@ cannot evaluate statically is reported rather than guessed at.
 `margin` written twice in two modules merges per side rather than per shorthand.
 
 **4 · Atomise.** Each declaration becomes one atom (one CSS rule with one
-declaration), named by hashing the property, the value and the conditions. Two
+declaration), named by its property, its value and its conditions. Two
 modules that write `display: flex` get the same class. The stylesheet grows with
 distinct declarations, not with components.
 
@@ -68,8 +68,8 @@ and errors, with the file, line and a suggested fix.
 
 ## In a build
 
-The same session produces the final stylesheet, minified through Lightning CSS and
-lowered for the browser targets you configured. The output is deterministic: the
+The same session produces the final stylesheet, minified. If you configure browser
+targets older than the default ones, Lightning CSS lowers it for them. The output is deterministic: the
 same sources produce byte-identical CSS, independent of thread scheduling or file
 order.
 

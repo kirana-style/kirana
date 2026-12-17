@@ -79,6 +79,6 @@ export const getConfig = async () => ({ render: "static" }) as const
 ## Next
 
 - [React](/docs/frameworks/react): `sx` in React components.
-- [Next.js](/docs/frameworks/nextjs), the other framework with server
-  components that Kirana supports.
+- [Next.js](/docs/frameworks/nextjs) and [vinext](/docs/frameworks/vinext), the
+  other frameworks with server components that Kirana supports.
 - [The Vite plugin](/docs/integrations/vite).

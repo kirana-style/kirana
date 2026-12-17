@@ -24,7 +24,7 @@ so there is nothing to configure.
 
 Kirana supports **Qwik 2** (`@qwik.dev/core`): Qwik 1 runs only on
 Vite 7 and older, and Kirana's Vite plugin needs Vite 8. Tested on every change
-by `examples/qwik`, a Qwik Router app built and served with npm and pnpm.
+by `examples/qwik`, a Qwik Router app, built and served.
 
 <!-- ::npm-status -->
 
