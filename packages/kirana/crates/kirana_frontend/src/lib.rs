@@ -7,6 +7,7 @@ pub mod templates;
 use std::path::Path;
 
 use kirana_diagnostics::{Code, Diagnostic, Span};
+use memchr::memmem;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Program;
 use oxc_parser::Parser;
@@ -23,22 +24,18 @@ pub use oxc_span::SourceType;
 /// anchor applies it, which the project's relation checks count, so it is compiled too: a component's
 /// block that names Kirana only in its template is compiled with the template's anchors appended.
 pub fn may_be_style_bearing(source: &str) -> bool {
-    if source.contains("@kirana-style/") || reads_a_relation(source) || names_an_anchor(source) {
+    if memmem::find(source.as_bytes(), b"@kirana-style/").is_some()
+        || reads_a_relation(source)
+        || names_an_anchor(source)
+    {
         return true;
     }
     let bytes = source.as_bytes();
-    let mut from = 0;
-    while let Some(offset) = source[from..].find("sx") {
-        let start = from + offset;
+    memmem::find_iter(bytes, b"sx").any(|start| {
         let before_ok = start == 0 || !is_identifier_byte(bytes[start - 1]);
-        let rest = &source[start + 2..];
-        let after = rest.trim_start_matches([' ', '\t', '\r', '\n']);
-        if before_ok && (after.starts_with('=') && !after.starts_with("==") || after.starts_with(':')) {
-            return true;
-        }
-        from = start + 2;
-    }
-    false
+        let after = source[start + 2..].trim_start_matches([' ', '\t', '\r', '\n']);
+        before_ok && (after.starts_with('=') && !after.starts_with("==") || after.starts_with(':'))
+    })
 }
 
 /// The methods a relation reads with (KRN-API-010), each written as a call.
@@ -48,19 +45,19 @@ const RELATION_READS: [&str; 4] = [".within", ".parent", ".after", ".before"];
 /// costs one parse that rewrites nothing.
 fn reads_a_relation(source: &str) -> bool {
     RELATION_READS.iter().any(|method| {
-        source.match_indices(method).any(|(start, _)| {
-            source[start + method.len()..].trim_start_matches([' ', '\t', '\r', '\n']).starts_with('(')
-        })
+        memmem::find_iter(source.as_bytes(), method)
+            .any(|start| source[start + method.len()..].trim_start_matches([' ', '\t', '\r', '\n']).starts_with('('))
     })
 }
 
 /// Whether `source` names a member `anchor` (`scope.anchor`, `item?.anchor`), and not a longer name
 /// (`selection.anchorNode`).
 fn names_an_anchor(source: &str) -> bool {
-    source.match_indices(".anchor").any(|(start, found)| {
+    const ANCHOR: &str = ".anchor";
+    memmem::find_iter(source.as_bytes(), ANCHOR).any(|start| {
         source
             .as_bytes()
-            .get(start + found.len())
+            .get(start + ANCHOR.len())
             .is_none_or(|&next| !next.is_ascii_alphanumeric() && !matches!(next, b'_' | b'$'))
     })
 }

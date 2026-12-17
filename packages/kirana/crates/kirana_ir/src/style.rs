@@ -347,12 +347,12 @@ impl Handle {
                     }
                     _ => &[],
                 };
+                // The property first: it tells most entries apart, and the rest is compared for few.
                 self.ops.retain(|existing| match existing {
                     Op::Set(other, _) | Op::Remove(other) => {
-                        other != key
-                            && !(other.target == key.target
-                                && other.conditions == key.conditions
-                                && family.contains(&other.property.name.as_ref()))
+                        !((other.property == key.property || family.contains(&other.property.name.as_ref()))
+                            && other.target == key.target
+                            && other.conditions == key.conditions)
                     }
                     _ => true,
                 });

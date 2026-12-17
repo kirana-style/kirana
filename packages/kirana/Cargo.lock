@@ -976,6 +976,7 @@ name = "kirana_frontend"
 version = "0.4.8"
 dependencies = [
  "kirana_diagnostics",
+ "memchr",
  "oxc_allocator",
  "oxc_ast",
  "oxc_parser",
