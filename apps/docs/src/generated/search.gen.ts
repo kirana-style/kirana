@@ -134,7 +134,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Why Kirana",
     "section": "start",
     "heading": "Where Kirana costs you something",
-    "text": "It is before 1.0. A minor version may still change the API, and its release notes say how to move; see what works today . It is a compiler. Styles must be statically known in shape: a computed key or a spread object is an error, and a value the compiler cannot enumerate goes through a custom property. It is stricter than CSS. Contextual rules rank below the target's own styles, and two conditions that tie are reported instead of left to source order. That is what makes the result predictable, and it is why a migration from Tailwind needs a few hand fixes (the migration guide lists every one we met). The richest editor is VS Code. Every LSP editor gets the card, the hints and the fixes; the Style Inspector, Style Fold and coloured hints are VS Code's. The VS Code extension is on the Marketplace and Open VSX; Zed's installs as a dev extension until it is in Zed's registry."
+    "text": "It is before 1.0. A minor version may still change the API, and its release notes say how to move; see what works today . It is a compiler. Styles must be statically known in shape: a computed key or a spread object the compiler cannot evaluate is an error, and a value the compiler cannot enumerate goes through a custom property. It is stricter than CSS. Contextual rules rank below the target's own styles, and two conditions that tie are reported instead of left to source order. That is what makes the result predictable, and it is why a migration from Tailwind needs a few hand fixes (the migration guide lists every one we met). The richest editor is VS Code. Every LSP editor gets the card, the hints and the fixes; the Style Inspector, Style Fold and coloured hints are VS Code's. The VS Code extension is on the Marketplace and Open VSX; Zed's installs as a dev extension until it is in Zed's registry."
   },
   {
     "id": "/docs/start/quick-start",
@@ -292,7 +292,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installation",
     "section": "start",
     "heading": "From tarballs",
-    "text": "A checkout packs every package the way it would be published, as compiled JavaScript with declarations and the engine as its own per-platform package: Point your project at those tarballs, including the ones it does not name itself, through your package manager's overrides. With npm or Bun: pnpm reads the same map from in , and Yarn from . This is what CI does on every change: it installs the tarballs with npm, pnpm, Yarn (both linkers) and Bun on Linux, macOS, Windows and Alpine, builds an example, and checks its styles in a browser. No package runs an install script, so there is nothing to allow-list."
+    "text": "A checkout packs every package the way it would be published, as compiled JavaScript with declarations and the engine as its own per-platform package: Point your project at those tarballs, including the ones it does not name itself, through your package manager's overrides. With npm or Bun: pnpm reads the same map from in , and Yarn from . This is what CI does: it installs the tarballs, builds an example and checks its styles in a browser. Every change runs on Linux with npm, pnpm and Bun; every release also runs on macOS and Windows, and with Yarn's two linkers. On Alpine, the stylesheet is checked instead of a page. No package runs an install script, so there is nothing to allow-list."
   },
   {
     "id": "/docs/start/installation#from-a-checkout-of-the-repository",
@@ -417,7 +417,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "How it works",
     "section": "start",
     "heading": "The pipeline",
-    "text": "1 · Prefilter. Most files in an application have nothing to do with styling. Before parsing anything, the adapter skips any module whose text contains neither , an attribute, a call of a relation's read such as , nor a relation's , so the compiler's work scales with the number of styled modules, not with the size of the dependency graph. 2 · Evaluate. The modules that survive are parsed, and the parts that feed a style are evaluated by a restricted evaluator: constants, imported token values, template literals, simple functions. It follows imports across files, so a token defined in one module and used in another is a build-time value. Anything it cannot evaluate statically is reported rather than guessed at. 3 · Normalise. Declarations are expanded to longhands and normalised, so and compare as the same kind of thing, and written twice in two modules merges per side rather than per shorthand. 4 · Atomise. Each declaration becomes one atom (one CSS rule with one declaration), named by hashing the property, the value and the conditions. Two modules that write get the same class. The stylesheet grows with distinct declarations, not with components. 5 · Order. Atoms are placed in laye"
+    "text": "1 · Prefilter. Most files in an application have nothing to do with styling. Before parsing anything, the adapter skips any module whose text contains neither , an attribute, a call of a relation's read such as , nor a relation's , so the compiler's work scales with the number of styled modules, not with the size of the dependency graph. 2 · Evaluate. The modules that survive are parsed, and the parts that feed a style are evaluated by a restricted evaluator: constants, imported token values, template literals, simple functions. It follows imports across files, so a token defined in one module and used in another is a build-time value. Anything it cannot evaluate statically is reported rather than guessed at. 3 · Normalise. Declarations are expanded to longhands and normalised, so and compare as the same kind of thing, and written twice in two modules merges per side rather than per shorthand. 4 · Atomise. Each declaration becomes one atom (one CSS rule with one declaration), named by its property, its value and its conditions. Two modules that write get the same class. The stylesheet grows with distinct declarations, not with components. 5 · Order. Atoms are placed in layers, and "
   },
   {
     "id": "/docs/start/how-it-works#what-reaches-the-browser",
@@ -441,7 +441,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "How it works",
     "section": "start",
     "heading": "In a build",
-    "text": "The same session produces the final stylesheet, minified through Lightning CSS and lowered for the browser targets you configured. The output is deterministic: the same sources produce byte-identical CSS, independent of thread scheduling or file order."
+    "text": "The same session produces the final stylesheet, minified. If you configure browser targets older than the default ones, Lightning CSS lowers it for them. The output is deterministic: the same sources produce byte-identical CSS, independent of thread scheduling or file order."
   },
   {
     "id": "/docs/start/how-it-works#what-it-deliberately-does-not-do",
@@ -472,7 +472,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Writing styles",
     "section": "writing",
     "heading": "Property names",
-    "text": "Properties are camelCase: , , . Anything CSS knows about is allowed; anything else is an error ( ), so a typo fails the build instead of disappearing. Custom properties are written as they are in CSS, in quotes:"
+    "text": "Properties are camelCase: , , . Anything CSS knows about is allowed; anything else is an error ( ), so a typo fails the build instead of disappearing. A property too new for Kirana's list goes in . Custom properties are written as they are in CSS, in quotes:"
   },
   {
     "id": "/docs/styling/styles#values",
@@ -622,7 +622,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Conditions",
     "section": "writing",
     "heading": "Responsive design",
-    "text": "Breakpoints are conditions like any other, which has two consequences worth knowing: A state beats a breakpoint. wins over at every width, because attributes and pseudo-classes rank above at-rules. That is what people usually mean, and what the Tailwind components this compiler was built against relied on. Ranges read as ranges. For a value that applies only between two widths, write the range: . One breakpoint is one condition, however it is spelt. is read as , the way writes it, so a style that widens a component at your own breakpoint replaces the component's value there instead of tying with it."
+    "text": "Breakpoints are conditions like any other, which has three consequences worth knowing: A state beats a breakpoint. wins over at every width, because attributes and pseudo-classes rank above at-rules. That is what people usually mean, and what the Tailwind components this compiler was built against relied on. Ranges read as ranges. For a value that applies only between two widths, write the range: . One breakpoint is one condition, however it is spelt. is read as , the way writes it, so a style that widens a component at your own breakpoint replaces the component's value there instead of tying with it."
   },
   {
     "id": "/docs/styling/conditions#container-queries",
@@ -882,7 +882,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Precedence",
     "section": "cascade",
     "heading": "Layers",
-    "text": "Everything Kirana emits is inside layers, in this order: Your own global CSS (a reset, base element styles) goes in layers you name in configuration , which sit below every Kirana rule. Nothing Kirana writes is unlayered, custom-property assignments included."
+    "text": "Everything Kirana emits is inside layers, in this order: Your own global CSS (a reset, base element styles) goes in layers you name in configuration : those in sit below every Kirana rule, and those in above. Nothing Kirana writes is unlayered, custom-property assignments included."
   },
   {
     "id": "/docs/styling/precedence#asking-why",
@@ -1447,7 +1447,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Tokens",
     "section": "tokens",
     "heading": "Tokens nothing uses",
-    "text": "A production build with Vite or Rolldown writes a variable token's declaration only when something uses it. That means a rule that reads it, or the finished JavaScript still naming it, as does. A design system can define a hundred variable tokens, and a page that reads ten ships ten. The other hosts, the development server and write them all. A token read by code the compiler never sees needs saying so. Examples: a plain script, a server-only template, a third party. Declare it , for one token or the whole group, and it is always written: implies , and in a production build the token keeps its full name, which that code reads, where others get a short code . If code rendered after the stylesheet names a token it left out, as a server-only component can, the build stops and names the token, so a missing declaration never reaches a page. The dev server, and bundlers other than Vite and Rolldown write every variable token, as before."
+    "text": "A production build with Vite or Rolldown writes a variable token's declaration only when something uses it. That means a rule that reads it, or the finished JavaScript still naming it, as does. A design system can define a hundred variable tokens, and a page that reads ten ships ten. The other hosts, the development server and write them all. A token read by code the compiler never sees needs saying so. Examples: a plain script, a server-only template, a third party. Declare it , for one token or the whole group, and it is always written: implies , and in a production build the token keeps its full name, which that code reads, where others get a short code . If code rendered after the stylesheet names a token it left out, as a server-only component can, the build stops and names the token, so a missing declaration never reaches a page. The dev server, and bundlers other than Vite and Rolldown write every variable token."
   },
   {
     "id": "/docs/tokens/overview#a-token-as-a-style-key",
@@ -1879,7 +1879,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Next.js",
     "section": "frameworks",
     "heading": "Next.js",
-    "text": "Kirana works with both of Next.js's bundlers: Turbopack , the default for development and production builds, and webpack ( ). Server components work unchanged. Tested on every change by and , with npm and pnpm, in a production build and on the dev server."
+    "text": "Kirana works with both of Next.js's bundlers: Turbopack , the default for development and production builds, and webpack ( ). Server components work unchanged. Tested on every change by and , in a production build and on the dev server."
   },
   {
     "id": "/docs/frameworks/nextjs#the-fast-way",
@@ -1919,7 +1919,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Next.js",
     "section": "frameworks",
     "heading": "How the stylesheet gets built",
-    "text": "Turbopack runs loaders, not bundler plugins, so no single step sees every module. Kirana splits the work the way Tailwind CSS v4 does: the loader rewrites each module's styles into class names, and the PostCSS plugin compiles the project into the stylesheet. The two never talk: they agree because a class name is a hash of what it styles, never of the order modules were built in. In development the plugin tells Next.js which folders to watch, so an edit to a component reaches the page without a restart. The cost is measured in the design note : 53 ms to compile the 104 scripts of this documentation site the first time, 5 ms after an edit. One difference from the other adapters: the stylesheet holds the atoms of every script in the project, imported or not."
+    "text": "Turbopack runs loaders, not bundler plugins, so no single step sees every module. Kirana splits the work the way Tailwind CSS v4 does: the loader rewrites each module's styles into class names, and the PostCSS plugin compiles the project into the stylesheet. The two never talk: they agree because a class name is a hash of what it styles, never of the order modules were built in. In development the plugin tells Next.js which folders to watch, so an edit to a component reaches the page without a restart. The cost is measured in the design note : 53 ms to compile the 104 scripts of a documentation site the first time, 5 ms after an edit. One difference from the other adapters: the stylesheet holds the atoms of every script in the project, imported or not."
   },
   {
     "id": "/docs/frameworks/nextjs#with-webpack-only",
@@ -2273,7 +2273,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Waku",
     "section": "frameworks",
     "heading": "Next",
-    "text": "React : in React components. Next.js , the other framework with server components that Kirana supports. The Vite plugin ."
+    "text": "React : in React components. Next.js and vinext , the other frameworks with server components that Kirana supports. The Vite plugin ."
   },
   {
     "id": "/docs/frameworks/vike",
@@ -2925,7 +2925,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Qwik",
     "section": "frameworks",
     "heading": "Qwik",
-    "text": "compiles to (and a style attribute for values known only at runtime). Kirana picks that up from the JSX import source in your , so there is nothing to configure. Kirana supports Qwik 2 ( ): Qwik 1 runs only on Vite 7 and older, and Kirana's Vite plugin needs Vite 8. Tested on every change by , a Qwik Router app built and served with npm and pnpm."
+    "text": "compiles to (and a style attribute for values known only at runtime). Kirana picks that up from the JSX import source in your , so there is nothing to configure. Kirana supports Qwik 2 ( ): Qwik 1 runs only on Vite 7 and older, and Kirana's Vite plugin needs Vite 8. Tested on every change by , a Qwik Router app, built and served."
   },
   {
     "id": "/docs/frameworks/qwik#the-fast-way",
@@ -2996,7 +2996,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Angular",
     "section": "frameworks",
     "heading": "Angular",
-    "text": "Kirana works with both ways of building Angular: the Angular CLI , through two builders that replace Angular's own for building and serving, and Analog on Vite, through a Vite plugin. Templates style elements with an directive. Tested on every change by and , with npm and pnpm, in a production build and on the dev server."
+    "text": "Kirana works with both ways of building Angular: the Angular CLI , through two builders that replace Angular's own for building and serving, and Analog on Vite, through a Vite plugin. Templates style elements with an directive. Tested on every change by and , in a production build and on the dev server."
   },
   {
     "id": "/docs/frameworks/angular#how-angular-differs",
@@ -3677,7 +3677,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Choose a bundler",
     "section": "bundlers",
     "heading": "Same styles on every host",
-    "text": "Kirana's adapters only hand modules to one compiler and put its stylesheet where the bundler expects it, so the same source gives the same CSS whichever bundler builds it. CI checks exactly that: one React example, built with every bundler, must produce the same set of classes as with Vite."
+    "text": "Kirana's adapters only hand modules to one compiler and put its stylesheet where the bundler expects it, so the same source gives the same CSS whichever bundler builds it. CI checks exactly that: one React example, built with Rolldown, webpack, Rsbuild, Turbopack, Bun and esbuild, must produce the same set of classes as with Vite."
   },
   {
     "id": "/docs/integrations/vite",
@@ -4233,7 +4233,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from StyleX",
     "section": "migration",
     "heading": "What Kirana has that StyleX does not",
-    "text": "The mapping above is close to one-to-one because both systems share a premise. These are the things that have no StyleX counterpart, and between them they are most of the reason Kirana exists. A stated precedence ladder, and a tool that reads it back. StyleX offers two modes (later-wins and property-specificity), and neither reproduced what the Tailwind components needed. Kirana has one ladder, and prints every candidate declaration, the winner, and the step that decided it. Ambiguity is reported. When two values could both apply and nothing orders them, the compiler says so ( ) instead of silently picking. is how you tell it that a library never sets two attributes together. A diagnostics catalogue. 55 codes with stable names, severities and help text, and a configuration key to re-level the non-errors. StyleX reports compilation failures; it does not have a catalogue you can suppress, raise, or look up. Relations are declared and checked. gives you an anchor and four reads, and the compiler errors when a relation is read but never anchored ( ) or anchored in a position that cannot match ( ). StyleX's with marker classes compiles either way, and a mis-placed marker is a rule that "
+    "text": "The mapping above is close to one-to-one because both systems share a premise. These are the things that have no StyleX counterpart, and between them they are most of the reason Kirana exists. A stated precedence ladder, and a tool that reads it back. StyleX offers two modes (later-wins and property-specificity), and neither reproduced what the Tailwind components needed. Kirana has one ladder, and prints every candidate declaration, the winner, and the step that decided it. Ambiguity is reported. When two values could both apply and nothing orders them, the compiler says so ( ) instead of silently picking. is how you tell it that a library never sets two attributes together. A diagnostics catalogue. 55 codes with stable names, severities and help text, and a configuration key to re-level the non-errors. StyleX reports compilation failures; it does not have a catalogue you can suppress, raise, or look up. Relations are declared and checked. gives you an anchor and five reads, and the compiler errors when a relation is read but never anchored ( ) or anchored in a position that cannot match ( ). StyleX's with marker classes compiles either way, and a mis-placed marker is a rule that "
   },
   {
     "id": "/docs/migration/from-stylex#what-stylex-has-that-kirana-does-not",
@@ -4808,7 +4808,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "API reference",
     "section": "reference",
     "heading": "relation(name)",
-    "text": "Styling by another element's state. lets a reader be installed without the component that applies the anchor, where the read never matches, instead of failing . Relations ."
+    "text": "Styling by another element's state. reads only the innermost anchor above the reader, and names relations whose anchors end the search. lets a reader be installed without the component that applies the anchor, where the read never matches, instead of failing . Relations ."
   },
   {
     "id": "/docs/reference/api#select-descendant-target-select-child-target",
@@ -5958,7 +5958,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "What works today",
     "section": "project",
     "heading": "Built",
-    "text": ", , , , , , , , , , , , , , , , , and The prop in React, Preact, Solid, Qwik, Vue, Svelte, Astro, Angular and Ember (as in Angular templates and the helper in Ember's); see supported frameworks Conditions: pseudo-classes, attributes, compounds, at-rules, nesting The precedence ladder, layers, and the ambiguity diagnostic Tokens: inlined, variable, per-mode, registered ( ) Themes and colour modes Dynamic values: class expressions, the custom-property bridge, the runtime of under 1.1 kB 55 diagnostics, each with a code and a stable name for Vite 8, with hot updates An adapter package for every other bundler, and one for Jest; see bundlers and : Next.js on Turbopack and on webpack; see Next.js : the directive, builders for the Angular CLI, and a Vite plugin for Analog; see Angular React Router, Gatsby ( ), Ember ( ), Meteor and Parcel ( ), each with a tested example Server templates: the class map and write, and helpers for Laravel and Symfony (PHP), Rails (Ruby), Phoenix (Elixir) and AdonisJS; see server templates Desktop and mobile apps on Electron, Tauri, Electrobun and Capacitor: their frontends build with the Vite plugin, each with a tested example; see desktop and mobile apps Th"
+    "text": ", , , , , , , , , , , , , , , , , and The prop in React, Preact, Solid, Qwik, Vue, Svelte, Astro, Angular and Ember (as in Angular templates and the helper in Ember's); see supported frameworks Conditions: pseudo-classes, attributes, compounds, at-rules, nesting The precedence ladder, layers, and the ambiguity diagnostic Tokens: inlined, variable, per-mode, registered ( ) Themes and colour modes Dynamic values: class expressions, the custom-property bridge, the runtime of under 1.1 kB 55 diagnostics, each with a code and a stable name for Vite 8, with hot updates A source map for the stylesheet, from each rule to the line that wrote it; see debugging An adapter package for every other bundler, and one for Jest; see bundlers and : Next.js on Turbopack and on webpack; see Next.js : the directive, builders for the Angular CLI, and a Vite plugin for Analog; see Angular React Router, Gatsby ( ), Ember ( ), Meteor and Parcel ( ), each with a tested example Server templates: the class map and write, and helpers for Laravel and Symfony (PHP), Rails (Ruby), Phoenix (Elixir) and AdonisJS; see server templates Desktop and mobile apps on Electron, Tauri, Electrobun and Capacitor: their fronten"
   },
   {
     "id": "/docs/project/status#partial",
@@ -6037,7 +6037,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Roadmap",
     "section": "project",
     "heading": "M4: Ecosystem",
-    "text": "Done, and published. Kirana installed outside this repository, and proven so on every change. Every package on npm , released together from CI with provenance, and the native engine for eight platforms plus a WASI build that writes the same bytes. Installation tested on every change: CI installs the packed tarballs with npm, pnpm, Yarn and Bun on Linux, macOS, Windows and Alpine, builds an example and checks it in a browser. Installing from the registry with Yarn and Deno, which CI cannot test against tarballs, was checked by hand with 0.2.0. Bundlers: Vite, Rolldown, webpack, Rspack and Rsbuild, Parcel, Bun, esbuild, PostCSS and Jest, each with an example, and a check that every one compiles the same source to the same atoms as Vite. Frameworks: a guide and a tested example for each, from React, Vue, Svelte, Solid, Qwik, Angular and Ember to Next.js, Nuxt, SvelteKit, Astro and Analog. Server templates: Laravel, Symfony, Rails, Phoenix and AdonisJS, through a class map and a helper per template language, published to Packagist, RubyGems, Hex and npm."
+    "text": "Done, and published. Kirana installed outside this repository, and proven so on every change. Every package on npm , released together from CI with provenance, and the native engine for eight platforms plus a WASI build that writes the same bytes. Installation tested: CI installs the packed tarballs on Linux on every change, and on macOS, Windows and Alpine too before every release, with npm, pnpm, Yarn and Bun. It builds an example and checks its styles. Installing from the registry with Yarn and Deno, which CI cannot test against tarballs, was checked by hand with 0.2.0. Bundlers: Vite, Rolldown, webpack, Rspack and Rsbuild, Parcel, Bun, esbuild, PostCSS and Jest, each with an example, and a check that every one compiles the same source to the same atoms as Vite. Frameworks: a guide and a tested example for each, from React, Vue, Svelte, Solid, Qwik, Angular and Ember to Next.js, Nuxt, SvelteKit, Astro and Analog. Server templates: Laravel, Symfony, Rails, Phoenix and AdonisJS, through a class map and a helper per template language, published to Packagist, RubyGems, Hex and npm."
   },
   {
     "id": "/docs/project/roadmap#m5-utility-surface",
@@ -6368,7 +6368,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "For LLMs",
     "section": "project",
     "heading": "Machine-readable extras",
-    "text": "The diagnostics are also available as data on the diagnostics page : code, message, and what to do about it. prints your project's own design system (tokens, themes, recipes and relations, with where each is declared) as JSON, so an agent uses the names that exist. The API reference is generated from the packages' type declarations, so its signatures are the real ones. gives each diagnostic as data, and says which entry wins for a property at a line, and why. Kirana Play compiles a project in your browser with a released engine, and shows this site's curated examples with the CSS the compiler produced from them. To check an agent's change in its own project, run on it."
+    "text": "The diagnostics are also available as data on the diagnostics page : code, message, and what to do about it. prints your project's own design system (tokens, themes, recipes and relations, with where each is declared) as JSON, so an agent uses the names that exist. The API reference gives each function with its signature, and every entry point of the package. gives each diagnostic as data, and says which entry wins for a property at a line, and why. Kirana Play compiles a project in your browser with a released engine, and shows this site's curated examples with the CSS the compiler produced from them. To check an agent's change in its own project, run on it."
   },
   {
     "id": "/docs/project/agent-skills",

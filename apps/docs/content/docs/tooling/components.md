@@ -177,7 +177,7 @@ Both go in the project's root document, found in this order:
 | `src/index.html`                        | Angular CLI                                              | sets the attributes |
 | `src/app.html`                          | SvelteKit                                                | sets the attributes |
 | `resources/views/app.blade.php`         | Laravel with Inertia                                     | sets the attributes |
-| elsewhere, or in two layouts            | Rails, Laravel's own Blade views                         | prints them to set  |
+| elsewhere, or in two layouts            | Rails with Inertia                                       | prints them to set  |
 
 The design system's styles for `<html>` go:
 

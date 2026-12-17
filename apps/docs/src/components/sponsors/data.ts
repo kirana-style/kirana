@@ -1,6 +1,6 @@
 /**
- * Everything the sponsors page shows, in one place. A channel without a `url` renders as "At
- * launch", never as a dead link. The tier amounts are proposals until launch.
+ * Everything the sponsors page shows, in one place. A channel without a `url` renders as "Not open
+ * yet", never as a dead link. The tier amounts are proposals until GitHub Sponsors opens.
  */
 
 export type Tier = {

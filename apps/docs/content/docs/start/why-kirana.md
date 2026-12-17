@@ -228,7 +228,7 @@ is still one rule.
 - **It is before 1.0.** A minor version may still change the API, and its
   release notes say how to move; see [what works today](/docs/project/status).
 - **It is a compiler.** Styles must be statically known in shape: a computed key
-  or a spread object is an error, and a value the compiler cannot enumerate goes
+  or a spread object the compiler cannot evaluate is an error, and a value the compiler cannot enumerate goes
   through a custom property.
 - **It is stricter than CSS.** Contextual rules rank below the target's own
   styles, and two conditions that tie are reported instead of left to source

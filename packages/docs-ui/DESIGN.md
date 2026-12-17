@@ -55,7 +55,7 @@ section.
 
 ## Styling decisions
 
-- **Kirana throughout.** Components take `sx`; Base UI parts and `motion` elements get
+- **Kirana throughout.** Components take `sx`; primitives' parts and `motion` elements get
   `{...styleProps(…)}`, since installed components do not read `sx`.
 - **Bloom.** The page is white (night in the dark scheme) in one neutral sans, and colour lives in one
   place: fields of several colours run into each other, drawn in CSS (`kit/bloom.ts`), behind white panes
@@ -107,4 +107,3 @@ transition when it is set. Nothing animates on its own.
 
 - A package boundary with a build (both packages are consumed from source today).
 - `DocsConfig` for i18n and versioned docs, which the site does not need yet.
-- An RSS feed for posts; the blog does not claim one until it exists.

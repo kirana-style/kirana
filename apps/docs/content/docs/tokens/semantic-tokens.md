@@ -100,5 +100,5 @@ export const alpha = defineTokens("alpha", {
 ## Where to put it
 
 One module, exported, imported by every component. In this repository it is
-`packages/ui/src/theme/semantic.ts`, and adding a colour is one line there rather
+`packages/ui/src/lib/kirana/tokens.ts`, and adding a colour is one line there rather
 than a decision in each component.

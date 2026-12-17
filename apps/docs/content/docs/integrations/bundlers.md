@@ -39,7 +39,10 @@ must show it.
 
 ## Same styles on every host
 
+<!-- consistency: subset -->
+
 Kirana's adapters only hand modules to one compiler and put its stylesheet where
 the bundler expects it, so the same source gives the same CSS whichever bundler
-builds it. CI checks exactly that: one React example, built with every bundler,
-must produce the same set of classes as with Vite.
+builds it. CI checks exactly that: one React example, built with Rolldown, webpack,
+Rsbuild, Turbopack, Bun and esbuild, must produce the same set of classes as with
+Vite.

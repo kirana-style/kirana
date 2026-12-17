@@ -97,7 +97,7 @@ projects never set it:
 | `"react"`  | `className`      | anything not below                                                            |
 | `"preact"` | `class`          | `"preact"`                                                                    |
 | `"solid"`  | `class`          | `"solid-js"`, `"solid-js/h"`, and on Solid 2 `"@solidjs/web"`, `"@solidjs/h"` |
-| `"qwik"`   | `class`          | `"@qwik.dev/core"`                                                            |
+| `"qwik"`   | `class`          | `"@qwik.dev/core"`, `"@builder.io/qwik"`                                      |
 
 See [supported frameworks](/docs/frameworks/overview).
 

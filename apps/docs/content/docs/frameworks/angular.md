@@ -24,7 +24,7 @@ Kirana works with both ways of building Angular: the **Angular CLI**, through tw
 builders that replace Angular's own for building and serving, and **Analog** on
 Vite, through a Vite plugin. Templates style elements with an `[sx]` directive.
 Tested on every change by `examples/angular-cli` and `examples/analog-angular`,
-with npm and pnpm, in a production build and on the dev server.
+in a production build and on the dev server.
 
 <!-- ::npm-status -->
 

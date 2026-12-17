@@ -1,7 +1,7 @@
 # 06 — Authoring API
 
 **Owns:** the normative v0.1 authoring surface — `css`, `cx`, `props`, `recipe`, `relation`, `select`,
-`keyframes`, the `sx` prop, dynamic values at the call site, the reserved utility surface, and the
+`keyframes`, the `sx` prop, dynamic values at the call site, the utility surface, and the
 migration codemods.
 **Depends on:** [00-glossary](./00-glossary.md), [20-decisions](./20-decisions.md) (D-003, D-004,
 D-006, D-019, D-020, D-035, D-038, D-041, D-043), [07-tokens-themes-presets](./07-tokens-themes-presets.md),

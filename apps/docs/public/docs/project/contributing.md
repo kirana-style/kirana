@@ -66,7 +66,7 @@ Every component in `packages/ui` is written with Kirana. Open one, say
 below. Then start this site and change a value in any `css({ … })` call:
 
 ```console
-$ bun dev
+$ vp run dev
 ```
 
 The page on <http://localhost:3000> updates without a reload: the compiler rebuilds the stylesheet

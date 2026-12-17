@@ -51,7 +51,7 @@ const PRINCIPLES = [
   {
     icon: SourceCodeIcon,
     title: "Nothing claims more than is true",
-    text: "A channel without an account says “at launch”; fees are stated only where the platform documents them.",
+    text: "A channel without an account says “not open yet”; fees are stated only where the platform documents them.",
   },
 ]
 
@@ -153,7 +153,7 @@ function OpenSourcePage() {
         </CardGrid>
         <p sx={styles.note}>
           The repository is public on GitHub. A sponsorship channel that has no
-          account yet says “at launch” until it opens.
+          account yet says “not open yet” until it opens.
         </p>
       </PageSection>
 

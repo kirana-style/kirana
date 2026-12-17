@@ -105,8 +105,8 @@ top-level keys. Everything else nests inside a value.
 
 ## Responsive design
 
-Breakpoints are conditions like any other, which has two consequences worth
-knowing:
+Breakpoints are conditions like any other, which has three consequences
+worth knowing:
 
 - **A state beats a breakpoint.** `:hover` wins over `md` at every width, because
   attributes and pseudo-classes rank above at-rules. That is what people

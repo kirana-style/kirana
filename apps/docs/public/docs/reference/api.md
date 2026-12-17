@@ -69,10 +69,14 @@ relation(name: string, options?: { optional?: boolean }): {
   parent(state?: string): Condition
   after(state?: string): Condition
   before(state?: string): Condition
+  nearest(state?: string, options?: { outside?: Relation | Relation[] }): Condition
+  nearest(options: { outside?: Relation | Relation[] }): Condition
 }
 ```
 
-Styling by another element's state. `optional: true` lets a reader be installed
+Styling by another element's state. `nearest` reads only the innermost anchor
+above the reader, and `outside` names relations whose anchors end the search.
+`optional: true` lets a reader be installed
 without the component that applies the anchor, where the read never matches,
 instead of failing `relation-without-anchor`.
 [Relations](/docs/styling/relations).
@@ -197,6 +201,7 @@ Condition values for computed keys. [Conditions](/docs/styling/conditions).
 | `Style`               | A style object: CSS properties, custom properties, pseudo-elements, `select` targets    |
 | `ConditionalValue<V>` | `{ base?: V, [condition]: V \| ConditionalValue<V> }`                                   |
 | `Condition`           | A condition value, from `media`/`container`/`supports` or a relation read               |
+| `Relation`            | What `relation()` returns; `RelationOptions` and `NearestOptions` type its options      |
 | `SelectTarget`        | A contextual target, from `select.*`                                                    |
 | `Token`, `Keyframes`  | A token's CSS text; a keyframes name                                                    |
 | `PositionTry`         | An `@position-try` rule's dashed ident                                                  |

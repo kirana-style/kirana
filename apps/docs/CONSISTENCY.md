@@ -317,3 +317,23 @@ examples that build with it.
 The causes: a sibling's peer narrowed without the package that re-exports it (99), a floor written
 before the Vite adapter moved to Vite 8 (100), and peers that described the generator's inputs, not
 what the package needs (101). The rule above catches 99.
+
+## What was found, 2026-12-17: after the launch
+
+Every page, the site's copy, the READMEs and the spec read again against the code, once the packages were
+public and the launch had passed.
+
+| #   | Where                                                                                                     | What it said                                                                                                  | What was true                                                                                                                |
+| --- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 102 | API reference; the StyleX guide                                                                           | a relation has four reads                                                                                     | five: `nearest`, with `outside`                                                                                              |
+| 103 | Installation, status, roadmap; the Next.js, Qwik and Angular guides                                       | every change is installed with every package manager on every OS                                              | Linux on a change; macOS and Windows before a release; examples with npm                                                     |
+| 104 | Frameworks overview                                                                                       | a table without eleven guides                                                                                 | vinext, Remix, Waku, Vike, Docusaurus, SolidStart, VitePress, Electron, Tauri, Electrobun and Capacitor have tested examples |
+| 105 | Sponsors, open source, showcase                                                                           | "at launch", "once Kirana is published"                                                                       | it is published; GitHub Sponsors is not open yet                                                                             |
+| 106 | Showcase                                                                                                  | four applications, all in the repository                                                                      | this site is; the other three are in kirana-lab                                                                              |
+| 107 | `/compare`                                                                                                | two links into Panda's `main`                                                                                 | its branch is `v2`; the old links are dead                                                                                   |
+| 108 | The CLI's `trace` sample, the config page's `jsx` table, where `<html>` is, semantic tokens, contributing | a format without its header, Qwik 2 only, Blade views, a moved file, `bun dev`                                | what `kirana_cli` prints, both Qwik packages, Rails with Inertia, `src/lib/kirana/tokens.ts`, `vp run dev`                   |
+| 109 | How it works, precedence, output, the Next.js timing                                                      | Lightning CSS minifies every build; every named layer sits below; one figure for gzip and brotli; "this site" | it runs for older targets; `layers.after` sits above; 12.7 % and 12.9 %; the shadcn/ui port's site                           |
+| 110 | Spec 00, 06 and 10; the READMEs                                                                           | utilities deferred, `kirana_lsp` planned, a `shell` package, Base UI                                          | built, built, removed, Kirana Primitives                                                                                     |
+
+The causes: copy written for the launch and not read after it (105, 106), a feature added to its own page
+and not to the lists that name its kind (102, 104), and CI split into tiers without its summaries (103).

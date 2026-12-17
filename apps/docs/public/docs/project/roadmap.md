@@ -95,9 +95,9 @@ on every change.
 
 - **Every package on npm**, released together from CI with provenance, and the
   native engine for eight platforms plus a WASI build that writes the same bytes.
-- **Installation tested on every change:** CI installs the packed tarballs with
-  npm, pnpm, Yarn and Bun on Linux, macOS, Windows and Alpine, builds an example
-  and checks it in a browser. Installing from the registry with Yarn and Deno,
+- **Installation tested:** CI installs the packed tarballs on Linux on every
+  change, and on macOS, Windows and Alpine too before every release, with npm,
+  pnpm, Yarn and Bun. It builds an example and checks its styles. Installing from the registry with Yarn and Deno,
   which CI cannot test against tarballs, was checked by hand with 0.2.0.
 - **Bundlers:** Vite, Rolldown, webpack, Rspack and Rsbuild, Parcel, Bun,
   esbuild, PostCSS and Jest, each with an example, and a check that every one

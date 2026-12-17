@@ -329,9 +329,10 @@ through your package manager's overrides. With npm or Bun:
 ```
 
 pnpm reads the same map from `overrides` in `pnpm-workspace.yaml`, and Yarn from
-`resolutions`. This is what CI does on every change: it installs the tarballs with
-npm, pnpm, Yarn (both linkers) and Bun on Linux, macOS, Windows and Alpine, builds
-an example, and checks its styles in a browser. No package runs an install script,
+`resolutions`. This is what CI does: it installs the tarballs, builds an example and
+checks its styles in a browser. Every change runs on Linux with npm, pnpm and Bun;
+every release also runs on macOS and Windows, and with Yarn's two linkers. On Alpine,
+the stylesheet is checked instead of a page. No package runs an install script,
 so there is nothing to allow-list.
 
 > [!NOTE] Yarn needs every platform

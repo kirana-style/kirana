@@ -1,7 +1,7 @@
 # @workspace/docs-ui
 
 The layout of the Kirana docs framework, the part that would be `fumadocs-ui`: React components styled
-with Kirana and built on `@workspace/ui` (Base UI), fed by `@workspace/docs-core`. It draws the site in
+with Kirana and built on `@workspace/ui` (Kirana UI on Kirana Primitives), fed by `@workspace/docs-core`. It draws the site in
 the Bloom design: a white page in one neutral sans, with colour only in fields behind white panes.
 
 - `kit/bloom.ts`: Bloom's material. The page's tones (paper, mist, ink, the one `blue`), the theme
@@ -61,4 +61,4 @@ the Bloom design: a white page in one neutral sans, with colour only in fields b
 - `DocsConfig.pageIcon(href)`: an optional logo for a page. The sidebar shows it beside the page, and
   a link in a table cell shows it beside the link text.
 
-Components take `sx`, never `className`; Base UI parts receive `{...props(a, sx)}`.
+Components take `sx`, never `className`; primitives' parts receive `{...props(a, sx)}`.

@@ -287,7 +287,7 @@ is still one rule.
 - **It is before 1.0.** A minor version may still change the API, and its
   release notes say how to move; see [what works today](/docs/project/status).
 - **It is a compiler.** Styles must be statically known in shape: a computed key
-  or a spread object is an error, and a value the compiler cannot enumerate goes
+  or a spread object the compiler cannot evaluate is an error, and a value the compiler cannot enumerate goes
   through a custom property.
 - **It is stricter than CSS.** Contextual rules rank below the target's own
   styles, and two conditions that tie are reported instead of left to source
@@ -656,9 +656,10 @@ through your package manager's overrides. With npm or Bun:
 ```
 
 pnpm reads the same map from `overrides` in `pnpm-workspace.yaml`, and Yarn from
-`resolutions`. This is what CI does on every change: it installs the tarballs with
-npm, pnpm, Yarn (both linkers) and Bun on Linux, macOS, Windows and Alpine, builds
-an example, and checks its styles in a browser. No package runs an install script,
+`resolutions`. This is what CI does: it installs the tarballs, builds an example and
+checks its styles in a browser. Every change runs on Linux with npm, pnpm and Bun;
+every release also runs on macOS and Windows, and with Yarn's two linkers. On Alpine,
+the stylesheet is checked instead of a page. No package runs an install script,
 so there is nothing to allow-list.
 
 > [!NOTE] Yarn needs every platform
@@ -875,7 +876,7 @@ cannot evaluate statically is reported rather than guessed at.
 `margin` written twice in two modules merges per side rather than per shorthand.
 
 **4 · Atomise.** Each declaration becomes one atom (one CSS rule with one
-declaration), named by hashing the property, the value and the conditions. Two
+declaration), named by its property, its value and its conditions. Two
 modules that write `display: flex` get the same class. The stylesheet grows with
 distinct declarations, not with components.
 
@@ -910,8 +911,8 @@ and errors, with the file, line and a suggested fix.
 
 ## In a build
 
-The same session produces the final stylesheet, minified through Lightning CSS and
-lowered for the browser targets you configured. The output is deterministic: the
+The same session produces the final stylesheet, minified. If you configure browser
+targets older than the default ones, Lightning CSS lowers it for them. The output is deterministic: the
 same sources produce byte-identical CSS, independent of thread scheduling or file
 order.
 
@@ -949,6 +950,9 @@ const panel = css({
 Properties are camelCase: `backgroundColor`, `paddingInlineStart`, `gridTemplateColumns`.
 Anything CSS knows about is allowed; anything else is an error
 (`unknown-property`), so a typo fails the build instead of disappearing.
+
+A property too new for Kirana's list goes in
+[`extraProperties`](/docs/reference/config#extraproperties).
 
 Custom properties are written as they are in CSS, in quotes:
 
@@ -1282,8 +1286,8 @@ top-level keys. Everything else nests inside a value.
 
 ## Responsive design
 
-Breakpoints are conditions like any other, which has two consequences worth
-knowing:
+Breakpoints are conditions like any other, which has three consequences
+worth knowing:
 
 - **A state beats a breakpoint.** `:hover` wins over `md` at every width, because
   attributes and pseudo-classes rank above at-rules. That is what people
@@ -2022,7 +2026,8 @@ Everything Kirana emits is inside layers, in this order:
 ```
 
 Your own global CSS (a reset, base element styles) goes in layers you name in
-[configuration](/docs/config/layers), which sit below every Kirana rule. Nothing
+[configuration](/docs/config/layers): those in `layers.before` sit below every
+Kirana rule, and those in `layers.after` above. Nothing
 Kirana writes is unlayered, custom-property assignments included.
 
 ## Asking why
@@ -3631,8 +3636,8 @@ keeps its full name, which that code reads, where others get
 names a token it left out, as a server-only component can, the build stops and
 names the token, so a missing declaration never reaches a page.
 
-The dev server, `kirana-style check` and bundlers other than Vite and Rolldown
-write every variable token, as before.
+The dev server, `kirana-style build` and bundlers other than Vite and Rolldown
+write every variable token.
 
 ## A token as a style key
 
@@ -3961,7 +3966,7 @@ export const alpha = defineTokens("alpha", {
 ## Where to put it
 
 One module, exported, imported by every component. In this repository it is
-`packages/ui/src/theme/semantic.ts`, and adding a colour is one line there rather
+`packages/ui/src/lib/kirana/tokens.ts`, and adding a colour is one line there rather
 than a decision in each component.
 ---
 # Themes and modes
@@ -4670,30 +4675,41 @@ and checks that a style edit reaches the page in place, without a reload, where
 the framework updates components that way. A row in this table is a test that
 passes, not a claim.
 
-| Guide                                             | Runs on                    | `sx` becomes                                    | Tested example                           |
-| ------------------------------------------------- | -------------------------- | ----------------------------------------------- | ---------------------------------------- |
-| [React](/docs/frameworks/react)                   | Vite                       | `className` and `style`                         | `vite-react`                             |
-| [Next.js](/docs/frameworks/nextjs)                | Turbopack, webpack         | `className` and `style`                         | `next-turbopack`, `next-webpack`         |
-| [React Router](/docs/frameworks/react-router)     | Vite                       | `className` and `style`                         | `react-router`                           |
-| [TanStack Start](/docs/frameworks/tanstack-start) | Vite                       | `className` and `style`, `class` on Solid       | `tanstack-start`, `tanstack-start-solid` |
-| [Gatsby](/docs/frameworks/gatsby)                 | webpack                    | `className` and `style`                         | `gatsby`                                 |
-| [Preact](/docs/frameworks/preact)                 | Vite                       | `class` and `style`                             | `vite-preact`                            |
-| [Solid](/docs/frameworks/solid)                   | Vite                       | `class` and `style`                             | `vite-solid`, `vite-solid2`              |
-| [Vue](/docs/frameworks/vue)                       | Vite                       | `:sx` → `class` and `style`                     | `vite-vue`                               |
-| [Nuxt](/docs/frameworks/nuxt)                     | Nuxt (Vite)                | `:sx` → `class` and `style`                     | `nuxt`                                   |
-| [Svelte](/docs/frameworks/svelte)                 | Vite                       | `sx` → `class` and `style`                      | `vite-svelte`                            |
-| [SvelteKit](/docs/frameworks/sveltekit)           | Vite                       | `sx` → `class` and `style`                      | `sveltekit`                              |
-| [Astro](/docs/frameworks/astro)                   | Astro (Vite)               | `sx` → `class` and `style`                      | `astro`, `astro-react`                   |
-| [Qwik](/docs/frameworks/qwik)                     | Qwik Router (Vite)         | `class` and `style`                             | `qwik`                                   |
-| [Angular](/docs/frameworks/angular)               | Angular CLI, Analog (Vite) | `[sx]` directive (runtime merge)                | `angular-cli`, `analog-angular`          |
-| [Ember.js](/docs/frameworks/ember)                | Embroider (Vite)           | the `sx` helper in templates                    | `ember`                                  |
-| [Meteor](/docs/frameworks/meteor)                 | Meteor (Rspack)            | `className` and `style`                         | `meteor`                                 |
-| [No framework](/docs/frameworks/vanilla)          | Vite                       | a class string you assign                       | `vite-vanilla`                           |
-| [Laravel](/docs/frameworks/laravel)               | Kirana CLI, Vite           | `@kirana(…)` in Blade, `className` with Inertia | `laravel`, `laravel-inertia`             |
-| [Symfony](/docs/frameworks/symfony)               | Kirana CLI, AssetMapper    | `kirana(…)` in Twig                             | `symfony`                                |
-| [Ruby on Rails](/docs/frameworks/rails)           | Kirana CLI, Propshaft      | `kirana` in ERB                                 | `rails`                                  |
-| [Phoenix](/docs/frameworks/phoenix)               | Kirana CLI                 | `kirana/1` in HEEx                              | `phoenix`                                |
-| [AdonisJS](/docs/frameworks/adonisjs)             | Kirana CLI, Vite           | `kirana(…)` in Edge                             | `adonisjs`                               |
+| Guide                                             | Runs on                       | `sx` becomes                                    | Tested example                           |
+| ------------------------------------------------- | ----------------------------- | ----------------------------------------------- | ---------------------------------------- |
+| [React](/docs/frameworks/react)                   | Vite                          | `className` and `style`                         | `vite-react`                             |
+| [Next.js](/docs/frameworks/nextjs)                | Turbopack, webpack            | `className` and `style`                         | `next-turbopack`, `next-webpack`         |
+| [vinext](/docs/frameworks/vinext)                 | Vite                          | `className` and `style`                         | `vinext`                                 |
+| [React Router](/docs/frameworks/react-router)     | Vite                          | `className` and `style`                         | `react-router`                           |
+| [TanStack Start](/docs/frameworks/tanstack-start) | Vite                          | `className` and `style`, `class` on Solid       | `tanstack-start`, `tanstack-start-solid` |
+| [Remix](/docs/frameworks/remix)                   | node-tsx and the asset server | `className` and `style`                         | `remix`                                  |
+| [Waku](/docs/frameworks/waku)                     | Vite                          | `className` and `style`                         | `waku`                                   |
+| [Vike](/docs/frameworks/vike)                     | Vite                          | `className` and `style`                         | `vike`                                   |
+| [Gatsby](/docs/frameworks/gatsby)                 | webpack                       | `className` and `style`                         | `gatsby`                                 |
+| [Docusaurus](/docs/frameworks/docusaurus)         | webpack                       | `className` and `style`                         | `docusaurus`                             |
+| [Preact](/docs/frameworks/preact)                 | Vite                          | `class` and `style`                             | `vite-preact`                            |
+| [Solid](/docs/frameworks/solid)                   | Vite                          | `class` and `style`                             | `vite-solid`, `vite-solid2`              |
+| [SolidStart](/docs/frameworks/solid-start)        | Vite                          | `class` and `style`                             | `solid-start`                            |
+| [Vue](/docs/frameworks/vue)                       | Vite                          | `:sx` → `class` and `style`                     | `vite-vue`                               |
+| [Nuxt](/docs/frameworks/nuxt)                     | Nuxt (Vite)                   | `:sx` → `class` and `style`                     | `nuxt`                                   |
+| [VitePress](/docs/frameworks/vitepress)           | Vite                          | `:sx` → `class` and `style`                     | `vitepress`                              |
+| [Svelte](/docs/frameworks/svelte)                 | Vite                          | `sx` → `class` and `style`                      | `vite-svelte`                            |
+| [SvelteKit](/docs/frameworks/sveltekit)           | Vite                          | `sx` → `class` and `style`                      | `sveltekit`                              |
+| [Astro](/docs/frameworks/astro)                   | Astro (Vite)                  | `sx` → `class` and `style`                      | `astro`, `astro-react`                   |
+| [Qwik](/docs/frameworks/qwik)                     | Qwik Router (Vite)            | `class` and `style`                             | `qwik`                                   |
+| [Angular](/docs/frameworks/angular)               | Angular CLI, Analog (Vite)    | `[sx]` directive (runtime merge)                | `angular-cli`, `analog-angular`          |
+| [Ember.js](/docs/frameworks/ember)                | Embroider (Vite)              | the `sx` helper in templates                    | `ember`                                  |
+| [Meteor](/docs/frameworks/meteor)                 | Meteor (Rspack)               | `className` and `style`                         | `meteor`                                 |
+| [No framework](/docs/frameworks/vanilla)          | Vite                          | a class string you assign                       | `vite-vanilla`                           |
+| [Electron](/docs/frameworks/electron)             | electron-vite                 | `className` and `style`, with React             | `electron`                               |
+| [Tauri](/docs/frameworks/tauri)                   | Vite                          | `className` and `style`, with React             | `tauri`                                  |
+| [Electrobun](/docs/frameworks/electrobun)         | Vite                          | `className` and `style`, with React             | `electrobun`                             |
+| [Capacitor](/docs/frameworks/capacitor)           | Vite                          | `className` and `style`, with React             | `capacitor`                              |
+| [Laravel](/docs/frameworks/laravel)               | Kirana CLI, Vite              | `@kirana(…)` in Blade, `className` with Inertia | `laravel`, `laravel-inertia`             |
+| [Symfony](/docs/frameworks/symfony)               | Kirana CLI, AssetMapper       | `kirana(…)` in Twig                             | `symfony`                                |
+| [Ruby on Rails](/docs/frameworks/rails)           | Kirana CLI, Propshaft         | `kirana` in ERB                                 | `rails`                                  |
+| [Phoenix](/docs/frameworks/phoenix)               | Kirana CLI                    | `kirana/1` in HEEx                              | `phoenix`                                |
+| [AdonisJS](/docs/frameworks/adonisjs)             | Kirana CLI, Vite              | `kirana(…)` in Edge                             | `adonisjs`                               |
 
 The bundlers have their own examples, listed on [each page](/docs/integrations/bundlers).
 ---
@@ -4777,7 +4793,7 @@ Source: https://kirana.style/docs/frameworks/nextjs
 Kirana works with both of Next.js's bundlers: **Turbopack**, the default for
 development and production builds, and webpack (`--webpack`). Server components work
 unchanged. Tested on every change by `examples/next-turbopack` and
-`examples/next-webpack`, with npm and pnpm, in a production build and on the dev
+`examples/next-webpack`, in a production build and on the dev
 server.
 
 
@@ -4885,7 +4901,7 @@ plugin tells Next.js which folders to watch, so an edit to a component reaches t
 page without a restart.
 
 The cost is measured in the design note
-`packages/kirana/design-notes/turbopack.md`: 53 ms to compile the 104 scripts of this documentation site the first time, 5 ms
+`packages/kirana/design-notes/turbopack.md`: 53 ms to compile the 104 scripts of a documentation site the first time, 5 ms
 after an edit. One difference from the other adapters: the stylesheet holds the
 atoms of every script in the project, imported or not.
 
@@ -5480,8 +5496,8 @@ export const getConfig = async () => ({ render: "static" }) as const
 ## Next
 
 - [React](/docs/frameworks/react): `sx` in React components.
-- [Next.js](/docs/frameworks/nextjs), the other framework with server
-  components that Kirana supports.
+- [Next.js](/docs/frameworks/nextjs) and [vinext](/docs/frameworks/vinext), the
+  other frameworks with server components that Kirana supports.
 - [The Vite plugin](/docs/integrations/vite).
 ---
 # Vike
@@ -6684,7 +6700,7 @@ so there is nothing to configure.
 
 Kirana supports **Qwik 2** (`@qwik.dev/core`): Qwik 1 runs only on
 Vite 7 and older, and Kirana's Vite plugin needs Vite 8. Tested on every change
-by `examples/qwik`, a Qwik Router app built and served with npm and pnpm.
+by `examples/qwik`, a Qwik Router app, built and served.
 
 
 
@@ -6793,7 +6809,7 @@ Kirana works with both ways of building Angular: the **Angular CLI**, through tw
 builders that replace Angular's own for building and serving, and **Analog** on
 Vite, through a Vite plugin. Templates style elements with an `[sx]` directive.
 Tested on every change by `examples/angular-cli` and `examples/analog-angular`,
-with npm and pnpm, in a production build and on the dev server.
+in a production build and on the dev server.
 
 
 
@@ -8138,10 +8154,12 @@ must show it.
 
 ## Same styles on every host
 
+
 Kirana's adapters only hand modules to one compiler and put its stylesheet where
 the bundler expects it, so the same source gives the same CSS whichever bundler
-builds it. CI checks exactly that: one React example, built with every bundler,
-must produce the same set of classes as with Vite.
+builds it. CI checks exactly that: one React example, built with Rolldown, webpack,
+Rsbuild, Turbopack, Bun and esbuild, must produce the same set of classes as with
+Vite.
 ---
 # Vite
 Source: https://kirana.style/docs/integrations/vite
@@ -9329,7 +9347,7 @@ compilation failures; it does not have a catalogue you can suppress, raise, or
 look up.
 
 **Relations are declared and checked.** `relation("field")` gives you an anchor
-and four reads, and the compiler errors when a relation is read but never
+and five reads, and the compiler errors when a relation is read but never
 anchored (`relation-without-anchor`) or anchored in a position that cannot match
 (`relation-placement`). StyleX's `when.*` with marker classes compiles either
 way, and a mis-placed marker is a rule that silently never fires.
@@ -10343,7 +10361,7 @@ Measured on the three applications of
 dense names against hashed names: the CSS in gzip, 20 % smaller; the
 CSS and JavaScript a page downloads, 3 % smaller; cold builds,
 level. On this site, the stylesheet is 12.7 % smaller in
-gzip and brotli.
+gzip and 12.9 % in brotli.
 
 They have one cost besides the build time: a code goes to the most used
 segments first, so when a new segment outranks an old one between two deploys,
@@ -10564,10 +10582,14 @@ relation(name: string, options?: { optional?: boolean }): {
   parent(state?: string): Condition
   after(state?: string): Condition
   before(state?: string): Condition
+  nearest(state?: string, options?: { outside?: Relation | Relation[] }): Condition
+  nearest(options: { outside?: Relation | Relation[] }): Condition
 }
 ```
 
-Styling by another element's state. `optional: true` lets a reader be installed
+Styling by another element's state. `nearest` reads only the innermost anchor
+above the reader, and `outside` names relations whose anchors end the search.
+`optional: true` lets a reader be installed
 without the component that applies the anchor, where the read never matches,
 instead of failing `relation-without-anchor`.
 [Relations](/docs/styling/relations).
@@ -10692,6 +10714,7 @@ Condition values for computed keys. [Conditions](/docs/styling/conditions).
 | `Style`               | A style object: CSS properties, custom properties, pseudo-elements, `select` targets    |
 | `ConditionalValue<V>` | `{ base?: V, [condition]: V \| ConditionalValue<V> }`                                   |
 | `Condition`           | A condition value, from `media`/`container`/`supports` or a relation read               |
+| `Relation`            | What `relation()` returns; `RelationOptions` and `NearestOptions` type its options      |
 | `SelectTarget`        | A contextual target, from `select.*`                                                    |
 | `Token`, `Keyframes`  | A token's CSS text; a keyframes name                                                    |
 | `PositionTry`         | An `@position-try` rule's dashed ident                                                  |
@@ -10792,7 +10815,7 @@ projects never set it:
 | `"react"`  | `className`      | anything not below                                                            |
 | `"preact"` | `class`          | `"preact"`                                                                    |
 | `"solid"`  | `class`          | `"solid-js"`, `"solid-js/h"`, and on Solid 2 `"@solidjs/web"`, `"@solidjs/h"` |
-| `"qwik"`   | `class`          | `"@qwik.dev/core"`                                                            |
+| `"qwik"`   | `class`          | `"@qwik.dev/core"`, `"@builder.io/qwik"`                                      |
 
 See [supported frameworks](/docs/frameworks/overview).
 
@@ -11709,8 +11732,9 @@ conditions, the layer, and the ladder step that decided it.
 
 ```console
 $ kirana-style trace src/components/card.tsx:24 padding-top
-✓ 2px   base   kirana.atoms   step 5 (set 1 longhand < 4)
-  1px   base   kirana.atoms
+padding-top at src/components/card.tsx:24
+  ✓ 2px   base   kirana.atoms   step 5 (set 1 longhand < 4)
+    1px   base   kirana.atoms
 ```
 
 The property may be written the way you wrote it (`paddingTop`) or the way CSS
@@ -13421,7 +13445,7 @@ Both go in the project's root document, found in this order:
 | `src/index.html`                        | Angular CLI                                              | sets the attributes |
 | `src/app.html`                          | SvelteKit                                                | sets the attributes |
 | `resources/views/app.blade.php`         | Laravel with Inertia                                     | sets the attributes |
-| elsewhere, or in two layouts            | Rails, Laravel's own Blade views                         | prints them to set  |
+| elsewhere, or in two layouts            | Rails with Inertia                                       | prints them to set  |
 
 The design system's styles for `<html>` go:
 
@@ -14562,6 +14586,8 @@ own test suite keeps 100 % line coverage. The [changelog](/changelog) lists ever
 - Dynamic values: class expressions, the custom-property bridge, the runtime of under 1.1 kB
 - 55 diagnostics, each with a code and a stable name
 - `@kirana-style/vite` for Vite 8, with hot updates
+- A source map for the stylesheet, from each rule to the line that wrote it; see
+  [debugging](/docs/tooling/debugging)
 - An adapter package for every other bundler, and one for Jest; see
   [bundlers](/docs/integrations/bundlers)
 - `@kirana-style/next` and `@kirana-style/postcss`: Next.js on Turbopack and on webpack; see
@@ -14622,8 +14648,9 @@ own test suite keeps 100 % line coverage. The [changelog](/changelog) lists ever
 - Every package on npm, with the native engine for eight platforms and a WASI
   build, released together from CI with provenance; the template helpers on
   Packagist, RubyGems and Hex; the VS Code extension on the Marketplace and Open
-  VSX. CI installs the packed packages with npm, pnpm, Yarn (both linkers) and Bun
-  on Linux, macOS, Windows and Alpine on every change
+  VSX. CI installs the packed packages on Linux on every change, and on macOS,
+  Windows and Alpine too before every release, with npm, pnpm, Yarn (both linkers)
+  and Bun
 
 ## Partial
 
@@ -14746,9 +14773,9 @@ on every change.
 
 - **Every package on npm**, released together from CI with provenance, and the
   native engine for eight platforms plus a WASI build that writes the same bytes.
-- **Installation tested on every change:** CI installs the packed tarballs with
-  npm, pnpm, Yarn and Bun on Linux, macOS, Windows and Alpine, builds an example
-  and checks it in a browser. Installing from the registry with Yarn and Deno,
+- **Installation tested:** CI installs the packed tarballs on Linux on every
+  change, and on macOS, Windows and Alpine too before every release, with npm,
+  pnpm, Yarn and Bun. It builds an example and checks its styles. Installing from the registry with Yarn and Deno,
   which CI cannot test against tarballs, was checked by hand with 0.2.0.
 - **Bundlers:** Vite, Rolldown, webpack, Rspack and Rsbuild, Parcel, Bun,
   esbuild, PostCSS and Jest, each with an example, and a check that every one
@@ -15355,7 +15382,7 @@ Every component in `packages/ui` is written with Kirana. Open one, say
 below. Then start this site and change a value in any `css({ … })` call:
 
 ```console
-$ bun dev
+$ vp run dev
 ```
 
 The page on <http://localhost:3000> updates without a reload: the compiler rebuilds the stylesheet
@@ -15501,8 +15528,8 @@ worth handing to an agent alongside the pages above.
 - [`kirana-style export`](/docs/tooling/cli#kirana-style-export) prints your project's own
   design system (tokens, themes, recipes and relations, with where each is
   declared) as JSON, so an agent uses the names that exist.
-- The [API reference](/docs/reference/api) is generated from the packages'
-  type declarations, so its signatures are the real ones.
+- The [API reference](/docs/reference/api) gives each function with its
+  signature, and every entry point of the package.
 - [`kirana-style check --format json`](/docs/tooling/cli#kirana-style-check)
   gives each diagnostic as data, and
   [`kirana-style trace --format json`](/docs/tooling/cli#kirana-style-trace)

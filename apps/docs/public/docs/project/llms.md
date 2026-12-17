@@ -76,8 +76,8 @@ worth handing to an agent alongside the pages above.
 - [`kirana-style export`](/docs/tooling/cli#kirana-style-export) prints your project's own
   design system (tokens, themes, recipes and relations, with where each is
   declared) as JSON, so an agent uses the names that exist.
-- The [API reference](/docs/reference/api) is generated from the packages'
-  type declarations, so its signatures are the real ones.
+- The [API reference](/docs/reference/api) gives each function with its
+  signature, and every entry point of the package.
 - [`kirana-style check --format json`](/docs/tooling/cli#kirana-style-check)
   gives each diagnostic as data, and
   [`kirana-style trace --format json`](/docs/tooling/cli#kirana-style-trace)

@@ -145,8 +145,8 @@ keeps its full name, which that code reads, where others get
 names a token it left out, as a server-only component can, the build stops and
 names the token, so a missing declaration never reaches a page.
 
-The dev server, `kirana-style check` and bundlers other than Vite and Rolldown
-write every variable token, as before.
+The dev server, `kirana-style build` and bundlers other than Vite and Rolldown
+write every variable token.
 
 ## A token as a style key
 

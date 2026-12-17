@@ -22,7 +22,7 @@ keywords:
 Kirana works with both of Next.js's bundlers: **Turbopack**, the default for
 development and production builds, and webpack (`--webpack`). Server components work
 unchanged. Tested on every change by `examples/next-turbopack` and
-`examples/next-webpack`, with npm and pnpm, in a production build and on the dev
+`examples/next-webpack`, in a production build and on the dev
 server.
 
 <!-- ::npm-status -->
@@ -127,7 +127,7 @@ plugin tells Next.js which folders to watch, so an edit to a component reaches t
 page without a restart.
 
 The cost is measured in the design note
-`packages/kirana/design-notes/turbopack.md`: 53 ms to compile the 104 scripts of this documentation site the first time, 5 ms
+`packages/kirana/design-notes/turbopack.md`: 53 ms to compile the 104 scripts of a documentation site the first time, 5 ms
 after an edit. One difference from the other adapters: the stylesheet holds the
 atoms of every script in the project, imported or not.
 

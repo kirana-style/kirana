@@ -62,10 +62,10 @@ of host-only dependencies.
 | 3    | `kirana_project`     | Façade: project state, cross-file resolution with provenance, atom registry, project-wide checks, trace, parallel build.   |
 | 4    | `kirana_napi`        | Node-API binding (NAPI-RS).                                                                                                |
 | 4    | `kirana_migrate`     | The codemods: `migrate stylex`, `tailwind`, `styled-components` and `css-modules` (KRN-API-013).                           |
-| 4    | `kirana_cli`         | `kirana-style build`, `check`, `trace` and `migrate`; a library the binding also exposes as `runCli`.                      |
+| 4    | `kirana_lsp`         | The language server over stdio, on the same project session as the build (KRN-DX-001).                                     |
+| 4    | `kirana_cli`         | The `kirana-style` commands that need no Node.js; a library the binding also exposes as `runCli`.                          |
 
-Planned when their milestones need them: `kirana_wasm` (`wasm32-wasip1` and `wasm32-unknown-unknown`) and
-`kirana_lsp` (12). The prefilter, token model and resolver each had one caller and under a few hundred
+The WASI engine is `kirana_napi` built for `wasm32-wasip1`, not a crate of its own. The prefilter, token model and resolver each had one caller and under a few hundred
 lines, so they live in the crates that use them rather than in crates of their own.
 
 Rules: core crates (tiers 0–3) never depend on Node, a bundler, or an editor protocol. Crates are added
