@@ -3165,15 +3165,20 @@ different property depending on state, write both and choose between handles:
 - If a page reports many `dynamic-bridged` values you did not expect, something
   that could be static is not: usually a token read through an intermediate
   variable the evaluator cannot follow.
-- Calling `String()` on a value known at build time gives what a template literal
-  makes of it, in a helper too, so these two compile to one class:
+- Calling `String()` or `Number()` on a value known at build time gives what a
+  template literal or a `+` makes of it, in a helper too, so each pair here compiles
+  to one class:
 
   ```tsx
   css({ lineHeight: String(ROW) })
   css({ lineHeight: `${ROW}` })
+
+  css({ zIndex: Number(LAYER) })
+  css({ zIndex: +LAYER })
   ```
 
-  A `String` you declare, take as a parameter or import is your own function.
+  A `String` or `Number` you declare, take as a parameter or import is your own
+  function.
 
 - A helper that builds a value per key folds when its inputs do. Inside a helper,
   the `Object` functions over entries, keys and values, and `.map()` with a

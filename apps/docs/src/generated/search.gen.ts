@@ -1291,7 +1291,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Values known at runtime",
     "section": "dynamic",
     "heading": "Keeping runtime values honest",
-    "text": "Prefer a finite set when there is one: a class expression costs nothing in the browser, a bridge costs a custom property. Bridge lengths, colours and numbers: values that vary continuously. If a page reports many values you did not expect, something that could be static is not: usually a token read through an intermediate variable the evaluator cannot follow. Calling on a value known at build time gives what a template literal makes of it, in a helper too, so these two compile to one class: A you declare, take as a parameter or import is your own function. A helper that builds a value per key folds when its inputs do. Inside a helper, the functions over entries, keys and values, and with a callback written in place, run at build time:"
+    "text": "Prefer a finite set when there is one: a class expression costs nothing in the browser, a bridge costs a custom property. Bridge lengths, colours and numbers: values that vary continuously. If a page reports many values you did not expect, something that could be static is not: usually a token read through an intermediate variable the evaluator cannot follow. Calling or on a value known at build time gives what a template literal or a makes of it, in a helper too, so each pair here compiles to one class: A or you declare, take as a parameter or import is your own function. A helper that builds a value per key folds when its inputs do. Inside a helper, the functions over entries, keys and values, and with a callback written in place, run at build time:"
   },
   {
     "id": "/docs/styling/fallbacks",

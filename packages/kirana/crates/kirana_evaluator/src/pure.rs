@@ -142,8 +142,8 @@ impl<'a> Evaluator<'_, 'a, '_> {
             // (`defineTokens`, `css`, a recipe or relation method) are compiled. With `applied`, so is
             // a call of a project function the evaluator applied to a value known at build time: it
             // lowers only a single `return` of reads, literals and such calls, which acts on nothing;
-            // and a call of the global `String`, which converts as a template literal does and acts
-            // no more than one. What lets a module go unloaded stays the syntax alone (D-118).
+            // and a call of the global `String` or `Number`, which convert as a template literal and
+            // the unary `+` do and act no more than they. What lets a module go unloaded stays the syntax alone (D-118).
             Expression::CallExpression(call) => {
                 let compiled = if call.pure {
                     self.pure(&call.callee, applied)
