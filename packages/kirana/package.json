@@ -17,6 +17,7 @@
     "gen:states": "bun scripts/gen-states.ts",
     "budget": "node scripts/runtime-budget.ts",
     "budgets": "node scripts/budgets.ts",
+    "instructions": "node scripts/instructions.ts",
     "pack": "bun scripts/pack.ts",
     "example": "bun examples/run.ts"
   },

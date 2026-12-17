@@ -25,6 +25,8 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
+# The native engine's allocator, for `examples/instructions.rs`.
+mimalloc = { workspace = true }
 rayon = { workspace = true }
 serde_json = { workspace = true }
 

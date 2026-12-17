@@ -1069,6 +1069,7 @@ dependencies = [
  "kirana_shared",
  "kirana_transform",
  "lightningcss",
+ "mimalloc",
  "oxc_resolver",
  "rayon",
  "serde",

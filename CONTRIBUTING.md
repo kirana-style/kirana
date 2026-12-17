@@ -111,6 +111,12 @@ reads changed.
   `packages/kirana` rewrites the record. Commit it with the change, so the diff
   shows what moved; CI prints the difference as a table in the job summary.
 
+- **An eye on the instructions, when the engine changes.** A check on the pull
+  request counts the instructions the engine runs for six works (a session's
+  start, a library's first build, one edit, …) before and with the change, and
+  prints both in its summary. It fails when one grew by more than 1 %. It does not
+  stop a merge: find what the change added, or say why it is worth it.
+  `bun run instructions` in `packages/kirana` runs it on Linux, with Valgrind.
 - **The specification, in the same change.** A change to the compiler's
   behaviour updates the matching document in `spec/`, and a design choice gets
   a decision in `spec/20-decisions.md`.
