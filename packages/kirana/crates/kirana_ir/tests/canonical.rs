@@ -22,6 +22,15 @@ fn a_control_character_is_written_by_its_code_point() {
     assert_eq!(text(" ~"), r#"" ~""#);
 }
 
+/// What lies before, between and after the characters escaped is kept as it is, and so is a
+/// character whose first byte is the one the C1 controls start with.
+#[test]
+fn the_text_around_an_escape_is_kept() {
+    assert_eq!(text("url(\"a\\b\") \u{a9} c\u{85}\u{bf}\n"), "\"url(\\\"a\\\\b\\\") \u{a9} c\\u{85}\u{bf}\\n\"");
+    assert_eq!(text("\"\""), r#""\"\"""#);
+    assert_eq!(text(""), r#""""#);
+}
+
 /// Everything else is itself, whatever a Unicode table says of it: the part of a toolchain's text
 /// that changes between releases.
 #[test]

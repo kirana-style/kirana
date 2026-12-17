@@ -5,8 +5,8 @@
 //! define matches any one component. What is left is the value's top level, where the common
 //! mistakes are: `padding: red`, `display: center`, `width: -4px`.
 
+use kirana_shared::FxHashMap;
 use std::cell::RefCell;
-use std::collections::HashMap;
 
 use crate::generated::{KNOWN_FUNCTIONS, KNOWN_WORDS, PROPERTY_SYNTAX, SYNTAXES};
 
@@ -43,7 +43,7 @@ thread_local! {
 /// Verdicts by property, then value, so a lookup borrows both strings.
 #[derive(Default)]
 struct Verdicts {
-    by_property: HashMap<Box<str>, HashMap<Box<str>, Verdict>>,
+    by_property: FxHashMap<Box<str>, FxHashMap<Box<str>, Verdict>>,
     len: usize,
 }
 
@@ -398,7 +398,7 @@ enum Node {
 }
 
 thread_local! {
-    static PARSED: RefCell<HashMap<&'static str, std::rc::Rc<Node>>> = RefCell::new(HashMap::new());
+    static PARSED: RefCell<FxHashMap<&'static str, std::rc::Rc<Node>>> = RefCell::new(FxHashMap::default());
 }
 
 /// A syntax's grammar, parsed once per thread.

@@ -224,12 +224,20 @@ impl State {
     /// of a thousand importers) is recorded again in linear time, and one that reads what it read
     /// before touches no edge.
     pub(crate) fn set_imports(&mut self, path: &Path, dependencies: &[PathBuf]) -> usize {
+        // PERF: a module compiled again mostly reads what it read before, byte for byte the list kept,
+        // sorted and without repeats: no edge moves, and no path is compared by its components.
+        let names = |paths: &[PathBuf]| {
+            paths.iter().map(|path| path.as_os_str()).eq(dependencies.iter().map(|path| path.as_os_str()))
+        };
+        if self.imports.get(&*key(path)).is_some_and(|previous| names(previous)) {
+            return dependencies.len();
+        }
         let previous = self.imports.remove(&*key(path)).unwrap_or_default();
         // A compile lists what it read sorted already (`ModuleHost::dependencies`), which sorting
         // finds in one pass.
         let mut current = dependencies.to_vec();
         current.sort_unstable();
-        current.dedup();
+        current.dedup_by(|a, b| a.as_os_str() == b.as_os_str());
         let (mut at, mut to, mut compared) = (0, 0, 0);
         loop {
             let order = match (previous.get(at), current.get(to)) {
@@ -709,7 +717,8 @@ impl Project {
                 return nothing(css_changed, diagnostics);
             }
         };
-        let dependencies = host.dependencies();
+        let provenance = host.provenance();
+        let dependencies = resolve::ModuleHost::dependencies(&provenance);
         let mut diagnostics: Vec<Diagnostic> = diagnostics
             .into_iter()
             .filter_map(|diagnostic| {
@@ -742,7 +751,7 @@ impl Project {
             jsx,
             marked,
             maps,
-            provenance: host.provenance(),
+            provenance,
             output: transformed.clone(),
             verified: std::sync::atomic::AtomicU64::new(epoch),
         });

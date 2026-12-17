@@ -151,9 +151,8 @@ pub(crate) struct PlainObject {
 /// A report made once per key in a module: its index among the diagnostics and every place it came up.
 type Repeated = FxHashMap<(Code, String), (usize, Vec<(u32, u32)>)>;
 
-/// Key address → (the key, kept alive so the address stays its own; its span; the read the
-/// entry's value is, written as the value itself, when it found no key).
-type KeySpans = FxHashMap<usize, (Arc<str>, (u32, u32), Option<Box<Missed>>)>;
+/// Key address → (the key, kept alive so the address stays its own; its span).
+type KeySpans = FxHashMap<usize, (Arc<str>, (u32, u32))>;
 
 /// A member read that found no key on a whole object, not a token group: where it is written, the
 /// object (an object, an array read past its end, a relation or `mode`) and the key. An entry whose
@@ -240,6 +239,9 @@ pub struct Evaluator<'p, 'a, 'c> {
     /// a diagnostic can point at the property instead of the whole `css()` argument. The entry holds
     /// a clone, so an address is never reused while the table lives.
     key_spans: RefCell<KeySpans>,
+    /// The read an entry's value is, written as the value itself, when it found no key ([`Missed`]),
+    /// by its key's address in `key_spans`. Apart from the spans, which every entry has: few miss.
+    misses: RefCell<FxHashMap<usize, Missed>>,
     /// The template literals of this module that read a token, by the address of the string they
     /// evaluate to, so an entry can say which tokens its value reads although the value is text.
     /// A string built in another module reads as its text.
@@ -355,6 +357,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             definitions: RefCell::default(),
             depth: Cell::new(0),
             key_spans: RefCell::default(),
+            misses: RefCell::default(),
             templates: RefCell::default(),
             path: RefCell::default(),
             module: std::cell::OnceCell::new(),
@@ -546,23 +549,23 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
     /// value is one ([`Missed`]). Keys shared through a binding (`[hover]`) are not recorded: one
     /// `Arc` would stand for several places.
     pub(crate) fn record_key(&self, key: &Arc<str>, span: (u32, u32), missed: Option<Missed>) {
-        self.key_spans
-            .borrow_mut()
-            .entry(Arc::as_ptr(key).cast::<u8>() as usize)
-            .or_insert_with(|| (key.clone(), span, missed.map(Box::new)));
+        let address = Arc::as_ptr(key).cast::<u8>() as usize;
+        self.key_spans.borrow_mut().insert(address, (key.clone(), span));
+        if let Some(missed) = missed {
+            self.misses.borrow_mut().insert(address, missed);
+        }
     }
 
     /// The span of the property `key` was written in, or `fallback` when it was not recorded here.
     pub(crate) fn entry_span(&self, key: &Key, fallback: (u32, u32)) -> (u32, u32) {
         let Key::Str(name) = key else { return fallback };
-        self.key_spans.borrow().get(&(Arc::as_ptr(name).cast::<u8>() as usize)).map_or(fallback, |(_, span, _)| *span)
+        self.key_spans.borrow().get(&(Arc::as_ptr(name).cast::<u8>() as usize)).map_or(fallback, |(_, span)| *span)
     }
 
     /// The read that missed as the value of the entry `key` names, when it was written in this
     /// module as that value.
     pub(crate) fn missed(&self, key: &Arc<str>) -> Option<Missed> {
-        let spans = self.key_spans.borrow();
-        spans.get(&(Arc::as_ptr(key).cast::<u8>() as usize)).and_then(|(_, _, missed)| missed.as_deref().cloned())
+        self.misses.borrow().get(&(Arc::as_ptr(key).cast::<u8>() as usize)).cloned()
     }
 
     /// The miss [`Evaluator::member`] noted while `value` was evaluated, when `value` is that read
@@ -613,7 +616,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
     fn key_site(&self, path: &[Key]) -> Option<(Arc<std::path::Path>, u32)> {
         let spans = self.key_spans.borrow();
         let at = path.iter().rev().find_map(|key| match key {
-            Key::Str(name) => spans.get(&(Arc::as_ptr(name).cast::<u8>() as usize)).map(|(_, span, _)| span.0),
+            Key::Str(name) => spans.get(&(Arc::as_ptr(name).cast::<u8>() as usize)).map(|(_, span)| span.0),
             _ => None,
         })?;
         Some((self.module.get_or_init(|| Arc::from(self.ctx.path)).clone(), at))
@@ -776,7 +779,8 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                 Value::Array(Arc::new(items))
             }
             Expression::ObjectExpression(object) => {
-                let mut entries: Vec<(Key, Value)> = Vec::new();
+                let mut entries: Vec<(Key, Value)> = Vec::with_capacity(object.properties.len());
+                self.key_spans.borrow_mut().reserve(object.properties.len());
                 for property in &object.properties {
                     match property {
                         ObjectPropertyKind::SpreadProperty(spread) => match self.eval(&spread.argument) {
@@ -832,8 +836,10 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                             if let Key::Str(name) = &key
                                 && (!property.key.is_computed() || literal_key(&property.key))
                             {
-                                let missed =
-                                    if value == Value::Undefined { self.missed_read(&property.value) } else { None };
+                                let missed = match value {
+                                    Value::Undefined => self.missed_read(&property.value),
+                                    _ => None,
+                                };
                                 self.record_key(name, property_span(property, &value), missed);
                             }
                             entries.push((key, value));
@@ -1328,7 +1334,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
     /// that and not as a key the namespace lacks.
     fn member_of(&self, expression: &Expression<'a>, object: &Value, key: &str, span: (u32, u32)) -> Value {
         let value = self.member(object, key, span);
-        if value == Value::Undefined
+        if matches!(value, Value::Undefined)
             && let Some(specifier) = self.namespace_import(expression)
             && self.report_ambiguous(specifier, key, span)
         {
