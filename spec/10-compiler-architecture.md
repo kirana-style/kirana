@@ -717,4 +717,6 @@ keywords of a discrete feature and a `@supports` condition's properties, keyword
 `unknown-media-feature`, the property that replaces an obsolete one for
 `obsolete-property`, and the catalogue's names for `invalid-config` on a `diagnostics` key. The language
 server's quick fix for `unknown-property` writes the same name, from the same search
-(`kirana_shared::nearest`).
+(`kirana_shared::nearest`). An `unknown-property` whose name is near no property and is one
+`extraProperties` may list MUST say in its help that a property newer than the data is listed there,
+with the name in kebab case as the list takes it (D-135).

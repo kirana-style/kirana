@@ -197,6 +197,16 @@ pub fn obsolete(kebab: &str) -> Option<Replacement> {
     }
 }
 
+/// A property name as CSS writes one: lowercase words of letters and digits joined by single dashes,
+/// starting with a letter. What `extraProperties` may list (D-135), so neither a custom property nor a
+/// vendor-prefixed one.
+pub fn is_property_name(name: &str) -> bool {
+    name.starts_with(|first: char| first.is_ascii_lowercase())
+        && name
+            .split('-')
+            .all(|word| !word.is_empty() && word.bytes().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit()))
+}
+
 /// The known property nearest to a misspelt one ([`kirana_shared::nearest`]), written as the name
 /// is: camel case (`justifyContent`) for a camel-case name, kebab case (`justify-content`) for one
 /// written with dashes. What an `unknown-property` diagnostic's help names and the language

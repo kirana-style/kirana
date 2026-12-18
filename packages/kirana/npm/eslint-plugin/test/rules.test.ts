@@ -860,7 +860,8 @@ describe("configs under ESLint", () => {
       'import { css } from "@kirana-style/core"',
       "",
       'const é = css({ display: "grid", colour: "red" })',
-      'const other = css({ wat: "x" })',
+      // No property is near this key and it is no property name, so its diagnostic has no help.
+      'const other = css({ "w at": "x" })',
       "</script>",
       "",
     ].join("\n")
@@ -876,7 +877,7 @@ describe("configs under ESLint", () => {
         ruleId: "kirana/diagnostics",
         line: 13,
         column: 21,
-        message: "wat is not a CSS property (unknown-property).",
+        message: "w at is not a CSS property (unknown-property).",
       },
     ])
   })

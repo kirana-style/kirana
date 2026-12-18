@@ -63,7 +63,9 @@
       "end": 500
     },
     "message": "zzzzzzzz is not a CSS property",
-    "help": []
+    "help": [
+      "if `zzzzzzzz` is a CSS property newer than Kirana's data, list it in the configuration: `extraProperties: [\"zzzzzzzz\"]`"
+    ]
   },
   {
     "code": "KRN1501",
