@@ -2916,6 +2916,45 @@ Decisions adopted while building M0 and M1.
 - **Elaborated in:** [06-authoring-api](./06-authoring-api.md#relation--styling-by-another-elements-state),
   [08-conditions-and-cascade](./08-conditions-and-cascade.md#relations).
 
+### D-137 — A property a browser has released is known before MDN's data names it
+
+- **Status:** Accepted (2026-12-18). Extends the property table of
+  [10](./10-compiler-architecture.md) and KRN-CAS-010's grammars; narrows what D-135's list is for.
+- **Decision:** after every property `mdn-data` documents, the property table holds each property
+  that a specification defines with a grammar, as `@webref/css` extracts it, and that
+  `@mdn/browser-compat-data` records as released under its own name in a stable version of Chrome,
+  Firefox or Safari: on the standards track, not deprecated, with no flag, prefix or other name, not
+  in part, and not removed since. A version that is a beta or only planned is not a release. Such a
+  property is known as any other is. Its grammar, its keywords and whether it takes a bare number
+  are its specification's, with the named syntaxes that grammar reads and `mdn-data` lacks; a
+  property its specification gives longhands is a shorthand whose cover is not known, as every
+  shorthand outside the listed ones is (D-045); and `@kirana-style/core` types it from the same
+  grammar until the CSS types name it. `mdn-data`'s own entry of a name always stands. The
+  released properties end the table, sorted, so their arrival moves the code of no property
+  `mdn-data` documents, and with it no class name. Both packages are pinned, and the generated
+  files are checked against them in CI as the table always was.
+- **Rationale:** `unknown-property` is an error, and a property a browser already has was refused
+  until an `mdn-data` release named it: the gap decorations (`row-rule`, `rule-color` and their kin)
+  were in a stable Chrome for months and unknown here. `extraProperties` (D-135) carries such a
+  property, but each project has to find the setting and repeat the list, and the property travels
+  as a longhand with no grammar, so a wrong value of it compiles. Neither source is the rule by
+  itself. Specifications define properties no browser has, and taking them all would compile
+  declarations every browser drops. The browser data has no grammar, and files under its properties
+  things that are not one. A property in both is real and does something for someone. The table is
+  still generated and never written by hand, so `unknown-property` stays a statement about data,
+  not about what the authors remembered.
+- **Trade-off:** one engine is enough, so a known property may do nothing in the other two, as is
+  already true of many `mdn-data` names. What is released is the browser data's word at the pinned
+  version, at least a week old when it is taken. A project that lists such a property in
+  `extraProperties` gets `invalid-config` on the upgrade, and that property's class names change from
+  a hashed name to a table code: D-135's own trade-off, met sooner. When `mdn-data` comes to name
+  one, it moves into the sorted block and the codes after it shift, as at any data bump (D-037). A
+  released shorthand's cover is not known, so setting it beside one of its longhands is ordered by
+  the ladder's rank and not by which longhands it resets.
+- **Elaborated in:** [08-conditions-and-cascade](./08-conditions-and-cascade.md#value-normalization),
+  [10-compiler-architecture](./10-compiler-architecture.md),
+  [11-integrations](./11-integrations.md#configuration).
+
 ## Index by document
 
 | Document                                                      | Decisions                                                                                                                                                                                                               |
@@ -2923,10 +2962,10 @@ Decisions adopted while building M0 and M1.
 | the brand notes                                               | D-001                                                                                                                                                                                                                   |
 | [06-authoring-api](./06-authoring-api.md)                     | D-003, D-004, D-006, D-019, D-020, D-035, D-038, D-041, D-043, D-047, D-057, D-058, D-060, D-061, D-074, D-075, D-076, D-088, D-091, D-094, D-096, D-098, D-101, D-112, D-115, D-117, D-120, D-121, D-122, D-135, D-136 |
 | [07-tokens-themes-presets](./07-tokens-themes-presets.md)     | D-005, D-007, D-008, D-009, D-010, D-035, D-047, D-057, D-058, D-059, D-086, D-099, D-115, D-117, D-132, D-134                                                                                                          |
-| [08-conditions-and-cascade](./08-conditions-and-cascade.md)   | D-011, D-012, D-013, D-014, D-015, D-016, D-036, D-038, D-042, D-061, D-062, D-089, D-090, D-092, D-096, D-098, D-099, D-101, D-104, D-105, D-112, D-114, D-117, D-119, D-131, D-133, D-136                             |
+| [08-conditions-and-cascade](./08-conditions-and-cascade.md)   | D-011, D-012, D-013, D-014, D-015, D-016, D-036, D-038, D-042, D-061, D-062, D-089, D-090, D-092, D-096, D-098, D-099, D-101, D-104, D-105, D-112, D-114, D-117, D-119, D-131, D-133, D-136, D-137                      |
 | [09-dynamic-styles](./09-dynamic-styles.md)                   | D-017, D-018, D-037, D-043, D-083, D-084, D-095                                                                                                                                                                         |
-| [10-compiler-architecture](./10-compiler-architecture.md)     | D-006, D-021, D-022, D-023, D-024, D-025, D-037, D-039, D-041, D-044, D-045, D-084, D-085, D-113, D-116, D-118, D-123, D-131, D-132                                                                                     |
-| [11-integrations](./11-integrations.md)                       | D-027, D-028, D-029, D-050, D-052, D-053, D-054, D-055, D-065, D-067, D-068, D-069, D-070, D-071, D-072, D-073, D-099, D-100, D-102, D-113, D-130, D-135                                                                |
+| [10-compiler-architecture](./10-compiler-architecture.md)     | D-006, D-021, D-022, D-023, D-024, D-025, D-037, D-039, D-041, D-044, D-045, D-084, D-085, D-113, D-116, D-118, D-123, D-131, D-132, D-137                                                                              |
+| [11-integrations](./11-integrations.md)                       | D-027, D-028, D-029, D-050, D-052, D-053, D-054, D-055, D-065, D-067, D-068, D-069, D-070, D-071, D-072, D-073, D-099, D-100, D-102, D-113, D-130, D-135, D-137                                                         |
 | [12-tooling-and-dx](./12-tooling-and-dx.md)                   | D-003, D-030, D-031, D-063, D-064, D-066, D-077, D-078, D-079, D-080, D-081, D-082, D-093, D-096, D-097, D-103, D-106, D-107, D-108, D-109, D-110, D-111, D-116, D-120, D-124, D-125, D-126, D-127, D-128, D-129        |
 | [13-output-and-performance](./13-output-and-performance.md)   | D-020, D-026, D-027, D-036, D-037, D-039, D-044, D-048, D-083, D-087, D-114, D-123, D-134                                                                                                                               |
 | [14-benchmark-methodology](./14-benchmark-methodology.md)     | D-032                                                                                                                                                                                                                   |

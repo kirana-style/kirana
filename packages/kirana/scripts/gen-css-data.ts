@@ -1,10 +1,13 @@
 /**
- * Generates `crates/kirana_css_data/src/generated.rs` and `npm/core/src/families.generated.ts` from
- * MDN's `mdn-data` (CC0-1.0, https://github.com/mdn/data). Run with `bun run gen:css-data`;
- * CI regenerates it and fails when the committed file differs.
+ * Generates `crates/kirana_css_data/src/generated.rs`, `npm/core/src/families.generated.ts` and
+ * `npm/core/src/released.generated.ts` from MDN's `mdn-data` (CC0-1.0, https://github.com/mdn/data),
+ * with the properties a browser has released before that data names them (D-137): their grammar
+ * from the specifications as `@webref/css` extracts them (MIT, https://github.com/w3c/webref), and
+ * that they are released from `@mdn/browser-compat-data` (CC0-1.0). Run with
+ * `bun run gen:css-data`; CI regenerates it and fails when a committed file differs.
  *
- * The engine owns no hand-written property list: a property Kirana does not
- * know is a property MDN does not know, which keeps `unknown-property` honest.
+ * The engine owns no hand-written property list: a property Kirana does not know is one that
+ * neither MDN's data names nor a browser has released, which keeps `unknown-property` honest.
  */
 import { readFileSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
@@ -21,6 +24,105 @@ const read = (name: string) =>
 const properties = read("properties.json")
 const syntaxes = read("syntaxes.json")
 const selectors = read("selectors.json")
+
+type Compat = {
+  status: { standard_track: boolean; deprecated: boolean }
+  support: Record<string, Support | Support[] | undefined>
+}
+type Support = {
+  version_added: string | boolean | null
+  version_removed?: string | boolean
+  flags?: unknown[]
+  prefix?: string
+  alternative_name?: string
+  partial_implementation?: boolean
+}
+const compat = require("@mdn/browser-compat-data") as {
+  __meta: { version: string }
+  browsers: Record<string, { releases: Record<string, { status: string }> }>
+  css: { properties: Record<string, { __compat?: Compat }> }
+}
+const webref = JSON.parse(
+  readFileSync(require.resolve("@webref/css/css.json"), "utf8")
+) as Record<
+  "properties" | "types",
+  { name: string; syntax?: string; longhands?: string[] }[]
+>
+const webrefVersion = (
+  JSON.parse(
+    readFileSync(
+      path.join(
+        path.dirname(require.resolve("@webref/css/css.json")),
+        "package.json"
+      ),
+      "utf8"
+    )
+  ) as { version: string }
+).version
+
+/**
+ * Whether a stable version of Chrome, Firefox or Safari has the property under its own name, for
+ * everyone: not behind a flag or a prefix, not in part, and not removed since. A version that is
+ * still a beta or only planned is not a release.
+ */
+const ENGINES = ["chrome", "firefox", "safari"]
+function isReleased({ status, support }: Compat): boolean {
+  if (!status.standard_track || status.deprecated) return false
+  return ENGINES.some((browser) => {
+    // The first statement is the current one; the others are what the browser had before.
+    const now = [support[browser]].flat()[0]
+    if (!now || typeof now.version_added !== "string") return false
+    const release = compat.browsers[browser]!.releases[now.version_added]
+    return (
+      ["current", "retired", "esr"].includes(release?.status ?? "") &&
+      !now.flags &&
+      !now.prefix &&
+      !now.alternative_name &&
+      !now.version_removed &&
+      !now.partial_implementation
+    )
+  })
+}
+
+/**
+ * The properties a browser has released that `mdn-data` does not name yet (D-137), sorted. One needs
+ * a grammar in a specification as well, which is what tells a property from the other things the
+ * browser data files under `css.properties` (its `custom-property` is `--*`).
+ */
+const specified = new Map(
+  webref.properties.map((property) => [property.name, property])
+)
+const released = Object.entries(compat.css.properties)
+  .filter(
+    ([name, entry]) =>
+      !properties[name] &&
+      specified.get(name)?.syntax &&
+      entry.__compat &&
+      isReleased(entry.__compat)
+  )
+  .map(([name]) => name)
+  .sort()
+// A released property joins MDN's with its specification's grammar and longhands, and brings the
+// named syntaxes its grammar reads that MDN's data lacks. MDN's own entry of a name always stands.
+const specifiedTypes = new Map(webref.types.map((type) => [type.name, type]))
+function adopt(syntax: string) {
+  for (const match of syntax.matchAll(/<([a-z-]+)(?:\s*\[[^\]]*\])?>/g)) {
+    const name = match[1]!
+    const type = specifiedTypes.get(name)
+    if (syntaxes[name] || !type?.syntax) continue
+    syntaxes[name] = { syntax: type.syntax }
+    adopt(type.syntax)
+  }
+}
+for (const name of released) {
+  const { syntax, longhands } = specified.get(name)!
+  properties[name] = {
+    syntax,
+    status: "standard",
+    ...(longhands?.length ? { computed: longhands } : {}),
+  }
+  adopt(syntax!)
+}
 
 const names = Object.keys(properties).sort()
 
@@ -76,9 +178,14 @@ const familyBlock = [
   ...families4.flatMap((family) => members(family, 4)),
   ...families2.flatMap((family) => members(family, 2)),
 ]
+// The released properties come last, so a property MDN names keeps its code, and with it every
+// class name, when one is released.
 const ordered = [
   ...familyBlock,
-  ...names.filter((name) => !familyBlock.includes(name)),
+  ...names.filter(
+    (name) => !familyBlock.includes(name) && !released.includes(name)
+  ),
+  ...released,
 ]
 
 /** Whether a property's grammar accepts a bare `<number>` or `<integer>`. */
@@ -231,12 +338,20 @@ const list = (items: string[]) =>
 const out = `// @generated by scripts/gen-css-data.ts from mdn-data ${
   JSON.parse(readFileSync(path.join(dataDir, "..", "package.json"), "utf8"))
     .version
-} (CC0-1.0). Do not edit.
+} (CC0-1.0), @webref/css ${webrefVersion} (MIT) and @mdn/browser-compat-data ${compat.__meta.version} (CC0-1.0). Do not edit.
 
-/// Every CSS property MDN documents. The index is the property code in class names: the box
-/// shorthand families first (see [\`FAMILY_4_END\`]), then every other property, sorted.
+/// Every CSS property MDN documents, then those a browser has released that it does not yet
+/// ([\`RELEASED\`]). The index is the property code in class names: the box shorthand families first
+/// (see [\`FAMILY_4_END\`]), then every other property MDN documents, sorted, then the released ones,
+/// sorted.
 pub static PROPERTIES: &[&str] = &[
 ${list(ordered)}
+];
+
+/// The properties a browser has released that MDN's data does not name yet (D-137), sorted: their
+/// grammar is their specification's.
+pub static RELEASED: &[&str] = &[
+${list(released)}
 ];
 
 /// Every property with its index in [\`PROPERTIES\`], sorted by name.
@@ -319,6 +434,38 @@ export const FOUR = ${families4.length * 5}
 export const TWO = ${families4.length * 5 + families2.length * 3}
 `
 )
+/** `row-rule-color` → `rowRuleColor`. */
+const camel = (name: string) =>
+  name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())
+const keywordsByName = new Map(keywords)
+writeFileSync(
+  path.join(import.meta.dirname, "../npm/core/src/released.generated.ts"),
+  `// @generated by scripts/gen-css-data.ts. Do not edit.
+/**
+ * The properties a browser has released that the CSS types do not name yet (D-137), each with the
+ * keywords its grammar names. A style object and a keyframe take them as they take any property.
+ */
+export interface ReleasedProperties {
+${released
+  .map((name) => {
+    const words = keywordsByName.get(name)!.map((word) => JSON.stringify(word))
+    const number = numeric.includes(name) ? ["number"] : []
+    // `string & {}` keeps the keywords offered beside any other string; alone it is a string.
+    const values = [
+      ...words,
+      words.length ? "(string & {})" : "string",
+      ...number,
+    ]
+    // As the formatter lays a union out: on its line while it fits in 80 columns.
+    const line = `  ${camel(name)}: ${values.join(" | ")}`
+    return line.length <= 80
+      ? line
+      : `  ${camel(name)}:\n${values.map((value) => `    | ${value}`).join("\n")}`
+  })
+  .join("\n")}
+}
+`
+)
 console.log(
-  `${names.length} properties, ${numeric.length} numeric, ${shorthands.length} shorthands, ${pseudoClasses.length} pseudo-classes, ${pseudoElements.length} pseudo-elements`
+  `${released.length} released before MDN names them, ${names.length} properties, ${numeric.length} numeric, ${shorthands.length} shorthands, ${pseudoClasses.length} pseudo-classes, ${pseudoElements.length} pseudo-elements`
 )

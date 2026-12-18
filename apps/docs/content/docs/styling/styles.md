@@ -28,7 +28,10 @@ Properties are camelCase: `backgroundColor`, `paddingInlineStart`, `gridTemplate
 Anything CSS knows about is allowed; anything else is an error
 (`unknown-property`), so a typo fails the build instead of disappearing.
 
-A property too new for Kirana's list goes in
+Kirana's list is MDN's, and after it every property a browser has already released
+that MDN's data does not name yet, with the grammar of its specification: the gap
+decorations (`rowRule`, `ruleColor` and their kin) are known this way. A property
+newer than that, one a browser has only behind a flag or in a beta, goes in
 [`extraProperties`](/docs/reference/config#extraproperties).
 
 Custom properties are written as they are in CSS, in quotes:
@@ -90,7 +93,7 @@ string, so a misspelt keyword is the compiler's to catch, not the editor's.
 | Mistake                                                | Example                                | What happens                                                                                     |
 | ------------------------------------------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | A property that does not exist                         | `colr: "red"`                          | `unknown-property`, with the nearest property in its help                                        |
-| A property newer than Kirana's data                    | `rowRuleColor: "red"`                  | `unknown-property`, with [`extraProperties`](/docs/reference/config#extraproperties) in its help |
+| A property newer than Kirana's data                    | `wrapBefore: "avoid"`                  | `unknown-property`, with [`extraProperties`](/docs/reference/config#extraproperties) in its help |
 | A condition that does not exist                        | `":hovr"`, `"md"`                      | `unknown-condition`, with the nearest one in its help                                            |
 | A length without its unit                              | `width: 5`                             | `unitless-length`, with a unit in its help                                                       |
 | A value the property never takes                       | `display: "center"`, `padding: "-4px"` | `invalid-value`                                                                                  |

@@ -1,0 +1,34 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.atoms {
+  .kJ_iExv {
+    gap: 1rem;
+  }
+  .k5P_fqMV {
+    display: grid;
+  }
+  .kaS_KEPB {
+    column-rule-inset: 0.5rem;
+  }
+  .kb2_d4Qi {
+    fit-tolerance: 20%;
+  }
+  .kb3_uTAB {
+    row-rule: 1px solid currentColor;
+  }
+  .kb4_UjZ8 {
+    row-rule-break: nrmal;
+  }
+  .kb5_D9ur {
+    row-rule-color: red;
+  }
+  .kbj_T8ed {
+    rule-break: intersection;
+  }
+  .kbu_M6kX {
+    view-transition-group: nearest;
+  }
+  .kb5-KFHz_LB88:where(:hover) {
+    row-rule-color: blue;
+  }
+}

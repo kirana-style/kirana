@@ -1,7 +1,9 @@
 //! CSS knowledge the engine needs without parsing values (tier 1).
 //!
 //! The lists in [`generated`] come from MDN's `mdn-data` (CC0-1.0) through
-//! `scripts/gen-css-data.ts`; the rankings below are Kirana's own
+//! `scripts/gen-css-data.ts`, with the properties a browser has released before that data names them
+//! (D-137: their grammar from `@webref/css`, MIT, and that they are released from
+//! `@mdn/browser-compat-data`, CC0-1.0); the rankings below are Kirana's own
 //! ([08-conditions-and-cascade](../../../../spec/08-conditions-and-cascade.md#the-precedence-ladder)).
 
 // Written by scripts/gen-css-data.ts; CI regenerates it and diffs, so rustfmt must leave it as written.
@@ -19,7 +21,7 @@ use rustc_hash::{FxHashMap, FxHashSet};
 
 use generated::{
     COLOUR_KEYWORDS, FAMILY_2_END, FAMILY_4_END, KEYWORDS, NUMERIC, OBSOLETE, PROPERTIES, PROPERTY_INDEX,
-    PSEUDO_CLASSES, PSEUDO_ELEMENTS, SHORTHANDS,
+    PSEUDO_CLASSES, PSEUDO_ELEMENTS, RELEASED, SHORTHANDS,
 };
 
 /// Every shorthand property in the data, sorted.
@@ -30,6 +32,12 @@ pub fn shorthands() -> &'static [&'static str] {
 /// Every known property, in the order of the table: a property's position is its code (D-037).
 pub fn properties() -> &'static [&'static str] {
     PROPERTIES
+}
+
+/// The properties a browser has released that MDN's data does not name yet (D-137), sorted. They end
+/// the table, so a property MDN names keeps its code when one is released.
+pub fn released_properties() -> &'static [&'static str] {
+    RELEASED
 }
 
 /// The position of a property in [`PROPERTIES`]: its code in class names (D-037). Every class name
@@ -103,9 +111,10 @@ pub fn sets(kebab: &str) -> Sets {
     Sets::Longhands(listed)
 }
 
-/// Whether the property is known: documented by MDN, vendor-prefixed (`-webkit-box-orient` is still
-/// required for `-webkit-line-clamp` and is not in `mdn-data`), or one the project's configuration
-/// lists in `extraProperties` ([`with_extra_properties`], D-135).
+/// Whether the property is known: documented by MDN or released by a browser ([`released_properties`]),
+/// vendor-prefixed (`-webkit-box-orient` is still required for `-webkit-line-clamp` and is not in
+/// `mdn-data`), or one the project's configuration lists in `extraProperties`
+/// ([`with_extra_properties`], D-135).
 pub fn is_known_property(kebab: &str) -> bool {
     property_index(kebab).is_some() || is_vendor_property(kebab) || is_extra_property(kebab)
 }

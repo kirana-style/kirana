@@ -286,8 +286,9 @@ extraProperties: ["white-space-trim", "wrap-inside"] // default: []
 ```
 
 CSS properties Kirana's property data does not know yet, in kebab case: one a
-browser ships before the data names it, one behind a flag, or one a polyfill
-reads. Without the list, `css({ whiteSpaceTrim: "discard-inner" })` is
+browser has only behind a flag or in a beta, one a specification has and no
+browser yet, or one a polyfill reads. A property a browser has released is known
+without the list, even before MDN's data names it. Without the list, `css({ whiteSpaceTrim: "discard-inner" })` is
 `unknown-property`, an error, and its help names this setting when no property
 Kirana knows is near the name. With it:
 

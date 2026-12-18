@@ -65,7 +65,7 @@ fn an_unknown_property_names_the_setting_that_lists_it() {
     let root = temp_root();
     let config = serde_json::json!({ "root": root.to_string_lossy() }).to_string();
     let project = Project::new(&config, Arc::new(OsFs)).unwrap();
-    let source = "import { css } from \"@kirana-style/core\"\nexport const a = css({ rowRuleColor: \"red\", colr: \"red\", \"row rule\": \"red\" })\n";
+    let source = "import { css } from \"@kirana-style/core\"\nexport const a = css({ wrapBefore: \"red\", colr: \"red\", \"wrap before\": \"red\" })\n";
     let result = project.transform(&root.join("help.tsx"), source);
     let helps: Vec<(&str, &[String])> = result
         .diagnostics
@@ -73,15 +73,15 @@ fn an_unknown_property_names_the_setting_that_lists_it() {
         .filter(|diagnostic| diagnostic.code == Code::UnknownProperty)
         .map(|diagnostic| (diagnostic.message.as_str(), diagnostic.help.as_slice()))
         .collect();
-    let listing = "if `row-rule-color` is a CSS property newer than Kirana's data, list it in the configuration: \
-                   `extraProperties: [\"row-rule-color\"]`"
+    let listing = "if `wrap-before` is a CSS property newer than Kirana's data, list it in the configuration: \
+                   `extraProperties: [\"wrap-before\"]`"
         .to_owned();
     assert_eq!(
         helps,
         [
-            ("rowRuleColor is not a CSS property", &[listing][..]),
+            ("wrapBefore is not a CSS property", &[listing][..]),
             ("colr is not a CSS property", &["did you mean `color`?".to_owned()][..]),
-            ("row rule is not a CSS property", &[][..]),
+            ("wrap before is not a CSS property", &[][..]),
         ]
     );
 }

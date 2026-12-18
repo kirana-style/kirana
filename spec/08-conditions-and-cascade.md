@@ -112,7 +112,7 @@ as **one shorthand atom** where that is exact (D-045):
 Rules:
 
 1. The shorthand/longhand tables come from the engine's property data (generated from MDN's CC0
-   `mdn-data`; the licensing notes).
+   `mdn-data`, with the properties a browser has released before it, D-137; the licensing notes).
 2. Value splitting uses Lightning CSS's typed property parsers. A longhand is not parsed: once the
    grammar has checked it, its text stands as written.
 3. **Box families.** The 31 shorthands whose single component sets every longhand to itself (`padding`,
@@ -171,7 +171,8 @@ one are `unknown-condition`; a token's or a theme's value and a keyframe's selec
 `select` target `unsupported-contextual-target`; and a `counterStyle()` descriptor
 `invalid-counter-style`.
 
-**KRN-CAS-010** — A value MUST also fit its property's grammar as `mdn-data` writes it
+**KRN-CAS-010** — A value MUST also fit its property's grammar as `mdn-data` writes it, or as its
+specification does for a property a browser has released before `mdn-data` names it (D-137)
 (`kirana_css_data::grammar`), or it is `invalid-value`, naming the syntax it does not fit. The check never
 rejects valid CSS, including CSS newer than the data (P11):
 
