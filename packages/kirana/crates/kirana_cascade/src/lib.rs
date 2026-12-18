@@ -95,17 +95,22 @@ pub fn longhands_of(name: &str) -> Result<Vec<Property>, DeclarationError> {
     Ok(out)
 }
 
-/// [`longhands_of`] for the checks every handle runs, which ask it for each shorthand they meet: a
-/// shorthand's longhands come from a table built once, any other name goes through [`longhands_of`].
-pub fn known_longhands(name: &str) -> Option<Cow<'static, [Property]>> {
+/// Every shorthand's longhands, worked out once. The tables below both read it, so a shorthand is
+/// split once however many of them ask.
+fn longhand_table() -> &'static kirana_shared::FxHashMap<&'static str, Vec<Property>> {
     static TABLE: OnceLock<kirana_shared::FxHashMap<&'static str, Vec<Property>>> = OnceLock::new();
-    let table = TABLE.get_or_init(|| {
+    TABLE.get_or_init(|| {
         kirana_css_data::shorthands()
             .iter()
             .filter_map(|name| longhands_of(name).ok().map(|longhands| (*name, longhands)))
             .collect()
-    });
-    match table.get(name) {
+    })
+}
+
+/// [`longhands_of`] for the checks every handle runs, which ask it for each shorthand they meet: a
+/// shorthand's longhands come from [`longhand_table`], any other name goes through [`longhands_of`].
+pub fn known_longhands(name: &str) -> Option<Cow<'static, [Property]>> {
+    match longhand_table().get(name) {
         Some(longhands) => Some(Cow::Borrowed(longhands.as_slice())),
         None => longhands_of(name).ok().map(Cow::Owned),
     }
@@ -616,13 +621,14 @@ pub struct MixedAxes {
 fn shorthand_table() -> &'static [(Property, Vec<Property>)] {
     static TABLE: OnceLock<Vec<(Property, Vec<Property>)>> = OnceLock::new();
     TABLE.get_or_init(|| {
+        let longhands = longhand_table();
         kirana_css_data::shorthands()
             .iter()
             .filter_map(|name| {
-                longhands_of(name)
-                    .ok()
+                longhands
+                    .get(name)
                     .filter(|longhands| longhands.len() > 1)
-                    .map(|longhands| (Property::shorthand(*name), longhands))
+                    .map(|longhands| (Property::shorthand(*name), longhands.clone()))
             })
             .collect()
     })

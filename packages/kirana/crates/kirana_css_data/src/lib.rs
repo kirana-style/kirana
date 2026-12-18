@@ -407,17 +407,21 @@ pub fn flow_group(kebab: &str) -> (String, bool) {
     (group.into_owned(), logical)
 }
 
-/// [`flow_group`] without a copy: a known property's group comes from a table built once (the
-/// stylesheet writer asks it for every longhand of every atom), a custom property is its own group,
-/// and only an unknown name is worked out each time.
+/// [`flow_group`] without a copy: a known property's group is worked out the first time it is asked
+/// and kept beside its name (the stylesheet writer asks it for every longhand of every atom, and a
+/// project names a small part of the properties there are), a custom property is its own group, and
+/// only an unknown name is worked out each time.
 pub fn flow_key(kebab: &str) -> (Cow<'_, str>, bool) {
-    static GROUPS: OnceLock<FxHashMap<&'static str, (String, bool)>> = OnceLock::new();
+    static GROUPS: OnceLock<FxHashMap<&'static str, OnceLock<(String, bool)>>> = OnceLock::new();
     if kebab.starts_with("--") {
         return (Cow::Borrowed(kebab), false);
     }
-    let groups = GROUPS.get_or_init(|| PROPERTIES.iter().map(|name| (*name, group_of(name))).collect());
+    let groups = GROUPS.get_or_init(|| PROPERTIES.iter().map(|name| (*name, OnceLock::new())).collect());
     match groups.get(kebab) {
-        Some((group, logical)) => (Cow::Borrowed(group.as_str()), *logical),
+        Some(known) => {
+            let (group, logical) = known.get_or_init(|| group_of(kebab));
+            (Cow::Borrowed(group.as_str()), *logical)
+        }
         None => {
             let (group, logical) = group_of(kebab);
             (Cow::Owned(group), logical)
