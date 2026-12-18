@@ -626,12 +626,16 @@ fn validate_extra_properties(names: &[String], problems: &mut Vec<Diagnostic>) {
             invalid(format!("{at}: {name:?} is a custom property, which needs no listing"))
         } else if ["-webkit-", "-moz-", "-ms-"].iter().any(|prefix| name.starts_with(prefix)) {
             invalid(format!("{at}: {name:?} is vendor-prefixed, which Kirana knows without a list"))
-        } else if !is_kebab_name(name) {
+        } else if !kirana_css_data::is_property_name(name) {
             let problem = invalid(format!(
                 "{at} must be a property name in kebab case, such as \"white-space-trim\", got {name:?}"
             ));
             let kebab = kirana_shared::kebab_case(name);
-            if is_kebab_name(&kebab) { problem.with_help(format!("write it {kebab:?}")) } else { problem }
+            if kirana_css_data::is_property_name(&kebab) {
+                problem.with_help(format!("write it {kebab:?}"))
+            } else {
+                problem
+            }
         } else if kirana_css_data::property_index(name).is_some() {
             invalid(format!("{at}: Kirana already knows {name:?}; take it off the list"))
         } else if names[..index].contains(name) {
@@ -641,15 +645,6 @@ fn validate_extra_properties(names: &[String], problems: &mut Vec<Diagnostic>) {
         };
         problems.push(problem);
     }
-}
-
-/// A property name as CSS writes one: lowercase words of letters and digits joined by single dashes,
-/// starting with a letter.
-fn is_kebab_name(name: &str) -> bool {
-    name.starts_with(|first: char| first.is_ascii_lowercase())
-        && name
-            .split('-')
-            .all(|word| !word.is_empty() && word.bytes().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit()))
 }
 
 /// `/a/b/../c/./d` → `/a/c/d`, without touching the file system.

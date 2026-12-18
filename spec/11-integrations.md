@@ -116,7 +116,8 @@ in kebab case (D-135). A listed property MUST be known wherever a property name 
 its value is checked structurally but not against a grammar, and its class names hash its name, as a
 vendor-prefixed property's do. A name that is not a kebab-case property name, a custom or
 vendor-prefixed property, a duplicate, or a property the table knows MUST be `invalid-config`, so the
-list shrinks as the data catches up. The public types take a listed property through the
+list shrinks as the data catches up. An `unknown-property` on a name near no known property names
+the setting in its help (KRN-CMP-014). The public types take a listed property through the
 `ExtraProperties` interface, which the project augments with its values.
 
 Invalid configuration is the `invalid-config` diagnostic with the offending key path.

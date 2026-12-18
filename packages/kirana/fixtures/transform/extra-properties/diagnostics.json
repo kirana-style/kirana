@@ -21,7 +21,9 @@
       "end": 849
     },
     "message": "wrapBefore is not a CSS property",
-    "help": []
+    "help": [
+      "if `wrap-before` is a CSS property newer than Kirana's data, list it in the configuration: `extraProperties: [\"wrap-before\"]`"
+    ]
   },
   {
     "code": "KRN1201",

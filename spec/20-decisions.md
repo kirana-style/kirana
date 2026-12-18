@@ -2851,7 +2851,10 @@ Decisions adopted while building M0 and M1.
   project compiled in the same process does not know the property, and an expansion or write plan of a
   listed property is never kept past the compile. `@kirana-style/core` exports an empty
   `ExtraProperties` interface the project augments with each listed property's values, which style
-  objects and keyframes then take and check.
+  objects and keyframes then take and check. Amended 2026-12-18: an `unknown-property` whose name is
+  near no known property, and is a name the list may hold, says in its help that a property newer than
+  the data is listed in `extraProperties`, so the setting is found from the error; a misspelling keeps
+  its `did you mean`.
 - **Rationale:** `unknown-property` is an error and cannot be re-levelled, and the table only moves
   with a Kirana release that bumps the pinned `mdn-data`, which itself lags what browsers ship. The
   only ways round it were a custom property (which a browser does not read as the real one) or a

@@ -1005,8 +1005,19 @@ impl<'a> Evaluator<'_, 'a, '_> {
     pub(crate) fn report_declaration(&self, error: DeclarationError, span: (u32, u32)) {
         match error {
             DeclarationError::UnknownProperty { name } => {
-                let help =
-                    kirana_css_data::nearest_property(&name).map(|nearest| kirana_shared::did_you_mean(&nearest));
+                // A name near no known property may be one newer than the data, which the configuration
+                // lists (D-135).
+                let help = kirana_css_data::nearest_property(&name)
+                    .map(|nearest| kirana_shared::did_you_mean(&nearest))
+                    .or_else(|| {
+                        let kebab = kirana_shared::kebab_case(&name);
+                        kirana_css_data::is_property_name(&kebab).then(|| {
+                            format!(
+                                "if `{kebab}` is a CSS property newer than Kirana's data, list it in the \
+                                 configuration: `extraProperties: [{kebab:?}]`"
+                            )
+                        })
+                    });
                 self.report(Code::UnknownProperty, span, format!("{name} is not a CSS property"), help.as_deref());
             }
             DeclarationError::InvalidValue { property, reason, nearest } => {

@@ -56,3 +56,32 @@ fn a_listed_property_is_known_in_its_project_alone() {
     assert!(!plain.with_extra_properties(|| kirana_css_data::is_known_property("wrap-inside")));
     fs::remove_dir_all(root).unwrap();
 }
+
+/// A name near no known property may be a property newer than the data: its help names the setting,
+/// with the name as the list takes it. A misspelling keeps its suggestion, and a key that is no
+/// property name gets no help.
+#[test]
+fn an_unknown_property_names_the_setting_that_lists_it() {
+    let root = temp_root();
+    let config = serde_json::json!({ "root": root.to_string_lossy() }).to_string();
+    let project = Project::new(&config, Arc::new(OsFs)).unwrap();
+    let source = "import { css } from \"@kirana-style/core\"\nexport const a = css({ rowRuleColor: \"red\", colr: \"red\", \"row rule\": \"red\" })\n";
+    let result = project.transform(&root.join("help.tsx"), source);
+    let helps: Vec<(&str, &[String])> = result
+        .diagnostics
+        .iter()
+        .filter(|diagnostic| diagnostic.code == Code::UnknownProperty)
+        .map(|diagnostic| (diagnostic.message.as_str(), diagnostic.help.as_slice()))
+        .collect();
+    let listing = "if `row-rule-color` is a CSS property newer than Kirana's data, list it in the configuration: \
+                   `extraProperties: [\"row-rule-color\"]`"
+        .to_owned();
+    assert_eq!(
+        helps,
+        [
+            ("rowRuleColor is not a CSS property", &[listing][..]),
+            ("colr is not a CSS property", &["did you mean `color`?".to_owned()][..]),
+            ("row rule is not a CSS property", &[][..]),
+        ]
+    );
+}
