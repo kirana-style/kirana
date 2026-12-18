@@ -127,7 +127,7 @@ jobs:
 
       # The property tables are generated from mdn-data; the committed file must match.
       - name: Generated CSS data is current
-        run: bun run gen:css-data && git diff --exit-code crates/kirana_css_data/src/generated.rs
+        run: bun run gen:css-data && git diff --exit-code crates/kirana_css_data/src/generated.rs npm/core/src/families.generated.ts npm/core/src/released.generated.ts
 
       # @kirana-style/preset-scales is generated from the pinned tailwindcss theme; the committed file must match.
       - name: Generated preset scales are current

@@ -951,7 +951,10 @@ Properties are camelCase: `backgroundColor`, `paddingInlineStart`, `gridTemplate
 Anything CSS knows about is allowed; anything else is an error
 (`unknown-property`), so a typo fails the build instead of disappearing.
 
-A property too new for Kirana's list goes in
+Kirana's list is MDN's, and after it every property a browser has already released
+that MDN's data does not name yet, with the grammar of its specification: the gap
+decorations (`rowRule`, `ruleColor` and their kin) are known this way. A property
+newer than that, one a browser has only behind a flag or in a beta, goes in
 [`extraProperties`](/docs/reference/config#extraproperties).
 
 Custom properties are written as they are in CSS, in quotes:
@@ -1013,7 +1016,7 @@ string, so a misspelt keyword is the compiler's to catch, not the editor's.
 | Mistake                                                | Example                                | What happens                                                                                     |
 | ------------------------------------------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | A property that does not exist                         | `colr: "red"`                          | `unknown-property`, with the nearest property in its help                                        |
-| A property newer than Kirana's data                    | `rowRuleColor: "red"`                  | `unknown-property`, with [`extraProperties`](/docs/reference/config#extraproperties) in its help |
+| A property newer than Kirana's data                    | `wrapBefore: "avoid"`                  | `unknown-property`, with [`extraProperties`](/docs/reference/config#extraproperties) in its help |
 | A condition that does not exist                        | `":hovr"`, `"md"`                      | `unknown-condition`, with the nearest one in its help                                            |
 | A length without its unit                              | `width: 5`                             | `unitless-length`, with a unit in its help                                                       |
 | A value the property never takes                       | `display: "center"`, `padding: "-4px"` | `invalid-value`                                                                                  |
@@ -11023,8 +11026,9 @@ extraProperties: ["white-space-trim", "wrap-inside"] // default: []
 ```
 
 CSS properties Kirana's property data does not know yet, in kebab case: one a
-browser ships before the data names it, one behind a flag, or one a polyfill
-reads. Without the list, `css({ whiteSpaceTrim: "discard-inner" })` is
+browser has only behind a flag or in a beta, one a specification has and no
+browser yet, or one a polyfill reads. A property a browser has released is known
+without the list, even before MDN's data names it. Without the list, `css({ whiteSpaceTrim: "discard-inner" })` is
 `unknown-property`, an error, and its help names this setting when no property
 Kirana knows is near the name. With it:
 

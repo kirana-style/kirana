@@ -46,24 +46,24 @@ never on a sibling in its own tier unless that exception is documented in its ma
 this is the same discipline Panda v2 and the StyleX SWC port document, and it keeps the WASM build free
 of host-only dependencies.
 
-| Tier | Crate                | Responsibility                                                                                                             |
-| ---- | -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| 0    | `kirana_shared`      | Hashing (XXH3-64), base-62 text, case conversion, the filesystem trait with OS and in-memory implementations.              |
-| 0    | `kirana_diagnostics` | Diagnostic type, catalogue, rendering (human through Oxc's graphical report, JSON, GitHub), severity overrides.            |
-| 1    | `kirana_css_data`    | Property index, shorthand and numeric tables, logical/physical pairs, pseudo-class tables — generated from `mdn-data`.     |
-| 1    | `kirana_config`      | Resolved configuration schema (serde) and validation.                                                                      |
-| 1    | `kirana_ir`          | Style IR: conditions and their normal form, the ladder, handles and merge, names, token/theme/keyframes definitions.       |
-| 2    | `kirana_frontend`    | The prefilter; Oxc parsing and semantic analysis; SFC masking adapters later.                                              |
-| 2    | `kirana_utility`     | The utility lowering: a utility string to symbolic declarations, shared by the evaluator and the Tailwind codemod (D-058). |
-| 2    | `kirana_evaluator`   | Restricted evaluator, pure-function descriptors, the authoring API's semantics.                                            |
-| 2    | `kirana_cascade`     | Longhand expansion, value validation and normalization, per-handle property checks (08).                                   |
-| 2    | `kirana_emit`        | Layer plan and the CSS writer; Lightning CSS lowering.                                                                     |
-| 2    | `kirana_transform`   | Rewrite planning and printing with source maps; relation placement checks.                                                 |
-| 3    | `kirana_project`     | Façade: project state, cross-file resolution with provenance, atom registry, project-wide checks, trace, parallel build.   |
-| 4    | `kirana_napi`        | Node-API binding (NAPI-RS).                                                                                                |
-| 4    | `kirana_migrate`     | The codemods: `migrate stylex`, `tailwind`, `styled-components` and `css-modules` (KRN-API-013).                           |
-| 4    | `kirana_lsp`         | The language server over stdio, on the same project session as the build (KRN-DX-001).                                     |
-| 4    | `kirana_cli`         | The `kirana-style` commands that need no Node.js; a library the binding also exposes as `runCli`.                          |
+| Tier | Crate                | Responsibility                                                                                                                                                                       |
+| ---- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0    | `kirana_shared`      | Hashing (XXH3-64), base-62 text, case conversion, the filesystem trait with OS and in-memory implementations.                                                                        |
+| 0    | `kirana_diagnostics` | Diagnostic type, catalogue, rendering (human through Oxc's graphical report, JSON, GitHub), severity overrides.                                                                      |
+| 1    | `kirana_css_data`    | Property index, shorthand and numeric tables, logical/physical pairs, pseudo-class tables — generated from `mdn-data`, with the properties a browser has released before it (D-137). |
+| 1    | `kirana_config`      | Resolved configuration schema (serde) and validation.                                                                                                                                |
+| 1    | `kirana_ir`          | Style IR: conditions and their normal form, the ladder, handles and merge, names, token/theme/keyframes definitions.                                                                 |
+| 2    | `kirana_frontend`    | The prefilter; Oxc parsing and semantic analysis; SFC masking adapters later.                                                                                                        |
+| 2    | `kirana_utility`     | The utility lowering: a utility string to symbolic declarations, shared by the evaluator and the Tailwind codemod (D-058).                                                           |
+| 2    | `kirana_evaluator`   | Restricted evaluator, pure-function descriptors, the authoring API's semantics.                                                                                                      |
+| 2    | `kirana_cascade`     | Longhand expansion, value validation and normalization, per-handle property checks (08).                                                                                             |
+| 2    | `kirana_emit`        | Layer plan and the CSS writer; Lightning CSS lowering.                                                                                                                               |
+| 2    | `kirana_transform`   | Rewrite planning and printing with source maps; relation placement checks.                                                                                                           |
+| 3    | `kirana_project`     | Façade: project state, cross-file resolution with provenance, atom registry, project-wide checks, trace, parallel build.                                                             |
+| 4    | `kirana_napi`        | Node-API binding (NAPI-RS).                                                                                                                                                          |
+| 4    | `kirana_migrate`     | The codemods: `migrate stylex`, `tailwind`, `styled-components` and `css-modules` (KRN-API-013).                                                                                     |
+| 4    | `kirana_lsp`         | The language server over stdio, on the same project session as the build (KRN-DX-001).                                                                                               |
+| 4    | `kirana_cli`         | The `kirana-style` commands that need no Node.js; a library the binding also exposes as `runCli`.                                                                                    |
 
 The WASI engine is `kirana_napi` built for `wasm32-wasip1`, not a crate of its own. The prefilter, token model and resolver each had one caller and under a few hundred
 lines, so they live in the crates that use them rather than in crates of their own.
@@ -351,7 +351,8 @@ prefix `k`, development and production use the same names:
 | Keyframes          | `kf` + hash (4) of package and frames; in a dense build a code (1–2)                                    | `kfA2b9`, dense `kf0`     |
 | Mode marker        | `km-` + mode                                                                                            | `km-dark`                 |
 
-- The property code is the base-62 index of the property in the table generated from `mdn-data`. The
+- The property code is the base-62 index of the property in the table generated from `mdn-data`,
+  which the properties a browser has released before it end (D-137), so they move no other code. The
   31 box families come first — each shorthand followed by its longhands, four-longhand families in
   blocks of five, then two-longhand families in blocks of three — so a family atom's code locates its
   longhands (D-045) and the most used properties take one character (`padding` is `0`). Every other

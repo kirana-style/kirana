@@ -30,6 +30,9 @@ describe("type entries", () => {
   it("types the properties a project lists in ExtraProperties", () =>
     check("extra-properties"))
 
+  it("types a property a browser has released before the CSS types name it", () =>
+    check("released-properties"))
+
   it("types a relation's reads, nearest() with its options", () =>
     check("relations"))
 

@@ -9,6 +9,8 @@
 
 import type * as CSS from "csstype"
 
+import type { ReleasedProperties } from "./released.generated.ts"
+
 declare const brand: unique symbol
 
 /** A compiled style handle. */
@@ -89,6 +91,12 @@ type Properties = {
   readonly [P in keyof CSS.Properties<Primitive>]?: StyleValue<
     CSS.Properties<Primitive>[P]
   >
+} & {
+  // A property a browser has released before the CSS types name it (D-137); once they do, theirs
+  // stands.
+  readonly [
+    P in Exclude<keyof ReleasedProperties, keyof CSS.Properties>
+  ]?: StyleValue<ReleasedProperties[P]>
 } & {
   readonly [P in keyof ExtraProperties]?: StyleValue<ExtraProperties[P]>
 }

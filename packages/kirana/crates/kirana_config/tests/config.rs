@@ -175,6 +175,12 @@ fn extra_properties() {
     assert_eq!(problems[4].1, ["write it \"white-space-trim\"".to_owned()]);
     assert!(problems.iter().enumerate().all(|(index, (_, help))| index == 4 || help.is_empty()));
     assert_eq!(messages(r#"{"extraProperties":"white-space-trim"}"#).len(), 1);
+    // A property a browser has released is in the table before MDN names it (D-137), so it needs no
+    // listing either.
+    assert_eq!(
+        messages(r#"{"extraProperties":["row-rule-color"]}"#),
+        ["extraProperties[0]: Kirana already knows \"row-rule-color\"; take it off the list"]
+    );
 }
 
 #[test]

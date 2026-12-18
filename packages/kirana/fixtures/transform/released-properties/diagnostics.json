@@ -1,0 +1,56 @@
+[
+  {
+    "code": "KRN1211",
+    "name": "unknown-keyword",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 663,
+      "end": 684
+    },
+    "message": "row-rule-break: `nrmal` is not a keyword the CSS data has for it",
+    "help": [
+      "did you mean `normal`?"
+    ]
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 688,
+      "end": 708
+    },
+    "message": "rule-overlap: `solid` is not a value it takes (row-over-column | column-over-row)",
+    "help": []
+  },
+  {
+    "code": "KRN1203",
+    "name": "unitless-length",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 712,
+      "end": 727
+    },
+    "message": "fit-tolerance does not accept a bare number (5)",
+    "help": [
+      "write the unit, for example \"5px\""
+    ]
+  },
+  {
+    "code": "KRN1201",
+    "name": "unknown-property",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 731,
+      "end": 751
+    },
+    "message": "rowRuleColour is not a CSS property",
+    "help": [
+      "did you mean `rowRuleColor`?"
+    ]
+  }
+]

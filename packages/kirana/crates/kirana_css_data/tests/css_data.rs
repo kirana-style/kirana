@@ -14,6 +14,47 @@ fn generated_lists_are_sorted_and_unique() {
     assert!(PROPERTY_INDEX.iter().all(|(name, index)| PROPERTIES[usize::from(*index)] == *name));
 }
 
+/// A property a browser has released before MDN names it is known (D-137). The released ones end the
+/// table, so no property MDN documents changes its code, and each has its specification's grammar:
+/// its keywords, its shorthands, and a verdict on a value.
+#[test]
+fn released_properties_end_the_table_with_their_grammar() {
+    let released = released_properties();
+    assert!(!released.is_empty());
+    assert!(released.windows(2).all(|pair| pair[0] < pair[1]), "unsorted or duplicate list");
+    let first = PROPERTIES.len() - released.len();
+    assert_eq!(&PROPERTIES[first..], released);
+    // What MDN documents stays where it was: the last of its properties is right before them.
+    assert_eq!(property_index("zoom"), Some(first - 1));
+    assert!(property_index("row-rule-color").is_some_and(|index| index >= first));
+    assert!(is_known_property("row-rule-color"));
+    assert!(!is_known_property("row-rule-colour"));
+    assert_eq!(nearest_property("rowRuleColour").as_deref(), Some("rowRuleColor"));
+
+    assert!(is_shorthand("row-rule"));
+    assert_eq!(sets("row-rule"), Sets::Unknown);
+    assert_eq!(sets("rule-color"), Sets::Unknown);
+    assert_eq!(sets("row-rule-color"), Sets::Itself);
+    assert!(!is_logical("rule-inset-start"));
+    // A bare number is a length without its unit there, and a repeat count in a list of widths.
+    assert!(!accepts_number("fit-tolerance"));
+    assert!(accepts_number("row-rule-width"));
+
+    assert_eq!(keywords("row-rule-break"), ["intersection", "none", "normal"]);
+    assert!(keywords("column-rule-inset-cap-start").contains(&"overlap-join"));
+    use grammar::{Verdict, check};
+    assert_eq!(check("row-rule-break", "intersection"), Verdict::Accepted);
+    assert!(matches!(check("row-rule-break", "solid"), Verdict::Rejected { .. }));
+    assert_eq!(check("row-rule-color", "red"), Verdict::Accepted);
+    assert_eq!(check("row-rule-color", "repeat(2, red, blue)"), Verdict::Accepted);
+    assert_eq!(check("row-rule", "1px solid red"), Verdict::Accepted);
+    assert_eq!(check("rule-width", "thin"), Verdict::Accepted);
+    assert_eq!(check("column-rule-inset", "1px / overlap-join"), Verdict::Accepted);
+    assert_eq!(check("fit-tolerance", "20%"), Verdict::Accepted);
+    assert!(matches!(check("fit-tolerance", "red"), Verdict::Rejected { .. }));
+    assert_eq!(check("view-transition-group", "nearest"), Verdict::Accepted);
+}
+
 #[test]
 fn box_families_lead_the_property_table() {
     assert_eq!(
