@@ -150,6 +150,16 @@ function cssSourcemapsOf(context: unknown): boolean {
 }
 
 /**
+ * Whether a hook runs for a dev server: its environment is one of the server's, whichever plugin
+ * asked for the module, and before or after this plugin's `configureServer` ran.
+ */
+function serving(context: unknown): boolean {
+  return (
+    (context as { environment?: { mode?: string } }).environment?.mode === "dev"
+  )
+}
+
+/**
  * The plugin, and a second pass after every other plugin's `generateBundle`. The first pass fills the
  * stylesheet asset early, before Astro inlines small stylesheets; a framework that adds its CSS asset
  * later in that hook (Qwik) is filled by the second. Vite flattens the pair in `plugins`.
@@ -158,8 +168,9 @@ export default function kirana(
   options: KiranaViteOptions = {}
 ): [Plugin, Plugin] {
   /**
-   * Every dev server this plugin serves. Usually one; Nuxt runs one for the client and one for the
-   * server with the same plugins, and the update must reach the one the browser is connected to.
+   * Every dev server this plugin serves, which stylesheet updates go to. Usually one; Nuxt runs one
+   * for the client and one for the server with the same plugins, and the update must reach the one
+   * the browser is connected to.
    */
   const servers = new Set<ViteDevServer>()
   let stylesheetFile = ""
@@ -245,7 +256,7 @@ export default function kirana(
 
   const { renameStylesheet, ...rest } = options
   const { plugin, session, state, filled, fill } = createKirana(rest, {
-    development: () => servers.size > 0,
+    development: serving,
     cssChanged: scheduleCssUpdate,
     bundlesCss: true,
     renames: renameStylesheet,
@@ -276,7 +287,7 @@ export default function kirana(
       filter: load.filter,
       async handler(id) {
         if (
-          servers.size > 0 &&
+          serving(this) &&
           cssSourcemapsOf(this) &&
           cleanId(id) === stylesheetFile &&
           !ASSET_QUERY.test(id)
@@ -339,17 +350,25 @@ export default function kirana(
       )
     },
 
-    async configureServer(devServer) {
-      // A dev server that shows CSS source maps maps each rule to the key that wrote it, which every
-      // entry records from the first transform on.
-      if (cssSourcemapsOf({ environment: devServer.environments.client }))
+    /**
+     * A dev server that shows CSS source maps maps each rule to the key that wrote it, which every
+     * entry records from the first transform on: an environment starts before it compiles
+     * anything, even when another plugin's `configureServer` asks for a module before this one's.
+     */
+    async buildStart(input) {
+      if (serving(this) && cssSourcemapsOf(this))
         (await session()).recordWritten()
+      await (
+        build.buildStart as (this: unknown, ...args: unknown[]) => Promise<void>
+      ).call(this, input)
+    },
+
+    async configureServer(devServer) {
       servers.add(devServer)
       devServer.httpServer?.once("close", () => servers.delete(devServer))
-      // A server in middleware mode has no `httpServer` to say it closed. `astro build` opens one
-      // with these plugins for its types and closes it before bundling; kept here, it would make the
-      // build a development one: hashed names, and the stylesheet as far as it had compiled when
-      // Vite read it, so a style module the bundle compiled later would be missing.
+      // A server in middleware mode has no `httpServer` to say it closed, and updates stop at its
+      // `close()`: `astro build` opens one with these plugins for its types and closes it before
+      // bundling.
       const close = devServer.close.bind(devServer)
       devServer.close = () => {
         servers.delete(devServer)
@@ -406,7 +425,7 @@ export default function kirana(
       filter: { id: /stylesheet\.css/ },
       handler(code, id) {
         if (
-          servers.size === 0 ||
+          !serving(this) ||
           cleanId(id) !== stylesheetFile ||
           !code.includes(INJECTS)
         )

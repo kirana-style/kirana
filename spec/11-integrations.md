@@ -212,7 +212,11 @@ whenever the stylesheet changes, so the bundler rebuilds the entry and delivers 
 update, or esbuild's live reload). Vite's sends CSS hot updates (KRN-INT-009) to every dev server the plugin
 serves — Nuxt runs one for the client and one for the server — under the URL the client's module graph
 knows the stylesheet by (`/node_modules/…` when it is inside the project root, `/@fs/…` outside it),
-and answers `?inline` with the live stylesheet, which SvelteKit's server render inlines. A change that
+and answers `?inline` with the live stylesheet, which SvelteKit's server render inlines. Whether a
+request is a dev server's is read from the environment it is made in (`mode` `"dev"`), not from the
+plugin's own `configureServer`: a plugin whose `configureServer` runs first and compiles a module (a
+test runner warming its setup file up) gets the live stylesheet with its update code, in a session
+that keeps hashed names, as a page does. A change that
 finds the stylesheet's own transform still running (Vite pre-transforms an entry's imports, so the page's
 first component can compile after the stylesheet was read) invalidates the module as an edit would, so
 Vite discards that stale result rather than caching it, and sends the update again once Vite has
