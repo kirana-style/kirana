@@ -139,7 +139,7 @@ describe("cssLayer", () => {
 })
 
 describe("KRN-INT-009 several dev servers", () => {
-  it("serves the live stylesheet while a server is open, and forgets one that closes", async () => {
+  it("serves the live stylesheet to a dev server's environment, and the placeholder to a build's", async () => {
     type Hook = (this: unknown, ...args: unknown[]) => unknown
     const root = app()
     const [plugin] = kirana()
@@ -147,27 +147,57 @@ describe("KRN-INT-009 several dev servers", () => {
     const stylesheet = createRequire(path.join(root, "package.json")).resolve(
       "@kirana-style/core/stylesheet.css"
     )
-    const load = () =>
-      (plugin.load as { handler: Hook }).handler.call({}, stylesheet)
+    const load = (mode: string) =>
+      (plugin.load as { handler: Hook }).handler.call(
+        { environment: { mode, config: {} } },
+        stylesheet
+      )
+    expect(await load("dev")).toContain("@layer kirana")
+    expect(await load("build")).toBe(PLACEHOLDER)
+  })
+
+  it("sends stylesheet updates to each open server, and forgets one that closes", async () => {
+    type Hook = (this: unknown, ...args: unknown[]) => unknown
+    const root = app()
+    const [plugin] = kirana()
+    ;(plugin.configResolved as Hook)({ root })
+    // A page reporting an older stylesheet than the current one has every open server send it.
+    let held: (revision: number) => void = () => {}
+    const open = (httpServer: EventEmitter | null) => {
+      const server = {
+        httpServer,
+        environments: {
+          client: {
+            hot: {
+              on(_event: string, listener: (revision: number) => void) {
+                held = listener
+              },
+            },
+            config: { server: { hmr: true } },
+            moduleGraph: { getModulesByFile: () => undefined },
+          },
+        },
+        ws: { send: vi.fn() },
+        close: async () => {},
+        watcher: { add() {}, on() {} },
+      }
+      ;(plugin.configureServer as Hook)(server)
+      return server
+    }
     const httpServer = new EventEmitter()
-    const environments = { client: { hot: { on() {} } } }
-    const close = async () => {}
-    const watcher = { add() {}, on() {} }
-    ;(plugin.configureServer as Hook)({
-      httpServer,
-      environments,
-      close,
-      watcher,
-    })
-    expect(await load()).toContain("@layer kirana")
-    httpServer.emit("close")
-    expect(await load()).toBe(PLACEHOLDER)
+    const listening = open(httpServer)
     // In middleware mode there is no `httpServer`: closing the server forgets it.
-    const middleware = { httpServer: null, environments, close, watcher }
-    ;(plugin.configureServer as Hook)(middleware)
-    expect(await load()).toContain("@layer kirana")
+    const middleware = open(null)
+    held(-1)
+    expect(listening.ws.send).toHaveBeenCalledTimes(1)
+    expect(middleware.ws.send).toHaveBeenCalledTimes(1)
+    httpServer.emit("close")
+    held(-1)
+    expect(listening.ws.send).toHaveBeenCalledTimes(1)
+    expect(middleware.ws.send).toHaveBeenCalledTimes(2)
     await middleware.close()
-    expect(await load()).toBe(PLACEHOLDER)
+    held(-1)
+    expect(middleware.ws.send).toHaveBeenCalledTimes(2)
   })
 })
 
@@ -1058,6 +1088,7 @@ describe("KRN-INT-009 development server", () => {
         handler: (this: unknown, ...args: unknown[]) => Promise<unknown>
       }
       const context = {
+        environment: client,
         addWatchFile() {},
         warn() {},
         error(message: string) {
@@ -1194,7 +1225,7 @@ describe("KRN-INT-009 development server", () => {
           handler: (this: unknown, ...args: unknown[]) => Promise<unknown>
         }
       ).handler.call(
-        { addWatchFile() {}, warn() {}, error() {} },
+        { environment: client, addWatchFile() {}, warn() {}, error() {} },
         'import { css } from "@kirana-style/core"\nexport const late = css({ order: 5 })',
         path.join(root, "src/late.ts")
       )
@@ -1276,7 +1307,7 @@ describe("KRN-INT-009 development server", () => {
           handler: (this: unknown, ...args: unknown[]) => Promise<unknown>
         }
       ).handler.call(
-        { addWatchFile() {}, warn() {}, error() {} },
+        { environment: client, addWatchFile() {}, warn() {}, error() {} },
         'import { css } from "@kirana-style/core"\nexport const late = css({ order: 6 })',
         path.join(root, "src/late.ts")
       )
@@ -1299,6 +1330,55 @@ describe("KRN-INT-009 development server", () => {
         hooks.transform.handler.call({}, "", "/elsewhere/stylesheet.css")
       ).toBeNull()
     } finally {
+      await server.close()
+    }
+  })
+
+  it("answers a request another plugin makes before its configureServer as a dev server", async () => {
+    const root = app()
+    const markDense = vi.spyOn(Driver.prototype, "markDense")
+    let stylesheet = ""
+    const server = await createServer({
+      root,
+      logLevel: "silent",
+      configFile: false,
+      plugins: [
+        // Its `configureServer` runs before Kirana's and compiles the stylesheet ahead of every page,
+        // as a test runner warming its setup file up does.
+        {
+          name: "warm-up",
+          enforce: "pre",
+          async configureServer(devServer) {
+            const client = devServer.environments.client
+            stylesheet = (await client.pluginContainer.resolveId(
+              "@kirana-style/core/stylesheet.css",
+              path.join(root, "src/main.ts")
+            ))!.id
+            await client.transformRequest(stylesheet)
+          },
+        },
+        kirana(),
+      ],
+      server: {
+        middlewareMode: true,
+        ws: false,
+        watch: null,
+        hmr: false,
+        preTransformRequests: false,
+      },
+    })
+    try {
+      // What the warm-up compiled is what a page gets: the live stylesheet, which follows the
+      // stylesheet's later revisions, in a session that keeps hashed names.
+      const page = String(
+        server.environments.client.moduleGraph.getModuleById(stylesheet)!
+          .transformResult!.code
+      )
+      expect(page).not.toContain("kirana-placeholder")
+      expect(page).toContain('import.meta.hot.on("kirana:stylesheet-revision"')
+      expect(markDense).not.toHaveBeenCalled()
+    } finally {
+      markDense.mockRestore()
       await server.close()
     }
   })
@@ -1343,7 +1423,7 @@ describe("KRN-INT-009 development server", () => {
           handler: (this: unknown, ...args: unknown[]) => Promise<unknown>
         }
       ).handler.call(
-        { addWatchFile() {}, warn() {}, error() {} },
+        { environment: client, addWatchFile() {}, warn() {}, error() {} },
         'import { css } from "@kirana-style/core"\nexport const late = css({ order: 8 })',
         path.join(root, "src/late.ts")
       )
@@ -1371,7 +1451,7 @@ describe("KRN-INT-009 development server", () => {
             handler: (this: unknown, ...args: unknown[]) => unknown
           }
         ).handler.call(
-          {},
+          { environment: client },
           "__vite__updateStyle(__vite__id, __vite__css)",
           `${stylesheet}?unseen`
         )
@@ -1521,7 +1601,7 @@ describe("KRN-INT-009 development server", () => {
           handler: (this: unknown, ...args: unknown[]) => Promise<unknown>
         }
       ).handler.call(
-        { addWatchFile() {}, warn() {}, error() {} },
+        { environment: client, addWatchFile() {}, warn() {}, error() {} },
         'import { css } from "@kirana-style/core"\nexport const idle = css({ order: 6 })',
         path.join(root, "src/idle.ts")
       )

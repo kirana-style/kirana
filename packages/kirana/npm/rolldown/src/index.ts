@@ -77,8 +77,11 @@ export type KiranaRolldownOptions = {
 
 /** What a host that extends this plugin supplies. */
 export type Host = {
-  /** True while a dev server serves the live stylesheet instead of the placeholder. */
-  development?: () => boolean
+  /**
+   * Whether the hook whose context this is runs for a dev server, which serves the live stylesheet
+   * instead of the placeholder.
+   */
+  development?: (context: unknown) => boolean
   /** A transform changed the stylesheet. */
   cssChanged?: () => void
   /** The host bundles CSS (Vite): the entry is a placeholder stylesheet it processes like any other. */
@@ -180,14 +183,14 @@ export function createKirana(
   const renamed = new Map<string, string>()
   /** Stylesheet assets filled in place (`Host.renames` false), by output file name. */
   const filled = new Set<string>()
-  const development = () => host.development?.() ?? false
+  const development = (context: unknown) => host.development?.(context) ?? false
   /**
    * Whether anything watches the files a module read: a dev server, or a build run with
    * `--watch`. A one-off build registers none, since each is a call on the bundler's thread and a
    * module that reads tokens names several: 10,000 such components took 0.85 s of a 9.5 s build.
    */
   const watching = (context: { meta?: { watchMode?: boolean } }) =>
-    development() || context.meta?.watchMode !== false
+    development(context) || context.meta?.watchMode !== false
   const fileName = options.fileName ?? "kirana.css"
   /**
    * Whether an output asks for source maps (`output.sourcemap`, Vite's `build.sourcemap`): Rolldown
@@ -205,7 +208,8 @@ export function createKirana(
    * hashed ones or a class map needs them (D-084).
    */
   let naming = options.names ?? "dense"
-  const dense = () => naming === "dense" && !development()
+  const dense = (context: unknown) =>
+    naming === "dense" && !development(context)
   /**
    * The variable tokens and keyframes each environment's bundle names, and (`pruned`) the ones the
    * last stylesheet left out, by identity (D-086). A stylesheet reads every environment's names, since
@@ -280,7 +284,7 @@ export function createKirana(
         )
       }
       naming = options.names ?? (classMap ? "hashed" : "dense")
-      if (dense()) compiler.markDense()
+      if (dense(this)) compiler.markDense()
     },
 
     async renderChunk(
@@ -289,7 +293,7 @@ export function createKirana(
       chunk: { fileName: string },
       output: { sourcemap?: boolean | "inline" | "hidden" | null }
     ) {
-      if (development()) return null
+      if (development(this)) return null
       const compiler = await session()
       const names = definitionNames(code, compiler.prefix)
       const late = names.filter((name) => pruned.has(name))
@@ -310,7 +314,7 @@ export function createKirana(
       }
       const own = namedBy(this)
       for (const name of names) own.add(name)
-      if (!dense()) return null
+      if (!dense(this)) return null
       // The renaming's map only for a build that writes maps: it is most of the pass.
       return (
         compiler.dense(code, chunk.fileName, Boolean(output.sourcemap)) ?? null
@@ -335,7 +339,7 @@ export function createKirana(
           if (watched) this.addWatchFile(id)
           // A build that writes no source maps asks for none, as the transform hook does.
           const result = await compiler.transformComponent(id, source, {
-            map: development() || (host.sourcemaps?.(this) ?? true),
+            map: development(this) || (host.sourcemaps?.(this) ?? true),
           })
           if (watched)
             for (const dependency of result.dependencies)
@@ -361,11 +365,13 @@ export function createKirana(
         // (SvelteKit's server render inlines CSS this way). `?url` and `?raw`, and `?inline` in a
         // build, are Vite's to answer from the file.
         if (ASSET_QUERY.test(id)) {
-          return development() && /[?&]inline\b/.test(id)
+          return development(this) && /[?&]inline\b/.test(id)
             ? (await session()).stylesheet(false)
             : null
         }
-        return development() ? (await session()).stylesheet(false) : PLACEHOLDER
+        return development(this)
+          ? (await session()).stylesheet(false)
+          : PLACEHOLDER
       },
     },
 
@@ -387,11 +393,11 @@ export function createKirana(
         if (!compiler.compiles(file)) return null
         // A build that writes no source maps throws each module's away, and building one copies
         // the whole module: a tenth of a compile.
-        const map = development() || (host.sourcemaps?.(this) ?? true)
+        const map = development(this) || (host.sourcemaps?.(this) ?? true)
         // A build compiles off the bundler's thread, so modules compile in parallel
         // (`Driver.transformAsync`). A dev server keeps one transform at a time: its stylesheet
         // updates follow the order transforms finish in.
-        const result = development()
+        const result = development(this)
           ? compiler.transform(file, code, { map })
           : await compiler.transformAsync(file, code, { map })
         if (watching(this))
@@ -415,7 +421,7 @@ export function createKirana(
 
     async buildEnd() {
       const compiler = await session()
-      if (!development())
+      if (!development(this))
         reporter.project(this, compiler.root, compiler.diagnostics())
       // A watch build keeps its session until the next change, and a dev server that restarts keeps
       // the old one until it is collected: what the build freed goes back now (D-123). Between
@@ -467,7 +473,7 @@ export function createKirana(
           own.add(name)
     }
     const every = new Set([...named.values()].flatMap((names) => [...names]))
-    const result = compiler.finishedStylesheet(every, dense())
+    const result = compiler.finishedStylesheet(every, dense(context))
     pruned = new Map(
       result.pruned.map((token) => [token.variable, token.identity])
     )
@@ -537,7 +543,9 @@ export function createKirana(
         stylesheet ??
         (typeof asset.source === "string" ? asset.source : undefined)
       const followed =
-        text !== undefined && dense() ? compiler.denseAsset(text) : undefined
+        text !== undefined && dense(context)
+          ? compiler.denseAsset(text)
+          : undefined
       const source = followed ?? stylesheet
       if (source === undefined) continue
       if (stylesheet === undefined) {
@@ -559,8 +567,9 @@ export function createKirana(
         stylesheet === undefined ? undefined : output?.sourcemap || undefined
       const mapped = mode
         ? fillStylesheetMap(
-            (dense() ? compiler.denseAsset(String(asset.source)) : undefined) ??
-              String(asset.source),
+            (dense(context)
+              ? compiler.denseAsset(String(asset.source))
+              : undefined) ?? String(asset.source),
             css,
             JSON.parse(
               compiler.sourceMap(css, {
