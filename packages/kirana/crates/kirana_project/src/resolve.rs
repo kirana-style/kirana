@@ -450,6 +450,28 @@ impl<'p> ModuleHost<'p> {
         only
     }
 
+    /// Whether `module`, or a module it loads, declares a token `runtime: true` (D-086), as evaluating
+    /// its exports registered. A module that acts as it loads is judged by its own definitions, since
+    /// what it loads is not listed. One reached before, one being transformed on this thread and one
+    /// the project does not evaluate add nothing.
+    fn runtime_in(&self, module: &Path, seen: &mut FxHashSet<ModulePath>) -> bool {
+        let name = key(module);
+        if seen.contains(&*name)
+            || self.stack.iter().chain(&self.compiling).any(|entered| key(entered) == name)
+            || !self.evaluates(module)
+        {
+            return false;
+        }
+        seen.insert(ModulePath::new(module));
+        let exports = self.exports_of(module);
+        self.project.declares_runtime(module)
+            || exports.as_ref().and_then(|exports| exports.loads.as_ref()).is_some_and(|loads| {
+                loads.iter().any(|load| {
+                    self.project.resolved(module, load).is_some_and(|loaded| self.runtime_in(&loaded, seen))
+                })
+            })
+    }
+
     /// The token groups, as `(package, namespace)`, the bindings this module imported carry.
     pub(crate) fn carried(&self) -> BTreeSet<(String, String)> {
         self.carried.take()
@@ -836,11 +858,6 @@ impl Host for ModuleHost<'_> {
     }
 
     fn droppable(&self, from: &Path, specifier: &str) -> bool {
-        // A component's script block (`Card.vue.setup.ts`) keeps every import: its template reads
-        // bindings the compiler never sees.
-        if kirana_frontend::sfc::is_block_id(from) {
-            return false;
-        }
         let (mut closure, mut found) = (Vec::new(), FxHashSet::default());
         self.project
             .resolved(from, specifier)
@@ -852,6 +869,10 @@ impl Host for ModuleHost<'_> {
             && closure.iter().all(|module| {
                 self.project.outside_application(module) || self.project.compiles_to_nothing(module, &self.compiling)
             })
+    }
+
+    fn loads_runtime(&self, from: &Path, specifier: &str) -> bool {
+        self.project.resolved(from, specifier).is_some_and(|path| self.runtime_in(&path, &mut FxHashSet::default()))
     }
 
     fn is_external(&self, from: &Path, specifier: &str) -> bool {

@@ -2,7 +2,8 @@
 //! that writes none of it back, or inside another such constant, goes when building it does nothing
 //! else; then an import read only there goes too, when the module it names does nothing when
 //! it loads, so a bundler neither keeps the code a style was written from nor resolves and loads a
-//! token module only to drop it.
+//! token module only to drop it. An import of a module that declares a token `runtime: true` keeps
+//! only its loading.
 
 use kirana_evaluator::Evaluator;
 use oxc_ast::ast::{Statement, VariableDeclarationKind};
@@ -92,10 +93,18 @@ fn folded_constants(evaluator: &Evaluator<'_, '_, '_>, edits: &[Edit]) -> Vec<Sp
     }
 }
 
-/// An edit removing each import whose bindings the compiler folded away, or read only in the
-/// constants `removed`, of a module that can be left unimported.
+/// An edit for each import whose bindings the compiler folded away, or read only in the constants
+/// `removed`: it removes the import when the module it names can be left unimported, and keeps only
+/// its loading (`import "./tokens"`) when that module or one it loads declares a token
+/// `runtime: true` (D-086). The build writes such a token only when the bundler compiles its module,
+/// and a TypeScript transform drops an import none of whose bindings is read. Any other import
+/// stays as it is. A component's script block keeps every import: its template reads bindings the
+/// compiler never sees.
 fn folded_imports(evaluator: &Evaluator<'_, '_, '_>, edits: &[Edit], removed: &[Span]) -> Vec<Edit> {
     let mut imports = Vec::new();
+    if kirana_frontend::sfc::is_block_id(evaluator.context().path) {
+        return imports;
+    }
     for statement in &evaluator.parsed().program.body {
         let Statement::ImportDeclaration(import) = statement else { continue };
         // A side-effect import (`import "./reset.css"`) is there for loading the module.
@@ -105,8 +114,18 @@ fn folded_imports(evaluator: &Evaluator<'_, '_, '_>, edits: &[Edit], removed: &[
             continue;
         }
         let symbols = specifiers.iter().filter_map(|specifier| specifier.local().symbol_id.get());
-        if all_folded(&reads(evaluator, symbols), edits, removed) && evaluator.import_droppable(source) {
+        if !all_folded(&reads(evaluator, symbols), edits, removed) {
+            continue;
+        }
+        if evaluator.import_droppable(source) {
             imports.push(Edit { start: import.span.start, end: import.span.end, ..Edit::default() });
+        } else if evaluator.import_loads_runtime(source) {
+            imports.push(Edit {
+                start: import.span.start,
+                end: import.source.span.start,
+                pieces: vec![Piece::Text("import ".into())],
+                ..Edit::default()
+            });
         }
     }
     imports

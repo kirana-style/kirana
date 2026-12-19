@@ -586,6 +586,16 @@ impl Project {
         self.reuse.store(true, std::sync::atomic::Ordering::Relaxed);
     }
 
+    /// Whether the last evaluation of `path` defined a token `runtime: true` (D-086).
+    pub(crate) fn declares_runtime(&self, path: &Path) -> bool {
+        let file = self.display_name(path);
+        let state = self.state.read().expect("not poisoned");
+        state
+            .definers
+            .get(&file)
+            .is_some_and(|names| names.iter().any(|name| state.tokens.get(name).is_some_and(|token| token.runtime)))
+    }
+
     /// Whether compiling the module at `path` adds nothing to the build (D-118): it reports no
     /// diagnostic and writes no rule, relation, anchor or class, so whether the bundler compiles it
     /// or never loads it is the same build. Compiled for the answer and not recorded; `compiling` are

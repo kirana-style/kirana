@@ -2279,7 +2279,7 @@ Decisions adopted while building M0 and M1.
 
 ### D-118 — Imports the compiler folded away are removed
 
-- **Status:** Accepted (2026-11-02). Amended 2026-11-29, 2026-12-09 and 2026-12-14.
+- **Status:** Accepted (2026-11-02). Amended 2026-11-29, 2026-12-09, 2026-12-14 and 2026-12-19.
 - **Decision:** the rewrite removes an import when every read of its bindings is inside code the
   compiler replaced and wrote none of back, and the module it names can go unloaded along with
   everything that module loads:
@@ -2346,6 +2346,15 @@ Decisions adopted while building M0 and M1.
   folded value names a variable token, keyframes, a position-try fallback, a view transition or a
   counter style stays, as one holding a compiled style or a runtime call does: the module's record
   lists what its code names, and the build declares that from the record.
+- **Amended (2026-12-19):** an import every read of whose bindings was folded away, of a module
+  that declares a token `runtime: true` or loads one that does, keeps only its loading
+  (`import "./tokens"`). D-086 writes such a token whatever reads it, but only from a module the
+  bundler compiled, and TypeScript without `verbatimModuleSyntax` drops an import none of whose
+  bindings is read: a token that only code the compiler never sees reads, from a module that only
+  compiled code imported, was left out of the stylesheet. Any other import that stays is kept as
+  written. Keeping the loading of each would compile the relation modules a shared component
+  imports, and fail the build of an app that never renders their anchor, which D-062 lets through
+  where TypeScript drops the import.
 - **Elaborated in:** [10-compiler-architecture](./10-compiler-architecture.md#source-rewrite).
 
 ### D-119 — A component's physical side that beats a caller's logical one is reported

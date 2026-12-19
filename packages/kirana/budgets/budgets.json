@@ -385,6 +385,18 @@
           "brotli": 307
         }
       },
+      "imports-folded-runtime": {
+        "css": {
+          "raw": 479,
+          "gzip": 262,
+          "brotli": 228
+        },
+        "js": {
+          "raw": 683,
+          "gzip": 393,
+          "brotli": 321
+        }
+      },
       "inset-beside-translate": {
         "css": {
           "raw": 1106,

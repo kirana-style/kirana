@@ -435,7 +435,10 @@ every other module it MUST return "unchanged" so the host keeps the original byt
    `/* @__PURE__ */` among them, when its callee and arguments do not act), and compiling each adds
    nothing to the build (no
    diagnostic, rule, relation, anchor or class), so the build is the same whether the bundler would
-   have loaded that module or not. An import with no binding (`import "./reset.css"`), a type-only
+   have loaded that module or not. Such an import of a module that declares a token `runtime: true`,
+   or loads one that does, keeps only its loading (`import "./tokens"`): the build writes that token
+   only from a compiled module, and TypeScript without `verbatimModuleSyntax` drops an import none
+   of whose bindings is read. An import with no binding (`import "./reset.css"`), a type-only
    one, one with a binding read in the output (types included), one with no binding read at all, and
    every import of a component's script block stay as written. Before that, it removes a top-level
    `const` declaration that is not exported, holds nothing it wrote that adds to the build (a class,

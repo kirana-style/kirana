@@ -35,6 +35,12 @@ impl<'a> Evaluator<'_, 'a, '_> {
         self.host.droppable(self.context().path, specifier)
     }
 
+    /// Whether the module `specifier` names, imported here, declares a token `runtime: true` or
+    /// loads one that does ([`Host::loads_runtime`](crate::Host::loads_runtime)).
+    pub fn import_loads_runtime(&self, specifier: &str) -> bool {
+        self.host.loads_runtime(self.context().path, specifier)
+    }
+
     /// Whether `statement` only declares values or loads a module, which it adds to `loads`.
     fn declares_only(&self, statement: &Statement<'a>, loads: &mut Vec<String>) -> bool {
         let source = match statement {
