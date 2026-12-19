@@ -271,6 +271,9 @@ describe("KRN-INT-002 Rolldown on its own", () => {
     ].join("\n")
     const build = async (main: string) => {
       const root = app()
+      // TypeScript without `verbatimModuleSyntax`, whose transform drops an import none of whose
+      // bindings is read.
+      writeFileSync(path.join(root, "tsconfig.json"), "{}\n")
       writeFileSync(path.join(root, "src/tokens.ts"), tokens)
       writeFileSync(path.join(root, "src/main.ts"), main)
       const output = await bundle(root)

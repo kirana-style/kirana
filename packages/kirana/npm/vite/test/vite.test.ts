@@ -465,6 +465,44 @@ describe("KRN-INT-002 production build", () => {
     expect(js.code).not.toContain('@kirana-style/core"')
   })
 
+  it("writes a runtime token whose module only compiled code read (D-086)", async () => {
+    const root = app()
+    writeFileSync(
+      path.join(root, "src/glow.ts"),
+      [
+        'import { defineTokens } from "@kirana-style/core"',
+        'export const size = defineTokens("size", { read: "2px", unused: "4px" }, { variable: true })',
+        'export const glow = defineTokens("glow", { soft: "1px" }, { runtime: true })',
+        "",
+      ].join("\n")
+    )
+    // Nothing reads `size` once `css()` is compiled, and TypeScript without `verbatimModuleSyntax`
+    // drops an import none of whose bindings is read: the import keeps only its loading, so
+    // `./glow` is still compiled and its runtime token written.
+    writeFileSync(path.join(root, "tsconfig.json"), "{}\n")
+    writeFileSync(
+      path.join(root, "src/main.ts"),
+      'import "@kirana-style/core/stylesheet.css"\nimport { css } from "@kirana-style/core"\nimport { size } from "./glow"\ndocument.body.className = css({ gap: size.read })\n'
+    )
+    const output = (await build({
+      root,
+      logLevel: "silent",
+      configFile: false,
+      plugins: [kirana()],
+      build: { write: false, minify: false },
+    })) as Rolldown.RolldownOutput
+    const css = String(
+      (
+        output.output.find((file) =>
+          file.fileName.endsWith(".css")
+        ) as Rolldown.OutputAsset
+      ).source
+    )
+    expect(css).toContain("gap:var(--kv")
+    // `size.read`, which a rule reads, and the runtime `glow.soft`; not `size.unused`.
+    expect([...css.matchAll(/--kv[0-9A-Za-z]{1,4}:/g)]).toHaveLength(2)
+  })
+
   it("builds as a build after a dev server in middleware mode closed (Astro's types)", async () => {
     const root = app()
     const options = {

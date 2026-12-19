@@ -198,5 +198,10 @@ so the bundler never resolves or loads it. A module that acts when it loads (a
 top-level call, a class) keeps its import, as do one that declares variables,
 rules or relations, one with a diagnostic, and one whose value is still read at
 runtime. A call marked `/* @__PURE__ */` does not count as acting, as a bundler
-reads the mark, when what it is given runs nothing either. Vue, Svelte and Astro
+reads the mark, when what it is given runs nothing either. A module that declares a
+[`runtime: true`](/docs/tokens/overview#tokens-nothing-uses) token, or loads one
+that does, keeps only its loading (`import "./tokens"`): the token is written only
+when its module is compiled, and TypeScript without `verbatimModuleSyntax` drops an
+import none of whose bindings is read. Any other import that stays is kept as
+written, so your TypeScript settings decide whether it loads. Vue, Svelte and Astro
 components keep every import, since their templates read the script's bindings.

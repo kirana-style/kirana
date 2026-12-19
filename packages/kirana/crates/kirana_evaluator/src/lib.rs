@@ -59,6 +59,10 @@ pub trait Host {
     /// (`Evaluator::top_level_loads`), and each compiles with no diagnostic, so it counts as compiled
     /// for the stylesheet and the project's checks without the bundler loading it.
     fn droppable(&self, from: &Path, specifier: &str) -> bool;
+    /// Whether loading the module `specifier` names from `from` declares a token `runtime: true`
+    /// (D-086), there or in a module it loads: the build writes such a token only when the bundler
+    /// compiles its module.
+    fn loads_runtime(&self, from: &Path, specifier: &str) -> bool;
     /// Why the module `specifier` names from `from` has no export `name`, when two of its `export *`
     /// sources bring it with different values (ECMAScript leaves such a name out).
     fn ambiguous(&self, from: &Path, specifier: &str, name: &str) -> Option<Ambiguous>;

@@ -157,6 +157,8 @@ pub(crate) struct Exports {
     /// The modules loading this one loads, when that is all it does beyond declaring its values
     /// (`Evaluator::top_level_loads`, D-118); `None` when its top level may act.
     pub loads: Option<Vec<String>>,
+    /// Whether evaluating the module defined a token `runtime: true` (D-086).
+    pub runtime: bool,
     /// Export → the token groups, as `(package, namespace)`, whose tokens its value carries: the
     /// module's own, or ones it imported.
     pub groups: FxHashMap<String, Vec<(String, String)>>,
@@ -450,6 +452,29 @@ impl<'p> ModuleHost<'p> {
         only
     }
 
+    /// Whether `module`, or a module it loads, declares a token `runtime: true` (D-086), as evaluating
+    /// its exports found. A module that acts as it loads is judged by its own definitions, since what
+    /// it loads is not listed. One reached before, one being transformed on this thread and one the
+    /// project does not evaluate add nothing.
+    fn runtime_in(&self, module: &Path, seen: &mut FxHashSet<ModulePath>) -> bool {
+        let name = key(module);
+        if seen.contains(&*name)
+            || self.stack.iter().chain(&self.compiling).any(|entered| key(entered) == name)
+            || !self.evaluates(module)
+        {
+            return false;
+        }
+        seen.insert(ModulePath::new(module));
+        self.exports_of(module).is_some_and(|exports| {
+            exports.runtime
+                || exports.loads.as_ref().is_some_and(|loads| {
+                    loads.iter().any(|load| {
+                        self.project.resolved(module, load).is_some_and(|loaded| self.runtime_in(&loaded, seen))
+                    })
+                })
+        })
+    }
+
     /// The token groups, as `(package, namespace)`, the bindings this module imported carry.
     pub(crate) fn carried(&self) -> BTreeSet<(String, String)> {
         self.carried.take()
@@ -705,6 +730,7 @@ impl<'p> ModuleHost<'p> {
                         stars: evaluator.star_exports(),
                         sx_forwarding: evaluator.sx_forwarding_exports().into_iter().collect(),
                         loads: evaluator.top_level_loads(),
+                        runtime: false,
                         groups: FxHashMap::default(),
                         namespace: RwLock::default(),
                     };
@@ -713,6 +739,7 @@ impl<'p> ModuleHost<'p> {
                 })
             })
             .ok()?;
+        exports.runtime = definitions.tokens.iter().any(|token| token.runtime);
         nested.keep_styles();
         // A group travels with the tokens of an export's value, whether the module declares it or
         // imported it: a barrel re-exporting a preset's groups carries each in its own export, so
@@ -836,11 +863,6 @@ impl Host for ModuleHost<'_> {
     }
 
     fn droppable(&self, from: &Path, specifier: &str) -> bool {
-        // A component's script block (`Card.vue.setup.ts`) keeps every import: its template reads
-        // bindings the compiler never sees.
-        if kirana_frontend::sfc::is_block_id(from) {
-            return false;
-        }
         let (mut closure, mut found) = (Vec::new(), FxHashSet::default());
         self.project
             .resolved(from, specifier)
@@ -852,6 +874,10 @@ impl Host for ModuleHost<'_> {
             && closure.iter().all(|module| {
                 self.project.outside_application(module) || self.project.compiles_to_nothing(module, &self.compiling)
             })
+    }
+
+    fn loads_runtime(&self, from: &Path, specifier: &str) -> bool {
+        self.project.resolved(from, specifier).is_some_and(|path| self.runtime_in(&path, &mut FxHashSet::default()))
     }
 
     fn is_external(&self, from: &Path, specifier: &str) -> bool {
