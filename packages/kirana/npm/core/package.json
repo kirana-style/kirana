@@ -1,6 +1,6 @@
 {
   "name": "@kirana-style/core",
-  "version": "0.4.8",
+  "version": "0.4.9",
   "description": "Kirana authoring API: typed styles, tokens, recipes and relations, compiled away at build time.",
   "keywords": [
     "kirana",
