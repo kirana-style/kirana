@@ -43,7 +43,7 @@ import { DemoSource } from "./demo-source.tsx"
 import { Installation } from "./installation.tsx"
 import { MarkdownFrameworks } from "./frameworks.tsx"
 import { MarkdownPreview } from "./preview.tsx"
-import { MarkdownPicker, MarkdownTabPanel, MarkdownTabs } from "./tabs.tsx"
+import { MarkdownTabPanel, MarkdownTabs } from "./tabs.tsx"
 
 // The components' table loads with the one page that draws it, so the others do not carry it.
 const LazyComponentsMatrix = lazy(() =>
@@ -393,7 +393,6 @@ export function createMarkdownComponents(
       "demo-source": DemoSource as CommentRegistry[string],
       installation: Installation as CommentRegistry[string],
       tabs: MarkdownTabs as unknown as CommentRegistry[string],
-      picker: MarkdownPicker as unknown as CommentRegistry[string],
       steps: MarkdownSteps as unknown as CommentRegistry[string],
       figure: MarkdownFigure as CommentRegistry[string],
       "components-list": ComponentsList as CommentRegistry[string],

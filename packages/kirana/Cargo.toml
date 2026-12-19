@@ -35,14 +35,14 @@ oxc_semantic = "=0.163.0"
 oxc_span = "=0.163.0"
 oxc_syntax = "=0.163.0"
 oxc_resolver = { version = "=11.25.0", features = ["yarn_pnp"] }
-string_wizard = { version = "=1.5.0", default-features = false, features = [
+string_wizard = { version = "=1.5.1", default-features = false, features = [
   "sourcemap",
 ] }
 lightningcss = { version = "=1.0.0-alpha.72", default-features = false }
 napi = { version = "=3.17.0", default-features = false, features = ["napi6"] }
 napi-derive = "=3.8.0"
 napi-build = "=2.7.0"
-rustc-hash = "=2.1.4"
+rustc-hash = "=2.1.5"
 memchr = "=2.8.4"
 xxhash-rust = { version = "=0.8.21", features = ["xxh3"] }
 rayon = "=1.12.0"

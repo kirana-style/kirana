@@ -36,7 +36,14 @@ const own = css({ paddingTop: "3px" })
     <title>Kirana on Astro</title>
   </head>
   <body>
-    <p data-probe="" data-steps={steps} class="probe" sx={[styles.probe, offset]}>Styled by Kirana.</p>
+    <p
+      data-probe=""
+      data-steps={steps}
+      class="probe"
+      sx={[styles.probe, offset]}
+    >
+      Styled by Kirana.
+    </p>
     <span data-probe-spread="" {...given} sx={own}></span>
   </body>
 </html>

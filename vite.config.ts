@@ -16,9 +16,10 @@ const RUST = [
 ]
 
 /**
- * The workspace's sources, named rather than traced. Tracing a task's file access makes starting
- * a native binary fail with EBUSY (tsgolint under `vp check`, esbuild in the adapter tests), and it
- * misses the docs build's reads of workspace packages, so an edit in packages/ui hits the cache.
+ * The workspace's sources, named rather than traced. Before Vite+ 1.11, tracing a task's file
+ * access made starting a native binary fail with EBUSY (esbuild in the adapter tests), and it missed
+ * the docs build's reads of workspace packages, so an edit in packages/ui hit the cache. Under 1.11
+ * `check` traces correctly; the docs build and the adapter tests have not been tried again.
  */
 const SOURCES = [
   "**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json,jsonc,md,mdx,css,yml,yaml,toml,vue,svelte,astro,html}",
@@ -59,6 +60,9 @@ export default defineConfig({
   // it says otherwise; a hit replays its output and restores its files. `vp run prepush` is what
   // the pre-push hook runs, and CI runs the same tasks.
   run: {
+    // A failed task stops only the tasks that depend on it: the others finish and are cached, so
+    // one run of `vp run prepush` reports every failure, and the next reruns only what failed.
+    bail: false,
     tasks: {
       // The native engine (`kirana.<platform>.node`), which the docs build, the lint rules and
       // the adapters' tests all load. Rebuilt only when the Rust workspace or its build script

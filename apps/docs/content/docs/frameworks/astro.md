@@ -87,7 +87,9 @@ const { class: className, ...rest } = Astro.props
 const button = css({ height: "2rem", backgroundColor: "black" })
 ---
 
-<button {...rest} class={className} sx={button}><slot /></button>
+<button {...rest} class={className} sx={button}>
+  <slot />
+</button>
 ```
 
 <!-- consistency: subset -->

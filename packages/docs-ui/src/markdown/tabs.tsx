@@ -3,8 +3,10 @@
  * follows each one its panel. Every panel stays in the page, hidden until chosen, so search and the
  * markdown twin read all of it; `?tab=` opens one. A group whose headings are all the site's
  * combinations follows the reader's framework and base instead (`combination.ts`).
+ * `<!-- ::start:tabs kind="select" -->` draws the group as one picker in place of the row of tabs,
+ * for a choice made once for the page (a framework), each with its mark.
  */
-import { createContext, use, useState, useSyncExternalStore } from "react"
+import { useState, useSyncExternalStore } from "react"
 import { css } from "@kirana-style/core"
 
 import { Tabs, TabsContent } from "@workspace/ui/components/tabs"
@@ -58,26 +60,17 @@ function Choice({ name }: { name: string }) {
   )
 }
 
-/** Set inside `<!-- ::start:picker -->`, where a tab group is drawn as one picker. */
-const InPicker = createContext(false)
-
-/**
- * `<!-- ::start:picker -->` … `<!-- ::end:picker -->` around a tab group: one picker in place of
- * the row of tabs, for a choice made once for the page (a framework), each with its mark. A block
- * of its own, since the tabs block keeps none of its own attributes.
- */
-export function MarkdownPicker({ children }: { children?: React.ReactNode }) {
-  return <InPicker value={true}>{children}</InPicker>
-}
-
 export function MarkdownTabs({
   tabs = [],
+  kind,
   children,
 }: {
   tabs?: readonly Tab[]
+  /** `select`: one picker in place of the row of tabs. */
+  kind?: string
   children?: React.ReactNode
 }) {
-  const picker = use(InPicker)
+  const picker = kind === "select"
   const [chosen, setChosen] = useState<string>()
   // The address names a tab only after hydration, so the server and the first render agree.
   const wanted = useSyncExternalStore(
