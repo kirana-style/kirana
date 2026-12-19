@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.4.9](https://github.com/kirana-style/kirana/compare/v0.4.8...v0.4.9) (2026-12-19)
+
+
+### Features
+
+* a call of Number() with a known value is folded ([#541](https://github.com/kirana-style/kirana/issues/541)) ([c0a879c](https://github.com/kirana-style/kirana/commit/c0a879cd035b54bb5c1dfe14a406fdee2086ec2b))
+* a property a browser has released is known before mdn-data ([#550](https://github.com/kirana-style/kirana/issues/550)) ([6784224](https://github.com/kirana-style/kirana/commit/67842243f6c7b2215fdd5b74d188f6e4e666377e))
+* the editor says what converting tailwind classes needs ([#542](https://github.com/kirana-style/kirana/issues/542)) ([729df32](https://github.com/kirana-style/kirana/commit/729df323edcdbc576ff74d22fb774aa58f41c5f2))
+* unknown-property says where a newer property is listed ([#548](https://github.com/kirana-style/kirana/issues/548)) ([2bb4913](https://github.com/kirana-style/kirana/commit/2bb491358161c2949d7f4d392c68b6e921723364))
+
+
+### Bug fixes
+
+* a module that only reads a relation's nearest is compiled ([#545](https://github.com/kirana-style/kirana/issues/545)) ([27d7f11](https://github.com/kirana-style/kirana/commit/27d7f118ad6ce7401e4c87b6eed502c0e6d0d805))
+* a runtime token stays when typescript drops its module's import ([#553](https://github.com/kirana-style/kirana/issues/553)) ([cbe6c38](https://github.com/kirana-style/kirana/commit/cbe6c386ab7861e902cd36a423c57f6625eed373))
+* the dev stylesheet updates when another vite plugin compiles first ([#554](https://github.com/kirana-style/kirana/issues/554)) ([0ca4221](https://github.com/kirana-style/kirana/commit/0ca4221f884a1ce24a1a5e9e539219ce1caf42e0))
+* ui init sets up laravel's starter kits with inertia ([#544](https://github.com/kirana-style/kirana/issues/544)) ([8799023](https://github.com/kirana-style/kirana/commit/87990239f74dfaf903a6f51ab8067bf450e57fde))
+
+
+### Performance
+
+* a number read as a key is written without float formatting ([#540](https://github.com/kirana-style/kirana/issues/540)) ([3e08d75](https://github.com/kirana-style/kirana/commit/3e08d7558d755820b627c5119a6c1b7ba862dd92))
+* a saved module compiles faster ([#546](https://github.com/kirana-style/kirana/issues/546)) ([608e724](https://github.com/kirana-style/kirana/commit/608e724ffebb116327b301b9a498703eeb1fb9b7))
+* a session starts without ranking every property ([#551](https://github.com/kirana-style/kirana/issues/551)) ([44cea80](https://github.com/kirana-style/kirana/commit/44cea80e5656b8532e3a46e6aeb9d11c2c3eef5f))
+* themes and changed modules compile faster ([#537](https://github.com/kirana-style/kirana/issues/537)) ([7fdfe01](https://github.com/kirana-style/kirana/commit/7fdfe01c9cd16335dfe62efa02c50af79cf90fd5))
+
+
+### Documentation
+
+* the pages and the site match what the code does ([#547](https://github.com/kirana-style/kirana/issues/547)) ([ebbb715](https://github.com/kirana-style/kirana/commit/ebbb7156469979ad5df74fccc09f5b277b6a1ca1))
+
+
+### Dependencies
+
+* vite+ 1.11.1 and the week's updates ([#552](https://github.com/kirana-style/kirana/issues/552)) ([98664a9](https://github.com/kirana-style/kirana/commit/98664a90970b056b153f3021b28debc2c74dd9fd))
+
 ## [0.4.8](https://github.com/kirana-style/kirana/compare/v0.4.7...v0.4.8) (2026-12-16)
 
 
