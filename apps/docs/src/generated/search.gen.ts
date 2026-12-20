@@ -6084,7 +6084,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Releases and upgrading",
     "section": "project",
     "heading": "Today",
-    "text": "Every package is at 0.4.8 on npm, released together. Every release and what came with it is on the changelog , read from in the repository. and carry a copy of that file; the other packages leave it out, since every project installs those two. To hear of each release, give your feed reader the address of the changelog : it finds the RSS feed there. The blog has one too."
+    "text": "Every package is at 0.4.9 on npm, released together. Every release and what came with it is on the changelog , read from in the repository. and carry a copy of that file; the other packages leave it out, since every project installs those two. To hear of each release, give your feed reader the address of the changelog : it finds the RSS feed there. The blog has one too."
   },
   {
     "id": "/docs/project/releases#how-versions-work",
