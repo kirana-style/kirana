@@ -2846,7 +2846,7 @@ Decisions adopted while building M0 and M1.
 - **Status:** Accepted (2026-12-14). Amends KRN-API-001's keys and the configuration of
   [11](./11-integrations.md#configuration).
 - **Decision:** the configuration's `extraProperties` lists CSS properties, in kebab case, that the
-  property table generated from `mdn-data` does not know (`["white-space-trim", "wrap-inside"]`). While
+  property table generated from `mdn-data` does not know (`["box-shadow-offset", "wrap-after"]`). While
   a module of the project is evaluated, a listed property is known: written in camel or kebab case,
   under any condition, it compiles to its own atom with no `unknown-property`. It travels the way a
   vendor-prefixed property does: a longhand no shorthand covers or overlaps, ranked as a physical
@@ -2873,7 +2873,7 @@ Decisions adopted while building M0 and M1.
   a raw declaration escape (no atom, no merge, no conflict key), or letting `unknown-property` be
   turned down (every misspelt property in the project would compile to CSS the browser drops).
 - **Trade-off:** no shorthand covers a listed property, so a shorthand that resets it in the browser
-  (`white-space` resets `white-space-trim`) neither removes it when merged nor is ordered before it;
+  (`box-shadow` resets `box-shadow-offset`) neither removes it when merged nor is ordered before it;
   setting both on one element is left to the tie-break. Its values are not checked beyond their
   structure, and the editor completes only the CSS-wide keywords for them and links no MDN page. When
   a `mdn-data` upgrade names the property, the configuration rejects the entry, and its class names

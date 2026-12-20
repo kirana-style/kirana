@@ -1,3 +1,3 @@
 
 
-export const style = "kap-t9us_qhrr kap-6Yze_"
+export const style = "kar-t9us_qhrr kar-6Yze_"

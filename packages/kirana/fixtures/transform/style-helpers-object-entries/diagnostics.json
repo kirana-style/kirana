@@ -164,7 +164,7 @@
       "start": 5208,
       "end": 5223
     },
-    "message": "textEmphasisColor is set at runtime through --k9M",
+    "message": "textEmphasisColor is set at runtime through --k9O",
     "help": []
   },
   {
@@ -308,7 +308,7 @@
       "start": 5785,
       "end": 5818
     },
-    "message": "textDecorationColor is set at runtime through --k9E",
+    "message": "textDecorationColor is set at runtime through --k9F",
     "help": []
   },
   {

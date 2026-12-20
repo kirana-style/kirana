@@ -12,7 +12,7 @@ export const A = component$((props: { w: number }) => {
     <>
       <div class="k5P_fqMV" />
       <div {...__k.sx(["k5P_fqMV", (on.value) ? "k88_ufrO" : ""], ["own"])} />
-      <div {...__k.sx([/* @__PURE__ */ __k.b("kaG_5ath", "--kaG", (props.w))])} />
+      <div {...__k.sx([/* @__PURE__ */ __k.b("kaJ_4ffC", "--kaJ", (props.w))])} />
       <div {...({"class": "k5P_fqMV"})} />
     </>
   )

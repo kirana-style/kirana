@@ -178,9 +178,9 @@ pub struct Config {
     /// `@ember/` and `@glimmer/`): imports from them are runtime values, without `unresolved-import`.
     #[serde(default)]
     pub externals: Vec<String>,
-    /// CSS properties the property table does not know, kebab case (`white-space-trim`): a property
-    /// a browser ships before `mdn-data` names it is known with them, as a longhand whose value no
-    /// grammar judges (D-135). One the table knows is `invalid-config`, so the list shrinks as the
+    /// CSS properties the property table does not know, kebab case (`box-shadow-offset`): a property
+    /// a browser has behind a flag, or one a polyfill reads, is known with them, as a longhand whose
+    /// value no grammar judges (D-135). One the table knows is `invalid-config`, so the list shrinks as the
     /// data catches up.
     #[serde(default, rename = "extraProperties")]
     pub extra_properties: Vec<String>,
@@ -628,7 +628,7 @@ fn validate_extra_properties(names: &[String], problems: &mut Vec<Diagnostic>) {
             invalid(format!("{at}: {name:?} is vendor-prefixed, which Kirana knows without a list"))
         } else if !kirana_css_data::is_property_name(name) {
             let problem = invalid(format!(
-                "{at} must be a property name in kebab case, such as \"white-space-trim\", got {name:?}"
+                "{at} must be a property name in kebab case, such as \"box-shadow-offset\", got {name:?}"
             ));
             let kebab = kirana_shared::kebab_case(name);
             if kirana_css_data::is_property_name(&kebab) {

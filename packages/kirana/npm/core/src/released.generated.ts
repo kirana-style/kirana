@@ -21,6 +21,7 @@ export interface ReleasedProperties {
     | "normal"
     | (string & {})
   fitTolerance: "infinite" | "normal" | (string & {})
+  hyphenateLimitLines: "no-limit" | (string & {}) | number
   rowRule:
     | "auto"
     | "dashed"
@@ -107,5 +108,11 @@ export interface ReleasedProperties {
     | (string & {})
   ruleVisibilityItems: "all" | "around" | "between" | "normal" | (string & {})
   ruleWidth: "medium" | "thick" | "thin" | (string & {})
-  viewTransitionGroup: "contain" | "nearest" | "normal" | (string & {})
+  whiteSpaceTrim:
+    | "discard-after"
+    | "discard-before"
+    | "discard-inner"
+    | "none"
+    | (string & {})
+  wrapInside: "auto" | "avoid" | (string & {})
 }

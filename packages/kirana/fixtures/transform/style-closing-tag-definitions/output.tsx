@@ -9,7 +9,7 @@ const spin = "kfnqqV"
 
 
 
-export const uses = "kaG_fb9u k6W_5Bd8 k7X_PshV k3O_tCTF"
+export const uses = "kaJ_fb9u k6W_5Bd8 k7X_PshV k3O_tCTF"
 export const fade = undefined
 
 // Inside a string each is kept, and the stylesheet writes it `<\/style`.

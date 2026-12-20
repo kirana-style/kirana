@@ -1,8 +1,8 @@
 @layer kirana;
 @layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
 @layer kirana.contextual {
-  .kaG-C9M_pdB2 :where(svg) {
-    width: var(--kaG-C9M);
+  .kaJ-C9M_3s6k :where(svg) {
+    width: var(--kaJ-C9M);
   }
 }
 @layer kirana.atoms {

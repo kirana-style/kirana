@@ -61,10 +61,10 @@ expression: output.css
   }
 }
 @layer kirana.contextual {
-  .kaG-C9M_EOeu :where(svg) {
+  .kaJ-C9M_EOeu :where(svg) {
     width: 1rem;
   }
-  .kaG-YI1-KFHz_5QUl:where(:hover) > :where([data-slot="icon"])::before {
+  .kaJ-YI1-KFHz_5QUl:where(:hover) > :where([data-slot="icon"])::before {
     width: 2rem;
   }
 }

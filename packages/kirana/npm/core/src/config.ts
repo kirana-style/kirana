@@ -152,7 +152,7 @@ export type KiranaConfig = {
   readonly externals?: readonly string[]
   /**
    * CSS properties the compiler's property table does not know yet, in kebab case
-   * (`["white-space-trim"]`): a property a browser ships before the data names it. Each is a
+   * (`["box-shadow-offset"]`): a property a browser has behind a flag, or one a polyfill reads. Each is a
    * longhand whose value no grammar checks (D-135). Type it for `css()` through `ExtraProperties`.
    * A property the table knows is `invalid-config`, so the list shrinks as the data catches up.
    */
