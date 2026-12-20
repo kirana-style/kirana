@@ -202,39 +202,36 @@ fn a_style_end_tag_outside_a_string_is_refused() {
 
 #[test]
 fn a_listed_property_is_a_longhand_whose_value_no_grammar_judges() {
-    let listed: std::sync::Arc<[String]> = vec!["white-space-trim".to_owned(), "wrap-inside".to_owned()].into();
+    let listed: std::sync::Arc<[String]> = vec!["box-shadow-offset".to_owned(), "wrap-after".to_owned()].into();
     let unknown = |name: &str| DeclarationError::UnknownProperty { name: name.into() };
     // Asked before, during and after the project's compile, on one thread: nothing one answer
     // learnt is handed to another.
-    assert_eq!(declare("whiteSpaceTrim", RawValue::Str("discard-inner")), Err(unknown("whiteSpaceTrim")));
-    assert_eq!(write_plan("wrapInside").err(), Some(unknown("wrapInside")));
+    assert_eq!(declare("boxShadowOffset", RawValue::Str("2px 4px")), Err(unknown("boxShadowOffset")));
+    assert_eq!(write_plan("wrapAfter").err(), Some(unknown("wrapAfter")));
     kirana_css_data::with_extra_properties(Some(&listed), || {
         // Camel or kebab case, as any property is written.
-        assert_eq!(
-            expand("whiteSpaceTrim", " discard-inner   discard-after "),
-            ["white-space-trim=discard-inner discard-after"]
-        );
-        assert_eq!(expand("wrap-inside", "avoid"), ["wrap-inside=avoid"]);
+        assert_eq!(expand("boxShadowOffset", " 2px   4px "), ["box-shadow-offset=2px 4px"]);
+        assert_eq!(expand("wrap-after", "avoid"), ["wrap-after=avoid"]);
         // No grammar judges its value, so any word stands, with no near-miss warning.
-        assert!(declare("wrapInside", RawValue::Str("avoud")).unwrap().warnings.is_empty());
+        assert!(declare("wrapAfter", RawValue::Str("avoud")).unwrap().warnings.is_empty());
         // The structural check still applies, and so does the rule on bare numbers.
         assert!(matches!(
-            declare("wrapInside", RawValue::Str("avoid; color: red")),
+            declare("wrapAfter", RawValue::Str("avoid; color: red")),
             Err(DeclarationError::InvalidValue { reason, .. }) if reason == "a value cannot contain ';'"
         ));
         assert_eq!(
-            declare("wrapInside", RawValue::Number(2.0)),
-            Err(DeclarationError::UnitlessLength { property: "wrap-inside".into(), number: "2".into() })
+            declare("wrapAfter", RawValue::Number(2.0)),
+            Err(DeclarationError::UnitlessLength { property: "wrap-after".into(), number: "2".into() })
         );
         // A longhand that no shorthand covers or overlaps.
-        assert_eq!(longhands_of("wrapInside").unwrap(), [Property::longhand("wrap-inside")]);
-        let plan = write_plan("wrapInside").unwrap();
+        assert_eq!(longhands_of("wrapAfter").unwrap(), [Property::longhand("wrap-after")]);
+        let plan = write_plan("wrapAfter").unwrap();
         assert!(plan.covered.is_empty() && plan.overlapping.is_empty());
         // An unlisted unknown property is still unknown.
-        assert_eq!(declare("wrapInsid", RawValue::Str("avoid")), Err(unknown("wrapInsid")));
+        assert_eq!(declare("wrapAfte", RawValue::Str("avoid")), Err(unknown("wrapAfte")));
     });
-    assert_eq!(declare("whiteSpaceTrim", RawValue::Str("discard-inner")), Err(unknown("whiteSpaceTrim")));
-    assert_eq!(write_plan("wrapInside").err(), Some(unknown("wrapInside")));
+    assert_eq!(declare("boxShadowOffset", RawValue::Str("2px 4px")), Err(unknown("boxShadowOffset")));
+    assert_eq!(write_plan("wrapAfter").err(), Some(unknown("wrapAfter")));
 }
 
 #[test]

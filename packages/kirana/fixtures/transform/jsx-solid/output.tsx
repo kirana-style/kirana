@@ -10,7 +10,7 @@ export function A(props: { w: number; on: boolean }) {
     <>
       <div class="k5P_fqMV" />
       <div {...__k.sx(["k5P_fqMV", (props.on) ? "k88_ufrO" : ""], ["own"])} />
-      <div {...__k.sx([/* @__PURE__ */ __k.b("kaG_5ath", "--kaG", (props.w))])} />
+      <div {...__k.sx([/* @__PURE__ */ __k.b("kaJ_4ffC", "--kaJ", (props.w))])} />
       <div {...({"class": "k5P_fqMV"})} />
     </>
   )

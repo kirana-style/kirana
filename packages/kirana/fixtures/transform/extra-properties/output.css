@@ -1,21 +1,21 @@
 @layer kirana;
 @layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
 @layer kirana.atoms {
-  .kAt7rq_cnyq {
-    white-space-trim: discard-inner;
+  .k4M_2ONl {
+    box-shadow: 0 1px 2px black;
   }
-  .kR8nvo_Inpn {
-    wrap-inside: avoid;
+  .kNnp9m_Inpn {
+    wrap-after: avoid;
   }
-  .kaD_xDuU {
-    white-space: pre-wrap;
+  .kYrg6a_ZHhq {
+    box-shadow-offset: 2px 4px;
   }
   @media (width >= 40rem) {
-    .kR8nvo-yJgH_CoDg {
-      wrap-inside: avoid-flex;
+    .kNnp9m-yJgH_CoDg {
+      wrap-after: avoid-flex;
     }
   }
-  .kR8nvo-KFHz_XDRR:where(:hover) {
-    wrap-inside: auto;
+  .kNnp9m-KFHz_XDRR:where(:hover) {
+    wrap-after: auto;
   }
 }

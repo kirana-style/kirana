@@ -12,7 +12,7 @@
 
 
 
-export const popup = "k88_tIfm k88-uDOx_oD60 k88-NS0g_oD60 k88-8wwh_oD60 k88-w1ZK_oD60 k0_HV2H k0-NCc5_x79H kap_oD60 kap-uDOx_WcNy kap-NS0g_WcNy k50_W0yl k50-hZpy_mjaJ"
+export const popup = "k88_tIfm k88-uDOx_oD60 k88-NS0g_oD60 k88-8wwh_oD60 k88-w1ZK_oD60 k0_HV2H k0-NCc5_x79H kar_oD60 kar-uDOx_WcNy kar-NS0g_WcNy k50_W0yl k50-hZpy_mjaJ"
 
 // Kept: read at runtime, exported, read nowhere, holding a compiled style, a `let`, or built by a
 // call the compiler cannot apply (`now()`, `same()` of a value known only at runtime), though the
@@ -27,7 +27,7 @@ const MIXED = { known: "2px", later: now() }
 const same = (value: unknown) => value
 const LATER = same(globalThis.innerWidth)
 
-export const box = "k5_wwfA kf_GvB4 kk_hzJB k8f_kbjD kaP_tIfm"
+export const box = "k5_wwfA kf_GvB4 kk_hzJB k8f_kbjD kaS_tIfm"
 
 export function Box({ wide }: { wide: boolean }) {
   return <div className="kJ_iExv" data-gap={wide ? GAP : undefined} />

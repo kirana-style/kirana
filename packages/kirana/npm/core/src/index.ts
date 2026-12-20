@@ -81,7 +81,7 @@ export type ConditionalValue<V = Primitive> = {
 /**
  * The properties a project's configuration lists in `extraProperties`, which the CSS types do not
  * know either (D-135), each with the values it takes, declared by the project:
- * `declare module "@kirana-style/core" { interface ExtraProperties { whiteSpaceTrim: string } }`.
+ * `declare module "@kirana-style/core" { interface ExtraProperties { boxShadowOffset: string } }`.
  * A style object takes them with their values checked, and so does a keyframe.
  */
 // oxlint-disable-next-line typescript/no-empty-object-type -- filled by declaration merging.

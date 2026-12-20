@@ -5,10 +5,10 @@ export const colours = "k50_Dcsa kk_fbcY k4M_zfwT k6z_zM1I k3O_Dcsa k44_o1fs"
 
 // A media or container feature the browser does not know reads as false, so the rule never
 // applies; a keyword its feature does not take, the same.
-export const features = "kaG-NRx0_eK8R k6W-uNVD_kbjD k5-6zUF_pq3K k0-5acp_zgUg k88-lVS0_ufrO kK-Tvmw_l82H"
+export const features = "kaJ-NRx0_eK8R k6W-uNVD_kbjD k5-6zUF_pq3K k0-5acp_zgUg k88-lVS0_ufrO kK-Tvmw_l82H"
 
 // Known features, prefixed ones, functions and features nothing is near are left alone.
-export const known = "kaG-E5le_eK8R k6W-OpsM_kbjD k5-Iroy_pq3K k0-dA6d_zgUg k88-jYq4_ufrO kK-SW9U_l82H"
+export const known = "kaJ-E5le_eK8R k6W-OpsM_kbjD k5-Iroy_pq3K k0-dA6d_zgUg k88-jYq4_ufrO kK-SW9U_l82H"
 
 export const transition = "kwvRVy"
 

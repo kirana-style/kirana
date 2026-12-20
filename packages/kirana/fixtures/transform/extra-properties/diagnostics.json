@@ -6,9 +6,9 @@
     "file": "input.tsx",
     "span": {
       "start": 795,
-      "end": 826
+      "end": 825
     },
-    "message": "wrap-inside: a value cannot contain ';'",
+    "message": "wrap-after: a value cannot contain ';'",
     "help": []
   },
   {
@@ -17,8 +17,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 830,
-      "end": 849
+      "start": 829,
+      "end": 848
     },
     "message": "wrapBefore is not a CSS property",
     "help": [
@@ -31,12 +31,12 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 853,
-      "end": 885
+      "start": 852,
+      "end": 879
     },
-    "message": "whiteSpaceTrimm is not a CSS property",
+    "message": "boxShadowOffsett is not a CSS property",
     "help": [
-      "did you mean `whiteSpaceTrim`?"
+      "did you mean `boxShadowOffset`?"
     ]
   }
 ]

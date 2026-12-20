@@ -2,7 +2,7 @@
 
 // A popup's first frame written once for two libraries, each state nested in every side: a
 // combination of one library's frame and the other's side matches no element, and is left out.
-export const popup = "kap-sWdu_5Wao kap-LqPF_5Wao"
+export const popup = "kar-sWdu_5Wao kar-LqPF_5Wao"
 
 // Two values of one attribute never meet either.
 export const side = ""

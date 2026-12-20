@@ -40,16 +40,16 @@
     }
   }
   @container style(--kvxQnF: 1) {
-    .k9E-zBKp_UnUb:where(:hover) {
+    .k9F-zBKp_UnUb:where(:hover) {
       text-decoration-color: currentColor;
     }
-    .k9G-zBKp_k0XC:where(:hover) {
+    .k9H-zBKp_k0XC:where(:hover) {
       text-decoration-line: underline;
     }
-    .k9J-zBKp_H6xW:where(:hover) {
+    .k9L-zBKp_H6xW:where(:hover) {
       text-decoration-style: solid;
     }
-    .k9K-zBKp_JLlq:where(:hover) {
+    .k9M-zBKp_JLlq:where(:hover) {
       text-decoration-thickness: initial;
     }
   }

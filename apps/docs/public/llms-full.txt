@@ -11029,23 +11029,23 @@ Who sets them:
 ## `extraProperties`
 
 ```ts
-extraProperties: ["white-space-trim", "wrap-inside"] // default: []
+extraProperties: ["box-shadow-offset", "wrap-after"] // default: []
 ```
 
 CSS properties Kirana's property data does not know yet, in kebab case: one a
 browser has only behind a flag or in a beta, one a specification has and no
 browser yet, or one a polyfill reads. A property a browser has released is known
-without the list, even before MDN's data names it. Without the list, `css({ whiteSpaceTrim: "discard-inner" })` is
+without the list, even before MDN's data names it. Without the list, `css({ boxShadowOffset: "2px 4px" })` is
 `unknown-property`, an error, and its help names this setting when no property
 Kirana knows is near the name. With it:
 
-- the property is written as any other, `whiteSpaceTrim` or `"white-space-trim"`,
+- the property is written as any other, `boxShadowOffset` or `"box-shadow-offset"`,
   with conditions, and compiles to its own atom;
 - its value is not checked against a grammar, since the data has none for it. A
   broken value, such as an unclosed bracket, is still `invalid-value`, and a bare
   number other than zero is `unitless-length`: write it as a string;
 - it is a longhand that no shorthand covers. A shorthand that sets it in the
-  browser (`whiteSpace` resets `white-space-trim`) neither removes it in a merge
+  browser (`boxShadow` resets `box-shadow-offset`) neither removes it in a merge
   nor comes before it in the stylesheet, so set one or the other on an element;
 - the codemods of `kirana-style migrate` convert a declaration of it as they do
   any other property's, instead of leaving it for you to port by hand;
@@ -11065,12 +11065,8 @@ import "@kirana-style/core"
 
 declare module "@kirana-style/core" {
   interface ExtraProperties {
-    whiteSpaceTrim:
-      | "none"
-      | "discard-before"
-      | "discard-after"
-      | "discard-inner"
-    wrapInside: "auto" | "avoid"
+    boxShadowOffset: "none" | `${number}px ${number}px`
+    wrapAfter: "auto" | "avoid" | "avoid-line" | "avoid-flex" | "line" | "flex"
   }
 }
 ```

@@ -91,7 +91,7 @@ export default defineConfig({
   libraries: ["@acme/design-system"], // published Kirana libraries the app compiles
   diagnostics: { "relation-unused": "off" }, // warnings and infos only
   conditions: { exclusive: [["[data-starting-style]", "[data-ending-style]"]] }, // (08)
-  extraProperties: ["white-space-trim"], // properties the data does not know yet (D-135)
+  extraProperties: ["box-shadow-offset"], // properties the data does not know yet (D-135)
 })
 ```
 

@@ -1,13 +1,13 @@
 @layer kirana;
 @layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
 @layer kirana.atoms {
-  .kap_J05a {
+  .kar_J05a {
     translate: 0 0;
   }
-  .kap-lqGr_zHsJ:where([data-side="left"]) {
+  .kar-lqGr_zHsJ:where([data-side="left"]) {
     translate: -100% 0;
   }
-  .kap-eej3_l3OP:where([data-entering][data-side="left"]) {
+  .kar-eej3_l3OP:where([data-entering][data-side="left"]) {
     translate: -50% 0;
   }
 }

@@ -64,16 +64,16 @@
   .k9v_TxrM {
     text-align: center;
   }
-  .kaG_VUhI {
+  .kaJ_VUhI {
     width: calc(1/2 * 100%);
   }
-  .kaG_5ath {
-    width: var(--kaG);
+  .kaJ_4ffC {
+    width: var(--kaJ);
   }
-  .kam_HPLM {
+  .kao_HPLM {
     transition-duration: 150ms;
   }
-  .kao_mwGF {
+  .kaq_mwGF {
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
   .k50-KFHz_OHmj:where(:hover) {

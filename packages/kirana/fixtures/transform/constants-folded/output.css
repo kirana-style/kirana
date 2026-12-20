@@ -25,10 +25,10 @@
   .k8f_kbjD {
     outline-width: 2px;
   }
-  .kaP_tIfm {
+  .kaS_tIfm {
     z-index: 1;
   }
-  .kap_oD60 {
+  .kar_oD60 {
     translate: 0;
   }
   .k0-NCc5_x79H:where([data-style=vega]) {
@@ -37,7 +37,7 @@
   .k88-8wwh_oD60:where([data-ending-style]), .k88-NS0g_oD60:where([data-entering]), .k88-w1ZK_oD60:where([data-exiting]), .k88-uDOx_oD60:where([data-starting-style]) {
     opacity: 0;
   }
-  .kap-NS0g_WcNy:where([data-entering]), .kap-uDOx_WcNy:where([data-starting-style]) {
+  .kar-NS0g_WcNy:where([data-entering]), .kar-uDOx_WcNy:where([data-starting-style]) {
     translate: 2.5rem 0;
   }
   .k50-hZpy_mjaJ:where([data-style=nova]) {

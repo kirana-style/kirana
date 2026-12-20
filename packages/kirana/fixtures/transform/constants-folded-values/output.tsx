@@ -31,9 +31,9 @@ const touch = { coarse: "@media (pointer: coarse)", at: now() }
 const colors = ({"ink": "var(--kvLF5H)"})
 const spin = "kfHbSc"
 
-export const panel = "k50_1e6J k50-YNZe_4U33 k50-0w85_mjaJ kaP_tIfm k3O_XIkt"
+export const panel = "k50_1e6J k50-YNZe_4U33 k50-0w85_mjaJ kaS_tIfm k3O_XIkt"
 
-export const Panel = () => <section className="k50_1e6J k50-YNZe_4U33 k50-0w85_mjaJ kaP_tIfm k3O_XIkt" data-scheme={dark} />
+export const Panel = () => <section className="k50_1e6J k50-YNZe_4U33 k50-0w85_mjaJ kaS_tIfm k3O_XIkt" data-scheme={dark} />
 
 function now() {
   return Date.now()

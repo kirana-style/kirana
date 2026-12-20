@@ -7,9 +7,9 @@
 
 
 
-export const menu = "kaP_e6f3"
-export const toast = "kaP_nVG3"
-export const dialog = "kaP_Hkrn"
+export const menu = "kaS_e6f3"
+export const toast = "kaS_nVG3"
+export const dialog = "kaS_Hkrn"
 export const step = "k89_tIfm"
 export const spelled = "k50_s0K3"
 export const infinite = "k50_mjaJ"

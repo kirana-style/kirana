@@ -500,17 +500,17 @@ fn styled_stays_for_what_is_left() {
 #[test]
 fn a_property_the_configuration_lists_is_migrated() {
     let root = root();
-    let config = serde_json::json!({ "root": root.to_string_lossy(), "extraProperties": ["wrap-inside"] });
+    let config = serde_json::json!({ "root": root.to_string_lossy(), "extraProperties": ["wrap-after"] });
     let project = Project::new(&config.to_string(), Arc::new(OsFs)).unwrap();
     let file = root.join("input.tsx");
     let environment = kirana_migrate::environment::ProjectEnvironment { project: &project, file: &file };
-    let source = "import styled from \"styled-components\"\nconst A = styled.div`\nwrap-inside: avoid;\n`\n";
+    let source = "import styled from \"styled-components\"\nconst A = styled.div`\nwrap-after: avoid;\n`\n";
     let listed = migrate(&file, source, &environment);
-    assert!(listed.source.contains("wrapInside: \"avoid\""), "{}", listed.source);
+    assert!(listed.source.contains("wrapAfter: \"avoid\""), "{}", listed.source);
     assert!(listed.notes.is_empty(), "{:?}", listed.notes);
-    let (_, notes) = styled("wrap-inside: avoid;");
+    let (_, notes) = styled("wrap-after: avoid;");
     assert!(
-        notes.iter().any(|note| note.starts_with("`wrap-inside: avoid;` is not a property Kirana knows")),
+        notes.iter().any(|note| note.starts_with("`wrap-after: avoid;` is not a property Kirana knows")),
         "{notes:?}"
     );
 }

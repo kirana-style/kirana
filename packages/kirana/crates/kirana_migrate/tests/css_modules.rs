@@ -382,19 +382,19 @@ fn order_is_reported() {
 #[test]
 fn a_property_the_configuration_lists_is_converted() {
     let root = root();
-    let config = serde_json::json!({ "root": root.to_string_lossy(), "extraProperties": ["wrap-inside"] });
+    let config = serde_json::json!({ "root": root.to_string_lossy(), "extraProperties": ["wrap-after"] });
     let project = Project::new(&config.to_string(), Arc::new(OsFs)).unwrap();
     let file = root.join("card.module.css");
     let environment = kirana_migrate::environment::ProjectEnvironment { project: &project, file: &file };
-    let css = ".card { display: grid; wrap-inside: avoid; }\n";
+    let css = ".card { display: grid; wrap-after: avoid; }\n";
     let (listed, handles) = convert(&file, css, true, &environment);
-    assert!(listed.source.contains("display: \"grid\",\n  wrapInside: \"avoid\",\n"), "{}", listed.source);
+    assert!(listed.source.contains("display: \"grid\",\n  wrapAfter: \"avoid\",\n"), "{}", listed.source);
     assert!(listed.notes.is_empty(), "{:?}", notes(&listed));
-    assert!(handles.classes[0].properties.contains("wrapInside"), "{:?}", handles.classes[0].properties);
+    assert!(handles.classes[0].properties.contains("wrapAfter"), "{:?}", handles.classes[0].properties);
     let unlisted = module(css);
-    assert!(unlisted.source.contains("/* not migrated: wrap-inside: avoid; */"), "{}", unlisted.source);
+    assert!(unlisted.source.contains("/* not migrated: wrap-after: avoid; */"), "{}", unlisted.source);
     assert!(
-        notes(&unlisted).iter().any(|note| note.starts_with("`wrap-inside: avoid;` is not a property Kirana knows")),
+        notes(&unlisted).iter().any(|note| note.starts_with("`wrap-after: avoid;` is not a property Kirana knows")),
         "{:?}",
         notes(&unlisted)
     );

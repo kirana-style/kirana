@@ -69,5 +69,5 @@ export function Picked({ active }: { active: boolean }) {
 const styleFor = (globalThis as unknown as { styleFor: () => string }).styleFor
 export const fromRuntime = /* @__PURE__ */ __k.cx((styleFor()))
 export function Valued({ w }: { w: number }) {
-  return <div {...__k.sx([/* @__PURE__ */ __k.b("kaG_5ath", "--kaG", (sized(w).width))])} />
+  return <div {...__k.sx([/* @__PURE__ */ __k.b("kaJ_4ffC", "--kaJ", (sized(w).width))])} />
 }

@@ -940,13 +940,13 @@ mod tests {
             assert_eq!(remembered("color", "nope(", 2, || fresh("color", "nope(")), fresh("color", "nope("));
             assert_eq!(len(), 2);
             // What a project's list decides is not kept: an unknown property, and a listed one (D-135).
-            let unknown = remembered("wrapInside", "avoid", 2, || fresh("wrapInside", "avoid"));
-            assert_eq!(unknown.unwrap_err(), DeclarationError::UnknownProperty { name: "wrapInside".to_owned() });
-            let listed: Arc<[String]> = vec!["wrap-inside".to_owned()].into();
+            let unknown = remembered("wrapAfter", "avoid", 2, || fresh("wrapAfter", "avoid"));
+            assert_eq!(unknown.unwrap_err(), DeclarationError::UnknownProperty { name: "wrapAfter".to_owned() });
+            let listed: Arc<[String]> = vec!["wrap-after".to_owned()].into();
             let known = kirana_css_data::with_extra_properties(Some(&listed), || {
-                remembered("wrapInside", "avoid", 2, || fresh("wrapInside", "avoid"))
+                remembered("wrapAfter", "avoid", 2, || fresh("wrapAfter", "avoid"))
             });
-            assert_eq!(known.unwrap().declarations, [(Property::longhand("wrap-inside"), "avoid".into())]);
+            assert_eq!(known.unwrap().declarations, [(Property::longhand("wrap-after"), "avoid".into())]);
             assert_eq!(len(), 2);
             // A third distinct pair finds the table full: it is emptied, then holds the new one.
             assert_eq!(remembered("display", "flex", 2, || fresh("display", "flex")), fresh("display", "flex"));

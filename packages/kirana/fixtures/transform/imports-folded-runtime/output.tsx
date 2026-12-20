@@ -11,4 +11,4 @@ import { gap } from "./cycleA"
 // `./barrel` loads a module that does, and `./acting`, which acts as it loads, declares one itself:
 // each import keeps only its loading. `./variables` declares variable tokens alone and `./cycleA`
 // loads `./cycleB`, which loads it back, and neither declares one: those imports stay as they are.
-export const box = "kaG_vUOA k0_KmPM kam_tgH1 k50_Q8t9 kJ_MMOE"
+export const box = "kaJ_vUOA k0_KmPM kao_tgH1 k50_Q8t9 kJ_MMOE"

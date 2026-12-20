@@ -190,9 +190,9 @@ fn a_listed_property_is_answered_as_a_property() {
     let root = std::env::temp_dir().join(format!("kirana-answers-listed-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();
     std::fs::write(root.join("package.json"), r#"{"name":"app"}"#).unwrap();
-    let text = "import { css } from \"@kirana-style/core\"\nexport const a = css({ wrapInside: \"avoid\" })\n";
+    let text = "import { css } from \"@kirana-style/core\"\nexport const a = css({ wrapAfter: \"avoid\" })\n";
     std::fs::write(root.join("a.tsx"), text).unwrap();
-    let config = json!({ "root": root, "extraProperties": ["wrap-inside"] });
+    let config = json!({ "root": root, "extraProperties": ["wrap-after"] });
     let mut server = Server::start(&config.to_string(), &json!({})).unwrap();
     let uri = path_to_uri(&root.join("a.tsx")).as_str().to_owned();
     server.notification(Notification::new(
@@ -203,9 +203,9 @@ fn a_listed_property_is_answered_as_a_property() {
         let params = json!({ "textDocument": { "uri": uri }, "position": LineIndex::new(text).position(offset) });
         server.request(&Request::new(RequestId::from(1), method.to_owned(), params)).response_result.unwrap()
     };
-    let hover = ask("textDocument/hover", text.find("wrapInside").unwrap() + 1);
+    let hover = ask("textDocument/hover", text.find("wrapAfter").unwrap() + 1);
     let hover = hover["contents"]["value"].as_str().unwrap().to_owned();
-    assert!(hover.contains("wrap-inside: avoid") && !hover.contains("MDN"), "{hover}");
+    assert!(hover.contains("wrap-after: avoid") && !hover.contains("MDN"), "{hover}");
     let values = ask("textDocument/completion", text.find("\"avoid\"").unwrap() + 1);
     let items = values.get("items").unwrap_or(&values).as_array().unwrap().clone();
     let labels: Vec<&str> = items.iter().map(|item| item["label"].as_str().unwrap()).collect();

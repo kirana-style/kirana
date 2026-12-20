@@ -666,11 +666,11 @@ fn keyframes_and_dynamic_styles_are_read_as_styles() {
 fn a_property_the_configuration_lists_takes_a_unit() {
     let root =
         std::fs::canonicalize(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/migrate-styled")).unwrap();
-    let config = serde_json::json!({ "root": root.to_string_lossy(), "extraProperties": ["wrap-inside"] });
+    let config = serde_json::json!({ "root": root.to_string_lossy(), "extraProperties": ["wrap-after"] });
     let project = kirana_project::Project::new(&config.to_string(), Arc::new(kirana_shared::OsFs)).unwrap();
     let file = root.join("input.tsx");
     let environment = kirana_migrate::environment::ProjectEnvironment { project: &project, file: &file };
-    let source = "import * as stylex from \"@stylexjs/stylex\"\nconst s = stylex.create({ a: { wrapInside: 2 } })\n";
-    assert!(migrate(&file, source, &environment).source.contains("wrapInside: \"2px\""));
-    assert!(rewritten(source).contains("wrapInside: 2"));
+    let source = "import * as stylex from \"@stylexjs/stylex\"\nconst s = stylex.create({ a: { wrapAfter: 2 } })\n";
+    assert!(migrate(&file, source, &environment).source.contains("wrapAfter: \"2px\""));
+    assert!(rewritten(source).contains("wrapAfter: 2"));
 }

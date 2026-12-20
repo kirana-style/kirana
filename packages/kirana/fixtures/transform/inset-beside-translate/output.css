@@ -19,48 +19,48 @@
   .k8y_PwWy {
     position: fixed;
   }
-  .kaf_XSru {
+  .kah_XSru {
     transform: rotate(45deg) translate3d(10px, 0, 0);
   }
-  .kaf_t5qz {
+  .kah_t5qz {
     transform: scale(2);
   }
-  .kaf_FyRc {
+  .kah_FyRc {
     transform: translate(0, 4px);
   }
-  .kaf_5AIX {
+  .kah_5AIX {
     transform: translate3d(var(--swipe-x), 0, 0);
   }
-  .kaf_guNH {
+  .kah_guNH {
     transform: translateX(-50%);
   }
-  .kap_tWVG {
+  .kar_tWVG {
     translate: -50% -50%;
   }
-  .kap_l3OP {
+  .kar_l3OP {
     translate: -50% 0;
   }
-  .kap_nhU0 {
+  .kar_nhU0 {
     translate: 0 -50%;
   }
-  .kap_0zch {
+  .kar_0zch {
     translate: 50% 0;
   }
-  .kap_Im6t {
+  .kar_Im6t {
     translate: none;
   }
   .kx_odPr {
     left: 50%;
   }
   @media (width >= 40rem) {
-    .kap-yJgH_tWVG {
+    .kar-yJgH_tWVG {
       translate: -50% -50%;
     }
   }
-  .kap-imfc_0zch:where(:dir(rtl)) {
+  .kar-imfc_0zch:where(:dir(rtl)) {
     translate: 50% 0;
   }
-  .kap-TO87_l3OP:where([dir="rtl"]) {
+  .kar-TO87_l3OP:where([dir="rtl"]) {
     translate: -50% 0;
   }
 }
