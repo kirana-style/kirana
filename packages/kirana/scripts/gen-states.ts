@@ -12,80 +12,37 @@
  * - `reka-ui.ts` (MIT, Copyright (c) 2023 UnoVue), `bits-ui.ts` (MIT, Copyright (c) 2023 Hunter
  *   Johnston) and `ng-primitives.ts` (Apache-2.0), read from each part's code;
  * - `ui-sdk.ts` from `@ui-sdk/core` (Apache-2.0), read by `states-ui-sdk.ts`;
- * - `kirana-ui.ts` from `@kirana-ui/vocabulary` (MIT), copied as the library publishes it (D-130).
+ * - `kirana-ui.ts` from `@kirana-ui/vocabulary` (MIT), copied as the library publishes it (D-130);
+ * - `radix-ui.ts`, `headless-ui.ts`, `kobalte.ts`, `ariakit.ts`, `melt.ts`, `spartan-ng.ts` and
+ *   `angular-aria.ts`, each read from the library's code by a module of its own (`states-*.ts`),
+ *   loaded only when its vocabulary is written. The licences of the four whose descriptions are
+ *   copied ship in the package's `licenses/`.
+ *
+ * `bun run gen:states radix-ui melt` writes the vocabularies named, each by its file.
  *
  * Each state becomes a condition key: an attribute's presence (`checked: "[data-checked]"`), or one
  * key per value of a union of string literals (`side.inlineEnd: '[data-side="inline-end"]'`), plus
  * `any` for its presence when it is also written empty and a key for an ending values share.
  */
 import { spawnSync } from "node:child_process"
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import path from "node:path"
-import { parseSync } from "oxc-parser"
 
+import {
+  camel,
+  commentLines,
+  declarations,
+  descendants,
+  entriesOf,
+  identifier,
+  installed,
+  parsed,
+  pascal,
+  sorted,
+} from "./states-shared.ts"
+import type { Node, State, Vocabulary } from "./states-shared.ts"
 import { uiSdk } from "./states-ui-sdk.ts"
-
-const require = createRequire(import.meta.url)
-
-type State = {
-  name: string
-  /** The attribute, for a state its selector reads by presence or value. */
-  attribute: string
-  doc: string
-  values: string[]
-  /** A selector that is not an attribute's presence (`:not([aria-valuenow])`). */
-  selector?: string
-  /**
-   * Also written with no value, beside its values (Angular Primitives' Button writes
-   * `data-disabled="soft"`, or an empty one when hard-disabled): its `any` key is the attribute's
-   * presence, whatever its value.
-   */
-  presence?: boolean
-  /**
-   * Endings several values share where none is the ending itself (Reka UI's tooltip writes
-   * `delayed-open` and `instant-open`): a key each, matching every value that ends so.
-   */
-  endings?: string[]
-}
-/** Components, each with its parts' states, or its own states when it has no parts. */
-type Vocabulary = Map<string, Map<string, State[]> | State[]>
-
-/**
- * A folder's entries in name order. The file system's own order differs between machines, and
- * would change the committed module (Reka UI's scrollbar values) from one to another.
- */
-const entriesOf = (folder: string): string[] => readdirSync(folder).sort()
-
-/** A package's directory and version. */
-function installed(name: string, entry = "package.json") {
-  const file = require.resolve(`${name}/${entry}`)
-  let directory = path.dirname(file)
-  while (!existsSync(path.join(directory, "package.json")))
-    directory = path.dirname(directory)
-  const version = JSON.parse(
-    readFileSync(path.join(directory, "package.json"), "utf8")
-  ).version as string
-  return { directory, version }
-}
-
-/** `inline-end` → `inlineEnd`. */
-const camel = (value: string) =>
-  value.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase())
-
-/** `radio-group` → `RadioGroup`. */
-const pascal = (value: string) =>
-  camel(value).replace(/^\w/, (letter) => letter.toUpperCase())
-
-/** Comment lines without their `*`, for a JSDoc block's text. */
-const commentLines = (block: string) =>
-  block
-    .split("\n")
-    .map((line) => line.replace(/^\s*\*\s?/, "").trim())
-    .filter(Boolean)
-
-const sorted = (vocabulary: Vocabulary): Vocabulary =>
-  new Map([...vocabulary].sort(([a], [b]) => a.localeCompare(b)))
 
 // Base UI ---------------------------------------------------------------------------------------
 
@@ -342,51 +299,6 @@ function arkGetters(
     if (list.length) byPart.set(name, byName(list))
   }
   return byPart
-}
-
-/** An ESTree node, as `oxc-parser` returns it. */
-type Node = { type: string; [key: string]: unknown }
-
-/** A node and every node under it, in source order. */
-function descendants(node: unknown, out: Node[] = []): Node[] {
-  if (Array.isArray(node)) for (const item of node) descendants(item, out)
-  else if (node && typeof node === "object") {
-    const current = node as Node
-    if (typeof current.type === "string") out.push(current)
-    for (const [key, value] of Object.entries(current))
-      if (key !== "parent") descendants(value, out)
-  }
-  return out
-}
-
-/** A module's syntax tree, every node in source order; throws if it is missing or does not parse. */
-function parsed(file: string): Node[] {
-  const name = path.basename(file)
-  if (!existsSync(file)) throw new Error(`${name} is missing`)
-  const { program, errors } = parseSync(name, readFileSync(file, "utf8"))
-  if (errors.length > 0) throw new Error(`${name}: ${errors[0]!.message}`)
-  return descendants(program)
-}
-
-const identifier = (node: unknown) =>
-  (node as Node | null)?.type === "Identifier"
-    ? ((node as Node).name as string)
-    : undefined
-
-/** The value of each `const` among some nodes, by name, the first of a name kept. */
-function declarations(nodes: readonly Node[]): Map<string, Node> {
-  const out = new Map<string, Node>()
-  for (const node of nodes) {
-    const name = identifier(node.id)
-    if (
-      node.type === "VariableDeclarator" &&
-      name &&
-      node.init &&
-      !out.has(name)
-    )
-      out.set(name, node.init as Node)
-  }
-  return out
 }
 
 /**
@@ -2278,6 +2190,7 @@ const OPPOSITES: readonly (readonly [string, string])[] = [
   ["checked", "unchecked"],
   ["open", "closed"],
   ["startingStyle", "endingStyle"],
+  ["enter", "leave"],
   ["valid", "invalid"],
   ["pristine", "dirty"],
 ]
@@ -2373,127 +2286,270 @@ function write(
   return output
 }
 
-const base = baseUi()
-const ark = await arkUi()
-const aria = reactAria()
-const reka = rekaUi()
-const bitsVocabulary = bitsUi()
-const ng = ngPrimitives()
-const kirana = kiranaUi()
-const sdk = uiSdk()
-// A component with one part reads as Base UI's Button does, its states at the top (`Button.pressed`).
-const flattened: Vocabulary = new Map(
-  [...sdk.vocabulary].map(([name, value]) =>
-    !Array.isArray(value) && value.size === 1 && value.has("Root")
-      ? [name, value.get("Root")!]
-      : [name, value]
-  )
-)
-const outputs = [
-  write(
-    "base-ui.ts",
-    "Base UI",
-    [
-      `// @generated by scripts/gen-states.ts from @base-ui/react ${base.version} (MIT, Copyright (c) 2019`,
-      "// Material-UI SAS): the descriptions are Base UI's. Do not edit.",
-    ],
-    base.vocabulary
-  ),
-  write(
-    "ark-ui.ts",
-    "Ark UI",
-    [
-      `// @generated by scripts/gen-states.ts from @zag-js/docs ${ark.version} and the prop getters of the`,
-      "// Zag machines Ark UI is built on (MIT, Copyright (c) 2021 Chakra UI), with the parts and the",
-      "// getters each merges from Ark UI's components (MIT, Copyright (c) 2024 Chakra UI): the",
-      "// descriptions are Zag's. Do not edit.",
-    ],
-    ark.vocabulary
-  ),
-  write(
-    "react-aria.ts",
-    "React Aria",
-    [
-      `// @generated by scripts/gen-states.ts from react-aria-components ${aria.version} (Apache-2.0,`,
-      "// Copyright 2019 Adobe; licenses/react-aria-components.txt): the descriptions are React",
-      "// Aria's. Do not edit.",
-    ],
-    aria.vocabulary
-  ),
-  write(
-    "reka-ui.ts",
-    "Reka UI",
-    [
-      `// @generated by scripts/gen-states.ts from reka-ui ${reka.version} (MIT, Copyright (c) 2023 UnoVue):`,
-      "// each part's data attributes, read from its template and the objects it binds. Do not edit.",
-    ],
-    reka.vocabulary
-  ),
-  write(
-    "bits-ui.ts",
-    "Bits UI",
-    [
-      `// @generated by scripts/gen-states.ts from bits-ui ${bitsVocabulary.version} (MIT, Copyright (c) 2023`,
-      "// Hunter Johnston): each part's data attributes, read from its state's props. Do not edit.",
-    ],
-    bitsVocabulary.vocabulary
-  ),
-  write(
-    "ng-primitives.ts",
-    "Angular Primitives",
-    [
-      `// @generated by scripts/gen-states.ts from ng-primitives ${ng.version} (Apache-2.0): each part's`,
-      "// data attributes, read from its bindings. Do not edit.",
-    ],
-    ng.vocabulary
-  ),
-  write(
-    "ui-sdk.ts",
-    "ui-sdk",
-    [
-      `// @generated by scripts/gen-states.ts from @ui-sdk/core ${sdk.version} (Apache-2.0): each part's data`,
-      "// attributes, read from its slot's attrs and bind, the same for every framework. Do not edit.",
-    ],
-    flattened
-  ),
-  write(
-    "kirana-ui.ts",
-    "Kirana Primitives",
-    [
-      `// @generated by scripts/gen-states.ts from @kirana-ui/vocabulary ${kirana.version} (MIT, The Kirana`,
-      "// authors): the library's published vocabulary, its descriptions and exclusive groups. Do not edit.",
-    ],
-    kirana.vocabulary,
-    {
-      exclusive: kirana.exclusive,
-      after: [
-        "/**",
-        " * Vocabularies whose attribute names these are too: a style written for Base UI's states",
-        " * holds for these parts. `conditionsOf()` keeps the two apart all the same, since each lists",
-        " * what its library writes.",
-        " */",
-        `export const sharesNamesWith = ${JSON.stringify(kirana.sharesNamesWith)} as const`,
-        "",
-        "/** The custom properties each part sets on its element, by component and part, with what each holds. */",
-        "export const variables = {",
-        ...[...kirana.variables].flatMap(([component, parts]) => [
-          `  ${component}: {`,
-          ...[...parts].flatMap(([part, list]) => [
-            `    ${part}: {`,
-            ...Object.entries(list).flatMap(([name, doc]) => [
-              `      /** ${doc.replaceAll("*/", "*\\/")} */`,
-              `      ${camel(name.replace(/^--/, ""))}: "${name}",`,
+/** A vocabulary module: its file, and how to build and write it. */
+type Output = { file: string; generate: () => string | Promise<string> }
+
+/** A library read by a module of its own, loaded only when its vocabulary is written. */
+const readBy = (
+  file: string,
+  library: string,
+  read: () => Promise<{
+    vocabulary: Vocabulary
+    version: string
+    /** The library's own groups, where its code shows that the inferred ones would be wrong. */
+    exclusive?: string[][]
+  }>,
+  header: (version: string) => string[]
+): Output => ({
+  file,
+  generate: async () => {
+    const { vocabulary, version, exclusive } = await read()
+    return write(file, library, header(version), vocabulary, { exclusive })
+  },
+})
+
+const OUTPUTS: Output[] = [
+  {
+    file: "base-ui.ts",
+    generate: () => {
+      const base = baseUi()
+      return write(
+        "base-ui.ts",
+        "Base UI",
+        [
+          `// @generated by scripts/gen-states.ts from @base-ui/react ${base.version} (MIT, Copyright (c) 2019`,
+          "// Material-UI SAS): the descriptions are Base UI's. Do not edit.",
+        ],
+        base.vocabulary
+      )
+    },
+  },
+  {
+    file: "ark-ui.ts",
+    generate: async () => {
+      const ark = await arkUi()
+      return write(
+        "ark-ui.ts",
+        "Ark UI",
+        [
+          `// @generated by scripts/gen-states.ts from @zag-js/docs ${ark.version} and the prop getters of the`,
+          "// Zag machines Ark UI is built on (MIT, Copyright (c) 2021 Chakra UI), with the parts and the",
+          "// getters each merges from Ark UI's components (MIT, Copyright (c) 2024 Chakra UI): the",
+          "// descriptions are Zag's. Do not edit.",
+        ],
+        ark.vocabulary
+      )
+    },
+  },
+  {
+    file: "react-aria.ts",
+    generate: () => {
+      const aria = reactAria()
+      return write(
+        "react-aria.ts",
+        "React Aria",
+        [
+          `// @generated by scripts/gen-states.ts from react-aria-components ${aria.version} (Apache-2.0,`,
+          "// Copyright 2019 Adobe; licenses/react-aria-components.txt): the descriptions are React",
+          "// Aria's. Do not edit.",
+        ],
+        aria.vocabulary
+      )
+    },
+  },
+  {
+    file: "reka-ui.ts",
+    generate: () => {
+      const reka = rekaUi()
+      return write(
+        "reka-ui.ts",
+        "Reka UI",
+        [
+          `// @generated by scripts/gen-states.ts from reka-ui ${reka.version} (MIT, Copyright (c) 2023 UnoVue):`,
+          "// each part's data attributes, read from its template and the objects it binds. Do not edit.",
+        ],
+        reka.vocabulary
+      )
+    },
+  },
+  {
+    file: "bits-ui.ts",
+    generate: () => {
+      const bits = bitsUi()
+      return write(
+        "bits-ui.ts",
+        "Bits UI",
+        [
+          `// @generated by scripts/gen-states.ts from bits-ui ${bits.version} (MIT, Copyright (c) 2023`,
+          "// Hunter Johnston): each part's data attributes, read from its state's props. Do not edit.",
+        ],
+        bits.vocabulary
+      )
+    },
+  },
+  {
+    file: "ng-primitives.ts",
+    generate: () => {
+      const ng = ngPrimitives()
+      return write(
+        "ng-primitives.ts",
+        "Angular Primitives",
+        [
+          `// @generated by scripts/gen-states.ts from ng-primitives ${ng.version} (Apache-2.0): each part's`,
+          "// data attributes, read from its bindings. Do not edit.",
+        ],
+        ng.vocabulary
+      )
+    },
+  },
+  {
+    file: "ui-sdk.ts",
+    generate: () => {
+      const sdk = uiSdk()
+      // A component with one part reads as Base UI's Button does, its states at the top (`Button.pressed`).
+      const flattened: Vocabulary = new Map(
+        [...sdk.vocabulary].map(([name, value]) =>
+          !Array.isArray(value) && value.size === 1 && value.has("Root")
+            ? [name, value.get("Root")!]
+            : [name, value]
+        )
+      )
+      return write(
+        "ui-sdk.ts",
+        "ui-sdk",
+        [
+          `// @generated by scripts/gen-states.ts from @ui-sdk/core ${sdk.version} (Apache-2.0): each part's data`,
+          "// attributes, read from its slot's attrs and bind, the same for every framework. Do not edit.",
+        ],
+        flattened
+      )
+    },
+  },
+  {
+    file: "kirana-ui.ts",
+    generate: () => {
+      const kirana = kiranaUi()
+      return write(
+        "kirana-ui.ts",
+        "Kirana Primitives",
+        [
+          `// @generated by scripts/gen-states.ts from @kirana-ui/vocabulary ${kirana.version} (MIT, The Kirana`,
+          "// authors): the library's published vocabulary, its descriptions and exclusive groups. Do not edit.",
+        ],
+        kirana.vocabulary,
+        {
+          exclusive: kirana.exclusive,
+          after: [
+            "/**",
+            " * Vocabularies whose attribute names these are too: a style written for Base UI's states",
+            " * holds for these parts. `conditionsOf()` keeps the two apart all the same, since each lists",
+            " * what its library writes.",
+            " */",
+            `export const sharesNamesWith = ${JSON.stringify(kirana.sharesNamesWith)} as const`,
+            "",
+            "/** The custom properties each part sets on its element, by component and part, with what each holds. */",
+            "export const variables = {",
+            ...[...kirana.variables].flatMap(([component, parts]) => [
+              `  ${component}: {`,
+              ...[...parts].flatMap(([part, list]) => [
+                `    ${part}: {`,
+                ...Object.entries(list).flatMap(([name, doc]) => [
+                  `      /** ${doc.replaceAll("*/", "*\\/")} */`,
+                  `      ${camel(name.replace(/^--/, ""))}: "${name}",`,
+                ]),
+                "    },",
+              ]),
+              "  },",
             ]),
-            "    },",
-          ]),
-          "  },",
-        ]),
-        "} as const",
-        "",
-      ],
-    }
+            "} as const",
+            "",
+          ],
+        }
+      )
+    },
+  },
+  readBy(
+    "radix-ui.ts",
+    "Radix UI",
+    async () => (await import("./states-radix-ui.ts")).radixUi(),
+    (version) => [
+      `// @generated by scripts/gen-states.ts from radix-ui ${version} (MIT, Copyright (c) 2022 WorkOS):`,
+      "// each part's data attributes, read from its code. Do not edit.",
+    ]
+  ),
+  readBy(
+    "headless-ui.ts",
+    "Headless UI",
+    async () => (await import("./states-headless-ui.ts")).headlessUi(),
+    (version) => [
+      `// @generated by scripts/gen-states.ts from @headlessui/react ${version} (MIT, Copyright (c) 2020`,
+      "// Tailwind Labs): each part's data attributes, read from its code. Do not edit.",
+    ]
+  ),
+  readBy(
+    "kobalte.ts",
+    "Kobalte",
+    async () => (await import("./states-kobalte.ts")).kobalte(),
+    (version) => [
+      `// @generated by scripts/gen-states.ts from @kobalte/core ${version} (MIT, Copyright (c) 2026 jer3m01;`,
+      "// licenses/kobalte.txt): each part's data attributes, read from its code. Do not edit.",
+    ]
+  ),
+  readBy(
+    "ariakit.ts",
+    "Ariakit",
+    async () => (await import("./states-ariakit.ts")).ariakit(),
+    (version) => [
+      `// @generated by scripts/gen-states.ts from @ariakit/react ${version} (MIT, Copyright (c) 2025-present`,
+      "// Ariakit FZ-LLC; licenses/ariakit.txt): each component's states, read from its hook and the",
+      "// hooks it composes. Do not edit.",
+    ]
+  ),
+  readBy(
+    "melt.ts",
+    "Melt",
+    async () => (await import("./states-melt.ts")).melt(),
+    (version) => [
+      `// @generated by scripts/gen-states.ts from melt ${version} (MIT, Copyright (c) 2023 Thomas G. Lopes):`,
+      "// each part's data attributes, read from its code. Do not edit.",
+    ]
+  ),
+  readBy(
+    "spartan-ng.ts",
+    "spartan",
+    async () => (await import("./states-angular.ts")).spartan(),
+    (version) => [
+      `// @generated by scripts/gen-states.ts from @spartan-ng/brain ${version} (MIT, Copyright (c) 2024 ROBIN`,
+      "// GOETZ; licenses/spartan-ng.txt): each part's data attributes, read from its bindings and the",
+      "// code that sets them. Do not edit.",
+    ]
+  ),
+  readBy(
+    "angular-aria.ts",
+    "Angular Aria",
+    async () => (await import("./states-angular.ts")).angularAria(),
+    (version) => [
+      `// @generated by scripts/gen-states.ts from @angular/aria ${version} (MIT, Copyright (c) 2026 Google`,
+      "// LLC; licenses/angular-aria.txt): each part's ARIA and data attributes, read from its bindings",
+      "// and types. Do not edit.",
+    ]
   ),
 ]
+
+/**
+ * `bun run gen:states radix-ui melt` writes those vocabularies, each named by its file; with no
+ * names, every one.
+ */
+const only = new Set(process.argv.slice(2))
+const unknown = [...only].filter(
+  (name) => !OUTPUTS.some((output) => output.file === `${name}.ts`)
+)
+if (unknown.length > 0)
+  throw new Error(`No vocabulary is named ${unknown.join(", ")}`)
+const outputs: string[] = []
+for (const output of OUTPUTS)
+  if (only.size === 0 || only.has(path.basename(output.file, ".ts")))
+    outputs.push(await output.generate())
 // Formatted with the repository's formatter so the CI freshness check compares like with like.
 const format = spawnSync("bunx", ["vp", "fmt", ...outputs], {
   cwd: path.join(import.meta.dirname, "../../.."),

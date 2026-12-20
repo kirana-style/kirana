@@ -17,24 +17,9 @@ import { createRequire } from "node:module"
 import path from "node:path"
 import { parseSync } from "oxc-parser"
 
-const require = createRequire(import.meta.url)
+import type { State, Vocabulary } from "./states-shared.ts"
 
-/** As in `gen-states.ts`. */
-export type State = {
-  name: string
-  /** The attribute, for a state its selector reads by presence or value. */
-  attribute: string
-  doc: string
-  values: string[]
-  /** A selector that is not an attribute's presence (`:not([aria-valuenow])`). */
-  selector?: string
-  /** Also written with no value, beside its values: its `any` key is the attribute's presence. */
-  presence?: boolean
-  /** Endings several values share where none is the ending itself. */
-  endings?: string[]
-}
-/** Components, each with its parts' states, or its own states when it has no parts. */
-export type Vocabulary = Map<string, Map<string, State[]> | State[]>
+const require = createRequire(import.meta.url)
 
 /**
  * Attributes a part writes that name no state a style keys on, each with why. Any other attribute

@@ -52,8 +52,11 @@ relation reads). A media or container query is read in one form, so `(min-width:
 `'[data-side="bottom"]'` (`import { Select, Switch } from "@kirana-style/states/base-ui"`); prefer
 them to hand-typed attributes for Base UI parts, and likewise `@kirana-style/states/ark-ui`
 (`Switch.Root.state.checked`), `/react-aria` (`Button.focusVisible`), `/reka-ui` and `/bits-ui`
-(`Switch.Root.state.checked`), `/ng-primitives` (`Switch.Root.checked`), `/ui-sdk` (`Popover.Content.open`)
-and `/kirana-ui` (Kirana Primitives, Base UI's names). Each exports `exclusive` for
+(`Switch.Root.state.checked`), `/ng-primitives` (`Switch.Root.checked`), `/ui-sdk` (`Popover.Content.open`),
+`/kirana-ui` (Kirana Primitives, Base UI's names), `/radix-ui` (`Dialog.Content.state.open`), `/headless-ui`
+(`MenuItems.open`), `/kobalte` (`Dialog.Content.expanded`), `/ariakit` (`Select.expanded`, an ARIA
+state), `/melt` (`Accordion.Trigger.state.open`), `/spartan-ng` (`Dialog.Content.state.open`) and
+`/angular-aria` (`Accordion.Trigger.expanded`). Each exports `exclusive` for
 `conditions: { exclusive }` in `kirana.config`, so `checked` and `unchecked` on one property are not
 `ambiguous-precedence`; `conditionsOf(baseUi, kiranaUi)` from `@kirana-style/states` gives both
 `exclusive` and `exclusiveAcross` for several libraries. Nesting two conditions means both must match, and
@@ -201,3 +204,10 @@ counterStyle(descriptors): CounterStyle          // an @counter-style rule's nam
 | `@kirana-style/states/ng-primitives`                     | Angular Primitives' states as condition keys             |
 | `@kirana-style/states/ui-sdk`                            | ui-sdk parts' states as condition keys                   |
 | `@kirana-style/states/kirana-ui`                         | Kirana Primitives' states, from its published vocabulary |
+| `@kirana-style/states/radix-ui`                          | Radix UI parts' states as condition keys                 |
+| `@kirana-style/states/headless-ui`                       | Headless UI components' states as condition keys         |
+| `@kirana-style/states/kobalte`                           | Kobalte (Solid) parts' states as condition keys          |
+| `@kirana-style/states/ariakit`                           | Ariakit components' states as condition keys             |
+| `@kirana-style/states/melt`                              | Melt (Svelte) builders' states as condition keys         |
+| `@kirana-style/states/spartan-ng`                        | spartan's brain (Angular) states as condition keys       |
+| `@kirana-style/states/angular-aria`                      | Angular Aria's states as condition keys                  |

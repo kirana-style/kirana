@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url"
 
 import { beforeAll, describe, expect, it } from "vite-plus/test"
 
-import type { State } from "../states-ui-sdk.ts"
+import type { State } from "../states-shared.ts"
 import { UI_SDK_NOT_STATES, uiSdk } from "../states-ui-sdk.ts"
 
 const require = createRequire(import.meta.url)
@@ -62,7 +62,7 @@ describe("ui-sdk vocabulary", () => {
   })
 
   it("reads the pinned release, every expression of every part", () => {
-    expect(result.version).toBe("0.1.0-beta.25")
+    expect(result.version).toBe("0.1.0-beta.26")
     expect(result.unread).toEqual([])
   })
 

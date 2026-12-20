@@ -742,7 +742,7 @@ export const PAGES: readonly PageMeta[] = [
     "href": "/docs/styling/states",
     "file": "content/docs/styling/states.md",
     "title": "Component states",
-    "description": "Style a headless component's states (checked, open, the side a popup opened on) with typed condition keys, from Base UI, Ark UI, React Aria or any library that marks state with data attributes.",
+    "description": "Style a headless component's states (checked, open, the side a popup opened on) with typed condition keys, from Base UI, Radix UI, Headless UI, React Aria, Ark UI and the other headless libraries, or any library that marks state with attributes.",
     "section": "composition",
     "order": 1.5,
     "keywords": [
@@ -5912,7 +5912,7 @@ export const NAV: readonly NavGroup[] = [
       {
         "title": "Component states",
         "href": "/docs/styling/states",
-        "description": "Style a headless component's states (checked, open, the side a popup opened on) with typed condition keys, from Base UI, Ark UI, React Aria or any library that marks state with data attributes.",
+        "description": "Style a headless component's states (checked, open, the side a popup opened on) with typed condition keys, from Base UI, Radix UI, Headless UI, React Aria, Ark UI and the other headless libraries, or any library that marks state with attributes.",
         "keywords": [
           "states",
           "data attributes",
