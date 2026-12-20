@@ -944,7 +944,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/styling/states",
     "page": "Component states",
     "section": "composition",
-    "text": "Style a headless component's states (checked, open, the side a popup opened on) with typed condition keys, from Base UI, Ark UI, React Aria or any library that marks state with data attributes. "
+    "text": "Style a headless component's states (checked, open, the side a popup opened on) with typed condition keys, from Base UI, Radix UI, Headless UI, React Aria, Ark UI and the other headless libraries, or any library that marks state with attributes. "
   },
   {
     "id": "/docs/styling/states#component-states",
@@ -992,7 +992,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Component states",
     "section": "composition",
     "heading": "Other libraries, and your own components",
-    "text": "A vocabulary is a plain object of selectors, so writing one takes a few lines. Any library that marks state with data attributes works: Radix and its ports ( ), or the components you write yourself. Put it in a module of your project: is what makes a misspelt state an error. The compiler knows two values of one attribute never hold together, so and need no nesting."
+    "text": "A vocabulary is a plain object of selectors, so writing one takes a few lines. Any library that marks state with attributes works, as do the components you write yourself ( ). Put it in a module of your project: is what makes a misspelt state an error. The compiler knows two values of one attribute never hold together, so and need no nesting."
   },
   {
     "id": "/docs/styling/states#next",

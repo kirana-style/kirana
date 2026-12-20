@@ -1669,7 +1669,8 @@ Decisions adopted while building M0 and M1.
   2026-11-10: a Bits UI part has the states of every library component it renders, at any
   depth, so a floating content has its floating layer's `side` and `align`; 2026-11-15:
   ui-sdk is read the same way, from each `definePrimitive` slot's `attrs` and `bind` in the shipped
-  code, one vocabulary for its four frameworks, pinned exactly while it is a beta.
+  code, one vocabulary for its four frameworks, pinned exactly while it is a beta; 2026-12-20: Radix UI,
+  Headless UI, Kobalte, Ariakit, Melt, spartan's brain and Angular Aria, with ARIA states.
 - **Decision:** `@kirana-style/states` adds Reka UI, Bits UI and Angular Primitives, generated like the
   others by `gen-states.ts` from the pinned packages, but read from their code: Reka UI's shipped
   templates, Bits UI's state classes' `props` types, Angular Primitives' `dataBinding` calls and the
@@ -1716,9 +1717,27 @@ Decisions adopted while building M0 and M1.
 - **Rationale:** the three document their states only in prose on their sites, so there is no
   declaration to read as there is for Base UI, Zag and React Aria; the code is what sets the attributes,
   pinned and regenerated in CI like the rest.
+- **Amended (2026-12-20):** seven more libraries are read the same way, each by a module of its own
+  that `gen-states.ts` loads only when its vocabulary is written (`bun run gen:states radix-ui`):
+  Radix UI (`radix-ui`), Headless UI (`@headlessui/react`), Kobalte (`@kobalte/core`), Ariakit
+  (`@ariakit/react`), Melt (`melt`), spartan's brain (`@spartan-ng/brain`) and Angular Aria
+  (`@angular/aria`). A component and its parts are named by the library's exports: a namespace's
+  members (Radix UI, Kobalte), a directive's class (spartan, Angular Aria), a builder and the marker it
+  puts on each part (Melt), or one flat entry per exported component (Headless UI, Ariakit, as React
+  Aria). Ariakit and Angular Aria mark most states with ARIA attributes, so `aria-*` attributes are
+  states there: a key names the attribute and matches its `"true"` value (`Select.expanded` is
+  `[aria-expanded="true"]`), with a key per value where the values say more (`aria-checked`'s
+  `mixed`, `aria-orientation`); spartan's `data-*` attributes Angular writes as `"true"` or `"false"`
+  are keyed the same way. A reader may give its library's own `exclusive` groups in place of the
+  inferred ones: Headless UI's, empty, since a panel entering has `data-closed` beside `data-open`,
+  and Kobalte's, whose `data-expanded` and `data-opened` are the negation of its `data-closed`, which
+  its test holds to the code. `enter` and `leave` join the pairs inferred for every vocabulary.
+  A state's description is copied only from the library's own declarations, and the licences of the
+  four that have some (Ariakit, Kobalte, spartan, Angular Aria) ship in the package's `licenses/`.
 - **Trade-off:** a state set in a way the reader does not follow (an attribute spread from an object, a
   value computed through a type) is missing or presence-only until the reader learns it; each
-  vocabulary's test checks every name against the package and spot-checks known states.
+  vocabulary's test checks every name against the package and spot-checks known states. A state a
+  library writes on an element it does not export (spartan's toasts) has no entry.
 - **Elaborated in:** [11-integrations](./11-integrations.md).
 
 ### D-103 — The component registry is a package `kirana-style ui` loads

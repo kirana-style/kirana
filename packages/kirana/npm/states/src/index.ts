@@ -1,6 +1,7 @@
 /**
  * `@kirana-style/states`: what holds across the library vocabularies (`./base-ui`, `./ark-ui`,
- * `./react-aria`, `./reka-ui`, `./bits-ui`, `./ng-primitives`, `./ui-sdk`, `./kirana-ui`).
+ * `./react-aria`, `./reka-ui`, `./bits-ui`, `./ng-primitives`, `./ui-sdk`, `./kirana-ui`, `./radix-ui`,
+ * `./headless-ui`, `./kobalte`, `./ariakit`, `./melt`, `./spartan-ng`, `./angular-aria`).
  */
 
 /** One attribute selector, or the negation of one (React Aria's `:not([aria-valuenow])`). */

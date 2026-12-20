@@ -1,7 +1,8 @@
 # @kirana-style/states
 
 Component states as [Kirana](https://kirana.style) condition keys, for Base UI, Ark UI, React Aria,
-Reka UI, Bits UI, Angular Primitives, ui-sdk and Kirana Primitives. A headless UI library tells
+Reka UI, Bits UI, Angular Primitives, ui-sdk, Kirana Primitives, Radix UI, Headless UI, Kobalte,
+Ariakit, Melt, spartan and Angular Aria. A headless UI library tells
 its parts' states through data attributes (`data-checked`, `data-side="bottom"`); this package lists
 them, per component and part, as the selectors Kirana's conditions already take. A misspelt state is
 a type error, and the editor shows the library's own description of each one.
@@ -29,16 +30,23 @@ behind.
 
 <!-- consistency: subset -->
 
-| Subpath           | Library                                                                                                   | Generated from                                                                                              |
-| ----------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `./base-ui`       | [Base UI](https://base-ui.com) (`@base-ui/react`)                                                         | each part's published `*DataAttributes` module, and the open state its mapping writes                       |
-| `./ark-ui`        | [Ark UI](https://ark-ui.com), on React, Vue, Solid and Svelte                                             | `@zag-js/docs`, the data attributes of Zag's machines, and their code                                       |
-| `./react-aria`    | [React Aria Components](https://react-spectrum.adobe.com/react-aria/)                                     | each component's render props, by their `@selector`                                                         |
-| `./reka-ui`       | [Reka UI](https://reka-ui.com), for Vue                                                                   | each part's template and the objects it binds, as shipped                                                   |
-| `./bits-ui`       | [Bits UI](https://bits-ui.com), for Svelte                                                                | the state classes of each part and of what it renders, by the types of their `props`                        |
-| `./ng-primitives` | [Angular Primitives](https://angularprimitives.com) (`ng-primitives`)                                     | each part's data and host bindings, its interactions, those of what it composes, and what its portal writes |
-| `./ui-sdk`        | [ui-sdk](https://ui-sdk.dev) (`@ui-sdk/core`), on React, Vue, Svelte, Solid and as web components         | each slot's `attrs`, what its `bind` writes, and the helpers both reach                                     |
-| `./kirana-ui`     | Kirana Primitives (`@kirana-ui/vocabulary`), on React, Vue, Svelte, Solid, Angular and as custom elements | the vocabulary the library publishes as data, its exclusive groups and custom properties included           |
+| Subpath           | Library                                                                                                   | Generated from                                                                                                                                                         |
+| ----------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `./base-ui`       | [Base UI](https://base-ui.com) (`@base-ui/react`)                                                         | each part's published `*DataAttributes` module, and the open state its mapping writes                                                                                  |
+| `./ark-ui`        | [Ark UI](https://ark-ui.com), on React, Vue, Solid and Svelte                                             | `@zag-js/docs`, the data attributes of Zag's machines, and their code                                                                                                  |
+| `./react-aria`    | [React Aria Components](https://react-spectrum.adobe.com/react-aria/)                                     | each component's render props, by their `@selector`                                                                                                                    |
+| `./reka-ui`       | [Reka UI](https://reka-ui.com), for Vue                                                                   | each part's template and the objects it binds, as shipped                                                                                                              |
+| `./bits-ui`       | [Bits UI](https://bits-ui.com), for Svelte                                                                | the state classes of each part and of what it renders, by the types of their `props`                                                                                   |
+| `./ng-primitives` | [Angular Primitives](https://angularprimitives.com) (`ng-primitives`)                                     | each part's data and host bindings, its interactions, those of what it composes, and what its portal writes                                                            |
+| `./ui-sdk`        | [ui-sdk](https://ui-sdk.dev) (`@ui-sdk/core`), on React, Vue, Svelte, Solid and as web components         | each slot's `attrs`, what its `bind` writes, and the helpers both reach                                                                                                |
+| `./kirana-ui`     | Kirana Primitives (`@kirana-ui/vocabulary`), on React, Vue, Svelte, Solid, Angular and as custom elements | the vocabulary the library publishes as data, its exclusive groups and custom properties included                                                                      |
+| `./radix-ui`      | [Radix UI](https://radix-ui.com/primitives) (`radix-ui`), for React                                       | each part's data attributes, and those of the components and `asChild` wrappers it renders through, with the values its declared types fix                             |
+| `./headless-ui`   | [Headless UI](https://headlessui.com) (`@headlessui/react`)                                               | the slot each part's render writes, the transition and anchor helpers it calls and what it renders through, typed by its declarations                                  |
+| `./kobalte`       | [Kobalte](https://kobalte.dev) (`@kobalte/core`), for Solid                                               | what each part's JSX writes on its element, through the contexts it reads and the components it renders, with values from its declared types                           |
+| `./ariakit`       | [Ariakit](https://ariakit.com) (`@ariakit/react`)                                                         | each component's hook and the hooks it composes, by the `aria-*` and data attributes they write                                                                        |
+| `./melt`          | [Melt](https://next.melt-ui.com) (`melt`), for Svelte                                                     | each builder's parts, the data attributes their getters and methods return through the helpers and items they reach, and the side and alignment its positioning writes |
+| `./spartan-ng`    | [spartan](https://spartan.ng)'s brain (`@spartan-ng/brain`), for Angular                                  | each part's host and template bindings, those of what it extends and composes, and what code writes on its element                                                     |
+| `./angular-aria`  | [Angular Aria](https://www.npmjs.com/package/@angular/aria) (`@angular/aria`)                             | each directive's host bindings, ARIA ones included, by the declared types of what they read                                                                            |
 
 Each subpath also exports `exclusive`: the states its library sets one at a time (`checked` and
 `unchecked`, `open` and `closed`), for `conditions.exclusive` in `kirana.config`, so a property set
@@ -104,17 +112,40 @@ link, which ui-sdk marks `aria-current="page"`, is `NavigationMenu.Link.current`
 is a part too, with what its code writes on it: each token's host in a token input
 (`TokenInput.Host.selected`).
 
+Radix UI writes most states as values of `data-state` (`Dialog.Content.state.open`), and a part has
+the states of what it renders through: menu, popover, select and tooltip content carry the popper's
+`side` and `align`, and items the `orientation` roving focus writes. Its tooltip's `state.open`
+matches either delay, as Reka UI's does. Headless UI and Ariakit export each piece as a component of
+its own, so their vocabularies are flat, as React Aria's is (`MenuItems.open`, `Select.expanded`).
+Headless UI writes a state while its render prop's field is true, the four transition states when a
+part has `transition`, and `anchor` while a panel is anchored (`MenuItems.anchor.bottomStart`); a
+panel entering has `closed` beside `open`, so it exports no `exclusive` pair. Ariakit marks most
+states with ARIA attributes: a key names the attribute and matches its `"true"` value
+(`Select.expanded` is `'[aria-expanded="true"]'`), with a key per value where there are more
+(`Checkbox.checked.mixed`), and `focus` is the item a composite marks while focus stays on the
+composite. Kobalte says open as `expanded` and `closed` (`Dialog.Content.expanded`), a toast as
+`opened`; every part of a form control carries `valid`, `invalid`, `required`, `disabled` and
+`readonly`, and its popper content writes no side. Melt's components are its builders, each part named
+by the marker Melt puts on it (`accordion.getItem(i).trigger` is `Accordion.Trigger`); a select
+option's selection, which Melt marks only with `aria-selected`, has no key. spartan's brain writes an
+overlay's `data-state` on the overlay's pane and backdrop, the elements its content's and overlay's
+`class` reaches (`Dialog.Content.state.open`); a state Angular writes as `"true"` or `"false"` has
+one key matching `"true"` (`Switch.Root.disabled`), and its toasts, which brain does not export, have
+no entry. Angular Aria marks its states with ARIA attributes, keyed as Ariakit's are
+(`Accordion.Trigger.expanded`).
+
 For another library, or your own components, write the same shape in a module of your own; see
 [States](https://kirana.style/docs/styling/states).
 
 The files in `src/` are generated by `bun run gen:states` in `packages/kirana` from each library at
 the version `packages/kirana/package.json` pins: `@base-ui/react`, `@zag-js/docs` with Zag's machines
 at the Zag version Ark UI depends on and `@ark-ui/react`, `react-aria-components`, `reka-ui`,
-`bits-ui`, `ng-primitives`, `@ui-sdk/core` and `@kirana-ui/vocabulary`.
+`bits-ui`, `ng-primitives`, `@ui-sdk/core`, `@kirana-ui/vocabulary`, `radix-ui`, `@headlessui/react`,
+`@kobalte/core`, `@ariakit/react`, `melt`, `@spartan-ng/brain` and `@angular/aria`.
 
 ## Credits and license
 
-The component and part names, the state names and their descriptions come from Base UI 1.9.0, used
+The component and part names, the state names and their descriptions come from Base UI 1.10.0, used
 under the MIT License:
 
 > MIT License
@@ -167,5 +198,13 @@ The React Aria vocabulary's component names, state names, selectors and descript
 text ships in this package as `licenses/react-aria-components.txt`. They are reorganised here as
 condition keys; the selectors and descriptions are otherwise as React Aria writes them.
 
-This package is not affiliated with Base UI, MUI, Chakra UI, Ark UI or Adobe. Kirana itself is MIT
+The descriptions of some states come from the libraries' own declarations, each used under the MIT
+License, whose full text with its copyright notice ships in this package's `licenses/`: Ariakit's
+(`@ariakit/react` 0.4.44, Copyright (c) 2025-present Ariakit FZ-LLC, `licenses/ariakit.txt`),
+Kobalte's (`@kobalte/core` 2.1.1, `licenses/kobalte.txt`), spartan's (`@spartan-ng/brain` 1.11.3,
+Copyright (c) 2024 ROBIN GOETZ, `licenses/spartan-ng.txt`) and Angular Aria's (`@angular/aria`
+22.3.4, Copyright (c) 2026 Google LLC, `licenses/angular-aria.txt`).
+
+This package is not affiliated with Base UI, MUI, Chakra UI, Ark UI, Adobe, WorkOS, Tailwind Labs,
+Kobalte, Ariakit, Melt, spartan or Google. Kirana itself is MIT
 licensed.

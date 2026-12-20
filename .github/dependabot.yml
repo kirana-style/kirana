@@ -80,6 +80,13 @@ updates:
       - dependency-name: "bits-ui"
       - dependency-name: "ng-primitives"
       - dependency-name: "@ui-sdk/core"
+      - dependency-name: "radix-ui"
+      - dependency-name: "@headlessui/react"
+      - dependency-name: "@kobalte/core"
+      - dependency-name: "@ariakit/react"
+      - dependency-name: "melt"
+      - dependency-name: "@spartan-ng/brain"
+      - dependency-name: "@angular/aria"
       # The family's own: they move by hand the day they are released, the site's components with them.
       - dependency-name: "@kirana-ui/*"
     groups:

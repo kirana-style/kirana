@@ -1,12 +1,14 @@
 {
   "name": "@kirana-style/states",
   "version": "0.4.8",
-  "description": "Component states as Kirana condition keys: each part's data attributes, typed, generated from the UI library's own declarations, for Base UI, Ark UI, React Aria, Reka UI, Bits UI, Angular Primitives, ui-sdk and Kirana Primitives.",
+  "description": "Component states as Kirana condition keys: each part's data attributes, typed, generated from the UI library's own declarations, for Base UI, Ark UI, React Aria, Reka UI, Bits UI, Angular Primitives, ui-sdk, Kirana Primitives, Radix UI, Headless UI, Kobalte, Ariakit, Melt, spartan and Angular Aria.",
   "keywords": [
     "kirana",
     "css",
     "css-in-js",
     "headless",
+    "radix-ui",
+    "headless-ui",
     "data-attributes"
   ],
   "license": "MIT",
@@ -36,6 +38,13 @@
     "./ng-primitives": "./src/ng-primitives.ts",
     "./kirana-ui": "./src/kirana-ui.ts",
     "./ui-sdk": "./src/ui-sdk.ts",
+    "./radix-ui": "./src/radix-ui.ts",
+    "./headless-ui": "./src/headless-ui.ts",
+    "./kobalte": "./src/kobalte.ts",
+    "./ariakit": "./src/ariakit.ts",
+    "./melt": "./src/melt.ts",
+    "./spartan-ng": "./src/spartan-ng.ts",
+    "./angular-aria": "./src/angular-aria.ts",
     "./package.json": "./package.json"
   },
   "dependencies": {

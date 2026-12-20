@@ -1,6 +1,6 @@
 ---
 title: Component states
-description: Style a headless component's states (checked, open, the side a popup opened on) with typed condition keys, from Base UI, Ark UI, React Aria or any library that marks state with data attributes.
+description: Style a headless component's states (checked, open, the side a popup opened on) with typed condition keys, from Base UI, Radix UI, Headless UI, React Aria, Ark UI and the other headless libraries, or any library that marks state with attributes.
 section: composition
 order: 1.5
 keywords:
@@ -103,6 +103,13 @@ there. CI regenerates them and checks every name against the library's exports.
 | `@kirana-style/states/ng-primitives` | Angular Primitives                                                              | each part's data and host bindings, its interactions, what it composes, and what its portal writes |
 | `@kirana-style/states/ui-sdk`        | ui-sdk, on React, Vue, Svelte, Solid and as web components                      | each slot's `attrs`, what its `bind` writes, and the helpers both reach                            |
 | `@kirana-style/states/kirana-ui`     | Kirana Primitives, on React, Vue, Svelte, Solid, Angular and as custom elements | the vocabulary the library publishes as data, `@kirana-ui/vocabulary`                              |
+| `@kirana-style/states/radix-ui`      | Radix UI, for React                                                             | each part's data attributes and those of what it renders through, with the values its types fix    |
+| `@kirana-style/states/headless-ui`   | Headless UI, for React                                                          | the slot each part's render writes, its transition and anchor, typed by its declarations           |
+| `@kirana-style/states/kobalte`       | Kobalte, for Solid                                                              | what each part's JSX writes, through the contexts it reads and the components it renders           |
+| `@kirana-style/states/ariakit`       | Ariakit, for React                                                              | each component's hook and the hooks it composes, by the ARIA and data attributes they write        |
+| `@kirana-style/states/melt`          | Melt, for Svelte                                                                | each builder's parts, what their getters return, and the side its positioning writes               |
+| `@kirana-style/states/spartan-ng`    | spartan's brain, for Angular                                                    | each part's bindings, those of what it extends and composes, and what its code writes              |
+| `@kirana-style/states/angular-aria`  | Angular Aria                                                                    | each directive's host bindings, ARIA ones included, by the types of what they read                 |
 
 They differ where the libraries do:
 
@@ -201,6 +208,42 @@ They differ where the libraries do:
   - a toast (`Toast.Root.exit`), and a dialog and its overlay, through the
     exit animation they host (`Dialog.Overlay.enter`).
 
+- **Radix UI** writes most states as values of `data-state`, as in
+  `Dialog.Content.state.open`. A part has the states of what it renders
+  through:
+  - menu, popover, select and tooltip content carry the popper's `side` and
+    `align`;
+  - items carry the `orientation` their roving focus writes;
+  - the tooltip's `state.open` matches either delay, as Reka UI's does.
+- **Headless UI and Ariakit** export each piece as a component of its own, so
+  their vocabularies have no parts, as React Aria's: `MenuItems.open`,
+  `Select.expanded`.
+- **Headless UI** writes a state while its render prop's field is true:
+  - the transition states when a part has `transition`;
+  - `anchor` while a panel is anchored, as `MenuItems.anchor.bottomStart`;
+  - a panel entering has `closed` beside `open`, so it exports no
+    `exclusive` pair.
+- **Ariakit and Angular Aria** mark most states with ARIA attributes. A key
+  names the attribute and matches its `"true"` value:
+  - `Select.expanded` is `[aria-expanded="true"]`;
+  - a key per value where there are more, as `Checkbox.checked.mixed`;
+  - Ariakit's `focus` is the item a composite marks while focus stays on the
+    composite.
+- **Kobalte** says open as `expanded` and `closed`, and a toast as `opened`:
+  - `Dialog.Content.expanded` is `[data-expanded]`;
+  - every part of a form control, its label and messages included, carries
+    the control's validity, `required`, `readonly` and `disabled`;
+  - its popper content writes no side.
+- **Melt's** components are its builders, each part named by the marker Melt
+  puts on it: `accordion.getItem(i).trigger` is `Accordion.Trigger`. A select
+  option's selection, which Melt marks only with `aria-selected`, has no key.
+- **spartan's brain** writes an overlay's state on the overlay's pane and
+  backdrop, the elements its content's and overlay's class reaches:
+  - `Dialog.Content.state.open` is `[data-state="open"]`;
+  - a state Angular writes as `"true"` or `"false"` has one key matching
+    `"true"`, as `Switch.Root.disabled`;
+  - its toasts, which brain does not export, have no entry.
+
 | State                     | Example                       | Selector                     |
 | ------------------------- | ----------------------------- | ---------------------------- |
 | Present or absent         | `Switch.Root.checked`         | `[data-checked]`             |
@@ -281,8 +324,8 @@ one.
 ## Other libraries, and your own components
 
 A vocabulary is a plain object of selectors, so writing one takes a few lines. Any
-library that marks state with data attributes works: Radix and its ports
-(`data-state="open"`), or the components you write yourself. Put it in a module of your project:
+library that marks state with attributes works, as do the components you write
+yourself (`data-state="open"`). Put it in a module of your project:
 
 ```ts file="src/states.ts"
 export const Dialog = {
