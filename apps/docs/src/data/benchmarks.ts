@@ -92,6 +92,17 @@ type Bench = {
       hardware: { cpu: string; cores: number; ramGb: number; os: string }
       runner?: string
     }
+    /**
+     * Measures with rounds that gave no sample (a hover that failed), each round with why. A measure
+     * none of whose rounds gave one has no row: the lab never counts a failure as a number.
+     */
+    missing?: {
+      corpus: string
+      scenario: string
+      metric: string
+      target: string
+      rounds: string[]
+    }[]
   }
   rows: Row[]
   comparisons: Comparison[]
@@ -184,6 +195,34 @@ export const SCALE_CURVE: readonly number[] = [
       .map(Number)
   ),
 ].sort((a, b) => a - b)
+
+/**
+ * Whether the run has no number for a measure because every round of it failed, which the lab
+ * records with why (`meta.missing`). A row absent without such a record is still an error.
+ */
+export function unmeasured(
+  corpus: Corpus,
+  scenario: string,
+  metric: string,
+  target: Target
+): boolean {
+  return (
+    !BENCH.rows.some(
+      (entry) =>
+        entry.corpus === corpusId(corpus) &&
+        entry.scenario === scenario &&
+        entry.metric === metric &&
+        entry.target === target
+    ) &&
+    (BENCH.meta.missing ?? []).some(
+      (entry) =>
+        entry.corpus === corpusId(corpus) &&
+        entry.scenario === scenario &&
+        entry.metric === metric &&
+        entry.target === target
+    )
+  )
+}
 
 export function row(
   corpus: Corpus,
@@ -644,7 +683,12 @@ export function ratioText(entry: Comparison): string {
 
 export type ReportTable = {
   head: string[]
-  rows: { measure: string; values: string[]; ratios: (Comparison | null)[] }[]
+  rows: {
+    measure: string
+    values: string[]
+    /** `null` for a measure the lab does not judge, `"missing"` where a side has no sample. */
+    ratios: (Comparison | "missing" | null)[]
+  }[]
 }
 
 /**
@@ -671,14 +715,20 @@ export function reportTable(
       {
         measure: measure.label,
         values: TOOLS.map((tool) => {
+          if (unmeasured(corpus, scenario, measure.metric, TARGET[tool]))
+            return "missing"
           const entry = row(corpus, scenario, measure.metric, tool)
           return formatValue(entry.median, entry.unit)
         }),
-        ratios: OTHERS.map((other) =>
-          measure.judged
-            ? (comparison(corpus, scenario, measure.metric, other) ?? null)
-            : null
-        ),
+        ratios: OTHERS.map((other) => {
+          if (!measure.judged) return null
+          if (
+            unmeasured(corpus, scenario, measure.metric, "kirana") ||
+            unmeasured(corpus, scenario, measure.metric, other)
+          )
+            return "missing"
+          return comparison(corpus, scenario, measure.metric, other) ?? null
+        }),
       },
     ]
   })
@@ -788,6 +838,46 @@ export function scaleCurveTables(): { title: string; table: ReportTable }[] {
 export const SCALE_CURVE_MISSING = "This run did not measure the scale curve."
 
 /** The run, as label and value pairs: what produced the numbers. */
+/**
+ * The measures the run has no number for, one line per tool and scenario with the reason its rounds
+ * gave: `Tailwind, CPU throttled 6×: Hover, style recalc; Layout. The hover failed (…) in all 20
+ * rounds.`
+ */
+const UNMEASURED: readonly string[] = (() => {
+  const groups = new Map<
+    string,
+    { measures: string[]; reasons: Set<string>; rounds: number }
+  >()
+  for (const entry of BENCH.meta.missing ?? []) {
+    const tool = TOOLS.find((name) => TARGET[name] === entry.target)
+    const corpus = entry.corpus.replace(/^three-way\//, "") as Corpus
+    if (
+      !tool ||
+      !unmeasured(corpus, entry.scenario, entry.metric, TARGET[tool])
+    )
+      continue
+    const key = `${tool}, ${entry.scenario.split(",")[0]}`
+    const group = groups.get(key) ?? {
+      measures: [],
+      reasons: new Set<string>(),
+      rounds: 0,
+    }
+    group.measures.push(
+      MEASURES.find((measure) => measure.metric === entry.metric)?.label ??
+        entry.metric
+    )
+    // Each round repeats its reason: `round 3: the hover failed (…)`.
+    for (const round of entry.rounds)
+      group.reasons.add(round.replace(/^round \d+: /, ""))
+    group.rounds = Math.max(group.rounds, entry.rounds.length)
+    groups.set(key, group)
+  }
+  return [...groups].map(([key, { measures, reasons, rounds }]) => {
+    const why = [...reasons].join("; ")
+    return `${key}: ${measures.join("; ")}. ${why.charAt(0).toUpperCase()}${why.slice(1)} in all ${rounds} rounds.`
+  })
+})()
+
 export const RUN_FACTS: readonly [string, string][] = [
   ["Kirana", `${BENCH.meta.kirana}, from npm`],
   ["Date", BENCH_DATE],
@@ -813,6 +903,9 @@ export const RUN_FACTS: readonly [string, string][] = [
     "Rounds",
     `${BENCH.meta.rounds.build} cold builds per app after ${BENCH.meta.rounds.warmup} warm-up; ${BENCH.meta.rounds.runtime} browser runs${BENCH.meta.rounds.largeDom ? `; ${BENCH.meta.rounds.largeDom} rounds at each large-dom size` : ""}${BENCH.meta.rounds.scaleCurve ? `; ${BENCH.meta.rounds.scaleCurve} cold builds at each scale-curve size` : ""}`,
   ],
+  ...(UNMEASURED.length > 0
+    ? ([["No sample", UNMEASURED.join(" ")]] as [string, string][])
+    : []),
   ...(BENCH.meta.scaleCurve?.runner
     ? ([
         [
@@ -881,7 +974,11 @@ function markdownTable(table: ReportTable): string {
           entry.measure,
           ...entry.values,
           ...entry.ratios.map((ratio) =>
-            ratio ? `${ratioText(ratio)} ${ratio.verdict}` : "not judged"
+            ratio === "missing"
+              ? "no sample"
+              : ratio
+                ? `${ratioText(ratio)} ${ratio.verdict}`
+                : "not judged"
           ),
         ].join(" | ")} |`
     ),

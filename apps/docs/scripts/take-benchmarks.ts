@@ -9,7 +9,9 @@
  *
  * GITHUB_TOKEN, when set, is sent to GitHub's API, which limits anonymous calls.
  */
+import { spawnSync } from "node:child_process"
 import { readFile, writeFile } from "node:fs/promises"
+import { fileURLToPath } from "node:url"
 
 const LAB = "kirana-style/kirana-lab"
 const out = new URL("../src/data/benchmarks.json", import.meta.url).pathname
@@ -100,12 +102,16 @@ const data = {
   ),
   comparisons: results.comparisons.map(rounded),
 }
-const text = `${JSON.stringify(data, null, 2)}\n`
-
 const current = await readFile(out, "utf8").catch(() => "")
-if (current === text) {
+await writeFile(out, `${JSON.stringify(data, null, 2)}\n`)
+// Formatted as the repository's formatter writes JSON (a short array, as a row's `outliers`, on one
+// line), so `vp check` passes on the pull request the workflow opens, and a run already taken reads
+// as unchanged.
+const format = spawnSync("bunx", ["vp", "fmt", out], {
+  cwd: fileURLToPath(new URL("../../../", import.meta.url)),
+  stdio: "inherit",
+})
+if (format.status !== 0) throw new Error("vp fmt failed on benchmarks.json")
+if ((await readFile(out, "utf8")) === current)
   console.log(`already ${release.tag_name}`)
-} else {
-  await writeFile(out, text)
-  console.log(`took ${release.tag_name} (Kirana ${results.meta.kirana})`)
-}
+else console.log(`took ${release.tag_name} (Kirana ${results.meta.kirana})`)
