@@ -143,7 +143,8 @@ function Run() {
 }
 
 /** The ratio on its line, and its interval and verdict beneath, so a column stays narrow. */
-function Ratio({ entry }: { entry: Comparison | null }) {
+function Ratio({ entry }: { entry: Comparison | "missing" | null }) {
+  if (entry === "missing") return <span sx={styles.verdict}>no sample</span>
   if (!entry) return <span sx={styles.verdict}>not judged</span>
   const [ratio, interval] = ratioText(entry).split(" ")
   return (
