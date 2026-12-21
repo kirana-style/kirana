@@ -434,7 +434,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                 continue;
             };
             let mut inner_path = path.to_vec();
-            inner_path.push(name.to_string());
+            inner_path.push(String::from(&**name));
             let token = match value {
                 Value::Str(_) | Value::Number(_) | Value::Token(_) => self.token(
                     at,
@@ -555,7 +555,15 @@ impl<'a> Evaluator<'_, 'a, '_> {
         runtime: bool,
         registration: Option<Registration>,
     ) -> Value {
-        let identity = format!("{namespace}.{}", path.join("."));
+        // Written by hand: a module of tokens builds one of these for each, and `format!` costs more
+        // than the copy.
+        let mut identity =
+            String::with_capacity(namespace.len() + path.iter().map(|part| part.len() + 1).sum::<usize>());
+        identity.push_str(namespace);
+        for part in path {
+            identity.push('.');
+            identity.push_str(part);
+        }
         self.definitions.borrow_mut().catalogue.push(crate::TokenEntry {
             identity: identity.clone(),
             value: value.clone(),
@@ -586,7 +594,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
         let name = self.ctx.names.token_variable(&parts);
         let text = match &value {
             TokenValue::Plain(css) => css.clone(),
-            TokenValue::Modes { light, dark } => format!("{light} {dark}"),
+            TokenValue::Modes { light, dark } => [light.as_str(), " ", dark.as_str()].concat(),
         };
         let definition = Arc::new(TokenDef {
             variable: name.clone(),
@@ -601,7 +609,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
             self.definitions.borrow_mut().tokens.push(definition);
         }
         Value::Token(Arc::new(TokenRef {
-            css: if unset { format!("var({name},)") } else { format!("var({name})") },
+            css: ["var(", &name, if unset { ",)" } else { ")" }].concat(),
             variable: Some(name),
             identity,
             deps: Vec::new(),

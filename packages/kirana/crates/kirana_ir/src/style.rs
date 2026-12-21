@@ -615,12 +615,24 @@ impl Names {
 
     /// A marker or definition name: `{prefix}{kind}` and [`NAME_HASH`] characters.
     pub fn named(&self, kind: char, parts: &[&str]) -> String {
-        format!("{}{kind}{}", self.prefix, base62(hash_parts(parts), NAME_HASH))
+        self.name("", kind, parts)
     }
 
     /// A variable-token custom property.
     pub fn token_variable(&self, parts: &[&str]) -> String {
-        format!("--{}", self.named('v', parts))
+        self.name("--", 'v', parts)
+    }
+
+    /// `{lead}{prefix}{kind}` and the hash of `parts`, written into one string: a module of tokens
+    /// asks for one a token, and `format!` costs more than the copies.
+    fn name(&self, lead: &str, kind: char, parts: &[&str]) -> String {
+        let hash = base62(hash_parts(parts), NAME_HASH);
+        let mut name = String::with_capacity(lead.len() + self.prefix.len() + kind.len_utf8() + hash.len());
+        name.push_str(lead);
+        name.push_str(&self.prefix);
+        name.push(kind);
+        name.push_str(&hash);
+        name
     }
 
     /// A mode marker class (`km-light`).

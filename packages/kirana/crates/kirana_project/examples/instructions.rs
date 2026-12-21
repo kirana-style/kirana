@@ -17,8 +17,9 @@ type Module = (PathBuf, String);
 /// A work's name, as the report prints it, and what does it in the workspace at a path.
 type Work = (&'static str, fn(&Path));
 
-const WORKS: [Work; 6] = [
+const WORKS: [Work; 7] = [
     ("session start", start),
+    ("another session", another),
     ("build of packages/ui", build),
     ("stylesheet of packages/ui", stylesheet),
     ("changed component", change),
@@ -40,6 +41,21 @@ fn start(workspace: &Path) {
     let project = counted(|| {
         let project = open(&root);
         compile(&project, &button);
+        project
+    });
+    drop(project);
+}
+
+/// A session opened in a process that has had one, and its first module with the module it imports:
+/// what a host pays a file when it opens a session for each, as a test runner's transform does.
+/// The first session leaves the process's own tables built, so only the session's work is counted.
+fn another(workspace: &Path) {
+    let root = workspace.join("packages/kirana/budgets/instructions");
+    let styles = read(root.join("styles.ts"));
+    compile(&open(&root), &styles);
+    let project = counted(|| {
+        let project = open(&root);
+        compile(&project, &styles);
         project
     });
     drop(project);
