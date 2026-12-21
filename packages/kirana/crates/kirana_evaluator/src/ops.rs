@@ -11,7 +11,8 @@ pub fn to_string(value: &Value) -> Option<String> {
         Value::Null => "null".to_owned(),
         Value::Bool(value) => value.to_string(),
         Value::Number(number) => number_to_js_string(*number),
-        Value::Str(text) => text.to_string(),
+        // A copy of the text: `to_string` on a shared string goes through the formatter.
+        Value::Str(text) => String::from(&**text),
         Value::Token(token) => token.css.clone(),
         Value::Keyframes(frames) => frames.name.clone(),
         Value::PositionTry(fallback) => fallback.name.clone(),
