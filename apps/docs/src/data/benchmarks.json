@@ -1,13 +1,13 @@
 {
   "source": {
-    "tag": "bench-0.4.9-20261220-40",
-    "release": "https://github.com/kirana-style/kirana-lab/releases/tag/bench-0.4.9-20261220-40",
-    "results": "https://github.com/kirana-style/kirana-lab/releases/download/bench-0.4.9-20261220-40/results.json",
-    "report": "https://github.com/kirana-style/kirana-lab/releases/download/bench-0.4.9-20261220-40/report.md"
+    "tag": "bench-0.4.9-20261221-42",
+    "release": "https://github.com/kirana-style/kirana-lab/releases/tag/bench-0.4.9-20261221-42",
+    "results": "https://github.com/kirana-style/kirana-lab/releases/download/bench-0.4.9-20261221-42/results.json",
+    "report": "https://github.com/kirana-style/kirana-lab/releases/download/bench-0.4.9-20261221-42/report.md"
   },
   "meta": {
-    "date": "2026-12-20T09:06:13.756Z",
-    "corpusCommit": "9c684ab8c289f80bd2f312295fe5c20974229823",
+    "date": "2026-12-21T10:28:32.392Z",
+    "corpusCommit": "6da50fd1301e78a5e0f6ae90ec39c1469f078a0f",
     "kirana": "0.4.9",
     "targets": {
       "@kirana-style/vite": "0.4.9",
@@ -21,7 +21,7 @@
       "react": "19.3.1"
     },
     "hardware": {
-      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
       "cores": 4,
       "ramGb": 16,
       "os": "Linux 7.0.0-1024-azure"
@@ -32,7 +32,7 @@
       "chrome": "159.0.8154.112"
     },
     "runner": "ubuntu26 20261214.36.1",
-    "run": "https://github.com/kirana-style/kirana-lab/actions/runs/50605379754",
+    "run": "https://github.com/kirana-style/kirana-lab/actions/runs/50780294745",
     "rounds": {
       "build": 10,
       "runtime": 20,
@@ -53,13 +53,13 @@
     "phases": [
       {
         "phase": "builds",
-        "started": "2026-12-20T09:06:13.760Z",
-        "ended": "2026-12-20T09:14:30.192Z"
+        "started": "2026-12-21T10:28:32.396Z",
+        "ended": "2026-12-21T10:40:46.792Z"
       },
       {
         "phase": "editor",
-        "started": "2026-12-20T09:14:31.335Z",
-        "ended": "2026-12-20T09:19:53.471Z"
+        "started": "2026-12-21T10:40:48.544Z",
+        "ended": "2026-12-21T10:46:22.261Z"
       }
     ],
     "machines": {
@@ -71,7 +71,7 @@
           "os": "Linux 7.0.0-1024-azure"
         },
         "runner": "ubuntu26 20261214.36.1",
-        "run": "https://github.com/kirana-style/kirana-lab/actions/runs/50605379754",
+        "run": "https://github.com/kirana-style/kirana-lab/actions/runs/50780294745",
         "chrome": "159.0.8154.112"
       },
       "largeDom": {
@@ -82,122 +82,33 @@
           "os": "Linux 7.0.0-1021-aws"
         },
         "runner": "ubuntu26 20261214.36.1",
-        "run": "https://github.com/kirana-style/kirana-lab/actions/runs/50605379754",
+        "run": "https://github.com/kirana-style/kirana-lab/actions/runs/50780294745",
         "chrome": "159.0.8154.112"
       }
     },
     "scaleCurve": {
       "hardware": {
-        "cpu": "AMD EPYC 9V74 80-Core Processor",
+        "cpu": "Intel(R) Xeon(R) 6975P-C",
         "cores": 4,
-        "ramGb": 16,
-        "os": "Linux 7.0.0-1024-azure"
+        "ramGb": 15,
+        "os": "Linux 7.0.0-1021-aws"
       },
       "runner": "ubuntu26 20261214.36.1",
-      "run": "https://github.com/kirana-style/kirana-lab/actions/runs/50605379754"
+      "run": "https://github.com/kirana-style/kirana-lab/actions/runs/50780294745"
     },
     "previous": {
       "kirana": "0.4.8",
       "machine": {
         "hardware": {
-          "cpu": "Intel(R) Xeon(R) 6975P-C",
+          "cpu": "AMD EPYC 9V45 96-Core Processor",
           "cores": 4,
-          "ramGb": 15,
-          "os": "Linux 7.0.0-1021-aws"
+          "ramGb": 16,
+          "os": "Linux 7.0.0-1024-azure"
         },
         "runner": "ubuntu26 20261214.36.1",
-        "run": "https://github.com/kirana-style/kirana-lab/actions/runs/50605379754"
+        "run": "https://github.com/kirana-style/kirana-lab/actions/runs/50780294745"
       }
-    },
-    "missing": [
-      {
-        "tier": "C",
-        "corpus": "three-way/web",
-        "scenario": "CPU throttled 6×, about 6199 elements",
-        "metric": "hover",
-        "target": "tailwind",
-        "rounds": [
-          "round 1: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 2: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 3: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 4: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 5: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 6: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 7: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 8: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 9: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 10: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 11: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 12: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 13: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 14: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 15: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 16: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 17: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 18: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 19: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 20: the hover failed (hover: Timeout 5000ms exceeded.)"
-        ]
-      },
-      {
-        "tier": "C",
-        "corpus": "three-way/web",
-        "scenario": "CPU throttled 6×, about 6199 elements",
-        "metric": "hoverRecalcs",
-        "target": "tailwind",
-        "rounds": [
-          "round 1: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 2: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 3: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 4: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 5: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 6: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 7: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 8: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 9: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 10: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 11: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 12: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 13: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 14: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 15: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 16: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 17: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 18: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 19: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 20: the hover failed (hover: Timeout 5000ms exceeded.)"
-        ]
-      },
-      {
-        "tier": "C",
-        "corpus": "three-way/web",
-        "scenario": "CPU throttled 6×, about 6199 elements",
-        "metric": "layout",
-        "target": "tailwind",
-        "rounds": [
-          "round 1: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 2: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 3: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 4: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 5: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 6: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 7: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 8: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 9: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 10: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 11: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 12: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 13: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 14: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 15: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 16: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 17: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 18: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 19: the hover failed (hover: Timeout 5000ms exceeded.)",
-          "round 20: the hover failed (hover: Timeout 5000ms exceeded.)"
-        ]
-      }
-    ]
+    }
   },
   "rows": [
     {
@@ -208,11 +119,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 1449.66,
-      "p95": 1498.3,
-      "min": 1405.53,
-      "max": 1499.09,
-      "stdev": 36.7938
+      "median": 2117.31,
+      "p95": 2156.01,
+      "min": 2054.03,
+      "max": 2164.25,
+      "stdev": 35.991
     },
     {
       "tier": "A",
@@ -222,11 +133,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 1440.28,
-      "p95": 1474.42,
-      "min": 1333.66,
-      "max": 1484.94,
-      "stdev": 50.3024
+      "median": 2056.91,
+      "p95": 2100.47,
+      "min": 1997.35,
+      "max": 2115.21,
+      "stdev": 38.6198
     },
     {
       "tier": "A",
@@ -236,11 +147,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 3517.31,
-      "p95": 3644.08,
-      "min": 3231.99,
-      "max": 3658.85,
-      "stdev": 134.578
+      "median": 5170.08,
+      "p95": 5198.18,
+      "min": 5116.15,
+      "max": 5205.11,
+      "stdev": 29.9703
     },
     {
       "tier": "A",
@@ -250,11 +161,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 1911.86,
-      "p95": 1973.46,
-      "min": 1780.55,
-      "max": 1979.62,
-      "stdev": 69.7969
+      "median": 2884.28,
+      "p95": 2938.26,
+      "min": 2842.51,
+      "max": 2940.34,
+      "stdev": 36.2069
     },
     {
       "tier": "A",
@@ -264,12 +175,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 1572.34,
-      "p95": 1632.72,
-      "min": 1472.49,
-      "max": 1635.28,
-      "stdev": 48.3977,
-      "outliers": [0]
+      "median": 2315.72,
+      "p95": 2371.07,
+      "min": 2267.82,
+      "max": 2398.94,
+      "stdev": 38.2041
     },
     {
       "tier": "A",
@@ -279,11 +189,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 2055.56,
-      "p95": 2170.49,
-      "min": 1967.7,
-      "max": 2192.13,
-      "stdev": 79.7309
+      "median": 3032.3,
+      "p95": 3063.35,
+      "min": 2993.98,
+      "max": 3068.64,
+      "stdev": 24.4311
     },
     {
       "tier": "A",
@@ -293,11 +203,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 2031.1,
-      "p95": 2185.96,
-      "min": 1918.6,
-      "max": 2218.76,
-      "stdev": 91.445
+      "median": 2999.52,
+      "p95": 3030.86,
+      "min": 2949.44,
+      "max": 3041.73,
+      "stdev": 31.0279
     },
     {
       "tier": "A",
@@ -307,11 +217,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 8553.86,
-      "p95": 8881.13,
-      "min": 7977.58,
-      "max": 8937.52,
-      "stdev": 271.057
+      "median": 12686,
+      "p95": 12840.2,
+      "min": 12558.4,
+      "max": 12908.5,
+      "stdev": 107.521
     },
     {
       "tier": "A",
@@ -321,11 +231,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 2942.4,
-      "p95": 3083.05,
-      "min": 2781.72,
-      "max": 3101.01,
-      "stdev": 90.5025
+      "median": 4383.7,
+      "p95": 4455.14,
+      "min": 4287.83,
+      "max": 4461.17,
+      "stdev": 54.0083
     },
     {
       "tier": "A",
@@ -335,11 +245,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 2156.03,
-      "p95": 2304.35,
-      "min": 2086.12,
-      "max": 2341.48,
-      "stdev": 80.1088
+      "median": 3196.12,
+      "p95": 3238.61,
+      "min": 3148.84,
+      "max": 3249.65,
+      "stdev": 29.5243
     },
     {
       "tier": "A",
@@ -349,11 +259,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 2042.91,
-      "p95": 2097.68,
-      "min": 1922.88,
-      "max": 2101.44,
-      "stdev": 55.3366
+      "median": 2924.11,
+      "p95": 2961.23,
+      "min": 2881.1,
+      "max": 2975.91,
+      "stdev": 25.9194
     },
     {
       "tier": "A",
@@ -363,11 +273,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 2017.66,
-      "p95": 2091.75,
-      "min": 1912.63,
-      "max": 2117.28,
-      "stdev": 62.7642
+      "median": 2871.13,
+      "p95": 2909.32,
+      "min": 2819.54,
+      "max": 2917.37,
+      "stdev": 30.0098
     },
     {
       "tier": "A",
@@ -377,11 +287,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 6618.87,
-      "p95": 6695.93,
-      "min": 6387.41,
-      "max": 6699.34,
-      "stdev": 103.964
+      "median": 9597.66,
+      "p95": 9777.98,
+      "min": 9511.32,
+      "max": 9840.26,
+      "stdev": 102.849
     },
     {
       "tier": "A",
@@ -391,11 +301,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 2781.35,
-      "p95": 2828.38,
-      "min": 2680.08,
-      "max": 2829,
-      "stdev": 49.9036
+      "median": 4093.05,
+      "p95": 4146.48,
+      "min": 4034.93,
+      "max": 4162.83,
+      "stdev": 35.9453
     },
     {
       "tier": "A",
@@ -405,11 +315,12 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 2129.1,
-      "p95": 2193.27,
-      "min": 2049.99,
-      "max": 2218.14,
-      "stdev": 53.306
+      "median": 3090.54,
+      "p95": 3184.77,
+      "min": 3048.71,
+      "max": 3222.55,
+      "stdev": 49.9685,
+      "outliers": [1]
     },
     {
       "tier": "A",
@@ -419,11 +330,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 5570.46,
-      "p95": 5747.02,
-      "min": 5310.27,
-      "max": 5757.29,
-      "stdev": 145.371
+      "median": 8085.8,
+      "p95": 8122.25,
+      "min": 7982.5,
+      "max": 8130.51,
+      "stdev": 49.8606
     },
     {
       "tier": "A",
@@ -433,11 +344,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 5485.87,
-      "p95": 5677.09,
-      "min": 5205.54,
-      "max": 5730.6,
-      "stdev": 159.491
+      "median": 7917.89,
+      "p95": 7961.69,
+      "min": 7851.44,
+      "max": 7966.31,
+      "stdev": 44.8326
     },
     {
       "tier": "A",
@@ -447,11 +358,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 18679.8,
-      "p95": 18993,
-      "min": 17597,
-      "max": 19000.8,
-      "stdev": 408.953
+      "median": 27481.5,
+      "p95": 27689.8,
+      "min": 27246.7,
+      "max": 27750.8,
+      "stdev": 169.703
     },
     {
       "tier": "A",
@@ -461,11 +372,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 7649.44,
-      "p95": 7810.57,
-      "min": 7335.34,
-      "max": 7847.71,
-      "stdev": 157.262
+      "median": 11368.5,
+      "p95": 11491.9,
+      "min": 11206.4,
+      "max": 11559.7,
+      "stdev": 88.969
     },
     {
       "tier": "A",
@@ -475,11 +386,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 5876.42,
-      "p95": 6068.04,
-      "min": 5695.83,
-      "max": 6129.71,
-      "stdev": 138.496
+      "median": 8578.29,
+      "p95": 8746.89,
+      "min": 8526.91,
+      "max": 8770.33,
+      "stdev": 76.9167
     },
     {
       "tier": "A",
@@ -489,11 +400,11 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 831344640,
-      "p95": 846215168,
-      "min": 807677952,
-      "max": 847118336,
-      "stdev": 11619400
+      "median": 831510528,
+      "p95": 840943000,
+      "min": 825487360,
+      "max": 842133504,
+      "stdev": 5761970
     },
     {
       "tier": "A",
@@ -503,11 +414,11 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 818886656,
-      "p95": 836593000,
-      "min": 799055872,
-      "max": 842821632,
-      "stdev": 12902800
+      "median": 816855040,
+      "p95": 835380000,
+      "min": 802594816,
+      "max": 842223616,
+      "stdev": 11319100
     },
     {
       "tier": "A",
@@ -517,11 +428,11 @@
       "unit": "bytes",
       "target": "stylex",
       "n": 10,
-      "median": 887875584,
-      "p95": 921428992,
-      "min": 861900800,
-      "max": 922562560,
-      "stdev": 22493000
+      "median": 866578432,
+      "p95": 902451200,
+      "min": 851107840,
+      "max": 911261696,
+      "stdev": 18038000
     },
     {
       "tier": "A",
@@ -531,12 +442,11 @@
       "unit": "bytes",
       "target": "stylex-swc",
       "n": 10,
-      "median": 872501248,
-      "p95": 911843000,
-      "min": 863150080,
-      "max": 930820096,
-      "stdev": 19962200,
-      "outliers": [8]
+      "median": 885434368,
+      "p95": 916146000,
+      "min": 868958208,
+      "max": 923439104,
+      "stdev": 17509700
     },
     {
       "tier": "A",
@@ -546,11 +456,11 @@
       "unit": "bytes",
       "target": "tailwind",
       "n": 10,
-      "median": 851642368,
-      "p95": 867539000,
-      "min": 810835968,
-      "max": 869789696,
-      "stdev": 17274900
+      "median": 837679104,
+      "p95": 857904000,
+      "min": 811098112,
+      "max": 859234304,
+      "stdev": 18920500
     },
     {
       "tier": "A",
@@ -560,11 +470,11 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 1021534208,
-      "p95": 1034459136,
-      "min": 987475968,
-      "max": 1035067392,
-      "stdev": 16388800
+      "median": 1036859392,
+      "p95": 1059250000,
+      "min": 1007763456,
+      "max": 1060089856,
+      "stdev": 18439400
     },
     {
       "tier": "A",
@@ -574,11 +484,11 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 1005307904,
-      "p95": 1033260032,
-      "min": 993280000,
-      "max": 1041342464,
-      "stdev": 14431800
+      "median": 1028179968,
+      "p95": 1046673408,
+      "min": 991186944,
+      "max": 1051631616,
+      "stdev": 20267200
     },
     {
       "tier": "A",
@@ -588,11 +498,11 @@
       "unit": "bytes",
       "target": "stylex",
       "n": 10,
-      "median": 1093707776,
-      "p95": 1119997952,
-      "min": 1088679936,
-      "max": 1123868672,
-      "stdev": 12450100
+      "median": 1087471616,
+      "p95": 1109670000,
+      "min": 1064640512,
+      "max": 1110777856,
+      "stdev": 15209200
     },
     {
       "tier": "A",
@@ -602,11 +512,11 @@
       "unit": "bytes",
       "target": "stylex-swc",
       "n": 10,
-      "median": 1065869312,
-      "p95": 1071300000,
-      "min": 1043386368,
-      "max": 1072496640,
-      "stdev": 8116580
+      "median": 1057232896,
+      "p95": 1071830000,
+      "min": 1040539648,
+      "max": 1072013312,
+      "stdev": 11544800
     },
     {
       "tier": "A",
@@ -616,11 +526,11 @@
       "unit": "bytes",
       "target": "tailwind",
       "n": 10,
-      "median": 1012873216,
-      "p95": 1042790000,
-      "min": 996782080,
-      "max": 1058381824,
-      "stdev": 17515000
+      "median": 1008674816,
+      "p95": 1034690000,
+      "min": 993308672,
+      "max": 1040539648,
+      "stdev": 15316100
     },
     {
       "tier": "A",
@@ -630,11 +540,11 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 1050271744,
-      "p95": 1093320000,
-      "min": 1028239360,
-      "max": 1098682368,
-      "stdev": 24594900
+      "median": 1058463744,
+      "p95": 1087100000,
+      "min": 1042300928,
+      "max": 1091239936,
+      "stdev": 17206500
     },
     {
       "tier": "A",
@@ -644,11 +554,11 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 1040488448,
-      "p95": 1086040000,
-      "min": 1010397184,
-      "max": 1105154048,
-      "stdev": 26870700
+      "median": 1044199424,
+      "p95": 1077100000,
+      "min": 1039159296,
+      "max": 1078370304,
+      "stdev": 15656900
     },
     {
       "tier": "A",
@@ -658,11 +568,11 @@
       "unit": "bytes",
       "target": "stylex",
       "n": 10,
-      "median": 1165563904,
-      "p95": 1325090000,
-      "min": 1106714624,
-      "max": 1334341632,
-      "stdev": 82372900
+      "median": 1123328000,
+      "p95": 1383130000,
+      "min": 1105195008,
+      "max": 1391071232,
+      "stdev": 124061000
     },
     {
       "tier": "A",
@@ -672,11 +582,11 @@
       "unit": "bytes",
       "target": "stylex-swc",
       "n": 10,
-      "median": 1105577984,
-      "p95": 1142580000,
-      "min": 1080602624,
-      "max": 1151639552,
-      "stdev": 21078600
+      "median": 1111984128,
+      "p95": 1129350000,
+      "min": 1072013312,
+      "max": 1130889216,
+      "stdev": 20117500
     },
     {
       "tier": "A",
@@ -686,11 +596,11 @@
       "unit": "bytes",
       "target": "tailwind",
       "n": 10,
-      "median": 1021693952,
-      "p95": 1069880000,
-      "min": 1007181824,
-      "max": 1094459392,
-      "stdev": 25702300
+      "median": 1024231424,
+      "p95": 1056990000,
+      "min": 1008807936,
+      "max": 1064685568,
+      "stdev": 17727300
     },
     {
       "tier": "A",
@@ -700,11 +610,11 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 1050271744,
-      "p95": 1093320000,
-      "min": 1030033408,
-      "max": 1098682368,
-      "stdev": 23802400
+      "median": 1058463744,
+      "p95": 1087100000,
+      "min": 1042300928,
+      "max": 1091239936,
+      "stdev": 17206500
     },
     {
       "tier": "A",
@@ -714,11 +624,11 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 1040488448,
-      "p95": 1086040000,
-      "min": 1018134528,
-      "max": 1105154048,
-      "stdev": 25828000
+      "median": 1047128064,
+      "p95": 1077100000,
+      "min": 1040433152,
+      "max": 1078370304,
+      "stdev": 15160800
     },
     {
       "tier": "A",
@@ -728,11 +638,11 @@
       "unit": "bytes",
       "target": "stylex",
       "n": 10,
-      "median": 1165563904,
-      "p95": 1325090000,
-      "min": 1106714624,
-      "max": 1334341632,
-      "stdev": 82372900
+      "median": 1123328000,
+      "p95": 1383130000,
+      "min": 1105195008,
+      "max": 1391071232,
+      "stdev": 124061000
     },
     {
       "tier": "A",
@@ -742,11 +652,11 @@
       "unit": "bytes",
       "target": "stylex-swc",
       "n": 10,
-      "median": 1105577984,
-      "p95": 1142580000,
-      "min": 1080602624,
-      "max": 1151639552,
-      "stdev": 21078600
+      "median": 1111984128,
+      "p95": 1129350000,
+      "min": 1072013312,
+      "max": 1130889216,
+      "stdev": 20117500
     },
     {
       "tier": "A",
@@ -756,11 +666,11 @@
       "unit": "bytes",
       "target": "tailwind",
       "n": 10,
-      "median": 1022074880,
-      "p95": 1078220000,
-      "min": 1007181824,
-      "max": 1094459392,
-      "stdev": 26688600
+      "median": 1026922496,
+      "p95": 1056990000,
+      "min": 1008807936,
+      "max": 1064685568,
+      "stdev": 17446000
     },
     {
       "tier": "A",
@@ -770,11 +680,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 3293.45,
-      "p95": 3391,
-      "min": 3194.84,
-      "max": 3423.7,
-      "stdev": 74.2507
+      "median": 4941.57,
+      "p95": 5017.01,
+      "min": 4798.11,
+      "max": 5035.84,
+      "stdev": 72.0726
     },
     {
       "tier": "A",
@@ -784,11 +694,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 3291.15,
-      "p95": 3364.51,
-      "min": 3082.62,
-      "max": 3393.71,
-      "stdev": 109.431
+      "median": 4840.49,
+      "p95": 4924.01,
+      "min": 4730.36,
+      "max": 4937.16,
+      "stdev": 70.0783
     },
     {
       "tier": "A",
@@ -798,11 +708,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 6108.11,
-      "p95": 6275.49,
-      "min": 5618.71,
-      "max": 6291.08,
-      "stdev": 220.236
+      "median": 9097.19,
+      "p95": 9197.79,
+      "min": 8974.97,
+      "max": 9216,
+      "stdev": 80.5204
     },
     {
       "tier": "A",
@@ -812,11 +722,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 3826.73,
-      "p95": 3927.4,
-      "min": 3565.65,
-      "max": 3946.32,
-      "stdev": 136.036
+      "median": 5833.41,
+      "p95": 5906.74,
+      "min": 5706.48,
+      "max": 5926.32,
+      "stdev": 73.5884
     },
     {
       "tier": "A",
@@ -826,11 +736,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 3411.36,
-      "p95": 3533.1,
-      "min": 3210.99,
-      "max": 3567.99,
-      "stdev": 99.0066
+      "median": 5152.74,
+      "p95": 5272.76,
+      "min": 5032.52,
+      "max": 5326.82,
+      "stdev": 87.8215
     },
     {
       "tier": "A",
@@ -840,11 +750,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 5017.53,
-      "p95": 5300.35,
-      "min": 4824.05,
-      "max": 5314.83,
-      "stdev": 181.331
+      "median": 7582.38,
+      "p95": 7615.37,
+      "min": 7470.1,
+      "max": 7616.38,
+      "stdev": 50.6047
     },
     {
       "tier": "A",
@@ -854,11 +764,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 5019.28,
-      "p95": 5416.92,
-      "min": 4768.53,
-      "max": 5498.71,
-      "stdev": 238.528
+      "median": 7526.16,
+      "p95": 7598.07,
+      "min": 7407.98,
+      "max": 7619.74,
+      "stdev": 68.3677
     },
     {
       "tier": "A",
@@ -868,11 +778,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 13117.7,
-      "p95": 13647.2,
-      "min": 12201.8,
-      "max": 13723.7,
-      "stdev": 429.378
+      "median": 19586.4,
+      "p95": 19762.9,
+      "min": 19228,
+      "max": 19819.3,
+      "stdev": 176.333
     },
     {
       "tier": "A",
@@ -882,11 +792,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 6079.69,
-      "p95": 6301.6,
-      "min": 5744.54,
-      "max": 6320.65,
-      "stdev": 174.724
+      "median": 9073.17,
+      "p95": 9240.23,
+      "min": 8984.91,
+      "max": 9242.58,
+      "stdev": 95.4565
     },
     {
       "tier": "A",
@@ -896,11 +806,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 4971.81,
-      "p95": 5306.3,
-      "min": 4815.76,
-      "max": 5358.16,
-      "stdev": 179.058
+      "median": 7548.23,
+      "p95": 7641.34,
+      "min": 7434.29,
+      "max": 7672.85,
+      "stdev": 72.6042
     },
     {
       "tier": "A",
@@ -910,12 +820,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 5013.85,
-      "p95": 5180.46,
-      "min": 4752.47,
-      "max": 5185.37,
-      "stdev": 124.116,
-      "outliers": [3]
+      "median": 7344.35,
+      "p95": 7422.46,
+      "min": 7321.3,
+      "max": 7422.96,
+      "stdev": 37.662
     },
     {
       "tier": "A",
@@ -925,11 +834,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 5021,
-      "p95": 5189.11,
-      "min": 4776.83,
-      "max": 5238.5,
-      "stdev": 149.257
+      "median": 7296.2,
+      "p95": 7355.61,
+      "min": 7197.97,
+      "max": 7359.99,
+      "stdev": 46.3394
     },
     {
       "tier": "A",
@@ -939,11 +848,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 11096.4,
-      "p95": 11203.7,
-      "min": 10733.6,
-      "max": 11222.6,
-      "stdev": 166.281
+      "median": 16009.7,
+      "p95": 16275.4,
+      "min": 15856.1,
+      "max": 16325.9,
+      "stdev": 167.46
     },
     {
       "tier": "A",
@@ -953,11 +862,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 5772.27,
-      "p95": 5922.69,
-      "min": 5629.84,
-      "max": 5924.5,
-      "stdev": 105.159
+      "median": 8628.92,
+      "p95": 8756.38,
+      "min": 8542.86,
+      "max": 8792.68,
+      "stdev": 71.5876
     },
     {
       "tier": "A",
@@ -967,11 +876,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 4975.58,
-      "p95": 5091.03,
-      "min": 4759.37,
-      "max": 5125.15,
-      "stdev": 117.266
+      "median": 7343.94,
+      "p95": 7507.26,
+      "min": 7213.55,
+      "max": 7564.2,
+      "stdev": 94.036
     },
     {
       "tier": "A",
@@ -981,11 +890,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 13332.1,
-      "p95": 13810,
-      "min": 12871,
-      "max": 13819,
-      "stdev": 321.199
+      "median": 19892.6,
+      "p95": 19949.1,
+      "min": 19668.2,
+      "max": 19961.4,
+      "stdev": 94.8931
     },
     {
       "tier": "A",
@@ -995,11 +904,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 13422.2,
-      "p95": 13797.3,
-      "min": 12713.7,
-      "max": 13890.9,
-      "stdev": 384.419
+      "median": 19611.5,
+      "p95": 19795.4,
+      "min": 19469.9,
+      "max": 19815,
+      "stdev": 112.507
     },
     {
       "tier": "A",
@@ -1009,12 +918,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 30299.1,
-      "p95": 30816.3,
-      "min": 28554.1,
-      "max": 30880.8,
-      "stdev": 662.643,
-      "outliers": [0]
+      "median": 44722.8,
+      "p95": 45013.4,
+      "min": 44117.8,
+      "max": 45041.7,
+      "stdev": 310.108
     },
     {
       "tier": "A",
@@ -1024,11 +932,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 15735,
-      "p95": 15995.1,
-      "min": 15019.6,
-      "max": 16034.5,
-      "stdev": 315.63
+      "median": 23608.9,
+      "p95": 23777.5,
+      "min": 23234.3,
+      "max": 23860.7,
+      "stdev": 167.66
     },
     {
       "tier": "A",
@@ -1038,11 +946,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 13365.5,
-      "p95": 13809.8,
-      "min": 12956.9,
-      "max": 13898,
-      "stdev": 313.593
+      "median": 20048.1,
+      "p95": 20336.5,
+      "min": 19715.5,
+      "max": 20367,
+      "stdev": 185.338
     },
     {
       "tier": "B",
@@ -3292,11 +3200,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 154.416,
-      "p95": 167.809,
-      "min": 145.337,
-      "max": 172.134,
-      "stdev": 7.73455
+      "median": 201.005,
+      "p95": 208.675,
+      "min": 185.544,
+      "max": 209.289,
+      "stdev": 8.53126
     },
     {
       "tier": "D",
@@ -3306,11 +3214,12 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 0.103577,
-      "p95": 0.109032,
-      "min": 0.097697,
-      "max": 0.109546,
-      "stdev": 0.00388243
+      "median": 0.170611,
+      "p95": 0.174667,
+      "min": 0.153854,
+      "max": 0.175302,
+      "stdev": 0.00636273,
+      "outliers": [4]
     },
     {
       "tier": "D",
@@ -3320,11 +3229,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 1.47508,
-      "p95": 1.54145,
-      "min": 1.38932,
-      "max": 1.55826,
-      "stdev": 0.0443579
+      "median": 2.35979,
+      "p95": 2.58536,
+      "min": 2.28129,
+      "max": 2.60218,
+      "stdev": 0.107078
     },
     {
       "tier": "D",
@@ -3334,11 +3243,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 56.8147,
-      "p95": 57.7528,
-      "min": 55.8746,
-      "max": 57.9476,
-      "stdev": 0.704178
+      "median": 61.0134,
+      "p95": 61.465,
+      "min": 60.6898,
+      "max": 61.467,
+      "stdev": 0.299585
     },
     {
       "tier": "D",
@@ -3348,11 +3257,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 59.5253,
-      "p95": 60.1305,
-      "min": 58.3823,
-      "max": 60.2018,
-      "stdev": 0.669716
+      "median": 65.4547,
+      "p95": 66.5811,
+      "min": 64.6259,
+      "max": 66.6089,
+      "stdev": 0.779075
     },
     {
       "tier": "D",
@@ -3362,11 +3271,11 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 171292672,
-      "p95": 172418048,
-      "min": 163164160,
-      "max": 172998656,
-      "stdev": 3571660
+      "median": 165070848,
+      "p95": 171605000,
+      "min": 159166464,
+      "max": 172539904,
+      "stdev": 4458000
     },
     {
       "tier": "D",
@@ -3376,11 +3285,11 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 152104960,
-      "p95": 155133000,
-      "min": 150065152,
-      "max": 155238400,
-      "stdev": 1835310
+      "median": 152172544,
+      "p95": 155997000,
+      "min": 150249472,
+      "max": 156700672,
+      "stdev": 2185560
     },
     {
       "tier": "D",
@@ -3390,12 +3299,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 132.518,
-      "p95": 154.121,
-      "min": 123.762,
-      "max": 168.301,
-      "stdev": 12.8313,
-      "outliers": [5]
+      "median": 171.055,
+      "p95": 183.988,
+      "min": 163.891,
+      "max": 185.195,
+      "stdev": 7.64418
     },
     {
       "tier": "C",
@@ -3405,12 +3313,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 1751.82,
-      "p95": 1988.85,
-      "min": 1587.42,
-      "max": 2147.76,
-      "stdev": 128.223,
-      "outliers": [1]
+      "median": 1585.94,
+      "p95": 1692.68,
+      "min": 1491.92,
+      "max": 1698.66,
+      "stdev": 57.1081
     },
     {
       "tier": "C",
@@ -3420,11 +3327,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 1750.32,
-      "p95": 2020.96,
-      "min": 1555.54,
-      "max": 2068.15,
-      "stdev": 144.037
+      "median": 1574.84,
+      "p95": 1709.07,
+      "min": 1487.66,
+      "max": 1806.28,
+      "stdev": 87.9496
     },
     {
       "tier": "C",
@@ -3434,11 +3341,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 1729.62,
-      "p95": 2013.74,
-      "min": 1567.42,
-      "max": 2076.57,
-      "stdev": 129.537
+      "median": 1570.75,
+      "p95": 1683.11,
+      "min": 1491.89,
+      "max": 1696.25,
+      "stdev": 56.5101
     },
     {
       "tier": "C",
@@ -3448,11 +3355,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 1804.89,
-      "p95": 2034.87,
-      "min": 1597.15,
-      "max": 2097.05,
-      "stdev": 147.363
+      "median": 1598.58,
+      "p95": 1684.83,
+      "min": 1499.51,
+      "max": 1711.63,
+      "stdev": 65.767
     },
     {
       "tier": "C",
@@ -3462,11 +3369,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 6451.08,
-      "p95": 7039.42,
-      "min": 5945.58,
-      "max": 7045.52,
-      "stdev": 350.875
+      "median": 5794.31,
+      "p95": 6175.01,
+      "min": 5534.01,
+      "max": 6260.79,
+      "stdev": 167.291
     },
     {
       "tier": "C",
@@ -3476,11 +3383,11 @@
       "unit": "count",
       "target": "kirana",
       "n": 20,
-      "median": 11,
+      "median": 12,
       "p95": 12,
       "min": 10,
       "max": 12,
-      "stdev": 0.615587
+      "stdev": 0.940325
     },
     {
       "tier": "C",
@@ -3489,26 +3396,26 @@
       "metric": "schemeRecalcs",
       "unit": "count",
       "target": "kirana-hashed",
-      "n": 20,
-      "median": 11,
-      "p95": 12,
-      "min": 10,
-      "max": 12,
-      "stdev": 0.825578
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 4×, about 6199 elements",
-      "metric": "schemeRecalcs",
-      "unit": "count",
-      "target": "stylex",
       "n": 20,
       "median": 11.5,
       "p95": 12,
       "min": 10,
       "max": 12,
-      "stdev": 0.850696
+      "stdev": 0.933302
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 4×, about 6199 elements",
+      "metric": "schemeRecalcs",
+      "unit": "count",
+      "target": "stylex",
+      "n": 20,
+      "median": 10,
+      "p95": 12,
+      "min": 10,
+      "max": 12,
+      "stdev": 0.910465
     },
     {
       "tier": "C",
@@ -3518,11 +3425,11 @@
       "unit": "count",
       "target": "stylex-swc",
       "n": 20,
-      "median": 11,
+      "median": 12,
       "p95": 12,
       "min": 10,
       "max": 12,
-      "stdev": 0.91191
+      "stdev": 0.933302
     },
     {
       "tier": "C",
@@ -3533,10 +3440,11 @@
       "target": "tailwind",
       "n": 20,
       "median": 11,
-      "p95": 11,
+      "p95": 12.05,
       "min": 11,
-      "max": 11,
-      "stdev": 0
+      "max": 13,
+      "stdev": 0.48936,
+      "outliers": [10, 14]
     },
     {
       "tier": "C",
@@ -3546,11 +3454,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 9.509,
-      "p95": 11.18,
-      "min": 8.128,
-      "max": 12.984,
-      "stdev": 1.10524
+      "median": 5.246,
+      "p95": 8.81925,
+      "min": 4.055,
+      "max": 9.85,
+      "stdev": 1.64756
     },
     {
       "tier": "C",
@@ -3560,11 +3468,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 9.7865,
-      "p95": 13.2902,
-      "min": 6.903,
-      "max": 14.377,
-      "stdev": 1.94012
+      "median": 6.646,
+      "p95": 9.3889,
+      "min": 4.829,
+      "max": 10.793,
+      "stdev": 1.5982
     },
     {
       "tier": "C",
@@ -3574,11 +3482,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 8.986,
-      "p95": 12.2992,
-      "min": 5.833,
-      "max": 12.492,
-      "stdev": 1.72427
+      "median": 6.2675,
+      "p95": 9.34955,
+      "min": 4.054,
+      "max": 10.234,
+      "stdev": 1.47356
     },
     {
       "tier": "C",
@@ -3588,11 +3496,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 9.4905,
-      "p95": 10.9194,
-      "min": 7.944,
-      "max": 11.193,
-      "stdev": 1.00186
+      "median": 6.566,
+      "p95": 10.6508,
+      "min": 3.145,
+      "max": 10.78,
+      "stdev": 2.12012
     },
     {
       "tier": "C",
@@ -3602,11 +3510,12 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 25.162,
-      "p95": 27.9349,
-      "min": 21.443,
-      "max": 28.427,
-      "stdev": 1.99853
+      "median": 19.6175,
+      "p95": 22.0905,
+      "min": 16.969,
+      "max": 26.091,
+      "stdev": 1.83802,
+      "outliers": [10]
     },
     {
       "tier": "C",
@@ -3673,10 +3582,10 @@
       "target": "tailwind",
       "n": 20,
       "median": 39,
-      "p95": 41.05,
+      "p95": 40.05,
       "min": 39,
-      "max": 42,
-      "stdev": 0.825578
+      "max": 41,
+      "stdev": 0.604805
     },
     {
       "tier": "C",
@@ -3686,11 +3595,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 15.9405,
-      "p95": 18.2153,
-      "min": 14.345,
-      "max": 18.373,
-      "stdev": 1.29125
+      "median": 15.1335,
+      "p95": 17.0181,
+      "min": 14.034,
+      "max": 20.46,
+      "stdev": 1.56221
     },
     {
       "tier": "C",
@@ -3700,11 +3609,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 15.784,
-      "p95": 17.6327,
-      "min": 14.493,
-      "max": 17.988,
-      "stdev": 1.09916
+      "median": 14.241,
+      "p95": 17.1218,
+      "min": 13.413,
+      "max": 17.25,
+      "stdev": 1.19776
     },
     {
       "tier": "C",
@@ -3714,11 +3623,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 15.4275,
-      "p95": 18.5481,
-      "min": 14.017,
-      "max": 20.335,
-      "stdev": 1.67352
+      "median": 14.4335,
+      "p95": 17.7002,
+      "min": 13.496,
+      "max": 18.236,
+      "stdev": 1.5422
     },
     {
       "tier": "C",
@@ -3728,11 +3637,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 15.804,
-      "p95": 17.7862,
-      "min": 14.542,
-      "max": 17.923,
-      "stdev": 1.12003
+      "median": 14.382,
+      "p95": 16.8005,
+      "min": 13.349,
+      "max": 17.57,
+      "stdev": 1.31667
     },
     {
       "tier": "C",
@@ -3742,11 +3651,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 16.576,
-      "p95": 19.2704,
-      "min": 15.593,
-      "max": 20.988,
-      "stdev": 1.37122
+      "median": 15.5375,
+      "p95": 18.524,
+      "min": 14.756,
+      "max": 20.1,
+      "stdev": 1.51709
     },
     {
       "tier": "C",
@@ -3756,11 +3665,12 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 221.75,
-      "p95": 259.875,
-      "min": 201.8,
-      "max": 268.9,
-      "stdev": 19.9627
+      "median": 187.55,
+      "p95": 219.98,
+      "min": 177.4,
+      "max": 227.2,
+      "stdev": 12.441,
+      "outliers": [0, 11]
     },
     {
       "tier": "C",
@@ -3770,11 +3680,12 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 218.2,
-      "p95": 235.155,
-      "min": 188.5,
-      "max": 247.6,
-      "stdev": 13.8661
+      "median": 193.9,
+      "p95": 207.085,
+      "min": 180.4,
+      "max": 233.4,
+      "stdev": 11.288,
+      "outliers": [17]
     },
     {
       "tier": "C",
@@ -3784,11 +3695,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 214.2,
-      "p95": 246.72,
-      "min": 196.2,
-      "max": 256.6,
-      "stdev": 18.3387
+      "median": 188.35,
+      "p95": 200.99,
+      "min": 177.2,
+      "max": 212.2,
+      "stdev": 8.82839
     },
     {
       "tier": "C",
@@ -3798,11 +3709,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 218.8,
-      "p95": 272.745,
-      "min": 196.7,
-      "max": 275.5,
-      "stdev": 21.6258
+      "median": 194.65,
+      "p95": 207.6,
+      "min": 184.3,
+      "max": 207.6,
+      "stdev": 8.26996
     },
     {
       "tier": "C",
@@ -3812,11 +3723,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 1562.25,
-      "p95": 1608.71,
-      "min": 1449.3,
-      "max": 1608.9,
-      "stdev": 47.9848
+      "median": 1486.65,
+      "p95": 1959.11,
+      "min": 1339.7,
+      "max": 2010.7,
+      "stdev": 218.55
     },
     {
       "tier": "C",
@@ -3826,11 +3737,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 2701.7,
-      "p95": 3082.59,
-      "min": 2460.05,
-      "max": 3245.11,
-      "stdev": 214.538
+      "median": 2433.01,
+      "p95": 2599.61,
+      "min": 2318.15,
+      "max": 2637.84,
+      "stdev": 83.9377
     },
     {
       "tier": "C",
@@ -3840,11 +3751,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 2686.25,
-      "p95": 2972.02,
-      "min": 2449.77,
-      "max": 3076.94,
-      "stdev": 178.424
+      "median": 2498.96,
+      "p95": 2666.47,
+      "min": 2366.89,
+      "max": 2689.95,
+      "stdev": 87.359
     },
     {
       "tier": "C",
@@ -3854,11 +3765,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 2677.71,
-      "p95": 2943.88,
-      "min": 2414.26,
-      "max": 2973.83,
-      "stdev": 178.745
+      "median": 2444.37,
+      "p95": 2590.47,
+      "min": 2251.77,
+      "max": 2703.53,
+      "stdev": 104.839
     },
     {
       "tier": "C",
@@ -3868,11 +3779,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 2648.61,
-      "p95": 2911.13,
-      "min": 2417.02,
-      "max": 2934.14,
-      "stdev": 184.675
+      "median": 2461.88,
+      "p95": 2532.04,
+      "min": 2334.23,
+      "max": 2561.41,
+      "stdev": 58.4079
     },
     {
       "tier": "C",
@@ -3882,252 +3793,293 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 9752.65,
-      "p95": 10230.7,
-      "min": 8993.34,
-      "max": 10360.4,
-      "stdev": 406.65
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "schemeRecalcs",
-      "unit": "count",
-      "target": "kirana",
-      "n": 20,
-      "median": 11,
-      "p95": 12,
-      "min": 10,
-      "max": 12,
-      "stdev": 0.561951,
-      "outliers": [1, 2, 6, 9, 13, 18]
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "schemeRecalcs",
-      "unit": "count",
-      "target": "kirana-hashed",
-      "n": 20,
-      "median": 11,
-      "p95": 12,
-      "min": 10,
-      "max": 12,
-      "stdev": 0.833509
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "schemeRecalcs",
-      "unit": "count",
-      "target": "stylex",
-      "n": 20,
-      "median": 10.5,
-      "p95": 12,
-      "min": 10,
-      "max": 12,
-      "stdev": 0.801315
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "schemeRecalcs",
-      "unit": "count",
-      "target": "stylex-swc",
-      "n": 20,
-      "median": 11,
-      "p95": 12,
-      "min": 10,
-      "max": 12,
-      "stdev": 0.638666
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "schemeRecalcs",
-      "unit": "count",
-      "target": "tailwind",
-      "n": 20,
-      "median": 11,
-      "p95": 11.05,
-      "min": 11,
-      "max": 12,
-      "stdev": 0.223607,
-      "outliers": [15]
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "hover",
-      "unit": "ms",
-      "target": "kirana",
-      "n": 20,
-      "median": 13.239,
-      "p95": 16.4183,
-      "min": 6.726,
-      "max": 17.735,
-      "stdev": 2.84766
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "hover",
-      "unit": "ms",
-      "target": "kirana-hashed",
-      "n": 20,
-      "median": 13.6875,
-      "p95": 17.1773,
-      "min": 6.324,
-      "max": 18.038,
-      "stdev": 3.03161
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "hover",
-      "unit": "ms",
-      "target": "stylex",
-      "n": 20,
-      "median": 13.0945,
-      "p95": 16.5326,
-      "min": 7.629,
-      "max": 19.736,
-      "stdev": 3.10281
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "hover",
-      "unit": "ms",
-      "target": "stylex-swc",
-      "n": 20,
-      "median": 13.2655,
-      "p95": 18.5895,
-      "min": 5.306,
-      "max": 19.72,
-      "stdev": 4.02126
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "hoverRecalcs",
-      "unit": "count",
-      "target": "kirana",
-      "n": 20,
-      "median": 19,
-      "p95": 19,
-      "min": 19,
-      "max": 19,
-      "stdev": 0
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "hoverRecalcs",
-      "unit": "count",
-      "target": "kirana-hashed",
-      "n": 20,
-      "median": 19,
-      "p95": 19,
-      "min": 19,
-      "max": 19,
-      "stdev": 0
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "hoverRecalcs",
-      "unit": "count",
-      "target": "stylex",
-      "n": 20,
-      "median": 19,
-      "p95": 19,
-      "min": 19,
-      "max": 19,
-      "stdev": 0
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "hoverRecalcs",
-      "unit": "count",
-      "target": "stylex-swc",
-      "n": 20,
-      "median": 19,
-      "p95": 19,
-      "min": 19,
-      "max": 19,
-      "stdev": 0
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "layout",
-      "unit": "ms",
-      "target": "kirana",
-      "n": 20,
-      "median": 24.3405,
-      "p95": 29.5987,
-      "min": 20.872,
-      "max": 30.847,
-      "stdev": 2.74245
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "layout",
-      "unit": "ms",
-      "target": "kirana-hashed",
-      "n": 20,
-      "median": 23.9935,
-      "p95": 28.5602,
-      "min": 21.237,
-      "max": 28.792,
-      "stdev": 2.40088
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "layout",
-      "unit": "ms",
-      "target": "stylex",
-      "n": 20,
-      "median": 23.1645,
-      "p95": 28.7918,
-      "min": 21.466,
-      "max": 36.18,
-      "stdev": 3.3237,
+      "median": 9062.72,
+      "p95": 9602.15,
+      "min": 8836.67,
+      "max": 9680.75,
+      "stdev": 233.026,
       "outliers": [11]
     },
     {
       "tier": "C",
       "corpus": "three-way/web",
       "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "schemeRecalcs",
+      "unit": "count",
+      "target": "kirana",
+      "n": 20,
+      "median": 11,
+      "p95": 12,
+      "min": 10,
+      "max": 12,
+      "stdev": 0.858395
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "schemeRecalcs",
+      "unit": "count",
+      "target": "kirana-hashed",
+      "n": 20,
+      "median": 10.5,
+      "p95": 12,
+      "min": 10,
+      "max": 12,
+      "stdev": 0.850696
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "schemeRecalcs",
+      "unit": "count",
+      "target": "stylex",
+      "n": 20,
+      "median": 11,
+      "p95": 12,
+      "min": 10,
+      "max": 12,
+      "stdev": 0.852242
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "schemeRecalcs",
+      "unit": "count",
+      "target": "stylex-swc",
+      "n": 20,
+      "median": 11,
+      "p95": 12,
+      "min": 10,
+      "max": 12,
+      "stdev": 0.825578
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "schemeRecalcs",
+      "unit": "count",
+      "target": "tailwind",
+      "n": 20,
+      "median": 11,
+      "p95": 12.05,
+      "min": 11,
+      "max": 13,
+      "stdev": 0.523148,
+      "outliers": [2, 3, 4]
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "hover",
+      "unit": "ms",
+      "target": "kirana",
+      "n": 20,
+      "median": 10.148,
+      "p95": 13.5445,
+      "min": 6.327,
+      "max": 14.333,
+      "stdev": 2.37345
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "hover",
+      "unit": "ms",
+      "target": "kirana-hashed",
+      "n": 20,
+      "median": 10.036,
+      "p95": 14.4332,
+      "min": 6.515,
+      "max": 15.52,
+      "stdev": 2.54264
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "hover",
+      "unit": "ms",
+      "target": "stylex",
+      "n": 20,
+      "median": 10.761,
+      "p95": 12.8409,
+      "min": 7.935,
+      "max": 13.693,
+      "stdev": 1.67604
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "hover",
+      "unit": "ms",
+      "target": "stylex-swc",
+      "n": 20,
+      "median": 9.1285,
+      "p95": 12.2012,
+      "min": 6.916,
+      "max": 15.358,
+      "stdev": 1.99413
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "hover",
+      "unit": "ms",
+      "target": "tailwind",
+      "n": 20,
+      "median": 31.7855,
+      "p95": 38.2597,
+      "min": 28.184,
+      "max": 42.225,
+      "stdev": 3.59657
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "hoverRecalcs",
+      "unit": "count",
+      "target": "kirana",
+      "n": 20,
+      "median": 19,
+      "p95": 19,
+      "min": 19,
+      "max": 19,
+      "stdev": 0
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "hoverRecalcs",
+      "unit": "count",
+      "target": "kirana-hashed",
+      "n": 20,
+      "median": 19,
+      "p95": 19,
+      "min": 19,
+      "max": 19,
+      "stdev": 0
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "hoverRecalcs",
+      "unit": "count",
+      "target": "stylex",
+      "n": 20,
+      "median": 19,
+      "p95": 19,
+      "min": 19,
+      "max": 19,
+      "stdev": 0
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "hoverRecalcs",
+      "unit": "count",
+      "target": "stylex-swc",
+      "n": 20,
+      "median": 19,
+      "p95": 19,
+      "min": 19,
+      "max": 19,
+      "stdev": 0
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "hoverRecalcs",
+      "unit": "count",
+      "target": "tailwind",
+      "n": 20,
+      "median": 39,
+      "p95": 40,
+      "min": 39,
+      "max": 40,
+      "stdev": 0.48936
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "layout",
+      "unit": "ms",
+      "target": "kirana",
+      "n": 20,
+      "median": 21.6195,
+      "p95": 27.4098,
+      "min": 20.04,
+      "max": 28.014,
+      "stdev": 2.29944
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "layout",
+      "unit": "ms",
+      "target": "kirana-hashed",
+      "n": 20,
+      "median": 23.125,
+      "p95": 26.6407,
+      "min": 19.96,
+      "max": 28.611,
+      "stdev": 2.32659
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "layout",
+      "unit": "ms",
+      "target": "stylex",
+      "n": 20,
+      "median": 22.9985,
+      "p95": 26.4054,
+      "min": 19.964,
+      "max": 26.546,
+      "stdev": 2.08521
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
       "metric": "layout",
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 24.122,
-      "p95": 26.8844,
-      "min": 20.291,
-      "max": 27.196,
-      "stdev": 2.17998
+      "median": 22.632,
+      "p95": 26.7704,
+      "min": 20.126,
+      "max": 27.291,
+      "stdev": 2.36779
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "layout",
+      "unit": "ms",
+      "target": "tailwind",
+      "n": 20,
+      "median": 23.8325,
+      "p95": 27.2224,
+      "min": 22.045,
+      "max": 27.458,
+      "stdev": 1.54964
     },
     {
       "tier": "C",
@@ -4137,11 +4089,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 326.3,
-      "p95": 351.965,
-      "min": 288.8,
-      "max": 383.6,
-      "stdev": 21.4674
+      "median": 296.4,
+      "p95": 326.49,
+      "min": 279.9,
+      "max": 328.2,
+      "stdev": 12.5358
     },
     {
       "tier": "C",
@@ -4151,11 +4103,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 326.3,
-      "p95": 364.455,
-      "min": 297.6,
-      "max": 399.7,
-      "stdev": 24.6106
+      "median": 298.85,
+      "p95": 326.925,
+      "min": 281,
+      "max": 338.8,
+      "stdev": 13.8554
     },
     {
       "tier": "C",
@@ -4165,11 +4117,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 326.15,
-      "p95": 358.2,
-      "min": 283.6,
-      "max": 358.2,
-      "stdev": 21.6126
+      "median": 298.1,
+      "p95": 317.13,
+      "min": 279.5,
+      "max": 348.1,
+      "stdev": 15.0525
     },
     {
       "tier": "C",
@@ -4179,11 +4131,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 329.9,
-      "p95": 382.84,
-      "min": 279.8,
-      "max": 469.1,
-      "stdev": 41.9886
+      "median": 301.95,
+      "p95": 334.185,
+      "min": 282.8,
+      "max": 356.7,
+      "stdev": 18.2444
     },
     {
       "tier": "C",
@@ -4193,11 +4145,12 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 2161.3,
-      "p95": 2384.7,
-      "min": 1967.4,
-      "max": 2392.4,
-      "stdev": 120.497
+      "median": 2168.2,
+      "p95": 2607.22,
+      "min": 1902.8,
+      "max": 4627.2,
+      "stdev": 575.633,
+      "outliers": [1]
     },
     {
       "tier": "B",
@@ -4907,39 +4860,39 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 233.75,
-      "p95": 260.185,
+      "median": 250.1,
+      "p95": 291.06,
+      "min": 233.2,
+      "max": 296,
+      "stdev": 18.539
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/1000",
+      "scenario": "CPU throttled 4×, about 22552 elements",
+      "metric": "filter",
+      "unit": "ms",
+      "target": "kirana-hashed",
+      "n": 20,
+      "median": 246.65,
+      "p95": 278.315,
+      "min": 222.3,
+      "max": 282.4,
+      "stdev": 20.443
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/1000",
+      "scenario": "CPU throttled 4×, about 22552 elements",
+      "metric": "filter",
+      "unit": "ms",
+      "target": "stylex",
+      "n": 20,
+      "median": 246.6,
+      "p95": 282.675,
       "min": 221.2,
-      "max": 271.3,
-      "stdev": 12.7838
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/1000",
-      "scenario": "CPU throttled 4×, about 22552 elements",
-      "metric": "filter",
-      "unit": "ms",
-      "target": "kirana-hashed",
-      "n": 20,
-      "median": 237.2,
-      "p95": 256.37,
-      "min": 220.1,
-      "max": 261.5,
-      "stdev": 11.5423
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/1000",
-      "scenario": "CPU throttled 4×, about 22552 elements",
-      "metric": "filter",
-      "unit": "ms",
-      "target": "stylex",
-      "n": 20,
-      "median": 238.7,
-      "p95": 253.1,
-      "min": 225,
-      "max": 258.8,
-      "stdev": 8.90783
+      "max": 291.7,
+      "stdev": 21.7253
     },
     {
       "tier": "C",
@@ -4949,11 +4902,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 240.75,
-      "p95": 254.035,
-      "min": 229.3,
-      "max": 254.7,
-      "stdev": 7.20034
+      "median": 244.65,
+      "p95": 291.755,
+      "min": 229.4,
+      "max": 306.1,
+      "stdev": 21.9758
     },
     {
       "tier": "C",
@@ -4963,11 +4916,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 226.75,
-      "p95": 235.765,
-      "min": 211.5,
-      "max": 238.9,
-      "stdev": 7.72989
+      "median": 239.8,
+      "p95": 282.755,
+      "min": 214.9,
+      "max": 293.3,
+      "stdev": 22.8596
     },
     {
       "tier": "C",
@@ -4977,11 +4930,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 1.567,
-      "p95": 2.23835,
-      "min": 1.081,
-      "max": 2.245,
-      "stdev": 0.362761
+      "median": 1.6625,
+      "p95": 2.40235,
+      "min": 0.91,
+      "max": 2.428,
+      "stdev": 0.372762
     },
     {
       "tier": "C",
@@ -4991,11 +4944,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 1.674,
-      "p95": 2.1423,
-      "min": 1.289,
-      "max": 2.224,
-      "stdev": 0.272658
+      "median": 1.6185,
+      "p95": 2.70425,
+      "min": 0.943,
+      "max": 2.709,
+      "stdev": 0.417032
     },
     {
       "tier": "C",
@@ -5005,11 +4958,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 1.6725,
-      "p95": 2.10665,
-      "min": 1.301,
-      "max": 2.195,
-      "stdev": 0.265376
+      "median": 1.848,
+      "p95": 2.0892,
+      "min": 1.267,
+      "max": 2.15,
+      "stdev": 0.219326
     },
     {
       "tier": "C",
@@ -5019,11 +4972,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 1.797,
-      "p95": 2.14085,
-      "min": 1.073,
-      "max": 2.176,
-      "stdev": 0.266424
+      "median": 1.8225,
+      "p95": 2.35845,
+      "min": 1.25,
+      "max": 2.386,
+      "stdev": 0.301438
     },
     {
       "tier": "C",
@@ -5033,11 +4986,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 2.252,
-      "p95": 2.71935,
-      "min": 1.953,
-      "max": 2.802,
-      "stdev": 0.229109
+      "median": 2.412,
+      "p95": 3.13435,
+      "min": 1.921,
+      "max": 3.673,
+      "stdev": 0.452728
     },
     {
       "tier": "C",
@@ -5047,11 +5000,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 35.848,
-      "p95": 37.7912,
-      "min": 34.366,
-      "max": 40.511,
-      "stdev": 1.42979
+      "median": 39.2245,
+      "p95": 45.4145,
+      "min": 37.144,
+      "max": 45.425,
+      "stdev": 2.82593
     },
     {
       "tier": "C",
@@ -5061,11 +5014,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 36.739,
-      "p95": 39.1776,
-      "min": 34.946,
-      "max": 40.386,
-      "stdev": 1.26204
+      "median": 38.8475,
+      "p95": 42.8064,
+      "min": 36.509,
+      "max": 43.651,
+      "stdev": 2.33774
     },
     {
       "tier": "C",
@@ -5075,11 +5028,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 36.1855,
-      "p95": 37.9307,
-      "min": 34.298,
-      "max": 40.489,
-      "stdev": 1.40465
+      "median": 37.395,
+      "p95": 42.6116,
+      "min": 34.521,
+      "max": 43.287,
+      "stdev": 2.42578
     },
     {
       "tier": "C",
@@ -5089,12 +5042,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 37.4655,
-      "p95": 38.907,
-      "min": 34.993,
-      "max": 42.27,
-      "stdev": 1.48108,
-      "outliers": [0]
+      "median": 37.0365,
+      "p95": 42.9657,
+      "min": 35.563,
+      "max": 43.891,
+      "stdev": 2.50656
     },
     {
       "tier": "C",
@@ -5104,11 +5056,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 37.0385,
-      "p95": 39.032,
-      "min": 34.912,
-      "max": 39.983,
-      "stdev": 1.29759
+      "median": 38.6525,
+      "p95": 43.4433,
+      "min": 36.063,
+      "max": 43.81,
+      "stdev": 2.59131
     },
     {
       "tier": "C",
@@ -5118,11 +5070,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 1121.65,
-      "p95": 1160.03,
-      "min": 1007.7,
-      "max": 1179.7,
-      "stdev": 45.9344
+      "median": 1125.5,
+      "p95": 1319.49,
+      "min": 1031.5,
+      "max": 1326.9,
+      "stdev": 88.6295
     },
     {
       "tier": "C",
@@ -5132,11 +5084,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 1131.45,
-      "p95": 1224.05,
-      "min": 1023.8,
-      "max": 1293.4,
-      "stdev": 60.0423
+      "median": 1142.5,
+      "p95": 1269.35,
+      "min": 1002.3,
+      "max": 1308.3,
+      "stdev": 79.7175
     },
     {
       "tier": "C",
@@ -5146,11 +5098,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 1155,
-      "p95": 1258.23,
-      "min": 1036.2,
-      "max": 1306.3,
-      "stdev": 69.5798
+      "median": 1196.9,
+      "p95": 1275.86,
+      "min": 1027.7,
+      "max": 1282.7,
+      "stdev": 71.4795
     },
     {
       "tier": "C",
@@ -5160,11 +5112,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 1154,
-      "p95": 1233.39,
-      "min": 1072.9,
-      "max": 1275.1,
-      "stdev": 49.0162
+      "median": 1192.85,
+      "p95": 1273.53,
+      "min": 1013.3,
+      "max": 1331.2,
+      "stdev": 79.3347
     },
     {
       "tier": "C",
@@ -5174,11 +5126,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 1233.25,
-      "p95": 1297.41,
-      "min": 1165.9,
-      "max": 1305.2,
-      "stdev": 40.5466
+      "median": 1244.7,
+      "p95": 1414.98,
+      "min": 1161.3,
+      "max": 1452.6,
+      "stdev": 89.279
     },
     {
       "tier": "C",
@@ -5188,11 +5140,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 283.55,
-      "p95": 289.015,
-      "min": 265.129,
-      "max": 301.672,
-      "stdev": 7.74026
+      "median": 286.398,
+      "p95": 301.266,
+      "min": 270.964,
+      "max": 309.485,
+      "stdev": 10.2256
     },
     {
       "tier": "C",
@@ -5202,11 +5154,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 281.558,
-      "p95": 289.346,
-      "min": 273.275,
-      "max": 293.433,
-      "stdev": 5.36066
+      "median": 281.273,
+      "p95": 297.146,
+      "min": 268.376,
+      "max": 301.275,
+      "stdev": 9.40081
     },
     {
       "tier": "C",
@@ -5216,12 +5168,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 287.369,
-      "p95": 299.561,
-      "min": 271.24,
-      "max": 332.823,
-      "stdev": 12.877,
-      "outliers": [0]
+      "median": 288.647,
+      "p95": 311.145,
+      "min": 273.228,
+      "max": 314.914,
+      "stdev": 11.2655
     },
     {
       "tier": "C",
@@ -5231,12 +5182,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 290.007,
-      "p95": 299.36,
-      "min": 280.911,
-      "max": 347.324,
-      "stdev": 13.8049,
-      "outliers": [0]
+      "median": 286.619,
+      "p95": 304.191,
+      "min": 272.794,
+      "max": 328.14,
+      "stdev": 12.5723
     },
     {
       "tier": "C",
@@ -5246,11 +5196,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 447.978,
-      "p95": 454.555,
-      "min": 434.84,
-      "max": 459.762,
-      "stdev": 5.42052
+      "median": 446.427,
+      "p95": 462.505,
+      "min": 430.547,
+      "max": 464.558,
+      "stdev": 8.9953
     },
     {
       "tier": "C",
@@ -5260,11 +5210,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 280.408,
-      "p95": 296.023,
-      "min": 249.71,
-      "max": 297.694,
-      "stdev": 12.652
+      "median": 288.871,
+      "p95": 318.744,
+      "min": 264.085,
+      "max": 319.986,
+      "stdev": 16.2009
     },
     {
       "tier": "C",
@@ -5274,12 +5224,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 288.182,
-      "p95": 303.175,
-      "min": 263.07,
-      "max": 354.121,
-      "stdev": 18.3476,
-      "outliers": [0]
+      "median": 291.676,
+      "p95": 321.492,
+      "min": 259.88,
+      "max": 331.909,
+      "stdev": 19.7215
     },
     {
       "tier": "C",
@@ -5289,11 +5238,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 289.539,
-      "p95": 335.475,
-      "min": 254.832,
-      "max": 337.884,
-      "stdev": 25.1472
+      "median": 299.843,
+      "p95": 326.249,
+      "min": 262.843,
+      "max": 335.218,
+      "stdev": 19.2913
     },
     {
       "tier": "C",
@@ -5303,11 +5252,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 291.839,
-      "p95": 325.535,
-      "min": 270.455,
-      "max": 325.73,
-      "stdev": 14.1323
+      "median": 297.123,
+      "p95": 321.154,
+      "min": 258.461,
+      "max": 336.745,
+      "stdev": 18.9495
     },
     {
       "tier": "C",
@@ -5317,11 +5266,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 290.327,
-      "p95": 301.966,
-      "min": 254.558,
-      "max": 305.951,
-      "stdev": 11.9025
+      "median": 292.832,
+      "p95": 318.359,
+      "min": 251.484,
+      "max": 349.044,
+      "stdev": 20.1299
     },
     {
       "tier": "C",
@@ -5331,25 +5280,25 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 69.15,
-      "p95": 95.035,
+      "median": 67.05,
+      "p95": 112.61,
+      "min": 46.7,
+      "max": 112.8,
+      "stdev": 23.8608
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/1000",
+      "scenario": "CPU throttled 4×, about 22552 elements",
+      "metric": "scrollP95",
+      "unit": "ms",
+      "target": "kirana-hashed",
+      "n": 20,
+      "median": 73.9,
+      "p95": 114.48,
       "min": 49.9,
-      "max": 105.2,
-      "stdev": 15.3246
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/1000",
-      "scenario": "CPU throttled 4×, about 22552 elements",
-      "metric": "scrollP95",
-      "unit": "ms",
-      "target": "kirana-hashed",
-      "n": 20,
-      "median": 66.25,
-      "p95": 86.225,
-      "min": 53.6,
-      "max": 96.2,
-      "stdev": 11.8578
+      "max": 117.9,
+      "stdev": 23.0386
     },
     {
       "tier": "C",
@@ -5359,11 +5308,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 65.25,
-      "p95": 90.55,
-      "min": 51.9,
-      "max": 91.5,
-      "stdev": 11.977
+      "median": 63.6,
+      "p95": 116.115,
+      "min": 45.2,
+      "max": 120.2,
+      "stdev": 26.9474
     },
     {
       "tier": "C",
@@ -5373,11 +5322,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 68.8,
-      "p95": 94.66,
-      "min": 50.6,
-      "max": 99.6,
-      "stdev": 13.6265
+      "median": 66.3,
+      "p95": 113.91,
+      "min": 52.3,
+      "max": 114.1,
+      "stdev": 23.4592
     },
     {
       "tier": "C",
@@ -5387,11 +5336,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 69.1,
-      "p95": 97.39,
-      "min": 46.1,
-      "max": 112.4,
-      "stdev": 16.9676
+      "median": 69.3,
+      "p95": 112.805,
+      "min": 50.3,
+      "max": 122.4,
+      "stdev": 23.1384
     },
     {
       "tier": "C",
@@ -5401,11 +5350,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 0.859,
-      "p95": 1.61125,
+      "median": 1.0485,
+      "p95": 2.2523,
       "min": 0,
-      "max": 1.844,
-      "stdev": 0.542694
+      "max": 2.885,
+      "stdev": 0.731828
     },
     {
       "tier": "C",
@@ -5415,12 +5364,12 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 1.026,
-      "p95": 2.92795,
+      "median": 0.918,
+      "p95": 3.76565,
       "min": 0,
-      "max": 3.839,
-      "stdev": 0.907399,
-      "outliers": [19]
+      "max": 6.476,
+      "stdev": 1.47088,
+      "outliers": [13]
     },
     {
       "tier": "C",
@@ -5430,12 +5379,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 0.9895,
-      "p95": 8.2705,
+      "median": 0.7575,
+      "p95": 1.5456,
       "min": 0,
-      "max": 9.211,
-      "stdev": 2.4952,
-      "outliers": [10, 16]
+      "max": 1.633,
+      "stdev": 0.609375
     },
     {
       "tier": "C",
@@ -5445,11 +5393,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 1.223,
-      "p95": 6.2059,
+      "median": 1.016,
+      "p95": 2.4681,
       "min": 0,
-      "max": 6.337,
-      "stdev": 1.83695
+      "max": 3.268,
+      "stdev": 0.763924
     },
     {
       "tier": "C",
@@ -5459,11 +5407,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 2.265,
-      "p95": 4.4258,
+      "median": 2.2955,
+      "p95": 3.2381,
       "min": 0,
-      "max": 6.968,
-      "stdev": 1.85007
+      "max": 4.057,
+      "stdev": 0.9735
     },
     {
       "tier": "C",
@@ -5473,11 +5421,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 13.6055,
-      "p95": 19.3397,
-      "min": 10.569,
-      "max": 22.146,
-      "stdev": 2.59759
+      "median": 14.745,
+      "p95": 40.3462,
+      "min": 10.721,
+      "max": 40.483,
+      "stdev": 11.5778
     },
     {
       "tier": "C",
@@ -5487,11 +5435,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 13.635,
-      "p95": 17.3372,
-      "min": 10.771,
-      "max": 19.203,
-      "stdev": 2.38346
+      "median": 15.909,
+      "p95": 40.8736,
+      "min": 11.54,
+      "max": 42.728,
+      "stdev": 10.8681
     },
     {
       "tier": "C",
@@ -5501,11 +5449,12 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 16.156,
-      "p95": 21.0319,
-      "min": 13.104,
-      "max": 22.93,
-      "stdev": 2.55519
+      "median": 17.012,
+      "p95": 42.6888,
+      "min": 10.775,
+      "max": 45.667,
+      "stdev": 10.7566,
+      "outliers": [12, 13, 14, 16]
     },
     {
       "tier": "C",
@@ -5515,11 +5464,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 15.9295,
-      "p95": 22.1547,
-      "min": 11.315,
-      "max": 22.605,
-      "stdev": 3.10288
+      "median": 15.5705,
+      "p95": 39.6889,
+      "min": 12.04,
+      "max": 40.276,
+      "stdev": 10.6718
     },
     {
       "tier": "C",
@@ -5529,11 +5478,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 17.9835,
-      "p95": 20.1699,
-      "min": 13.332,
-      "max": 20.986,
-      "stdev": 2.02508
+      "median": 18.719,
+      "p95": 38.0578,
+      "min": 15.307,
+      "max": 43.318,
+      "stdev": 8.25306
     },
     {
       "tier": "C",
@@ -5543,11 +5492,11 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 20,
-      "median": 16679572,
-      "p95": 16745700,
-      "min": 16489892,
-      "max": 16764060,
-      "stdev": 61255.6
+      "median": 16682724,
+      "p95": 16749700,
+      "min": 16494976,
+      "max": 16766268,
+      "stdev": 60809.7
     },
     {
       "tier": "C",
@@ -5557,11 +5506,11 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 16697422,
-      "p95": 16748486,
-      "min": 16493532,
-      "max": 16751412,
-      "stdev": 62428.6
+      "median": 16670124,
+      "p95": 16743100,
+      "min": 16492620,
+      "max": 16743264,
+      "stdev": 57929.8
     },
     {
       "tier": "C",
@@ -5571,11 +5520,11 @@
       "unit": "bytes",
       "target": "stylex",
       "n": 20,
-      "median": 17581532,
-      "p95": 17664956,
-      "min": 17428788,
-      "max": 17670048,
-      "stdev": 55804.4
+      "median": 17593940,
+      "p95": 17668500,
+      "min": 17435748,
+      "max": 17681736,
+      "stdev": 54900.5
     },
     {
       "tier": "C",
@@ -5585,11 +5534,11 @@
       "unit": "bytes",
       "target": "stylex-swc",
       "n": 20,
-      "median": 17578874,
-      "p95": 17666000,
-      "min": 17432308,
-      "max": 17667836,
-      "stdev": 57447.9
+      "median": 17583900,
+      "p95": 17665900,
+      "min": 17431708,
+      "max": 17671904,
+      "stdev": 55326.4
     },
     {
       "tier": "C",
@@ -5599,11 +5548,11 @@
       "unit": "bytes",
       "target": "tailwind",
       "n": 20,
-      "median": 16597714,
-      "p95": 16660400,
-      "min": 16424684,
-      "max": 16665824,
-      "stdev": 58855.2
+      "median": 16598490,
+      "p95": 16661700,
+      "min": 16422832,
+      "max": 16662484,
+      "stdev": 61301
     },
     {
       "tier": "B",
@@ -5753,11 +5702,12 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 1499.85,
-      "p95": 1566.86,
-      "min": 1149.3,
-      "max": 1571.8,
-      "stdev": 107.577
+      "median": 1373.7,
+      "p95": 1473.99,
+      "min": 1085.8,
+      "max": 1479.5,
+      "stdev": 84.4109,
+      "outliers": [0]
     },
     {
       "tier": "C",
@@ -5767,11 +5717,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 1496.05,
-      "p95": 1550.94,
-      "min": 1374.3,
-      "max": 1587.7,
-      "stdev": 58.494
+      "median": 1385.3,
+      "p95": 1494.58,
+      "min": 1283.9,
+      "max": 1574,
+      "stdev": 64.1751
     },
     {
       "tier": "C",
@@ -5781,11 +5731,12 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 1471.75,
-      "p95": 1562.83,
-      "min": 1371.1,
-      "max": 1576.8,
-      "stdev": 57.126
+      "median": 1369,
+      "p95": 1484.18,
+      "min": 1251,
+      "max": 1654.7,
+      "stdev": 82.0304,
+      "outliers": [5]
     },
     {
       "tier": "C",
@@ -5795,11 +5746,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 1451.8,
-      "p95": 1539.85,
-      "min": 1294.7,
-      "max": 1552.2,
-      "stdev": 66.1485
+      "median": 1411.3,
+      "p95": 1528.13,
+      "min": 1239.6,
+      "max": 1528.6,
+      "stdev": 71.6442
     },
     {
       "tier": "C",
@@ -5809,11 +5760,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 1411.45,
-      "p95": 1464.81,
-      "min": 1283.3,
-      "max": 1502.9,
-      "stdev": 52.7672
+      "median": 1334.15,
+      "p95": 1407.21,
+      "min": 1194.2,
+      "max": 1420.6,
+      "stdev": 61.6488
     },
     {
       "tier": "C",
@@ -5823,11 +5774,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 5,
-      "p95": 11.0411,
-      "min": 0.8,
-      "max": 11.842,
-      "stdev": 3.21377
+      "median": 4.045,
+      "p95": 8.073,
+      "min": 0.797,
+      "max": 10.923,
+      "stdev": 2.35029
     },
     {
       "tier": "C",
@@ -5837,11 +5788,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 8.655,
-      "p95": 12.0779,
-      "min": 0.806,
-      "max": 14.451,
-      "stdev": 4.30136
+      "median": 7.5475,
+      "p95": 11.972,
+      "min": 0.873,
+      "max": 15.847,
+      "stdev": 3.50345
     },
     {
       "tier": "C",
@@ -5851,11 +5802,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 5.7555,
-      "p95": 10.9985,
-      "min": 0.917,
-      "max": 16.328,
-      "stdev": 3.98856
+      "median": 6.379,
+      "p95": 11.0844,
+      "min": 0.952,
+      "max": 12.175,
+      "stdev": 3.21714
     },
     {
       "tier": "C",
@@ -5865,11 +5816,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 7.477,
-      "p95": 10.074,
-      "min": 1.04,
-      "max": 11.823,
-      "stdev": 2.98611
+      "median": 5.2575,
+      "p95": 11.4586,
+      "min": 0.821,
+      "max": 12.477,
+      "stdev": 3.88832
     },
     {
       "tier": "C",
@@ -5879,11 +5830,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 8.867,
-      "p95": 12.7233,
-      "min": 1.189,
-      "max": 17.232,
-      "stdev": 3.62685
+      "median": 8.895,
+      "p95": 12.7736,
+      "min": 2.729,
+      "max": 13.183,
+      "stdev": 3.2062
     },
     {
       "tier": "C",
@@ -5893,25 +5844,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 367.118,
-      "p95": 386.156,
-      "min": 222.45,
-      "max": 389.496,
-      "stdev": 44.5014
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/5000",
-      "scenario": "CPU throttled 4×, about 112608 elements",
-      "metric": "filterLayout",
-      "unit": "ms",
-      "target": "kirana-hashed",
-      "n": 20,
-      "median": 326.256,
-      "p95": 371.741,
-      "min": 215.12,
-      "max": 534.524,
-      "stdev": 57.193,
+      "median": 330.62,
+      "p95": 358.361,
+      "min": 191.306,
+      "max": 359.981,
+      "stdev": 35.4916,
       "outliers": [0]
     },
     {
@@ -5920,13 +5857,27 @@
       "scenario": "CPU throttled 4×, about 112608 elements",
       "metric": "filterLayout",
       "unit": "ms",
+      "target": "kirana-hashed",
+      "n": 20,
+      "median": 308.351,
+      "p95": 331.967,
+      "min": 227.616,
+      "max": 333.007,
+      "stdev": 27.8835
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/5000",
+      "scenario": "CPU throttled 4×, about 112608 elements",
+      "metric": "filterLayout",
+      "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 336.835,
-      "p95": 376.734,
-      "min": 232.754,
-      "max": 390.202,
-      "stdev": 43.2032
+      "median": 303.057,
+      "p95": 358.344,
+      "min": 191.617,
+      "max": 399.229,
+      "stdev": 49.5862
     },
     {
       "tier": "C",
@@ -5936,11 +5887,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 305.238,
-      "p95": 381.733,
-      "min": 178.948,
-      "max": 381.942,
-      "stdev": 64.3353
+      "median": 334.662,
+      "p95": 364.362,
+      "min": 231.549,
+      "max": 391.033,
+      "stdev": 42.9719
     },
     {
       "tier": "C",
@@ -5950,11 +5901,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 280.586,
-      "p95": 346.472,
-      "min": 215.152,
-      "max": 354.727,
-      "stdev": 41.2524
+      "median": 280.011,
+      "p95": 348.712,
+      "min": 206.744,
+      "max": 353.255,
+      "stdev": 38.0023
     },
     {
       "tier": "C",
@@ -5964,11 +5915,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 7039.85,
-      "p95": 7319.51,
-      "min": 6072.6,
-      "max": 7711.1,
-      "stdev": 398.177
+      "median": 6446.2,
+      "p95": 7151.99,
+      "min": 5672,
+      "max": 7478.5,
+      "stdev": 436.092
     },
     {
       "tier": "C",
@@ -5978,11 +5929,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 7003.75,
-      "p95": 7298.35,
-      "min": 6422.9,
-      "max": 7318.4,
-      "stdev": 286.414
+      "median": 6602.95,
+      "p95": 7011.04,
+      "min": 5775,
+      "max": 7502,
+      "stdev": 354.534
     },
     {
       "tier": "C",
@@ -5992,11 +5943,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 6916.75,
-      "p95": 7394.61,
-      "min": 6346,
-      "max": 7676.1,
-      "stdev": 335.957
+      "median": 6561.85,
+      "p95": 7232.94,
+      "min": 5877.7,
+      "max": 7733.3,
+      "stdev": 431.185
     },
     {
       "tier": "C",
@@ -6006,11 +5957,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 6970.3,
-      "p95": 7246.21,
-      "min": 6364.3,
-      "max": 7265.4,
-      "stdev": 241.937
+      "median": 6578.9,
+      "p95": 7008.51,
+      "min": 6008.4,
+      "max": 7054.2,
+      "stdev": 316.498
     },
     {
       "tier": "C",
@@ -6020,11 +5971,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 7797.55,
-      "p95": 8089.76,
-      "min": 7028.4,
-      "max": 8091,
-      "stdev": 306.209
+      "median": 7262.05,
+      "p95": 7588.49,
+      "min": 6454.5,
+      "max": 7742.3,
+      "stdev": 285.825
     },
     {
       "tier": "C",
@@ -6034,11 +5985,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 1588.07,
-      "p95": 1624.57,
-      "min": 1466.3,
-      "max": 1636.6,
-      "stdev": 41.5461
+      "median": 1538.26,
+      "p95": 1567.72,
+      "min": 1417.55,
+      "max": 1586.37,
+      "stdev": 36.2159
     },
     {
       "tier": "C",
@@ -6048,11 +5999,12 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 1581.9,
-      "p95": 1622.36,
-      "min": 1511.06,
-      "max": 1631.18,
-      "stdev": 35.3364
+      "median": 1538.16,
+      "p95": 1594.85,
+      "min": 1454.56,
+      "max": 1699.98,
+      "stdev": 47.8253,
+      "outliers": [0]
     },
     {
       "tier": "C",
@@ -6062,11 +6014,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 1581.91,
-      "p95": 1635.31,
-      "min": 1541.21,
-      "max": 1740.27,
-      "stdev": 44.7731
+      "median": 1552.16,
+      "p95": 1581.83,
+      "min": 1461.22,
+      "max": 1582.02,
+      "stdev": 28.4717
     },
     {
       "tier": "C",
@@ -6076,11 +6028,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 1586.02,
-      "p95": 1625.58,
-      "min": 1531.34,
-      "max": 1647.14,
-      "stdev": 29.432
+      "median": 1554.03,
+      "p95": 1585.42,
+      "min": 1498.06,
+      "max": 1590.33,
+      "stdev": 28.1756
     },
     {
       "tier": "C",
@@ -6090,11 +6042,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 2409.94,
-      "p95": 2458.64,
-      "min": 2342.95,
-      "max": 2466.54,
-      "stdev": 34.333
+      "median": 2346.81,
+      "p95": 2381.22,
+      "min": 2304.42,
+      "max": 2381.26,
+      "stdev": 24.1415
     },
     {
       "tier": "C",
@@ -6104,12 +6056,12 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 2094.28,
-      "p95": 2131.05,
-      "min": 1719.78,
-      "max": 2132.03,
-      "stdev": 113.918,
-      "outliers": [0, 1]
+      "median": 1982.89,
+      "p95": 2113.86,
+      "min": 1575.92,
+      "max": 2194.6,
+      "stdev": 128.746,
+      "outliers": [0]
     },
     {
       "tier": "C",
@@ -6119,11 +6071,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 2113.39,
-      "p95": 2176.43,
-      "min": 1843.83,
-      "max": 2190.68,
-      "stdev": 88.1386
+      "median": 2016.07,
+      "p95": 2105.09,
+      "min": 1729.68,
+      "max": 2214.14,
+      "stdev": 96.4371
     },
     {
       "tier": "C",
@@ -6133,11 +6085,12 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 2070.93,
-      "p95": 2222.78,
-      "min": 1868.16,
-      "max": 2247.52,
-      "stdev": 94.6588
+      "median": 2017.12,
+      "p95": 2234.74,
+      "min": 1586.07,
+      "max": 2305.38,
+      "stdev": 141.943,
+      "outliers": [1, 5, 8]
     },
     {
       "tier": "C",
@@ -6147,11 +6100,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 2117.79,
-      "p95": 2197.82,
-      "min": 2026.28,
-      "max": 2294.24,
-      "stdev": 64.28
+      "median": 2020.65,
+      "p95": 2106.61,
+      "min": 1779.09,
+      "max": 2110.89,
+      "stdev": 87.5815
     },
     {
       "tier": "C",
@@ -6161,11 +6114,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 2129.27,
-      "p95": 2290.66,
-      "min": 1921.61,
-      "max": 2310.43,
-      "stdev": 88.0623
+      "median": 2046.42,
+      "p95": 2132.26,
+      "min": 1782.36,
+      "max": 2181.38,
+      "stdev": 88.5683
     },
     {
       "tier": "C",
@@ -6175,12 +6128,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 462.95,
-      "p95": 492.98,
-      "min": 314.5,
-      "max": 500.2,
-      "stdev": 56.1318,
-      "outliers": [17]
+      "median": 312.4,
+      "p95": 481.79,
+      "min": 175.1,
+      "max": 512,
+      "stdev": 90.6577
     },
     {
       "tier": "C",
@@ -6190,12 +6142,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 456.75,
-      "p95": 480.14,
-      "min": 322.8,
-      "max": 488.5,
-      "stdev": 46.7151,
-      "outliers": [18]
+      "median": 311.4,
+      "p95": 486.105,
+      "min": 241.3,
+      "max": 516.6,
+      "stdev": 80.2473
     },
     {
       "tier": "C",
@@ -6205,11 +6156,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 459.85,
-      "p95": 489,
-      "min": 328.1,
-      "max": 490.9,
-      "stdev": 43.319
+      "median": 345.8,
+      "p95": 497.635,
+      "min": 189.3,
+      "max": 534.4,
+      "stdev": 93.0028
     },
     {
       "tier": "C",
@@ -6219,11 +6170,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 455.5,
-      "p95": 482.645,
-      "min": 348.1,
-      "max": 493,
-      "stdev": 39.5255
+      "median": 317.55,
+      "p95": 467,
+      "min": 195.7,
+      "max": 467,
+      "stdev": 81.0686
     },
     {
       "tier": "C",
@@ -6233,11 +6184,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 462.45,
-      "p95": 496.5,
-      "min": 342.4,
-      "max": 509.8,
-      "stdev": 50.2823
+      "median": 294.3,
+      "p95": 481.93,
+      "min": 184.2,
+      "max": 503.4,
+      "stdev": 92.6159
     },
     {
       "tier": "C",
@@ -6247,11 +6198,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 0.096,
-      "p95": 1.0543,
+      "median": 0.0765,
+      "p95": 0.7085,
       "min": 0,
-      "max": 1.136,
-      "stdev": 0.388414
+      "max": 0.718,
+      "stdev": 0.261598
     },
     {
       "tier": "C",
@@ -6261,11 +6212,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 0.557,
-      "p95": 1.28685,
-      "min": 0.072,
-      "max": 2.728,
-      "stdev": 0.625593
+      "median": 0.4205,
+      "p95": 0.80575,
+      "min": 0,
+      "max": 0.858,
+      "stdev": 0.297457
     },
     {
       "tier": "C",
@@ -6275,11 +6226,12 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 0.0915,
-      "p95": 0.8539,
+      "median": 0.0855,
+      "p95": 0.9557,
       "min": 0,
-      "max": 0.909,
-      "stdev": 0.302923
+      "max": 1.14,
+      "stdev": 0.337697,
+      "outliers": [5, 10]
     },
     {
       "tier": "C",
@@ -6289,11 +6241,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 0.0975,
-      "p95": 0.70275,
+      "median": 0.255,
+      "p95": 0.89325,
       "min": 0,
-      "max": 0.945,
-      "stdev": 0.286239
+      "max": 1.069,
+      "stdev": 0.308178
     },
     {
       "tier": "C",
@@ -6303,11 +6255,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 0.558,
-      "p95": 1.17655,
+      "median": 0.3765,
+      "p95": 0.9198,
       "min": 0,
-      "max": 1.282,
-      "stdev": 0.409188
+      "max": 0.992,
+      "stdev": 0.333487
     },
     {
       "tier": "C",
@@ -6317,11 +6269,12 @@
       "unit": "ms",
       "target": "kirana",
       "n": 20,
-      "median": 95.6615,
-      "p95": 104.491,
-      "min": 41.94,
-      "max": 105.872,
-      "stdev": 20.4663
+      "median": 41.7485,
+      "p95": 77.8869,
+      "min": 38.308,
+      "max": 106.46,
+      "stdev": 16.5387,
+      "outliers": [10, 12, 13]
     },
     {
       "tier": "C",
@@ -6331,12 +6284,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 95.7245,
-      "p95": 103.842,
-      "min": 44.136,
-      "max": 104.837,
-      "stdev": 19.9827,
-      "outliers": [17, 18, 19]
+      "median": 43.921,
+      "p95": 97.0852,
+      "min": 36.96,
+      "max": 106.248,
+      "stdev": 19.2748
     },
     {
       "tier": "C",
@@ -6346,11 +6298,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 20,
-      "median": 97.3455,
-      "p95": 105.629,
-      "min": 44.725,
-      "max": 107.085,
-      "stdev": 20.0217
+      "median": 44.6475,
+      "p95": 101.962,
+      "min": 40.34,
+      "max": 104.464,
+      "stdev": 19.45
     },
     {
       "tier": "C",
@@ -6360,11 +6312,12 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 20,
-      "median": 98.7635,
-      "p95": 105.798,
-      "min": 45.403,
-      "max": 106.712,
-      "stdev": 16.6248
+      "median": 47.449,
+      "p95": 84.8276,
+      "min": 37.283,
+      "max": 87.194,
+      "stdev": 14.1634,
+      "outliers": [2, 9]
     },
     {
       "tier": "C",
@@ -6374,11 +6327,12 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 20,
-      "median": 102.045,
-      "p95": 111.02,
-      "min": 39.255,
-      "max": 111.44,
-      "stdev": 22.5978
+      "median": 51.765,
+      "p95": 87.6957,
+      "min": 38.356,
+      "max": 98.824,
+      "stdev": 16.3298,
+      "outliers": [13]
     },
     {
       "tier": "C",
@@ -6388,11 +6342,11 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 20,
-      "median": 66829778,
-      "p95": 66867300,
-      "min": 66640584,
-      "max": 66868752,
-      "stdev": 61802.5,
+      "median": 66828526,
+      "p95": 66866100,
+      "min": 66637588,
+      "max": 66867352,
+      "stdev": 62151.7,
       "outliers": [0]
     },
     {
@@ -6403,11 +6357,11 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 20,
-      "median": 66848380,
-      "p95": 66885800,
-      "min": 66696380,
-      "max": 66890212,
-      "stdev": 52657.1
+      "median": 66848124,
+      "p95": 66884800,
+      "min": 66695732,
+      "max": 66889476,
+      "stdev": 52863.8
     },
     {
       "tier": "C",
@@ -6417,11 +6371,11 @@
       "unit": "bytes",
       "target": "stylex",
       "n": 20,
-      "median": 71445564,
-      "p95": 71482300,
-      "min": 71280412,
-      "max": 71487080,
-      "stdev": 62483.9
+      "median": 71447238,
+      "p95": 71488800,
+      "min": 71306888,
+      "max": 71495648,
+      "stdev": 52003.7
     },
     {
       "tier": "C",
@@ -6431,11 +6385,11 @@
       "unit": "bytes",
       "target": "stylex-swc",
       "n": 20,
-      "median": 71455064,
-      "p95": 71481662,
-      "min": 71219228,
-      "max": 71496824,
-      "stdev": 70097.5
+      "median": 71471344,
+      "p95": 71508200,
+      "min": 71315432,
+      "max": 71513040,
+      "stdev": 51244.7
     },
     {
       "tier": "C",
@@ -6445,11 +6399,11 @@
       "unit": "bytes",
       "target": "tailwind",
       "n": 20,
-      "median": 65155450,
-      "p95": 65194000,
-      "min": 64962156,
-      "max": 65199568,
-      "stdev": 66579.3
+      "median": 65156282,
+      "p95": 65194900,
+      "min": 65006944,
+      "max": 65200428,
+      "stdev": 54513.8
     },
     {
       "tier": "A",
@@ -6459,11 +6413,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 1679.61,
-      "p95": 1748.52,
-      "min": 1625.92,
-      "max": 1751.6,
-      "stdev": 45.3916
+      "median": 1416.44,
+      "p95": 1456.64,
+      "min": 1399.77,
+      "max": 1471.07,
+      "stdev": 20.429
     },
     {
       "tier": "A",
@@ -6473,11 +6427,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 1663.74,
-      "p95": 1743.72,
-      "min": 1614.61,
-      "max": 1758.09,
-      "stdev": 47.7166
+      "median": 1401.1,
+      "p95": 1459.03,
+      "min": 1374.05,
+      "max": 1460.36,
+      "stdev": 30.8488
     },
     {
       "tier": "A",
@@ -6487,11 +6441,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 7081.75,
-      "p95": 7165.13,
-      "min": 6968.13,
-      "max": 7168.24,
-      "stdev": 72.6051
+      "median": 6012.27,
+      "p95": 6093.54,
+      "min": 5892.61,
+      "max": 6130.34,
+      "stdev": 75.3676
     },
     {
       "tier": "A",
@@ -6501,12 +6455,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 2404.71,
-      "p95": 2451.07,
-      "min": 2380.2,
-      "max": 2456.44,
-      "stdev": 23.7269,
-      "outliers": [0, 3]
+      "median": 1986.85,
+      "p95": 2028.81,
+      "min": 1939.08,
+      "max": 2039.89,
+      "stdev": 34.9012
     },
     {
       "tier": "A",
@@ -6516,11 +6469,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 1942.5,
-      "p95": 1964.21,
-      "min": 1871.15,
-      "max": 1965.91,
-      "stdev": 30.9828
+      "median": 1622.56,
+      "p95": 1649.07,
+      "min": 1557.66,
+      "max": 1656.95,
+      "stdev": 27.9902
     },
     {
       "tier": "A",
@@ -6530,11 +6483,11 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 759150592,
-      "p95": 776571904,
-      "min": 744980480,
-      "max": 780046336,
-      "stdev": 10491500
+      "median": 746176512,
+      "p95": 766726144,
+      "min": 723259392,
+      "max": 769343488,
+      "stdev": 13039200
     },
     {
       "tier": "A",
@@ -6544,11 +6497,11 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 757020672,
-      "p95": 767772000,
-      "min": 722407424,
-      "max": 768188416,
-      "stdev": 14786000
+      "median": 730241024,
+      "p95": 762244000,
+      "min": 711581696,
+      "max": 765456384,
+      "stdev": 17235100
     },
     {
       "tier": "A",
@@ -6558,11 +6511,11 @@
       "unit": "bytes",
       "target": "stylex",
       "n": 10,
-      "median": 796624896,
-      "p95": 833753000,
-      "min": 759869440,
-      "max": 841830400,
-      "stdev": 24781900
+      "median": 800493568,
+      "p95": 814073000,
+      "min": 781639680,
+      "max": 819707904,
+      "stdev": 11206600
     },
     {
       "tier": "A",
@@ -6572,11 +6525,11 @@
       "unit": "bytes",
       "target": "stylex-swc",
       "n": 10,
-      "median": 799733760,
-      "p95": 806852000,
-      "min": 794812416,
-      "max": 810696704,
-      "stdev": 4414700
+      "median": 815536128,
+      "p95": 819192000,
+      "min": 807514112,
+      "max": 819761152,
+      "stdev": 4009700
     },
     {
       "tier": "A",
@@ -6586,11 +6539,11 @@
       "unit": "bytes",
       "target": "tailwind",
       "n": 10,
-      "median": 761389056,
-      "p95": 775123000,
-      "min": 740487168,
-      "max": 776839168,
-      "stdev": 11140400
+      "median": 770930688,
+      "p95": 776493056,
+      "min": 758767616,
+      "max": 777654272,
+      "stdev": 6068020
     },
     {
       "tier": "A",
@@ -6600,11 +6553,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 3667.49,
-      "p95": 3765.04,
-      "min": 3545.43,
-      "max": 3772.93,
-      "stdev": 76.963
+      "median": 3172,
+      "p95": 3266.93,
+      "min": 3139.94,
+      "max": 3312.66,
+      "stdev": 51.9126
     },
     {
       "tier": "A",
@@ -6614,11 +6567,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 3651.36,
-      "p95": 3783.26,
-      "min": 3522.37,
-      "max": 3799.55,
-      "stdev": 92.0228
+      "median": 3145.18,
+      "p95": 3272.38,
+      "min": 3103.97,
+      "max": 3298.54,
+      "stdev": 63.6229
     },
     {
       "tier": "A",
@@ -6628,11 +6581,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 10043.9,
-      "p95": 10193.5,
-      "min": 9892.77,
-      "max": 10209.7,
-      "stdev": 103.755
+      "median": 8797.69,
+      "p95": 8921.09,
+      "min": 8641.75,
+      "max": 8982.02,
+      "stdev": 103.336
     },
     {
       "tier": "A",
@@ -6642,12 +6595,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 4570.13,
-      "p95": 4691.05,
-      "min": 4546.27,
-      "max": 4716.06,
-      "stdev": 54.8609,
-      "outliers": [0]
+      "median": 3899.39,
+      "p95": 3963.99,
+      "min": 3796.69,
+      "max": 3990.73,
+      "stdev": 61.0749
     },
     {
       "tier": "A",
@@ -6657,11 +6609,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 3980.89,
-      "p95": 4066.67,
-      "min": 3876.02,
-      "max": 4084.47,
-      "stdev": 63.8719
+      "median": 3465.06,
+      "p95": 3536.99,
+      "min": 3357.08,
+      "max": 3559.97,
+      "stdev": 56.0483
     },
     {
       "tier": "B",
@@ -7231,11 +7183,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 2387.77,
-      "p95": 2440.54,
-      "min": 2266.84,
-      "max": 2447.51,
-      "stdev": 57.3483
+      "median": 1890.53,
+      "p95": 1910.79,
+      "min": 1825.71,
+      "max": 1921.04,
+      "stdev": 24.6047
     },
     {
       "tier": "A",
@@ -7245,12 +7197,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 2346.48,
-      "p95": 2418.19,
-      "min": 2275.67,
-      "max": 2448.28,
-      "stdev": 43.2617,
-      "outliers": [5, 7]
+      "median": 1863.43,
+      "p95": 1879.85,
+      "min": 1798.75,
+      "max": 1880.45,
+      "stdev": 25.3352
     },
     {
       "tier": "A",
@@ -7260,11 +7211,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 45473.3,
-      "p95": 46234.6,
-      "min": 44444.3,
-      "max": 46455.3,
-      "stdev": 599.627
+      "median": 36715.7,
+      "p95": 36903.2,
+      "min": 36255.2,
+      "max": 36935.7,
+      "stdev": 228.174
     },
     {
       "tier": "A",
@@ -7274,11 +7225,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 5152.1,
-      "p95": 5246.46,
-      "min": 5009.49,
-      "max": 5253.27,
-      "stdev": 84.0371
+      "median": 4308.33,
+      "p95": 4370.89,
+      "min": 4258.66,
+      "max": 4380.07,
+      "stdev": 38.1497
     },
     {
       "tier": "A",
@@ -7288,11 +7239,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 2485.16,
-      "p95": 2557.13,
-      "min": 2364.39,
-      "max": 2558.75,
-      "stdev": 63.1831
+      "median": 1974.79,
+      "p95": 1999.13,
+      "min": 1926.72,
+      "max": 2002.18,
+      "stdev": 26.3316
     },
     {
       "tier": "A",
@@ -7302,11 +7253,11 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 879124480,
-      "p95": 903281664,
-      "min": 855724032,
-      "max": 903954432,
-      "stdev": 17135700
+      "median": 894599168,
+      "p95": 906870000,
+      "min": 884527104,
+      "max": 908488704,
+      "stdev": 8205900
     },
     {
       "tier": "A",
@@ -7316,12 +7267,12 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 875597824,
-      "p95": 901890000,
-      "min": 855875584,
-      "max": 916361216,
-      "stdev": 15720400,
-      "outliers": [3]
+      "median": 884250624,
+      "p95": 903174000,
+      "min": 866471936,
+      "max": 913674240,
+      "stdev": 12754100,
+      "outliers": [7]
     },
     {
       "tier": "A",
@@ -7331,12 +7282,12 @@
       "unit": "bytes",
       "target": "stylex",
       "n": 10,
-      "median": 1082624000,
-      "p95": 1093986304,
-      "min": 995901440,
-      "max": 1094225920,
-      "stdev": 31565900,
-      "outliers": [2, 3]
+      "median": 1087891456,
+      "p95": 1112540000,
+      "min": 1013403648,
+      "max": 1129111552,
+      "stdev": 29017500,
+      "outliers": [0, 1, 7]
     },
     {
       "tier": "A",
@@ -7346,12 +7297,11 @@
       "unit": "bytes",
       "target": "stylex-swc",
       "n": 10,
-      "median": 934514688,
-      "p95": 946323000,
-      "min": 928530432,
-      "max": 952508416,
-      "stdev": 6622800,
-      "outliers": [2]
+      "median": 983752704,
+      "p95": 999108000,
+      "min": 941068288,
+      "max": 1001189376,
+      "stdev": 17331400
     },
     {
       "tier": "A",
@@ -7361,11 +7311,11 @@
       "unit": "bytes",
       "target": "tailwind",
       "n": 10,
-      "median": 824561664,
-      "p95": 838728000,
-      "min": 815677440,
-      "max": 842305536,
-      "stdev": 8245940
+      "median": 849188864,
+      "p95": 865676000,
+      "min": 813600768,
+      "max": 867180544,
+      "stdev": 18646100
     },
     {
       "tier": "A",
@@ -7375,11 +7325,12 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 5478.8,
-      "p95": 5620.39,
-      "min": 5277.58,
-      "max": 5643.12,
-      "stdev": 107.322
+      "median": 4474.87,
+      "p95": 4538.82,
+      "min": 4364.53,
+      "max": 4565.75,
+      "stdev": 49.7588,
+      "outliers": [8]
     },
     {
       "tier": "A",
@@ -7389,11 +7340,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 5472.39,
-      "p95": 5583.36,
-      "min": 5283.81,
-      "max": 5630.86,
-      "stdev": 97.4765
+      "median": 4446.47,
+      "p95": 4502.6,
+      "min": 4349.31,
+      "max": 4508.27,
+      "stdev": 52.1409
     },
     {
       "tier": "A",
@@ -7403,11 +7354,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 53190,
-      "p95": 54203.3,
-      "min": 52132.9,
-      "max": 54448.3,
-      "stdev": 725.942
+      "median": 43905.7,
+      "p95": 44180.5,
+      "min": 43423.4,
+      "max": 44260.4,
+      "stdev": 275.977
     },
     {
       "tier": "A",
@@ -7417,11 +7368,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 8798.45,
-      "p95": 8952.95,
-      "min": 8527.46,
-      "max": 8977.13,
-      "stdev": 151.003
+      "median": 7456.78,
+      "p95": 7535.39,
+      "min": 7332.05,
+      "max": 7558.02,
+      "stdev": 68.7997
     },
     {
       "tier": "A",
@@ -7431,11 +7382,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 5256.09,
-      "p95": 5427.54,
-      "min": 5075.4,
-      "max": 5431.6,
-      "stdev": 115.304
+      "median": 4337.61,
+      "p95": 4411.83,
+      "min": 4236.54,
+      "max": 4418.68,
+      "stdev": 59.1658
     },
     {
       "tier": "B",
@@ -8005,11 +7956,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 9302.16,
-      "p95": 9672.14,
-      "min": 9044.37,
-      "max": 9803.53,
-      "stdev": 227.225
+      "median": 7192.62,
+      "p95": 7528.67,
+      "min": 7038.44,
+      "max": 7616.98,
+      "stdev": 185.299
     },
     {
       "tier": "A",
@@ -8019,11 +7970,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 9101.11,
-      "p95": 9462.09,
-      "min": 8709.22,
-      "max": 9597.61,
-      "stdev": 241.848
+      "median": 6885.62,
+      "p95": 7295.05,
+      "min": 6728.93,
+      "max": 7414.14,
+      "stdev": 206.904
     },
     {
       "tier": "A",
@@ -8033,11 +7984,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 458995,
-      "p95": 478286,
-      "min": 445318,
-      "max": 478709,
-      "stdev": 10650.9
+      "median": 373820,
+      "p95": 380999,
+      "min": 368420,
+      "max": 382830,
+      "stdev": 5008.3
     },
     {
       "tier": "A",
@@ -8047,11 +7998,11 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 34347.6,
-      "p95": 34819.7,
-      "min": 33805.6,
-      "max": 34837.1,
-      "stdev": 347.786
+      "median": 29812.3,
+      "p95": 30299.4,
+      "min": 28845.1,
+      "max": 30325.5,
+      "stdev": 474.428
     },
     {
       "tier": "A",
@@ -8061,11 +8012,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 8169.89,
-      "p95": 8384.05,
-      "min": 7947.39,
-      "max": 8424.52,
-      "stdev": 159.168
+      "median": 6210.17,
+      "p95": 6488.07,
+      "min": 5897.48,
+      "max": 6651.79,
+      "stdev": 202.029
     },
     {
       "tier": "A",
@@ -8075,11 +8026,11 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 2114850816,
-      "p95": 2257620000,
-      "min": 2044620800,
-      "max": 2277195776,
-      "stdev": 79472700
+      "median": 2106718208,
+      "p95": 2262701056,
+      "min": 2058432512,
+      "max": 2266525696,
+      "stdev": 83686200
     },
     {
       "tier": "A",
@@ -8089,11 +8040,11 @@
       "unit": "bytes",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 2019340288,
-      "p95": 2125100000,
-      "min": 1965797376,
-      "max": 2144546816,
-      "stdev": 57517700
+      "median": 2043490304,
+      "p95": 2129869824,
+      "min": 1945985024,
+      "max": 2138394624,
+      "stdev": 63987700
     },
     {
       "tier": "A",
@@ -8103,11 +8054,11 @@
       "unit": "bytes",
       "target": "stylex",
       "n": 10,
-      "median": 3384586240,
-      "p95": 3558670000,
-      "min": 2754523136,
-      "max": 3566940160,
-      "stdev": 298406000
+      "median": 2959339520,
+      "p95": 3762500000,
+      "min": 2766622720,
+      "max": 3774529536,
+      "stdev": 384211000
     },
     {
       "tier": "A",
@@ -8117,11 +8068,11 @@
       "unit": "bytes",
       "target": "stylex-swc",
       "n": 10,
-      "median": 2749917184,
-      "p95": 2772720000,
-      "min": 2707120128,
-      "max": 2782138368,
-      "stdev": 24213700
+      "median": 3056142336,
+      "p95": 3296540000,
+      "min": 2675945472,
+      "max": 3370418176,
+      "stdev": 260553000
     },
     {
       "tier": "A",
@@ -8131,11 +8082,11 @@
       "unit": "bytes",
       "target": "tailwind",
       "n": 10,
-      "median": 1431906304,
-      "p95": 1451050000,
-      "min": 1392508928,
-      "max": 1454170112,
-      "stdev": 23832000
+      "median": 1483151360,
+      "p95": 1508090000,
+      "min": 1457537024,
+      "max": 1511477248,
+      "stdev": 17388900
     },
     {
       "tier": "A",
@@ -8145,11 +8096,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 22892.6,
-      "p95": 23583.4,
-      "min": 22470,
-      "max": 23838.7,
-      "stdev": 419.938
+      "median": 18370.7,
+      "p95": 19036,
+      "min": 18046.4,
+      "max": 19270.6,
+      "stdev": 383.785
     },
     {
       "tier": "A",
@@ -8159,11 +8110,11 @@
       "unit": "ms",
       "target": "kirana-hashed",
       "n": 10,
-      "median": 22724,
-      "p95": 23393.2,
-      "min": 22082,
-      "max": 23610.1,
-      "stdev": 424.814
+      "median": 17984.9,
+      "p95": 18741.3,
+      "min": 17707.7,
+      "max": 18994.2,
+      "stdev": 411.672
     },
     {
       "tier": "A",
@@ -8173,11 +8124,11 @@
       "unit": "ms",
       "target": "stylex",
       "n": 10,
-      "median": 505151,
-      "p95": 526275,
-      "min": 489911,
-      "max": 526348,
-      "stdev": 11720.8
+      "median": 417089,
+      "p95": 427475,
+      "min": 410776,
+      "max": 430280,
+      "stdev": 6223.84
     },
     {
       "tier": "A",
@@ -8187,11 +8138,12 @@
       "unit": "ms",
       "target": "stylex-swc",
       "n": 10,
-      "median": 52058.4,
-      "p95": 52845.3,
-      "min": 51145.9,
-      "max": 52849.4,
-      "stdev": 523.437
+      "median": 45472.1,
+      "p95": 46215.2,
+      "min": 43948.3,
+      "max": 46315.6,
+      "stdev": 699.244,
+      "outliers": [5]
     },
     {
       "tier": "A",
@@ -8201,11 +8153,11 @@
       "unit": "ms",
       "target": "tailwind",
       "n": 10,
-      "median": 17842.5,
-      "p95": 18299.4,
-      "min": 17453.9,
-      "max": 18397.3,
-      "stdev": 306.541
+      "median": 14160.6,
+      "p95": 14703.9,
+      "min": 13642.6,
+      "max": 14949.5,
+      "stdev": 363.175
     },
     {
       "tier": "B",
@@ -8775,11 +8727,12 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 1566.88,
-      "p95": 1599.8,
-      "min": 1526.9,
-      "max": 1614.7,
-      "stdev": 26.7404
+      "median": 1470.55,
+      "p95": 1506.44,
+      "min": 1395.45,
+      "max": 1530.5,
+      "stdev": 33.2116,
+      "outliers": [0]
     },
     {
       "tier": "A",
@@ -8789,11 +8742,11 @@
       "unit": "ms",
       "target": "kirana-previous",
       "n": 10,
-      "median": 1569.27,
-      "p95": 1617.56,
-      "min": 1526.9,
-      "max": 1621.63,
-      "stdev": 28.1675
+      "median": 1496.13,
+      "p95": 1548.2,
+      "min": 1448.53,
+      "max": 1566.58,
+      "stdev": 39.3757
     },
     {
       "tier": "A",
@@ -8803,11 +8756,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 2260.14,
-      "p95": 2296.65,
-      "min": 2235.99,
-      "max": 2296.8,
-      "stdev": 22.2415
+      "median": 2129.26,
+      "p95": 2179.1,
+      "min": 2067.39,
+      "max": 2189.8,
+      "stdev": 43.3994
     },
     {
       "tier": "A",
@@ -8817,11 +8770,11 @@
       "unit": "ms",
       "target": "kirana-previous",
       "n": 10,
-      "median": 2267.2,
-      "p95": 2308.53,
-      "min": 2198.06,
-      "max": 2318.73,
-      "stdev": 32.9908
+      "median": 2106.65,
+      "p95": 2240.45,
+      "min": 2089.74,
+      "max": 2240.66,
+      "stdev": 64.508
     },
     {
       "tier": "A",
@@ -8831,11 +8784,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 2188.16,
-      "p95": 2220.86,
-      "min": 2134.17,
-      "max": 2231.13,
-      "stdev": 26.5212
+      "median": 2000.87,
+      "p95": 2108.08,
+      "min": 1981.48,
+      "max": 2109.94,
+      "stdev": 51.5407
     },
     {
       "tier": "A",
@@ -8845,11 +8798,11 @@
       "unit": "ms",
       "target": "kirana-previous",
       "n": 10,
-      "median": 2193.61,
-      "p95": 2228.18,
-      "min": 2158.7,
-      "max": 2228.86,
-      "stdev": 22.4005
+      "median": 2050.4,
+      "p95": 2151.13,
+      "min": 1986.64,
+      "max": 2161.64,
+      "stdev": 55.7423
     },
     {
       "tier": "A",
@@ -8859,11 +8812,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 5989.49,
-      "p95": 6107.94,
-      "min": 5951.74,
-      "max": 6119.81,
-      "stdev": 59.6104
+      "median": 5596.9,
+      "p95": 5772.22,
+      "min": 5452.36,
+      "max": 5775.46,
+      "stdev": 103.443
     },
     {
       "tier": "A",
@@ -8873,11 +8826,11 @@
       "unit": "ms",
       "target": "kirana-previous",
       "n": 10,
-      "median": 6039.72,
-      "p95": 6108.93,
-      "min": 5935.6,
-      "max": 6121.32,
-      "stdev": 56.3531
+      "median": 5670.28,
+      "p95": 5895.29,
+      "min": 5528.02,
+      "max": 5909.25,
+      "stdev": 130.058
     },
     {
       "tier": "A",
@@ -8887,11 +8840,11 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 831809536,
-      "p95": 850764000,
-      "min": 810668032,
-      "max": 855801856,
-      "stdev": 13036000
+      "median": 830345216,
+      "p95": 840572000,
+      "min": 812470272,
+      "max": 841154560,
+      "stdev": 9680650
     },
     {
       "tier": "A",
@@ -8901,11 +8854,11 @@
       "unit": "bytes",
       "target": "kirana-previous",
       "n": 10,
-      "median": 835555328,
-      "p95": 843888640,
-      "min": 803270656,
-      "max": 844017664,
-      "stdev": 12417700
+      "median": 831401984,
+      "p95": 838142000,
+      "min": 822333440,
+      "max": 839135232,
+      "stdev": 4727980
     },
     {
       "tier": "A",
@@ -8915,11 +8868,11 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 1035354112,
-      "p95": 1078560000,
-      "min": 999231488,
-      "max": 1080582144,
-      "stdev": 26602700
+      "median": 1023961088,
+      "p95": 1046670000,
+      "min": 1009434624,
+      "max": 1048915968,
+      "stdev": 13434500
     },
     {
       "tier": "A",
@@ -8929,11 +8882,11 @@
       "unit": "bytes",
       "target": "kirana-previous",
       "n": 10,
-      "median": 1016174592,
-      "p95": 1046100000,
-      "min": 990191616,
-      "max": 1048682496,
-      "stdev": 18899300
+      "median": 1008146432,
+      "p95": 1057370000,
+      "min": 994914304,
+      "max": 1064493056,
+      "stdev": 23177600
     },
     {
       "tier": "A",
@@ -8943,11 +8896,11 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 1068873728,
-      "p95": 1090520000,
-      "min": 1032740864,
-      "max": 1095036928,
-      "stdev": 20581500
+      "median": 1068875776,
+      "p95": 1096540000,
+      "min": 1026617344,
+      "max": 1104584704,
+      "stdev": 26061700
     },
     {
       "tier": "A",
@@ -8957,11 +8910,11 @@
       "unit": "bytes",
       "target": "kirana-previous",
       "n": 10,
-      "median": 1053763584,
-      "p95": 1091360000,
-      "min": 1039413248,
-      "max": 1103589376,
-      "stdev": 20030600
+      "median": 1044940800,
+      "p95": 1095490000,
+      "min": 1020702720,
+      "max": 1098784768,
+      "stdev": 24640500
     },
     {
       "tier": "A",
@@ -8971,11 +8924,11 @@
       "unit": "bytes",
       "target": "kirana",
       "n": 10,
-      "median": 1076619264,
-      "p95": 1090520000,
-      "min": 1032740864,
-      "max": 1095036928,
-      "stdev": 19378200
+      "median": 1068875776,
+      "p95": 1096540000,
+      "min": 1026617344,
+      "max": 1104584704,
+      "stdev": 24094700
     },
     {
       "tier": "A",
@@ -8985,11 +8938,11 @@
       "unit": "bytes",
       "target": "kirana-previous",
       "n": 10,
-      "median": 1053763584,
-      "p95": 1091360000,
-      "min": 1039413248,
-      "max": 1103589376,
-      "stdev": 20030600
+      "median": 1050976256,
+      "p95": 1095490000,
+      "min": 1020702720,
+      "max": 1098784768,
+      "stdev": 24419600
     },
     {
       "tier": "A",
@@ -8999,11 +8952,12 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 3622.03,
-      "p95": 3714.65,
-      "min": 3561.47,
-      "max": 3737.53,
-      "stdev": 55.1074
+      "median": 3356.72,
+      "p95": 3426.42,
+      "min": 3187.07,
+      "max": 3444.07,
+      "stdev": 70.3943,
+      "outliers": [0]
     },
     {
       "tier": "A",
@@ -9013,11 +8967,11 @@
       "unit": "ms",
       "target": "kirana-previous",
       "n": 10,
-      "median": 3662.27,
-      "p95": 3728.38,
-      "min": 3593.82,
-      "max": 3742.96,
-      "stdev": 52.9761
+      "median": 3404.42,
+      "p95": 3535.21,
+      "min": 3321.6,
+      "max": 3589.68,
+      "stdev": 79.3746
     },
     {
       "tier": "A",
@@ -9027,11 +8981,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 5642.36,
-      "p95": 5705.08,
-      "min": 5547.11,
-      "max": 5724.12,
-      "stdev": 52.193
+      "median": 5200.45,
+      "p95": 5336.01,
+      "min": 5064.19,
+      "max": 5345.05,
+      "stdev": 101.576
     },
     {
       "tier": "A",
@@ -9041,11 +8995,11 @@
       "unit": "ms",
       "target": "kirana-previous",
       "n": 10,
-      "median": 5644.9,
-      "p95": 5721.57,
-      "min": 5597.79,
-      "max": 5724.09,
-      "stdev": 40.0537
+      "median": 5169.34,
+      "p95": 5448.21,
+      "min": 5075.3,
+      "max": 5460.03,
+      "stdev": 139.405
     },
     {
       "tier": "A",
@@ -9055,11 +9009,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 5463.46,
-      "p95": 5561.98,
-      "min": 5417.63,
-      "max": 5566.07,
-      "stdev": 51.7272
+      "median": 4953.12,
+      "p95": 5142.58,
+      "min": 4910.69,
+      "max": 5146.85,
+      "stdev": 97.8196
     },
     {
       "tier": "A",
@@ -9069,11 +9023,11 @@
       "unit": "ms",
       "target": "kirana-previous",
       "n": 10,
-      "median": 5509.62,
-      "p95": 5600.85,
-      "min": 5459.5,
-      "max": 5603.58,
-      "stdev": 49.8747
+      "median": 5039.32,
+      "p95": 5289.45,
+      "min": 4878.73,
+      "max": 5309.83,
+      "stdev": 133.112
     },
     {
       "tier": "A",
@@ -9083,11 +9037,11 @@
       "unit": "ms",
       "target": "kirana",
       "n": 10,
-      "median": 14725.1,
-      "p95": 14943.1,
-      "min": 14624.2,
-      "max": 14966.3,
-      "stdev": 121.217
+      "median": 13474.6,
+      "p95": 13820.7,
+      "min": 13204.4,
+      "max": 13821.4,
+      "stdev": 205.362
     },
     {
       "tier": "A",
@@ -9097,11 +9051,11 @@
       "unit": "ms",
       "target": "kirana-previous",
       "n": 10,
-      "median": 14837.9,
-      "p95": 14955.7,
-      "min": 14690.4,
-      "max": 14971.2,
-      "stdev": 91.0641
+      "median": 13591.6,
+      "p95": 14185.7,
+      "min": 13367.8,
+      "max": 14225.5,
+      "stdev": 291.828
     },
     {
       "tier": "B",
@@ -10008,249 +9962,249 @@
       "metric": "build",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.00651,
-      "low": 0.975413,
-      "high": 1.06305,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "A",
-      "corpus": "three-way/web",
-      "scenario": "build",
-      "metric": "build",
-      "unit": "ms",
-      "against": "stylex",
-      "ratio": 0.41215,
-      "low": 0.395791,
-      "high": 0.430921,
-      "verdict": "lower"
-    },
-    {
-      "tier": "A",
-      "corpus": "three-way/web",
-      "scenario": "build",
-      "metric": "build",
-      "unit": "ms",
-      "against": "stylex-swc",
-      "ratio": 0.758244,
-      "low": 0.723634,
-      "high": 0.788733,
-      "verdict": "lower"
-    },
-    {
-      "tier": "A",
-      "corpus": "three-way/web",
-      "scenario": "build",
-      "metric": "build",
-      "unit": "ms",
-      "against": "tailwind",
-      "ratio": 0.921976,
-      "low": 0.8926,
-      "high": 0.944986,
-      "verdict": "lower"
-    },
-    {
-      "tier": "A",
-      "corpus": "three-way/blocks",
-      "scenario": "build",
-      "metric": "build",
-      "unit": "ms",
-      "against": "kirana-hashed",
-      "ratio": 1.01205,
-      "low": 0.954006,
-      "high": 1.05678,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "A",
-      "corpus": "three-way/blocks",
-      "scenario": "build",
-      "metric": "build",
-      "unit": "ms",
-      "against": "stylex",
-      "ratio": 0.240308,
-      "low": 0.230579,
-      "high": 0.25077,
-      "verdict": "lower"
-    },
-    {
-      "tier": "A",
-      "corpus": "three-way/blocks",
-      "scenario": "build",
-      "metric": "build",
-      "unit": "ms",
-      "against": "stylex-swc",
-      "ratio": 0.698602,
-      "low": 0.670075,
-      "high": 0.726209,
-      "verdict": "lower"
-    },
-    {
-      "tier": "A",
-      "corpus": "three-way/blocks",
-      "scenario": "build",
-      "metric": "build",
-      "unit": "ms",
-      "against": "tailwind",
-      "ratio": 0.9534,
-      "low": 0.904733,
-      "high": 0.99438,
-      "verdict": "lower"
-    },
-    {
-      "tier": "A",
-      "corpus": "three-way/examples",
-      "scenario": "build",
-      "metric": "build",
-      "unit": "ms",
-      "against": "kirana-hashed",
-      "ratio": 1.01252,
-      "low": 0.987267,
-      "high": 1.05171,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "A",
-      "corpus": "three-way/examples",
-      "scenario": "build",
-      "metric": "build",
-      "unit": "ms",
-      "against": "stylex",
-      "ratio": 0.308649,
-      "low": 0.302806,
-      "high": 0.317388,
-      "verdict": "lower"
-    },
-    {
-      "tier": "A",
-      "corpus": "three-way/examples",
-      "scenario": "build",
-      "metric": "build",
-      "unit": "ms",
-      "against": "stylex-swc",
-      "ratio": 0.734503,
-      "low": 0.718327,
-      "high": 0.753918,
-      "verdict": "lower"
-    },
-    {
-      "tier": "A",
-      "corpus": "three-way/examples",
-      "scenario": "build",
-      "metric": "build",
-      "unit": "ms",
-      "against": "tailwind",
-      "ratio": 0.959519,
-      "low": 0.938199,
-      "high": 0.99099,
-      "verdict": "lower"
-    },
-    {
-      "tier": "A",
-      "corpus": "three-way/total",
-      "scenario": "build",
-      "metric": "build",
-      "unit": "ms",
-      "against": "kirana-hashed",
-      "ratio": 1.01542,
-      "low": 0.981819,
-      "high": 1.03968,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "A",
-      "corpus": "three-way/total",
-      "scenario": "build",
-      "metric": "build",
-      "unit": "ms",
-      "against": "stylex",
-      "ratio": 0.298207,
-      "low": 0.289435,
-      "high": 0.304222,
-      "verdict": "lower"
-    },
-    {
-      "tier": "A",
-      "corpus": "three-way/total",
-      "scenario": "build",
-      "metric": "build",
-      "unit": "ms",
-      "against": "stylex-swc",
-      "ratio": 0.728218,
-      "low": 0.706194,
-      "high": 0.746292,
-      "verdict": "lower"
-    },
-    {
-      "tier": "A",
-      "corpus": "three-way/total",
-      "scenario": "build",
-      "metric": "build",
-      "unit": "ms",
-      "against": "tailwind",
-      "ratio": 0.947934,
-      "low": 0.91732,
-      "high": 0.975729,
-      "verdict": "lower"
-    },
-    {
-      "tier": "A",
-      "corpus": "three-way/web",
-      "scenario": "build",
-      "metric": "buildMemory",
-      "unit": "bytes",
-      "against": "kirana-hashed",
-      "ratio": 1.01521,
-      "low": 1.00188,
-      "high": 1.03389,
+      "ratio": 1.02936,
+      "low": 1.0031,
+      "high": 1.05565,
       "verdict": "higher"
     },
     {
       "tier": "A",
       "corpus": "three-way/web",
       "scenario": "build",
-      "metric": "buildMemory",
-      "unit": "bytes",
+      "metric": "build",
+      "unit": "ms",
       "against": "stylex",
-      "ratio": 0.93633,
-      "low": 0.907951,
-      "high": 0.958877,
+      "ratio": 0.409531,
+      "low": 0.402007,
+      "high": 0.415748,
       "verdict": "lower"
     },
     {
       "tier": "A",
       "corpus": "three-way/web",
       "scenario": "build",
-      "metric": "buildMemory",
-      "unit": "bytes",
+      "metric": "build",
+      "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.952829,
-      "low": 0.938366,
-      "high": 0.966767,
+      "ratio": 0.734085,
+      "low": 0.718067,
+      "high": 0.750572,
       "verdict": "lower"
     },
     {
       "tier": "A",
       "corpus": "three-way/web",
       "scenario": "build",
-      "metric": "buildMemory",
-      "unit": "bytes",
+      "metric": "build",
+      "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.976166,
-      "low": 0.964228,
-      "high": 0.993781,
+      "ratio": 0.914318,
+      "low": 0.897038,
+      "high": 0.933962,
       "verdict": "lower"
     },
     {
       "tier": "A",
       "corpus": "three-way/blocks",
       "scenario": "build",
-      "metric": "buildMemory",
-      "unit": "bytes",
+      "metric": "build",
+      "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.01614,
-      "low": 0.988819,
+      "ratio": 1.01093,
+      "low": 1.00251,
       "high": 1.02565,
+      "verdict": "higher"
+    },
+    {
+      "tier": "A",
+      "corpus": "three-way/blocks",
+      "scenario": "build",
+      "metric": "build",
+      "unit": "ms",
+      "against": "stylex",
+      "ratio": 0.239027,
+      "low": 0.237074,
+      "high": 0.241589,
+      "verdict": "lower"
+    },
+    {
+      "tier": "A",
+      "corpus": "three-way/blocks",
+      "scenario": "build",
+      "metric": "build",
+      "unit": "ms",
+      "against": "stylex-swc",
+      "ratio": 0.691721,
+      "low": 0.682588,
+      "high": 0.697736,
+      "verdict": "lower"
+    },
+    {
+      "tier": "A",
+      "corpus": "three-way/blocks",
+      "scenario": "build",
+      "metric": "build",
+      "unit": "ms",
+      "against": "tailwind",
+      "ratio": 0.948745,
+      "low": 0.941012,
+      "high": 0.957638,
+      "verdict": "lower"
+    },
+    {
+      "tier": "A",
+      "corpus": "three-way/examples",
+      "scenario": "build",
+      "metric": "build",
+      "unit": "ms",
+      "against": "kirana-hashed",
+      "ratio": 1.01845,
+      "low": 1.01007,
+      "high": 1.02833,
+      "verdict": "higher"
+    },
+    {
+      "tier": "A",
+      "corpus": "three-way/examples",
+      "scenario": "build",
+      "metric": "build",
+      "unit": "ms",
+      "against": "stylex",
+      "ratio": 0.304669,
+      "low": 0.301365,
+      "high": 0.307599,
+      "verdict": "lower"
+    },
+    {
+      "tier": "A",
+      "corpus": "three-way/examples",
+      "scenario": "build",
+      "metric": "build",
+      "unit": "ms",
+      "against": "stylex-swc",
+      "ratio": 0.714408,
+      "low": 0.707702,
+      "high": 0.719308,
+      "verdict": "lower"
+    },
+    {
+      "tier": "A",
+      "corpus": "three-way/examples",
+      "scenario": "build",
+      "metric": "build",
+      "unit": "ms",
+      "against": "tailwind",
+      "ratio": 0.946147,
+      "low": 0.936288,
+      "high": 0.954902,
+      "verdict": "lower"
+    },
+    {
+      "tier": "A",
+      "corpus": "three-way/total",
+      "scenario": "build",
+      "metric": "build",
+      "unit": "ms",
+      "against": "kirana-hashed",
+      "ratio": 1.02121,
+      "low": 1.01217,
+      "high": 1.02755,
+      "verdict": "higher"
+    },
+    {
+      "tier": "A",
+      "corpus": "three-way/total",
+      "scenario": "build",
+      "metric": "build",
+      "unit": "ms",
+      "against": "stylex",
+      "ratio": 0.294227,
+      "low": 0.291776,
+      "high": 0.2963,
+      "verdict": "lower"
+    },
+    {
+      "tier": "A",
+      "corpus": "three-way/total",
+      "scenario": "build",
+      "metric": "build",
+      "unit": "ms",
+      "against": "stylex-swc",
+      "ratio": 0.711247,
+      "low": 0.705615,
+      "high": 0.714368,
+      "verdict": "lower"
+    },
+    {
+      "tier": "A",
+      "corpus": "three-way/total",
+      "scenario": "build",
+      "metric": "build",
+      "unit": "ms",
+      "against": "tailwind",
+      "ratio": 0.942589,
+      "low": 0.931735,
+      "high": 0.945066,
+      "verdict": "lower"
+    },
+    {
+      "tier": "A",
+      "corpus": "three-way/web",
+      "scenario": "build",
+      "metric": "buildMemory",
+      "unit": "bytes",
+      "against": "kirana-hashed",
+      "ratio": 1.01794,
+      "low": 1.0068,
+      "high": 1.02862,
+      "verdict": "higher"
+    },
+    {
+      "tier": "A",
+      "corpus": "three-way/web",
+      "scenario": "build",
+      "metric": "buildMemory",
+      "unit": "bytes",
+      "against": "stylex",
+      "ratio": 0.959533,
+      "low": 0.935728,
+      "high": 0.968738,
+      "verdict": "lower"
+    },
+    {
+      "tier": "A",
+      "corpus": "three-way/web",
+      "scenario": "build",
+      "metric": "buildMemory",
+      "unit": "bytes",
+      "against": "stylex-swc",
+      "ratio": 0.939099,
+      "low": 0.921712,
+      "high": 0.95321,
+      "verdict": "lower"
+    },
+    {
+      "tier": "A",
+      "corpus": "three-way/web",
+      "scenario": "build",
+      "metric": "buildMemory",
+      "unit": "bytes",
+      "against": "tailwind",
+      "ratio": 0.992636,
+      "low": 0.970883,
+      "high": 1.01884,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "A",
+      "corpus": "three-way/blocks",
+      "scenario": "build",
+      "metric": "buildMemory",
+      "unit": "bytes",
+      "against": "kirana-hashed",
+      "ratio": 1.00844,
+      "low": 0.99022,
+      "high": 1.0421,
       "verdict": "no clear difference"
     },
     {
@@ -10260,9 +10214,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.93401,
-      "low": 0.9107,
-      "high": 0.942262,
+      "ratio": 0.953459,
+      "low": 0.932712,
+      "high": 0.971262,
       "verdict": "lower"
     },
     {
@@ -10272,9 +10226,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.958405,
-      "low": 0.941274,
-      "high": 0.968815,
+      "ratio": 0.980729,
+      "low": 0.960674,
+      "high": 0.999471,
       "verdict": "lower"
     },
     {
@@ -10284,10 +10238,10 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 1.00855,
-      "low": 0.986883,
-      "high": 1.02073,
-      "verdict": "no clear difference"
+      "ratio": 1.02794,
+      "low": 1.0048,
+      "high": 1.0499,
+      "verdict": "higher"
     },
     {
       "tier": "A",
@@ -10296,9 +10250,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 1.0094,
-      "low": 0.986408,
-      "high": 1.03389,
+      "ratio": 1.01366,
+      "low": 0.987558,
+      "high": 1.03526,
       "verdict": "no clear difference"
     },
     {
@@ -10308,9 +10262,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.901085,
-      "low": 0.833639,
-      "high": 0.942619,
+      "ratio": 0.942257,
+      "low": 0.777695,
+      "high": 0.96291,
       "verdict": "lower"
     },
     {
@@ -10320,9 +10274,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.949975,
-      "low": 0.928404,
-      "high": 0.970645,
+      "ratio": 0.951869,
+      "low": 0.935519,
+      "high": 0.979163,
       "verdict": "lower"
     },
     {
@@ -10332,9 +10286,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 1.02797,
-      "low": 1.00105,
-      "high": 1.04839,
+      "ratio": 1.03342,
+      "low": 1.01195,
+      "high": 1.05601,
       "verdict": "higher"
     },
     {
@@ -10344,9 +10298,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 1.0094,
-      "low": 0.987943,
-      "high": 1.03372,
+      "ratio": 1.01083,
+      "low": 0.986858,
+      "high": 1.03248,
       "verdict": "no clear difference"
     },
     {
@@ -10356,9 +10310,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.901085,
-      "low": 0.834084,
-      "high": 0.942619,
+      "ratio": 0.942257,
+      "low": 0.777695,
+      "high": 0.96291,
       "verdict": "lower"
     },
     {
@@ -10368,9 +10322,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.949975,
-      "low": 0.930603,
-      "high": 0.970645,
+      "ratio": 0.951869,
+      "low": 0.935519,
+      "high": 0.979163,
       "verdict": "lower"
     },
     {
@@ -10380,9 +10334,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 1.02759,
-      "low": 1.00091,
-      "high": 1.04773,
+      "ratio": 1.03071,
+      "low": 1.00771,
+      "high": 1.05337,
       "verdict": "higher"
     },
     {
@@ -10392,10 +10346,10 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.0007,
-      "low": 0.974795,
-      "high": 1.05413,
-      "verdict": "no clear difference"
+      "ratio": 1.02088,
+      "low": 1.00052,
+      "high": 1.03848,
+      "verdict": "higher"
     },
     {
       "tier": "A",
@@ -10404,9 +10358,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.539192,
-      "low": 0.519105,
-      "high": 0.560338,
+      "ratio": 0.543197,
+      "low": 0.535011,
+      "high": 0.551975,
       "verdict": "lower"
     },
     {
@@ -10416,9 +10370,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.860643,
-      "low": 0.832498,
-      "high": 0.900457,
+      "ratio": 0.847115,
+      "low": 0.833558,
+      "high": 0.861678,
       "verdict": "lower"
     },
     {
@@ -10428,9 +10382,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.965437,
-      "low": 0.940471,
-      "high": 0.988147,
+      "ratio": 0.959018,
+      "low": 0.943201,
+      "high": 0.976857,
       "verdict": "lower"
     },
     {
@@ -10440,10 +10394,10 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.999651,
-      "low": 0.93463,
-      "high": 1.03862,
-      "verdict": "no clear difference"
+      "ratio": 1.00747,
+      "low": 1.00092,
+      "high": 1.01863,
+      "verdict": "higher"
     },
     {
       "tier": "A",
@@ -10452,9 +10406,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.382501,
-      "low": 0.369247,
-      "high": 0.397949,
+      "ratio": 0.387125,
+      "low": 0.384792,
+      "high": 0.391317,
       "verdict": "lower"
     },
     {
@@ -10464,9 +10418,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.825294,
-      "low": 0.795476,
-      "high": 0.860762,
+      "ratio": 0.835693,
+      "low": 0.822953,
+      "high": 0.840683,
       "verdict": "lower"
     },
     {
@@ -10476,9 +10430,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 1.0092,
-      "low": 0.958907,
-      "high": 1.05145,
+      "ratio": 1.00452,
+      "low": 0.996496,
+      "high": 1.01467,
       "verdict": "no clear difference"
     },
     {
@@ -10488,10 +10442,10 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.998577,
-      "low": 0.973997,
-      "high": 1.0305,
-      "verdict": "no clear difference"
+      "ratio": 1.0066,
+      "low": 1.00303,
+      "high": 1.01456,
+      "verdict": "higher"
     },
     {
       "tier": "A",
@@ -10500,9 +10454,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.451844,
-      "low": 0.444902,
-      "high": 0.461617,
+      "ratio": 0.458743,
+      "low": 0.453317,
+      "high": 0.463287,
       "verdict": "lower"
     },
     {
@@ -10512,9 +10466,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.86861,
-      "low": 0.848067,
-      "high": 0.884017,
+      "ratio": 0.851133,
+      "low": 0.843992,
+      "high": 0.85703,
       "verdict": "lower"
     },
     {
@@ -10524,9 +10478,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 1.00769,
-      "low": 0.989739,
-      "high": 1.03556,
+      "ratio": 1.00006,
+      "low": 0.99035,
+      "high": 1.00738,
       "verdict": "no clear difference"
     },
     {
@@ -10536,10 +10490,10 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.993284,
-      "low": 0.968852,
-      "high": 1.02593,
-      "verdict": "no clear difference"
+      "ratio": 1.01433,
+      "low": 1.00586,
+      "high": 1.01759,
+      "verdict": "higher"
     },
     {
       "tier": "A",
@@ -10548,9 +10502,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.440016,
-      "low": 0.428926,
-      "high": 0.449501,
+      "ratio": 0.444797,
+      "low": 0.44177,
+      "high": 0.448183,
       "verdict": "lower"
     },
     {
@@ -10560,9 +10514,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.847289,
-      "low": 0.827905,
-      "high": 0.871308,
+      "ratio": 0.842588,
+      "low": 0.838161,
+      "high": 0.847606,
       "verdict": "lower"
     },
     {
@@ -10572,10 +10526,10 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.9975,
-      "low": 0.966186,
-      "high": 1.02472,
-      "verdict": "no clear difference"
+      "ratio": 0.992243,
+      "low": 0.984778,
+      "high": 0.997724,
+      "verdict": "lower"
     },
     {
       "tier": "B",
@@ -12120,9 +12074,9 @@
       "metric": "scheme",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.00086,
-      "low": 0.929204,
-      "high": 1.03426,
+      "ratio": 1.00705,
+      "low": 0.946843,
+      "high": 1.04418,
       "verdict": "no clear difference"
     },
     {
@@ -12132,9 +12086,9 @@
       "metric": "scheme",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.01284,
-      "low": 0.967769,
-      "high": 1.04227,
+      "ratio": 1.00967,
+      "low": 0.987708,
+      "high": 1.04649,
       "verdict": "no clear difference"
     },
     {
@@ -12144,9 +12098,9 @@
       "metric": "scheme",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.9706,
-      "low": 0.907141,
-      "high": 1.01595,
+      "ratio": 0.992093,
+      "low": 0.97333,
+      "high": 1.0407,
       "verdict": "no clear difference"
     },
     {
@@ -12156,9 +12110,9 @@
       "metric": "scheme",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.271555,
-      "low": 0.258935,
-      "high": 0.28141,
+      "ratio": 0.273706,
+      "low": 0.268151,
+      "high": 0.280586,
       "verdict": "lower"
     },
     {
@@ -12168,9 +12122,9 @@
       "metric": "schemeRecalcs",
       "unit": "count",
       "against": "kirana-hashed",
-      "ratio": 1,
+      "ratio": 1.04348,
       "low": 0.916667,
-      "high": 1.04762,
+      "high": 1.2,
       "verdict": "no clear difference"
     },
     {
@@ -12180,9 +12134,9 @@
       "metric": "schemeRecalcs",
       "unit": "count",
       "against": "stylex",
-      "ratio": 0.956522,
-      "low": 0.909091,
-      "high": 1,
+      "ratio": 1.2,
+      "low": 1,
+      "high": 1.2,
       "verdict": "no clear difference"
     },
     {
@@ -12193,8 +12147,8 @@
       "unit": "count",
       "against": "stylex-swc",
       "ratio": 1,
-      "low": 0.913043,
-      "high": 1.1,
+      "low": 0.916667,
+      "high": 1.14286,
       "verdict": "no clear difference"
     },
     {
@@ -12204,9 +12158,9 @@
       "metric": "schemeRecalcs",
       "unit": "count",
       "against": "tailwind",
-      "ratio": 1,
-      "low": 0.954545,
-      "high": 1,
+      "ratio": 1.09091,
+      "low": 1,
+      "high": 1.09091,
       "verdict": "no clear difference"
     },
     {
@@ -12216,9 +12170,9 @@
       "metric": "hover",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.971645,
-      "low": 0.863095,
-      "high": 1.12736,
+      "ratio": 0.789347,
+      "low": 0.687428,
+      "high": 1.02815,
       "verdict": "no clear difference"
     },
     {
@@ -12228,9 +12182,9 @@
       "metric": "hover",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.0582,
-      "low": 0.935673,
-      "high": 1.16477,
+      "ratio": 0.837016,
+      "low": 0.705907,
+      "high": 1.07953,
       "verdict": "no clear difference"
     },
     {
@@ -12240,9 +12194,9 @@
       "metric": "hover",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 1.00195,
-      "low": 0.934725,
-      "high": 1.10086,
+      "ratio": 0.798964,
+      "low": 0.692168,
+      "high": 1.07206,
       "verdict": "no clear difference"
     },
     {
@@ -12252,9 +12206,9 @@
       "metric": "hover",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.377911,
-      "low": 0.360048,
-      "high": 0.407737,
+      "ratio": 0.267414,
+      "low": 0.245395,
+      "high": 0.343492,
       "verdict": "lower"
     },
     {
@@ -12312,9 +12266,9 @@
       "metric": "layout",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.00992,
-      "low": 0.922415,
-      "high": 1.05603,
+      "ratio": 1.06267,
+      "low": 0.992758,
+      "high": 1.14709,
       "verdict": "no clear difference"
     },
     {
@@ -12324,9 +12278,9 @@
       "metric": "layout",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.03325,
-      "low": 0.934529,
-      "high": 1.10024,
+      "ratio": 1.0485,
+      "low": 0.935666,
+      "high": 1.13897,
       "verdict": "no clear difference"
     },
     {
@@ -12336,9 +12290,9 @@
       "metric": "layout",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 1.00864,
-      "low": 0.932235,
-      "high": 1.06764,
+      "ratio": 1.05225,
+      "low": 0.939525,
+      "high": 1.15561,
       "verdict": "no clear difference"
     },
     {
@@ -12348,9 +12302,9 @@
       "metric": "layout",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.961661,
-      "low": 0.901536,
-      "high": 1.00323,
+      "ratio": 0.973998,
+      "low": 0.907436,
+      "high": 1.06199,
       "verdict": "no clear difference"
     },
     {
@@ -12360,10 +12314,10 @@
       "metric": "framesP95",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.01627,
-      "low": 0.952817,
-      "high": 1.07787,
-      "verdict": "no clear difference"
+      "ratio": 0.967251,
+      "low": 0.940866,
+      "high": 0.995863,
+      "verdict": "lower"
     },
     {
       "tier": "C",
@@ -12372,9 +12326,9 @@
       "metric": "framesP95",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.03525,
-      "low": 0.938817,
-      "high": 1.11918,
+      "ratio": 0.995753,
+      "low": 0.959222,
+      "high": 1.02391,
       "verdict": "no clear difference"
     },
     {
@@ -12384,9 +12338,9 @@
       "metric": "framesP95",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 1.01348,
-      "low": 0.935596,
-      "high": 1.07294,
+      "ratio": 0.963524,
+      "low": 0.932331,
+      "high": 1.00477,
       "verdict": "no clear difference"
     },
     {
@@ -12396,9 +12350,9 @@
       "metric": "framesP95",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.141943,
-      "low": 0.133237,
-      "high": 0.151969,
+      "ratio": 0.126156,
+      "low": 0.116563,
+      "high": 0.132793,
       "verdict": "lower"
     },
     {
@@ -12408,10 +12362,10 @@
       "metric": "scheme",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.00575,
-      "low": 0.942845,
-      "high": 1.07992,
-      "verdict": "no clear difference"
+      "ratio": 0.973611,
+      "low": 0.952131,
+      "high": 0.996242,
+      "verdict": "lower"
     },
     {
       "tier": "C",
@@ -12420,9 +12374,9 @@
       "metric": "scheme",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.00896,
-      "low": 0.947058,
-      "high": 1.07448,
+      "ratio": 0.995353,
+      "low": 0.969067,
+      "high": 1.02424,
       "verdict": "no clear difference"
     },
     {
@@ -12432,9 +12386,9 @@
       "metric": "scheme",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 1.02005,
-      "low": 0.942709,
-      "high": 1.09444,
+      "ratio": 0.988274,
+      "low": 0.969727,
+      "high": 1.0128,
       "verdict": "no clear difference"
     },
     {
@@ -12444,9 +12398,9 @@
       "metric": "scheme",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.277023,
-      "low": 0.262386,
-      "high": 0.291728,
+      "ratio": 0.268464,
+      "low": 0.26382,
+      "high": 0.274643,
       "verdict": "lower"
     },
     {
@@ -12456,20 +12410,20 @@
       "metric": "schemeRecalcs",
       "unit": "count",
       "against": "kirana-hashed",
-      "ratio": 1,
-      "low": 1,
-      "high": 1.1,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "three-way/web",
-      "scenario": "CPU throttled 6×, about 6199 elements",
-      "metric": "schemeRecalcs",
-      "unit": "count",
-      "against": "stylex",
       "ratio": 1.04762,
-      "low": 1,
+      "low": 0.916667,
+      "high": 1.15,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "schemeRecalcs",
+      "unit": "count",
+      "against": "stylex",
+      "ratio": 1,
+      "low": 0.909091,
       "high": 1.1,
       "verdict": "no clear difference"
     },
@@ -12481,7 +12435,7 @@
       "unit": "count",
       "against": "stylex-swc",
       "ratio": 1,
-      "low": 1,
+      "low": 0.909091,
       "high": 1.1,
       "verdict": "no clear difference"
     },
@@ -12493,8 +12447,8 @@
       "unit": "count",
       "against": "tailwind",
       "ratio": 1,
-      "low": 1,
-      "high": 1,
+      "low": 0.909091,
+      "high": 1.09091,
       "verdict": "no clear difference"
     },
     {
@@ -12504,9 +12458,9 @@
       "metric": "hover",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.967233,
-      "low": 0.767745,
-      "high": 1.1734,
+      "ratio": 1.01116,
+      "low": 0.796177,
+      "high": 1.30196,
       "verdict": "no clear difference"
     },
     {
@@ -12516,9 +12470,9 @@
       "metric": "hover",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.01104,
-      "low": 0.81936,
-      "high": 1.3287,
+      "ratio": 0.943035,
+      "low": 0.720421,
+      "high": 1.09886,
       "verdict": "no clear difference"
     },
     {
@@ -12528,10 +12482,22 @@
       "metric": "hover",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.998002,
-      "low": 0.778862,
-      "high": 1.14622,
+      "ratio": 1.11168,
+      "low": 0.874296,
+      "high": 1.33369,
       "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "hover",
+      "unit": "ms",
+      "against": "tailwind",
+      "ratio": 0.319265,
+      "low": 0.249161,
+      "high": 0.347732,
+      "verdict": "lower"
     },
     {
       "tier": "C",
@@ -12573,12 +12539,24 @@
       "tier": "C",
       "corpus": "three-way/web",
       "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "hoverRecalcs",
+      "unit": "count",
+      "against": "tailwind",
+      "ratio": 0.487179,
+      "low": 0.475,
+      "high": 0.487179,
+      "verdict": "lower"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
       "metric": "layout",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.01446,
-      "low": 0.897677,
-      "high": 1.10065,
+      "ratio": 0.934897,
+      "low": 0.877971,
+      "high": 1.01157,
       "verdict": "no clear difference"
     },
     {
@@ -12588,9 +12566,9 @@
       "metric": "layout",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.05077,
-      "low": 0.961507,
-      "high": 1.12921,
+      "ratio": 0.94004,
+      "low": 0.882453,
+      "high": 1.0199,
       "verdict": "no clear difference"
     },
     {
@@ -12600,10 +12578,22 @@
       "metric": "layout",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 1.00906,
-      "low": 0.920024,
-      "high": 1.11342,
+      "ratio": 0.955262,
+      "low": 0.884811,
+      "high": 1.05376,
       "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "three-way/web",
+      "scenario": "CPU throttled 6×, about 6199 elements",
+      "metric": "layout",
+      "unit": "ms",
+      "against": "tailwind",
+      "ratio": 0.907144,
+      "low": 0.869609,
+      "high": 0.959859,
+      "verdict": "lower"
     },
     {
       "tier": "C",
@@ -12612,9 +12602,9 @@
       "metric": "framesP95",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1,
-      "low": 0.943209,
-      "high": 1.07046,
+      "ratio": 0.991802,
+      "low": 0.965798,
+      "high": 1.01908,
       "verdict": "no clear difference"
     },
     {
@@ -12624,9 +12614,9 @@
       "metric": "framesP95",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.00046,
-      "low": 0.937071,
-      "high": 1.04632,
+      "ratio": 0.994297,
+      "low": 0.965672,
+      "high": 1.02241,
       "verdict": "no clear difference"
     },
     {
@@ -12636,9 +12626,9 @@
       "metric": "framesP95",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.989088,
-      "low": 0.935169,
-      "high": 1.09225,
+      "ratio": 0.981619,
+      "low": 0.941849,
+      "high": 1.01832,
       "verdict": "no clear difference"
     },
     {
@@ -12648,9 +12638,9 @@
       "metric": "framesP95",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.150974,
-      "low": 0.144568,
-      "high": 0.158845,
+      "ratio": 0.136703,
+      "low": 0.130199,
+      "high": 0.144834,
       "verdict": "lower"
     },
     {
@@ -13140,9 +13130,9 @@
       "metric": "filter",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.985455,
-      "low": 0.949759,
-      "high": 1.03686,
+      "ratio": 1.01399,
+      "low": 0.932213,
+      "high": 1.08484,
       "verdict": "no clear difference"
     },
     {
@@ -13152,9 +13142,9 @@
       "metric": "filter",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.979263,
-      "low": 0.951746,
-      "high": 1.01376,
+      "ratio": 1.01419,
+      "low": 0.932878,
+      "high": 1.07331,
       "verdict": "no clear difference"
     },
     {
@@ -13164,9 +13154,9 @@
       "metric": "filter",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.970924,
-      "low": 0.947444,
-      "high": 1.00929,
+      "ratio": 1.02228,
+      "low": 0.985496,
+      "high": 1.07879,
       "verdict": "no clear difference"
     },
     {
@@ -13176,106 +13166,106 @@
       "metric": "filter",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 1.03087,
-      "low": 1.00437,
-      "high": 1.06422,
+      "ratio": 1.04295,
+      "low": 0.982567,
+      "high": 1.11024,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/1000",
+      "scenario": "CPU throttled 4×, about 22552 elements",
+      "metric": "filterRecalc",
+      "unit": "ms",
+      "against": "kirana-hashed",
+      "ratio": 1.02719,
+      "low": 0.85042,
+      "high": 1.18725,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/1000",
+      "scenario": "CPU throttled 4×, about 22552 elements",
+      "metric": "filterRecalc",
+      "unit": "ms",
+      "against": "stylex",
+      "ratio": 0.899621,
+      "low": 0.800208,
+      "high": 1.06651,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/1000",
+      "scenario": "CPU throttled 4×, about 22552 elements",
+      "metric": "filterRecalc",
+      "unit": "ms",
+      "against": "stylex-swc",
+      "ratio": 0.912209,
+      "low": 0.81292,
+      "high": 1.09455,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/1000",
+      "scenario": "CPU throttled 4×, about 22552 elements",
+      "metric": "filterRecalc",
+      "unit": "ms",
+      "against": "tailwind",
+      "ratio": 0.689262,
+      "low": 0.61477,
+      "high": 0.833182,
+      "verdict": "lower"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/1000",
+      "scenario": "CPU throttled 4×, about 22552 elements",
+      "metric": "filterLayout",
+      "unit": "ms",
+      "against": "kirana-hashed",
+      "ratio": 1.0097,
+      "low": 0.971335,
+      "high": 1.08335,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/1000",
+      "scenario": "CPU throttled 4×, about 22552 elements",
+      "metric": "filterLayout",
+      "unit": "ms",
+      "against": "stylex",
+      "ratio": 1.04892,
+      "low": 0.972294,
+      "high": 1.10171,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/1000",
+      "scenario": "CPU throttled 4×, about 22552 elements",
+      "metric": "filterLayout",
+      "unit": "ms",
+      "against": "stylex-swc",
+      "ratio": 1.05908,
+      "low": 1.00145,
+      "high": 1.11195,
       "verdict": "higher"
     },
     {
       "tier": "C",
       "corpus": "large-dom/1000",
       "scenario": "CPU throttled 4×, about 22552 elements",
-      "metric": "filterRecalc",
-      "unit": "ms",
-      "against": "kirana-hashed",
-      "ratio": 0.936081,
-      "low": 0.818076,
-      "high": 1.17939,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/1000",
-      "scenario": "CPU throttled 4×, about 22552 elements",
-      "metric": "filterRecalc",
-      "unit": "ms",
-      "against": "stylex",
-      "ratio": 0.936921,
-      "low": 0.81016,
-      "high": 1.17967,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/1000",
-      "scenario": "CPU throttled 4×, about 22552 elements",
-      "metric": "filterRecalc",
-      "unit": "ms",
-      "against": "stylex-swc",
-      "ratio": 0.872009,
-      "low": 0.787546,
-      "high": 1.09881,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/1000",
-      "scenario": "CPU throttled 4×, about 22552 elements",
-      "metric": "filterRecalc",
-      "unit": "ms",
-      "against": "tailwind",
-      "ratio": 0.695826,
-      "low": 0.627776,
-      "high": 0.870123,
-      "verdict": "lower"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/1000",
-      "scenario": "CPU throttled 4×, about 22552 elements",
-      "metric": "filterLayout",
-      "unit": "ms",
-      "against": "kirana-hashed",
-      "ratio": 0.975748,
-      "low": 0.949829,
-      "high": 1.00571,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/1000",
-      "scenario": "CPU throttled 4×, about 22552 elements",
-      "metric": "filterLayout",
-      "unit": "ms",
-      "against": "stylex",
-      "ratio": 0.990673,
-      "low": 0.958848,
-      "high": 1.02265,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/1000",
-      "scenario": "CPU throttled 4×, about 22552 elements",
-      "metric": "filterLayout",
-      "unit": "ms",
-      "against": "stylex-swc",
-      "ratio": 0.956827,
-      "low": 0.936868,
-      "high": 0.992994,
-      "verdict": "lower"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/1000",
-      "scenario": "CPU throttled 4×, about 22552 elements",
       "metric": "filterLayout",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.967858,
-      "low": 0.940472,
-      "high": 0.998944,
-      "verdict": "lower"
+      "ratio": 1.0148,
+      "low": 0.96517,
+      "high": 1.08816,
+      "verdict": "no clear difference"
     },
     {
       "tier": "C",
@@ -13284,9 +13274,9 @@
       "metric": "restore",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.991339,
-      "low": 0.947852,
-      "high": 1.0341,
+      "ratio": 0.98512,
+      "low": 0.92171,
+      "high": 1.0425,
       "verdict": "no clear difference"
     },
     {
@@ -13296,21 +13286,9 @@
       "metric": "restore",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.971126,
-      "low": 0.919343,
-      "high": 1.01795,
-      "verdict": "no clear difference"
-    },
-    {
-      "tier": "C",
-      "corpus": "large-dom/1000",
-      "scenario": "CPU throttled 4×, about 22552 elements",
-      "metric": "restore",
-      "unit": "ms",
-      "against": "stylex-swc",
-      "ratio": 0.971967,
-      "low": 0.928939,
-      "high": 0.998658,
+      "ratio": 0.940346,
+      "low": 0.908102,
+      "high": 0.99767,
       "verdict": "lower"
     },
     {
@@ -13319,10 +13297,22 @@
       "scenario": "CPU throttled 4×, about 22552 elements",
       "metric": "restore",
       "unit": "ms",
+      "against": "stylex-swc",
+      "ratio": 0.943539,
+      "low": 0.909883,
+      "high": 1.00951,
+      "verdict": "no clear difference"
+    },
+    {
+      "tier": "C",
+      "corpus": "large-dom/1000",
+      "scenario": "CPU throttled 4×, about 22552 elements",
+      "metric": "restore",
+      "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.909507,
-      "low": 0.868261,
-      "high": 0.934621,
+      "ratio": 0.904234,
+      "low": 0.866912,
+      "high": 0.95351,
       "verdict": "lower"
     },
     {
@@ -13332,9 +13322,9 @@
       "metric": "restoreRecalc",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.00707,
-      "low": 0.985158,
-      "high": 1.02057,
+      "ratio": 1.01822,
+      "low": 0.982453,
+      "high": 1.04467,
       "verdict": "no clear difference"
     },
     {
@@ -13344,9 +13334,9 @@
       "metric": "restoreRecalc",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.98671,
-      "low": 0.964309,
-      "high": 1.0076,
+      "ratio": 0.992208,
+      "low": 0.95736,
+      "high": 1.01768,
       "verdict": "no clear difference"
     },
     {
@@ -13356,10 +13346,10 @@
       "metric": "restoreRecalc",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.977735,
-      "low": 0.958913,
-      "high": 0.992686,
-      "verdict": "lower"
+      "ratio": 0.999229,
+      "low": 0.961129,
+      "high": 1.0244,
+      "verdict": "no clear difference"
     },
     {
       "tier": "C",
@@ -13368,9 +13358,9 @@
       "metric": "restoreRecalc",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.632954,
-      "low": 0.620724,
-      "high": 0.638365,
+      "ratio": 0.641534,
+      "low": 0.623955,
+      "high": 0.656975,
       "verdict": "lower"
     },
     {
@@ -13380,9 +13370,9 @@
       "metric": "restoreLayout",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.973021,
-      "low": 0.953443,
-      "high": 1.02851,
+      "ratio": 0.990383,
+      "low": 0.916879,
+      "high": 1.03042,
       "verdict": "no clear difference"
     },
     {
@@ -13392,9 +13382,9 @@
       "metric": "restoreLayout",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.968462,
-      "low": 0.932677,
-      "high": 1.0368,
+      "ratio": 0.963408,
+      "low": 0.915804,
+      "high": 1.01425,
       "verdict": "no clear difference"
     },
     {
@@ -13404,9 +13394,9 @@
       "metric": "restoreLayout",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.960831,
-      "low": 0.933619,
-      "high": 1.00753,
+      "ratio": 0.972229,
+      "low": 0.91858,
+      "high": 1.01406,
       "verdict": "no clear difference"
     },
     {
@@ -13416,9 +13406,9 @@
       "metric": "restoreLayout",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.965835,
-      "low": 0.943526,
-      "high": 1.01829,
+      "ratio": 0.986475,
+      "low": 0.940936,
+      "high": 1.01168,
       "verdict": "no clear difference"
     },
     {
@@ -13428,9 +13418,9 @@
       "metric": "scrollP95",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.04377,
-      "low": 0.885994,
-      "high": 1.22025,
+      "ratio": 0.907307,
+      "low": 0.651982,
+      "high": 1.39768,
       "verdict": "no clear difference"
     },
     {
@@ -13440,9 +13430,9 @@
       "metric": "scrollP95",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.05977,
-      "low": 0.909351,
-      "high": 1.24173,
+      "ratio": 1.05425,
+      "low": 0.682727,
+      "high": 1.59033,
       "verdict": "no clear difference"
     },
     {
@@ -13452,9 +13442,9 @@
       "metric": "scrollP95",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 1.00509,
-      "low": 0.851923,
-      "high": 1.21845,
+      "ratio": 1.01131,
+      "low": 0.736175,
+      "high": 1.51893,
       "verdict": "no clear difference"
     },
     {
@@ -13464,9 +13454,9 @@
       "metric": "scrollP95",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 1.00072,
-      "low": 0.83586,
-      "high": 1.17546,
+      "ratio": 0.967532,
+      "low": 0.670641,
+      "high": 1.42984,
       "verdict": "no clear difference"
     },
     {
@@ -13476,9 +13466,9 @@
       "metric": "scrollRecalc",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.837232,
-      "low": 0.550488,
-      "high": 1.34855,
+      "ratio": 1.14216,
+      "low": 0.556409,
+      "high": 1.5721,
       "verdict": "no clear difference"
     },
     {
@@ -13488,9 +13478,9 @@
       "metric": "scrollRecalc",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.868115,
-      "low": 0.506871,
-      "high": 1.7183,
+      "ratio": 1.38416,
+      "low": 0.696411,
+      "high": 9.55656,
       "verdict": "no clear difference"
     },
     {
@@ -13500,9 +13490,9 @@
       "metric": "scrollRecalc",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.702371,
-      "low": 0.430561,
-      "high": 4.33208,
+      "ratio": 1.03199,
+      "low": 0.506499,
+      "high": 1.5288,
       "verdict": "no clear difference"
     },
     {
@@ -13512,10 +13502,10 @@
       "metric": "scrollRecalc",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.379249,
-      "low": 0.233204,
-      "high": 1.15613,
-      "verdict": "no clear difference"
+      "ratio": 0.456763,
+      "low": 0.236406,
+      "high": 0.60468,
+      "verdict": "lower"
     },
     {
       "tier": "C",
@@ -13524,9 +13514,9 @@
       "metric": "hoverRecalc",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.997836,
-      "low": 0.839245,
-      "high": 1.11542,
+      "ratio": 0.926834,
+      "low": 0.575163,
+      "high": 1.64173,
       "verdict": "no clear difference"
     },
     {
@@ -13536,10 +13526,10 @@
       "metric": "hoverRecalc",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.842133,
-      "low": 0.761781,
-      "high": 0.926184,
-      "verdict": "lower"
+      "ratio": 0.866741,
+      "low": 0.719367,
+      "high": 1.53741,
+      "verdict": "no clear difference"
     },
     {
       "tier": "C",
@@ -13548,10 +13538,10 @@
       "metric": "hoverRecalc",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.854107,
-      "low": 0.756609,
-      "high": 0.952287,
-      "verdict": "lower"
+      "ratio": 0.946983,
+      "low": 0.515814,
+      "high": 1.64393,
+      "verdict": "no clear difference"
     },
     {
       "tier": "C",
@@ -13560,10 +13550,10 @@
       "metric": "hoverRecalc",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.756555,
-      "low": 0.701886,
-      "high": 0.834417,
-      "verdict": "lower"
+      "ratio": 0.787702,
+      "low": 0.562324,
+      "high": 1.37199,
+      "verdict": "no clear difference"
     },
     {
       "tier": "C",
@@ -13572,9 +13562,9 @@
       "metric": "heap",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.998931,
-      "low": 0.996533,
-      "high": 1.00221,
+      "ratio": 1.00076,
+      "low": 0.998393,
+      "high": 1.00321,
       "verdict": "no clear difference"
     },
     {
@@ -13584,9 +13574,9 @@
       "metric": "heap",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.948698,
-      "low": 0.946528,
-      "high": 0.950639,
+      "ratio": 0.948209,
+      "low": 0.94588,
+      "high": 0.950349,
       "verdict": "lower"
     },
     {
@@ -13596,9 +13586,9 @@
       "metric": "heap",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.948842,
-      "low": 0.945526,
-      "high": 0.9507,
+      "ratio": 0.94875,
+      "low": 0.946655,
+      "high": 0.95099,
       "verdict": "lower"
     },
     {
@@ -13608,9 +13598,9 @@
       "metric": "heap",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 1.00493,
-      "low": 1.00229,
-      "high": 1.00733,
+      "ratio": 1.00507,
+      "low": 1.00206,
+      "high": 1.00786,
       "verdict": "higher"
     },
     {
@@ -13716,9 +13706,9 @@
       "metric": "filter",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.00254,
-      "low": 0.957987,
-      "high": 1.03514,
+      "ratio": 0.991626,
+      "low": 0.970212,
+      "high": 1.01093,
       "verdict": "no clear difference"
     },
     {
@@ -13728,9 +13718,9 @@
       "metric": "filter",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.01909,
-      "low": 0.978875,
-      "high": 1.04281,
+      "ratio": 1.00343,
+      "low": 0.978379,
+      "high": 1.02434,
       "verdict": "no clear difference"
     },
     {
@@ -13740,9 +13730,9 @@
       "metric": "filter",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 1.0331,
-      "low": 0.982747,
-      "high": 1.06469,
+      "ratio": 0.973358,
+      "low": 0.946627,
+      "high": 1.00315,
       "verdict": "no clear difference"
     },
     {
@@ -13752,9 +13742,9 @@
       "metric": "filter",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 1.06263,
-      "low": 1.0167,
-      "high": 1.0931,
+      "ratio": 1.02964,
+      "low": 1.0025,
+      "high": 1.06057,
       "verdict": "higher"
     },
     {
@@ -13764,10 +13754,10 @@
       "metric": "filterRecalc",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.577701,
-      "low": 0.462143,
-      "high": 1.48555,
-      "verdict": "no clear difference"
+      "ratio": 0.535939,
+      "low": 0.447787,
+      "high": 0.804813,
+      "verdict": "lower"
     },
     {
       "tier": "C",
@@ -13776,9 +13766,9 @@
       "metric": "filterRecalc",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.868734,
-      "low": 0.519914,
-      "high": 1.38955,
+      "ratio": 0.634112,
+      "low": 0.47638,
+      "high": 1.14728,
       "verdict": "no clear difference"
     },
     {
@@ -13788,9 +13778,9 @@
       "metric": "filterRecalc",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.668717,
-      "low": 0.47632,
-      "high": 1.09399,
+      "ratio": 0.769377,
+      "low": 0.446804,
+      "high": 1.47928,
       "verdict": "no clear difference"
     },
     {
@@ -13800,9 +13790,9 @@
       "metric": "filterRecalc",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.563889,
-      "low": 0.450964,
-      "high": 0.864485,
+      "ratio": 0.45475,
+      "low": 0.390918,
+      "high": 0.704172,
       "verdict": "lower"
     },
     {
@@ -13812,9 +13802,9 @@
       "metric": "filterLayout",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.12525,
-      "low": 1.02299,
-      "high": 1.16238,
+      "ratio": 1.07222,
+      "low": 1.02214,
+      "high": 1.12169,
       "verdict": "higher"
     },
     {
@@ -13824,9 +13814,9 @@
       "metric": "filterLayout",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.08991,
-      "low": 1.00569,
-      "high": 1.15763,
+      "ratio": 1.09095,
+      "low": 1.00104,
+      "high": 1.17459,
       "verdict": "higher"
     },
     {
@@ -13836,10 +13826,10 @@
       "metric": "filterLayout",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 1.20273,
-      "low": 1.02311,
-      "high": 1.45934,
-      "verdict": "higher"
+      "ratio": 0.987922,
+      "low": 0.950299,
+      "high": 1.07857,
+      "verdict": "no clear difference"
     },
     {
       "tier": "C",
@@ -13848,9 +13838,9 @@
       "metric": "filterLayout",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 1.3084,
-      "low": 1.15268,
-      "high": 1.40274,
+      "ratio": 1.18074,
+      "low": 1.11205,
+      "high": 1.29845,
       "verdict": "higher"
     },
     {
@@ -13860,9 +13850,9 @@
       "metric": "restore",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.00515,
-      "low": 0.971426,
-      "high": 1.04007,
+      "ratio": 0.976261,
+      "low": 0.932846,
+      "high": 1.01415,
       "verdict": "no clear difference"
     },
     {
@@ -13872,9 +13862,9 @@
       "metric": "restore",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.0178,
-      "low": 0.973583,
-      "high": 1.05055,
+      "ratio": 0.982375,
+      "low": 0.942203,
+      "high": 1.02091,
       "verdict": "no clear difference"
     },
     {
@@ -13884,9 +13874,9 @@
       "metric": "restore",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 1.00998,
-      "low": 0.97156,
-      "high": 1.03265,
+      "ratio": 0.979829,
+      "low": 0.946528,
+      "high": 1.01853,
       "verdict": "no clear difference"
     },
     {
@@ -13896,9 +13886,9 @@
       "metric": "restore",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.902828,
-      "low": 0.873228,
-      "high": 0.926044,
+      "ratio": 0.887656,
+      "low": 0.868384,
+      "high": 0.91938,
       "verdict": "lower"
     },
     {
@@ -13908,9 +13898,9 @@
       "metric": "restoreRecalc",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.0039,
-      "low": 0.985454,
-      "high": 1.01926,
+      "ratio": 1.00007,
+      "low": 0.988335,
+      "high": 1.01506,
       "verdict": "no clear difference"
     },
     {
@@ -13920,9 +13910,9 @@
       "metric": "restoreRecalc",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.00389,
-      "low": 0.98356,
-      "high": 1.01839,
+      "ratio": 0.991044,
+      "low": 0.976816,
+      "high": 1.00584,
       "verdict": "no clear difference"
     },
     {
@@ -13932,9 +13922,9 @@
       "metric": "restoreRecalc",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 1.00129,
-      "low": 0.983429,
-      "high": 1.01521,
+      "ratio": 0.989852,
+      "low": 0.978494,
+      "high": 1.00561,
       "verdict": "no clear difference"
     },
     {
@@ -13944,9 +13934,9 @@
       "metric": "restoreRecalc",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.658968,
-      "low": 0.647305,
-      "high": 0.665963,
+      "ratio": 0.655469,
+      "low": 0.64655,
+      "high": 0.664189,
       "verdict": "lower"
     },
     {
@@ -13956,9 +13946,9 @@
       "metric": "restoreLayout",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.990956,
-      "low": 0.971797,
-      "high": 1.01917,
+      "ratio": 0.98354,
+      "low": 0.961015,
+      "high": 1.0162,
       "verdict": "no clear difference"
     },
     {
@@ -13968,9 +13958,9 @@
       "metric": "restoreLayout",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.01127,
-      "low": 0.987151,
-      "high": 1.03205,
+      "ratio": 0.983027,
+      "low": 0.964864,
+      "high": 1.00598,
       "verdict": "no clear difference"
     },
     {
@@ -13980,9 +13970,9 @@
       "metric": "restoreLayout",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.9889,
-      "low": 0.966947,
-      "high": 1.01303,
+      "ratio": 0.981313,
+      "low": 0.956437,
+      "high": 1.00612,
       "verdict": "no clear difference"
     },
     {
@@ -13992,10 +13982,10 @@
       "metric": "restoreLayout",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.983568,
-      "low": 0.965678,
-      "high": 1.00143,
-      "verdict": "no clear difference"
+      "ratio": 0.968953,
+      "low": 0.945876,
+      "high": 0.99547,
+      "verdict": "lower"
     },
     {
       "tier": "C",
@@ -14004,9 +13994,9 @@
       "metric": "scrollP95",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.01357,
-      "low": 0.965079,
-      "high": 1.0474,
+      "ratio": 1.00321,
+      "low": 0.812861,
+      "high": 1.14281,
       "verdict": "no clear difference"
     },
     {
@@ -14016,9 +14006,9 @@
       "metric": "scrollP95",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.00674,
-      "low": 0.962274,
-      "high": 1.0614,
+      "ratio": 0.903412,
+      "low": 0.76668,
+      "high": 1.09349,
       "verdict": "no clear difference"
     },
     {
@@ -14028,9 +14018,9 @@
       "metric": "scrollP95",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 1.01636,
-      "low": 0.954679,
-      "high": 1.0837,
+      "ratio": 0.983782,
+      "low": 0.789568,
+      "high": 1.06603,
       "verdict": "no clear difference"
     },
     {
@@ -14040,9 +14030,9 @@
       "metric": "scrollP95",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 1.00108,
-      "low": 0.953572,
-      "high": 1.12708,
+      "ratio": 1.0615,
+      "low": 0.79993,
+      "high": 1.26765,
       "verdict": "no clear difference"
     },
     {
@@ -14052,9 +14042,9 @@
       "metric": "scrollRecalc",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.172352,
-      "low": 0.0987013,
-      "high": 1.31507,
+      "ratio": 0.181926,
+      "low": 0.119806,
+      "high": 1.53824,
       "verdict": "no clear difference"
     },
     {
@@ -14064,9 +14054,9 @@
       "metric": "scrollRecalc",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 1.04918,
-      "low": 0.188578,
-      "high": 6.53425,
+      "ratio": 0.894737,
+      "low": 0.44471,
+      "high": 5.44337,
       "verdict": "no clear difference"
     },
     {
@@ -14076,9 +14066,9 @@
       "metric": "scrollRecalc",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.984615,
-      "low": 0.196429,
-      "high": 6.27632,
+      "ratio": 0.3,
+      "low": 0.166667,
+      "high": 3.01744,
       "verdict": "no clear difference"
     },
     {
@@ -14088,9 +14078,9 @@
       "metric": "scrollRecalc",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.172043,
-      "low": 0.104252,
-      "high": 1.26207,
+      "ratio": 0.203187,
+      "low": 0.125437,
+      "high": 1.85473,
       "verdict": "no clear difference"
     },
     {
@@ -14100,9 +14090,9 @@
       "metric": "hoverRecalc",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 0.999342,
-      "low": 0.897774,
-      "high": 1.08696,
+      "ratio": 0.950536,
+      "low": 0.778845,
+      "high": 1.04321,
       "verdict": "no clear difference"
     },
     {
@@ -14112,10 +14102,10 @@
       "metric": "hoverRecalc",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.982701,
-      "low": 0.884572,
-      "high": 1.18903,
-      "verdict": "no clear difference"
+      "ratio": 0.935069,
+      "low": 0.770259,
+      "high": 0.993715,
+      "verdict": "lower"
     },
     {
       "tier": "C",
@@ -14124,10 +14114,10 @@
       "metric": "hoverRecalc",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.968592,
-      "low": 0.875083,
-      "high": 1.1336,
-      "verdict": "no clear difference"
+      "ratio": 0.87986,
+      "low": 0.811463,
+      "high": 0.982228,
+      "verdict": "lower"
     },
     {
       "tier": "C",
@@ -14136,10 +14126,10 @@
       "metric": "hoverRecalc",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.93744,
-      "low": 0.840697,
-      "high": 1.09037,
-      "verdict": "no clear difference"
+      "ratio": 0.806501,
+      "low": 0.750158,
+      "high": 0.952426,
+      "verdict": "lower"
     },
     {
       "tier": "C",
@@ -14148,9 +14138,9 @@
       "metric": "heap",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 0.999722,
-      "low": 0.999249,
-      "high": 1.0005,
+      "ratio": 0.999707,
+      "low": 0.999245,
+      "high": 1.00052,
       "verdict": "no clear difference"
     },
     {
@@ -14160,9 +14150,9 @@
       "metric": "heap",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.935394,
-      "low": 0.934934,
-      "high": 0.936083,
+      "ratio": 0.935355,
+      "low": 0.934926,
+      "high": 0.935996,
       "verdict": "lower"
     },
     {
@@ -14172,9 +14162,9 @@
       "metric": "heap",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.93527,
-      "low": 0.934901,
-      "high": 0.936101,
+      "ratio": 0.935039,
+      "low": 0.934615,
+      "high": 0.935688,
       "verdict": "lower"
     },
     {
@@ -14184,9 +14174,9 @@
       "metric": "heap",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 1.0257,
-      "low": 1.02519,
-      "high": 1.0266,
+      "ratio": 1.02567,
+      "low": 1.02516,
+      "high": 1.02655,
       "verdict": "higher"
     },
     {
@@ -14196,9 +14186,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.00954,
-      "low": 0.967485,
-      "high": 1.04774,
+      "ratio": 1.01095,
+      "low": 0.990379,
+      "high": 1.03021,
       "verdict": "no clear difference"
     },
     {
@@ -14208,9 +14198,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.237174,
-      "low": 0.231521,
-      "high": 0.244763,
+      "ratio": 0.235591,
+      "low": 0.234131,
+      "high": 0.240497,
       "verdict": "lower"
     },
     {
@@ -14220,9 +14210,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.698467,
-      "low": 0.683355,
-      "high": 0.720255,
+      "ratio": 0.712903,
+      "low": 0.702888,
+      "high": 0.729405,
       "verdict": "lower"
     },
     {
@@ -14232,9 +14222,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.864662,
-      "low": 0.845162,
-      "high": 0.896285,
+      "ratio": 0.872963,
+      "low": 0.863681,
+      "high": 0.890465,
       "verdict": "lower"
     },
     {
@@ -14244,10 +14234,10 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 1.00281,
-      "low": 0.990326,
-      "high": 1.02388,
-      "verdict": "no clear difference"
+      "ratio": 1.02182,
+      "low": 1.00044,
+      "high": 1.04048,
+      "verdict": "higher"
     },
     {
       "tier": "A",
@@ -14256,9 +14246,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.952959,
-      "low": 0.932125,
-      "high": 0.977301,
+      "ratio": 0.932146,
+      "low": 0.924907,
+      "high": 0.949578,
       "verdict": "lower"
     },
     {
@@ -14268,9 +14258,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.949254,
-      "low": 0.941297,
-      "high": 0.960062,
+      "ratio": 0.914952,
+      "low": 0.90917,
+      "high": 0.928469,
       "verdict": "lower"
     },
     {
@@ -14280,10 +14270,10 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 0.99706,
-      "low": 0.982548,
-      "high": 1.01172,
-      "verdict": "no clear difference"
+      "ratio": 0.967891,
+      "low": 0.960576,
+      "high": 0.982974,
+      "verdict": "lower"
     },
     {
       "tier": "A",
@@ -14292,9 +14282,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.00442,
-      "low": 0.975473,
-      "high": 1.03269,
+      "ratio": 1.00853,
+      "low": 0.985487,
+      "high": 1.01993,
       "verdict": "no clear difference"
     },
     {
@@ -14304,9 +14294,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.365144,
-      "low": 0.357944,
-      "high": 0.372459,
+      "ratio": 0.360549,
+      "low": 0.356517,
+      "high": 0.365394,
       "verdict": "lower"
     },
     {
@@ -14316,9 +14306,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.802491,
-      "low": 0.786871,
-      "high": 0.818846,
+      "ratio": 0.813461,
+      "low": 0.803062,
+      "high": 0.82888,
       "verdict": "lower"
     },
     {
@@ -14328,9 +14318,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.921273,
-      "low": 0.899566,
-      "high": 0.941377,
+      "ratio": 0.915424,
+      "low": 0.90315,
+      "high": 0.927818,
       "verdict": "lower"
     },
     {
@@ -14724,10 +14714,10 @@
       "metric": "build",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.0176,
-      "low": 0.992091,
-      "high": 1.03305,
-      "verdict": "no clear difference"
+      "ratio": 1.01454,
+      "low": 1.00358,
+      "high": 1.02885,
+      "verdict": "higher"
     },
     {
       "tier": "A",
@@ -14736,9 +14726,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.0525093,
-      "low": 0.0512194,
-      "high": 0.0535036,
+      "ratio": 0.0514911,
+      "low": 0.0509602,
+      "high": 0.0518646,
       "verdict": "lower"
     },
     {
@@ -14748,9 +14738,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.463457,
-      "low": 0.448785,
-      "high": 0.475099,
+      "ratio": 0.438809,
+      "low": 0.43253,
+      "high": 0.440752,
       "verdict": "lower"
     },
     {
@@ -14760,9 +14750,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 0.960811,
-      "low": 0.93406,
-      "high": 0.984714,
+      "ratio": 0.957333,
+      "low": 0.947806,
+      "high": 0.972317,
       "verdict": "lower"
     },
     {
@@ -14772,10 +14762,10 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 1.00403,
-      "low": 0.989626,
-      "high": 1.02796,
-      "verdict": "no clear difference"
+      "ratio": 1.0117,
+      "low": 1.00227,
+      "high": 1.02236,
+      "verdict": "higher"
     },
     {
       "tier": "A",
@@ -14784,9 +14774,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.812031,
-      "low": 0.799744,
-      "high": 0.832627,
+      "ratio": 0.822324,
+      "low": 0.816114,
+      "high": 0.831878,
       "verdict": "lower"
     },
     {
@@ -14796,9 +14786,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.940728,
-      "low": 0.927357,
-      "high": 0.962762,
+      "ratio": 0.909374,
+      "low": 0.897094,
+      "high": 0.920761,
       "verdict": "lower"
     },
     {
@@ -14808,9 +14798,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 1.06617,
-      "low": 1.0485,
-      "high": 1.0907,
+      "ratio": 1.05347,
+      "low": 1.03467,
+      "high": 1.08292,
       "verdict": "higher"
     },
     {
@@ -14820,9 +14810,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.00117,
-      "low": 0.985995,
-      "high": 1.02547,
+      "ratio": 1.00639,
+      "low": 0.996314,
+      "high": 1.01741,
       "verdict": "no clear difference"
     },
     {
@@ -14832,9 +14822,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.103004,
-      "low": 0.101481,
-      "high": 0.105112,
+      "ratio": 0.10192,
+      "low": 0.101434,
+      "high": 0.10279,
       "verdict": "lower"
     },
     {
@@ -14844,9 +14834,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.6227,
-      "low": 0.61005,
-      "high": 0.639932,
+      "ratio": 0.600108,
+      "low": 0.596873,
+      "high": 0.606754,
       "verdict": "lower"
     },
     {
@@ -14856,9 +14846,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 1.04237,
-      "low": 1.01944,
-      "high": 1.06751,
+      "ratio": 1.03165,
+      "low": 1.0182,
+      "high": 1.04207,
       "verdict": "higher"
     },
     {
@@ -15252,10 +15242,10 @@
       "metric": "build",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.02209,
-      "low": 0.998232,
-      "high": 1.05176,
-      "verdict": "no clear difference"
+      "ratio": 1.04459,
+      "low": 1.00699,
+      "high": 1.06367,
+      "verdict": "higher"
     },
     {
       "tier": "A",
@@ -15264,9 +15254,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.0202663,
-      "low": 0.0197485,
-      "high": 0.0207927,
+      "ratio": 0.0192409,
+      "low": 0.0187839,
+      "high": 0.0196099,
       "verdict": "lower"
     },
     {
@@ -15276,9 +15266,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.270824,
-      "low": 0.265922,
-      "high": 0.277036,
+      "ratio": 0.241263,
+      "low": 0.235971,
+      "high": 0.246441,
       "verdict": "lower"
     },
     {
@@ -15288,9 +15278,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 1.13859,
-      "low": 1.11466,
-      "high": 1.17126,
+      "ratio": 1.1582,
+      "low": 1.1317,
+      "high": 1.19312,
       "verdict": "higher"
     },
     {
@@ -15300,10 +15290,10 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "kirana-hashed",
-      "ratio": 1.0473,
-      "low": 1.00441,
-      "high": 1.08282,
-      "verdict": "higher"
+      "ratio": 1.03094,
+      "low": 0.990058,
+      "high": 1.094,
+      "verdict": "no clear difference"
     },
     {
       "tier": "A",
@@ -15312,9 +15302,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "stylex",
-      "ratio": 0.624848,
-      "low": 0.601744,
-      "high": 0.708407,
+      "ratio": 0.711888,
+      "low": 0.628871,
+      "high": 0.787011,
       "verdict": "lower"
     },
     {
@@ -15324,9 +15314,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "stylex-swc",
-      "ratio": 0.76906,
-      "low": 0.750062,
-      "high": 0.796439,
+      "ratio": 0.689339,
+      "low": 0.649066,
+      "high": 0.799007,
       "verdict": "lower"
     },
     {
@@ -15336,9 +15326,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "tailwind",
-      "ratio": 1.47695,
-      "low": 1.43545,
-      "high": 1.53734,
+      "ratio": 1.42043,
+      "low": 1.38956,
+      "high": 1.50193,
       "verdict": "higher"
     },
     {
@@ -15348,9 +15338,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "kirana-hashed",
-      "ratio": 1.00742,
-      "low": 0.988828,
-      "high": 1.0273,
+      "ratio": 1.02145,
+      "low": 0.988301,
+      "high": 1.04309,
       "verdict": "no clear difference"
     },
     {
@@ -15360,9 +15350,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "stylex",
-      "ratio": 0.0453183,
-      "low": 0.0442869,
-      "high": 0.0462151,
+      "ratio": 0.044045,
+      "low": 0.0429796,
+      "high": 0.0448239,
       "verdict": "lower"
     },
     {
@@ -15372,9 +15362,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "stylex-swc",
-      "ratio": 0.439748,
-      "low": 0.432886,
-      "high": 0.44623,
+      "ratio": 0.403998,
+      "low": 0.397207,
+      "high": 0.411405,
       "verdict": "lower"
     },
     {
@@ -15384,9 +15374,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "tailwind",
-      "ratio": 1.28304,
-      "low": 1.25692,
-      "high": 1.30974,
+      "ratio": 1.29731,
+      "low": 1.26765,
+      "high": 1.3289,
       "verdict": "higher"
     },
     {
@@ -15780,9 +15770,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "kirana-previous",
-      "ratio": 0.998478,
-      "low": 0.973361,
-      "high": 1.00916,
+      "ratio": 0.982903,
+      "low": 0.962765,
+      "high": 1.01101,
       "verdict": "no clear difference"
     },
     {
@@ -15792,9 +15782,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "kirana-previous",
-      "ratio": 0.996889,
-      "low": 0.982098,
-      "high": 1.00556,
+      "ratio": 1.01073,
+      "low": 0.958991,
+      "high": 1.03073,
       "verdict": "no clear difference"
     },
     {
@@ -15804,9 +15794,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "kirana-previous",
-      "ratio": 0.997516,
-      "low": 0.986707,
-      "high": 1.00723,
+      "ratio": 0.975841,
+      "low": 0.944251,
+      "high": 1.01836,
       "verdict": "no clear difference"
     },
     {
@@ -15816,9 +15806,9 @@
       "metric": "build",
       "unit": "ms",
       "against": "kirana-previous",
-      "ratio": 0.991683,
-      "low": 0.98233,
-      "high": 1.00479,
+      "ratio": 0.987058,
+      "low": 0.960125,
+      "high": 1.01331,
       "verdict": "no clear difference"
     },
     {
@@ -15828,9 +15818,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 0.995517,
-      "low": 0.986337,
-      "high": 1.01643,
+      "ratio": 0.998729,
+      "low": 0.987901,
+      "high": 1.00953,
       "verdict": "no clear difference"
     },
     {
@@ -15840,9 +15830,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 1.01887,
-      "low": 0.995262,
-      "high": 1.05148,
+      "ratio": 1.01569,
+      "low": 0.990246,
+      "high": 1.03515,
       "verdict": "no clear difference"
     },
     {
@@ -15852,9 +15842,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 1.01434,
-      "low": 0.986053,
-      "high": 1.0343,
+      "ratio": 1.02291,
+      "low": 0.982941,
+      "high": 1.03811,
       "verdict": "no clear difference"
     },
     {
@@ -15864,9 +15854,9 @@
       "metric": "buildMemory",
       "unit": "bytes",
       "against": "kirana-previous",
-      "ratio": 1.02169,
-      "low": 0.994556,
-      "high": 1.03432,
+      "ratio": 1.01703,
+      "low": 0.983025,
+      "high": 1.03606,
       "verdict": "no clear difference"
     },
     {
@@ -15876,9 +15866,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "kirana-previous",
-      "ratio": 0.98901,
-      "low": 0.973189,
-      "high": 1.01118,
+      "ratio": 0.985989,
+      "low": 0.969876,
+      "high": 1.00572,
       "verdict": "no clear difference"
     },
     {
@@ -15888,9 +15878,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "kirana-previous",
-      "ratio": 0.999551,
-      "low": 0.986204,
-      "high": 1.00364,
+      "ratio": 1.00602,
+      "low": 0.965552,
+      "high": 1.0239,
       "verdict": "no clear difference"
     },
     {
@@ -15900,9 +15890,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "kirana-previous",
-      "ratio": 0.991622,
-      "low": 0.983072,
-      "high": 1.00678,
+      "ratio": 0.982895,
+      "low": 0.955263,
+      "high": 1.01784,
       "verdict": "no clear difference"
     },
     {
@@ -15912,9 +15902,9 @@
       "metric": "buildCpu",
       "unit": "ms",
       "against": "kirana-previous",
-      "ratio": 0.992398,
-      "low": 0.98376,
-      "high": 1.00171,
+      "ratio": 0.991388,
+      "low": 0.9672,
+      "high": 1.01365,
       "verdict": "no clear difference"
     },
     {

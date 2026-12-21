@@ -124,7 +124,7 @@ Measured on the three applications of
 [the benchmarks](/docs/project/benchmarks), Kirana 0.4.9 with
 dense names against hashed names: the CSS in gzip, 20 % smaller; the
 CSS and JavaScript a page downloads, 3 % smaller; cold builds,
-level. On this site, the stylesheet is 12.7 % smaller in
+2 % slower. On this site, the stylesheet is 12.7 % smaller in
 gzip and 12.9 % in brotli.
 
 They have one cost besides the build time: a code goes to the most used
