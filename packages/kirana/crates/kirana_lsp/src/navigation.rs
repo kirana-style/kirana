@@ -7,12 +7,14 @@
 
 use std::path::{Path, PathBuf};
 
+use kirana_ir::{TokenRef, Value as IrValue};
 use kirana_project::{RelationInfo, SCRIPT_EXTENSIONS, TokenInfo, collect_sources};
+use kirana_shared::FxHashMap;
 use serde_json::{Value, json};
 
-use crate::hover::{Focus, covers, key_at, site_at, tokens_for};
+use crate::hover::{Focus, covers, import_of, key_at, member, site_at, tokens_for, tokens_read};
 use crate::summary::is_binding;
-use crate::text::{LineIndex, chain_at, is_word, members, path_to_uri};
+use crate::text::{LineIndex, chain_at, inert_ranges, is_word, members, path_to_uri};
 use crate::{Server, document_position, model};
 
 pub fn definition(server: &Server, params: &Value) -> Result<Value, String> {
@@ -83,12 +85,52 @@ fn applied(server: &Server, path: &Path, text: &str, offset: usize) -> Value {
 pub fn references(server: &Server, params: &Value) -> Result<Value, String> {
     let (path, text, offset) = document_position(server, params)?;
     let Some((chain, _, _)) = chain_at(&text, offset) else { return Ok(Value::Null) };
-    if let Some(token) = tokens_for(server, &path, &chain, &text).into_iter().next() {
-        let mut names = vec![chain.as_ref()];
-        if token.identity != chain {
-            names.push(&token.identity);
+    // The token as this document's import reads it, where the chain comes from one: with it, a file
+    // the session never compiled is told from one that names another token of this identity.
+    let (tokens, origin) = tokens_read(server, &path, &chain, &text);
+    if let Some(first) = tokens.first() {
+        // Of tokens that share an identity, the one this document's compile read; from a document no
+        // compile read, the one with the value its import reads.
+        let valued = |token: &&TokenInfo| {
+            origin
+                .as_deref()
+                .is_some_and(|origin| !token.variable && origin.variable.is_none() && token.value == origin.css)
+        };
+        let token = tokens
+            .iter()
+            .find(|token| server.reads(&path, &server.project.path_of(&token.file)))
+            .or_else(|| tokens.iter().find(valued))
+            .unwrap_or(first);
+        let mut out = Vec::new();
+        if params.pointer("/context/includeDeclaration") == Some(&Value::Bool(true)) {
+            out.extend(token_location(server, token));
         }
-        return Ok(Value::Array(token_uses(&project_files(server), &names)));
+        // The files whose compile read the token's, which reaches a package outside the root; every
+        // source under the root, since a use outside a style in a file with no style is read by no
+        // compile; and the open documents, one of which may not be on the disk yet. Nothing generated.
+        let declared = server.project.path_of(&token.file);
+        let mut files = server.reached(&declared, true);
+        collect_sources(&server.root, &mut files, SCRIPT_EXTENSIONS);
+        collect_sources(&server.root, &mut files, kirana_frontend::sfc::COMPONENT_EXTENSIONS);
+        files.extend(server.documents.keys().cloned());
+        files.push(path.clone());
+        files.sort();
+        files.dedup();
+        // Two packages may declare a token under one identity. A file whose compile read the other's
+        // file, and not this one's, names the other.
+        let others: Vec<PathBuf> =
+            tokens.iter().map(|other| server.project.path_of(&other.file)).filter(|other| other != &declared).collect();
+        let names_another = |file: &PathBuf| {
+            file != &declared
+                && !server.reads(file, &declared)
+                && others.iter().any(|other| file == other || server.reads(file, other))
+        };
+        for file in files.iter().filter(|file| !generated(file) && !names_another(file)) {
+            if let Some(source) = server.source(file) {
+                out.extend(token_uses(server, file, &source, token, origin.as_deref(), file == &declared));
+            }
+        }
+        return Ok(Value::Array(out));
     }
     let local = chain.split('.').next().unwrap_or(&chain);
     let Some(relation) = relation_named(server, &path, &text, local) else { return Ok(Value::Null) };
@@ -201,34 +243,58 @@ fn occurrences(server: &Server, files: &[String], members: &[&str], local: Optio
     search(&documents, &needles)
 }
 
-fn project_files(server: &Server) -> Vec<(PathBuf, String)> {
-    let mut files = Vec::new();
-    collect_sources(&server.root, &mut files, SCRIPT_EXTENSIONS);
-    collect_sources(&server.root, &mut files, kirana_frontend::sfc::COMPONENT_EXTENSIONS);
-    files.into_iter().filter_map(|path| server.source(&path).map(|text| (path, text))).collect()
+/// Whether a file is written by a tool rather than a person: a generated module (`*.gen.ts`, under
+/// `src/generated/`), a build (`dist/`) or an installed package.
+fn generated(path: &Path) -> bool {
+    let written = path.to_string_lossy().replace('\\', "/");
+    let name = written.rsplit('/').next().unwrap_or_default();
+    name.contains(".gen.")
+        || ["/src/generated/", "/dist/", "/node_modules/"].iter().any(|folder| written.contains(folder))
 }
 
-/// Uses of a token under any of its names (`palette.brand`, `color.brand`), each over its chain as
-/// written: `space.4`, `space[4]` and `space["4"]` are the same use.
-fn token_uses(files: &[(PathBuf, String)], names: &[&str]) -> Vec<Value> {
+/// The uses of `token` in one file, each over its chain as written: `space.4`, `space[4]` and
+/// `space["4"]` are the same use. A chain is a use when its name is bound by an import to a group
+/// whose member is the token, read as the compiler reads it, so a re-export or a rename (`import {
+/// space as spacing }`) counts and a local of the same name does not; in the token's own file, when
+/// it is written as the token's identity. Comments and strings are no use.
+fn token_uses(
+    server: &Server,
+    path: &Path,
+    text: &str,
+    token: &TokenInfo,
+    origin: Option<&TokenRef>,
+    declaring: bool,
+) -> Vec<Value> {
+    let bytes = text.as_bytes();
+    let script = path.extension().is_some_and(|extension| SCRIPT_EXTENSIONS.iter().any(|known| extension == *known));
+    let inert = if script { inert_ranges(text) } else { Vec::new() };
+    let index = LineIndex::new(text);
+    // What each name the file reads a chain from is bound to, looked up once.
+    let mut groups: FxHashMap<&str, Option<IrValue>> = FxHashMap::default();
     let mut out = Vec::new();
-    for (path, text) in files {
-        for name in names {
-            let wanted: Vec<&str> = name.split('.').collect();
-            let mut from = 0;
-            while let Some(found) = text[from..].find(wanted[0]) {
-                let start = from + found;
-                from = start + wanted[0].len();
-                if start > 0 && is_word(text.as_bytes()[start - 1]) {
-                    continue;
-                }
-                let members = members(text, start);
-                if members.len() >= wanted.len()
-                    && members.iter().zip(&wanted).all(|((member, _), want)| member == want)
-                {
-                    out.push(location(path, text, start, members[wanted.len() - 1].1));
-                }
-            }
+    for start in 0..bytes.len() {
+        if start > 0 && (is_word(bytes[start - 1]) || bytes[start - 1] == b'.') {
+            continue;
+        }
+        let members = members(text, start);
+        let before = inert.partition_point(|(from, _)| *from <= start);
+        if members.len() < 2 || (before > 0 && start < inert[before - 1].1) {
+            continue;
+        }
+        let group = groups.entry(members[0].0).or_insert_with(|| {
+            import_of(text, members[0].0).map(|(module, export)| server.project.import_value(path, module, export))
+        });
+        let names: Vec<&str> = members.iter().map(|(member, _)| *member).collect();
+        let found = (2..=members.len()).find(|&taken| match group {
+            Some(group) => matches!(
+                member(group, &names[1..taken]),
+                Some(IrValue::Token(found))
+                    if found.identity == token.identity && origin.is_none_or(|origin| **found == *origin)
+            ),
+            None => declaring && names[..taken].join(".") == token.identity,
+        });
+        if let Some(taken) = found {
+            out.push(json!({ "uri": path_to_uri(path), "range": index.range(start, members[taken - 1].1) }));
         }
     }
     out

@@ -126,13 +126,13 @@ fn summary_parts(resolved: &model::Resolved, limit: usize) -> (&'static str, Vec
             || entry.source.as_ref().is_some_and(|source| source.when.is_some())
     };
     chosen.sort_by_key(|entry| conditional(entry) as u8);
-    let sides = merged_sides(&chosen);
+    let sides = merged(&chosen);
     let mut parts: Vec<(String, &'static str)> = Vec::new();
     let mut length = 0;
     for (shown, entry) in chosen.iter().enumerate() {
         let merged = sides.iter().find(|(first, ..)| std::ptr::eq(*first, *entry));
         if merged.is_none()
-            && sides.iter().any(|(_, members, _)| members.iter().any(|member| std::ptr::eq(*member, *entry)))
+            && sides.iter().any(|(_, members, ..)| members.iter().any(|member| std::ptr::eq(*member, *entry)))
         {
             continue;
         }
@@ -144,7 +144,7 @@ fn summary_parts(resolved: &model::Resolved, limit: usize) -> (&'static str, Vec
             prefix.insert(0, when.clone());
         }
         let body = match merged {
-            Some((_, _, body)) => body.clone(),
+            Some((_, _, body, _)) => body.clone(),
             None => short(&entry.property, &entry.value, entry.tokens.first().map(|token| token.identity.as_str())),
         };
         let text = if prefix.is_empty() { body } else { format!("{}: {body}", prefix.join(":")) };
@@ -160,7 +160,7 @@ fn summary_parts(resolved: &model::Resolved, limit: usize) -> (&'static str, Vec
             break;
         }
         length += separator + text.chars().count();
-        let group = if merged.is_some() { model::Group::Box } else { entry.group };
+        let group = merged.map_or(entry.group, |(.., group)| *group);
         parts.push((text, group.name()));
     }
     // The mark is the element's own layout: never one a condition or an `sx` guard switches to.
@@ -196,29 +196,55 @@ pub(crate) fn resolve_hint(server: &Server, params: &Value) -> Result<Value, Str
     Ok(hint)
 }
 
-/// Padding and margin set on all four sides under the same conditions: shown as one shorthand
-/// (`m 0.5rem 1rem`). Each is `(first side shown, the other sides, the text)`.
-fn merged_sides<'e>(chosen: &[&'e model::Entry]) -> Vec<(&'e model::Entry, Vec<&'e model::Entry>, String)> {
+/// Declarations shown as one shorthand, each as `(first shown, the others, the text, its group)`:
+/// padding and margin set on all four sides under the same conditions (`m 0.5rem 1rem`), and the
+/// longhands a shorthand set, some to its defaults, as the shorthand reads without those
+/// (`background red`, not nine longhands).
+fn merged<'e>(chosen: &[&'e model::Entry]) -> Vec<(&'e model::Entry, Vec<&'e model::Entry>, String, model::Group)> {
+    let same = |a: &model::Entry, b: &model::Entry| {
+        a.conditions == b.conditions
+            && a.target == b.target
+            && a.source.as_ref().map(|source| &source.when) == b.source.as_ref().map(|source| &source.when)
+    };
     let mut out = Vec::new();
     for (property, short) in [("padding", "p"), ("margin", "m")] {
         for first in chosen.iter().filter(|entry| entry.property == format!("{property}-top")) {
-            let same = |entry: &&&model::Entry| {
-                entry.conditions == first.conditions
-                    && entry.target == first.target
-                    && entry.source.as_ref().map(|source| &source.when)
-                        == first.source.as_ref().map(|source| &source.when)
-            };
             let sides: Vec<Option<&model::Entry>> = ["top", "right", "bottom", "left"]
                 .iter()
                 .map(|side| {
-                    chosen.iter().filter(same).find(|entry| entry.property == format!("{property}-{side}")).copied()
+                    chosen
+                        .iter()
+                        .filter(|entry| same(entry, first))
+                        .find(|entry| entry.property == format!("{property}-{side}"))
+                        .copied()
                 })
                 .collect();
             if sides.iter().all(Option::is_some) {
                 let sides: Vec<&model::Entry> = sides.into_iter().flatten().collect();
                 let values = [0, 1, 2, 3].map(|index| Some(sides[index].value.clone()));
-                out.push((sides[0], sides[1..].to_vec(), format!("{short} {}", crate::diagram::label(&values))));
+                out.push((
+                    sides[0],
+                    sides[1..].to_vec(),
+                    format!("{short} {}", crate::diagram::label(&values)),
+                    model::Group::Box,
+                ));
             }
+        }
+    }
+    let mut groups: Vec<Vec<&model::Entry>> = Vec::new();
+    for entry in chosen.iter().copied() {
+        match groups.iter_mut().find(|group| same(group[0], entry)) {
+            Some(group) => group.push(entry),
+            None => groups.push(vec![entry]),
+        }
+    }
+    for group in &groups {
+        let pairs: Vec<(&str, &str)> =
+            group.iter().map(|entry| (entry.property.as_str(), entry.value.as_str())).collect();
+        for folded in crate::shorthand::fold(&pairs) {
+            let members: Vec<&model::Entry> = folded.members.iter().map(|member| group[*member]).collect();
+            let text = short(&folded.property, &folded.value, None);
+            out.push((members[0], members[1..].to_vec(), text, model::Group::of(&folded.property)));
         }
     }
     out

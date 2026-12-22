@@ -8,7 +8,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use kirana_diagnostics::{Code, Diagnostic};
+use kirana_diagnostics::{Code, Diagnostic, Severity};
 use kirana_migrate::environment::ProjectEnvironment;
 use kirana_migrate::tailwind::{NO_GRAMMAR, Options, ProjectMap};
 use kirana_project::SCRIPT_EXTENSIONS;
@@ -78,7 +78,7 @@ pub(crate) fn code_actions(server: &Server, params: &Value) -> Result<Value, Str
         }));
     }
     let edits = [extract(server, &path, &text, offset), inline(server, &path, &text, offset)];
-    for (title, kind, changes) in edits.into_iter().flatten().chain(vary(server, &path, &text, offset)) {
+    for (title, kind, changes) in edits.into_iter().flatten().chain(vary(server, &path, &text, offset, own)) {
         out.push(json!({ "title": title, "kind": kind, "edit": { "changes": { uri.as_str(): changes } } }));
     }
     Ok(Value::Array(out))
@@ -587,8 +587,10 @@ fn inline(server: &Server, path: &Path, text: &str, offset: usize) -> Option<Edi
 }
 
 /// "Vary at md" and "vary on :hover": a plain property value in a `css()` becomes a conditional
-/// value with the same value under the condition, ready to change.
-fn vary(server: &Server, path: &Path, text: &str, offset: usize) -> Vec<Edit> {
+/// value with the same value under the condition, ready to change. Not offered on a declaration
+/// with an error, which the rewrite would carry into both values. `own` is the document's own
+/// diagnostics, for its current text.
+fn vary(server: &Server, path: &Path, text: &str, offset: usize, own: &[Diagnostic]) -> Vec<Edit> {
     let Some((call, _)) = site_at(server, path, text, offset) else { return Vec::new() };
     if !text[call.0..call.1].starts_with("css(") {
         return Vec::new();
@@ -617,22 +619,46 @@ fn vary(server: &Server, path: &Path, text: &str, offset: usize) -> Vec<Edit> {
     // The site parsed, so the value after the key is never empty.
     let value = text[value_start..value_end].trim_end();
     let value_end = value_start + value.len();
+    let failed = own.iter().any(|diagnostic| {
+        diagnostic.severity == Severity::Error
+            && (diagnostic.span.start as usize) <= value_end
+            && offset <= diagnostic.span.end as usize
+    });
+    if failed {
+        return Vec::new();
+    }
     let index = LineIndex::new(text);
-    [("at md", BREAKPOINT), ("on :hover", ":hover")]
+    let breakpoint = imported_breakpoint(server, path, text).unwrap_or_else(|| format!("\"{BREAKPOINT}\""));
+    [("at md", breakpoint), ("on :hover", "\":hover\"".to_owned())]
         .into_iter()
-        .map(|(label, condition)| {
+        .map(|(label, key)| {
             (
                 format!("Kirana: vary {property} {label}"),
                 "refactor.rewrite",
-                vec![replace(
-                    &index,
-                    value_start,
-                    value_end,
-                    &format!("{{ base: {value}, \"{condition}\": {value} }}"),
-                )],
+                vec![replace(&index, value_start, value_end, &format!("{{ base: {value}, {key}: {value} }}"))],
             )
         })
         .collect()
+}
+
+/// The breakpoint as a computed key the document can write with what it imports: `[md]` for a name
+/// bound to it, `[breakpoint.md]` for a group holding it under `md` (`@kirana-style/preset-scales`).
+/// Read as the compiler reads the import, so a renamed or re-exported name counts.
+fn imported_breakpoint(server: &Server, path: &Path, text: &str) -> Option<String> {
+    let wanted = kirana_ir::parse_condition_key(BREAKPOINT).expect("the breakpoint is a condition");
+    let is_breakpoint = |value: &kirana_ir::Value| match value {
+        kirana_ir::Value::Conditions(conditions) => **conditions == wanted,
+        kirana_ir::Value::Str(key) => kirana_ir::parse_condition_key(key).is_ok_and(|key| key == wanted),
+        _ => false,
+    };
+    crate::hover::imports(text).into_iter().find_map(|(local, module, export)| {
+        let value = server.project.import_value(path, module, export);
+        if is_breakpoint(&value) {
+            Some(format!("[{local}]"))
+        } else {
+            value.get("md").filter(|md| is_breakpoint(md)).map(|_| format!("[{local}.md]"))
+        }
+    })
 }
 
 #[cfg(test)]

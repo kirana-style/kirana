@@ -222,7 +222,9 @@ the way you read a style:
   the middle, the corners rounded by the border radius.
 - **Resolved**: every property that applies, in source order within layout, box,
   size, colour, type, border, effects and motion, with `rem` in pixels, the token
-  a value reads, and a swatch for each colour, split light and dark for a pair.
+  a value reads, and a swatch for each colour, split light and dark for a pair. A
+  shorthand that sets longhands it does not write reads as the shorthand:
+  `background: red` is one row, not the nine longhands it compiles to.
 - **When**: the values that depend on a breakpoint (`md`), a state (`:hover`), a
   pseudo-element, or a guard in the `sx`, shown as `if on`.
 - **Compiled CSS**: the rules the stylesheet carries, with their size.
@@ -234,12 +236,14 @@ lists them all.
 Hover a **property** or its value instead and you get its rules, cut at 32 as in
 the card, and its entries in precedence order, with the ladder step that put each
 one where it is: the answer [`kirana-style trace`](/docs/tooling/cli) gives on the
-command line. Below them are its `rem` values in pixels, the tokens it reads with
-their values in both colour modes, and a link to the property's page on MDN. A key
-no rule is written for, such as a recipe's `variants`, a variant's name or one of
-its options, shows the card. Hover a **token** for its value in both colour modes,
-in pixels for a length and as a swatch for a colour, with a link to its entry in
-`defineTokens` and whether a theme can reassign it.
+command line. The longhands a shorthand sets without writing them are named on
+one line under the rules, not given a rule each. Below them are its `rem` values
+in pixels, the tokens it reads with their values in both colour modes, and a link
+to the property's page on MDN. A key no rule is written for, such as a recipe's
+`variants`, a variant's name or one of its options, shows the card. Hover a
+**token** for its value in both colour modes, in pixels for a length and as a
+swatch for a colour, with a link to its entry in `defineTokens` and whether a
+theme can reassign it.
 
 A token is the same written with brackets (`space[4]`, `color["ink"]`) or under
 another name, whether the import renames it or a module on the way re-exports it
@@ -258,7 +262,8 @@ vocabulary of a class list: `▦ grid · gap 1rem · p 1rem · m 0.5rem 1rem · 
 Hover the hint for the card.
 
 - The mark is the layout: `▦` for grid, `⇶` for flex.
-- Margin and padding read as their shorthand.
+- Margin and padding read as their shorthand, and so does a shorthand that sets
+  longhands it does not write: `background red`, not nine longhands.
 - A value under a guard leads with it: `on: p 2rem`.
 - A `{...props(a, b)}` spread is summarised too, from the handles it names.
 
@@ -314,7 +319,9 @@ Where TypeScript cannot help:
 
 - **Condition keys** inside a property's value (pseudo-classes, attributes,
   `@media`, `@container`, `@supports` and `base`), listed weakest to strongest, the
-  order the [precedence ladder](/docs/styling/precedence) applies them.
+  order the [precedence ladder](/docs/styling/precedence) applies them. That is the
+  one place a condition compiles: at the top of a style, in a pseudo-element's
+  object or in a recipe's parts, a string key is offered only as a pseudo-element.
 - **`select.`** offers `descendant` and `child`.
 - **Keyword values** for the property you are writing (`alignItems: "cen` →
   `center`), from the CSS specification's own grammar.
@@ -351,7 +358,9 @@ Code actions also offer:
   handle above the component.
 - **Inline** a handle used once.
 - **Vary at md** and **Vary on :hover** on a plain value: it becomes
-  `{ base: …, "@media (width >= 48rem)": … }`, ready to change.
+  `{ base: …, "@media (width >= 48rem)": … }`, ready to change. Where the file
+  already imports the breakpoint, it writes that name instead, `[md]` or
+  `[breakpoint.md]`. A declaration with an error is not offered either.
 - **Convert Tailwind classes to `css()`** on a `className` string, with the engine
   of [`kirana-style migrate tailwind`](/docs/migration/from-tailwind). Put the
   cursor in the classes and open the quick fix menu (Ctrl+. or ⌘.). It converts one
@@ -373,6 +382,14 @@ handles the element merges, the links the card's header holds; on one handle's
 name, to that handle; on a key, to where its value comes from. Find references
 lists a token's or relation's uses, and workspace symbols search every token and
 relation in the project.
+
+A token's references are the places that name it, read as the compiler reads
+them: through an import that binds its group under any name, or through a module
+that re-exports it. A string, a comment, a local of the same name and a generated
+file (`*.gen.ts`, `src/generated/`, `dist/`, `node_modules`) are not references.
+Every source file of the project is searched, with the files open in the editor
+and the packages whose compile read the token's file; the declaration is listed
+with them when the editor asks for it.
 
 ### Vue, Svelte and Astro
 
@@ -412,6 +429,23 @@ protected readonly styles = styles
 ```
 
 An HTML file that no component names as its template is left alone.
+
+### Status bar and commands (VS Code)
+
+The status bar shows Kirana while the server runs and, after you save a file, the
+size of the stylesheet the project compiles to: its rule count and kilobytes.
+Clicking it restarts the server. A warning sign there means no server was found,
+an error sign that it stopped ([troubleshooting](#troubleshooting)).
+
+The command palette lists the extension's commands under **Kirana**:
+
+- **Show Compiled CSS**
+- **Explain Precedence of the Property Under the Cursor**
+- **Convert Tailwind Classes to css()**
+- **Restart Language Server**
+- **Open Style Inspector**
+- **Toggle Style Fold**
+- **Fold Styles**
 
 ## Settings
 
@@ -495,10 +529,9 @@ budgets are 50 ms, 200 ms and 300 MB.
   `kirana.config.*`'s directory, and a multi-root workspace compiles every folder
   under the first one's configuration; editing `kirana.config.*` needs a new server
   (see [above](#files-changed-outside-the-editor)).
-- **Uses are found by name.** Declarations, anchors and reads come from the
-  compiler; uses in other files are matched by their written names, with dots or
-  brackets (`space.4`, `space[4]`), so a token imported under another alias is
-  found under that alias.
+- **A relation's references are found in what the server compiled.** Its anchors
+  and reads are matched by their written names in the files the compiler records
+  for it. A token's references are searched in every source file.
 
 ## Troubleshooting
 

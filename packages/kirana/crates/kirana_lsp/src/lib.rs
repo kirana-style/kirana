@@ -18,6 +18,7 @@ mod inspect;
 mod model;
 mod navigation;
 mod outline;
+mod shorthand;
 mod summary;
 pub mod text;
 

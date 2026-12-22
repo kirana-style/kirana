@@ -572,10 +572,11 @@ fn completion_offers_conditions_values_targets_and_utilities() {
     };
     let values = f.ok("textDocument/completion", at("\"gr\"", 3));
     assert!(labels(&values).contains(&"grid".to_owned()) && labels(&values).contains(&"inherit".to_owned()));
+    // A condition compiles only inside a property's value: at the top of a style, a string key is a
+    // pseudo-element.
     let top = labels(&f.ok("textDocument/completion", at("\":ho\"", 4)));
-    assert!(
-        top.contains(&":hover".to_owned()) && top.contains(&"::before".to_owned()) && !top.contains(&"base".to_owned())
-    );
+    assert!(top.contains(&"::before".to_owned()), "{top:?}");
+    assert!(top.iter().all(|label| label.starts_with("::")), "{top:?}");
     let nested = labels(&f.ok("textDocument/completion", at("{ \"\": 1", 3)));
     assert!(
         nested.contains(&"base".to_owned())
@@ -1975,4 +1976,185 @@ fn a_nearest_read_is_hovered_and_followed_as_a_relation_read() {
     assert!(property.contains("tone.nearest(:focus)"), "{property}");
     let anchors = f.ok("textDocument/definition", at("tone.nearest", 6));
     assert_eq!(anchors.as_array().unwrap().len(), 1, "{anchors}");
+}
+
+/// The labels of a completion answer.
+fn completion_labels(value: &Value) -> Vec<String> {
+    let items = value.get("items").unwrap_or(value);
+    items.as_array().unwrap().iter().map(|item| item["label"].as_str().unwrap().to_owned()).collect()
+}
+
+/// A condition compiles only inside a property's value (`unknown-condition` anywhere else): there
+/// completion offers `base` and the condition keys, and wherever a string key holds a style (the
+/// style itself, a pseudo-element's, a recipe's base and options) the pseudo-elements alone.
+#[test]
+fn completion_offers_a_condition_only_where_it_compiles() {
+    let mut f = fixture(json!({}));
+    let text = "import { css, recipe } from \"@kirana-style/core\"\nexport const a = css({ \"\": 1, color: { \"\": 1, \":hover\": { \"\": 1 } }, \"::after\": { \"\": 1 } })\nexport const b = recipe({ base: { \"\": 1 }, variants: { size: { sm: { \"\": 1 } } } })\n";
+    let uri = open_file(&mut f, "keys.tsx", text);
+    let mut labels = |nth: usize| {
+        let offset = text.match_indices("\"\"").nth(nth).unwrap().0 + 1;
+        let position = LineIndex::new(text).position(offset);
+        completion_labels(
+            &f.ok("textDocument/completion", json!({ "textDocument": { "uri": uri }, "position": position })),
+        )
+    };
+    for (nth, place) in [(0, "the style"), (3, "a pseudo-element"), (4, "a recipe's base"), (5, "a variant's option")] {
+        let keys = labels(nth);
+        assert!(keys.contains(&"::before".to_owned()), "{place}: {keys:?}");
+        assert!(keys.iter().all(|label| label.starts_with("::")), "{place}: {keys:?}");
+    }
+    for (nth, place) in [(1, "a property's value"), (2, "a condition's value")] {
+        let keys = labels(nth);
+        for wanted in ["base", ":hover", "@media", "[data-…]"] {
+            assert!(keys.contains(&wanted.to_owned()), "{place}: {keys:?}");
+        }
+        assert!(!keys.iter().any(|label| label.starts_with("::")), "{place}: {keys:?}");
+    }
+}
+
+/// A shorthand compiles to every longhand it sets, those its value does not write at the
+/// shorthand's defaults (`background: red` sets `background-image: none` and seven more): a
+/// summary reads as the shorthand without them, and a hover names them on one line, not a rule
+/// each. A shorthand that writes every longhand, or that Lightning CSS cannot write back as one
+/// declaration, keeps its longhands.
+#[test]
+fn a_shorthand_reads_without_the_longhands_it_leaves_at_its_defaults() {
+    let mut f = fixture(json!({}));
+    let text = "import { css } from \"@kirana-style/core\"\nexport const a = css({ background: { base: \"red\", \":hover\": \"blue\" }, textDecoration: \"underline\" })\nexport const b = css({ border: \"1px solid red\" })\nexport const A = () => <div sx={a} />\n";
+    let uri = open_file(&mut f, "short.tsx", text);
+    let at = |needle: &str, delta: usize| position_in(&uri, text, needle, delta);
+    let hover = hover_text(&f.ok("textDocument/hover", at("background:", 2)));
+    assert!(hover.contains("{ background-color: red }") && hover.contains("{ background-color: #00f }"), "{hover}");
+    assert!(!hover.contains("{ background-image: none }"), "{hover}");
+    assert!(
+        hover.contains(
+            "`background: red` leaves 8 longhands at the shorthand's defaults: `background-image: none`, `background-position-x: 0%`"
+        ),
+        "{hover}"
+    );
+    let border = hover_text(&f.ok("textDocument/hover", at("border:", 2)));
+    assert!(border.contains("{ border-left-color: red }") && !border.contains("defaults"), "{border}");
+    let card = hover_text(&f.ok("textDocument/hover", at("sx={a}", 5)));
+    assert!(card.contains("| background | `red` |") && !card.contains("| background-image |"), "{card}");
+    assert!(card.contains("| `:hover` | background | `#00f` |"), "{card}");
+    assert!(card.contains("| text-decoration-line | `underline` |"), "{card}");
+    let everything = json!({ "start": { "line": 0, "character": 0 }, "end": { "line": 9, "character": 0 } });
+    let hints = f.ok("textDocument/inlayHint", json!({ "textDocument": { "uri": uri }, "range": everything }));
+    let label = label_text(&hints[0]);
+    assert!(label.starts_with("background red · ") && !label.contains("background-image"), "{label}");
+}
+
+/// "Vary at md" writes the breakpoint as the file can already name it: a name its imports bind to
+/// the condition, under any name or through a re-export, or a group holding it under `md`; else the
+/// media query in full. A declaration with an error is not offered it.
+#[test]
+fn vary_writes_an_imported_breakpoint_and_not_on_a_declaration_that_fails() {
+    let mut f = fixture(json!({}));
+    std::fs::write(
+        f.root.join("bp.ts"),
+        "import { media } from \"@kirana-style/core\"\nexport const md = media(\"(width >= 48rem)\")\nexport const breakpoint = { md: media(\"(width >= 48rem)\") }\nexport const wide = \"@media (width >= 48rem)\"\nexport const label = \"wide\"\n",
+    )
+    .unwrap();
+    std::fs::write(f.root.join("kit.ts"), "export { md as medium } from \"./bp\"\n").unwrap();
+    for (imports, key) in [
+        ("import { label } from \"./bp\"", "\"@media (width >= 48rem)\""),
+        ("import { label, breakpoint } from \"./bp\"", "[breakpoint.md]"),
+        ("import { medium } from \"./kit\"", "[medium]"),
+        ("import { wide } from \"./bp\"", "[wide]"),
+    ] {
+        let text = format!(
+            "import {{ css }} from \"@kirana-style/core\"\n{imports}\nexport const a = css({{ gap: \"1rem\", width: 5 }})\n"
+        );
+        let uri = open_file(&mut f, "vary.tsx", &text);
+        let mut actions = |needle: &str| -> Vec<Value> {
+            let position = position_in(&uri, &text, needle, 1)["position"].clone();
+            let params = json!({
+                "textDocument": { "uri": uri },
+                "range": { "start": position, "end": position },
+                "context": { "diagnostics": [] },
+            });
+            f.ok("textDocument/codeAction", params).as_array().unwrap().clone()
+        };
+        let gap = actions("gap:");
+        let vary = gap.iter().find(|action| action["title"] == "Kirana: vary gap at md").unwrap();
+        assert_eq!(vary["edit"]["changes"][&uri][0]["newText"], format!("{{ base: \"1rem\", {key}: \"1rem\" }}"));
+        let width = actions("width:");
+        assert!(!width.iter().any(|action| action["title"].as_str().unwrap().starts_with("Kirana: vary")), "{width:?}");
+    }
+}
+
+/// The references a token has are the chains that name it, read as the compiler reads them:
+/// through an import that binds its group under any name or through a re-export, and in its own
+/// file as its identity; never a comment, a string, a local of the same name, or a generated file.
+/// They are searched in the files whose compile read the token's and the open ones, and the
+/// declaration comes with them when asked for.
+#[test]
+fn references_are_the_chains_that_name_the_token() {
+    let mut f = fixture(json!({}));
+    std::fs::write(f.root.join("kit.ts"), "export { space as gap } from \"./tokens\"\n").unwrap();
+    let user = "import { css } from \"@kirana-style/core\"\nimport { gap } from \"./kit\"\n// gap[4] in a comment\nexport const a = css({ padding: gap[4], margin: \"gap[4]\" })\nconst space = { 4: 1 }\nexport const n = [space[4], `${gap[4]} gap[4]`]\n";
+    let uri = open_file(&mut f, "user.tsx", user);
+    std::fs::create_dir_all(f.root.join("src/generated")).unwrap();
+    let generated = "import { css } from \"@kirana-style/core\"\nimport { space } from \"../../tokens\"\nexport const g = css({ gap: space[4] })\n";
+    open_file(&mut f, "src/generated/uses.gen.ts", generated);
+    // A use outside a style is read by no compile: found in an open document, and in a file on the
+    // disk that has no style and was never opened.
+    let plain = "import { gap } from \"./kit\"\nexport const p = gap[4]\n";
+    open_file(&mut f, "plain.ts", plain);
+    let late = "import { gap } from \"./kit\"\nexport const l = gap[4]\n";
+    std::fs::write(f.root.join("late.ts"), late).unwrap();
+    // Another package's token of the same identity, and the file that reads it, are another token's.
+    std::fs::create_dir_all(f.root.join("other")).unwrap();
+    let scale = "import { defineTokens } from \"@kirana-style/core\"\nexport const space = defineTokens(\"space\", { 4: \"2rem\" })\n";
+    open_file(&mut f, "other/scale.ts", scale);
+    let wide = "import { css } from \"@kirana-style/core\"\nimport { space } from \"./scale\"\nexport const w = css({ gap: space[4] })\n";
+    let wide_uri = open_file(&mut f, "other/wide.tsx", wide);
+    let found = |f: &mut Fixture, uri: &str, text: &str, needle: &str, context: Value| -> Vec<(String, u32, u32)> {
+        let mut params = position_in(uri, text, needle, 1);
+        params["context"] = context;
+        let found = f.ok("textDocument/references", params);
+        let mut places: Vec<(String, u32, u32)> = found
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|place| {
+                let file = place["uri"].as_str().unwrap().rsplit('/').next().unwrap().to_owned();
+                let start = &place["range"]["start"];
+                (file, start["line"].as_u64().unwrap() as u32, start["character"].as_u64().unwrap() as u32)
+            })
+            .collect();
+        places.sort();
+        places
+    };
+    let place = |file: &str, text: &str, needle: &str| {
+        let position = LineIndex::new(text).position(text.find(needle).unwrap());
+        (file.to_owned(), position.line, position.character)
+    };
+    let uses = vec![
+        place("card.tsx", CARD, "space[4]"),
+        place("late.ts", late, "gap[4]"),
+        place("plain.ts", plain, "gap[4]"),
+        place("user.tsx", user, "gap[4], margin"),
+        place("user.tsx", user, "gap[4]} gap"),
+    ];
+    assert_eq!(found(&mut f, &uri, user, "gap[4], margin", json!({ "includeDeclaration": false })), uses);
+    let mut with = uses.clone();
+    with.push(place("tokens.ts", TOKENS, "4: \"1rem\""));
+    with.sort();
+    assert_eq!(found(&mut f, &uri, user, "gap[4], margin", json!({ "includeDeclaration": true })), with);
+    assert_eq!(found(&mut f, &wide_uri, wide, "space[4]", json!({})), [place("wide.tsx", wide, "space[4]")]);
+    // From a file the session has not compiled, the same places; and without a file that is gone
+    // from the disk.
+    let late_uri = path_to_uri(&f.root.join("late.ts")).as_str().to_owned();
+    assert_eq!(found(&mut f, &late_uri, late, "gap[4]", json!({})), uses);
+    std::fs::remove_file(f.card()).unwrap();
+    assert_eq!(found(&mut f, &uri, user, "gap[4], margin", json!({})), uses[1..]);
+    // A token's own file reads it under its identity.
+    let sizes = "import { defineTokens } from \"@kirana-style/core\"\nexport const size = defineTokens(\"size\", { 4: \"1rem\" })\nexport const twice = `calc(${size[4]} * 2)`\n";
+    open_file(&mut f, "sizes.ts", sizes);
+    let reader = "import { css } from \"@kirana-style/core\"\nimport { size } from \"./sizes\"\nexport const r = css({ width: size[4] })\n";
+    let reader_uri = open_file(&mut f, "reader.tsx", reader);
+    let sized = found(&mut f, &reader_uri, reader, "size[4]", json!({}));
+    assert_eq!(sized, [place("reader.tsx", reader, "size[4]"), place("sizes.ts", sizes, "size[4]")]);
 }

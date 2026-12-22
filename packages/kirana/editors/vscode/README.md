@@ -86,8 +86,8 @@ value** and **Convert Tailwind classes to `css()`**.
 
 - **Code lens** above `css()` and `recipe()`: declaration, condition and bridged-value counts, and
   **used by N elements**.
-- **Completion** for condition keys (in precedence order), `select.*` targets, keyword values and
-  utility strings.
+- **Completion** for condition keys inside a property's value (in precedence order), pseudo-elements,
+  `select.*` targets, keyword values and utility strings.
 - **Navigation**: outline, highlights, go to definition and find references for tokens, recipes,
   relations and keyframes; go to definition from an element's `sx`, or a name in a server
   template, to the handles it merges.

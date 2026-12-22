@@ -4,8 +4,9 @@
 //! value in both modes, in pixels and as a swatch, and where it is defined.
 
 use std::path::Path;
+use std::sync::Arc;
 
-use kirana_ir::Value as IrValue;
+use kirana_ir::{TokenRef, Value as IrValue};
 use kirana_project::{Site, SiteAtom, TokenInfo};
 use kirana_shared::FxHashMap;
 use serde_json::{Value, json};
@@ -44,7 +45,40 @@ pub fn hover(server: &Server, params: &Value) -> Result<Value, String> {
     let mut out = String::new();
     let kind = site_kind(site_text);
     out.push_str(&format!("**Kirana** · {kind} · {}\n\n", count(shown.len(), "declaration")));
-    crate::card::rules(&mut out, server, &path, span, &shown);
+    // A shorthand's longhands it sets to its defaults are named on one line, not a rule each.
+    let mut defaults: Vec<String> = Vec::new();
+    let mut quiet: Vec<&SiteAtom> = Vec::new();
+    let mut groups: Vec<Vec<&SiteAtom>> = Vec::new();
+    for atom in &shown {
+        match groups.iter_mut().find(|group| group[0].conditions == atom.conditions && group[0].target == atom.target) {
+            Some(group) => group.push(atom),
+            None => groups.push(vec![atom]),
+        }
+    }
+    for group in &groups {
+        let pairs: Vec<(&str, &str)> = group.iter().map(|atom| (atom.property.as_str(), atom.value.as_str())).collect();
+        for folded in crate::shorthand::fold(&pairs) {
+            let left: Vec<String> = folded
+                .unwritten
+                .iter()
+                .map(|member| format!("`{}: {}`", group[*member].property, group[*member].value))
+                .collect();
+            defaults.push(format!(
+                "`{}: {}` leaves {} at the shorthand's defaults: {}.",
+                folded.property,
+                folded.value,
+                count(left.len(), "longhand"),
+                listed(&left)
+            ));
+            quiet.extend(folded.unwritten.iter().map(|member| group[*member]));
+        }
+    }
+    let written: Vec<&SiteAtom> =
+        shown.iter().copied().filter(|atom| !quiet.iter().any(|left| std::ptr::eq(*left, *atom))).collect();
+    crate::card::rules(&mut out, server, &path, span, &written);
+    for line in &defaults {
+        out.push_str(&format!("\n{line}\n"));
+    }
     let line = index.position(offset).line as usize + 1;
     if let Focus::Property(property) = &focus {
         let trace = server.trace(&path, &text, line, property);
@@ -231,21 +265,32 @@ pub(crate) fn pretty_rule(atom: &SiteAtom) -> String {
 /// is no token group (`breakpoint.md`) names none, whatever its members. A name no import binds is
 /// read as written, and a local object (`styles.card`) is no token group either.
 pub(crate) fn tokens_for(server: &Server, path: &Path, chain: &str, text: &str) -> Vec<TokenInfo> {
-    let Some((root, members)) = chain.split_once('.') else { return Vec::new() };
+    tokens_read(server, path, chain, text).0
+}
+
+/// [`tokens_for`], with the token as the document's import reads it where the chain comes from
+/// one: two tokens of one identity are told apart by it.
+pub(crate) fn tokens_read(
+    server: &Server,
+    path: &Path,
+    chain: &str,
+    text: &str,
+) -> (Vec<TokenInfo>, Option<Arc<TokenRef>>) {
+    let Some((root, members)) = chain.split_once('.') else { return (Vec::new(), None) };
     let tokens = server.tokens();
     let named = |identity: &str| -> Vec<TokenInfo> { tokens.named(identity).cloned().collect() };
-    let Some((module, export)) = import_of(text, root) else { return named(chain) };
+    let Some((module, export)) = import_of(text, root) else { return (named(chain), None) };
     let group = server.project.import_value(path, module, export);
     let segments: Vec<&str> = members.split('.').collect();
     match member(&group, &segments) {
-        Some(IrValue::Token(token)) => named(&token.identity),
-        _ => Vec::new(),
+        Some(IrValue::Token(token)) => (named(&token.identity), Some(token.clone())),
+        _ => (Vec::new(), None),
     }
 }
 
 /// The value at a path of members. A key may hold a dot itself (`space[1.5]` is the chain
 /// `space.1.5`), so each step takes the longest run of segments that is a key.
-fn member<'v>(value: &'v IrValue, segments: &[&str]) -> Option<&'v IrValue> {
+pub(crate) fn member<'v>(value: &'v IrValue, segments: &[&str]) -> Option<&'v IrValue> {
     if segments.is_empty() {
         return Some(value);
     }
@@ -277,7 +322,14 @@ impl Tokens {
 /// The module and the export an `import` statement in `text` binds to `name`: `color` for `palette`
 /// in `import { color as palette }`, `name` itself in `import { name }`, `*` in `import * as name`;
 /// `None` when no import binds it.
-fn import_of<'t>(text: &'t str, name: &str) -> Option<(&'t str, &'t str)> {
+pub(crate) fn import_of<'t>(text: &'t str, name: &str) -> Option<(&'t str, &'t str)> {
+    imports(text).into_iter().find(|(local, ..)| *local == name).map(|(_, module, export)| (module, export))
+}
+
+/// The names the `import` statements in `text` bind, in order, each as `(local, module, export)`:
+/// `palette` from `color` in `import { color as palette }`, `*` for `import * as name`.
+pub(crate) fn imports(text: &str) -> Vec<(&str, &str, &str)> {
+    let mut out = Vec::new();
     let mut rest = text;
     while let Some(at) = rest.find("import ") {
         let statement = &rest[at..];
@@ -289,17 +341,20 @@ fn import_of<'t>(text: &'t str, name: &str) -> Option<(&'t str, &'t str)> {
             .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '$' || c == '*'))
             .filter(|word| !word.is_empty())
             .collect();
-        for (index, word) in words.iter().enumerate().filter(|(_, word)| **word == name) {
-            match (index.checked_sub(2).map(|before| &words[before..index]), words.get(index + 1)) {
-                (Some([original, "as"]), _) => return Some((module, original)),
-                // `name as other` binds `other`, not `name`.
-                (_, Some(&"as")) => {}
-                _ => return Some((module, word)),
+        // The first word is `import`; the keywords bind nothing, nor does `name` in `name as other`.
+        for (index, word) in words.iter().enumerate().skip(1) {
+            if matches!(*word, "as" | "from" | "type" | "*") || words.get(index + 1) == Some(&"as") {
+                continue;
             }
+            let export = match index.checked_sub(2).map(|before| &words[before..index]) {
+                Some([original, "as"]) => original,
+                _ => word,
+            };
+            out.push((*word, module, *export));
         }
         rest = &rest[at + 7..];
     }
-    None
+    out
 }
 
 fn token_markdown(server: &Server, token: &TokenInfo) -> String {

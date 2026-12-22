@@ -219,7 +219,7 @@ pub fn string_at(text: &str, offset: usize) -> Option<(usize, usize, u8)> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Slot {
     /// A key: a property, a condition or a pseudo-element. `nested` is true inside a property's
-    /// conditional value.
+    /// conditional value, the one place a condition compiles.
     Key { nested: bool },
     /// The value of a property (kebab-case), possibly inside its conditional value.
     Value { property: String },
@@ -232,10 +232,7 @@ pub enum Slot {
 pub fn slot_of(text: &str, quote: usize) -> Slot {
     let before = text[..quote].trim_end();
     match before.as_bytes().last() {
-        Some(b'{' | b',' | b'[') => {
-            let nested = enclosing_key(text, before.len()).is_some_and(|key| !is_structural(&key));
-            Slot::Key { nested }
-        }
+        Some(b'{' | b',' | b'[') => Slot::Key { nested: in_property_value(text, before.len()) },
         Some(b':') => {
             let key_end = before.len() - 1;
             let mut key = key_before(text, key_end);
@@ -299,9 +296,24 @@ fn is_structural(key: &str) -> bool {
     key.starts_with("::") || key.starts_with("select.")
 }
 
-/// The key of the object enclosing `at`, if it is the value of one.
-fn enclosing_key(text: &str, at: usize) -> Option<String> {
-    enclosing(text, at).and_then(|(_, key)| key)
+/// Whether the object enclosing `at` is a property's value, through the condition objects between
+/// (`color: { ":hover": { … } }`). A style's own object, a pseudo-element's, a `select.*` target's
+/// and a recipe's parts (`base`, a variant's options) are not: a condition there does not compile.
+fn in_property_value(text: &str, mut at: usize) -> bool {
+    loop {
+        let (brace, key) = match enclosing(text, at) {
+            Some((brace, Some(key))) => (brace, key),
+            _ => return false,
+        };
+        match key {
+            key if is_structural(&key) => return false,
+            key if key.starts_with("--") || kirana_css_data::is_known_property(&kirana_shared::kebab_case(&key)) => {
+                return true;
+            }
+            // A condition, a computed key (`[md]`) or a recipe's part: the object around it decides.
+            _ => at = brace,
+        }
+    }
 }
 
 /// The unmatched `{` before `at`, and the key its object is the value of.
@@ -360,4 +372,65 @@ fn key_before(text: &str, colon: usize) -> Option<String> {
             (start < before.len()).then(|| before[start..].to_owned())
         }
     }
+}
+
+/// The ranges of a script that are no code, in order: comments, and strings and template literals
+/// outside their `${…}`. A string ends at its line's end, so a stray quote (an apostrophe in JSX
+/// text) hides no more than its line.
+pub fn inert_ranges(text: &str) -> Vec<(usize, usize)> {
+    let bytes = text.as_bytes();
+    let line_end = |from: usize| text[from..].find('\n').map_or(text.len(), |at| from + at);
+    let mut out = Vec::new();
+    // The brace depth each open `${` was at, innermost last: its `}` resumes the template.
+    let mut templates: Vec<usize> = Vec::new();
+    let mut depth = 0usize;
+    let mut at = 0;
+    while at < bytes.len() {
+        let (start, end) = match (bytes[at], bytes.get(at + 1)) {
+            (b'/', Some(b'/')) => (at, line_end(at)),
+            (b'/', Some(b'*')) => (at, text[at + 2..].find("*/").map_or(text.len(), |close| at + 2 + close + 2)),
+            (quote @ (b'"' | b'\''), _) => {
+                let mut end = at + 1;
+                while end < bytes.len() && bytes[end] != quote && bytes[end] != b'\n' {
+                    end += if bytes[end] == b'\\' { 2 } else { 1 };
+                }
+                (at, (end + 1).min(bytes.len()))
+            }
+            (b'`', _) => template(bytes, at, &mut templates, depth),
+            (b'}', _) if templates.last() == Some(&depth) => {
+                templates.pop();
+                template(bytes, at, &mut templates, depth)
+            }
+            (byte, _) => {
+                match byte {
+                    b'{' => depth += 1,
+                    b'}' => depth = depth.saturating_sub(1),
+                    _ => {}
+                }
+                at += 1;
+                continue;
+            }
+        };
+        out.push((start, end));
+        at = end;
+    }
+    out
+}
+
+/// The text of a template literal from its opening backtick, or from the `}` closing one of its
+/// `${…}`, to its closing backtick or its next `${`, which opens code at `depth`.
+fn template(bytes: &[u8], from: usize, templates: &mut Vec<usize>, depth: usize) -> (usize, usize) {
+    let mut end = from + 1;
+    while end < bytes.len() {
+        match bytes[end] {
+            b'\\' => end += 2,
+            b'`' => return (from, end + 1),
+            b'$' if bytes.get(end + 1) == Some(&b'{') => {
+                templates.push(depth);
+                return (from, end + 2);
+            }
+            _ => end += 1,
+        }
+    }
+    (from, bytes.len())
 }
