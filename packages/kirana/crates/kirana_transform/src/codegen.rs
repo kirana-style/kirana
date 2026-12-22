@@ -16,6 +16,8 @@ pub(crate) const PURE: &str = "/* @__PURE__ */ ";
 pub(crate) struct Code {
     pub pieces: Vec<Piece>,
     pub handles: Vec<Arc<Handle>>,
+    /// The class string written for a handle of `handles`, for [`crate::TransformOutput::classes`].
+    pub classes: Vec<(Arc<Handle>, String)>,
     /// The recipes written, whose handles `handles` also holds, for what reads them part by part.
     pub recipes: Vec<Arc<Recipe>>,
     pub marker_deps: Vec<Dep>,
@@ -41,7 +43,11 @@ impl Code {
     /// A class string literal for a handle, recording the handle. A handle a value holds is
     /// shared, not copied.
     pub fn handle(&mut self, names: &kirana_ir::Names, handle: Arc<Handle>) {
-        self.string(&names.written(&names.class_string(&handle)));
+        let classes = names.class_string(&handle);
+        self.string(&names.written(&classes));
+        if !handle.is_empty() {
+            self.classes.push((Arc::clone(&handle), classes));
+        }
         self.record(handle);
     }
 

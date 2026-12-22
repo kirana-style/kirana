@@ -1,6 +1,7 @@
 //! The atom registry: what each module contributes to the stylesheet (KRN-OUT-008), and the
 //! project-wide checks over it.
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::{Arc, OnceLock};
@@ -60,15 +61,28 @@ impl ModuleRecord {
         // with one handle wherever it is written, or one binding read again) is recorded at its
         // first: its classes, unfolds and reads are the same at every other.
         let mut recorded = kirana_shared::FxHashSet::default();
+        // The class string the code generator wrote for a handle, by the handle itself: the output
+        // holds each one, so no two share an address.
+        let written: FxHashMap<*const Handle, &str> =
+            output.classes.iter().map(|(handle, classes)| (Arc::as_ptr(handle), classes.as_str())).collect();
         for (site, handle) in &output.handles {
             if !recorded.insert(Arc::as_ptr(handle)) {
                 continue;
             }
+            // A class of that string for each op, after the handle's markers. Building a name hashes
+            // its conditions and its value, and the generator did so for every one of these.
+            let mut classes = written.get(&Arc::as_ptr(handle)).map(|classes| {
+                let markers: usize = handle.markers.iter().map(|marker| marker.len() + 1).sum();
+                classes.get(markers..).unwrap_or_default().split(' ')
+            });
             for op in &handle.ops {
-                // A class seen already (handles of one module share their entries) is not built again.
+                let class = classes.as_mut().and_then(Iterator::next);
                 let Op::Set(key, value) = op else { continue };
-                let class = names.class(op);
-                if !seen.contains(&class) {
+                let class = class.map_or_else(|| Cow::Owned(names.class(op)), Cow::Borrowed);
+                debug_assert!(*class == names.class(op));
+                // A class seen already (handles of one module share their entries) is not kept again.
+                if !seen.contains(&*class) {
+                    let class = class.into_owned();
                     seen.insert(class.clone());
                     record.atoms.push(Arc::new(Atom { class, key: key.clone(), value: value.clone() }));
                 }
