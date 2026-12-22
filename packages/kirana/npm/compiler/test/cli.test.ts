@@ -77,6 +77,13 @@ describe("KRN-DX-008 one --help for every command", () => {
     expect(none.text).toContain("Commands:")
   })
 
+  it("prints the version without a configuration", async () => {
+    const long = await run("--version")
+    expect(long.code).toBe(0)
+    expect(long.text).toMatch(/^kirana-style \d+\.\d+\.\d+\n$/)
+    expect(await run("-V")).toEqual(long)
+  })
+
   it("names no internal specification or decision id in any help", async () => {
     const texts = [(await run("--help")).text, ...Object.values(NODE_HELP)]
     for (const name of listed(texts[0]!).keys())

@@ -4607,6 +4607,11 @@ export const PAGES: readonly PageMeta[] = [
         "level": 3
       },
       {
+        "id": "what-it-keeps-between-runs",
+        "text": "What it keeps between runs",
+        "level": 3
+      },
+      {
         "id": "kirana-style-init",
         "text": "kirana-style init",
         "level": 2

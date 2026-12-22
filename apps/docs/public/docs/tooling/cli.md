@@ -76,6 +76,16 @@ In this repository the binary runs through its entry script:
 node packages/kirana/npm/cli/bin/kirana-style.ts <command>
 ```
 
+### What it keeps between runs
+
+Under Node.js the command turns on Node's compile cache: the code Node compiled for the command,
+and for a `kirana.config.ts`, is kept in `node-compile-cache` under the system's temporary folder,
+and the next run reads it instead of compiling again. It holds compiled JavaScript only, never
+your styles or anything a build wrote. `NODE_COMPILE_CACHE=<folder>` moves it, and
+`NODE_DISABLE_COMPILE_CACHE=1` turns it off.
+
+`--version` and `--help` read no configuration, so they answer beside one that does not load.
+
 ## `kirana-style init`
 
 Set a project up: the configuration file, the adapter in your bundler's

@@ -5073,6 +5073,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "The command is everywhere: npm does not give out the plain name , so a bare cannot run Kirana. For a shorter name in your own project, add a script: Then ; pnpm, Yarn and Bun run scripts the same way. In your shell, does the same for every project. In this repository the binary runs through its entry script:"
   },
   {
+    "id": "/docs/tooling/cli#what-it-keeps-between-runs",
+    "href": "/docs/tooling/cli#what-it-keeps-between-runs",
+    "page": "The CLI",
+    "section": "tooling",
+    "heading": "What it keeps between runs",
+    "text": "Under Node.js the command turns on Node's compile cache: the code Node compiled for the command, and for a , is kept in under the system's temporary folder, and the next run reads it instead of compiling again. It holds compiled JavaScript only, never your styles or anything a build wrote. moves it, and turns it off. and read no configuration, so they answer beside one that does not load."
+  },
+  {
     "id": "/docs/tooling/cli#kirana-style-init",
     "href": "/docs/tooling/cli#kirana-style-init",
     "page": "The CLI",
