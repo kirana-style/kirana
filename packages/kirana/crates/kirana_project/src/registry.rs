@@ -81,9 +81,8 @@ impl ModuleRecord {
                 let class = class.map_or_else(|| Cow::Owned(names.class(op)), Cow::Borrowed);
                 debug_assert!(*class == names.class(op));
                 // A class seen already (handles of one module share their entries) is not kept again.
-                if !seen.contains(&*class) {
+                if seen.insert(class.clone()) {
                     let class = class.into_owned();
-                    seen.insert(class.clone());
                     record.atoms.push(Arc::new(Atom { class, key: key.clone(), value: value.clone() }));
                 }
             }

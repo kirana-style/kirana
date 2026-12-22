@@ -711,3 +711,19 @@ fn a_style_end_tag_is_found_past_other_angle_brackets() {
     assert_eq!(kirana_ir::find_style_end("</style></style>", 1), Some(8));
     assert_eq!(kirana_ir::find_style_end("</style", 7), None);
 }
+
+/// A set is shared, not copied, and the empty one holds nothing: it reads, prints and compares as
+/// a list of conditions whichever way it was made.
+#[test]
+fn a_set_reads_as_its_conditions_however_it_was_made() {
+    let empty = ConditionSet::new(Vec::new());
+    assert_eq!(empty, ConditionSet::default());
+    assert!(empty.is_empty() && empty.conditions().is_empty());
+    assert_eq!(empty.len(), 0);
+    assert_eq!(format!("{empty:?}"), "ConditionSet([])");
+    let hover = ConditionSet::new(vec![Condition::Pseudo(":hover".into())]);
+    assert_eq!(format!("{hover:?}"), r#"ConditionSet([Pseudo(":hover")])"#);
+    assert_eq!(hover.clone(), hover);
+    assert_eq!(empty.with(&[Condition::Pseudo(":hover".into())]), hover);
+    assert_eq!(hover.with(&[]).len(), 1);
+}
