@@ -145,6 +145,49 @@ fn numbers() {
     );
 }
 
+/// A zero length is written `0`, as the number `0` is, where the property reads a bare `0` as that
+/// length (D-138), so the two spellings are one atom; anywhere a bare `0` could mean something else
+/// the value keeps its text.
+#[test]
+fn a_zero_length_is_written_0_where_0_is_that_length() {
+    let number = |name: &str| expand_number(name, 0.0);
+    assert_eq!(expand("padding", "0px"), number("padding"));
+    assert_eq!(expand("padding", "0px"), ["padding=0"]);
+    assert_eq!(expand("paddingInline", " 0rem "), ["padding-inline=0"]);
+    assert_eq!(expand("width", "0em"), number("width"));
+    assert_eq!(expand("flexBasis", "0.0px"), ["flex-basis=0"]);
+    assert_eq!(expand("top", "0PX"), ["top=0"]);
+    // A shorthand split by its typed parser was already written `0`.
+    assert_eq!(expand("margin", "0px auto"), expand("margin", "0 auto"));
+    for (name, value) in [
+        // A bare 0 is a number here: a factor, a grow, a tab count.
+        ("lineHeight", "0px"),
+        ("tabSize", "0px"),
+        ("strokeWidth", "0px"),
+        // Not a length, or not one component.
+        ("top", "0%"),
+        ("transitionDuration", "0s"),
+        ("rotate", "0deg"),
+        ("gridAutoColumns", "0fr"),
+        ("width", "calc(0px + 1px)"),
+        ("width", "max(0px, 1rem)"),
+        ("translate", "0px 0px"),
+        ("--gap", "0px"),
+    ] {
+        assert_eq!(expand(name, value), [format!("{}={value}", kirana_shared::kebab_case(name))], "{name}: {value}");
+    }
+    // `flex: 0px` is a basis, which the typed parser writes `0`; `flex: 0` is a grow.
+    assert_eq!(expand("flex", "0px"), ["flex-grow=1", "flex-shrink=1", "flex-basis=0"]);
+    assert_eq!(number("flex"), ["flex-grow=0", "flex-shrink=1", "flex-basis=0%"]);
+    // A `var()` fallback keeps its text.
+    assert_eq!(expand("width", "var(--w, 0px)"), ["width=var(--w, 0px)"]);
+}
+
+fn expand_number(name: &str, value: f64) -> Vec<String> {
+    let expanded = declare(name, RawValue::Number(value)).unwrap();
+    expanded.declarations.iter().map(|(property, css)| format!("{}={css}", property.name)).collect()
+}
+
 #[test]
 fn rejections() {
     assert_eq!(

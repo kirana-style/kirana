@@ -55,6 +55,16 @@ property whose value is a plain number takes a plain number. Guessing `px` is ho
 a styling system ends up with values it cannot explain, so the compiler asks you
 instead.
 
+Zero is the one length CSS lets you write without a unit, so `padding: 0` and
+`padding: "0px"` are the same atom: wherever a property reads a bare zero as a
+length, the compiler writes a zero length as `0`. Your unit stays where a bare
+zero would mean something else, or where the zero is not the whole value:
+
+- on a property that takes a number: `lineHeight: 0` is a factor, `"0px"` a length;
+- on `flex`, where `0` is a grow and `"0px"` a basis;
+- in a percentage, a time or an angle: `0%`, `0s`, `0deg`;
+- inside a function, `calc()` or a `var()` fallback, and in a custom property.
+
 Invalid values are errors too (`invalid-value`), checked against the property's
 grammar as MDN writes it:
 

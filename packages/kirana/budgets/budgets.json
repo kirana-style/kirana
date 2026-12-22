@@ -75,14 +75,14 @@
       },
       "api-values-and-expressions": {
         "css": {
-          "raw": 976,
-          "gzip": 471,
-          "brotli": 391
+          "raw": 970,
+          "gzip": 463,
+          "brotli": 388
         },
         "js": {
           "raw": 250,
-          "gzip": 215,
-          "brotli": 194
+          "gzip": 210,
+          "brotli": 192
         }
       },
       "comment-only-and-types": {
@@ -817,6 +817,18 @@
           "brotli": 242
         }
       },
+      "merge-24-zero-length-spellings": {
+        "css": {
+          "raw": 952,
+          "gzip": 426,
+          "brotli": 376
+        },
+        "js": {
+          "raw": 577,
+          "gzip": 372,
+          "brotli": 303
+        }
+      },
       "missing-key": {
         "css": {
           "raw": 289,
@@ -1371,14 +1383,14 @@
       },
       "style-helpers-object-entries": {
         "css": {
-          "raw": 3342,
-          "gzip": 981,
-          "brotli": 857
+          "raw": 3340,
+          "gzip": 980,
+          "brotli": 855
         },
         "js": {
           "raw": 5525,
-          "gzip": 1833,
-          "brotli": 1596
+          "gzip": 1829,
+          "brotli": 1590
         }
       },
       "sx-forwarded-to-external": {
