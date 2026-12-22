@@ -339,7 +339,7 @@ jobs:
 
       # Laravel's own dependencies, which the example's prepare step installs with Composer.
       - if: matrix.example == 'laravel-inertia'
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.4"
           tools: composer
@@ -432,7 +432,7 @@ jobs:
       - uses: ./.github/actions/chromium
 
       - if: matrix.servers
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.4"
           tools: composer
