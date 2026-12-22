@@ -1,0 +1,70 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.atoms {
+  .k0_wwfA {
+    padding: 0;
+  }
+  .ku_wwfA {
+    inset: 0;
+  }
+  .k5Z_vqyP {
+    flex-basis: 0%;
+  }
+  .k62_CSdI {
+    flex-grow: 0;
+  }
+  .k64_sEN7 {
+    flex-shrink: 1;
+  }
+  .kJ_FV0c {
+    gap: 0;
+  }
+  .k5Z_oD60 {
+    flex-basis: 0;
+  }
+  .k6F_EeS4 {
+    grid-auto-columns: 0fr;
+  }
+  .k7T_TbDY {
+    max-width: calc(0px + 100%);
+  }
+  .k7X_Pju5 {
+    min-width: var(--min, 0px);
+  }
+  .k7i_oD60 {
+    line-height: 0;
+  }
+  .k7i_f2HK {
+    line-height: 0px;
+  }
+  .k8L_CCR4 {
+    rotate: 0deg;
+  }
+  .k9_EFyY {
+    margin-top: 0%;
+  }
+  .k9s_f2HK {
+    stroke-width: 0px;
+  }
+  .k9t_oD60 {
+    tab-size: 0;
+  }
+  .k9t_f2HK {
+    tab-size: 0px;
+  }
+  .kFDNi4_f2HK {
+    --offset: 0px;
+  }
+  .kaJ_oD60 {
+    width: 0;
+  }
+  .kao_YAY8 {
+    transition-duration: 0s;
+  }
+  .kar_Q4b9 {
+    translate: 0px 0px;
+  }
+  .kv_oD60 {
+    top: 0;
+  }
+}

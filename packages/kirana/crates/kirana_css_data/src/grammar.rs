@@ -151,6 +151,92 @@ pub fn near_miss(property: &str, value: &str) -> Option<NearMiss> {
     Some(NearMiss { written: written.to_owned(), keyword: keyword.expect("the nearest is one of the candidates") })
 }
 
+/// Whether `value` is a zero length that `property` reads exactly as it reads a bare `0`, so the
+/// value can be written `0` and the two spellings are one atom (KRN-CAS-009, D-138).
+///
+/// The value is one zero in a length unit (`0px`, `0rem`, `0.0em`) that the grammar accepts. A bare
+/// `0` is a `<length>` only where it can be nothing else: CSS Values 4 reads it as a `<number>`
+/// wherever the grammar also takes one, so `line-height: 0` is a factor and `flex: 0` a grow, where
+/// `0px` is a length in both. So the property must take no bare number ([`crate::accepts_number`]),
+/// and its grammar, followed through every type and property it names, must name no `<number>`,
+/// `<integer>` or `<dimension>` and nothing the data does not define, which could be one. Every
+/// other value, a percentage, a time, an angle, a function, a custom property, a property with no
+/// grammar, keeps its text.
+pub fn zero_length(property: &str, value: &str) -> bool {
+    is_zero_length(value)
+        && !crate::accepts_number(property)
+        && lookup(PROPERTY_SYNTAX, property)
+            .is_some_and(|syntax| bare_zero_is_length(&parsed(syntax), &mut vec![syntax]))
+        && check(property, value) == Verdict::Accepted
+}
+
+/// Whether a value is written as one zero in a length unit. Looks at the first byte before anything
+/// else, so a value that is not a zero costs one comparison.
+fn is_zero_length(value: &str) -> bool {
+    let bytes = value.as_bytes();
+    if bytes.first() != Some(&b'0') {
+        return false;
+    }
+    let mut at = bytes.iter().position(|byte| *byte != b'0').unwrap_or(bytes.len());
+    if bytes.get(at) == Some(&b'.') {
+        let zeros = bytes[at + 1..].iter().take_while(|byte| **byte == b'0').count();
+        if zeros == 0 {
+            return false;
+        }
+        at += 1 + zeros;
+    }
+    let unit = &value[at..];
+    !unit.is_empty() && unit.bytes().all(|byte| byte.is_ascii_alphabetic()) && unit_type(unit) == Some("length")
+}
+
+/// The types [`Matcher::typed`] decides itself, none of which reads a bare `0` but `<length>`.
+const SETTLED_TYPES: &[&str] = &[
+    "length",
+    "angle",
+    "time",
+    "frequency",
+    "resolution",
+    "flex",
+    "percentage",
+    "string",
+    "hex-color",
+    "url",
+    "ident",
+    "custom-ident",
+    "dashed-ident",
+    "custom-property-name",
+];
+
+/// Whether a bare `0` the grammar takes can only be a `<length>`: no `<number>`, `<integer>` or
+/// `<dimension>` anywhere it reaches, and no type or property the data leaves undefined, which the
+/// matcher lets match any component. A function (`fit-content(…)`, or the grammar of a type named for
+/// one, `<anchor-size()>`) holds its arguments, which a value of one component is never among, so they
+/// are not followed. `seen` holds the grammars already followed, so a grammar that refers to itself
+/// ends.
+fn bare_zero_is_length(node: &Node, seen: &mut Vec<&'static str>) -> bool {
+    fn follow(syntax: Option<&'static str>, seen: &mut Vec<&'static str>) -> bool {
+        let Some(syntax) = syntax else { return false };
+        if seen.contains(&syntax) {
+            return true;
+        }
+        seen.push(syntax);
+        bare_zero_is_length(&parsed(syntax), seen)
+    }
+    match node {
+        Node::Keyword(_) | Node::Literal(_) | Node::Function(_) => true,
+        Node::Type { name, .. } => match name.as_str() {
+            "number" | "integer" | "dimension" => false,
+            _ if SETTLED_TYPES.contains(&name.as_str()) => true,
+            _ => follow(lookup(SYNTAXES, name), seen),
+        },
+        Node::Property(name) => follow(lookup(PROPERTY_SYNTAX, name), seen),
+        Node::Seq(items) | Node::All(items) | Node::Any(items) | Node::One(items) => {
+            items.iter().all(|item| bare_zero_is_length(item, seen))
+        }
+        Node::Repeat { node, .. } => bare_zero_is_length(node, seen),
+    }
+}
+
 fn lookup(table: &'static [(&'static str, &'static str)], name: &str) -> Option<&'static str> {
     table.binary_search_by(|(key, _)| (*key).cmp(name)).ok().map(|found| table[found].1)
 }
@@ -1210,6 +1296,79 @@ mod tests {
             ("transition-property", "colr"),
         ] {
             assert_eq!(near(property, value), None, "{property}: {value}");
+        }
+    }
+
+    #[test]
+    fn writes_a_zero_length_as_0_only_where_0_is_that_length() {
+        for (property, value) in [
+            ("padding", "0px"),
+            ("padding-top", "0rem"),
+            ("width", "0em"),
+            ("top", "0.0px"),
+            ("margin-top", "00px"),
+            ("inset", "0vh"),
+            ("gap", "0PX"),
+            ("flex-basis", "0px"),
+            ("border-width", "0px"),
+            ("letter-spacing", "0px"),
+            ("font-size", "0px"),
+            // A type the grammar names twice is followed once.
+            ("translate", "0px"),
+        ] {
+            assert!(zero_length(property, value), "{property}: {value}");
+        }
+        for (property, value) in [
+            // A bare 0 is a number where the grammar takes one: a factor, a grow, a count.
+            ("line-height", "0px"),
+            ("flex", "0px"),
+            ("tab-size", "0px"),
+            ("stroke-width", "0px"),
+            ("border-image-width", "0px"),
+            ("columns", "0px"),
+            // Not a length.
+            ("width", "0%"),
+            ("transition-duration", "0s"),
+            ("rotate", "0deg"),
+            ("grid-auto-columns", "0fr"),
+            ("image-resolution", "0x"),
+            ("width", "0zz"),
+            // Already a bare 0, a function, a substitution, or more than one component.
+            ("width", "0"),
+            ("width", "calc(0px)"),
+            ("width", "var(--x, 0px)"),
+            ("margin", "0px auto"),
+            ("margin", "0px 0px"),
+            // Not a zero, or not written as one this reads.
+            ("width", "1px"),
+            ("width", "05px"),
+            ("width", "0.5px"),
+            ("width", "0.px"),
+            ("width", "-0px"),
+            ("width", ".0px"),
+            ("width", "0e0px"),
+            ("width", ""),
+            // A property with no grammar here, a custom property, and a grammar naming a type the
+            // data leaves undefined, which matches anything.
+            ("not-a-property", "0px"),
+            ("-webkit-not-a-property", "0px"),
+            ("--x", "0px"),
+            ("link-parameters", "0px"),
+        ] {
+            assert!(!zero_length(property, value), "{property}: {value}");
+        }
+    }
+
+    #[test]
+    fn a_bare_zero_is_a_length_only_in_a_grammar_with_no_number() {
+        let length = |syntax: &str| bare_zero_is_length(&Parser::new(syntax).one(), &mut Vec::new());
+        assert!(length("auto | <length-percentage> | fit-content(<number>)"));
+        assert!(length("[ <length> <'padding-top'>? ]# / none"));
+        assert!(length("<length> && <anchor-size()> || x"));
+        for syntax in
+            ["<number> | <length>", "<length> <integer>?", "<dimension>", "<undefined-type>", "<'not-a-property'>"]
+        {
+            assert!(!length(syntax), "{syntax}");
         }
     }
 }

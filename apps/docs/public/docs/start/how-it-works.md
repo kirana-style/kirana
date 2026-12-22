@@ -24,8 +24,9 @@ defined in one module and used in another is a build-time value. Anything it
 cannot evaluate statically is reported rather than guessed at.
 
 **3 · Normalise.** Declarations are expanded to longhands and normalised, so
-`padding: "1rem"` and `paddingTop: "1rem"` compare as the same kind of thing, and
-`margin` written twice in two modules merges per side rather than per shorthand.
+`padding: "1rem"` and `paddingTop: "1rem"` compare as the same kind of thing,
+`margin` written twice in two modules merges per side rather than per shorthand,
+and a zero length is the same declaration with its unit or without.
 
 **4 · Atomise.** Each declaration becomes one atom (one CSS rule with one
 declaration), named by its property, its value and its conditions. Two

@@ -270,6 +270,9 @@ fn expand(
     if let Some((reason, nearest)) = grammar_problem(&property, &text, variable_value) {
         return Err(DeclarationError::InvalidValue { property, reason, nearest });
     }
+    // A zero length the property reads as `0` is written as a number `0` is, so `"0px"` and `0` are
+    // one atom (D-138).
+    let text = if kirana_css_data::grammar::zero_length(&property, &text) { "0".to_owned() } else { text };
     let warnings = near_miss_warning(&property, &text);
     let id = PropertyId::from(property.as_str());
     let family = kirana_css_data::family_longhands(&property).is_some();
