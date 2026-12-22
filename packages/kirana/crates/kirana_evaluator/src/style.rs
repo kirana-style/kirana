@@ -1086,9 +1086,12 @@ impl<'a> Evaluator<'_, 'a, '_> {
         }
         // In the order the markers are listed, then the text's, each name once: a theme's text names
         // its tokens many times over, and a definition is compared by all it declares.
-        found.sort_by_key(|(rank, _)| *rank);
-        let mut named = FxHashSet::default();
-        found.retain(|(_, name)| named.insert(*name));
+        // One name, as most values that name any have, is in order and named once already.
+        if found.len() > 1 {
+            found.sort_by_key(|(rank, _)| *rank);
+            let mut named = FxHashSet::default();
+            found.retain(|(_, name)| named.insert(*name));
+        }
         let mut deps = Vec::new();
         for (rank, name) in found {
             let kind = self.markers[rank].1;

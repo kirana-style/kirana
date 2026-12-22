@@ -49,6 +49,11 @@ fn kebab_case_handles_vendor_prefixes() {
     assert_eq!(kebab_case("msg"), "msg");
     assert_eq!(kebab_case("--my-var"), "--my-var");
     assert_eq!(kebab_case("color"), "color");
+    // A capital at either end, and letters outside ASCII, which are copied whole.
+    assert_eq!(kebab_case("colorX"), "color-x");
+    assert_eq!(kebab_case("naïveGrößeÉ"), "naïve-größeÉ");
+    assert_eq!(kebab_case("msÉ"), "-msÉ");
+    assert_eq!(kebab_case(""), "");
 }
 
 #[test]

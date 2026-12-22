@@ -350,7 +350,9 @@ const COUNTERPARTS: &[(&str, &str)] = &[
 
 /// The physical longhand a logical one conflicts with in horizontal-tb, left-to-right writing.
 pub fn physical_counterpart(kebab: &str) -> Option<&'static str> {
-    COUNTERPARTS.iter().find(|(logical, _)| *logical == kebab).map(|(_, physical)| *physical)
+    // By name: every entry of every style asks, and most are no logical longhand.
+    static PHYSICAL: OnceLock<FxHashMap<&'static str, &'static str>> = OnceLock::new();
+    PHYSICAL.get_or_init(|| COUNTERPARTS.iter().copied().collect()).get(kebab).copied()
 }
 
 /// The logical longhands of every box whose physical sides `longhands` all hold: the four sides of

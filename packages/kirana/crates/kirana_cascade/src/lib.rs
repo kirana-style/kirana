@@ -490,12 +490,13 @@ pub fn is_color(text: &str) -> bool {
 /// `paddingInlineEnd`, Tailwind's `p-2 pe-8`) wins as written and is not reported.
 pub fn mixed_logical_physical(handle: &Handle) -> Vec<MixedAxes> {
     // Every pair starts from a logical longhand, which most handles do not set: they are told
-    // apart without copying a name.
+    // apart by rank, without looking a name up or copying one.
     let logical = |name: &str| physical_counterpart(name).is_some();
     let any_logical = handle.entries().any(|(key, _)| match key.property.rank {
         kirana_css_data::PropertyRank::Shorthand => known_longhands(&key.property.name)
             .is_some_and(|longhands| longhands.iter().any(|longhand| logical(&longhand.name))),
-        _ => logical(&key.property.name),
+        kirana_css_data::PropertyRank::Logical => logical(&key.property.name),
+        kirana_css_data::PropertyRank::Physical => false,
     });
     if !any_logical {
         return Vec::new();
