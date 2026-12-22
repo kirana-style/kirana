@@ -1244,6 +1244,64 @@ describe("KRN-INT-009 development server", () => {
     }
   })
 
+  it("discards a stylesheet read before a change while its transform runs, with HMR off", async () => {
+    const root = app()
+    let release = () => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    const server = await createServer({
+      root,
+      logLevel: "silent",
+      configFile: false,
+      plugins: [
+        kirana(),
+        {
+          name: "hold",
+          async transform(_code, id) {
+            if (id.endsWith("stylesheet.css")) await held
+          },
+        },
+      ],
+      server: { middlewareMode: true, ws: false, watch: null, hmr: false },
+    })
+    try {
+      const client = server.environments.client
+      await client.transformRequest("/src/main.ts")
+      const stylesheet = (await client.pluginContainer.resolveId(
+        "@kirana-style/core/stylesheet.css",
+        path.join(root, "src/main.ts")
+      ))!.id
+      const request = client.transformRequest(stylesheet)
+      await vi.waitFor(() =>
+        expect(client.moduleGraph.getModuleById(stylesheet)).toBeTruthy()
+      )
+      // Let `load` read the stylesheet before the module below adds to it.
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      const plugin = server.config.plugins.find(
+        (candidate) => candidate.name === "kirana"
+      )!
+      await (
+        plugin.transform as {
+          handler: (this: unknown, ...args: unknown[]) => Promise<unknown>
+        }
+      ).handler.call(
+        { environment: client, addWatchFile() {}, warn() {}, error() {} },
+        'import { css } from "@kirana-style/core"\nexport const late = css({ order: 6 })',
+        path.join(root, "src/late.ts")
+      )
+      release()
+      // The running transform ends with what it read, and Vite does not keep it.
+      expect(String((await request)!.code)).not.toContain("order: 6")
+      expect(
+        client.moduleGraph.getModuleById(stylesheet)!.transformResult
+      ).toBeNull()
+      expect(
+        String((await client.transformRequest(stylesheet))!.code)
+      ).toContain("order: 6")
+    } finally {
+      await server.close()
+    }
+  })
+
   it("sends the stylesheet again to a page that ran an older one", async () => {
     const root = app()
     const server = await createServer({
@@ -1441,6 +1499,12 @@ describe("KRN-INT-009 development server", () => {
           "order: 8"
         )
       }
+      // The module that imports the stylesheet keeps its own: its code does not change with the
+      // rules, and Vitest, which runs with HMR off, would compile it again.
+      expect(
+        client.moduleGraph.getModuleById(path.join(root, "src/main.ts"))!
+          .transformResult
+      ).not.toBeNull()
       // A stylesheet module `load` never saw reports revision 0, so the server sends it the current one.
       const late = server.config.plugins.find(
         (candidate) => candidate.name === "kirana:late"
