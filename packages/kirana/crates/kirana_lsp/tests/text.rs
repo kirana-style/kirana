@@ -3,7 +3,9 @@
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 
-use kirana_lsp::text::{LineIndex, Slot, chain_at, enclosing_call, path_to_uri, slot_of, string_at, uri_to_path};
+use kirana_lsp::text::{
+    LineIndex, Slot, chain_at, enclosing_call, inert_ranges, path_to_uri, slot_of, string_at, uri_to_path,
+};
 use lsp_types::{Position, Uri};
 
 #[test]
@@ -100,6 +102,15 @@ fn slots_tell_keys_from_values() {
     assert_eq!(slot(r#"css({ ""#), Slot::Key { nested: false });
     assert_eq!(slot(r#"css({ color: { ""#), Slot::Key { nested: true });
     assert_eq!(slot(r#"css({ "::before": { ""#), Slot::Key { nested: false });
+    // A condition compiles only inside a property's value, however deep the conditions go; the
+    // objects a style, a recipe's parts and an unknown key hold are styles.
+    assert_eq!(slot(r#"css({ color: { ":hover": { ""#), Slot::Key { nested: true });
+    assert_eq!(slot(r#"css({ padding: { [md]: { ""#), Slot::Key { nested: true });
+    assert_eq!(slot(r#"css({ "--gap": { ""#), Slot::Key { nested: true });
+    assert_eq!(slot(r#"css({ card: { ""#), Slot::Key { nested: false });
+    assert_eq!(slot(r#"recipe({ base: { ""#), Slot::Key { nested: false });
+    assert_eq!(slot(r#"recipe({ variants: { size: { sm: { ""#), Slot::Key { nested: false });
+    assert_eq!(slot(r#"css({ [select.child("a")]: { ""#), Slot::Key { nested: false });
     assert_eq!(slot(r#"css({ display: ""#), Slot::Value { property: "display".to_owned() });
     assert_eq!(slot(r#"css({ "align-items": ""#), Slot::Value { property: "align-items".to_owned() });
     assert_eq!(slot(r#"css({ color: { base: "x", ":hover": ""#), Slot::Value { property: "color".to_owned() });
@@ -160,4 +171,23 @@ fn a_panic_fails_one_message_not_the_server() {
     assert!(error.ends_with("owned"));
     let error = kirana_lsp::guarded("x", || -> u8 { std::panic::panic_any(7) }).unwrap_err();
     assert!(error.ends_with("unknown panic"));
+}
+
+/// What of a script is no code: comments, strings, and template literals outside their `${…}`.
+#[test]
+fn comments_and_strings_are_no_code() {
+    fn inert(text: &str) -> Vec<&str> {
+        inert_ranges(text).into_iter().map(|(start, end)| &text[start..end]).collect()
+    }
+    assert_eq!(inert("a // b\nc"), ["// b"]);
+    assert_eq!(inert("a /* b */ c /* d"), ["/* b */", "/* d"]);
+    assert_eq!(inert(r#"a "b\"c" 'd' e"#), [r#""b\"c""#, "'d'"]);
+    // A string ends at its line's end, or the text's.
+    assert_eq!(inert("<p>don't</p>\nspace[4]"), ["'t</p>\n"]);
+    assert_eq!(inert("'a"), ["'a"]);
+    // A template's `${…}` is code, braces and nested templates included.
+    assert_eq!(inert("`a ${ { b: `c` } } d \\` e` f"), ["`a ${", "`c`", "} d \\` e`"]);
+    assert_eq!(inert("`a ${b}"), ["`a ${", "}"]);
+    // A brace closing nothing open is no template's.
+    assert_eq!(inert("} `a`"), ["`a`"]);
 }

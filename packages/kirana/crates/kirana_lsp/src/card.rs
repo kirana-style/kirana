@@ -124,18 +124,33 @@ pub(crate) fn render(
     }
     if !conditional.is_empty() {
         out.push_str("**When**\n\n| Condition | Property | Value |\n|:--|:--|:--|\n");
-        let rows = conditional.iter().flat_map(|(when, entries)| {
-            entries.iter().enumerate().map(move |(index, entry)| (if index == 0 { Some(when) } else { None }, entry))
-        });
-        let mut shown = 0;
-        for (when, entry) in rows.clone().take(WHEN) {
+        // A shorthand's longhands under one condition read as the shorthand, as in the resolved table.
+        let mut rows: Vec<(Option<&String>, String, String)> = Vec::new();
+        for (when, entries) in &conditional {
+            let folds = folds(entries);
+            let first = rows.len();
+            for (index, entry) in entries.iter().enumerate() {
+                match folds.iter().find(|folded| folded.members.contains(&index)) {
+                    Some(folded) if folded.members[0] == index => {
+                        let property = paint(&folded.property, model::Group::of(&folded.property), html);
+                        rows.push((None, property, format!("`{}`", escape_code(&folded.value))));
+                    }
+                    Some(_) => {}
+                    None => rows.push((
+                        None,
+                        paint(&entry.property, entry.group, html),
+                        value_cell(entry, images, theme, root),
+                    )),
+                }
+            }
+            rows[first].0 = Some(when);
+        }
+        for (when, property, value) in rows.iter().take(WHEN) {
             let label = when.map(|when| format!("`{}`", escape(when))).unwrap_or_default();
-            let property = paint(&entry.property, entry.group, html);
-            let _ = writeln!(out, "| {label} | {property} | {} |", value_cell(entry, images, theme, root));
-            shown += 1;
+            let _ = writeln!(out, "| {label} | {property} | {value} |");
         }
         out.push('\n');
-        let rest = rows.count() - shown;
+        let rest = rows.len().saturating_sub(WHEN);
         if rest > 0 {
             let _ = write!(out, "*{}{}*\n\n", plural(rest, "more conditional value"), inspector(server, path, span));
         }
@@ -179,13 +194,21 @@ fn inspector(server: &Server, path: &Path, span: (usize, usize)) -> String {
     }
 }
 
-/// The resolved table's rows: one per property, and one for padding or margin set on all four
-/// sides, written as the shorthand (`margin | .5rem 1rem`).
+/// The resolved table's rows: one per property; one for padding or margin set on all four sides,
+/// written as the shorthand (`margin | .5rem 1rem`); and one for the longhands a shorthand set, some
+/// to its defaults, as the shorthand reads without those (`background | red`).
 fn rows(entries: &[&Entry], images: bool, theme: Theme, root: f64) -> Vec<(String, String, model::Group)> {
     let mut out = Vec::new();
     let mut merged: Vec<&str> = Vec::new();
-    for entry in entries {
+    let folds = folds(entries);
+    for (index, entry) in entries.iter().enumerate() {
         if merged.contains(&entry.property.as_str()) {
+            continue;
+        }
+        if let Some(folded) = folds.iter().find(|folded| folded.members[0] == index) {
+            let value = format!("`{}`", escape_code(&folded.value));
+            out.push((folded.property.clone(), value, model::Group::of(&folded.property)));
+            merged.extend(folded.members.iter().map(|member| entries[*member].property.as_str()));
             continue;
         }
         let shorthand = ["padding", "margin"].into_iter().find(|name| entry.property.starts_with(&format!("{name}-")));
@@ -204,6 +227,13 @@ fn rows(entries: &[&Entry], images: bool, theme: Theme, root: f64) -> Vec<(Strin
         out.push((entry.property.clone(), value_cell(entry, images, theme, root), entry.group));
     }
     out
+}
+
+/// The shorthands entries set under the same conditions read as ([`crate::shorthand::fold`]).
+fn folds(entries: &[&Entry]) -> Vec<crate::shorthand::Folded> {
+    let pairs: Vec<(&str, &str)> =
+        entries.iter().map(|entry| (entry.property.as_str(), entry.value.as_str())).collect();
+    crate::shorthand::fold(&pairs)
 }
 
 /// `**Kirana** · \`styles.card\`` and, for an element, the handles its `sx` merges.

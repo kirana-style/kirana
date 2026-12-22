@@ -108,13 +108,15 @@ fn in_style(server: &Server, path: &Path, text: &str, quote: usize) -> bool {
     ) || server.sites(path).iter().any(|site| site.span.start as usize == start)
 }
 
-/// Condition keys, ordered as the precedence ladder ranks them (D-014): pseudo-classes by
-/// strength, attributes, then at-rules. Pseudo-elements and `select` only at the top of a style.
+/// The keys a string can be where it is: inside a property's value, `base` and the condition keys,
+/// ordered as the precedence ladder ranks them (D-014): pseudo-classes by strength, attributes, then
+/// at-rules. Anywhere else a condition does not compile (`unknown-condition`): there a string key is
+/// a pseudo-element, and a property's name is TypeScript's to complete.
 fn conditions(nested: bool, range: &lsp_types::Range) -> Value {
     let mut items: Vec<(u8, Value)> = Vec::new();
     for name in kirana_css_data::pseudo_selectors() {
         let element = name.starts_with("::");
-        if element && nested {
+        if element == nested {
             continue;
         }
         let rank = if element { 0 } else { 10 + kirana_css_data::pseudo_class_rank(name) };
@@ -122,6 +124,9 @@ fn conditions(nested: bool, range: &lsp_types::Range) -> Value {
         let mut entry = item(name, if element { PROPERTY } else { KEYWORD }, detail, range, name);
         entry["sortText"] = json!(format!("{:03}{name}", 255 - rank));
         items.push((rank, entry));
+    }
+    if !nested {
+        return Value::Array(items.into_iter().map(|(_, entry)| entry).collect());
     }
     for (label, insert, detail) in [
         ("[data-…]", "[data-${1:state}=\"${2:open}\"]", "attribute condition"),
@@ -134,11 +139,9 @@ fn conditions(nested: bool, range: &lsp_types::Range) -> Value {
         entry["sortText"] = json!(format!("5{label}"));
         items.push((5, entry));
     }
-    if nested {
-        let mut base = item("base", KEYWORD, "the value when no condition matches", range, "base");
-        base["sortText"] = json!("0base");
-        items.push((0, base));
-    }
+    let mut base = item("base", KEYWORD, "the value when no condition matches", range, "base");
+    base["sortText"] = json!("0base");
+    items.push((0, base));
     Value::Array(items.into_iter().map(|(_, entry)| entry).collect())
 }
 

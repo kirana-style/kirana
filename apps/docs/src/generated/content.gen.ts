@@ -4827,6 +4827,11 @@ export const PAGES: readonly PageMeta[] = [
         "level": 3
       },
       {
+        "id": "status-bar-and-commands-vs-code",
+        "text": "Status bar and commands (VS Code)",
+        "level": 3
+      },
+      {
         "id": "settings",
         "text": "Settings",
         "level": 2
