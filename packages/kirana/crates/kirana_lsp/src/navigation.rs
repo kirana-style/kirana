@@ -12,17 +12,17 @@ use serde_json::{Value, json};
 
 use crate::hover::{Focus, covers, key_at, site_at, tokens_for};
 use crate::summary::is_binding;
-use crate::text::{LineIndex, chain_at, path_to_uri};
+use crate::text::{LineIndex, chain_at, is_word, members, path_to_uri};
 use crate::{Server, document_position, model};
 
 pub fn definition(server: &Server, params: &Value) -> Result<Value, String> {
     let (path, text, offset) = document_position(server, params)?;
     if let Some((chain, _, _)) = chain_at(&text, offset) {
-        let tokens = tokens_for(server, chain, &text);
+        let tokens = tokens_for(server, &path, &chain, &text);
         if !tokens.is_empty() {
             return Ok(Value::Array(tokens.iter().filter_map(|token| token_location(server, token)).collect()));
         }
-        let (local, member) = chain.split_once('.').map_or((chain, ""), |(local, member)| (local, member));
+        let (local, member) = chain.split_once('.').unwrap_or((chain.as_ref(), ""));
         if let Some(relation) = relation_named(server, &path, &text, local) {
             // A read jumps to the anchors; the relation itself (or `.anchor`) to its declaration.
             if matches!(member, "within" | "parent" | "after" | "before" | "nearest") {
@@ -83,16 +83,14 @@ fn applied(server: &Server, path: &Path, text: &str, offset: usize) -> Value {
 pub fn references(server: &Server, params: &Value) -> Result<Value, String> {
     let (path, text, offset) = document_position(server, params)?;
     let Some((chain, _, _)) = chain_at(&text, offset) else { return Ok(Value::Null) };
-    if let Some(token) = tokens_for(server, chain, &text).into_iter().next() {
-        let mut needles = vec![chain.to_owned()];
+    if let Some(token) = tokens_for(server, &path, &chain, &text).into_iter().next() {
+        let mut names = vec![chain.as_ref()];
         if token.identity != chain {
-            needles.push(token.identity.clone());
+            names.push(&token.identity);
         }
-        let files = project_files(server);
-        let needles: Vec<&str> = needles.iter().map(String::as_str).collect();
-        return Ok(Value::Array(search(&files, &needles)));
+        return Ok(Value::Array(token_uses(&project_files(server), &names)));
     }
-    let local = chain.split('.').next().unwrap_or(chain);
+    let local = chain.split('.').next().unwrap_or(&chain);
     let Some(relation) = relation_named(server, &path, &text, local) else { return Ok(Value::Null) };
     let mut files: Vec<String> = relation.declared_in.clone();
     files.extend(relation.anchored_in.iter().cloned());
@@ -178,10 +176,6 @@ fn declared_name(text: &str, local: &str) -> Option<String> {
     None
 }
 
-fn is_word(byte: u8) -> bool {
-    byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'$'
-}
-
 fn declaration(server: &Server, relation: &RelationInfo) -> Option<Value> {
     for file in &relation.declared_in {
         let path = server.project.path_of(file);
@@ -212,6 +206,32 @@ fn project_files(server: &Server) -> Vec<(PathBuf, String)> {
     collect_sources(&server.root, &mut files, SCRIPT_EXTENSIONS);
     collect_sources(&server.root, &mut files, kirana_frontend::sfc::COMPONENT_EXTENSIONS);
     files.into_iter().filter_map(|path| server.source(&path).map(|text| (path, text))).collect()
+}
+
+/// Uses of a token under any of its names (`palette.brand`, `color.brand`), each over its chain as
+/// written: `space.4`, `space[4]` and `space["4"]` are the same use.
+fn token_uses(files: &[(PathBuf, String)], names: &[&str]) -> Vec<Value> {
+    let mut out = Vec::new();
+    for (path, text) in files {
+        for name in names {
+            let wanted: Vec<&str> = name.split('.').collect();
+            let mut from = 0;
+            while let Some(found) = text[from..].find(wanted[0]) {
+                let start = from + found;
+                from = start + wanted[0].len();
+                if start > 0 && is_word(text.as_bytes()[start - 1]) {
+                    continue;
+                }
+                let members = members(text, start);
+                if members.len() >= wanted.len()
+                    && members.iter().zip(&wanted).all(|((member, _), want)| member == want)
+                {
+                    out.push(location(path, text, start, members[wanted.len() - 1].1));
+                }
+            }
+        }
+    }
+    out
 }
 
 /// Whole-name occurrences of any needle.

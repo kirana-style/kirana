@@ -46,7 +46,7 @@ export function Card({ w }: { w: string }) {
     </article>
   )
 }
-// xcolor.ink is not a use of the token.
+// xcolor.ink is not a use of the token, nor xcard.anchor of the relation.
 "##;
 
 struct Fixture {
@@ -846,6 +846,153 @@ fn navigation_through_imported_relations_and_aliased_tokens() {
     // A token whose file cannot be read has no location.
     std::fs::remove_file(f.root.join("tokens.ts")).unwrap();
     assert_eq!(f.ok("textDocument/definition", f.at("color.ink", 0, 7)), json!([]));
+}
+
+/// Opens `name` in the fixture's root with `text`, and returns its URI.
+fn open_file(f: &mut Fixture, name: &str, text: &str) -> String {
+    std::fs::write(f.root.join(name), text).unwrap();
+    let uri = path_to_uri(&f.root.join(name)).as_str().to_owned();
+    f.notify(
+        "textDocument/didOpen",
+        json!({ "textDocument": { "uri": uri, "languageId": "typescriptreact", "version": 1, "text": text } }),
+    );
+    uri
+}
+
+/// The position `delta` bytes into the first `needle` of `text`.
+fn position_in(uri: &str, text: &str, needle: &str, delta: usize) -> Value {
+    let offset = text.find(needle).unwrap_or_else(|| panic!("{needle}")) + delta;
+    json!({ "textDocument": { "uri": uri }, "position": LineIndex::new(text).position(offset) })
+}
+
+/// A member read with a literal in brackets names the token its dotted form does, for hover,
+/// definition, references and the swatch, over the whole chain as written.
+#[test]
+fn a_token_read_with_brackets_is_the_token() {
+    let mut f = fixture(json!({}));
+    let text = "import { css } from \"@kirana-style/core\"\nimport { color, space } from \"./tokens\"\nexport const b = css({ gap: space[4], color: color[\"ink\"], borderColor: color['brand'], outlineColor: color.red[500] })\nconst n = 1\nexport const m = space[n]\n";
+    let uri = open_file(&mut f, "brackets.tsx", text);
+    let at = |needle: &str, delta: usize| position_in(&uri, text, needle, delta);
+    let range = |needle: &str| {
+        let start = text.find(needle).unwrap();
+        json!(LineIndex::new(text).range(start, start + needle.len()))
+    };
+    for (written, delta, identity) in [
+        ("space[4]", 6, "space.4"),
+        ("color[\"ink\"]", 8, "color.ink"),
+        ("color['brand']", 1, "color.brand"),
+        ("color.red[500]", 11, "color.red.500"),
+    ] {
+        let hover = f.ok("textDocument/hover", at(written, delta));
+        assert!(hover_text(&hover).contains(&format!("token `{identity}`")), "{written}: {hover}");
+        assert_eq!(hover["range"], range(written), "{written}");
+        let definition = f.ok("textDocument/definition", at(written, delta));
+        assert!(definition[0]["uri"].as_str().unwrap().ends_with("tokens.ts"), "{written}: {definition}");
+    }
+    // Uses are found however they are written: `space[4]` here and in the card, `color.ink` in the
+    // card and `color["ink"]` here, each over its whole chain.
+    let uses = f.ok("textDocument/references", at("space[4]", 6));
+    assert_eq!(uses.as_array().unwrap().len(), 2, "{uses}");
+    let here = uses.as_array().unwrap().iter().find(|found| found["uri"] == uri.as_str()).unwrap();
+    assert_eq!(here["range"], range("space[4]"));
+    let uses = f.ok("textDocument/references", at("color[\"ink\"]", 8));
+    assert_eq!(uses.as_array().unwrap().len(), 2, "{uses}");
+    // A computed member names no token.
+    assert!(!hover_text(&f.ok("textDocument/hover", at("space[n]", 6))).contains("token"));
+    assert!(!hover_text(&f.ok("textDocument/hover", at("space[n]", 1))).contains("token"));
+    let colours = f.ok("textDocument/documentColor", json!({ "textDocument": { "uri": uri } }));
+    let swatch = |written: &str| colours.as_array().unwrap().iter().find(|c| c["range"] == range(written)).cloned();
+    assert_eq!(
+        swatch("color[\"ink\"]").unwrap()["color"],
+        json!({ "red": 0.0, "green": 0.0, "blue": 0.0, "alpha": 1.0 })
+    );
+    assert!(swatch("color['brand']").is_some(), "{colours}");
+    assert_eq!(
+        swatch("color.red[500]").unwrap()["color"],
+        json!({ "red": 1.0, "green": 0.0, "blue": 0.0, "alpha": 1.0 })
+    );
+}
+
+/// A name imported under another one reads the group it renames, and nothing else: two groups with
+/// a member of the same name, and an imported object that is no token group, never answer for it.
+#[test]
+fn an_imported_name_reads_only_the_group_it_renames() {
+    let mut f = fixture(json!({}));
+    std::fs::write(
+        f.root.join("scales.ts"),
+        "import { defineTokens } from \"@kirana-style/core\"\nexport const radius = defineTokens(\"radius\", { md: \"4px\" })\nexport const blur = defineTokens(\"blur\", { md: \"8px\" })\nexport const breakpoint = { md: \"@media (width >= 48rem)\" }\n",
+    )
+    .unwrap();
+    let text = "import { css } from \"@kirana-style/core\"\nimport {\n  radius as corner,\n  blur,\n  breakpoint,\n} from \"./scales\"\nexport const s = css({ borderRadius: corner.md, filter: \"none\" })\nexport const q = [breakpoint.md, blur.md, radius.md]\n";
+    let uri = open_file(&mut f, "scaled.tsx", text);
+    let at = |needle: &str, delta: usize| position_in(&uri, text, needle, delta);
+    let hover = hover_text(&f.ok("textDocument/hover", at("corner.md", 8)));
+    assert!(hover.contains("token `radius.md`") && !hover.contains("blur.md"), "{hover}");
+    let definition = f.ok("textDocument/definition", at("corner.md", 8));
+    assert_eq!(definition.as_array().unwrap().len(), 1, "{definition}");
+    assert!(definition[0]["uri"].as_str().unwrap().ends_with("scales.ts"), "{definition}");
+    // An import that keeps its name reads its own group, and a name no import binds (the one
+    // `corner` renames) is read as written.
+    assert!(hover_text(&f.ok("textDocument/hover", at("blur.md", 6))).contains("token `blur.md`"));
+    assert!(hover_text(&f.ok("textDocument/hover", at("radius.md]", 8))).contains("token `radius.md`"));
+    // An imported object that is no token group names no token, whatever its members.
+    assert_eq!(f.ok("textDocument/hover", at("breakpoint.md", 12)), Value::Null);
+    assert_eq!(f.ok("textDocument/definition", at("breakpoint.md", 12)), Value::Null);
+    assert_eq!(f.ok("textDocument/references", at("breakpoint.md", 12)), Value::Null);
+}
+
+/// What an import binds is read from the module, as the compiler reads it: through a re-export
+/// that renames the group, from a group whose namespace is not its export's name, and by a key
+/// that holds a dot.
+#[test]
+fn an_imported_name_is_the_group_its_module_exports() {
+    let mut f = fixture(json!({}));
+    std::fs::write(
+        f.root.join("scales.ts"),
+        "import { defineTokens } from \"@kirana-style/core\"\nexport const space = defineTokens(\"space\", { 4: \"1rem\", \"1.5\": \"0.375rem\" })\nexport const palette = defineTokens(\"color\", { ink: \"#111111\" })\nexport const leading = defineTokens(\"leading\", { 4: \"1rem\" })\n",
+    )
+    .unwrap();
+    std::fs::write(f.root.join("kit.ts"), "export { space as spacing, palette } from \"./scales\"\n").unwrap();
+    let text = "import { css } from \"@kirana-style/core\"\nimport { spacing, palette } from \"./kit\"\nexport const kit = css({ gap: spacing[4], padding: spacing[\"4\"], margin: spacing[1.5], color: palette.ink })\nexport const lost = spacing.none\n";
+    let uri = open_file(&mut f, "kitted.tsx", text);
+    let at = |needle: &str, delta: usize| position_in(&uri, text, needle, delta);
+    for (needle, delta) in [("spacing[4]", 1), ("spacing[\"4\"]", 9)] {
+        let hover = hover_text(&f.ok("textDocument/hover", at(needle, delta)));
+        assert!(hover.contains("token `space.4`") && !hover.contains("leading.4"), "{needle}: {hover}");
+    }
+    assert!(hover_text(&f.ok("textDocument/hover", at("spacing[1.5]", 9))).contains("token `space.1.5`"));
+    assert!(hover_text(&f.ok("textDocument/hover", at("palette.ink", 9))).contains("token `color.ink`"));
+    let definition = f.ok("textDocument/definition", at("spacing[4]", 1));
+    assert!(definition[0]["uri"].as_str().unwrap().ends_with("scales.ts"), "{definition}");
+    let colours = f.ok("textDocument/documentColor", json!({ "textDocument": { "uri": uri } }));
+    assert_eq!(colours.as_array().unwrap().len(), 1, "{colours}");
+    // A member the group lacks names no token, and neither does a name from a module that is not
+    // there.
+    assert_eq!(f.ok("textDocument/definition", at("spacing.none", 9)), Value::Null);
+    let lost = "import { color } from \"./nowhere\"\nexport const lost = color.ink\n";
+    let uri = open_file(&mut f, "lost.ts", lost);
+    assert_eq!(f.ok("textDocument/definition", position_in(&uri, lost, "color.ink", 7)), Value::Null);
+}
+
+/// A colour written as a template literal with no interpolation gets a swatch, as a string does;
+/// one with an interpolation is no single colour, though the strings inside it still are.
+#[test]
+fn a_template_literal_colour_gets_a_swatch() {
+    let mut f = fixture(json!({}));
+    let text = "import { css } from \"@kirana-style/core\"\nconst tint = \"0f0\"\nexport const t = css({ color: `#00ff00`, borderColor: `#${tint}`, outlineColor: `${\"#0000ff\"}` })\n";
+    let uri = open_file(&mut f, "template.tsx", text);
+    let colours = f.ok("textDocument/documentColor", json!({ "textDocument": { "uri": uri } }));
+    let range = |needle: &str| {
+        let start = text.find(needle).unwrap();
+        json!(LineIndex::new(text).range(start, start + needle.len()))
+    };
+    assert_eq!(
+        colours,
+        json!([
+            { "range": range("#00ff00"), "color": { "red": 0.0, "green": 1.0, "blue": 0.0, "alpha": 1.0 } },
+            { "range": range("#0000ff"), "color": { "red": 0.0, "green": 0.0, "blue": 1.0, "alpha": 1.0 } },
+        ])
+    );
 }
 
 #[test]

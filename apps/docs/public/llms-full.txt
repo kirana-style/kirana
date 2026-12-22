@@ -12389,6 +12389,11 @@ its options, shows the card. Hover a **token** for its value in both colour mode
 in pixels for a length and as a swatch for a colour, with a link to its entry in
 `defineTokens` and whether a theme can reassign it.
 
+A token is the same written with brackets (`space[4]`, `color["ink"]`) or under
+another name, whether the import renames it or a module on the way re-exports it
+(`export { space as spacing }`), for hover, go to definition, references and its
+swatch.
+
 VS Code draws the box model as a picture in your theme's colours, with the
 properties beside it, each property name in its group's colour: layout blue, box
 green, size cyan, colour orange, type yellow, border purple. Other editors show the
@@ -12639,8 +12644,9 @@ budgets are 50 ms, 200 ms and 300 MB.
   under the first one's configuration; editing `kirana.config.*` needs a new server
   (see [above](#files-changed-outside-the-editor)).
 - **Uses are found by name.** Declarations, anchors and reads come from the
-  compiler; uses in other files are matched by their written names, so a token
-  imported under another alias is found under that alias.
+  compiler; uses in other files are matched by their written names, with dots or
+  brackets (`space.4`, `space[4]`), so a token imported under another alias is
+  found under that alias.
 
 ## Troubleshooting
 

@@ -105,23 +105,89 @@ pub fn path_to_uri(path: &Path) -> Uri {
     Uri::from_str(&encoded).expect("an encoded file URI parses")
 }
 
-/// The member chain under the cursor (`color.brand.500`, `card.within`), with its byte range. Any
-/// byte offset is accepted: one inside a multi-byte character (`—`) reads from its start.
-pub fn chain_at(text: &str, offset: usize) -> Option<(&str, usize, usize)> {
-    let is_part = |byte: u8| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'$' || byte == b'.';
+/// Whether a byte can be part of a JavaScript name.
+pub(crate) fn is_word(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'$'
+}
+
+/// The member chain under the cursor (`color.brand.500`, `card.within`) as its dotted name, with the
+/// byte range it is written over. A member read with a literal in brackets is the member the dotted
+/// form names: `space[4]` is `space.4`, `color["ink"]` is `color.ink`; a computed one (`space[n]`)
+/// ends the chain. Any byte offset is accepted: one inside a multi-byte character (`—`) reads from
+/// its start.
+pub fn chain_at(text: &str, offset: usize) -> Option<(Cow<'_, str>, usize, usize)> {
     let bytes = text.as_bytes();
     let offset = floor_char_boundary(text, offset.min(bytes.len()));
-    let mut start = offset;
-    while start > 0 && is_part(bytes[start - 1]) {
-        start -= 1;
+    // The furthest back the chain can start: over names, dots, and the brackets and quotes of
+    // literal members. The first name from there whose chain reaches the cursor is the one.
+    let mut from = offset;
+    while from > 0 && (is_word(bytes[from - 1]) || matches!(bytes[from - 1], b'.' | b'[' | b']' | b'"' | b'\'')) {
+        from -= 1;
     }
-    let mut end = offset.min(bytes.len());
-    while end < bytes.len() && is_part(bytes[end]) {
-        end += 1;
+    (from..=offset).filter(|&start| start == 0 || !is_word(bytes[start - 1])).find_map(|start| {
+        let (chain, end) = chain_from(text, start)?;
+        // A dot typed after the chain still belongs to it.
+        let reach = end + text[end..].bytes().take_while(|byte| *byte == b'.').count();
+        (offset <= reach).then_some((chain, start, end))
+    })
+}
+
+/// The member chain written from `start` as its dotted name, and where it ends; `None` unless a name
+/// starts there.
+pub(crate) fn chain_from(text: &str, start: usize) -> Option<(Cow<'_, str>, usize)> {
+    let members = members(text, start);
+    let end = members.last()?.1;
+    let written = &text[start..end];
+    let chain = if written.contains('[') {
+        Cow::Owned(members.iter().map(|(member, _)| *member).collect::<Vec<_>>().join("."))
+    } else {
+        Cow::Borrowed(written)
+    };
+    Some((chain, end))
+}
+
+/// The members of the chain written from `start`, each with where it ends as written: `color`,
+/// `brand` and `500` in `color.brand.500`, `color.brand[500]` and `color["brand"]["500"]`. Empty
+/// unless a name starts at `start`.
+pub(crate) fn members(text: &str, start: usize) -> Vec<(&str, usize)> {
+    let bytes = text.as_bytes();
+    let word = |at: usize| at + bytes[at..].iter().take_while(|byte| is_word(**byte)).count();
+    let mut out = Vec::new();
+    if !bytes.get(start).is_some_and(|byte| byte.is_ascii_alphabetic() || matches!(byte, b'_' | b'$')) {
+        return out;
     }
-    let chain = text[start..end].trim_matches('.');
-    let start = start + text[start..end].find(chain).unwrap_or(0);
-    (!chain.is_empty() && !chain.as_bytes()[0].is_ascii_digit()).then_some((chain, start, start + chain.len()))
+    let mut at = word(start);
+    out.push((&text[start..at], at));
+    loop {
+        // `(member start, member end, chain end)`.
+        let member = match bytes.get(at) {
+            Some(b'.') => {
+                let end = word(at + 1);
+                (end > at + 1).then_some((at + 1, end, end))
+            }
+            Some(b'[') => bracketed(text, at + 1),
+            _ => None,
+        };
+        let Some((from, to, end)) = member else { return out };
+        out.push((&text[from..to], end));
+        at = end;
+    }
+}
+
+/// The member a literal in brackets names, read from just after the `[`: a number (`4`, `0.5`) or a
+/// quoted string with no escape in it, as `(member start, member end, after the ])`.
+fn bracketed(text: &str, at: usize) -> Option<(usize, usize, usize)> {
+    let bytes = text.as_bytes();
+    match *bytes.get(at)? {
+        quote @ (b'"' | b'\'') => {
+            let close = at + 1 + text[at + 1..].find([quote as char, '\\', '\n'])?;
+            (bytes[close] == quote && bytes.get(close + 1) == Some(&b']')).then_some((at + 1, close, close + 2))
+        }
+        _ => {
+            let close = at + bytes[at..].iter().take_while(|byte| byte.is_ascii_digit() || **byte == b'.').count();
+            (close > at && bytes.get(close) == Some(&b']')).then_some((at, close, close + 1))
+        }
+    }
 }
 
 /// The string literal around the cursor on its line: `(content start, content end, quote)`.

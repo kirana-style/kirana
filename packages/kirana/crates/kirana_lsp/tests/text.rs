@@ -38,13 +38,24 @@ fn uris_round_trip_with_escapes_and_drives() {
     assert_eq!(uri_to_path(&Uri::from_str("untitled:Untitled-1").unwrap()), None);
 }
 
+/// The chain under the cursor as its dotted name, with the range it is written over.
+fn chain(text: &str, offset: usize) -> Option<(String, usize, usize)> {
+    chain_at(text, offset).map(|(chain, start, end)| (chain.into_owned(), start, end))
+}
+
+fn some(chain: &str, start: usize, end: usize) -> Option<(String, usize, usize)> {
+    Some((chain.to_owned(), start, end))
+}
+
 #[test]
 fn chains_and_strings_under_the_cursor() {
     let text = "x = color.brand.500 + .a";
-    assert_eq!(chain_at(text, 6), Some(("color.brand.500", 4, 19)));
-    assert_eq!(chain_at(text, 2), None);
-    assert_eq!(chain_at("1.5", 1), None);
-    assert_eq!(chain_at(text, 23), Some(("a", 23, 24)));
+    assert_eq!(chain(text, 6), some("color.brand.500", 4, 19));
+    assert_eq!(chain(text, 2), None);
+    assert_eq!(chain("1.5", 1), None);
+    assert_eq!(chain(text, 23), some("a", 23, 24));
+    // A dot typed after a chain still reaches it.
+    assert_eq!(chain("color. ", 6), some("color", 0, 5));
     let text = r#"a("x\"y", 'z')"#;
     assert_eq!(string_at(text, 4), Some((3, 7, b'"')));
     assert_eq!(string_at(text, 7), Some((3, 7, b'"')));
@@ -52,6 +63,35 @@ fn chains_and_strings_under_the_cursor() {
     assert_eq!(string_at(text, 9), None);
     // An unterminated string runs to the cursor.
     assert_eq!(string_at("a(\"open", 7), Some((3, 7, b'"')));
+}
+
+/// A member read with a literal in brackets is the member its dotted form names, from anywhere in
+/// the chain; anything else in brackets ends the chain before it.
+#[test]
+fn chains_read_members_in_brackets() {
+    let text = "gap: space[4], color: color[\"ink\"], c: color.brand['500'].x, s: space[0.5]";
+    let at = |needle: &str| text.find(needle).unwrap();
+    let ink = at("color[");
+    for offset in [ink, ink + 5, ink + 6, ink + 8, ink + 12] {
+        assert_eq!(chain(text, offset), some("color.ink", ink, ink + 12), "{offset}");
+    }
+    assert_eq!(chain(text, at("4]")), some("space.4", at("space[4]"), at("space[4]") + 8));
+    let brand = at("color.brand");
+    assert_eq!(chain(text, brand + 13), some("color.brand.500.x", brand, brand + 20));
+    assert_eq!(chain(text, at("0.5")), some("space.0.5", at("space[0"), at("space[0") + 10));
+    // A computed member ends the chain; its name is a chain of its own.
+    assert_eq!(chain("space[n]", 2), some("space", 0, 5));
+    assert_eq!(chain("space[n]", 6), some("n", 6, 7));
+    // An escape, a line break, an empty or unclosed member, and a string with no `]` after it.
+    assert_eq!(chain(r#"a["x\"y"]"#, 0), some("a", 0, 1));
+    assert_eq!(chain("a[\"x\ny\"]", 0), some("a", 0, 1));
+    assert_eq!(chain("a[\"x", 0), some("a", 0, 1));
+    assert_eq!(chain("a[]", 0), some("a", 0, 1));
+    assert_eq!(chain("a[4", 0), some("a", 0, 1));
+    assert_eq!(chain("a[\"x\")", 0), some("a", 0, 1));
+    assert_eq!(chain("a[", 0), some("a", 0, 1));
+    // A bracket that opens an array is no member.
+    assert_eq!(chain("sx={[box, wide]}", 6), some("box", 5, 8));
 }
 
 #[test]
@@ -105,8 +145,8 @@ fn the_call_around_a_string() {
 fn offsets_inside_a_character_read_from_its_start() {
     // `—` is three bytes; asking at its second byte must not slice inside it.
     let text = "a — color.brand";
-    assert_eq!(kirana_lsp::text::chain_at(text, 3), None);
-    assert_eq!(kirana_lsp::text::chain_at(text, 1), Some(("a", 0, 1)));
+    assert_eq!(chain(text, 3), None);
+    assert_eq!(chain(text, 1), some("a", 0, 1));
     let quoted = "x = \"a — b\"";
     assert_eq!(kirana_lsp::text::string_at(quoted, 7).map(|(start, ..)| start), Some(5));
 }

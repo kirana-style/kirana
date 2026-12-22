@@ -553,6 +553,7 @@ fn inline(server: &Server, path: &Path, text: &str, offset: usize) -> Option<Edi
     if chain.contains('.') {
         return None;
     }
+    let chain: &str = &chain;
     let (element, _) = site_at(server, path, text, offset)?;
     if !crate::summary::is_binding(&text[element.0..element.1]) {
         return None;

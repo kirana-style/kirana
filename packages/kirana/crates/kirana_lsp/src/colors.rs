@@ -3,13 +3,14 @@
 //! only, never a token reference.
 
 use std::collections::BTreeSet;
+use std::path::Path;
 
 use lightningcss::traits::Parse;
 use lightningcss::values::color::{CssColor, OKLCH, SRGB};
 use serde_json::{Value, json};
 
 use crate::hover::tokens_for;
-use crate::text::LineIndex;
+use crate::text::{LineIndex, chain_from, is_word};
 use crate::{Server, document};
 
 pub(crate) fn document_colors(server: &Server, params: &Value) -> Result<Value, String> {
@@ -24,7 +25,7 @@ pub(crate) fn document_colors(server: &Server, params: &Value) -> Result<Value, 
     for (start, end) in spans {
         // A file changed on disk since it was compiled has spans its text no longer has.
         let Some(site) = text.get(start..end) else { continue };
-        for (offset, length, colour) in literals(site).into_iter().chain(token_colours(server, site, &text)) {
+        for (offset, length, colour) in literals(site).into_iter().chain(token_colours(server, &path, site, &text)) {
             out.push(json!({ "range": index.range(start + offset, start + offset + length), "color": colour }));
         }
     }
@@ -33,17 +34,25 @@ pub(crate) fn document_colors(server: &Server, params: &Value) -> Result<Value, 
     Ok(colours)
 }
 
-/// Colour string literals in a site: `(offset of the content, length, colour)`.
+/// Colour string literals in a site, and template literals with no interpolation: `(offset of the
+/// content, length, colour)`.
 fn literals(site: &str) -> Vec<(usize, usize, Value)> {
     let bytes = site.as_bytes();
     let mut out = Vec::new();
     let mut index = 0;
     while index < bytes.len() {
         let quote = bytes[index];
-        if matches!(quote, b'"' | b'\'')
+        if matches!(quote, b'"' | b'\'' | b'`')
             && let Some(length) = site[index + 1..].find(quote as char)
         {
             let content = &site[index + 1..index + 1 + length];
+            if quote == b'`' && content.contains("${") {
+                // Its text is no single colour; the strings inside its interpolations still are.
+                let inner = literals(content).into_iter();
+                out.extend(inner.map(|(offset, length, colour)| (index + 1 + offset, length, colour)));
+                index += length + 2;
+                continue;
+            }
             match kirana_project::split_light_dark(content) {
                 // A pair is two colours: each half gets its own swatch, and the picker edits that
                 // half alone, never collapsing the pair into one colour.
@@ -72,28 +81,26 @@ fn literals(site: &str) -> Vec<(usize, usize, Value)> {
     out
 }
 
-/// Member chains in a site that name colour tokens.
-fn token_colours(server: &Server, site: &str, text: &str) -> Vec<(usize, usize, Value)> {
+/// Member chains in a site that name colour tokens, each over the chain as written.
+fn token_colours(server: &Server, path: &Path, site: &str, text: &str) -> Vec<(usize, usize, Value)> {
+    let bytes = site.as_bytes();
     let mut out = Vec::new();
     let mut index = 0;
     while index < site.len() {
-        // Only at the start of a character: a byte inside one (`—`) is no place to read a name.
-        if !site.is_char_boundary(index) {
-            index += 1;
+        // A chain starts where a name does, never inside one (`color` in `xcolor`).
+        if (index == 0 || !is_word(bytes[index - 1]))
+            && let Some((chain, end)) = chain_from(site, index)
+        {
+            if let Some(token) = tokens_for(server, path, &chain, text).into_iter().next() {
+                let shown = token.light.as_deref().unwrap_or(&token.value);
+                if let Some(colour) = parse(shown) {
+                    out.push((index, end - index, colour));
+                }
+            }
+            index = end;
             continue;
         }
-        match crate::text::chain_at(site, index) {
-            Some((chain, start, end)) if start >= index => {
-                if let Some(token) = tokens_for(server, chain, text).into_iter().next() {
-                    let shown = token.light.as_deref().unwrap_or(&token.value);
-                    if let Some(colour) = parse(shown) {
-                        out.push((start, end - start, colour));
-                    }
-                }
-                index = end.max(index + 1);
-            }
-            _ => index += 1,
-        }
+        index += 1;
     }
     out
 }
