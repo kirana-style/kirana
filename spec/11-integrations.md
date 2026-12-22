@@ -223,11 +223,13 @@ Vite discards that stale result rather than caching it, and sends the update aga
 analysed the module. Vite's client drops an update for a module the page has not run yet, and on a
 cold start with many modules every update can arrive before the stylesheet runs; so the stylesheet
 module, once it runs, sends the revision it holds (`kirana:stylesheet`), and the server sends the update
-again to a page behind it. A server with HMR off (`server.hmr: false`, which Vitest sets for its
-browser mode) never reloads the stylesheet module, and the CSS update swaps only `<link>` elements, so
-nothing reaches the `<style>` a JavaScript-imported stylesheet writes. There the plugin invalidates every module of
-the stylesheet, so no request is answered from a transform cached before the change, and sends the
-pages the current revision (`kirana:stylesheet-revision`). The stylesheet module, told of a revision
+again to a page behind it. A server with HMR off (`server.hmr: false`, which Vitest sets, in a browser
+or not) never reloads the stylesheet module, and the CSS update swaps only `<link>` elements, so
+nothing reaches the `<style>` a JavaScript-imported stylesheet writes. There the plugin drops what every module of
+the stylesheet cached, so no request is answered from a transform cached before the change, and sends the
+pages the current revision (`kirana:stylesheet-revision`). The modules that import the stylesheet keep
+their own transforms, which invalidating it as an edit would drop too: their code does not change with
+the rules, and a test run compiles each of them once. The stylesheet module, told of a revision
 newer than its own, fetches its own URL as CSS (`?direct`) and replaces its `<style>`'s text only when
 the text changed, so an update that adds nothing does not restyle the page and end a running
 transition; a response a later one overtook is dropped. CI starts the

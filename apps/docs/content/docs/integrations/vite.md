@@ -192,6 +192,10 @@ test("the row wraps its items", async () => {
 The page's stylesheet is replaced only when its text changed, so an update that
 adds nothing does not restyle the page and cut a running transition short.
 
+In a run without a browser (`jsdom`, `happy-dom`, `node`) there is no page to
+restyle. A module that imports the stylesheet is compiled once and keeps that
+result while the stylesheet grows.
+
 ## A stylesheet of your own
 
 Kirana's stylesheet keeps `light-dark()` as written. A stylesheet you write goes

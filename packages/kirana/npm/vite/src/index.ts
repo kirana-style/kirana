@@ -216,9 +216,11 @@ export default function kirana(
    * stylesheet a running transform cached before this change. Such a module is invalidated as an
    * edited file is, which discards that result, and the update is retried.
    *
-   * With HMR off (Vitest's browser mode) Vite reloads nothing and sends no update: every module of
-   * the stylesheet is invalidated, so the next request reads the current one, and pages are sent
-   * its revision, for the stylesheet module to fetch itself again.
+   * With HMR off (Vitest, in a browser or not) Vite reloads nothing and sends no update: every
+   * module of the stylesheet drops what it cached, so the next request reads the current one, and
+   * pages are sent its revision, for the stylesheet module to fetch itself again. The modules that
+   * import the stylesheet keep theirs, which `invalidateModule` would drop with it: their code does
+   * not change with the rules, and a test run would compile each of them again.
    */
   const push = (attempt = 0) => {
     clearTimeout(retry)
@@ -230,11 +232,16 @@ export default function kirana(
       ]
       const hot = environment.config.server.hmr !== false
       for (const module of modules) {
-        if (hot && module.isSelfAccepting !== undefined)
+        if (!hot) {
+          // What `invalidateModule` does to the module itself: a transform still running is not
+          // cached once it ends, and nothing cached before now is served.
+          module.lastInvalidationTimestamp = Date.now()
+          environment.moduleGraph.updateModuleTransformResult(module, null)
+        } else if (module.isSelfAccepting !== undefined)
           void environment.reloadModule(module)
         else {
           environment.moduleGraph.invalidateModule(module)
-          if (hot) unanalysed = true
+          unanalysed = true
         }
       }
       if (!hot) environment.hot.send(CURRENT, revision)
