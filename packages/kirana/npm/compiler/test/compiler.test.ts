@@ -42,6 +42,7 @@ import {
   tsconfigExtends,
   utf16Offset,
 } from "../src/index.ts"
+import { muslOn } from "../src/native.ts"
 import type { PathKey, WrittenValue } from "../src/index.ts"
 
 function project(files: Record<string, string>): string {
@@ -917,12 +918,42 @@ describe("native loading", () => {
     expect(isMusl(undefined)).toBe(true)
   })
 
-  it("asks Node's diagnostic report for the C library once per process", async () => {
+  it("asks the report for the C library only where glibc's ldd is not", () => {
+    const glibc = { getReport: vi.fn(() => ({ header: {} })) }
+    const read = (text: string) => () => text
+    // glibc's own script names the library, and nothing more is asked.
+    expect(
+      muslOn("linux", read("# This file is part of the GNU C Library."), glibc)
+    ).toBe(false)
+    expect(glibc.getReport).not.toHaveBeenCalled()
+    // Alpine's script runs the musl loader; the report says which library the process itself has.
+    const alpine = 'exec /lib/ld-musl-x86_64.so.1 --list "$@"'
+    expect(muslOn("linux", read(alpine), glibc)).toBe(true)
+    expect(
+      muslOn("linux", read(alpine), {
+        getReport: () => ({ header: { glibcVersionRuntime: "2.39" } }),
+      })
+    ).toBe(false)
+    // No script at all, and a runtime with no report.
+    const none = () => {
+      throw new Error("ENOENT")
+    }
+    expect(muslOn("linux", none, glibc)).toBe(true)
+    expect(muslOn("linux", none, undefined)).toBe(true)
+    // Only Linux has two C libraries to tell apart.
+    expect(muslOn("darwin", none, undefined)).toBe(false)
+    expect(muslOn("win32", none, undefined)).toBe(false)
+  })
+
+  it("finds the C library once per process", async () => {
     vi.resetModules()
     const report = vi.spyOn(process.report, "getReport")
-    const { loadNative: load } = await import("../src/native.ts")
+    const { loadNative: load, muslOn: asks } = await import("../src/native.ts")
+    // What one load asks the report: nothing on glibc, where `ldd` answers, once elsewhere on Linux.
+    const once = vi.fn(() => ({ header: {} }))
+    asks(process.platform, readFileSync, { getReport: once })
     for (let i = 0; i < 3; i++) load({}, (id) => ({ from: id }))
-    expect(report).toHaveBeenCalledTimes(process.platform === "linux" ? 1 : 0)
+    expect(report).toHaveBeenCalledTimes(once.mock.calls.length)
     report.mockRestore()
   })
 

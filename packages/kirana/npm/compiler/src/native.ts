@@ -2,6 +2,7 @@
  * Loads the native engine for the current platform (D-029). Per-platform packages arrive at
  * release; in the workspace the addon sits next to this package as `kirana.<triple>.node`.
  */
+import { readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { fileURLToPath } from "node:url"
 
@@ -27,20 +28,33 @@ export function isMusl(
   return !report?.header?.glibcVersionRuntime
 }
 
+/**
+ * Whether a Linux process runs on musl libc. glibc's own `ldd` script names the GNU C Library, and
+ * a system that has it runs Node.js on glibc, so only another system asks Node's diagnostic report:
+ * the report collects stacks, heap and handles, 2 to 19 ms a call, and reading the script takes
+ * 0.05 ms.
+ */
+export function muslOn(
+  platform: string,
+  read: (file: string, encoding: "utf8") => string,
+  report: { getReport: () => unknown } | undefined
+): boolean {
+  if (platform !== "linux") return false
+  try {
+    if (read("/usr/bin/ldd", "utf8").includes("GNU C Library")) return false
+  } catch {
+    // No `ldd` here (a minimal image): the report answers.
+  }
+  return isMusl(
+    report?.getReport() as { header?: { glibcVersionRuntime?: string } }
+  )
+}
+
 let musl: boolean | undefined
 
-/**
- * Whether this process runs on musl libc, asked once per process: Node's diagnostic report collects
- * stacks, heap and handles, 15 to 19 ms a call, and every `Driver.create` loads the engine.
- */
+/** Whether this process runs on musl libc, asked once per process: every `Driver.create` loads the engine. */
 function runsOnMusl(): boolean {
-  musl ??=
-    process.platform === "linux" &&
-    isMusl(
-      process.report?.getReport() as {
-        header?: { glibcVersionRuntime?: string }
-      }
-    )
+  musl ??= muslOn(process.platform, readFileSync, process.report)
   return musl
 }
 

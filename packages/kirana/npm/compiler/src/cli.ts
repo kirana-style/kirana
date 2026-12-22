@@ -17,14 +17,9 @@ import {
   resolveConfig,
   resolveConfigFile,
 } from "./config.ts"
-import { runDev } from "./dev.ts"
-import { runDoctor } from "./doctor.ts"
 import type { Io } from "./init.ts"
-import { runInit } from "./init.ts"
 import type { NativeBinding } from "./native.ts"
 import { loadNative } from "./native.ts"
-import { runReport } from "./report.ts"
-import { runUi } from "./ui.ts"
 
 /** A terminal's questions and commands for `kirana-style init`. */
 export function terminal(
@@ -147,11 +142,19 @@ export async function main(
   // `help <command>` and `--help` for a command run here. `ui`'s commands are the registry
   // package's, which prints their help when the project has it.
   const asked = command === "help" ? rest[0] : command
-  if (command === "help" && asked === "ui")
-    return runUi(["--help"], cwd, write, undefined, NODE_HELP.ui)
+  // The component registry's commands, from their own package (D-103).
+  if (command === "ui" || (command === "help" && asked === "ui")) {
+    const { runUi } = await import("./ui.ts")
+    return runUi(
+      command === "ui" ? rest : ["--help"],
+      cwd,
+      write,
+      undefined,
+      NODE_HELP.ui
+    )
+  }
   if (
     asked !== undefined &&
-    asked !== "ui" &&
     Object.hasOwn(NODE_HELP, asked) &&
     (command === "help" || asksHelp(rest))
   ) {
@@ -162,31 +165,38 @@ export async function main(
   // touches `process.stdin`: once Node.js opens it, the language server can no longer read fd 0.
   // Nothing on the way to `lsp` may touch `process.stdout` either: Node.js makes the pipe
   // non-blocking, and the server's writer gives up on a full one, cutting a reply short.
-  if (command === "init")
+  // Each is loaded when it runs: `check` and `lsp`, which start most often, read none of them.
+  if (command === "init") {
+    const { runInit } = await import("./init.ts")
     return runInit(rest, cwd, {
       ...(io ?? terminal(process.stdin, process.stdout, write)),
       write,
     })
-  if (command === "doctor")
-    return (rest.includes("--report") ? runReport : runDoctor)(
-      rest,
-      cwd,
-      write,
-      native && (() => native)
-    )
-  if (command === "dev")
+  }
+  if (command === "doctor") {
+    const run = rest.includes("--report")
+      ? (await import("./report.ts")).runReport
+      : (await import("./doctor.ts")).runDoctor
+    return run(rest, cwd, write, native && (() => native))
+  }
+  if (command === "dev") {
+    const { runDev } = await import("./dev.ts")
     return (await runDev(rest, cwd, write, { native, colour })).code
-  // The component registry's commands, from their own package (D-103).
-  if (command === "ui") return runUi(rest, cwd, write, undefined, NODE_HELP.ui)
+  }
   const binding = native ?? loadNative()
-  // The engine's help, and its own commands', need no configuration: one that does not load must
-  // not hide them. `help <command>` is `<command> --help`.
+  // The engine's help, its own commands' and its version need no configuration: one that does not
+  // load must not hide them. `help <command>` is `<command> --help`.
   if (command === "help")
     return emit(
       write,
       binding.runCli(["kirana-style", ...rest, "--help"], colour)
     )
-  if (command === undefined || asksHelp(argv))
+  if (
+    command === undefined ||
+    command === "--version" ||
+    command === "-V" ||
+    asksHelp(argv)
+  )
     return emit(write, binding.runCli(["kirana-style", ...argv], colour))
   try {
     // The language server owns stdin and stdout until the editor shuts it down (KRN-DX-001). It
