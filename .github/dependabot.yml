@@ -1,8 +1,8 @@
 # Updates arrive as pull requests, grouped so a week's updates are one review, not twenty: for the
 # packages, one for what is minor or a patch and one for what is major. What moves by hand is left
-# out, with why. A release is a week old before it is proposed (`cooldown`): what is wrong with one
-# is found by then, and the next does not replace the pull request the day after. Security updates
-# do not wait for any of this.
+# out, with why. No release waits a week: only npm's is a day old before it is proposed
+# (`cooldown`), since Yarn and Deno refuse a version for its first 24 hours and a published
+# package's dependencies reach their installs. Security updates do not wait for any of this.
 version: 2
 updates:
   # `/` is the workflows; the composite actions are folders of their own, which `/` does not reach.
@@ -13,8 +13,6 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    cooldown:
-      default-days: 7
     commit-message:
       prefix: ci
     groups:
@@ -27,7 +25,7 @@ updates:
       interval: weekly
       day: monday
     cooldown:
-      default-days: 7
+      default-days: 1
     commit-message:
       prefix: deps
     ignore:
@@ -100,8 +98,6 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    cooldown:
-      default-days: 7
     commit-message:
       prefix: deps
     groups:
@@ -128,8 +124,6 @@ updates:
     directory: /packages/kirana/helpers/ruby
     schedule:
       interval: monthly
-    cooldown:
-      default-days: 7
     commit-message:
       prefix: deps
 
@@ -137,8 +131,6 @@ updates:
     directory: /packages/kirana/helpers/elixir
     schedule:
       interval: monthly
-    cooldown:
-      default-days: 7
     commit-message:
       prefix: deps
 
@@ -146,7 +138,5 @@ updates:
     directory: /packages/kirana/helpers/php
     schedule:
       interval: monthly
-    cooldown:
-      default-days: 7
     commit-message:
       prefix: deps
