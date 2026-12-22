@@ -512,7 +512,7 @@ impl Names {
     /// `{prefix}{property segment}*_` for a property removal;
     /// `{prefix}{shorthand code}/{kept codes joined by .}{target}{-conditions | *}_` for an unfold.
     pub fn class(&self, op: &Op) -> String {
-        let mut class = String::with_capacity(self.prefix.len() + 12);
+        let mut class = String::with_capacity(self.prefix.len() + 24);
         self.push_class(&mut class, op);
         class
     }

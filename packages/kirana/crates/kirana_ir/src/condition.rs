@@ -2,6 +2,7 @@
 
 use std::cmp::Ordering;
 use std::fmt;
+use std::sync::Arc;
 
 use kirana_css_data::media::{FeatureMiss, misspelt_feature};
 use kirana_css_data::supports::{misspelt_declaration, misspelt_function};
@@ -97,7 +98,7 @@ impl Condition {
 
     /// Canonical text: used for normal-form sorting, hashing and the final tie-break.
     pub fn canonical(&self) -> String {
-        let mut canonical = String::new();
+        let mut canonical = String::with_capacity(64);
         self.push_canonical(&mut canonical);
         canonical
     }
@@ -626,43 +627,54 @@ fn find_closing(bytes: &[u8], open_index: usize, open: u8, close: u8) -> Option<
 
 /// A sorted, deduplicated set of conditions: the normal form (`{md: {":hover"}}` equals
 /// `{":hover": {md}}`).
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
-pub struct ConditionSet(Vec<Condition>);
+///
+/// Shared: every entry written under a set holds it, and a copy only counts a reference. The empty
+/// set, which most entries are under, holds nothing, so two threads copying it share nothing.
+#[derive(Clone, PartialEq, Eq, Hash, Default)]
+pub struct ConditionSet(Option<Arc<[Condition]>>);
+
+impl fmt::Debug for ConditionSet {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_tuple("ConditionSet").field(&self.conditions()).finish()
+    }
+}
 
 impl ConditionSet {
     /// Builds the normal form.
     pub fn new(mut conditions: Vec<Condition>) -> Self {
         conditions.sort_by_cached_key(Condition::canonical);
         conditions.dedup();
-        Self(conditions)
+        // Never an empty list, so that two empty sets are equal however they were made.
+        Self((!conditions.is_empty()).then(|| Arc::from(conditions)))
     }
 
     /// Adds conditions, keeping the normal form.
     #[must_use]
     pub fn with(&self, more: &[Condition]) -> Self {
-        let mut all = self.0.clone();
+        let mut all = Vec::with_capacity(self.len() + more.len());
+        all.extend_from_slice(self.conditions());
         all.extend_from_slice(more);
         Self::new(all)
     }
 
     pub fn conditions(&self) -> &[Condition] {
-        &self.0
+        self.0.as_deref().unwrap_or_default()
     }
 
     pub fn is_empty(&self) -> bool {
-        self.0.is_empty()
+        self.0.is_none()
     }
 
     pub fn len(&self) -> usize {
-        self.0.len()
+        self.conditions().len()
     }
 
     /// Canonical text of the whole set.
     pub fn canonical(&self) -> String {
         // Room for a usual condition each: grown piece by piece, the text is moved as often as it
         // is written, and every class with a condition hashes it.
-        let mut canonical = String::with_capacity(self.0.len() * 64);
-        for (index, condition) in self.0.iter().enumerate() {
+        let mut canonical = String::with_capacity(self.len() * 64);
+        for (index, condition) in self.conditions().iter().enumerate() {
             if index > 0 {
                 canonical.push_str(" & ");
             }
@@ -749,18 +761,36 @@ pub fn compare_sets(a: &ConditionSet, b: &ConditionSet) -> Ordering {
 ///
 /// Sorting atoms compares these many times over, so the comparison is built once per set rather
 /// than once per comparison: [`ladder_key`](crate::ladder_key) keeps one per atom.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct SetKey {
-    size: usize,
-    classes: Vec<ConditionClass>,
+    /// Each condition's class and its rank within the class, strongest first.
     ranks: Vec<(ConditionClass, (u8, i64))>,
+}
+
+impl Ord for SetKey {
+    /// Step 2, the number of conditions; step 3, their classes, strongest first; step 4, the ranks
+    /// within each class. The classes are compared through before any rank is, and read off the
+    /// ranks rather than kept in a list of their own.
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.ranks
+            .len()
+            .cmp(&other.ranks.len())
+            .then_with(|| self.ranks.iter().map(|rank| rank.0).cmp(other.ranks.iter().map(|rank| rank.0)))
+            .then_with(|| self.ranks.cmp(&other.ranks))
+    }
+}
+
+impl PartialOrd for SetKey {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
 }
 
 pub(crate) fn set_key(set: &ConditionSet) -> SetKey {
     let mut ranks: Vec<(ConditionClass, (u8, i64))> =
         set.conditions().iter().map(|condition| (condition.class(), within_class_rank(condition))).collect();
     ranks.sort_by(|x, y| y.cmp(x));
-    SetKey { size: set.len(), classes: ranks.iter().map(|rank| rank.0).collect(), ranks }
+    SetKey { ranks }
 }
 
 /// Whether two condition sets can never match the same element at the same time. Only provable
@@ -1000,4 +1030,25 @@ fn attribute_name_value(selector: &str) -> Option<(&str, &str)> {
         return None;
     }
     Some((name.trim(), value.trim().trim_matches(['"', '\''])))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Ladder step 3 is settled before step 4: a set whose second condition is of a stronger class
+    /// wins although its first condition ranks lower within the class the two share.
+    #[test]
+    fn a_set_key_compares_every_class_before_any_rank() {
+        let relation = Condition::Relation { marker: "km".into(), kind: RelationKind::Within, state: ":hover".into() };
+        let stronger_class = ConditionSet::new(vec![Condition::Pseudo(":hover".into()), relation]);
+        let stronger_rank = ConditionSet::new(vec![
+            Condition::Pseudo(":disabled".into()),
+            Condition::Media("(min-width: 40rem)".into()),
+        ]);
+        assert!(set_key(&stronger_class) > set_key(&stronger_rank));
+        assert_eq!(compare_sets(&stronger_rank, &stronger_class), Ordering::Less);
+        // Fewer conditions lose to more, whatever they are (step 2).
+        assert!(set_key(&ConditionSet::new(vec![Condition::Attribute("[a]".into())])) < set_key(&stronger_rank));
+    }
 }
