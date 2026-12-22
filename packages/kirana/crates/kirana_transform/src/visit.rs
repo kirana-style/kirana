@@ -151,6 +151,7 @@ impl<'e, 'p, 'a, 'c> Rewriter<'e, 'p, 'a, 'c> {
             end: span.1,
             pieces: code.pieces,
             handles,
+            classes: code.classes,
             recipes,
             marker_deps,
             runtime: code.runtime,

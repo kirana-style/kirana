@@ -26,6 +26,11 @@ pub struct TransformOutput {
     /// Every handle written into the output with the span of the site that wrote it: the atoms
     /// and markers this module contributes.
     pub handles: Vec<((u32, u32), Arc<Handle>)>,
+    /// The class string the code holds for a handle of `handles`: its markers, then the class of
+    /// each of its ops, joined by spaces. What records the module reads the classes here instead of
+    /// building each name again. A handle written without its whole string (a host element's
+    /// `class`, which leaves the tombstones out) has none.
+    pub classes: Vec<(Arc<Handle>, String)>,
     /// Every recipe written into the output with the span of its site; its handles are in `handles`
     /// too. `kirana-style trace` reads it to say which part of a recipe an entry comes from.
     pub recipes: Vec<((u32, u32), Arc<Recipe>)>,
@@ -51,6 +56,8 @@ pub(crate) struct Edit {
     pub pieces: Vec<Piece>,
     /// Handles this edit writes; they count only when the edit is rendered.
     pub handles: Vec<((u32, u32), Arc<Handle>)>,
+    /// The class strings written for them ([`TransformOutput::classes`]).
+    pub classes: Vec<(Arc<Handle>, String)>,
     pub recipes: Vec<((u32, u32), Arc<Recipe>)>,
     pub marker_deps: Vec<Dep>,
     /// Whether the code calls the runtime the module imports.
@@ -88,6 +95,7 @@ pub fn transform(evaluator: &Evaluator<'_, '_, '_>, maps: bool) -> TransformOutp
             code: None,
             map: None,
             handles: Vec::new(),
+            classes: Vec::new(),
             recipes: Vec::new(),
             marker_deps: Vec::new(),
             anchors,
@@ -104,10 +112,12 @@ pub fn transform(evaluator: &Evaluator<'_, '_, '_>, maps: bool) -> TransformOutp
     }
     let rendered = rendered.into_inner();
     let mut handles = Vec::new();
+    let mut classes = Vec::new();
     let mut recipes = Vec::new();
     let mut marker_deps: Vec<Dep> = Vec::new();
-    for edit in edits.iter().filter(|edit| rendered.contains(&(edit.start, edit.end))) {
+    for edit in edits.iter_mut().filter(|edit| rendered.contains(&(edit.start, edit.end))) {
         handles.extend(edit.handles.iter().cloned());
+        classes.append(&mut edit.classes);
         recipes.extend(edit.recipes.iter().cloned());
         for dep in &edit.marker_deps {
             if !marker_deps.contains(dep) {
@@ -138,7 +148,7 @@ pub fn transform(evaluator: &Evaluator<'_, '_, '_>, maps: bool) -> TransformOutp
             })
             .to_json_string()
     });
-    TransformOutput { code: Some(magic.to_string()), map, handles, recipes, marker_deps, anchors, diagnostics }
+    TransformOutput { code: Some(magic.to_string()), map, handles, classes, recipes, marker_deps, anchors, diagnostics }
 }
 
 /// The runtime a module merges with, as `__k`. The default prefix imports the instance its class
