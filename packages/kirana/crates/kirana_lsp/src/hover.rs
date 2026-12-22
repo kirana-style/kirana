@@ -5,6 +5,7 @@
 
 use std::path::Path;
 
+use kirana_ir::Value as IrValue;
 use kirana_project::{Site, SiteAtom, TokenInfo};
 use kirana_shared::FxHashMap;
 use serde_json::{Value, json};
@@ -16,7 +17,7 @@ pub fn hover(server: &Server, params: &Value) -> Result<Value, String> {
     let (path, text, offset) = document_position(server, params)?;
     let index = LineIndex::new(&text);
     if let Some((chain, start, end)) = chain_at(&text, offset) {
-        let tokens = tokens_for(server, chain, &text);
+        let tokens = tokens_for(server, &path, &chain, &text);
         if !tokens.is_empty() {
             let value =
                 tokens.iter().map(|token| token_markdown(server, token)).collect::<Vec<_>>().join("\n\n---\n\n");
@@ -223,69 +224,82 @@ pub(crate) fn pretty_rule(atom: &SiteAtom) -> String {
     out
 }
 
-/// The tokens a member chain can name in `text`: `color.brand` names the token `color.brand`, and
-/// so does `palette.brand` when `palette` is imported (`import { color as palette }`). A local
-/// object (`styles.card`) never names a token, whatever its keys. Exact identities first.
-pub(crate) fn tokens_for(server: &Server, chain: &str, text: &str) -> Vec<TokenInfo> {
-    let Some((root, path)) = chain.split_once('.') else { return Vec::new() };
+/// The tokens a member chain names in the document at `path`: `color.brand` names the token
+/// `color.brand`. A name an import binds is what the module exports, read as the compiler reads it,
+/// so the chain names its token through a re-export, under another name (`import { color as
+/// palette }`), or from a group whose namespace is not its export's name; an imported object that
+/// is no token group (`breakpoint.md`) names none, whatever its members. A name no import binds is
+/// read as written, and a local object (`styles.card`) is no token group either.
+pub(crate) fn tokens_for(server: &Server, path: &Path, chain: &str, text: &str) -> Vec<TokenInfo> {
+    let Some((root, members)) = chain.split_once('.') else { return Vec::new() };
     let tokens = server.tokens();
-    let exact: Vec<TokenInfo> = tokens.named(chain).cloned().collect();
-    if !exact.is_empty() || !imported(text, root) {
-        return exact;
+    let named = |identity: &str| -> Vec<TokenInfo> { tokens.named(identity).cloned().collect() };
+    let Some((module, export)) = import_of(text, root) else { return named(chain) };
+    let group = server.project.import_value(path, module, export);
+    let segments: Vec<&str> = members.split('.').collect();
+    match member(&group, &segments) {
+        Some(IrValue::Token(token)) => named(&token.identity),
+        _ => Vec::new(),
     }
-    tokens.aliased(path).cloned().collect()
+}
+
+/// The value at a path of members. A key may hold a dot itself (`space[1.5]` is the chain
+/// `space.1.5`), so each step takes the longest run of segments that is a key.
+fn member<'v>(value: &'v IrValue, segments: &[&str]) -> Option<&'v IrValue> {
+    if segments.is_empty() {
+        return Some(value);
+    }
+    (1..=segments.len()).rev().find_map(|taken| member(value.get(&segments[..taken].join("."))?, &segments[taken..]))
 }
 
 /// The session's tokens as `Project::tokens` lists them, by package then identity, with where each
-/// identity is listed and each path after a namespace (`brand` in `color.brand`): a document's
-/// colours look a token up for every member chain they hold.
+/// identity is listed: a document's colours look a token up for every member chain they hold.
 pub(crate) struct Tokens {
     list: Vec<TokenInfo>,
     by_identity: FxHashMap<String, Vec<usize>>,
-    by_path: FxHashMap<String, Vec<usize>>,
 }
 
 impl Tokens {
     pub fn new(list: Vec<TokenInfo>) -> Tokens {
         let mut by_identity: FxHashMap<String, Vec<usize>> = FxHashMap::default();
-        let mut by_path: FxHashMap<String, Vec<usize>> = FxHashMap::default();
         for (index, token) in list.iter().enumerate() {
             by_identity.entry(token.identity.clone()).or_default().push(index);
         }
-        let paths = list
-            .iter()
-            .enumerate()
-            .filter_map(|(index, token)| token.identity.split_once('.').map(|(_, path)| (index, path)));
-        for (index, path) in paths {
-            by_path.entry(path.to_owned()).or_default().push(index);
-        }
-        Tokens { list, by_identity, by_path }
+        Tokens { list, by_identity }
     }
 
     /// The tokens with this identity, in list order.
     pub fn named(&self, identity: &str) -> impl Iterator<Item = &TokenInfo> {
         self.by_identity.get(identity).into_iter().flatten().map(|index| &self.list[*index])
     }
-
-    /// The tokens whose identity is `path` after its namespace, in list order.
-    fn aliased(&self, path: &str) -> impl Iterator<Item = &TokenInfo> {
-        self.by_path.get(path).into_iter().flatten().map(|index| &self.list[*index])
-    }
 }
 
-/// Whether an `import` statement in `text` binds `name`.
-fn imported(text: &str, name: &str) -> bool {
+/// The module and the export an `import` statement in `text` binds to `name`: `color` for `palette`
+/// in `import { color as palette }`, `name` itself in `import { name }`, `*` in `import * as name`;
+/// `None` when no import binds it.
+fn import_of<'t>(text: &'t str, name: &str) -> Option<(&'t str, &'t str)> {
     let mut rest = text;
     while let Some(at) = rest.find("import ") {
         let statement = &rest[at..];
-        let end = statement.find(" from ").unwrap_or(statement.len());
-        let words = statement[..end].split(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '$'));
-        if words.into_iter().any(|word| word == name) {
-            return true;
+        // The bindings come before the module's quoted name.
+        let end = statement.find(['"', '\'', '`']).unwrap_or(statement.len());
+        let module =
+            statement[end..].get(1..).and_then(|after| after.split(['"', '\'', '`']).next()).unwrap_or_default();
+        let words: Vec<&str> = statement[..end]
+            .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '$' || c == '*'))
+            .filter(|word| !word.is_empty())
+            .collect();
+        for (index, word) in words.iter().enumerate().filter(|(_, word)| **word == name) {
+            match (index.checked_sub(2).map(|before| &words[before..index]), words.get(index + 1)) {
+                (Some([original, "as"]), _) => return Some((module, original)),
+                // `name as other` binds `other`, not `name`.
+                (_, Some(&"as")) => {}
+                _ => return Some((module, word)),
+            }
         }
         rest = &rest[at + 7..];
     }
-    false
+    None
 }
 
 fn token_markdown(server: &Server, token: &TokenInfo) -> String {
