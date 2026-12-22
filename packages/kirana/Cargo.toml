@@ -26,14 +26,14 @@ kirana_project = { path = "crates/kirana_project" }
 kirana_cli = { path = "crates/kirana_cli" }
 kirana_lsp = { path = "crates/kirana_lsp" }
 
-oxc_allocator = "=0.163.0"
-oxc_ast = "=0.163.0"
-oxc_ast_visit = "=0.163.0"
-oxc_diagnostics = "=0.163.0"
-oxc_parser = "=0.163.0"
-oxc_semantic = "=0.163.0"
-oxc_span = "=0.163.0"
-oxc_syntax = "=0.163.0"
+oxc_allocator = "=0.164.0"
+oxc_ast = "=0.164.0"
+oxc_ast_visit = "=0.164.0"
+oxc_diagnostics = "=0.164.0"
+oxc_parser = "=0.164.0"
+oxc_semantic = "=0.164.0"
+oxc_span = "=0.164.0"
+oxc_syntax = "=0.164.0"
 oxc_resolver = { version = "=11.25.0", features = ["yarn_pnp"] }
 string_wizard = { version = "=1.5.1", default-features = false, features = [
   "sourcemap",

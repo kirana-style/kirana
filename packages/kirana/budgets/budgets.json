@@ -1733,9 +1733,9 @@
       }
     },
     "runtime": {
-      "raw": 1849,
-      "gzip": 998,
-      "brotli": 920
+      "raw": 1836,
+      "gzip": 997,
+      "brotli": 921
     }
   },
   "types": {
