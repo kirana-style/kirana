@@ -104,22 +104,24 @@ impl Condition {
 
     /// [`Condition::canonical`] written onto `out`, for a set's text built in one string.
     fn push_canonical(&self, out: &mut String) {
-        use std::fmt::Write;
-        // Writing to a `String` cannot fail.
-        let _ = match self {
-            Condition::Pseudo(text) | Condition::Attribute(text) => write!(out, "{text}"),
-            Condition::Media(query) => write!(out, "@media {query}"),
-            Condition::Container { name: Some(name), query } => write!(out, "@container {name} {query}"),
-            Condition::Container { name: None, query } => write!(out, "@container {query}"),
-            Condition::Supports(query) => write!(out, "@supports {query}"),
-            Condition::Relation { marker, kind, state } => {
-                write!(out, "relation {} .{marker}{state}", kind.canonical())
-            }
-            Condition::Nearest { marker, state, outside, .. } => {
-                let _ = write!(out, "relation Nearest .{marker}{state}");
-                outside.iter().try_for_each(|limit| write!(out, " outside .{limit}"))
-            }
+        // Pushed piece by piece: every class with a condition hashes this text, and the formatter
+        // costs several times the copy.
+        let pieces: [&str; 5] = match self {
+            Condition::Pseudo(text) | Condition::Attribute(text) => [text, "", "", "", ""],
+            Condition::Media(query) => ["@media ", query, "", "", ""],
+            Condition::Container { name: Some(name), query } => ["@container ", name, " ", query, ""],
+            Condition::Container { name: None, query } => ["@container ", query, "", "", ""],
+            Condition::Supports(query) => ["@supports ", query, "", "", ""],
+            Condition::Relation { marker, kind, state } => ["relation ", kind.canonical(), " .", marker, state],
+            Condition::Nearest { marker, state, .. } => ["relation Nearest .", marker, state, "", ""],
         };
+        pieces.iter().for_each(|piece| out.push_str(piece));
+        if let Condition::Nearest { outside, .. } = self {
+            for limit in outside {
+                out.push_str(" outside .");
+                out.push_str(limit);
+            }
+        }
     }
 
     /// Whether this condition belongs in the rule's selector (not an at-rule wrapper).
@@ -657,7 +659,9 @@ impl ConditionSet {
 
     /// Canonical text of the whole set.
     pub fn canonical(&self) -> String {
-        let mut canonical = String::new();
+        // Room for a usual condition each: grown piece by piece, the text is moved as often as it
+        // is written, and every class with a condition hashes it.
+        let mut canonical = String::with_capacity(self.0.len() * 64);
         for (index, condition) in self.0.iter().enumerate() {
             if index > 0 {
                 canonical.push_str(" & ");

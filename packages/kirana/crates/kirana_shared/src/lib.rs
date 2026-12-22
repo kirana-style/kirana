@@ -101,18 +101,22 @@ pub fn kebab_case(name: &str) -> String {
         return name.to_owned();
     }
     let mut out = String::with_capacity(name.len() + 4);
-    for (index, character) in name.chars().enumerate() {
-        if character.is_ascii_uppercase() {
+    // `ms` is the one vendor prefix that is written lowercase in camelCase (`msFlex`).
+    if name.starts_with("ms") && name[2..].starts_with(char::is_uppercase) {
+        out.push('-');
+    }
+    // Copied in runs between capitals, not character by character: every key of every style
+    // object comes through here. An ASCII capital is a whole character, so each cut is on a boundary.
+    let mut copied = 0;
+    for (index, byte) in name.bytes().enumerate() {
+        if byte.is_ascii_uppercase() {
+            out.push_str(&name[copied..index]);
             out.push('-');
-            out.push(character.to_ascii_lowercase());
-        } else if index == 0 && name.starts_with("ms") && name[2..].starts_with(char::is_uppercase) {
-            // `ms` is the one vendor prefix that is written lowercase in camelCase (`msFlex`).
-            out.push('-');
-            out.push(character);
-        } else {
-            out.push(character);
+            out.push(char::from(byte.to_ascii_lowercase()));
+            copied = index + 1;
         }
     }
+    out.push_str(&name[copied..]);
     out
 }
 
