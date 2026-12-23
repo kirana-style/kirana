@@ -126,6 +126,8 @@ fn a_token_s_item_draws_its_colour_and_comes_first() {
             "detail": "oklch(0.6 0.2 30)",
             "documentation": red["documentation"],
             "insertTextFormat": 1,
+            // The value again, for the item's own row.
+            "labelDetails": { "description": "oklch(0.6 0.2 30)" },
             "sortText": "000001",
             "textEdit": {
                 "newText": "color.red[500]",
