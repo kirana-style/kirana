@@ -124,7 +124,7 @@ fn quick_fixes(
             }
         }
         if meant.code == Code::UnknownCondition {
-            fixes.extend(crate::condition::fixes(server, path, text, (start, end)));
+            fixes.extend(crate::condition::fix(server, path, text, (start, end)));
         }
         for name in meant.help.iter().flat_map(|help| suggestions(help)) {
             if let Some((at, length, replacement)) = misspelt(text, start, written, &meant.message, name, script) {

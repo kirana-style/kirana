@@ -122,6 +122,17 @@ fn a_condition_moves_into_the_values_it_changes() {
             "Move [md] into its properties",
             r#"export const a = css({ [plain]: { base: "red", [md]: "blue" }, "::after": { content: "'{'" } })"#,
         ),
+        // A brace in a string before the condition opens no object.
+        (
+            r#"export const a = css({ "::after": { content: "'{'", color: "red", [md]: { color: "blue" } } })"#,
+            "Move [md] into its properties",
+            r#"export const a = css({ "::after": { content: "'{'", color: { base: "red", [md]: "blue" } } })"#,
+        ),
+        (
+            r#"export const a = css({ "::after": { content: '"{"', ":hover": { color: "blue" }, color: "red" } })"#,
+            "Move :hover into its properties",
+            r#"export const a = css({ "::after": { content: '"{"', color: { base: "red", ":hover": "blue" } } })"#,
+        ),
         // A property with conditions gets one more; an empty one is written.
         (
             r#"export const a = css({ color: { base: "red", ":focus": "navy" }, gap: {}, ":hover": { color: "blue", gap: 0 } })"#,
@@ -249,6 +260,8 @@ fn nothing_is_offered_where_a_move_could_change_the_style() {
         r#"color: null, ":hover": { color: "blue" }"#,
         r#"color: { base: "red" } as const, ":hover": { color: "blue" }"#,
         r#"color: { ...base }, ":hover": { color: "blue" }"#,
+        // Spread from an object, the style is the one the diagnostic is on, and its key is not in it.
+        r#"color: "red", ...{ [md]: { color: "blue" } }"#,
         // The condition is there already, or twice.
         r#"color: { "@media (width >= 48rem)": "red" }, [md]: { color: "blue" }"#,
         r#"":hover": { gap: 0 }, ':hover': { color: "blue" }"#,
