@@ -15,6 +15,7 @@ use kirana_project::SCRIPT_EXTENSIONS;
 use serde::Deserialize as _;
 use serde_json::{Value, json};
 
+use crate::condition::Fix;
 use crate::hover::{Focus, atoms_of, key_at, site_at};
 use crate::text::{LineIndex, path_to_uri, string_at, uri_to_path};
 use crate::{Server, document};
@@ -45,7 +46,12 @@ pub(crate) fn code_actions(server: &Server, params: &Value) -> Result<Value, Str
     // its current text; the project-wide ones name no fix.
     let own = if server.documents.contains_key(&path) { server.own_diagnostics(&path) } else { &[] };
     for diagnostic in params.pointer("/context/diagnostics").and_then(Value::as_array).into_iter().flatten() {
-        out.extend(quick_fixes(&text, &index, own, diagnostic, &uri, script));
+        for fix in quick_fixes(server, &path, &text, own, diagnostic, script) {
+            // Two diagnostics on one style name the same misplaced keys; each fix is offered once.
+            if !out.iter().any(|other: &Value| other["edit"] == fix["edit"]) {
+                out.push(fix);
+            }
+        }
     }
     // Their result is a document only a client that shows command results opens.
     let shown = server.options.command_results;
@@ -84,21 +90,24 @@ pub(crate) fn code_actions(server: &Server, params: &Value) -> Result<Value, Str
     Ok(Value::Array(out))
 }
 
-/// The fixes a diagnostic names: a unit for a unitless length, and for every diagnostic whose help
+/// The fixes a diagnostic names: a unit for a unitless length, a misplaced condition moved into the
+/// properties it sets ([`crate::condition`]), and for every diagnostic whose help
 /// reads "did you mean `name`?" the misspelt word in its range written as that name, one fix per name
 /// the help offers. The misspelt word is the one the message names that is near the name, as the
 /// compiler judged it near (`kirana_shared::nearest`); it is replaced only where it is written once
 /// in the range, since a wrong edit is worse than none.
 fn quick_fixes(
+    server: &Server,
+    path: &Path,
     text: &str,
-    index: &LineIndex<'_>,
     own: &[Diagnostic],
     diagnostic: &Value,
-    uri: &lsp_types::Uri,
     script: bool,
 ) -> Vec<Value> {
-    let mut fixes: Vec<(String, usize, usize, String)> = Vec::new();
-    for meant in meant(index, own, diagnostic) {
+    let index = LineIndex::new(text);
+    let uri = path_to_uri(path);
+    let mut fixes: Vec<Fix> = Vec::new();
+    for meant in meant(&index, own, diagnostic) {
         let (start, end) = (meant.span.start as usize, meant.span.end as usize);
         // The span is the server's own, for this text.
         let written = &text[start..end];
@@ -110,25 +119,31 @@ fn quick_fixes(
             let value = after.trim();
             let at = start + colon + 1 + (after.len() - after.trim_start().len());
             if value.parse::<f64>().is_ok() {
-                fixes.push((format!("Write \"{value}px\""), at, at + value.len(), format!("\"{value}px\"")));
+                let edit = (at, at + value.len(), format!("\"{value}px\""));
+                fixes.push(Fix { title: format!("Write \"{value}px\""), edits: vec![edit] });
             }
+        }
+        if meant.code == Code::UnknownCondition {
+            fixes.extend(crate::condition::fixes(server, path, text, (start, end)));
         }
         for name in meant.help.iter().flat_map(|help| suggestions(help)) {
             if let Some((at, length, replacement)) = misspelt(text, start, written, &meant.message, name, script) {
-                fixes.push((format!("Change to {name}"), start + at, start + at + length, replacement));
+                let edit = (start + at, start + at + length, replacement);
+                fixes.push(Fix { title: format!("Change to {name}"), edits: vec![edit] });
             }
         }
     }
     let preferred = fixes.len() == 1;
     fixes
         .into_iter()
-        .map(|(title, edit_start, edit_end, replacement)| {
+        .map(|Fix { title, edits }| {
+            let edits: Vec<Value> = edits.iter().map(|(from, to, text)| replace(&index, *from, *to, text)).collect();
             json!({
                 "title": title,
                 "kind": "quickfix",
                 "diagnostics": [diagnostic],
                 "isPreferred": preferred,
-                "edit": { "changes": { uri.as_str(): [replace(index, edit_start, edit_end, &replacement)] } },
+                "edit": { "changes": { uri.as_str(): edits } },
             })
         })
         .collect()
@@ -480,7 +495,7 @@ fn reindent(call: &str, indent: &str) -> String {
 /// One code action's text edits: `(title, kind, edits)`.
 type Edit = (String, &'static str, Vec<Value>);
 
-fn replace(index: &LineIndex<'_>, start: usize, end: usize, text: &str) -> Value {
+pub(crate) fn replace(index: &LineIndex<'_>, start: usize, end: usize, text: &str) -> Value {
     json!({ "range": index.range(start, end), "newText": text })
 }
 

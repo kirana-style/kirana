@@ -77,8 +77,9 @@ colour picker edits literals; a token keeps pointing at its definition.
 
 The compiler's diagnostics as you type, each with its code, and a quick fix wherever a diagnostic
 names one: the name a misspelling meant (`colr` → `color`, `hover:` → `":hover":`), written over
-that word alone, and the unit a length lacks. Refactorings: **Extract to `css()`**, **Inline style handle**, **Vary at md**, **Add a :hover
-value** and **Convert Tailwind classes to `css()`**.
+that word alone, the unit a length lacks, and a condition moved from a style's key into its
+properties. Refactorings: **Extract to `css()`**, **Inline style handle**, **Vary at md**, **Add a
+:hover value** and **Convert Tailwind classes to `css()`**.
 
 ![Diagnostics](https://raw.githubusercontent.com/kirana-style/kirana/main/packages/kirana/editors/vscode/images/diagnostics.webp)
 
@@ -87,7 +88,10 @@ value** and **Convert Tailwind classes to `css()`**.
 - **Code lens** above `css()` and `recipe()`: declaration, condition and bridged-value counts, and
   **used by N elements**.
 - **Completion** for condition keys inside a property's value (in precedence order), pseudo-elements,
-  `select.*` targets, keyword values and utility strings.
+  `select.*` targets, keyword values, the imported tokens a property takes with their values and
+  swatches, and utility strings.
+- **Rename** for a token's key: its declaration, every use and every theme that sets it, or a reason
+  why not.
 - **Navigation**: outline, highlights, go to definition and find references for tokens, recipes,
   relations and keyframes; go to definition from an element's `sx`, or a name in a server
   template, to the handles it merges.

@@ -12,7 +12,7 @@ use kirana_project::{RelationInfo, SCRIPT_EXTENSIONS, TokenInfo, collect_sources
 use kirana_shared::FxHashMap;
 use serde_json::{Value, json};
 
-use crate::hover::{Focus, covers, import_of, key_at, member, site_at, tokens_for, tokens_read};
+use crate::hover::{Focus, covers, imports, key_at, member, site_at, tokens_for, tokens_read};
 use crate::summary::is_binding;
 use crate::text::{LineIndex, chain_at, inert_ranges, is_word, members, path_to_uri};
 use crate::{Server, document_position, model};
@@ -105,17 +105,8 @@ pub fn references(server: &Server, params: &Value) -> Result<Value, String> {
         if params.pointer("/context/includeDeclaration") == Some(&Value::Bool(true)) {
             out.extend(token_location(server, token));
         }
-        // The files whose compile read the token's, which reaches a package outside the root; every
-        // source under the root, since a use outside a style in a file with no style is read by no
-        // compile; and the open documents, one of which may not be on the disk yet. Nothing generated.
         let declared = server.project.path_of(&token.file);
-        let mut files = server.reached(&declared, true);
-        collect_sources(&server.root, &mut files, SCRIPT_EXTENSIONS);
-        collect_sources(&server.root, &mut files, kirana_frontend::sfc::COMPONENT_EXTENSIONS);
-        files.extend(server.documents.keys().cloned());
-        files.push(path.clone());
-        files.sort();
-        files.dedup();
+        let files = naming_files(server, &path, &declared);
         // Two packages may declare a token under one identity. A file whose compile read the other's
         // file, and not this one's, names the other.
         let others: Vec<PathBuf> =
@@ -245,18 +236,29 @@ fn occurrences(server: &Server, files: &[String], members: &[&str], local: Optio
 
 /// Whether a file is written by a tool rather than a person: a generated module (`*.gen.ts`, under
 /// `src/generated/`), a build (`dist/`) or an installed package.
-fn generated(path: &Path) -> bool {
+pub(crate) fn generated(path: &Path) -> bool {
     let written = path.to_string_lossy().replace('\\', "/");
     let name = written.rsplit('/').next().unwrap_or_default();
     name.contains(".gen.")
         || ["/src/generated/", "/dist/", "/node_modules/"].iter().any(|folder| written.contains(folder))
 }
 
-/// The uses of `token` in one file, each over its chain as written: `space.4`, `space[4]` and
-/// `space["4"]` are the same use. A chain is a use when its name is bound by an import to a group
-/// whose member is the token, read as the compiler reads it, so a re-export or a rename (`import {
-/// space as spacing }`) counts and a local of the same name does not; in the token's own file, when
-/// it is written as the token's identity. Comments and strings are no use.
+/// The files that may name a token declared in `declared`, asked about from `path`: those whose
+/// compile read `declared`, which reaches a package outside the root; every source under the root,
+/// since a use outside a style in a file with no style is read by no compile; and the open documents,
+/// one of which may not be on the disk yet.
+pub(crate) fn naming_files(server: &Server, path: &Path, declared: &Path) -> Vec<PathBuf> {
+    let mut files = server.reached(declared, true);
+    collect_sources(&server.root, &mut files, SCRIPT_EXTENSIONS);
+    collect_sources(&server.root, &mut files, kirana_frontend::sfc::COMPONENT_EXTENSIONS);
+    files.extend(server.documents.keys().cloned());
+    files.push(path.to_path_buf());
+    files.sort();
+    files.dedup();
+    files
+}
+
+/// The uses of `token` in one file, each over its chain as written ([`Reader`]).
 fn token_uses(
     server: &Server,
     path: &Path,
@@ -265,39 +267,161 @@ fn token_uses(
     origin: Option<&TokenRef>,
     declaring: bool,
 ) -> Vec<Value> {
-    let bytes = text.as_bytes();
-    let script = path.extension().is_some_and(|extension| SCRIPT_EXTENSIONS.iter().any(|known| extension == *known));
-    let inert = if script { inert_ranges(text) } else { Vec::new() };
     let index = LineIndex::new(text);
-    // What each name the file reads a chain from is bound to, looked up once.
-    let mut groups: FxHashMap<&str, Option<IrValue>> = FxHashMap::default();
-    let mut out = Vec::new();
-    for start in 0..bytes.len() {
-        if start > 0 && (is_word(bytes[start - 1]) || bytes[start - 1] == b'.') {
-            continue;
-        }
-        let members = members(text, start);
-        let before = inert.partition_point(|(from, _)| *from <= start);
-        if members.len() < 2 || (before > 0 && start < inert[before - 1].1) {
-            continue;
-        }
-        let group = groups.entry(members[0].0).or_insert_with(|| {
-            import_of(text, members[0].0).map(|(module, export)| server.project.import_value(path, module, export))
-        });
-        let names: Vec<&str> = members.iter().map(|(member, _)| *member).collect();
-        let found = (2..=members.len()).find(|&taken| match group {
-            Some(group) => matches!(
-                member(group, &names[1..taken]),
-                Some(IrValue::Token(found))
-                    if found.identity == token.identity && origin.is_none_or(|origin| **found == *origin)
-            ),
-            None => declaring && names[..taken].join(".") == token.identity,
-        });
-        if let Some(taken) = found {
-            out.push(json!({ "uri": path_to_uri(path), "range": index.range(start, members[taken - 1].1) }));
-        }
+    let uses = Reader::new(server, path, text, token, origin, declaring).read().uses;
+    uses.iter().map(|used| json!({ "uri": path_to_uri(path), "range": index.range(used.start, used.end) })).collect()
+}
+
+/// What of a file is no code: a script's comments and strings, and those of a component's script
+/// blocks and frontmatter. The rest of a component is markup, where a quote opens no string.
+pub(crate) fn inert_in(path: &Path, text: &str) -> Vec<(usize, usize)> {
+    if SCRIPT_EXTENSIONS.iter().any(|known| path.extension().is_some_and(|extension| extension == *known)) {
+        return inert_ranges(text);
     }
-    out
+    let block = |from: usize, close: &str| (from, text[from..].find(close).map_or(text.len(), |at| from + at));
+    let frontmatter = text.starts_with("---").then(|| block(3, "\n---"));
+    let scripts = text.match_indices("<script").map(|(at, tag)| block(at + tag.len(), "</script"));
+    frontmatter
+        .into_iter()
+        .chain(scripts)
+        .flat_map(|(from, to)| inert_ranges(&text[from..to]).into_iter().map(move |(a, b)| (from + a, from + b)))
+        .collect()
+}
+
+/// One use of a token: its chain as written, and where the member naming the token starts, its dot or
+/// bracket included.
+pub(crate) struct Use {
+    pub start: usize,
+    pub member: usize,
+    pub end: usize,
+}
+
+/// What a file reads of a token.
+pub(crate) struct Read {
+    pub uses: Vec<Use>,
+    /// Where a group holding the token is read with a key that is no literal (`space[n]`), or under
+    /// another name (`const s = space`): which token such a read names is not in the text.
+    pub unclear: Vec<usize>,
+}
+
+/// Reads one file for a token: `space.md`, `space["md"]` and, for a group re-exported or imported
+/// under another name, `spacing.md` are the same use. A chain is a use when its name is bound by an
+/// import to a group whose member is the token, read as the compiler reads it, so a local of the same
+/// name does not count; in the token's own file, when it is written on the group's name there.
+/// Comments and strings are no use.
+pub(crate) struct Reader<'r> {
+    server: &'r Server,
+    path: &'r Path,
+    pub text: &'r str,
+    token: &'r TokenInfo,
+    origin: Option<&'r TokenRef>,
+    /// In the token's own file, its group's name there and its namespace.
+    group: Option<(&'r str, &'r str)>,
+    imports: Vec<(&'r str, &'r str, &'r str)>,
+    inert: Vec<(usize, usize)>,
+    /// What each export the file imports is, looked up once.
+    values: FxHashMap<(&'r str, &'r str), IrValue>,
+}
+
+impl<'r> Reader<'r> {
+    pub fn new(
+        server: &'r Server,
+        path: &'r Path,
+        text: &'r str,
+        token: &'r TokenInfo,
+        origin: Option<&'r TokenRef>,
+        declaring: bool,
+    ) -> Reader<'r> {
+        // Declared some other way than by a name, the group is read by its namespace.
+        let namespace = token.identity.split('.').next().unwrap_or_default();
+        let own = |(_, namespace): &(&str, &str)| {
+            token.identity.strip_prefix(namespace).is_some_and(|rest| rest.starts_with('.'))
+        };
+        let group = declaring.then(|| groups(text).find(own).unwrap_or((namespace, namespace)));
+        let (imports, inert) = (imports(text), inert_in(path, text));
+        Reader { server, path, text, token, origin, group, imports, inert, values: FxHashMap::default() }
+    }
+
+    /// Whether `at` is in a comment or a string.
+    pub fn is_inert(&self, at: usize) -> bool {
+        let before = self.inert.partition_point(|(from, _)| *from <= at);
+        before > 0 && at < self.inert[before - 1].1
+    }
+
+    pub fn read(&mut self) -> Read {
+        let bytes = self.text.as_bytes();
+        let mut out = Read { uses: Vec::new(), unclear: Vec::new() };
+        for start in 0..bytes.len() {
+            if start > 0 && (is_word(bytes[start - 1]) || bytes[start - 1] == b'.') {
+                continue;
+            }
+            let members = members(self.text, start);
+            let Some((_, end)) = members.last().copied().filter(|_| !self.is_inert(start)) else { continue };
+            let names: Vec<&str> = members.iter().map(|(member, _)| *member).collect();
+            if let Some(taken) = (2..=members.len()).find(|taken| self.rest(&names[..*taken]).as_deref() == Some("")) {
+                out.uses.push(Use { start, member: members[taken - 2].1, end: members[taken - 1].1 });
+                continue;
+            }
+            let after = self.text[end..].trim_start();
+            let computed = ["[", "?.", "!.", "!["].iter().any(|read| after.starts_with(read));
+            let renamed = self.text[..start].trim_end().ends_with('=');
+            if (computed || renamed) && self.rest(&names).is_some() {
+                out.unclear.push(start);
+            }
+        }
+        out
+    }
+
+    /// What is left of the token's name after the chain `names`, dotted: `4` after its group, nothing
+    /// after the token itself; `None` for a chain that does not lead to it.
+    pub fn rest(&mut self, names: &[&'r str]) -> Option<String> {
+        let bound = self.imports.iter().find(|(local, ..)| *local == names[0]);
+        let Some((_, module, export)) = bound.copied() else {
+            let (_, namespace) = self.group.filter(|(local, _)| *local == names[0])?;
+            let written = [&[namespace], &names[1..]].concat().join(".");
+            let rest = self.token.identity.strip_prefix(&written)?;
+            return if rest.is_empty() { Some(String::new()) } else { rest.strip_prefix('.').map(str::to_owned) };
+        };
+        // `import * as tokens` names an export with its first member.
+        let (export, members) = match names.get(1) {
+            Some(member) if export == "*" => (*member, &names[2..]),
+            _ => (export, &names[1..]),
+        };
+        let (server, path) = (self.server, self.path);
+        let value =
+            self.values.entry((module, export)).or_insert_with(|| server.project.import_value(path, module, export));
+        let found = member(value, members)?;
+        leads(found, self.token, self.origin)
+    }
+}
+
+/// The dotted keys from `value` to the token: nothing when it is the token itself, `None` when it
+/// does not hold it.
+fn leads(value: &IrValue, token: &TokenInfo, origin: Option<&TokenRef>) -> Option<String> {
+    match value {
+        IrValue::Token(found) => {
+            let same = found.identity == token.identity && origin.is_none_or(|origin| **found == *origin);
+            same.then(String::new)
+        }
+        IrValue::Object(entries) => entries.iter().find_map(|(key, value)| {
+            let key = key.as_str()?;
+            let rest = leads(value, token, origin)?;
+            Some(if rest.is_empty() { key.to_owned() } else { format!("{key}.{rest}") })
+        }),
+        _ => None,
+    }
+}
+
+/// The token groups a file declares, each as its name there and its namespace: `spacing` and `space`
+/// for `const spacing = defineTokens("space", …)`.
+pub(crate) fn groups(text: &str) -> impl Iterator<Item = (&str, &str)> {
+    text.match_indices("defineTokens(").filter_map(|(at, call)| {
+        let argument = text[at + call.len()..].trim_start();
+        let quote = argument.chars().next().filter(|quote| matches!(quote, '"' | '\''))?;
+        let before = text[..at].trim_end().strip_suffix('=')?.trim_end();
+        let local = &before[before.trim_end_matches(|c: char| c.is_ascii() && is_word(c as u8)).len()..];
+        Some((local, argument[1..].split(quote).next().unwrap_or_default()))
+    })
 }
 
 /// Whole-name occurrences of any needle.
