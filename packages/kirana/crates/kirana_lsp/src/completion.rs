@@ -80,6 +80,15 @@ fn item(label: &str, kind: u32, detail: &str, range: &lsp_types::Range, insert: 
     })
 }
 
+/// An item whose detail is the CSS it stands for (a token's value, a utility's declarations): the
+/// detail is on its row as well, where an editor draws label details, so a list reads without
+/// stepping through it. An editor that draws none shows the detail for the focused item, as before.
+fn valued(label: &str, kind: u32, detail: &str, range: &lsp_types::Range, insert: &str) -> Value {
+    let mut entry = item(label, kind, detail, range, insert);
+    entry["labelDetails"] = json!({ "description": detail });
+    entry
+}
+
 /// Whether the string opened at `quote` is an `sx` utility string (`sx="…"`, `sx={"…"}`, or a string
 /// in an `sx` array).
 fn is_utility_string(text: &str, quote: usize) -> bool {
@@ -230,7 +239,7 @@ fn tokens(server: &Server, path: &Path, text: &str, offset: usize, script: bool)
         }
         let detail = if light == dark { light.clone() } else { format!("{light} / {dark}") };
         let colour = crate::diagram::hex(&light);
-        let mut entry = item(&name, if colour.is_some() { COLOR } else { VALUE }, &detail, &range, &name);
+        let mut entry = valued(&name, if colour.is_some() { COLOR } else { VALUE }, &detail, &range, &name);
         // `$` in a name is no snippet's.
         entry["insertTextFormat"] = json!(1);
         entry["sortText"] = json!(format!("0{:05}", items.len()));
@@ -312,7 +321,7 @@ fn utilities(
                 Variant::Key(condition) => condition.clone(),
                 Variant::Export(source) => exported(source),
             };
-            let mut entry = item(&label, KEYWORD, &detail, &range, &label);
+            let mut entry = valued(&label, KEYWORD, &detail, &range, &label);
             entry["command"] = json!({ "title": "suggest", "command": "editor.action.triggerSuggest" });
             items.push(entry);
         }
@@ -325,27 +334,27 @@ fn utilities(
             match rule {
                 Rule::Static(rule) => {
                     let detail = declarations(rule.declarations.iter());
-                    items.push(item(root, PROPERTY, &detail, &range, root));
+                    items.push(valued(root, PROPERTY, &detail, &range, root));
                 }
                 Rule::Keyword(rule) => {
                     for (key, value) in &rule.values {
                         let label = format!("{root}-{key}");
                         let detail = format!("{}: {value}", rule.properties.join(", "));
-                        items.push(item(&label, PROPERTY, &detail, &range, &label));
+                        items.push(valued(&label, PROPERTY, &detail, &range, &label));
                     }
                 }
                 Rule::Scale(rule) => {
                     let named = utility.strip_prefix(root.as_str()).is_some_and(|rest| rest.starts_with('-'));
                     let Some(scale) = rule.scale.as_ref().filter(|_| named) else {
                         let detail = format!("{}: <scale>", rule.properties.join(", "));
-                        items.push(item(&format!("{root}-"), PROPERTY, &detail, &range, &format!("{root}-")));
+                        items.push(valued(&format!("{root}-"), PROPERTY, &detail, &range, &format!("{root}-")));
                         continue;
                     };
                     for (key, value) in scale_keys(server, path, grammar, scale) {
                         let label = format!("{root}-{key}");
                         let kind = if crate::colors::parse(&value).is_some() { COLOR } else { VALUE };
                         let mut entry =
-                            item(&label, kind, &format!("{}: {value}", rule.properties.join(", ")), &range, &label);
+                            valued(&label, kind, &format!("{}: {value}", rule.properties.join(", ")), &range, &label);
                         if kind == COLOR {
                             entry["documentation"] = json!(value);
                         }

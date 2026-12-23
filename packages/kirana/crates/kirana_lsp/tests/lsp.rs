@@ -617,6 +617,38 @@ fn completion_offers_conditions_values_targets_and_utilities() {
     assert!(f.request("textDocument/completion", json!({})).response_result.is_err());
 }
 
+/// An item that stands for CSS carries it for its own row too (label details), so a list of
+/// utilities reads without stepping through it. A keyword's detail is its property and a handle's is
+/// where it comes from: neither is repeated on the row.
+#[test]
+fn a_completion_row_shows_the_css_it_stands_for() {
+    let mut f = fixture(json!({}));
+    let text = CARD.replace("sx=\"flex p-4", "sx=\"flex p-");
+    f.open(&text);
+    let uri = f.uri();
+    let at = |needle: &str, delta: usize| {
+        let offset = text.find(needle).unwrap() + delta;
+        json!({ "textDocument": { "uri": uri }, "position": LineIndex::new(&text).position(offset) })
+    };
+    let row = |value: &Value, label: &str| {
+        let items = value.get("items").unwrap_or(value).as_array().unwrap().clone();
+        let item = items.into_iter().find(|item| item["label"] == label).unwrap_or_else(|| panic!("no {label}"));
+        (item["labelDetails"]["description"].clone(), item["detail"].clone())
+    };
+    let roots = f.ok("textDocument/completion", at("sx=\"flex", 5));
+    for label in ["flex", "items-center", "hover:", "lg:", "bg-"] {
+        let (on_row, detail) = row(&roots, label);
+        assert!(detail.is_string() && on_row == detail, "{label}: {on_row} {detail}");
+    }
+    assert_eq!(row(&roots, "flex").0, "display: flex");
+    let keys = f.ok("textDocument/completion", at("sx=\"flex p-", 11));
+    assert_eq!(row(&keys, "p-4").0, row(&keys, "p-4").1);
+    assert!(row(&keys, "p-4").0.as_str().unwrap().starts_with("padding: "), "{keys}");
+    assert_eq!(row(&roots, "scroll-fade").0, Value::Null);
+    let values = f.ok("textDocument/completion", at("display: \"grid\"", 10));
+    assert_eq!(row(&values, "grid"), (Value::Null, json!("display")));
+}
+
 #[test]
 fn completion_is_offered_only_inside_styles() {
     let mut f = fixture(json!({}));
