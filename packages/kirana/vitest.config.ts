@@ -27,6 +27,10 @@ export default defineConfig({
         test: {
           name: "packages",
           setupFiles: OFFLINE,
+          // These suites run real bundlers and development servers. A runner gives four cores to
+          // every file's worker and the instrumented engine at once, and a first build that takes a
+          // second on a workstation has passed Vitest's five there. A test that hangs still fails.
+          testTimeout: 20_000,
           include: [
             "npm/{core,compiler,compiler-browser,rolldown,vite,webpack,rspack,bun,astro,esbuild,jest,remix,eslint-plugin,biome-plugin,postcss,next,angular,adonis,ember,parcel-transformer,gatsby,registry}/test/**/*.test.ts",
             "scripts/test/**/*.test.ts",
