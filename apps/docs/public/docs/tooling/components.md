@@ -424,6 +424,70 @@ its version also moves when only another framework's files changed. `outdated`
 counts such components in one line and does not call them behind, and `update`
 records their new version without writing a file.
 
+## Coverage and lint
+
+`ui add` writes two kinds of file. The components and their style modules go
+under your alias for components. The design system goes under `lib/kirana/`:
+tokens, scales, themes and the `sx` types. Both are yours to edit, and the
+registry has tested and linted them already.
+
+Leave both folders out of your coverage. Part of the design system never runs in
+a test: the compiler reads it, from `kirana.config.ts` and from each style, and
+writes class names and custom properties in its place. A threshold that counts
+those files measures the registry's code, not yours.
+
+```ts file="vitest.config.ts"
+export default defineConfig({
+  test: {
+    coverage: {
+      exclude: ["src/components/ui/**", "src/lib/kirana/**"],
+    },
+  },
+})
+```
+
+Jest takes regular expressions, and its own default goes when you set the list:
+
+```js file="jest.config.js"
+module.exports = {
+  coveragePathIgnorePatterns: [
+    "/node_modules/",
+    "<rootDir>/src/components/ui/",
+    "<rootDir>/src/lib/kirana/",
+  ],
+}
+```
+
+For lint, leave the folders out too, or turn a rule off for them. Editing an
+installed file to please a rule makes it your change: `ui update` then keeps
+your side, and stops where the registry changed the same file.
+
+```js file="eslint.config.js"
+import { defineConfig, globalIgnores } from "eslint/config"
+
+export default defineConfig([
+  globalIgnores(["src/components/ui/**", "src/lib/kirana/**"]),
+])
+```
+
+```json file=".oxlintrc.json"
+{
+  "ignorePatterns": ["src/components/ui/**", "src/lib/kirana/**"]
+}
+```
+
+```json file="biome.json"
+{
+  "linter": {
+    "includes": ["**", "!src/components/ui/**", "!src/lib/kirana/**"]
+  }
+}
+```
+
+The paths above are the defaults. Yours follow your aliases, and
+`kirana-style.lock.json` lists every installed file under its component.
+`kirana-style check` still reads all of them, since they compile with the rest.
+
 ## Changing the design
 
 A design system says which axes it has (a style, a base colour, a radius …) and

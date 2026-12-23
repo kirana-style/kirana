@@ -5096,7 +5096,10 @@ export const PAGES: readonly PageMeta[] = [
       "init",
       "update",
       "lockfile",
-      "shadcn"
+      "shadcn",
+      "coverage",
+      "lint",
+      "exclude"
     ],
     "headings": [
       {
@@ -5122,6 +5125,11 @@ export const PAGES: readonly PageMeta[] = [
       {
         "id": "the-lockfile",
         "text": "The lockfile",
+        "level": 2
+      },
+      {
+        "id": "coverage-and-lint",
+        "text": "Coverage and lint",
         "level": 2
       },
       {
@@ -7141,7 +7149,10 @@ export const NAV: readonly NavGroup[] = [
           "init",
           "update",
           "lockfile",
-          "shadcn"
+          "shadcn",
+          "coverage",
+          "lint",
+          "exclude"
         ]
       },
       {
