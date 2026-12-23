@@ -13,7 +13,13 @@ import * as vscode from "vscode"
 import { LanguageClient } from "vscode-languageclient/node"
 import type { LanguageClientOptions } from "vscode-languageclient/node"
 
-import { argumentsFor, outcomeOf } from "./commands.ts"
+import {
+  ACTIVE,
+  RUNNING,
+  SUPPORTED,
+  argumentsFor,
+  outcomeOf,
+} from "./commands.ts"
 import { Documents, SCHEME } from "./documents.ts"
 import { CARD_COMMANDS, ColouredHints } from "./hints-view.ts"
 import type { HintOptions } from "./hints-view.ts"
@@ -40,6 +46,13 @@ let documents: Documents
 
 /** The client, while its server runs: one that failed to start or has crashed answers nothing. */
 const live = () => (client?.isRunning() ? client : undefined)
+
+/** A context key, for the `when` clauses of the manifest's menus. */
+const setContext = (key: string, value: unknown) =>
+  void vscode.commands.executeCommand("setContext", key, value)
+
+/** Tells VS Code whether a server runs, so the commands that need one show only then. */
+const reportRunning = () => setContext(RUNNING, live() !== undefined)
 
 /** How Style Fold draws, from `kirana.fold.*`. */
 function foldOptions(settings: vscode.WorkspaceConfiguration): FoldOptions {
@@ -87,6 +100,10 @@ export async function activate(
     100
   )
   status.command = "kirana.restartServer"
+  setContext(ACTIVE, true)
+  setContext(SUPPORTED, LANGUAGES)
+  // The window keeps its context keys when the extension host restarts: the last one's server is gone.
+  reportRunning()
   const settings = vscode.workspace.getConfiguration("kirana")
   inspector = new Inspector(live, schemeOf(vscode.window.activeColorTheme.kind))
   fold = new StyleFold(live, foldOptions(settings))
@@ -120,12 +137,13 @@ export async function activate(
     vscode.window.registerWebviewViewProvider(VIEW, inspector),
     vscode.commands.registerCommand(
       "kirana.inspect",
-      (uri?: string, offset?: number) =>
-        uri === undefined
-          ? vscode.commands
+      // The hover's link passes a URI as a string; the context menu a `Uri`, at the cursor.
+      (uri?: string | vscode.Uri, offset?: number) =>
+        typeof uri === "string"
+          ? inspector.inspectAt(uri, offset ?? 0)
+          : vscode.commands
               .executeCommand(`${VIEW}.focus`)
               .then(() => inspector.follow())
-          : inspector.inspectAt(uri, offset ?? 0)
     ),
     vscode.commands.registerCommand("kirana.toggleStyleFold", () =>
       fold.toggle()
@@ -293,14 +311,16 @@ async function start(): Promise<void> {
         hints.take(document, await next(document, range, token), range),
       executeCommand: async (command, args, next) => {
         const editor = vscode.window.activeTextEditor
+        const word =
+          editor &&
+          editor.document.getWordRangeAtPosition(editor.selection.active)
         const cursor = editor && {
           uri: editor.document.uri.toString(),
           text: editor.document.getText(),
           offset: editor.document.offsetAt(editor.selection.active),
           line: editor.selection.active.line,
-          word: editor.document.getText(
-            editor.document.getWordRangeAtPosition(editor.selection.active)
-          ),
+          // Without a range `getText` answers with the whole document.
+          word: word ? editor.document.getText(word) : "",
         }
         const sent = argumentsFor(command, args, cursor)
         if (!sent) return undefined
@@ -344,6 +364,8 @@ async function start(): Promise<void> {
     },
     options
   )
+  // Every start, stop and crash, and the client's own restarts after one.
+  client.onDidChangeState(reportRunning)
   // `kirana.config.*` is evaluated in JavaScript when the server starts, so a change restarts it.
   client.onNotification("kirana/restart", () => void restart())
   try {

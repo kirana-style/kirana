@@ -507,15 +507,26 @@ size of the stylesheet the project compiles to: its rule count and kilobytes.
 Clicking it restarts the server. A warning sign there means no server was found,
 an error sign that it stopped ([troubleshooting](#troubleshooting)).
 
-The command palette lists the extension's commands under **Kirana**:
+The command palette lists the extension's commands under **Kirana**. Three are also in
+the editor's right-click menu, where they act on the place you clicked:
 
-- **Show Compiled CSS**
-- **Explain Precedence of the Property Under the Cursor**
-- **Convert Tailwind Classes to css()**
-- **Restart Language Server**
-- **Open Style Inspector**
-- **Toggle Style Fold**
-- **Fold Styles**
+| Command                                                 | Right-click menu |
+| ------------------------------------------------------- | ---------------- |
+| **Open Style Inspector**                                | Yes              |
+| **Show Compiled CSS**, of the whole file                | Yes              |
+| **Explain Precedence of the Property Under the Cursor** | Yes              |
+| **Toggle Style Fold**                                   |                  |
+| **Fold Styles**                                         |                  |
+| **Convert Tailwind Classes to css()**                   |                  |
+| **Restart Language Server**                             |                  |
+
+All but the restart show only while the server runs, so a project without Kirana does
+not see them. The menu and the commands that read the open file also need that file to
+be in a language the server answers for.
+
+The extension binds no key, so it takes none of your editor's own, in VS Code or a fork.
+To give a command one, such as **Toggle Style Fold** or **Open Style Inspector**, search
+for "Kirana" in **Preferences: Open Keyboard Shortcuts**.
 
 ## Settings
 

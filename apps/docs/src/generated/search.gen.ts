@@ -5397,7 +5397,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Status bar and commands (VS Code)",
-    "text": "The status bar shows Kirana while the server runs and, after you save a file, the size of the stylesheet the project compiles to: its rule count and kilobytes. Clicking it restarts the server. A warning sign there means no server was found, an error sign that it stopped ( troubleshooting ). The command palette lists the extension's commands under Kirana : Show Compiled CSS Explain Precedence of the Property Under the Cursor Convert Tailwind Classes to css() Restart Language Server Open Style Inspector Toggle Style Fold Fold Styles"
+    "text": "The status bar shows Kirana while the server runs and, after you save a file, the size of the stylesheet the project compiles to: its rule count and kilobytes. Clicking it restarts the server. A warning sign there means no server was found, an error sign that it stopped ( troubleshooting ). The command palette lists the extension's commands under Kirana . Three are also in the editor's right-click menu, where they act on the place you clicked: All but the restart show only while the server runs, so a project without Kirana does not see them. The menu and the commands that read the open file also need that file to be in a language the server answers for. The extension binds no key, so it takes none of your editor's own, in VS Code or a fork. To give a command one, such as Toggle Style Fold or Open Style Inspector , search for \"Kirana\" in Preferences: Open Keyboard Shortcuts ."
   },
   {
     "id": "/docs/tooling/editor#settings",

@@ -96,6 +96,55 @@
         "category": "Kirana"
       }
     ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "kirana.showCompiledCss",
+          "when": "kirana.serverRunning && editorLangId in kirana.languages"
+        },
+        {
+          "command": "kirana.explainPrecedence",
+          "when": "kirana.serverRunning && editorLangId in kirana.languages"
+        },
+        {
+          "command": "kirana.convertTailwind",
+          "when": "kirana.serverRunning && editorLangId in kirana.languages"
+        },
+        {
+          "command": "kirana.restartServer",
+          "when": "kirana.active"
+        },
+        {
+          "command": "kirana.inspect",
+          "when": "kirana.serverRunning"
+        },
+        {
+          "command": "kirana.toggleStyleFold",
+          "when": "kirana.serverRunning"
+        },
+        {
+          "command": "kirana.foldStyles",
+          "when": "kirana.serverRunning && editorLangId in kirana.languages"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "kirana.inspect",
+          "when": "kirana.serverRunning && editorLangId in kirana.languages && !isInEmbeddedEditor",
+          "group": "kirana@1"
+        },
+        {
+          "command": "kirana.showCompiledCss",
+          "when": "kirana.serverRunning && editorLangId in kirana.languages && !isInEmbeddedEditor",
+          "group": "kirana@2"
+        },
+        {
+          "command": "kirana.explainPrecedence",
+          "when": "kirana.serverRunning && editorLangId in kirana.languages && !isInEmbeddedEditor",
+          "group": "kirana@3"
+        }
+      ]
+    },
     "configuration": {
       "title": "Kirana",
       "properties": {
