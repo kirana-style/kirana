@@ -69,6 +69,28 @@ so it is left out of the stylesheet. Two libraries' states the
 configuration declares apart with `exclusiveAcross` are left out the same way, but
 quietly: nesting them is how a style is written once for every library.
 
+**`unknown-condition`**: a key that is neither a property nor a condition,
+usually a condition written at the top level of a style. The key itself is
+marked, a constant such as `[md]` included. Move the condition inside the value
+of each property it changes. When an entry with such a constant as its key is
+spread in from another object, the whole style object is marked instead.
+
+**`unknown-keyword`**: a value is one word that the property never takes, such as
+`display: "flx"` or `position: "abs"`. Browsers drop the declaration. The help
+names the nearest keyword, or what the property takes when none is near.
+
+- A longer value, such as `"safe centre"`, is reported only when a keyword is
+  near the word.
+- A property that also takes names of your own, such as `animationName`, accepts
+  any word.
+- Vendor-prefixed values, a token's value when no keyword is near it, and the
+  values of [`firstThatWorks()`](/docs/styling/fallbacks) are left alone.
+- A keyword that a specification or a browser already has is known, even before
+  MDN's grammar lists it, such as `appearance: "base-select"`.
+
+For a keyword newer than all of those, write it with `firstThatWorks()`, or turn
+the code off in the configuration.
+
 **`unknown-media-feature`**: a name inside an at-rule that the browser does not
 know, when one it knows is an edit or two away. The browser reads it as false,
 so the rule never applies, and the help names the nearest one:

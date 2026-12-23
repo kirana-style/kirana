@@ -324,6 +324,61 @@ const knownFunctions = [
     ),
   ]),
 ].sort()
+/**
+ * The keywords a property takes that MDN's grammar of it does not name yet, or no longer does: those
+ * its specification's grammar names, and those the browser data has an entry for. A word here is
+ * CSS a browser may have, so it is never reported as unknown (`appearance: base-select`). The
+ * browser data also files features that are no keyword under a property, told apart by their
+ * description: a keyword's is absent, or the keyword itself.
+ */
+type Feature = { __compat?: Compat & { description?: string } }
+function browserKeywords(feature: object, out: Set<string>) {
+  for (const [key, value] of Object.entries(feature) as [string, Feature][]) {
+    if (key === "__compat") continue
+    const described = value.__compat?.description
+    const keyword = described
+      ? /^<code>([^<]*)<\/code>$/.exec(described)?.[1]
+      : key
+    if (keyword) out.add(keyword)
+    for (const support of Object.values(value.__compat?.support ?? {}).flat())
+      if (support?.alternative_name) out.add(support.alternative_name)
+    browserKeywords(value, out)
+  }
+}
+function specifiedKeywords(
+  syntax: string,
+  out: Set<string>,
+  seen: Set<string>
+) {
+  for (const match of syntax
+    .replace(/<[^>]*>/g, " ")
+    .replace(/[a-zA-Z-]+\(/g, " ")
+    .matchAll(/(?<![\w-])[a-zA-Z][a-zA-Z0-9-]*(?![\w(-])/g))
+    out.add(match[0])
+  for (const match of syntax.matchAll(/<'?([a-z-]+)'?(?:\s*\[[^\]]*\])?>/g)) {
+    if (seen.has(match[0])) continue
+    seen.add(match[0])
+    const next = match[0].startsWith("<'")
+      ? specified.get(match[1]!)?.syntax
+      : specifiedTypes.get(match[1]!)?.syntax
+    if (next) specifiedKeywords(next, out, seen)
+  }
+}
+const newerKeywords = propertySyntax
+  .filter(([name]) => !name.startsWith("-"))
+  .map(([name]) => {
+    const out = new Set<string>()
+    specifiedKeywords(specified.get(name)?.syntax ?? "", out, new Set())
+    browserKeywords(compat.css.properties[name] ?? {}, out)
+    const newer = [...out]
+      .map((word) => word.toLowerCase())
+      .filter((word) => /^[a-z][a-z0-9-]*$/.test(word))
+      .filter(
+        (word) => !knownWords.includes(word) && !knownFunctions.includes(word)
+      )
+    return [name, unique(newer)] as const
+  })
+  .filter(([, words]) => words.length > 0)
 const pairs = (items: readonly (readonly [string, string])[]) =>
   items
     .map(
@@ -408,6 +463,12 @@ ${pairs(namedSyntax)}
 /// Every keyword a grammar names, lowercase, sorted.
 pub static KNOWN_WORDS: &[&str] = &[
 ${list(knownWords)}
+];
+
+/// Keywords a property's specification or the browser data has for it that no grammar here names,
+/// lowercase, sorted by property.
+pub static NEWER_KEYWORDS: &[(&str, &[&str])] = &[
+${newerKeywords.map(([name, words]) => `    (${JSON.stringify(name)}, &[${words.map((word) => JSON.stringify(word)).join(", ")}]),`).join("\n")}
 ];
 
 /// Every function a grammar names or MDN documents, lowercase, without \`()\`, sorted.

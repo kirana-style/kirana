@@ -106,9 +106,9 @@ $ npx kirana-style check src/badge.tsx
 A property, condition, token or headless library's state that does not exist, a length without
 its unit, a value the property never takes and a relation read without its anchor are errors. A
 misspelt keyword, where a property's values are a fixed list, is a warning that names the nearest
-one. A word in a property that also takes names of your own (`transitionProperty: "opactiy"`) is
-accepted, since it may be yours, and dark mode written as a `prefers-color-scheme` query is the
-lint plugin's to report. The whole
+one, or the ones it takes. A word in a property that also takes names of your own
+(`transitionProperty: "opactiy"`) is accepted, since it may be yours, and dark mode written as a
+`prefers-color-scheme` query is the lint plugin's to report. The whole
 list, with what each code means: <https://kirana.style/docs/styling/styles#what-the-compiler-checks>.
 
 ## Why a value wins

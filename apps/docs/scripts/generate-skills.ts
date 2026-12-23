@@ -44,7 +44,7 @@ const FIXES: Record<string, string> = {
   "invalid-value":
     "The value does not fit the property's grammar: a keyword it does not take (`padding: \"red\"`), a negative size, or a token of the wrong kind (a colour token on `padding`). The message gives the grammar. Words the data does not know, function arguments and `var()` are never judged, except a token's own values and the end of a `fallback()` chain.",
   "unknown-keyword":
-    'A word the CSS data does not list for a property whose values are a fixed set of keywords (`display: "flx"`), or a misspelt colour where the property takes one (`color: "gren"`). Its help names the nearest keyword: write that, or the keyword you meant. It is a warning, so CSS newer than the data still builds.',
+    'A word the CSS data does not list for a property whose values are a fixed set of keywords (`display: "flx"`, `position: "abs"`), or that is no colour where the property takes one (`color: "gren"`). The browser drops the declaration. Its help names the nearest keyword, or what the property takes when none is near: write the keyword you meant. It is a warning, so CSS newer than the data still builds; write such a keyword with `firstThatWorks()`.',
   "obsolete-property":
     "A property MDN marks obsolete that one current property replaces exactly (`gridGap`, `pageBreakBefore`). Its help names the replacement: write `gap`, or `breakBefore` with `page` for `always`. The old name still works in browsers, so it is a warning.",
   "unitless-length":

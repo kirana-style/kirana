@@ -206,7 +206,12 @@ mean `flex`?; `justifyContent: "safe centre"`, `center`; `color: "gren"`, `green
 fires on a value with a substitution (`var()`), a function or unit the data does not know, a bracketed
 block, a custom property or vendor-prefixed word, a CSS-wide keyword, more than one unknown word, or a
 grammar that takes a word of the author's own in that place (`<custom-ident>`, a type the data does not
-define), and never inside `firstThatWorks()`, which is how newer CSS is written. The declaration is
+define), and never inside `firstThatWorks()`, which is how newer CSS is written. A value that is one such word near no keyword (`position: "abs"`) MUST be `unknown-keyword` as well,
+when the word is written in ASCII letters, digits and hyphens and starts with a letter; its help names
+what the property takes instead: its keywords, the first six where it has more, a colour where it takes
+one, or its syntax where it takes neither (D-139). That report is not made on a vendor-prefixed
+property or on the value of a token. Neither report is made on a keyword the property's specification
+or the browser data names that `mdn-data` does not yet (`appearance: "base-select"`). The declaration is
 still written: the word may be CSS newer than the data, so the diagnostic is a warning a project can
 switch off (D-131). A known word the grammar rejects stays `invalid-value`, with the near keyword in
 its help when there is one (never a colour).

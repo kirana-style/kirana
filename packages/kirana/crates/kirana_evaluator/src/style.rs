@@ -8,6 +8,7 @@ use kirana_cascade::{
     inset_beside_translate, joint_removal, longhands_of, mixed_logical_physical, prepare_set, removal, write_plan,
 };
 use kirana_css_data::PropertyRank::Shorthand;
+use kirana_css_data::grammar::Takes;
 use kirana_css_data::media::FeatureMiss;
 use kirana_diagnostics::Code;
 use kirana_ir::{
@@ -566,13 +567,13 @@ impl<'a> Evaluator<'_, 'a, '_> {
                 ),
                 Key::Str(name) if name.starts_with([':', '[', '@']) => self.report(
                     Code::UnknownCondition,
-                    span,
+                    self.computed_span(key).unwrap_or(span),
                     format!("{name:?} is a condition, and conditions nest inside property values"),
                     Some("write `property: { [condition]: value }`"),
                 ),
                 Key::Conditions(_) => self.report(
                     Code::UnknownCondition,
-                    span,
+                    self.computed_span(key).unwrap_or(span),
                     "conditions nest inside property values",
                     Some("write `property: { [condition]: value }`"),
                 ),
@@ -855,12 +856,14 @@ impl<'a> Evaluator<'_, 'a, '_> {
                     let value_text = expanded.declarations.first().map_or("", |(_, css)| css);
                     self.report_unsplittable(property, value_text, span);
                 }
-                DeclarationWarning::NearMiss { property, written, keyword } => self.report(
-                    Code::UnknownKeyword,
-                    span,
-                    format!("{property}: `{written}` is not a keyword the CSS data has for it"),
-                    Some(&kirana_shared::did_you_mean(keyword)),
-                ),
+                DeclarationWarning::NearMiss { property, written, keyword } => {
+                    self.report_keyword(property, written, &kirana_shared::did_you_mean(keyword), span);
+                }
+                // A token's word is written where the token is declared, not here.
+                DeclarationWarning::UnknownWord { .. } if matches!(value, Value::Token(_)) => {}
+                DeclarationWarning::UnknownWord { property, written, takes } => {
+                    self.report_keyword(property, written, &takes_help(takes), span);
+                }
             }
         }
         handle.stamp(&self.written(Some(value)));
@@ -912,8 +915,8 @@ impl<'a> Evaluator<'_, 'a, '_> {
             *css = joined.into();
         }
         // Runs of the same longhands carry the same warnings, so the first run's stand for all. A
-        // fallback is how newer CSS is written, so a word the data does not know is no near miss.
-        combined.warnings.retain(|warning| !matches!(warning, DeclarationWarning::NearMiss { .. }));
+        // fallback is how newer CSS is written, so a word the data does not know is not reported.
+        combined.warnings.retain(|warning| matches!(warning, DeclarationWarning::Unsplittable { .. }));
         Some(Arc::new(combined))
     }
 
@@ -977,6 +980,11 @@ impl<'a> Evaluator<'_, 'a, '_> {
             ),
         }
         true
+    }
+
+    fn report_keyword(&self, property: &str, written: &str, help: &str, span: (u32, u32)) {
+        let message = format!("{property}: `{written}` is not a keyword the CSS data has for it");
+        self.report(Code::UnknownKeyword, span, message, Some(help));
     }
 
     /// Once per property and value in the module, with how many declarations write it: a
@@ -1141,6 +1149,22 @@ fn find_from(text: &[u8], needle: &[u8], mut from: usize) -> Option<usize> {
         from = at + 1;
     }
     None
+}
+
+/// How many keywords a help names before it says there are more.
+const KEYWORDS_NAMED: usize = 6;
+
+/// What a property takes, for a word near no keyword it has: its keywords, a colour, or,
+/// where it takes neither, its syntax.
+fn takes_help(takes: &Takes) -> String {
+    let named: Vec<String> = takes.keywords.iter().take(KEYWORDS_NAMED).map(|word| format!("`{word}`")).collect();
+    let more = if takes.keywords.len() > KEYWORDS_NAMED { ", among others" } else { "" };
+    match (named.is_empty(), takes.colour) {
+        (true, true) => "it takes a colour".to_owned(),
+        (true, false) => format!("it takes `{}`", takes.syntax),
+        (false, true) => format!("it takes a colour, or a keyword: {}{more}", named.join(", ")),
+        (false, false) => format!("its keywords: {}{more}", named.join(", ")),
+    }
 }
 
 /// The longhands a handle's entries set, shorthands through theirs.

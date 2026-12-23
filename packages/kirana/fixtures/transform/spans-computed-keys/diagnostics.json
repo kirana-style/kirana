@@ -5,8 +5,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 196,
-      "end": 204
+      "start": 203,
+      "end": 211
     },
     "message": "\":focus\" is a condition, and conditions nest inside property values",
     "help": [
@@ -19,8 +19,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 236,
-      "end": 250
+      "start": 243,
+      "end": 257
     },
     "message": "width does not accept a bare number (5)",
     "help": [
@@ -33,8 +33,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 252,
-      "end": 262
+      "start": 259,
+      "end": 269
     },
     "message": "\"0\": expected a pseudo-class, an attribute selector or an at-rule",
     "help": []
@@ -45,8 +45,50 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 395,
-      "end": 424
+      "start": 486,
+      "end": 491
+    },
+    "message": "\":hover\" is a condition, and conditions nest inside property values",
+    "help": [
+      "write `property: { [condition]: value }`"
+    ]
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 644,
+      "end": 648
+    },
+    "message": "conditions nest inside property values",
+    "help": [
+      "write `property: { [condition]: value }`"
+    ]
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 671,
+      "end": 685
+    },
+    "message": "\":hover\" is a condition, and conditions nest inside property values",
+    "help": [
+      "write `property: { [condition]: value }`"
+    ]
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 715,
+      "end": 746
     },
     "message": "\":hover\" is a condition, and conditions nest inside property values",
     "help": [
@@ -59,8 +101,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 518,
-      "end": 533
+      "start": 840,
+      "end": 855
     },
     "message": "padding: a value cannot contain ';'",
     "help": []
@@ -71,8 +113,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 545,
-      "end": 558
+      "start": 867,
+      "end": 880
     },
     "message": "margin does not accept a bare number (3)",
     "help": [

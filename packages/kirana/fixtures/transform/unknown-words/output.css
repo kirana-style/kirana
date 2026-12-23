@@ -1,0 +1,97 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.tokens {
+  :root {
+    --kvEHt5: abs;
+  }
+}
+@layer kirana.atoms {
+  .k0_KRmN {
+    padding: tiny;
+  }
+  .k6J_4Exq {
+    grid-column-end: sidebar;
+  }
+  .k6L_4Exq {
+    grid-column-start: sidebar;
+  }
+  .k6O_4Exq {
+    grid-row-end: sidebar;
+  }
+  .k6Q_4Exq {
+    grid-row-start: sidebar;
+  }
+  .kM_lL8V {
+    overflow: revert-layer;
+  }
+  .kM_l2jt {
+    overflow: var(--kvEHt5);
+  }
+  .k1c_uShU {
+    justify-content: abs abs;
+  }
+  .k3B_wq1p {
+    accent-color: brand;
+  }
+  .k3O_koFu {
+    animation-name: abs;
+  }
+  .k3W_jAtl {
+    appearance: base-select;
+  }
+  .k3e_koFu {
+    -webkit-line-clamp: abs;
+  }
+  .k50_TFJo {
+    color: primary;
+  }
+  .k5I_O299 {
+    counter-reset: chapter;
+  }
+  .k5P_nFc5 {
+    display: -webkit-box;
+  }
+  .k5P_QZ4l {
+    display: blockish;
+  }
+  .k5P_brPv {
+    display: block;
+    display: blockish;
+  }
+  .k5m_v7oi {
+    container-name: card;
+  }
+  .k6a_ONoL {
+    font-family: Inter;
+  }
+  .k7o_2kVE {
+    list-style-type: stars;
+  }
+  .k8y_72so {
+    position: __POSITION__;
+  }
+  .k8y_koFu {
+    position: abs;
+  }
+  .k9U_KM2K {
+    text-orientation: sideways-right;
+  }
+  .kExkVR_koFu {
+    --place: abs;
+  }
+  .kaD_v7oi {
+    view-transition-name: card;
+  }
+  .kaJ_41WO {
+    width: var(--place);
+  }
+  .kap_ZKAQ {
+    transition-property: opactiy;
+  }
+  .ktESzK_koFu {
+    -webkit-text-size-adjust: abs;
+  }
+  .k5P-KFHz_SvJz:where(:hover) {
+    display: inline-blockish;
+  }
+}

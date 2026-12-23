@@ -244,6 +244,22 @@ fn a_style_end_tag_outside_a_string_is_refused() {
 }
 
 #[test]
+fn a_word_a_property_never_takes_is_written_with_a_warning() {
+    let warnings = |name: &str, text: &str| declare(name, RawValue::Str(text)).unwrap().warnings.clone();
+    assert_eq!(expand("position", "abs"), ["position=abs"]);
+    assert!(matches!(
+        &warnings("position", "abs")[..],
+        [DeclarationWarning::UnknownWord { property, written, takes }]
+            if property == "position" && written == "abs" && takes.keywords.contains(&"absolute")
+    ));
+    // Near a keyword, the warning names it instead.
+    assert!(matches!(&warnings("position", "absolue")[..], [DeclarationWarning::NearMiss { keyword: "absolute", .. }]));
+    for (name, text) in [("animationName", "abs"), ("appearance", "base-select"), ("position", "var(--abs)")] {
+        assert_eq!(warnings(name, text), [], "{name}: {text}");
+    }
+}
+
+#[test]
 fn a_listed_property_is_a_longhand_whose_value_no_grammar_judges() {
     let listed: std::sync::Arc<[String]> = vec!["box-shadow-offset".to_owned(), "wrap-after".to_owned()].into();
     let unknown = |name: &str| DeclarationError::UnknownProperty { name: name.into() };

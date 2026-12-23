@@ -2734,7 +2734,8 @@ Decisions adopted while building M0 and M1.
 ### D-131 — A word an edit or two from a keyword is a warning with the keyword, when the grammar takes no other word there
 
 - **Status:** Accepted (2026-11-26). Amended 2026-12-11: colours, media and container features,
-  obsolete properties. Amended 2026-12-12: `@supports` features.
+  obsolete properties. Amended 2026-12-12: `@supports` features. Extended by D-139: a word near no
+  keyword.
 - **Decision:** a value the grammar check leaves unjudged (D-089) because of one word the data does not
   know is `unknown-keyword` (KRN1211, a warning) when the word is one or two edits from a keyword the
   property's grammar names, and putting that keyword in its place makes the value fit (KRN-CAS-011).
@@ -3014,6 +3015,37 @@ Decisions adopted while building M0 and M1.
   (`translate: "0px 0px"`), which the normal form does not split.
 - **Elaborated in:** [08-conditions-and-cascade](./08-conditions-and-cascade.md#value-normalization).
 
+### D-139 — A lone word a property never takes is a warning, however far it is from a keyword
+
+- **Status:** Accepted (2026-12-23). Extends D-131 and KRN-CAS-011.
+- **Decision:** a value that is one word the data does not know, near no keyword, is `unknown-keyword`
+  (KRN1211, a warning) when the property's grammar refuses a word in its place (`position: "abs"`).
+  The help names what the property takes: its keywords, the first six where it has more, a colour
+  where it takes one, or its syntax where it takes neither. The declaration is still written, and
+  the word is reported only where the data can be sure:
+  - **The value** is one word in ASCII letters, digits and hyphens that starts with a letter. A
+    CSS-wide keyword, a vendor value (`-webkit-box`), a placeholder (`__SIZE__`) and a value of several
+    components are not reported, and neither are a token's value or a `firstThatWorks()` member.
+  - **The property** has a grammar here and no vendor prefix. A `<custom-ident>` or a type the data
+    does not define takes any word, so a grammar that reaches one there reports nothing.
+  - **The word** is no keyword that the property's specification names, as `@webref/css` extracts it,
+    or that `@mdn/browser-compat-data` files under the property. The generated table holds those that
+    `mdn-data` lacks (`base-select` for `appearance`, `grid-lanes` for `display`, `sideways-right` for
+    `text-orientation`). D-131's near miss reads the table as well, so `position-area: "self-x-end"`
+    is no longer taken for `self-end`.
+- **Rationale:** a browser drops `position: "abs"` as it drops `display: "flx"`, and only the second
+  was reported, so a mistake passed the more easily the further it was from the word meant. Nearness
+  was never what made D-131 sound: the grammar refusing the word is. What nearness did was keep a
+  word newer than the data quiet, and the two other sources, already pinned for D-137, do that by name.
+- **Measured:** no new diagnostic on the docs site, its two UI packages, or kirana-ui's registry and
+  site. Of the keywords the CSS types list for every property, one is reported: `margin-trim:
+  in-flow`, which no specification or browser has.
+- **Trade-off:** a keyword newer than all three sources warns until they name it: `firstThatWorks()`
+  is the way to write one, and the code can be switched off. A keyword a specification names and no
+  browser has yet passes without a word. A far word in a value of several components still passes.
+- **Elaborated in:** [08-conditions-and-cascade](./08-conditions-and-cascade.md#value-normalization),
+  [10-compiler-architecture](./10-compiler-architecture.md#diagnostic-catalogue).
+
 ## Index by document
 
 | Document                                                      | Decisions                                                                                                                                                                                                               |
@@ -3021,9 +3053,9 @@ Decisions adopted while building M0 and M1.
 | the brand notes                                               | D-001                                                                                                                                                                                                                   |
 | [06-authoring-api](./06-authoring-api.md)                     | D-003, D-004, D-006, D-019, D-020, D-035, D-038, D-041, D-043, D-047, D-057, D-058, D-060, D-061, D-074, D-075, D-076, D-088, D-091, D-094, D-096, D-098, D-101, D-112, D-115, D-117, D-120, D-121, D-122, D-135, D-136 |
 | [07-tokens-themes-presets](./07-tokens-themes-presets.md)     | D-005, D-007, D-008, D-009, D-010, D-035, D-047, D-057, D-058, D-059, D-086, D-099, D-115, D-117, D-132, D-134                                                                                                          |
-| [08-conditions-and-cascade](./08-conditions-and-cascade.md)   | D-011, D-012, D-013, D-014, D-015, D-016, D-036, D-038, D-042, D-061, D-062, D-089, D-090, D-092, D-096, D-098, D-099, D-101, D-104, D-105, D-112, D-114, D-117, D-119, D-131, D-133, D-136, D-137, D-138               |
+| [08-conditions-and-cascade](./08-conditions-and-cascade.md)   | D-011, D-012, D-013, D-014, D-015, D-016, D-036, D-038, D-042, D-061, D-062, D-089, D-090, D-092, D-096, D-098, D-099, D-101, D-104, D-105, D-112, D-114, D-117, D-119, D-131, D-133, D-136, D-137, D-138, D-139        |
 | [09-dynamic-styles](./09-dynamic-styles.md)                   | D-017, D-018, D-037, D-043, D-083, D-084, D-095                                                                                                                                                                         |
-| [10-compiler-architecture](./10-compiler-architecture.md)     | D-006, D-021, D-022, D-023, D-024, D-025, D-037, D-039, D-041, D-044, D-045, D-084, D-085, D-113, D-116, D-118, D-123, D-131, D-132, D-137                                                                              |
+| [10-compiler-architecture](./10-compiler-architecture.md)     | D-006, D-021, D-022, D-023, D-024, D-025, D-037, D-039, D-041, D-044, D-045, D-084, D-085, D-113, D-116, D-118, D-123, D-131, D-132, D-137, D-139                                                                       |
 | [11-integrations](./11-integrations.md)                       | D-027, D-028, D-029, D-050, D-052, D-053, D-054, D-055, D-065, D-067, D-068, D-069, D-070, D-071, D-072, D-073, D-099, D-100, D-102, D-113, D-130, D-135, D-137                                                         |
 | [12-tooling-and-dx](./12-tooling-and-dx.md)                   | D-003, D-030, D-031, D-063, D-064, D-066, D-077, D-078, D-079, D-080, D-081, D-082, D-093, D-096, D-097, D-103, D-106, D-107, D-108, D-109, D-110, D-111, D-116, D-120, D-124, D-125, D-126, D-127, D-128, D-129        |
 | [13-output-and-performance](./13-output-and-performance.md)   | D-020, D-026, D-027, D-036, D-037, D-039, D-044, D-048, D-083, D-087, D-114, D-123, D-134                                                                                                                               |
