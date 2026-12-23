@@ -53,7 +53,7 @@ pub(crate) fn inlay_hints(server: &Server, params: &Value) -> Result<Value, Stri
         .map(|(span, position)| (*span, *position, atoms_of(&sites, (span.0 as u32, span.1 as u32))))
         .collect();
     // One lookup of where every class comes from serves every hint computed.
-    let lookup = model::Lookup::new(server, missing.iter().flat_map(|(_, _, atoms)| atoms.iter()));
+    let lookup = model::Lookup::new(server, &path, missing.iter().flat_map(|(_, _, atoms)| atoms.iter()));
     let fresh: Vec<((usize, usize), Option<Value>)> = missing
         .into_iter()
         .map(|(span, position, atoms)| (span, hint(server, &path, &text, span, position, &atoms, &lookup)))

@@ -964,10 +964,30 @@ impl Server {
     /// Where each of `classes` is produced, as `(file, span in its text, class)`: a block module's
     /// sites are reported in its component.
     pub(crate) fn origins(&self, classes: &BTreeSet<&str>) -> Vec<(PathBuf, (usize, usize), String)> {
+        self.placed(self.project.origins(classes))
+    }
+
+    /// [`Server::origins`] among the files a style applied in the document at `path` can be written
+    /// in: the document, a component's blocks, and what their compiles read.
+    pub(crate) fn origins_read_by(
+        &self,
+        classes: &BTreeSet<&str>,
+        path: &Path,
+    ) -> Vec<(PathBuf, (usize, usize), String)> {
+        let readers: Vec<&Path> = match self.components.get(path) {
+            Some(compiled) => compiled.modules.iter().map(|module| module.id.as_path()).collect(),
+            None => vec![path],
+        };
+        self.placed(self.project.origins_read_by(classes, &readers))
+    }
+
+    /// The session's origins as a client reads them: each in its file, a block module's in its
+    /// component, with the span in that file's text.
+    fn placed(&self, origins: Vec<kirana_project::Origin>) -> Vec<(PathBuf, (usize, usize), String)> {
         let mut out = Vec::new();
         // Origins come by module: one module's owner and block, found once, serve its run of origins.
         let mut current: Option<(PathBuf, PathBuf, Option<&component::Module>)> = None;
-        for origin in self.project.origins(classes) {
+        for origin in origins {
             if current.as_ref().is_none_or(|(module, _, _)| module.as_os_str() != origin.path.as_os_str()) {
                 let owner = self.owners.get(&origin.path);
                 let block = owner

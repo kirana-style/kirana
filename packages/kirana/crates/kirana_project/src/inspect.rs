@@ -150,9 +150,20 @@ impl Project {
     /// Where each of `classes` is produced: every site, in every module, whose atoms carry it: the
     /// `css()` an `sx` value took a declaration from, and the `sx` values that apply it. By module,
     /// then span. Answered from an index built the first time it is asked and kept in step with the
-    /// modules after (`OriginIndex`): an editor asks for a hover's origins at every hover, and a
-    /// common declaration's are in most of a project's modules.
+    /// modules after (`OriginIndex`): a common declaration's are in most of a project's modules.
     pub fn origins(&self, classes: &BTreeSet<&str>) -> Vec<Origin> {
+        self.origins_among(classes, None)
+    }
+
+    /// [`Project::origins`] among the modules a style applied in `readers` can be written in: the
+    /// readers themselves and the files their last compiles read. A hover asks this of the document
+    /// it is in: a common declaration's origins are in most of a project's modules, and it would
+    /// read every one of them to name the one the element's style comes from.
+    pub fn origins_read_by(&self, classes: &BTreeSet<&str>, readers: &[&Path]) -> Vec<Origin> {
+        self.origins_among(classes, Some(readers))
+    }
+
+    fn origins_among(&self, classes: &BTreeSet<&str>, readers: Option<&[&Path]>) -> Vec<Origin> {
         // Built under the write lock the first time; the lookup after holds the same lock, which
         // a transform's turn at the session waits for as it would for any write.
         let mut state = self.state.write().expect("not poisoned");
@@ -160,19 +171,44 @@ impl Project {
             let State { origins, modules, .. } = &mut *state;
             origins.build(&self.names, modules.iter());
         }
-        // By module in path order, each module's by span then class: the modules are kept in path
-        // order, so only each module's few entries are sorted.
+        // The readers and what they read, as the index numbers its modules: one with no entry is
+        // none an origin can be in.
+        let among: Option<kirana_shared::FxHashSet<u32>> = readers.map(|readers| {
+            readers
+                .iter()
+                .flat_map(|reader| {
+                    let read = state.imports.get(&*crate::path::key(reader)).into_iter().flatten();
+                    std::iter::once(*reader).chain(read.map(PathBuf::as_path))
+                })
+                .filter_map(|file| state.origins.slot.get(&*crate::path::key(file)).copied())
+                .collect()
+        });
         let mut per_module: kirana_shared::FxHashMap<u32, Vec<Found<'_>>> = kirana_shared::FxHashMap::default();
         for class in classes {
             for (module, span) in state.origins.by_class.get(*class).into_iter().flatten() {
-                per_module.entry(*module).or_default().push((span.0, class, *span));
+                if among.as_ref().is_none_or(|among| among.contains(module)) {
+                    per_module.entry(*module).or_default().push((span.0, class, *span));
+                }
             }
         }
+        // By module in path order, each module's by span then class. Every module is walked in its
+        // kept order when any may hold an origin, so only each module's few entries are sorted; the
+        // few modules a reader can name are sorted themselves.
+        let modules = &state.origins.modules;
+        let named: Vec<u32>;
+        let order: &[u32] = if among.is_some() {
+            let mut found: Vec<u32> = per_module.keys().copied().collect();
+            found.sort_by(|a, b| modules[*a as usize].as_path().cmp(modules[*b as usize].as_path()));
+            named = found;
+            &named
+        } else {
+            &state.origins.order
+        };
         let mut out = Vec::new();
-        for module in &state.origins.order {
+        for module in order {
             let Some(mut entries) = per_module.remove(module) else { continue };
             entries.sort_by(|a, b| (a.0, a.1).cmp(&(b.0, b.1)));
-            let path = state.origins.modules[*module as usize].as_path();
+            let path = modules[*module as usize].as_path();
             out.extend(entries.into_iter().map(|(_, class, span)| Origin {
                 path: path.to_path_buf(),
                 span: Span::new(span.0, span.1),

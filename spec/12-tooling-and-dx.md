@@ -95,6 +95,16 @@ reads the help a client sends back: a client that drops `data` or builds the dia
 same fixes as one that echoes it, and a diagnostic the server does not have for the current text
 (published before an edit, or made up) gets none.
 
+**KRN-DX-013 — Where a card's style comes from:** the handles a card names, and the places `definition`
+answers from an element, are looked for in the document and in the files its compile read, never in
+every module that produces one of the element's classes. Equal declarations share a class, so a common
+one is produced in most of a project's modules, and a module the document does not read is not where
+its style is written. Measured on kirana-ui's `registry` (22,838 files, 12 threads, 2026-12-23): a
+hover on an element read about 5,900 files and took 24 to 150 ms; it now reads the files the document
+imports and takes under 1 ms, a definition 5 ms (145 ms), and a keystroke to its hover, hints and
+lenses 4 to 5 ms (357 to 375 ms). The first hover of a session still builds the index of where every
+class is produced, 120 to 140 ms there.
+
 ## CLI
 
 **KRN-DX-008** — The `kirana` binary MUST provide:
