@@ -48,6 +48,20 @@
     "help": []
   },
   {
+    "code": "KRN1211",
+    "name": "unknown-keyword",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 1721,
+      "end": 1741
+    },
+    "message": "left: `undefined` is not a keyword the CSS data has for it",
+    "help": [
+      "its keywords: `auto`"
+    ]
+  },
+  {
     "code": "KRN1601",
     "name": "dynamic-bridged",
     "severity": "info",
@@ -269,8 +283,8 @@
     "severity": "error",
     "file": "input.tsx",
     "span": {
-      "start": 2973,
-      "end": 3009
+      "start": 2976,
+      "end": 2988
     },
     "message": "conditions nest inside property values",
     "help": [

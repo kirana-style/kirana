@@ -12,6 +12,20 @@
     "help": []
   },
   {
+    "code": "KRN1211",
+    "name": "unknown-keyword",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 1550,
+      "end": 1566
+    },
+    "message": "height: `b` is not a keyword the CSS data has for it",
+    "help": [
+      "its keywords: `auto`, `fit-content`, `max-content`, `min-content`"
+    ]
+  },
+  {
     "code": "KRN1601",
     "name": "dynamic-bridged",
     "severity": "info",
@@ -46,6 +60,34 @@
     },
     "message": "tabSize is set at runtime through --k9t",
     "help": []
+  },
+  {
+    "code": "KRN1211",
+    "name": "unknown-keyword",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 2052,
+      "end": 2077
+    },
+    "message": "color: `fallback` is not a keyword the CSS data has for it",
+    "help": [
+      "it takes a colour"
+    ]
+  },
+  {
+    "code": "KRN1211",
+    "name": "unknown-keyword",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 2081,
+      "end": 2116
+    },
+    "message": "background-color: `no` is not a keyword the CSS data has for it",
+    "help": [
+      "it takes a colour"
+    ]
   },
   {
     "code": "KRN1601",

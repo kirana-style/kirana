@@ -422,7 +422,11 @@ fn a_style_entry_whose_read_finds_no_key_is_reported() {
         ("app.tsx", "export const a = css({ color: shared.one ? \"red\" : shared.two })", vec![]),
         ("app.tsx", "export const a = css({ color: shared?.missing, top: (shared?.missing)! })", vec![]),
         ("app.tsx", "export const a = css({ color: shared.missing.deep })", vec![]),
-        ("app.tsx", "export const a = css({ color: [\"red\"][shared.missing], top: String(shared.missing) })", vec![]),
+        (
+            "app.tsx",
+            "export const a = css({ color: [\"red\"][shared.missing], animationName: String(shared.missing) })",
+            vec![],
+        ),
         // A value `undefined` for another reason: written so, or a key the object has.
         ("app.tsx", "export const a = css({ color: undefined, top: { gone: undefined }.gone })", vec![]),
         // A token group's miss is `unknown-token`, a name two stars make ambiguous `ambiguous-export`.
@@ -509,7 +513,7 @@ fn a_read_that_finds_nothing_is_reported_wherever_an_entry_is_read() {
         ),
         // A member a relation lacks, with the nearest it has; one it has.
         (
-            "export const a = css({ positionAnchor: card.nmae, anchorScope: card.name })",
+            "export const a = css({ positionAnchor: card.nmae, containerName: card.name })",
             vec![missing(
                 "card.nmae",
                 "the relation \"card\" has no member \"nmae\", so `positionAnchor` is skipped",

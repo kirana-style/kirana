@@ -154,6 +154,9 @@ type Repeated = FxHashMap<(Code, String), (usize, Vec<(u32, u32)>)>;
 /// Key address → (the key, kept alive so the address stays its own; its span).
 type KeySpans = FxHashMap<usize, (Arc<str>, (u32, u32))>;
 
+/// An object written here, the index of an entry whose key is read through a binding, and its span.
+type ComputedKey = (Arc<Vec<(Key, Value)>>, usize, (u32, u32));
+
 /// A member read that found no key on a whole object, not a token group: where it is written, the
 /// object (an object, an array read past its end, a relation or `mode`) and the key. An entry whose
 /// value it is, written as the value itself, is `undefined`, and what reads the entry reports
@@ -239,6 +242,10 @@ pub struct Evaluator<'p, 'a, 'c> {
     /// a diagnostic can point at the property instead of the whole `css()` argument. The entry holds
     /// a clone, so an address is never reused while the table lives.
     key_spans: RefCell<KeySpans>,
+    /// Where the keys read through a binding (`[md]: …`) were written: the object that holds each,
+    /// kept so its entries never move, the entry's index and the span. Only a diagnostic about such
+    /// a key looks here.
+    computed: RefCell<Vec<ComputedKey>>,
     /// The read an entry's value is, written as the value itself, when it found no key ([`Missed`]),
     /// by its key's address in `key_spans`. Apart from the spans, which every entry has: few miss.
     misses: RefCell<FxHashMap<usize, Missed>>,
@@ -357,6 +364,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             definitions: RefCell::default(),
             depth: Cell::new(0),
             key_spans: RefCell::default(),
+            computed: RefCell::default(),
             misses: RefCell::default(),
             templates: RefCell::default(),
             path: RefCell::default(),
@@ -560,6 +568,16 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
     pub(crate) fn entry_span(&self, key: &Key, fallback: (u32, u32)) -> (u32, u32) {
         let Key::Str(name) = key else { return fallback };
         self.key_spans.borrow().get(&(Arc::as_ptr(name).cast::<u8>() as usize)).map_or(fallback, |(_, span)| *span)
+    }
+
+    /// The span of an entry whose key was read through a binding, by the place of `key` in its object:
+    /// the key itself is shared. `None` when the entry was not written in this object here, as one
+    /// spread from another object is not.
+    pub(crate) fn computed_span(&self, key: &Key) -> Option<(u32, u32)> {
+        self.computed
+            .borrow()
+            .iter()
+            .find_map(|(object, index, span)| std::ptr::eq(&object[*index].0, key).then_some(*span))
     }
 
     /// The read that missed as the value of the entry `key` names, when it was written in this
@@ -780,6 +798,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             }
             Expression::ObjectExpression(object) => {
                 let mut entries: Vec<(Key, Value)> = Vec::with_capacity(object.properties.len());
+                let mut computed: Vec<(usize, (u32, u32))> = Vec::new();
                 self.key_spans.borrow_mut().reserve(object.properties.len());
                 for property in &object.properties {
                     match property {
@@ -833,20 +852,28 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                             };
                             self.missed.take();
                             let value = self.eval(&property.value);
-                            if let Key::Str(name) = &key
-                                && (!property.key.is_computed() || literal_key(&property.key))
-                            {
-                                let missed = match value {
-                                    Value::Undefined => self.missed_read(&property.value),
-                                    _ => None,
-                                };
-                                self.record_key(name, property_span(property, &value), missed);
+                            match &key {
+                                Key::Str(name) if !property.key.is_computed() || literal_key(&property.key) => {
+                                    let missed = match value {
+                                        Value::Undefined => self.missed_read(&property.value),
+                                        _ => None,
+                                    };
+                                    self.record_key(name, property_span(property, &value), missed);
+                                }
+                                Key::Str(_) | Key::Conditions(_) => {
+                                    computed.push((entries.len(), property_span(property, &value)));
+                                }
+                                Key::Select(_) | Key::Token(_) => {}
                             }
                             entries.push((key, value));
                         }
                     }
                 }
-                Value::Object(Arc::new(entries))
+                let entries = Arc::new(entries);
+                self.computed
+                    .borrow_mut()
+                    .extend(computed.into_iter().map(|(index, span)| (entries.clone(), index, span)));
+                Value::Object(entries)
             }
             Expression::UnaryExpression(unary) => {
                 let operator = match unary.operator {

@@ -83,7 +83,8 @@ error where you wrote it: in a style's value, a token's or a theme's value, a
 keyframe, a condition key or the text you give a query helper.
 
 A property whose values are a fixed list of keywords warns about a word that is
-not on the list (`display: "flx"`), with the nearest keyword in its help. Where a
+not on the list (`display: "flx"`), with the nearest keyword in its help, or the
+keywords it takes when none is near (`position: "abs"`). Where a
 property also takes names of your own, as `animationName: "spin"` and font
 families do, any word is accepted, because it may be yours. A function the data
 does not know is left alone, since it may be newer CSS than the data, and so is
@@ -104,6 +105,7 @@ string, so a misspelt keyword is the compiler's to catch, not the editor's.
 | A value the property never takes                       | `display: "center"`, `padding: "-4px"` | `invalid-value`                                                                                  |
 | A misspelt keyword, where the values are a fixed list  | `display: "flx"`                       | a warning (KRN1211 `unknown-keyword`), with the nearest keyword in its help                      |
 | A misspelt colour, where the property takes one        | `color: "gren"`                        | a warning (KRN1211 `unknown-keyword`), with the nearest colour in its help                       |
+| A word near no keyword, where the values are fixed     | `position: "abs"`                      | a warning (KRN1211 `unknown-keyword`), with what the property takes in its help                  |
 | A misspelt media, container or `@supports` feature     | `"@media (widht >= 40rem)"`            | a warning (KRN1306 `unknown-media-feature`), with the nearest feature in its help                |
 | A property CSS has renamed                             | `gridGap: "1rem"`                      | a warning (KRN1212 `obsolete-property`), with the current name in its help                       |
 | A token that does not exist                            | `theme.accnt`                          | a type error, and `unknown-token`                                                                |

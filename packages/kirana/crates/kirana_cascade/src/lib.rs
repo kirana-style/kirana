@@ -8,6 +8,7 @@
 use std::borrow::Cow;
 use std::sync::{Arc, OnceLock};
 
+use kirana_css_data::grammar::Takes;
 use kirana_css_data::{accepts_number, is_known_property, physical_counterpart};
 use kirana_ir::{
     ConditionSet, EntryKey, Handle, Op, Property, STYLE_END_HELP, STYLE_END_REASON, Target, find_style_end,
@@ -47,6 +48,9 @@ pub enum DeclarationWarning {
     /// property's grammar that would make the value fit. It may be CSS newer than the data, so the
     /// declaration is still written.
     NearMiss { property: String, written: String, keyword: &'static str },
+    /// `unknown-keyword` for a word near no keyword, the whole value of a property that takes no
+    /// name of the author's own, with what the property takes. Still written, for the same reason.
+    UnknownWord { property: String, written: String, takes: Takes },
 }
 
 /// The longhands a declaration expands to.
@@ -273,7 +277,7 @@ fn expand(
     // A zero length the property reads as `0` is written as a number `0` is, so `"0px"` and `0` are
     // one atom (D-138).
     let text = if kirana_css_data::grammar::zero_length(&property, &text) { "0".to_owned() } else { text };
-    let warnings = near_miss_warning(&property, &text);
+    let warnings = keyword_warning(&property, &text);
     let id = PropertyId::from(property.as_str());
     let family = kirana_css_data::family_longhands(&property).is_some();
     // A longhand stands as written, unparsed: the grammar has checked its value, and a parse keeps
@@ -306,22 +310,26 @@ fn expand(
     Ok(Expanded { declarations, warnings })
 }
 
-/// `unknown-keyword` for a value the grammar check leaves unjudged ([`Verdict::Unchecked`]) whose one
-/// unknown word is a near miss of a keyword ([`kirana_css_data::grammar::near_miss`]). The check is
-/// remembered, so asking it again costs a lookup; only an unjudged value is looked at further.
+/// `unknown-keyword` for a value the grammar check leaves unjudged ([`Verdict::Unchecked`]): its one
+/// unknown word is a near miss of a keyword ([`kirana_css_data::grammar::near_miss`]), or is the whole
+/// value of a property that takes no such word ([`kirana_css_data::grammar::unknown_word`]). The check
+/// is remembered, so asking it again costs a lookup; only an unjudged value is looked at further.
 ///
 /// [`Verdict::Unchecked`]: kirana_css_data::grammar::Verdict::Unchecked
-fn near_miss_warning(property: &str, text: &str) -> Vec<DeclarationWarning> {
-    use kirana_css_data::grammar::{Verdict, check, near_miss};
+fn keyword_warning(property: &str, text: &str) -> Vec<DeclarationWarning> {
+    use kirana_css_data::grammar::{Verdict, check, near_miss, unknown_word};
     if check(property, text) != Verdict::Unchecked {
         return Vec::new();
     }
-    near_miss(property, text)
-        .map(|miss| DeclarationWarning::NearMiss {
+    if let Some(miss) = near_miss(property, text) {
+        return vec![DeclarationWarning::NearMiss {
             property: property.to_owned(),
             written: miss.written,
             keyword: miss.keyword,
-        })
+        }];
+    }
+    unknown_word(property, text)
+        .map(|takes| DeclarationWarning::UnknownWord { property: property.to_owned(), written: text.to_owned(), takes })
         .into_iter()
         .collect()
 }

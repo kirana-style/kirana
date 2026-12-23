@@ -1304,9 +1304,9 @@
           "brotli": 94
         },
         "js": {
-          "raw": 344,
-          "gzip": 235,
-          "brotli": 184
+          "raw": 492,
+          "gzip": 288,
+          "brotli": 236
         }
       },
       "states-vocabulary": {
@@ -1585,6 +1585,18 @@
           "brotli": 17
         }
       },
+      "unknown-words": {
+        "css": {
+          "raw": 1520,
+          "gzip": 650,
+          "brotli": 532
+        },
+        "js": {
+          "raw": 900,
+          "gzip": 543,
+          "brotli": 459
+        }
+      },
       "unreachable-entries": {
         "css": {
           "raw": 261,
@@ -1652,9 +1664,9 @@
           "brotli": 179
         },
         "js": {
-          "raw": 418,
-          "gzip": 288,
-          "brotli": 242
+          "raw": 405,
+          "gzip": 281,
+          "brotli": 234
         }
       },
       "values-grammar": {

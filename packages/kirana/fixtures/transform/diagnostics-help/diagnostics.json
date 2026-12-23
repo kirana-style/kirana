@@ -324,6 +324,20 @@
     ]
   },
   {
+    "code": "KRN1211",
+    "name": "unknown-keyword",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 1450,
+      "end": 1470
+    },
+    "message": "overflow: `zzzzzzzz` is not a keyword the CSS data has for it",
+    "help": [
+      "its keywords: `auto`, `clip`, `hidden`, `scroll`, `visible`"
+    ]
+  },
+  {
     "code": "KRN1801",
     "name": "unknown-variant",
     "severity": "error",

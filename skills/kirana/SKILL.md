@@ -77,7 +77,7 @@ borrows from all three:
 
 `check` passing means every property, condition, token, state key and relation exists, every length
 has its unit and every value fits its property's grammar. It does not mean the style is the one
-meant. A misspelt keyword is a warning only where the property takes a fixed list of keywords
+meant. An unknown keyword is a warning only where the property takes a fixed list of keywords
 (`display: "flx"`, `unknown-keyword`); in a property that also takes names of your own
 (`transitionProperty: "opactiy"`, `animationName`, `gridArea`) any word is valid CSS and passes. A
 nested `prefers-color-scheme` query compiles; only the lint plugin flags it. So after `check`, read

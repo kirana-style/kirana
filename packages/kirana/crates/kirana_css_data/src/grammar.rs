@@ -8,7 +8,7 @@
 use kirana_shared::FxHashMap;
 use std::cell::RefCell;
 
-use crate::generated::{KNOWN_FUNCTIONS, KNOWN_WORDS, PROPERTY_SYNTAX, SYNTAXES};
+use crate::generated::{KNOWN_FUNCTIONS, KNOWN_WORDS, NEWER_KEYWORDS, PROPERTY_SYNTAX, SYNTAXES};
 
 /// The outcome of checking a value against a property's grammar.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -124,7 +124,14 @@ pub fn near_miss(property: &str, value: &str) -> Option<NearMiss> {
         _ => return None,
     };
     let written = match tokens[at] {
-        Token::Ident(word) if !word.starts_with('-') && !is_wide(word) && !fits(syntax, &tokens) => word,
+        Token::Ident(word)
+            if !word.starts_with('-')
+                && !is_wide(word)
+                && !is_newer_keyword(property, word)
+                && !fits(syntax, &tokens) =>
+        {
+            word
+        }
         _ => return None,
     };
     let lower = written.to_ascii_lowercase();
@@ -149,6 +156,55 @@ pub fn near_miss(property: &str, value: &str) -> Option<NearMiss> {
     let compared = kirana_shared::nearest(&lower, near.iter().map(|(compared, _)| *compared))?;
     let keyword = near.iter().find(|(candidate, _)| *candidate == compared).map(|(_, keyword)| *keyword);
     Some(NearMiss { written: written.to_owned(), keyword: keyword.expect("the nearest is one of the candidates") })
+}
+
+/// What a property takes, for the help of a word it does not ([`unknown_word`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Takes {
+    /// The keywords that are a whole value on their own (`absolute` for `position`, and not `safe`
+    /// for `justify-content`), in the data's order. Colours are not among them, as in
+    /// [`crate::keywords`].
+    pub keywords: Vec<&'static str>,
+    /// Whether a colour is a whole value.
+    pub colour: bool,
+    /// The property's syntax, as MDN writes it.
+    pub syntax: &'static str,
+}
+
+/// What `property` takes, when `value` is one word the data does not know and the grammar takes no
+/// name of the author's own in its place: `abs` for `position`, however far the word is from every
+/// keyword (KRN-CAS-011, D-139). `None` for every other value.
+///
+/// The word is written in letters, digits and hyphens alone and starts with a letter, so a vendor
+/// value (`-webkit-box`), a custom property's name and a template's placeholder (`__SIZE__`) are left
+/// alone. A `<custom-ident>`, or a type the data does not define, matches the word, so a grammar with
+/// one there never qualifies; nor does a keyword a specification or a browser has for the property
+/// that its grammar here lacks (`base-select` for `appearance`), a vendor-prefixed property, which the
+/// data only sketches, or a property with no grammar.
+pub fn unknown_word(property: &str, value: &str) -> Option<Takes> {
+    if !is_plain_word(value) || property.starts_with('-') || check(property, value) != Verdict::Unchecked {
+        return None;
+    }
+    let syntax = lookup(PROPERTY_SYNTAX, property)?;
+    let takes = |word: &str| fits(syntax, &[Token::Ident(word)]);
+    (!takes(value) && !is_newer_keyword(property, value)).then(|| Takes {
+        keywords: crate::keywords(property).iter().copied().filter(|keyword| takes(keyword)).collect(),
+        colour: takes("red"),
+        syntax,
+    })
+}
+
+/// Whether the property's specification or the browser data names a keyword its grammar here does not.
+fn is_newer_keyword(property: &str, word: &str) -> bool {
+    NEWER_KEYWORDS
+        .binary_search_by(|(name, _)| (*name).cmp(property))
+        .is_ok_and(|found| known(NEWER_KEYWORDS[found].1, word))
+}
+
+/// Whether a value is one word of ASCII letters, digits and hyphens that starts with a letter.
+fn is_plain_word(value: &str) -> bool {
+    value.starts_with(|first: char| first.is_ascii_alphabetic())
+        && value.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
 }
 
 /// Whether `value` is a zero length that `property` reads exactly as it reads a bare `0`, so the
@@ -1269,6 +1325,9 @@ mod tests {
             ("grid-area", "haeder"),
             ("view-transition-name", "crd"),
             ("list-style-type", "dics"),
+            // A keyword the property's specification has and its grammar here lacks.
+            ("position-area", "self-x-end"),
+            ("justify-content", "flow-end"),
             // Substitutions, unknown functions, blocks, custom properties and vendor values.
             ("display", "var(--flx)"),
             ("display", "flx(1)"),
@@ -1296,6 +1355,75 @@ mod tests {
             ("transition-property", "colr"),
         ] {
             assert_eq!(near(property, value), None, "{property}: {value}");
+        }
+    }
+
+    /// One unknown word is reported only where the grammar can take no word it does not name.
+    #[test]
+    fn finds_a_word_the_property_never_takes() {
+        let takes = |property: &str, value: &str| {
+            unknown_word(property, value).map(|takes| (takes.keywords.join(" "), takes.colour))
+        };
+        for (property, value, keywords, colour) in [
+            ("position", "abs", "absolute fixed relative static sticky", false),
+            ("position", "Abs", "absolute fixed relative static sticky", false),
+            ("overflow", "scrollable", "auto clip hidden scroll visible", false),
+            ("flex-wrap", "yes", "balance nowrap wrap wrap-reverse", false),
+            // Colours are told apart from the keywords.
+            ("color", "brand", "", true),
+            ("accent-color", "brand", "auto", true),
+            // No keyword at all: the syntax says it.
+            ("padding-top", "tiny", "", false),
+        ] {
+            assert_eq!(takes(property, value), Some((keywords.to_owned(), colour)), "{property}: {value}");
+        }
+        assert!(takes("justify-content", "middling").is_some_and(|(keywords, _)| {
+            keywords.contains("center") && !keywords.split(' ').any(|word| word == "safe")
+        }));
+        assert_eq!(unknown_word("padding-top", "tiny").unwrap().syntax, "<length-percentage [0,∞]>");
+        for (property, value) in [
+            // Valid, CSS-wide, or a known word: judged already.
+            ("position", "absolute"),
+            ("position", "revert-layer"),
+            ("position", "center"),
+            // A keyword a specification or a browser has that MDN's grammar lacks, near one or not.
+            ("appearance", "base-select"),
+            ("display", "Grid-Lanes"),
+            ("text-justify", "distribute"),
+            ("writing-mode", "lr-tb"),
+            // A name of the author's own, or a type the data leaves undefined.
+            ("animation-name", "abs"),
+            ("animation", "abs"),
+            ("font-family", "Inter"),
+            ("grid-area", "sidebar"),
+            ("grid-row-start", "sidebar"),
+            ("view-transition-name", "card"),
+            ("view-transition-class", "card"),
+            ("list-style-type", "stars"),
+            ("list-style", "stars"),
+            ("transition-property", "opactiy"),
+            ("will-change", "opactiy"),
+            ("container-name", "card"),
+            ("counter-reset", "chapter"),
+            ("page", "cover"),
+            ("link-parameters", "abs"),
+            // Not one plain word.
+            ("position", "-webkit-abs"),
+            ("position", "--abs"),
+            ("position", "__POSITION__"),
+            ("position", "\u{e9}t\u{e9}"),
+            ("position", "abs abs"),
+            ("position", "abs()"),
+            ("position", "var(--abs)"),
+            ("position", "'abs'"),
+            ("position", "12"),
+            ("position", ""),
+            // A vendor-prefixed or custom property, and one with no grammar.
+            ("-webkit-line-clamp", "abs"),
+            ("--x", "abs"),
+            ("not-a-property", "abs"),
+        ] {
+            assert_eq!(takes(property, value), None, "{property}: {value}");
         }
     }
 

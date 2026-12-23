@@ -10,5 +10,19 @@
     },
     "message": "margin-trim: `all` is not a value it takes (none | block | [ block-start || block-end ])",
     "help": []
+  },
+  {
+    "code": "KRN1211",
+    "name": "unknown-keyword",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 556,
+      "end": 577
+    },
+    "message": "margin-trim: `in-flow` is not a keyword the CSS data has for it",
+    "help": [
+      "its keywords: `block`, `block-end`, `block-start`, `none`"
+    ]
   }
 ]

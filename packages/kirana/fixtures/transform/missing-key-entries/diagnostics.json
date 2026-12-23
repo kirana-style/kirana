@@ -29,6 +29,20 @@
     ]
   },
   {
+    "code": "KRN1211",
+    "name": "unknown-keyword",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 434,
+      "end": 456
+    },
+    "message": "anchor-scope: `card` is not a keyword the CSS data has for it",
+    "help": [
+      "its keywords: `all`, `none`"
+    ]
+  },
+  {
     "code": "KRN1106",
     "name": "missing-key",
     "severity": "warning",

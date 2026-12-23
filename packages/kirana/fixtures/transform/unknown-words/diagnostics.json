@@ -1,0 +1,86 @@
+[
+  {
+    "code": "KRN1211",
+    "name": "unknown-keyword",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 371,
+      "end": 386
+    },
+    "message": "position: `abs` is not a keyword the CSS data has for it",
+    "help": [
+      "its keywords: `absolute`, `fixed`, `relative`, `static`, `sticky`"
+    ]
+  },
+  {
+    "code": "KRN1211",
+    "name": "unknown-keyword",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 401,
+      "end": 417
+    },
+    "message": "display: `blockish` is not a keyword the CSS data has for it",
+    "help": [
+      "its keywords: `block`, `contents`, `flex`, `flow`, `flow-root`, `grid`, among others"
+    ]
+  },
+  {
+    "code": "KRN1211",
+    "name": "unknown-keyword",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 419,
+      "end": 446
+    },
+    "message": "display: `inline-blockish` is not a keyword the CSS data has for it",
+    "help": [
+      "its keywords: `block`, `contents`, `flex`, `flow`, `flow-root`, `grid`, among others"
+    ]
+  },
+  {
+    "code": "KRN1211",
+    "name": "unknown-keyword",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 452,
+      "end": 468
+    },
+    "message": "color: `primary` is not a keyword the CSS data has for it",
+    "help": [
+      "it takes a colour"
+    ]
+  },
+  {
+    "code": "KRN1211",
+    "name": "unknown-keyword",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 472,
+      "end": 492
+    },
+    "message": "accent-color: `brand` is not a keyword the CSS data has for it",
+    "help": [
+      "it takes a colour, or a keyword: `auto`"
+    ]
+  },
+  {
+    "code": "KRN1211",
+    "name": "unknown-keyword",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 496,
+      "end": 511
+    },
+    "message": "padding: `tiny` is not a keyword the CSS data has for it",
+    "help": [
+      "it takes `<'padding-top'>{1,4}`"
+    ]
+  }
+]

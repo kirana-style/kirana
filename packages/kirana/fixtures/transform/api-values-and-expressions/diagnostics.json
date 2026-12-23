@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "code": "KRN1211",
+    "name": "unknown-keyword",
+    "severity": "warning",
+    "file": "input.tsx",
+    "span": {
+      "start": 777,
+      "end": 803
+    },
+    "message": "border-bottom-color: `fallback` is not a keyword the CSS data has for it",
+    "help": [
+      "it takes a colour"
+    ]
+  }
+]
