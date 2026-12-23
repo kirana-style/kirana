@@ -1,14 +1,21 @@
 //! Completion (KRN-DX-005), where TypeScript cannot help: condition keys in ladder order,
-//! `select.*` targets, a property's keyword values, and utility strings from the configured grammar.
-//! Property names and token keys are TypeScript's, through `@kirana-style/core`'s types (D-007).
+//! `select.*` targets, a property's keyword values, the imported tokens a property takes with their
+//! values, and utility strings from the configured grammar. Property names, and a token's keys once
+//! its group is typed, are TypeScript's, through `@kirana-style/core`'s types (D-007).
 
 use std::path::Path;
+use std::sync::Arc;
 
 use kirana_config::{ExportSource, Grammar, Rule, Variant};
-use kirana_ir::{Api, Key, Value as IrValue};
+use kirana_css_data::grammar::{Verdict, check};
+use kirana_ir::{Api, Key, TokenRef, TokenValue, Value as IrValue};
+use kirana_project::{SCRIPT_EXTENSIONS, split_light_dark};
 use serde_json::{Value, json};
 
-use crate::text::{LineIndex, Slot, enclosing_call, slot_of, string_at};
+use crate::hover::imports;
+use crate::navigation::inert_in;
+use crate::object::member_text;
+use crate::text::{LineIndex, Slot, enclosing, enclosing_call, is_word, slot_of, string_at};
 use crate::{Server, document_position};
 
 /// LSP completion item kinds used here.
@@ -39,7 +46,11 @@ pub(crate) fn complete(server: &Server, params: &Value) -> Result<Value, String>
             item("child", METHOD, "select.child(target): direct children only", &range, "child(\"$1\")"),
         ]));
     }
-    let Some((start, _, _)) = string_at(&text, offset) else { return Ok(Value::Null) };
+    // In a component an attribute's quotes hold code (`:sx="css({ gap: })"`), so it is asked first.
+    let string = string_at(&text, offset);
+    let script = path.extension().is_some_and(|extension| SCRIPT_EXTENSIONS.iter().any(|known| extension == *known));
+    let found = if script && string.is_some() { Value::Null } else { tokens(server, &path, &text, offset, script) };
+    let Some((start, _, _)) = string.filter(|_| found.is_null()) else { return Ok(found) };
     let range = index.range(start, offset);
     let typed = &text[start..offset];
     if is_utility_string(&text, start - 1) {
@@ -163,6 +174,115 @@ fn values(property: &str, range: &lsp_types::Range) -> Value {
         items.push(entry);
     }
     Value::Array(items)
+}
+
+/// The tokens a property's value can be, where nothing or the start of a name is typed: those of the
+/// groups the document imports, as it would write them (`spacing[4]`), each with its value. After a
+/// group's name (`spacing.`) TypeScript lists the keys, so nothing is offered there twice.
+fn tokens(server: &Server, path: &Path, text: &str, offset: usize, script: bool) -> Value {
+    let typed = text[..offset].bytes().rev().take_while(|byte| is_word(*byte)).count();
+    let start = offset - typed;
+    // Before the rest of a name, a member or a call, an item would be written into what is there.
+    let followed =
+        text[offset..].starts_with(|c: char| matches!(c, '.' | '[' | '(' | '_' | '$') || c.is_alphanumeric());
+    let property = match slot_of(text, start) {
+        Slot::Value { property } if !followed && !text[start..].starts_with(|c: char| c.is_ascii_digit()) => property,
+        _ => return Value::Null,
+    };
+    // A key that is no property (a recipe's variant, chosen by name) holds no CSS value, and a value
+    // outside a style is TypeScript's alone.
+    let choices = enclosing(text, start).and_then(|(_, key)| key).is_some_and(|key| key == "defaultVariants");
+    let known = server.project.with_extra_properties(|| kirana_css_data::is_known_property(&property));
+    if choices || !(known || property.starts_with("--")) || !in_style(server, path, text, start) {
+        return Value::Null;
+    }
+    // A line comment holds its end too.
+    let inside = |from: usize, to: usize| from < start && start < to + usize::from(text[from..].starts_with("//"));
+    if inert_in(path, text).into_iter().any(|(from, to)| inside(from, to)) {
+        return Value::Null;
+    }
+    let quote = if script { '"' } else { '\'' };
+    let mut found = Vec::new();
+    for (local, module, export) in imports(text) {
+        members(&server.project.import_value(path, module, export), local.to_owned(), quote, &mut found);
+    }
+    let range = LineIndex::new(text).range(start, offset);
+    let session = server.tokens();
+    // A word the grammar does not know could be anything, except where only a colour can be.
+    let colour_only =
+        check(&property, "#000") == Verdict::Accepted && matches!(check(&property, "1px"), Verdict::Rejected { .. });
+    let mut items: Vec<Value> = Vec::new();
+    for (name, token) in found {
+        // The token as declared: a variable's own text is only its `var()`.
+        let declared = session.named(&token.identity).find(|info| info.variable || info.value == token.css);
+        let side = |own: Option<&String>, dark: bool| {
+            plain(server, own.or(declared.map(|info| &info.value)).unwrap_or(&token.css), dark)
+        };
+        let light = side(declared.and_then(|info| info.light.as_ref()), false);
+        let dark = side(declared.and_then(|info| info.dark.as_ref()), true);
+        let fits = match check(&property, &light) {
+            Verdict::Accepted => true,
+            Verdict::Unchecked => !colour_only,
+            Verdict::Rejected { .. } => false,
+        };
+        if !fits {
+            continue;
+        }
+        let detail = if light == dark { light.clone() } else { format!("{light} / {dark}") };
+        let colour = crate::diagram::hex(&light);
+        let mut entry = item(&name, if colour.is_some() { COLOR } else { VALUE }, &detail, &range, &name);
+        // `$` in a name is no snippet's.
+        entry["insertTextFormat"] = json!(1);
+        entry["sortText"] = json!(format!("0{:05}", items.len()));
+        // Editors draw a swatch for a colour written in hex, whatever the token's own notation.
+        if let Some(colour) = colour {
+            entry["documentation"] = json!(colour);
+        }
+        items.push(entry);
+    }
+    if items.is_empty() { Value::Null } else { Value::Array(items) }
+}
+
+/// A token's value with the tokens it reads written out, in one colour mode: `calc(0.75rem * 0.6)` for
+/// `calc(var(--k…) * 0.6)`, whose custom property says nothing to a person.
+fn plain(server: &Server, css: &str, dark: bool) -> String {
+    let mut out = String::new();
+    let mut rest = css;
+    while let Some(at) = rest.find("var(--") {
+        let name = &rest[at + 4..];
+        let end = name.find([',', ')']).unwrap_or(name.len());
+        let Some(token) = server.project.token_definition(&name[..end]).filter(|_| name[end..].starts_with(')')) else {
+            out.push_str(&rest[..at + 6]);
+            rest = &rest[at + 6..];
+            continue;
+        };
+        let value = match &token.value {
+            TokenValue::Plain(value) => match split_light_dark(value) {
+                Some((light, night)) => plain(server, if dark { &night } else { &light }, dark),
+                None => plain(server, value, dark),
+            },
+            TokenValue::Modes { light, dark: night } => plain(server, if dark { night } else { light }, dark),
+        };
+        out.push_str(&rest[..at]);
+        out.push_str(&value);
+        rest = &name[end + 1..];
+    }
+    out + rest
+}
+
+/// The tokens `value` holds, each with the chain that reads it from `chain`.
+fn members(value: &IrValue, chain: String, quote: char, out: &mut Vec<(String, Arc<TokenRef>)>) {
+    match value {
+        IrValue::Token(token) => out.push((chain, token.clone())),
+        IrValue::Object(entries) => {
+            for (key, inner) in entries.iter() {
+                if let Key::Str(name) = key {
+                    members(inner, format!("{chain}{}", member_text(name, quote)), quote, out);
+                }
+            }
+        }
+        _ => {}
+    }
 }
 
 /// `breakpoint.md from @kirana-style/preset-scales`.

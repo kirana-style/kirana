@@ -237,8 +237,13 @@ pub fn slot_of(text: &str, quote: usize) -> Slot {
             let key_end = before.len() - 1;
             let mut key = key_before(text, key_end);
             let mut from = key_end;
+            // A computed key inside a property's value is a condition whatever it is called (`[md]`).
+            let computed = |from: usize| {
+                let key = text[..from].trim_end().trim_end_matches(':').trim_end();
+                key.ends_with(']') && in_property_value(text, from)
+            };
             // A condition's value belongs to the property whose value object holds it.
-            while key.as_deref().is_some_and(is_condition) {
+            while key.as_deref().is_some_and(is_condition) || computed(from) {
                 match enclosing(text, from) {
                     Some((brace, outer)) => {
                         key = outer;
@@ -317,7 +322,7 @@ fn in_property_value(text: &str, mut at: usize) -> bool {
 }
 
 /// The unmatched `{` before `at`, and the key its object is the value of.
-fn enclosing(text: &str, at: usize) -> Option<(usize, Option<String>)> {
+pub(crate) fn enclosing(text: &str, at: usize) -> Option<(usize, Option<String>)> {
     let bytes = text.as_bytes();
     let mut depth = 0usize;
     let mut index = at;

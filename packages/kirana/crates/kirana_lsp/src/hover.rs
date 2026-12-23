@@ -279,9 +279,15 @@ pub(crate) fn tokens_read(
     let Some((root, members)) = chain.split_once('.') else { return (Vec::new(), None) };
     let tokens = server.tokens();
     let named = |identity: &str| -> Vec<TokenInfo> { tokens.named(identity).cloned().collect() };
-    let Some((module, export)) = import_of(text, root) else { return (named(chain), None) };
+    let Some((module, export)) = import_of(text, root) else {
+        // A group this file declares is read by its name here, which its namespace may not be.
+        let namespace = crate::navigation::groups(text).find(|(local, _)| *local == root).map(|(_, name)| name);
+        return (named(&format!("{}.{members}", namespace.unwrap_or(root))), None);
+    };
+    let mut segments: Vec<&str> = members.split('.').collect();
+    // `import * as tokens` names an export with its first member.
+    let export = if export == "*" { segments.remove(0) } else { export };
     let group = server.project.import_value(path, module, export);
-    let segments: Vec<&str> = members.split('.').collect();
     match member(&group, &segments) {
         Some(IrValue::Token(token)) => (named(&token.identity), Some(token.clone())),
         _ => (Vec::new(), None),

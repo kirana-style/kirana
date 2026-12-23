@@ -12,12 +12,15 @@ mod card;
 mod colors;
 mod completion;
 mod component;
+mod condition;
 mod diagram;
 mod hover;
 mod inspect;
 mod model;
 mod navigation;
+mod object;
 mod outline;
+mod rename;
 mod shorthand;
 mod summary;
 pub mod text;
@@ -38,7 +41,7 @@ use lsp_types::notification::{
 use lsp_types::request::{
     CodeActionRequest, CodeLensRequest, ColorPresentationRequest, Completion, DocumentColor, DocumentHighlightRequest,
     DocumentSymbolRequest, ExecuteCommand, FoldingRangeRequest, GotoDefinition, HoverRequest, InlayHintRequest,
-    InlayHintResolveRequest, References, Request as _, Shutdown, WorkspaceSymbolRequest,
+    InlayHintResolveRequest, PrepareRenameRequest, References, Rename, Request as _, Shutdown, WorkspaceSymbolRequest,
 };
 use lsp_types::{
     DiagnosticSeverity, DidChangeTextDocumentParams, DidChangeWatchedFilesParams, DidCloseTextDocumentParams,
@@ -186,6 +189,9 @@ pub struct Server {
     sent: u64,
     pub(crate) project: Project,
     pub(crate) root: PathBuf,
+    /// The configuration the project was opened with, and whether it compiles one file after another,
+    /// to open it a second time ([`Server::overlaid`]).
+    config: (String, bool),
     /// Open documents' current text.
     pub(crate) documents: BTreeMap<PathBuf, String>,
     /// Each module's own diagnostics from its last transform; a component's are under its own path.
@@ -287,6 +293,7 @@ pub fn capabilities() -> Value {
         "completionProvider": { "triggerCharacters": ["\"", "'", "`", ":", "@", "[", ".", " ", "-"] },
         "definitionProvider": true,
         "referencesProvider": true,
+        "renameProvider": { "prepareProvider": true },
         "workspaceSymbolProvider": true,
         "documentSymbolProvider": true,
         "documentHighlightProvider": true,
@@ -510,6 +517,15 @@ pub fn guarded<T>(method: &str, run: impl FnOnce() -> T) -> Result<T, String> {
     })
 }
 
+/// The file system with some files' text replaced.
+struct Overlay(BTreeMap<PathBuf, String>);
+
+impl kirana_shared::Fs for Overlay {
+    fn read_to_string(&self, path: &Path) -> std::io::Result<String> {
+        self.0.get(path).map_or_else(|| OsFs.read_to_string(path), |text| Ok(text.clone()))
+    }
+}
+
 impl Server {
     /// Opens the session and indexes the workspace, so tokens and relations declared anywhere are
     /// known before the first hover.
@@ -568,6 +584,7 @@ impl Server {
             sent: 0,
             project,
             root,
+            config: (config.to_string(), serial),
             documents: BTreeMap::new(),
             module_diagnostics,
             components,
@@ -626,6 +643,18 @@ impl Server {
         self.documents.get(path).cloned().or_else(|| std::fs::read_to_string(path).ok())
     }
 
+    /// The project opened again over the files on disk, the open documents' text and `texts`, last
+    /// wins: what an edit would compile to, asked without touching the session.
+    pub(crate) fn overlaid(&self, texts: &BTreeMap<PathBuf, String>) -> Project {
+        let mut files = self.documents.clone();
+        files.extend(texts.iter().map(|(path, text)| (path.clone(), text.clone())));
+        let project = Project::new(&self.config.0, Arc::new(Overlay(files))).expect("the session opened with it");
+        if self.config.1 {
+            project.compile_serially();
+        }
+        project
+    }
+
     /// Answers one request.
     pub fn request(&mut self, request: &Request) -> Response {
         let id = request.id.clone();
@@ -640,6 +669,8 @@ impl Server {
             Completion::METHOD => completion::complete(self, params),
             GotoDefinition::METHOD => navigation::definition(self, params),
             References::METHOD => navigation::references(self, params),
+            PrepareRenameRequest::METHOD => rename::prepare(self, params),
+            Rename::METHOD => rename::rename(self, params),
             WorkspaceSymbolRequest::METHOD => navigation::symbols(self, params),
             CodeActionRequest::METHOD => actions::code_actions(self, params),
             ExecuteCommand::METHOD => actions::execute(self, params),
@@ -1025,7 +1056,7 @@ impl Server {
     /// Whether the workspace's index compiles `path` (`kirana_project::collect_sources`): a script or
     /// a component under the root, outside `node_modules`, `dist` and hidden folders, and no
     /// declaration file.
-    fn indexes(&self, path: &Path) -> bool {
+    pub(crate) fn indexes(&self, path: &Path) -> bool {
         let Ok(inside) = path.strip_prefix(&self.root) else { return false };
         let compiled = path.extension().is_some_and(|extension| {
             kirana_project::SCRIPT_EXTENSIONS
