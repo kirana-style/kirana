@@ -41,7 +41,10 @@ TypeScript already provides.
 
 Built (sprint 6): VS Code and Zed extensions under `packages/kirana/editors/`, both starting the
 project's own `node_modules/.bin/kirana-style lsp` (D-064; Zed finds it through the root `package.json`,
-since it does not index `node_modules`); Neovim and Helix configurations are documented.
+since it does not index `node_modules`); Neovim and Helix configurations are documented. The VS Code
+extension offers its commands (command palette, editor context menu) only while its server
+runs, and the restart whenever the extension is active. It binds no key: its
+keys would win over the editor's, and none is known free in every fork.
 The server answers for TypeScript and JavaScript, Vue, Svelte and Astro components (KRN-DX-016),
 Angular templates (D-068) and server templates (D-069).
 

@@ -171,6 +171,18 @@ exports.run = async function run() {
       )
   )
 
+  // The context menu runs a command with the document's `Uri`: it answers for the cursor.
+  const place = at('display: "grid"')
+  vscode.window.activeTextEditor.selection = new vscode.Selection(place, place)
+  await eventually(
+    "the precedence of the property under the cursor, from the context menu",
+    async () => {
+      await command("kirana.explainPrecedence", uri)
+      return vscode.workspace.textDocuments.map((open) => open.getText())
+    },
+    (texts) => texts.some((content) => content.startsWith("# display at "))
+  )
+
   // A setting reaches the running server without a restart: without colours, VS Code draws the
   // server's hints itself, which it asks for again when the server says so.
   const settings = vscode.workspace.getConfiguration("kirana")
@@ -226,6 +238,6 @@ exports.run = async function run() {
   }
 
   console.log(
-    "kirana e2e: diagnostics, hover, colours, summary, lens, quick fix, completion, definition, settings and file watching pass"
+    "kirana e2e: diagnostics, hover, colours, summary, lens, quick fix, completion, definition, context menu, settings and file watching pass"
   )
 }

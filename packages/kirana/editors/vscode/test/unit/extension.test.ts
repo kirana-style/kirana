@@ -36,6 +36,7 @@ const clients: Array<{
   stop: ReturnType<typeof vi.fn>
   sendRequest: ReturnType<typeof vi.fn>
   sendNotification: ReturnType<typeof vi.fn>
+  become: (running: boolean) => void
 }> = []
 
 /** Clients started and not yet stopped, and the most ever alive at once. */
@@ -52,6 +53,13 @@ vi.mock("vscode-languageclient/node", () => ({
     notifications = new Map<string, () => void>()
     running = false
     failed = false
+    listeners: Array<() => void> = []
+    // The public state changes reach the listeners once the client is in the new state, as
+    // vscode-languageclient fires them.
+    become(running: boolean) {
+      this.running = running
+      this.listeners.forEach((listener) => listener())
+    }
     // Starting and stopping take time, as a real server's do; stopping twice stops once. A client
     // whose start failed refuses to stop, as vscode-languageclient's does.
     start = vi.fn(async () => {
@@ -59,9 +67,10 @@ vi.mock("vscode-languageclient/node", () => ({
       if (failing.starts > 0) {
         failing.starts -= 1
         this.failed = true
+        this.become(false)
         throw new Error("Connection to server got closed.")
       }
-      this.running = true
+      this.become(true)
       alive.now += 1
       alive.peak = Math.max(alive.peak, alive.now)
     })
@@ -69,7 +78,7 @@ vi.mock("vscode-languageclient/node", () => ({
       await tick()
       if (this.failed) throw new Error("Client is not running")
       if (this.running) alive.now -= 1
-      this.running = false
+      this.become(false)
     })
     protocol2CodeConverter = {
       asWorkspaceEdit: vi.fn(async (edit: unknown) => ({ converted: edit })),
@@ -95,6 +104,9 @@ vi.mock("vscode-languageclient/node", () => ({
     onNotification(method: string, handler: () => void) {
       this.notifications.set(method, handler)
     }
+    onDidChangeState(listener: () => void) {
+      this.listeners.push(listener)
+    }
     isRunning() {
       return this.running
     }
@@ -108,6 +120,12 @@ vi.mock("node:fs", async (original) => ({
     files.has(file),
   readFileSync: (file: string) => files.get(file),
 }))
+
+/** The values a context key was set to, in order. */
+const contextOf = (key: string) =>
+  (commands.executeCommand.mock.calls as unknown[][])
+    .filter(([command, name]) => command === "setContext" && name === key)
+    .map(([, , value]) => value)
 
 describe("locating the server", () => {
   const exists = (file: string) =>
@@ -253,6 +271,14 @@ describe("commands", () => {
       5,
       "padding-top",
     ])
+    // Between words there is no property to explain.
+    expect(argumentsFor(EXPLAIN, [], { ...cursor, word: "" })).toBeUndefined()
+    // The context menu passes the document's `Uri` object, not the server's arguments.
+    expect(argumentsFor(EXPLAIN, [{ scheme: "file" }], cursor)).toEqual([
+      "file:///a.tsx",
+      5,
+      "padding-top",
+    ])
     // Two UTF-16 units, three UTF-8 bytes.
     expect(argumentsFor(CONVERT, [], cursor)).toEqual(["file:///a.tsx", 3])
     expect(byteOffset("ab", 1)).toBe(1)
@@ -394,6 +420,14 @@ describe("the extension", () => {
       preserveFocus: true,
       preview: true,
     })
+    // Between words, the property to explain is none, not the whole document.
+    next.mockClear()
+    const { document } = state.editor as { document: Record<string, unknown> }
+    const range = document.getWordRangeAtPosition
+    document.getWordRangeAtPosition = () => undefined
+    await middleware.executeCommand(EXPLAIN, [], next)
+    expect(next).not.toHaveBeenCalled()
+    document.getWordRangeAtPosition = range
     await middleware.executeCommand(CONVERT, [], next)
     expect(workspace.applyEdit).toHaveBeenCalledWith({
       converted: { changes: {} },
@@ -473,6 +507,40 @@ describe("the extension", () => {
     expect(alive.now).toBe(1)
     await extension.deactivate()
     expect(alive.now).toBe(0)
+  })
+
+  it("tells VS Code whether its server runs, through starts, crashes and stops", async () => {
+    const running = () => contextOf("kirana.serverRunning")
+    const extension = await import("../../src/extension.ts")
+    failing.starts = 1
+    await extension.activate({ subscriptions: [] } as never)
+    expect(contextOf("kirana.active")).toEqual([true])
+    expect(contextOf("kirana.languages")).toEqual([LANGUAGES])
+    // Told at once that none runs, and never that one does while the start fails.
+    expect(running()).toEqual([false, false])
+    // The restart command brings it back.
+    await state.commands.get("kirana.restartServer")!()
+    expect(running().at(-1)).toBe(true)
+    // A crash, and the client's own restart after it.
+    clients[1]!.become(false)
+    expect(running().at(-1)).toBe(false)
+    clients[1]!.become(true)
+    expect(running().at(-1)).toBe(true)
+    // A restart passes through no server.
+    commands.executeCommand.mockClear()
+    await state.commands.get("kirana.restartServer")!()
+    expect(running()).toEqual([false, true])
+    await extension.deactivate()
+    expect(running().at(-1)).toBe(false)
+  })
+
+  it("says no server runs where there is none", async () => {
+    state.folders = undefined
+    const extension = await import("../../src/extension.ts")
+    await extension.activate({ subscriptions: [] } as never)
+    expect(contextOf("kirana.active")).toEqual([true])
+    expect(contextOf("kirana.serverRunning")).toEqual([false])
+    await extension.deactivate()
   })
 
   it("explains itself when there is no server to start", async () => {
@@ -669,7 +737,12 @@ describe("the views", () => {
     expect(commands.executeCommand).toHaveBeenCalledWith(
       "kirana.inspector.focus"
     )
+    // The context menu passes a `Uri` object: the inspector shows the cursor, where the click was.
+    workspace.openTextDocument.mockClear()
+    await state.commands.get("kirana.inspect")!({ scheme: "file" })
+    expect(workspace.openTextDocument).not.toHaveBeenCalled()
     await state.commands.get("kirana.inspect")!("file:///project/a.tsx", 3)
+    expect(workspace.openTextDocument).toHaveBeenCalled()
     await state.commands.get("kirana.inspect")!("file:///project/a.tsx")
     await state.commands.get("kirana.toggleStyleFold")!()
     await state.commands.get("kirana.foldStyles")!()

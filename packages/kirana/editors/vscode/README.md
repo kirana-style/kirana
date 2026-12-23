@@ -133,6 +133,18 @@ out as `+N`.
 
 ## Extension commands
 
+Every command is in the command palette under **Kirana**. Three are also in the editor's
+right-click menu, where they act on the place you clicked: **Open Style Inspector**, **Show Compiled
+CSS** and **Explain Precedence of the Property Under the Cursor**.
+
+All but **Restart Language Server** show only while the server runs, so a project without Kirana
+does not see them. The menu and the commands that read the open file also need that file to be in a
+language the server answers for.
+
+The extension binds no key, so it takes none of your editor's own, in VS Code or a fork. To give a
+command one, such as **Toggle Style Fold** or **Open Style Inspector**, search for "Kirana" in
+**Preferences: Open Keyboard Shortcuts**.
+
 ### `Kirana: Open Style Inspector`
 
 The Style Inspector panel, following the cursor.
