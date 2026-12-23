@@ -296,7 +296,9 @@ impl<'a> Evaluator<'_, 'a, '_> {
             Value::Object(entries) => {
                 let mut built = Parts::default();
                 let outer = self.fresh_path();
+                let around = self.argument.replace(span);
                 self.style_object(entries, &Target::Element, &ConditionSet::default(), span, &mut built);
+                self.argument.set(around);
                 self.restore_path(outer);
                 for part in &built.0 {
                     if let StylePart::Static(handle) = part {
@@ -398,9 +400,11 @@ impl<'a> Evaluator<'_, 'a, '_> {
     /// (two values of one attribute, a `conditions.exclusive` group, two libraries'
     /// `exclusiveAcross` vocabularies) matches no element, so its entries are left out, and the
     /// author is told once, at the key (D-105).
+    #[allow(clippy::too_many_arguments)]
     fn nested(
         &self,
         name: &str,
+        key: &Key,
         value: &Value,
         target: &Target,
         conditions: &ConditionSet,
@@ -418,11 +422,16 @@ impl<'a> Evaluator<'_, 'a, '_> {
             // libraries, as meant: left out without a word. Any other pair is a mistake.
             let alone = kirana_ir::Declared { across: &[], ..declared };
             if let Some((first, second)) = kirana_ir::unreachable_pair(conditions, alone) {
-                self.report(
+                // An entry written in this very style is dead wherever it is read; one of an object
+                // declared apart may apply where another style reads it.
+                let style = self.argument.get();
+                let exact = self.recorded_span(key).is_some_and(|own| style.0 <= own.0 && own.1 <= style.1);
+                self.report_entry(
                     Code::UnreachableEntry,
                     span,
+                    exact,
                     format!("`{first}` and `{second}` never match one element together, so nothing here can apply"),
-                    Some("it is left out of the stylesheet; write each state's value under its own key"),
+                    "it is left out of the stylesheet; write each state's value under its own key",
                 );
             }
             return;
@@ -578,7 +587,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                     Some("write `property: { [condition]: value }`"),
                 ),
                 Key::Str(name) => {
-                    self.check_obsolete(name, span);
+                    self.check_obsolete(name, key, span);
                     self.check_missing(name, value, None);
                     self.property(name, value, target, conditions, true, span, parts)
                 }
@@ -589,7 +598,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
     /// `obsolete-property` for a property MDN marks obsolete that one current property replaces
     /// exactly (`gridGap`, `gap`), named as the key was written, camel or kebab case. The declaration
     /// is still written: browsers still apply the old name.
-    fn check_obsolete(&self, name: &str, span: (u32, u32)) {
+    fn check_obsolete(&self, name: &str, key: &Key, span: (u32, u32)) {
         let Some(replacement) = kirana_css_data::obsolete(&kirana_shared::kebab_case(name)) else { return };
         let written = if name.contains('-') {
             replacement.property.to_owned()
@@ -600,7 +609,9 @@ impl<'a> Evaluator<'_, 'a, '_> {
             Some(value) => format!("write `{written}`: {value}"),
             None => format!("write `{written}`, which means the same"),
         };
-        self.report(Code::ObsoleteProperty, span, format!("{name} is obsolete, replaced by {written}"), Some(&help));
+        let message = format!("{name} is obsolete, replaced by {written}");
+        let exact = self.recorded_span(key).is_some();
+        self.report_entry(Code::ObsoleteProperty, span, exact, message, &help);
     }
 
     /// `missing-key` for an entry skipped as `undefined` because its value, written as a member read
@@ -701,10 +712,10 @@ impl<'a> Evaluator<'_, 'a, '_> {
                 self.push_removal(removal(&plan, target, conditions, every), parts);
             }
             Value::Object(entries) => {
-                for (key, inner) in entries.iter() {
-                    let _key = self.enter(key);
-                    let span = self.entry_span(key, span);
-                    match key {
+                for (entry, inner) in entries.iter() {
+                    let _key = self.enter(entry);
+                    let span = self.entry_span(entry, span);
+                    match entry {
                         Key::Str(key) if &**key == "base" => {
                             self.check_missing(key, inner, Some(name));
                             self.property(name, inner, target, conditions, false, span, parts)
@@ -734,7 +745,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                                     }
                                     self.check_features(key, span);
                                     self.check_missing(key, inner, Some(name));
-                                    self.nested(name, inner, target, &conditions.with(&parsed), span, parts)
+                                    self.nested(name, entry, inner, target, &conditions.with(&parsed), span, parts)
                                 }
                                 Err(error) => {
                                     let error = kirana_ir::ConditionError { key: key.to_string(), ..error };
@@ -753,7 +764,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                             }
                             self.check_select_state(parsed, target, span);
                             self.record_relation_reads(parsed, span);
-                            self.nested(name, inner, target, &conditions.with(&parsed[..]), span, parts);
+                            self.nested(name, entry, inner, target, &conditions.with(&parsed[..]), span, parts);
                         }
                         Key::Select(_) | Key::Token(_) => {
                             self.report(

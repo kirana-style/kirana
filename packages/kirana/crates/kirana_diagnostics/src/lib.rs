@@ -103,10 +103,30 @@ catalogue! {
     UnknownClassName = "KRN1905", "unknown-class-name", Error;
 }
 
+/// What an editor draws over the code a diagnostic is about, beside its underline.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tag {
+    /// The code never applies: faded.
+    Unnecessary,
+    /// The code still applies, under a name CSS has replaced: struck through.
+    Deprecated,
+}
+
 impl Code {
     /// Looks a code up by its kebab-case name.
     pub fn from_name(name: &str) -> Option<Code> {
         Code::ALL.iter().copied().find(|code| code.name() == name)
+    }
+
+    /// How an editor draws the entry the diagnostic is about. `unused-sx` and `relation-unused` have
+    /// none: a destructured `sx` still keeps itself out of the rest, and a relation nothing reads still
+    /// writes its anchor's class, so neither is code without effect.
+    pub fn tag(self) -> Option<Tag> {
+        match self {
+            Code::UnreachableEntry => Some(Tag::Unnecessary),
+            Code::ObsoleteProperty => Some(Tag::Deprecated),
+            _ => None,
+        }
     }
 }
 
@@ -135,6 +155,9 @@ pub struct Diagnostic {
     pub message: String,
     /// Concrete fixes (KRN-DYN-006).
     pub help: Vec<String>,
+    /// Its code's [`Code::tag`], when the span is exactly what the tag is about ([`Diagnostic::tagged`]).
+    /// For the language server only: it is not serialized.
+    pub tag: Option<Tag>,
 }
 
 impl Serialize for Diagnostic {
@@ -185,6 +208,7 @@ impl<'de> Deserialize<'de> for Diagnostic {
             span: wire.span,
             message: wire.message,
             help: wire.help,
+            tag: None,
         })
     }
 }
@@ -199,7 +223,17 @@ impl Diagnostic {
             span,
             message: message.into(),
             help: Vec::new(),
+            tag: None,
         }
+    }
+
+    /// Marks the span as nothing but the entry the diagnostic is about, so an editor may draw its
+    /// code's tag over it. A span that falls back to the code around the entry is left without: the
+    /// tag would fade or strike through styles that apply.
+    #[must_use]
+    pub fn tagged(mut self) -> Self {
+        self.tag = self.code.tag();
+        self
     }
 
     /// Adds a fix suggestion.

@@ -255,6 +255,8 @@ pub struct Evaluator<'p, 'a, 'c> {
     templates: RefCell<Templates>,
     /// The style-object keys from the top of the object being built down to the current value.
     path: RefCell<Vec<Key>>,
+    /// The `css()` argument, or the `recipe()` call, whose style object is being built.
+    pub(crate) argument: Cell<(u32, u32)>,
     /// This module's path, shared by every entry that records where its key was written.
     module: std::cell::OnceCell<Arc<std::path::Path>>,
     /// How deep the evaluation runs [`Evaluator::quietly`]: for a value no style reads.
@@ -368,6 +370,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             misses: RefCell::default(),
             templates: RefCell::default(),
             path: RefCell::default(),
+            argument: Cell::default(),
             module: std::cell::OnceCell::new(),
             quiet: Cell::new(0),
             held: RefCell::default(),
@@ -538,16 +541,29 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
         self.report_helps(code, span, message, help.as_slice());
     }
 
+    /// [`Evaluator::report`] for an entry's own code, tagged when `exact`: when `span` is the entry
+    /// and not the code around it.
+    pub(crate) fn report_entry(&self, code: Code, span: (u32, u32), exact: bool, message: String, help: &str) {
+        let diagnostic = Diagnostic::new(code, self.ctx.file, Span::new(span.0, span.1), message).with_help(help);
+        self.push_diagnostic(if exact { diagnostic.tagged() } else { diagnostic });
+    }
+
     /// [`Evaluator::report`] with a help line for each of `help`.
     pub(crate) fn report_helps(&self, code: Code, span: (u32, u32), message: impl Into<String>, help: &[&str]) {
-        self.reports.set(self.reports.get() + 1);
         let mut diagnostic = Diagnostic::new(code, self.ctx.file, Span::new(span.0, span.1), message);
         for help in help {
             diagnostic = diagnostic.with_help(*help);
         }
+        self.push_diagnostic(diagnostic);
+    }
+
+    fn push_diagnostic(&self, diagnostic: Diagnostic) {
+        self.reports.set(self.reports.get() + 1);
         let mut diagnostics = self.diagnostics.borrow_mut();
         if !diagnostics.iter().any(|existing| {
-            existing.code == code && existing.span == diagnostic.span && existing.message == diagnostic.message
+            existing.code == diagnostic.code
+                && existing.span == diagnostic.span
+                && existing.message == diagnostic.message
         }) {
             diagnostics.push(diagnostic);
         }
@@ -566,8 +582,13 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
 
     /// The span of the property `key` was written in, or `fallback` when it was not recorded here.
     pub(crate) fn entry_span(&self, key: &Key, fallback: (u32, u32)) -> (u32, u32) {
-        let Key::Str(name) = key else { return fallback };
-        self.key_spans.borrow().get(&(Arc::as_ptr(name).cast::<u8>() as usize)).map_or(fallback, |(_, span)| *span)
+        self.recorded_span(key).unwrap_or(fallback)
+    }
+
+    /// The span of the property `key` was written in, when it was recorded here ([`Evaluator::record_key`]).
+    pub(crate) fn recorded_span(&self, key: &Key) -> Option<(u32, u32)> {
+        let Key::Str(name) = key else { return None };
+        self.key_spans.borrow().get(&(Arc::as_ptr(name).cast::<u8>() as usize)).map(|(_, span)| *span)
     }
 
     /// The span of an entry whose key was read through a binding, by the place of `key` in its object:

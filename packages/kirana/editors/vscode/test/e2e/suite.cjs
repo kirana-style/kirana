@@ -38,14 +38,19 @@ exports.run = async function run() {
   const at = (needle, delta = 1) =>
     document.positionAt(text.indexOf(needle) + delta)
 
+  // A code that links to its page reaches an extension as `{ value, target }`, not as a string.
   await eventually(
-    "the unitless-length diagnostic",
-    async () => vscode.languages.getDiagnostics(uri),
+    "the unitless-length diagnostic, its code linked to its row of the reference",
+    async () =>
+      vscode.languages
+        .getDiagnostics(uri)
+        .map(
+          (diagnostic) =>
+            `${diagnostic.source} ${diagnostic.code?.value} ${diagnostic.code?.target}`
+        ),
     (diagnostics) =>
-      diagnostics.some(
-        (diagnostic) =>
-          diagnostic.source === "kirana" &&
-          diagnostic.code === "unitless-length"
+      diagnostics.includes(
+        "kirana unitless-length https://kirana.style/docs/tooling/diagnostics#unitless-length"
       )
   )
 

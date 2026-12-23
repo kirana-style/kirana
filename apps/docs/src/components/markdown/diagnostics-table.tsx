@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table"
+import { DOCS_CHROME } from "@workspace/docs-ui/chrome.ts"
 import { theme } from "@workspace/docs-ui/kit/theme"
 import { spacing } from "@workspace/docs-ui/kit/tokens"
 import { fontFamily, fontSize } from "@workspace/docs-ui/kit/typography"
@@ -29,9 +30,17 @@ const styles = {
   icon: css({ color: theme.mutedForeground }),
   name: css({ fontFamily: fontFamily.mono, fontSize: fontSize.sm }),
   family: css({ color: theme.mutedForeground }),
+  // An editor's link lands on a row: under the docs chrome, and marked among its neighbours.
+  row: css({
+    scrollMarginBlockStart: `calc(${DOCS_CHROME} + ${spacing[4]})`,
+    backgroundColor: { ":target": theme.muted },
+  }),
 }
 
-/** Every diagnostic the compiler can emit, or one family's, read from its own catalogue at build time. */
+/**
+ * Every diagnostic the compiler can emit, or one family's, read from its own catalogue at build time.
+ * A row's id is the diagnostic's name: the language server links each code to it.
+ */
 export function DiagnosticsTable({ family }: { family?: string }) {
   const rows = family
     ? DIAGNOSTICS.filter((entry) => entry.family === family)
@@ -50,7 +59,7 @@ export function DiagnosticsTable({ family }: { family?: string }) {
         </TableHeader>
         <TableBody>
           {rows.map((entry) => (
-            <TableRow key={entry.code}>
+            <TableRow key={entry.code} id={entry.name} sx={styles.row}>
               <TableCell sx={styles.code}>
                 <span sx={styles.codeWithIcon}>
                   <Icon
