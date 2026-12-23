@@ -46,6 +46,7 @@ export {
   loadConfigFile,
   resolveConfig,
   resolveConfigFile,
+  type ResolvedConfig,
   resolveConfigSync,
   mergeGrammars,
 } from "./config.ts"

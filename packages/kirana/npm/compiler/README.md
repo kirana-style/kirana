@@ -9,7 +9,7 @@ itself is the `kirana-style` package)
 
 ```bash
 kirana-style build <paths…> --out dist/kirana.css [--minify]   # compile and write the stylesheet
-kirana-style check <paths…> [--format human|json|github]      # diagnostics; exits 1 on errors
+kirana-style check <paths…> [--format human|json|github] [--all-infos]  # diagnostics; exits 1 on errors
 kirana-style trace <file>:<line> <property>… [--format json] # why a value wins at one site
 ```
 

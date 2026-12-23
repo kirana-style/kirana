@@ -4,6 +4,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs"
 import { spawnSync } from "node:child_process"
@@ -1386,6 +1387,92 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     expect(text).toMatch(
       /\n1 info\(s\) not shown; kirana-style check own\/tokens\.ts shows them\n1 diagnostic\(s\), 0 error\(s\)\n$/
     )
+  })
+
+  it("leaves the infos of what it installed to the item's author in every later check, reformatted or not, until edited", async () => {
+    const group = (name: string) =>
+      `import { defineTokens } from "@kirana-style/core"\nexport const ${name} = defineTokens("theme", { brand: "red" })\n`
+    const third: Item = {
+      name: "third",
+      type: "lib",
+      version: "1.0.0",
+      files: [
+        file(
+          "third.ts",
+          "lib",
+          `${group("third")}import { css } from "@kirana-style/core"\nimport { own } from "../../own/tokens"\nexport const box = css({ color: third.brand, background: own.brand })\n`
+        ),
+      ],
+    }
+    const first: Item = {
+      name: "first",
+      type: "lib",
+      version: "1.0.0",
+      files: [file("tokens.ts", "file", group("own"), "own/tokens.ts")],
+    }
+    const second: Item = {
+      name: "second",
+      type: "lib",
+      version: "1.0.0",
+      files: [
+        file(
+          "theme.ts",
+          "lib",
+          `${group("theme")}import { css } from "@kirana-style/core"\nimport { own } from "../../own/tokens"\nexport const box = css({ color: theme.brand, background: own.brand })\n`
+        ),
+      ],
+    }
+    const cwd = project({}, [first, second, third], {
+      "own/package.json": JSON.stringify({ name: "zz-own" }),
+    })
+    // The command itself, in a process of its own: it loads the registry package as a project does.
+    const checked = (...argv: string[]) => {
+      const { status, stdout } = spawnSync(
+        process.execPath,
+        [
+          path.join(import.meta.dirname, "../../cli/bin/kirana-style.ts"),
+          "check",
+          ...argv,
+        ],
+        { cwd, encoding: "utf8" }
+      )
+      return { code: status, text: stdout }
+    }
+    // The project's own registry package, which `check` asks about a reformatted file.
+    mkdirSync(path.join(cwd, "node_modules/@kirana-style"), { recursive: true })
+    symlinkSync(
+      path.join(import.meta.dirname, ".."),
+      path.join(cwd, "node_modules/@kirana-style/registry"),
+      "junction"
+    )
+    await add(cwd, "@acme/first")
+    // The info is in the first item's file, which this command did not write.
+    const added = await add(cwd, "@acme/second")
+    expect(added.code).toBe(0)
+    expect(added.text).toMatch(/\n0 diagnostic\(s\), 0 error\(s\)\n$/)
+    // The lockfile as this package writes it is the one the command line reads.
+    const counted = {
+      code: 0,
+      text: "1 info(s) in installed components not shown; --all-infos shows them\n1 diagnostic(s), 0 error(s)\n",
+    }
+    expect(checked("src", "own")).toEqual(counted)
+    // As a formatter lays it out: other quotes, semicolons, indentation and line breaks.
+    const own = path.join(cwd, "own/tokens.ts")
+    writeFileSync(
+      own,
+      "import { defineTokens } from '@kirana-style/core';\n\nexport const own = defineTokens('theme', {\n    brand: 'red',\n});\n"
+    )
+    expect(checked("src", "own")).toEqual(counted)
+    // The installer judges it the same: nothing said of it.
+    const later = await add(cwd, "@acme/third")
+    expect(later.code).toBe(0)
+    expect(later.text).toMatch(/\n0 diagnostic\(s\), 0 error\(s\)\n$/)
+    rmSync(path.join(cwd, "src/lib/third.ts"))
+    // With its code edited, the file is the project's own.
+    writeFileSync(own, readFileSync(own, "utf8").replace("'red'", "'blue'"))
+    const edited = checked("src", "own")
+    expect(edited.text).toContain("token-namespace-shared")
+    expect(edited).toEqual(checked("src", "own", "--all-infos"))
   })
 
   it("says so when the check cannot read the project's configuration", async () => {

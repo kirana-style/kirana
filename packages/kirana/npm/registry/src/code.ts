@@ -12,7 +12,7 @@
  * the `code` hashes lockfiles record; one recorded before reads as reformatted only through the text
  * installing writes now.
  */
-import { hashOf } from "./check.ts"
+import { asInstalled, hashOf } from "@kirana-style/compiler/installed-files"
 
 const fail = (): never => {
   throw new Error("unreadable")
@@ -909,12 +909,12 @@ export function againstInstalled(
   was: { written: string; code?: string },
   installed?: string
 ): "same" | "reformatted" | "changed" {
-  if (hashOf(current) === was.written) return "same"
+  if (asInstalled(current, was)) return "same"
   if (was.code !== undefined && codeHash(file, current) === was.code)
     return "reformatted"
   if (
     installed !== undefined &&
-    hashOf(installed) === was.written &&
+    asInstalled(installed, was) &&
     sameCode(file, current, installed)
   )
     return "reformatted"

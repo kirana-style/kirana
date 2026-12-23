@@ -1,6 +1,8 @@
 /**
  * The component registry's documents as TypeScript types, the shape `schema.ts` checks (D-107).
  */
+import type { LockedFile } from "@kirana-style/compiler/installed-files"
+
 import type {
   FILE_TYPES,
   FRAMEWORKS,
@@ -157,11 +159,8 @@ export type Locked = {
   framework?: Framework
   base?: string
   design?: string
-  /**
-   * Each installed file by its path: the registry's content hash, what was written's, and its code's
-   * with formatting set aside, for a kind of file that has a form.
-   */
-  files: Record<string, { source: string; written: string; code?: string }>
+  /** Each installed file by its path. */
+  files: Record<string, LockedFile>
 }
 
 /** `kirana-style.lock.json`. */

@@ -21,6 +21,7 @@ import {
   position,
 } from "@kirana-style/compiler"
 import type { Diagnostic } from "@kirana-style/compiler"
+import { hashOf } from "@kirana-style/compiler/installed-files"
 
 import {
   designSystemsOf,
@@ -33,7 +34,6 @@ import {
 } from "./add.ts"
 import type { IconSources, Placed, Planned } from "./add.ts"
 import type { Parsed } from "./command.ts"
-import { hashOf } from "./hash.ts"
 import { readProject } from "./project.ts"
 import type { Project } from "./project.ts"
 import { parseReference, RegistryError } from "./read.ts"

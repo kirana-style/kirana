@@ -5,12 +5,14 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
+import { LOCKFILE } from "@kirana-style/compiler/installed-files"
+
 import { RegistryError } from "./read.ts"
 import { LOCKFILE_SCHEMA } from "./schema.ts"
 import type { Lockfile } from "./types.ts"
 import { validate } from "./validate.ts"
 
-export const LOCKFILE = "kirana-style.lock.json"
+export { LOCKFILE }
 
 /** The project's lockfile, or an empty one; one that is not JSON or not valid stops the command. */
 export function readLockfile(root: string): Lockfile {

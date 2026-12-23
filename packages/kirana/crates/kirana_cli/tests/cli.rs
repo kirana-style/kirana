@@ -1013,6 +1013,37 @@ fn check_annotates_github_and_caps_warnings() {
     fs::remove_dir_all(root).unwrap();
 }
 
+/// The infos in the files the `kirana-style` package names as installed and unchanged (`--installed`)
+/// are one count in the human output, every one of them in the summary; `--all-infos` and the other
+/// formats print them, and an error in such a file is always printed.
+#[test]
+fn infos_in_installed_files_are_counted_unless_asked_for() {
+    let info = b"import { css } from \"@kirana-style/core\"\nexport const a = (w: number) => css({ width: w })\n";
+    let root = temp(&[("src/ui/a.ts", info), ("src/own.ts", info), ("src/ui/broken.ts", BROKEN)]);
+    let config = format!(r#"{{"root":{:?}}}"#, root.to_string_lossy());
+    let src = root.join("src").to_string_lossy().into_owned();
+    let plain = ["--config-json", &config, "check", &src];
+    let installed = [&plain[..], &["--installed=src/ui/a.ts", "--installed=src/ui/broken.ts"]].concat();
+    let (code, output) = run(&installed);
+    assert_eq!(code, 1);
+    assert!(output.contains("╭─[src/own.ts:2:"), "{output}");
+    assert!(output.contains("╭─[src/ui/broken.ts:2:"), "{output}");
+    assert!(!output.contains("src/ui/a.ts"), "{output}");
+    let summary =
+        "\n\n1 info(s) in installed components not shown; --all-infos shows them\n3 diagnostic(s), 1 error(s)\n";
+    assert!(output.ends_with(summary), "{output}");
+    for more in [&["--all-infos"][..], &["--format", "json"], &["--format", "github"]] {
+        assert_eq!(run(&[&installed[..], more].concat()), run(&[&plain[..], more].concat()));
+    }
+    assert!(run(&[&plain[..], &["--all-infos"]].concat()) == run(&plain));
+    // In a group the files are named from where the command ran, and still found.
+    let base = root.join("src").to_string_lossy().into_owned();
+    let (_, output) = run(&[&installed[..], &["--grouped-from", &base]].concat());
+    assert!(!output.contains("ui/a.ts"), "{output}");
+    assert!(output.ends_with("\n3 diagnostic(s), 1 error(s)\nkirana-style counts: 3 1 0\n"), "{output}");
+    fs::remove_dir_all(root).unwrap();
+}
+
 /// One group of a workspace check, as the `kirana-style` package runs it (`--grouped-from`): its
 /// files named from where the command ran, in every format, `--max-warnings` left to the package,
 /// and the counts it totals on the last line.
