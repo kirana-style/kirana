@@ -26,6 +26,8 @@
  *                 page, a component or a document (README, skill, spec, design note); a document's
  *                 relative link to a file or heading that does not exist; a Markdown path a
  *                 document names in backticks that is in no folder of this repository
+ *   diagnostics   the link the language server gives a diagnostic's code, when the page it names has
+ *                 no row with that id
  *   private ids   a consumer-feedback, tracker, experiment, risk or open-question id in a page or
  *                 a document: they resolve to nothing in this repository
  *   colours       a scales colour written flat (`color.zinc500`)
@@ -63,6 +65,7 @@ import { readdir, readFile } from "node:fs/promises"
 import { join, relative } from "node:path"
 
 import { COMMANDS } from "../src/generated/cli.gen.ts"
+import { DIAGNOSTICS } from "../src/generated/diagnostics.gen.ts"
 import { LINT } from "../src/generated/lint.gen.ts"
 import { PACKAGES } from "../src/generated/packages.gen.ts"
 import { COUNTS, LISTS, PUBLISHED } from "../src/data/facts.ts"
@@ -747,6 +750,56 @@ for (const path of await files(pagesDir, /\.json$/)) {
     .replace(/\.json$/, "")
     .replace(/(^|\/)index$/, "")
   headings.set(slug, new Set((page.headings ?? []).map(({ id }) => id)))
+}
+
+/**
+ * The language server links a diagnostic's code to its row on the reference page
+ * (`DIAGNOSTICS_PAGE`), so an editor's link lands only while three files agree: the address and the
+ * fragment the server writes, the page that draws the table, and the id the table gives a row. The
+ * rows then count as places a page may link to, as headings do; a heading with a diagnostic's name
+ * would take the link from the row.
+ */
+const SERVER = "packages/kirana/crates/kirana_lsp/src/lib.rs"
+const TABLE = "apps/docs/src/components/markdown/diagnostics-table.tsx"
+const server = await readFile(join(repository, SERVER), "utf8")
+const reference = server.match(
+  /const DIAGNOSTICS_PAGE: &str = "([^"]+)\/docs\/([^"#]+)";/
+)
+const referenceSlug = reference?.[2] ?? ""
+const rowIds = headings.get(referenceSlug)
+if (reference?.[1] !== SITE_URL || !rowIds)
+  report(
+    SERVER,
+    lineOf(server, Math.max(0, server.indexOf("const DIAGNOSTICS_PAGE"))),
+    `DIAGNOSTICS_PAGE is not a docs page of ${SITE_URL}`
+  )
+else {
+  if (
+    !server.includes('format!("{DIAGNOSTICS_PAGE}#{}", diagnostic.code.name())')
+  )
+    report(
+      SERVER,
+      1,
+      "a diagnostic's link does not end in its name, the id of its row"
+    )
+  const page = `apps/docs/content/docs/${referenceSlug}.md`
+  if (
+    !/^<!-- ::diagnostics -->$/m.test(
+      await readFile(join(repository, page), "utf8")
+    )
+  )
+    report(page, 1, "the table the language server links to is not here")
+  if (
+    !/<TableRow\b[^>]*\bid=\{entry\.name\}/.test(
+      await readFile(join(repository, TABLE), "utf8")
+    )
+  )
+    report(TABLE, 1, "a row's id is not its diagnostic's name")
+  for (const { name } of DIAGNOSTICS) {
+    if (rowIds.has(name))
+      report(page, 1, `a heading takes the id of the ${name} row`)
+    rowIds.add(name)
+  }
 }
 for (const path of [
   ...(await files(join(app, "content"), /\.md$/)),

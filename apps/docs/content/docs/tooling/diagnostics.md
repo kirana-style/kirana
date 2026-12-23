@@ -21,6 +21,10 @@ the style object is declared in one place and passed to `css()` somewhere else i
 the same module. The [editor](/docs/tooling/editor) underlines exactly that
 property, and the [lint plugin](/docs/tooling/lint) reports it there.
 
+In an editor, a diagnostic's code links to its row in the table below. An entry
+that can never apply is also faded, and an obsolete property struck through,
+unless what is underlined holds styles that do apply.
+
 The table below is generated from the compiler's own catalogue at build time, so
 it cannot drift from what the compiler actually emits.
 

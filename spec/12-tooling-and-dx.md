@@ -88,6 +88,15 @@ Measured again on kirana-ui (5,900 files, 12 threads, 2026-11-05, medians of thr
 hover 1 to 41 ms, a 444-declaration recipe's hover 57 ms and the Inspector on it 59 ms, a keystroke to
 its hover, hints and lenses 137 ms, and the first answers 0.8 to 1 s after the workspace is indexed.
 
+**KRN-DX-001 — What a diagnostic carries:** a published diagnostic's `code` is its name, and its
+`codeDescription.href` MUST be that name's row in the site's diagnostics reference
+(`https://kirana.style/docs/tooling/diagnostics#<name>`). An `unreachable-entry` MUST be tagged
+`Unnecessary` and an `obsolete-property` `Deprecated`, but only where the range is the entry's own: a
+range that falls back to the code around the entry (a key read through a binding, an object from
+another module) has no tag, and neither has an unreachable entry of an object declared outside the
+style, since another style may apply it. `unused-sx` and `relation-unused` have none: what they
+underline still has an effect.
+
 **KRN-DX-007 — Quick fixes without `data`:** a quick fix does not depend on the client returning a
 diagnostic's `data`. The server finds the fix from its own diagnostic for the document's current text
 at the request's range, with the request's code (`data.code` or `code`) when it gives one, and never

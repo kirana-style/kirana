@@ -17,6 +17,17 @@ fn catalogue_is_unique_and_round_trips() {
     assert_eq!(Code::UnknownMediaFeature.default_severity(), Severity::Warning);
 }
 
+/// Two codes have a tag, and a diagnostic carries it only once its span is said to be the entry's.
+#[test]
+fn a_tag_is_the_codes_and_given_to_an_exact_span() {
+    let tagged: Vec<(&str, Tag)> =
+        Code::ALL.iter().filter_map(|code| code.tag().map(|tag| (code.name(), tag))).collect();
+    assert_eq!(tagged, [("obsolete-property", Tag::Deprecated), ("unreachable-entry", Tag::Unnecessary)]);
+    let entry = Diagnostic::new(Code::UnreachableEntry, "a.ts", Span::new(0, 1), "never");
+    assert_eq!(entry.tag, None);
+    assert_eq!(entry.tagged().tag, Some(Tag::Unnecessary));
+}
+
 #[test]
 fn levels_and_overrides() {
     let diagnostic = Diagnostic::new(Code::RelationUnused, "a.ts", Span::new(0, 1), "unused");

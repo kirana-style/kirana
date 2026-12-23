@@ -30,7 +30,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use kirana_diagnostics::{Diagnostic, Severity};
+use kirana_diagnostics::{Diagnostic, Severity, Tag};
 use kirana_project::{Project, Site, TraceLine};
 use kirana_shared::{FxHashMap, OsFs};
 use lsp_server::{Connection, ErrorCode, Message, Notification, Request, Response};
@@ -44,8 +44,8 @@ use lsp_types::request::{
     InlayHintResolveRequest, PrepareRenameRequest, References, Rename, Request as _, Shutdown, WorkspaceSymbolRequest,
 };
 use lsp_types::{
-    DiagnosticSeverity, DidChangeTextDocumentParams, DidChangeWatchedFilesParams, DidCloseTextDocumentParams,
-    DidOpenTextDocumentParams, FileChangeType, NumberOrString, PublishDiagnosticsParams,
+    CodeDescription, DiagnosticSeverity, DiagnosticTag, DidChangeTextDocumentParams, DidChangeWatchedFilesParams,
+    DidCloseTextDocumentParams, DidOpenTextDocumentParams, FileChangeType, NumberOrString, PublishDiagnosticsParams,
 };
 use serde_json::{Value, json};
 
@@ -1120,8 +1120,13 @@ fn publish(path: &Path, diagnostics: Vec<lsp_types::Diagnostic>) -> Notification
     )
 }
 
+/// The page whose table has a row for every diagnostic, each with the diagnostic's name as its id
+/// (`apps/docs/scripts/check-consistency.ts` holds the page to this address and that id).
+const DIAGNOSTICS_PAGE: &str = "https://kirana.style/docs/tooling/diagnostics";
+
 /// An engine diagnostic as LSP shows it; the help lines follow the message, which every client
-/// displays (related information is not shown by all of them).
+/// displays (related information is not shown by all of them). Its code links to its row in the
+/// reference, and an entry that never applies or is obsolete says so to be faded or struck through.
 pub(crate) fn to_lsp(diagnostic: &Diagnostic, index: &LineIndex<'_>) -> lsp_types::Diagnostic {
     let mut message = diagnostic.message.clone();
     for help in &diagnostic.help {
@@ -1136,8 +1141,17 @@ pub(crate) fn to_lsp(diagnostic: &Diagnostic, index: &LineIndex<'_>) -> lsp_type
             Severity::Info => DiagnosticSeverity::INFORMATION,
         }),
         code: Some(NumberOrString::String(diagnostic.code.name().to_owned())),
+        code_description: Some(CodeDescription {
+            href: format!("{DIAGNOSTICS_PAGE}#{}", diagnostic.code.name()).parse().expect("a page's address is a URI"),
+        }),
         source: Some("kirana".to_owned()),
         message,
+        tags: diagnostic.tag.map(|tag| {
+            vec![match tag {
+                Tag::Unnecessary => DiagnosticTag::UNNECESSARY,
+                Tag::Deprecated => DiagnosticTag::DEPRECATED,
+            }]
+        }),
         data: Some(json!({ "code": diagnostic.code.code(), "help": diagnostic.help })),
         ..lsp_types::Diagnostic::default()
     }
