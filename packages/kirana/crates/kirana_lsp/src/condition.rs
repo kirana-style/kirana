@@ -18,25 +18,25 @@ pub(crate) struct Fix {
     pub edits: Vec<(usize, usize, String)>,
 }
 
-/// The fixes for the misplaced conditions a diagnostic at `span` is about. The span may be the key
-/// or the whole style holding it, so the keys are found in the text: each one that is a condition,
-/// holds a style and touches the span.
-pub(crate) fn fixes(server: &Server, path: &Path, text: &str, span: (usize, usize)) -> Vec<Fix> {
-    let around = enclosing(text, span.0).map(|(brace, _)| brace);
-    let within = text[span.0..span.1].match_indices('{').map(|(at, _)| span.0 + at);
-    around
-        .into_iter()
-        .chain(within)
-        .filter_map(|open| object_at(text, open))
-        .flat_map(|object| {
-            (0..object.entries.len())
-                .filter_map(|at| {
-                    let pair = object.entries[at].pair.filter(|(key, _)| key.0 < span.1 && span.0 < key.1)?;
-                    moved(server, path, text, &object, at, pair)
-                })
-                .collect::<Vec<_>>()
-        })
-        .collect()
+/// The fix for the misplaced condition a diagnostic at `span` is about. Its key is written at the
+/// span, in the nearest object around it with an entry there: a string before the key may hold a
+/// brace of its own, which opens no object or one without the key, so the search goes outwards. A
+/// condition spread into a style is reported on the whole style, which has no key of it to move.
+pub(crate) fn fix(server: &Server, path: &Path, text: &str, span: (usize, usize)) -> Option<Fix> {
+    let mut before = span.0;
+    loop {
+        let (open, _) = enclosing(text, before)?;
+        let fix = object_at(text, open).and_then(|object| {
+            (0..object.entries.len()).find_map(|at| {
+                let pair = object.entries[at].pair.filter(|(key, _)| key.0 < span.1 && span.0 < key.1)?;
+                moved(server, path, text, &object, at, pair)
+            })
+        });
+        if fix.is_some() {
+            return fix;
+        }
+        before = open;
+    }
 }
 
 /// The edits that move the entry `at` of the style `object` into its properties; `None` when it is
