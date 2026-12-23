@@ -17,6 +17,7 @@ import {
   resolveConfig,
   resolveConfigFile,
 } from "./config.ts"
+import type { ResolvedConfig } from "./config.ts"
 import type { Io } from "./init.ts"
 import type { NativeBinding } from "./native.ts"
 import { loadNative } from "./native.ts"
@@ -316,11 +317,16 @@ async function runGroups(
   }
   const args = withoutOption(rest, "--config")
   // A problem with the configuration names the file it came from.
-  const run = (
-    { file, json }: { file?: string; json: string },
-    commandArgs: readonly string[]
-  ) =>
-    binding.runCli(
+  const run = async (
+    config: ResolvedConfig,
+    commandArgs: readonly string[],
+    indices: readonly number[] = [...paths.keys()]
+  ) => {
+    const { file, json } = config
+    const given = indices.map((index) => path.resolve(cwd, paths[index]!.file))
+    const installed =
+      command === "check" ? await installedIn(config, args, given, cwd) : []
+    return binding.runCli(
       [
         "kirana-style",
         "--config-json",
@@ -329,16 +335,18 @@ async function runGroups(
           ? []
           : ["--config-name", path.relative(cwd, file)]),
         command,
+        ...installed.map((name) => `--installed=${name}`),
         ...commandArgs,
       ],
       colour
     )
+  }
   const paths = PER_PATH.has(command) ? pathsOf(command, args) : []
   const every = withPaths(args, paths, [...paths.keys()], cwd)
   if (forced !== undefined) {
     return emit(
       write,
-      run(await resolveConfigFile(path.resolve(cwd, forced)), every)
+      await run(await resolveConfigFile(path.resolve(cwd, forced)), every)
     )
   }
   const own = await resolveConfig(cwd)
@@ -360,7 +368,7 @@ async function runGroups(
         binding,
         colour
       )
-    return emit(write, run(own, args))
+    return emit(write, await run(own, args))
   }
   // Each path's configuration file, or undefined for the working directory's.
   const groups = new Map<string | undefined, number[]>()
@@ -372,7 +380,7 @@ async function runGroups(
     groups.set(key, [...(groups.get(key) ?? []), index])
   }
   if (groups.size === 1 && groups.has(undefined))
-    return emit(write, run(own, every))
+    return emit(write, await run(own, every))
   if (command === "export" && groups.size > 1) {
     write(
       `kirana-style export reads one configuration, and these paths read ${groups.size}: ${[
@@ -394,10 +402,11 @@ async function runGroups(
   for (const [file, indices] of groups) {
     const config = file === undefined ? own : await resolveConfigFile(file)
     // The engine's own options go first: after a `--`, it reads every argument as a path.
-    const [status, printed] = run(config, [
-      ...grouped,
-      ...withPaths(args, paths, indices, cwd),
-    ])
+    const [status, printed] = await run(
+      config,
+      [...grouped, ...withPaths(args, paths, indices, cwd)],
+      indices
+    )
     const { output, counts } = countsOf(printed)
     for (const [index, count] of counts.entries()) total[index]! += count
     code = Math.max(code, status)
@@ -436,6 +445,42 @@ async function runGroups(
     code = Math.max(code, 1)
   }
   return code
+}
+
+/**
+ * The files whose infos a check of this configuration only counts: those `kirana-style ui` installed
+ * and nobody has edited, since an info is a note to a file's author. Only those among the `given`
+ * paths are read, every one when none is given, so a check of a few staged files stays quick. None
+ * where every info is printed: in a format another tool reads, and under `--all-infos`.
+ */
+async function installedIn(
+  { file, ui }: ResolvedConfig,
+  args: readonly string[],
+  given: readonly string[],
+  cwd: string
+): Promise<string[]> {
+  if (
+    file === undefined ||
+    !ui ||
+    args.includes("--all-infos") ||
+    (valueOf(args, "--format") ?? "human") !== "human"
+  )
+    return []
+  const { unchangedFiles } = await import("./installed-files.ts")
+  const root = path.dirname(file)
+  return unchangedFiles(
+    root,
+    (name) =>
+      given.length === 0 ||
+      given.some((one) => isWithin(one, path.join(root, name))),
+    async () => (await import("./ui.ts")).registryJudge([root, cwd])
+  )
+}
+
+/** Whether `file` is `directory` or in it. */
+function isWithin(directory: string, file: string): boolean {
+  const relative = path.relative(directory, file)
+  return relative.split(path.sep)[0] !== ".." && !path.isAbsolute(relative)
 }
 
 /** The last line of a group of a check: its diagnostics, errors and warnings. */

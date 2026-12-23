@@ -8,8 +8,9 @@ import { createRequire } from "node:module"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
 
-import { importFile } from "./config.ts"
+import { importFile, importOrRequire } from "./config.ts"
 import type { ImportFile } from "./config.ts"
+import type { Judge } from "./installed-files.ts"
 
 /** The package that provides `kirana-style ui`. */
 export const REGISTRY = "@kirana-style/registry"
@@ -70,4 +71,26 @@ export async function runUi(
     return 1
   }
   return registry.main(argv, cwd, write)
+}
+
+/**
+ * The rule the project's `@kirana-style/registry` tells a reformatted file from an edited one by.
+ * It is looked for from each of `folders` in turn: an app may have the package for the components a
+ * shared one holds. Undefined where none has it, or has one too old to export the rule.
+ */
+export async function registryJudge(
+  folders: string[]
+): Promise<Judge | undefined> {
+  try {
+    const file = createRequire(import.meta.url).resolve(
+      `${REGISTRY}/against-installed`,
+      { paths: folders }
+    )
+    const { againstInstalled } = (await importOrRequire(file, importFile)) as {
+      againstInstalled: Judge
+    }
+    return againstInstalled
+  } catch {
+    return undefined
+  }
 }

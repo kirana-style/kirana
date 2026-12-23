@@ -5,7 +5,8 @@
  * bases it names runtimes for; each icon placeholder the installer cannot resolve for some
  * library.
  */
-import { hashOf } from "./hash.ts"
+import { hashOf } from "@kirana-style/compiler/installed-files"
+
 import { iconProblems, keepsPlaceholder, PLACEHOLDER_ITEM } from "./icons.ts"
 import { INDEX_SCHEMA, ITEM_SCHEMA, LOCKFILE_SCHEMA } from "./schema.ts"
 import type { Framework, Index, Item, RegistryFile } from "./types.ts"

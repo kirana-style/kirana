@@ -202,7 +202,7 @@ async function loadConfig(
  * loader runner in Docusaurus) fails with `ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING`. `require()`
  * reads ES modules and strips TypeScript on current Node.js, as `resolveConfigSync` relies on.
  */
-async function importOrRequire(
+export async function importOrRequire(
   file: string,
   load: ImportFile
 ): Promise<unknown> {
@@ -218,12 +218,21 @@ async function importOrRequire(
   }
 }
 
+/** A configuration resolved for the engine. */
+export type ResolvedConfig = {
+  /** The file it was loaded from, if any. */
+  file?: string
+  json: string
+  /** Whether the file has `ui` settings, which the engine's JSON leaves out. */
+  ui: boolean
+}
+
 /** The JSON the engine receives: file configuration, overridden key by key by inline options. */
 export async function resolveConfig(
   root: string,
   inline?: KiranaConfig,
   load?: ImportFile
-): Promise<{ file?: string; json: string }> {
+): Promise<ResolvedConfig> {
   return resolveFoundConfig(root, findConfigFile(root), inline, load)
 }
 
@@ -233,9 +242,13 @@ export async function resolveFoundConfig(
   file: string | undefined,
   inline: KiranaConfig = {},
   load: ImportFile = importFile
-): Promise<{ file?: string; json: string }> {
+): Promise<ResolvedConfig> {
   const config = file ? await loadConfig(file, load) : {}
-  return { file, json: engineJson(root, config, inline) }
+  return {
+    file,
+    json: engineJson(root, config, inline),
+    ui: config.ui !== undefined,
+  }
 }
 
 /**
@@ -245,9 +258,14 @@ export async function resolveFoundConfig(
 export async function resolveConfigFile(
   file: string,
   load: ImportFile = importFile
-): Promise<{ file: string; json: string }> {
+): Promise<ResolvedConfig & { file: string }> {
   const root = path.dirname(file)
-  return { file, json: engineJson(root, await loadConfig(file, load), {}) }
+  const config = await loadConfig(file, load)
+  return {
+    file,
+    json: engineJson(root, config, {}),
+    ui: config.ui !== undefined,
+  }
 }
 
 /**

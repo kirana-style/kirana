@@ -17,6 +17,7 @@ import {
   parseDiagnostics,
 } from "@kirana-style/compiler"
 import type { Diagnostic } from "@kirana-style/compiler"
+import { unchangedFiles } from "@kirana-style/compiler/installed-files"
 
 import { hashOf } from "./check.ts"
 import { againstInstalled, codeHash, sameCode } from "./code.ts"
@@ -816,8 +817,9 @@ export const SCRIPT = /\.(?:[cm]?[jt]sx?|vue|svelte)$/
  * too is kept ({@link judgedByProject}).
  *
  * Errors and warnings are printed in full; infos, notes to a file's author, are counted with the
- * command that shows them, and only in the project's own files: one in a file just written
- * from an item is for the item's author, who checked it before publishing.
+ * command that shows them, and only in the project's own files: one in a file just written from an
+ * item, or installed before and at most reformatted since, is for the item's author, who checked it
+ * before publishing, and `kirana-style check` does not print it either.
  */
 export async function checkWritten(
   placed: readonly Placed[],
@@ -860,10 +862,15 @@ export async function checkWritten(
     write
   )
   const written = new Set(placed.map((file) => file.relative))
-  const infos = shown.filter(
-    (diagnostic) =>
-      diagnostic.severity === "info" && !written.has(diagnostic.file)
+  const noted = shown.filter(
+    ({ severity, file }) => severity === "info" && !written.has(file)
   )
+  const installed = await unchangedFiles(
+    root,
+    (file) => noted.some((info) => info.file === file),
+    async () => againstInstalled
+  )
+  const infos = noted.filter(({ file }) => !installed.includes(file))
   const reported = shown.filter((diagnostic) => diagnostic.severity !== "info")
   // A diagnostic with a span points into a file the check just read; one without names its file.
   const spanned = new Set(

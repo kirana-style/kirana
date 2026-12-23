@@ -293,6 +293,27 @@ $ kirana-style check src
 The last line counts the diagnostics and the errors, and the warnings when there
 are some.
 
+An info is a note for whoever wrote the file. In a component installed with
+[`kirana-style ui`](#kirana-style-ui) that is the registry, which checked it
+before publishing, so `check` counts those infos and does not print them:
+
+```console
+$ kirana-style check src
+7 info(s) in installed components not shown; --all-infos shows them
+7 diagnostic(s), 0 error(s)
+```
+
+- `--all-infos` prints them with the rest.
+- Once you edit the code of an installed file it is yours, and its infos are
+  printed. A file your formatter only laid out otherwise still counts as
+  installed. Telling the two apart needs `@kirana-style/registry` in the project;
+  without it, any change to the text counts as an edit.
+- Errors and warnings are always printed, wherever they are.
+- `--format json` and `--format github` always give every diagnostic.
+
+Kirana reads `kirana-style.lock.json` beside the configuration to know which
+files were installed. Without it, every info is printed.
+
 `--format json` prints the same diagnostics as one array, for an agent, an editor
 or a script. The exit code is 1 when anything is an error:
 

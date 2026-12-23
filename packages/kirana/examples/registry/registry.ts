@@ -10,7 +10,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
 // Node alone: CI runs this in containers with no packages installed.
-import { hashOf } from "../../npm/registry/src/hash.ts"
+import { hashOf } from "../../npm/compiler/src/installed-files.ts"
 
 const file = (source: string, type: string, where: string) => {
   const content = readFileSync(path.join(import.meta.dirname, source), "utf8")

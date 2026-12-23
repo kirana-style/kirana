@@ -64,6 +64,14 @@ enum Command {
         /// Also report how much work the engine did: modules seen, skipped and parsed.
         #[arg(long)]
         stats: bool,
+        /// Print the infos in installed components too, which are otherwise only counted: those in a
+        /// file `kirana-style ui` installed and nobody has edited since.
+        #[arg(long)]
+        all_infos: bool,
+        /// A file installed from a registry and unchanged, named from the project's root, whose infos
+        /// are counted rather than printed; the `kirana-style` package reads the lockfile.
+        #[arg(long, value_name = "FILE", hide = true)]
+        installed: Vec<String>,
         /// Read this configuration file for every path, instead of each path's nearest kirana.config.*
         /// (the kirana-style package reads it).
         #[arg(long, value_name = "FILE")]
@@ -281,7 +289,7 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
                 Command::Check { format, grouped_from, .. } => (format, grouped_from.is_some()),
                 _ => (Format::Human, false),
             };
-            print_diagnostics(out, &diagnostics, format, &[], colour);
+            print_diagnostics(out, &diagnostics, format, &[], &[], colour);
             if grouped {
                 let _ = writeln!(out, "{}", counts(&diagnostics));
             }
@@ -317,7 +325,7 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
                     diagnostics.push(diagnostic.clone());
                 }
             }
-            print_diagnostics(out, &diagnostics, Format::Human, &sources, colour);
+            print_diagnostics(out, &diagnostics, Format::Human, &sources, &[], colour);
             let mut css = project.stylesheet(minify);
             let mut writes = Vec::new();
             if source_map {
@@ -338,7 +346,10 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
             }
             exit_code(&diagnostics)
         }
-        Command::Check { mut paths, format, max_warnings, stats, grouped_from, .. } => {
+        Command::Check { mut paths, format, max_warnings, stats, all_infos, mut installed, grouped_from, .. } => {
+            if all_infos {
+                installed.clear();
+            }
             // No path checks the project, as `report` does: checking nothing would print what a clean
             // project prints.
             if let Some(code) = missing_path(out, "check", &paths) {
@@ -368,8 +379,11 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
                 for (file, _) in &mut sources {
                     *file = name(file);
                 }
+                for file in &mut installed {
+                    *file = name(file);
+                }
             }
-            print_diagnostics(out, &diagnostics, format, &sources, colour);
+            print_diagnostics(out, &diagnostics, format, &sources, &installed, colour);
             if stats {
                 let work = project.work();
                 let share = if work.seen == 0 {
@@ -743,11 +757,14 @@ fn migrate_files(
     0
 }
 
+/// Prints the diagnostics in `format`. The human output counts an info in one of the `installed` files
+/// instead of printing it, a note to that file's author, who is not the reader; the summary counts it.
 fn print_diagnostics(
     out: &mut dyn Write,
     diagnostics: &[Diagnostic],
     format: Format,
     sources: &[(String, String)],
+    installed: &[String],
     colour: bool,
 ) {
     let texts: std::collections::HashMap<&str, &str> =
@@ -769,11 +786,18 @@ fn print_diagnostics(
         }
         Format::Human => {}
     }
-    for report in render_human(diagnostics, &|file| texts.get(file).copied(), colour) {
+    let (noted, shown): (Vec<_>, Vec<_>) = diagnostics
+        .iter()
+        .cloned()
+        .partition(|diagnostic| diagnostic.severity == Severity::Info && installed.contains(&diagnostic.file));
+    for report in render_human(&shown, &|file| texts.get(file).copied(), colour) {
         let _ = write!(out, "{report}");
     }
-    if !diagnostics.is_empty() {
+    if !shown.is_empty() {
         let _ = writeln!(out);
+    }
+    if !noted.is_empty() {
+        let _ = writeln!(out, "{} info(s) in installed components not shown; --all-infos shows them", noted.len());
     }
     let count = |severity: Severity| diagnostics.iter().filter(|diagnostic| diagnostic.severity == severity).count();
     let warnings = match count(Severity::Warning) {

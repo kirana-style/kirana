@@ -30,6 +30,7 @@
     "./host": "./src/host.ts",
     "./engine-json": "./src/engine-json.ts",
     "./definition-names": "./src/definition-names.ts",
+    "./installed-files": "./src/installed-files.ts",
     "./package.json": "./package.json"
   },
   "napi": {
