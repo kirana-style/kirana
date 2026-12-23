@@ -200,6 +200,36 @@ fn origins_find_every_site_producing_a_class() {
     std::fs::remove_dir_all(root).unwrap();
 }
 
+/// A reader's origins are in the reader and in the files its compile read. The same declaration
+/// written in a module it does not read shares the class, and is none of them: a hover asks only
+/// for the files its element's style can be written in.
+#[test]
+fn origins_read_by_a_module_are_in_what_it_reads() {
+    let (root, project) = project();
+    let apart = "import { css } from \"@kirana-style/core\"\nexport const apart = css({ display: \"grid\" })\n";
+    let styles = "import { css } from \"@kirana-style/core\"\nexport const grid = css({ display: \"grid\" })\n";
+    let uses = "import { grid } from \"./styles\"\nexport const U = () => <span sx={grid} />\n";
+    for (name, text) in [("a-apart.ts", apart), ("styles.ts", styles), ("uses.tsx", uses)] {
+        std::fs::write(root.join(name), text).unwrap();
+        project.transform(&root.join(name), text);
+    }
+    let sites = project.sites(&root.join("uses.tsx"));
+    let classes = [sites[0].atoms[0].class.as_str()].into_iter().collect();
+    let files = |origins: Vec<kirana_project::Origin>| -> Vec<String> {
+        origins.iter().map(|origin| origin.path.file_name().unwrap().to_string_lossy().into_owned()).collect()
+    };
+    assert_eq!(files(project.origins(&classes)), ["a-apart.ts", "styles.ts", "uses.tsx"]);
+    // By module in path order, as every origin is listed.
+    assert_eq!(files(project.origins_read_by(&classes, &[&root.join("uses.tsx")])), ["styles.ts", "uses.tsx"]);
+    assert_eq!(files(project.origins_read_by(&classes, &[&root.join("a-apart.ts")])), ["a-apart.ts"]);
+    // Several readers, as a component's blocks are, and one the session has no record for.
+    let both = [root.join("styles.ts"), root.join("a-apart.ts"), root.join("missing.ts")];
+    let both: Vec<&std::path::Path> = both.iter().map(std::path::PathBuf::as_path).collect();
+    assert_eq!(files(project.origins_read_by(&classes, &both)), ["a-apart.ts", "styles.ts"]);
+    assert!(project.origins_read_by(&classes, &[&root.join("missing.ts")]).is_empty());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
 /// `trace` gives a `nearest()` read as a relation read placed `nearest`, with the relations outside it
 /// by name (D-136).
 #[test]

@@ -235,17 +235,19 @@ pub(crate) fn pixels(value: &str, root: f64) -> Option<String> {
     Some(format!("{}px", text.trim_end_matches('0').trim_end_matches('.')))
 }
 
-/// Where the classes of `atoms` are produced (`Server::origins`), looked up once for many sites.
+/// Where the classes of `atoms`, applied in the document at `path`, can come from
+/// (`Server::origins_read_by`), looked up once for many sites.
 pub(crate) type Produced = Vec<(PathBuf, (usize, usize), String)>;
 
-pub(crate) fn produced<'a>(server: &Server, atoms: impl Iterator<Item = &'a SiteAtom>) -> Produced {
+pub(crate) fn produced<'a>(server: &Server, path: &Path, atoms: impl Iterator<Item = &'a SiteAtom>) -> Produced {
     let classes: BTreeSet<&str> = atoms.map(|atom| atom.class.as_str()).collect();
-    server.origins(&classes)
+    server.origins_read_by(&classes, path)
 }
 
-/// Where the classes of some sites are produced, with every file an origin is in read once: built
-/// once for all the sites a request resolves, as an inlay hint request resolves every element in its
-/// range, and a common declaration's origins are in most of a project's files.
+/// Where the classes of some sites of one document can come from, with every file an origin is in
+/// read once: built once for all the sites a request resolves, as an inlay hint request resolves
+/// every element in its range. Only the document and the files it reads are looked in: a common
+/// declaration is produced in most of a project's files, and none of the others is this one's.
 pub(crate) struct Lookup {
     files: Vec<OriginFile>,
     /// Each `css()` and `recipe()` site's binding name, `css()` for one bound to none.
@@ -272,9 +274,10 @@ struct Definition {
 }
 
 impl Lookup {
-    /// Looks up where the classes of `atoms` are produced and reads the files that hold them.
-    pub fn new<'a>(server: &Server, atoms: impl Iterator<Item = &'a SiteAtom>) -> Lookup {
-        let produced = produced(server, atoms);
+    /// Looks up where the classes of `atoms`, of the document at `path`, are produced and reads the
+    /// files that hold them.
+    pub fn new<'a>(server: &Server, path: &Path, atoms: impl Iterator<Item = &'a SiteAtom>) -> Lookup {
+        let produced = produced(server, path, atoms);
         let mut files: Vec<OriginFile> = Vec::new();
         // Files are keyed by their bytes: the session's paths are normalized, and a path's own hash
         // walks its components.
@@ -323,7 +326,7 @@ impl Lookup {
 
 /// Resolves the site spanning `span` in `path`.
 pub(crate) fn resolve(server: &Server, path: &Path, text: &str, span: (usize, usize), atoms: &[SiteAtom]) -> Resolved {
-    resolve_with(server, path, text, span, atoms, &Lookup::new(server, atoms.iter()))
+    resolve_with(server, path, text, span, atoms, &Lookup::new(server, path, atoms.iter()))
 }
 
 /// [`resolve`] with the origins already looked up.
