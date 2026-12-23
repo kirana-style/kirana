@@ -5788,6 +5788,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "records each installed component: the registry it came from, its version, the framework and base, and for each file its hashes. One is of the registry's content, one of what was written, and one of its code with the formatting set aside ( ). Commit it. The hashes are how the later commands tell the registry's change from yours, and a file you only reformatted from one you changed: A component is one document for every framework and base, with one version. So its version also moves when only another framework's files changed. counts such components in one line and does not call them behind, and records their new version without writing a file."
   },
   {
+    "id": "/docs/tooling/components#coverage-and-lint",
+    "href": "/docs/tooling/components#coverage-and-lint",
+    "page": "Installing components",
+    "section": "tooling",
+    "heading": "Coverage and lint",
+    "text": "writes two kinds of file. The components and their style modules go under your alias for components. The design system goes under : tokens, scales, themes and the types. Both are yours to edit, and the registry has tested and linted them already. Leave both folders out of your coverage. Part of the design system never runs in a test: the compiler reads it, from and from each style, and writes class names and custom properties in its place. A threshold that counts those files measures the registry's code, not yours. Jest takes regular expressions, and its own default goes when you set the list: For lint, leave the folders out too, or turn a rule off for them. Editing an installed file to please a rule makes it your change: then keeps your side, and stops where the registry changed the same file. The paths above are the defaults. Yours follow your aliases, and lists every installed file under its component. still reads all of them, since they compile with the rest."
+  },
+  {
     "id": "/docs/tooling/components#changing-the-design",
     "href": "/docs/tooling/components#changing-the-design",
     "page": "Installing components",
