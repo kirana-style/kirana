@@ -1185,9 +1185,14 @@ describe("KRN-INT-009 development server", () => {
 
   it("discards a stylesheet read before a change while its transform runs, then updates it", async () => {
     const root = app()
-    // Holds the stylesheet's transform after `load` has read it, as a busy server does.
+    // Holds the stylesheet's transform after `load` has read it, as a busy server does, and says
+    // when it is held: the stylesheet is read by then, however long the machine took. Vite also
+    // transforms a module's imports ahead of their request, which would read the stylesheet a
+    // second time, before or after the change below: only the request made here reads it.
     let release = () => {}
     const held = new Promise<void>((resolve) => (release = resolve))
+    let reached = () => {}
+    const read = new Promise<void>((resolve) => (reached = resolve))
     const server = await createServer({
       root,
       logLevel: "silent",
@@ -1197,11 +1202,18 @@ describe("KRN-INT-009 development server", () => {
         {
           name: "hold",
           async transform(_code, id) {
-            if (id.endsWith("stylesheet.css")) await held
+            if (!id.endsWith("stylesheet.css")) return
+            reached()
+            await held
           },
         },
       ],
-      server: { middlewareMode: true, ws: false, watch: null },
+      server: {
+        middlewareMode: true,
+        ws: false,
+        watch: null,
+        preTransformRequests: false,
+      },
     })
     try {
       const client = server.environments.client
@@ -1212,11 +1224,9 @@ describe("KRN-INT-009 development server", () => {
       ))!.id
       const reload = vi.spyOn(client, "reloadModule")
       const request = client.transformRequest(stylesheet)
-      await vi.waitFor(() =>
-        expect(client.moduleGraph.getModuleById(stylesheet)).toBeTruthy()
-      )
-      // Let `load` read the stylesheet before the module below adds to it.
-      await new Promise((resolve) => setTimeout(resolve, 100))
+      // `load` has read the stylesheet, before the module below adds to it.
+      await read
+      const updates = vi.spyOn(server.ws, "send")
       const plugin = server.config.plugins.find(
         (candidate) => candidate.name === "kirana"
       )!
@@ -1229,6 +1239,9 @@ describe("KRN-INT-009 development server", () => {
         'import { css } from "@kirana-style/core"\nexport const late = css({ order: 5 })',
         path.join(root, "src/late.ts")
       )
+      // The change is pushed at once after a quiet moment, a little later inside a burst: the
+      // transform is held until it is, as a slow one is.
+      await vi.waitFor(() => expect(updates).toHaveBeenCalled())
       release()
       expect(String((await request)!.code)).not.toContain("order: 5")
       expect(
@@ -1248,6 +1261,8 @@ describe("KRN-INT-009 development server", () => {
     const root = app()
     let release = () => {}
     const held = new Promise<void>((resolve) => (release = resolve))
+    let reached = () => {}
+    const read = new Promise<void>((resolve) => (reached = resolve))
     const server = await createServer({
       root,
       logLevel: "silent",
@@ -1257,11 +1272,19 @@ describe("KRN-INT-009 development server", () => {
         {
           name: "hold",
           async transform(_code, id) {
-            if (id.endsWith("stylesheet.css")) await held
+            if (!id.endsWith("stylesheet.css")) return
+            reached()
+            await held
           },
         },
       ],
-      server: { middlewareMode: true, ws: false, watch: null, hmr: false },
+      server: {
+        middlewareMode: true,
+        ws: false,
+        watch: null,
+        hmr: false,
+        preTransformRequests: false,
+      },
     })
     try {
       const client = server.environments.client
@@ -1271,11 +1294,9 @@ describe("KRN-INT-009 development server", () => {
         path.join(root, "src/main.ts")
       ))!.id
       const request = client.transformRequest(stylesheet)
-      await vi.waitFor(() =>
-        expect(client.moduleGraph.getModuleById(stylesheet)).toBeTruthy()
-      )
-      // Let `load` read the stylesheet before the module below adds to it.
-      await new Promise((resolve) => setTimeout(resolve, 100))
+      // `load` has read the stylesheet, before the module below adds to it.
+      await read
+      const updates = vi.spyOn(server.ws, "send")
       const plugin = server.config.plugins.find(
         (candidate) => candidate.name === "kirana"
       )!
@@ -1288,6 +1309,9 @@ describe("KRN-INT-009 development server", () => {
         'import { css } from "@kirana-style/core"\nexport const late = css({ order: 6 })',
         path.join(root, "src/late.ts")
       )
+      // The change is pushed at once after a quiet moment, a little later inside a burst: the
+      // transform is held until it is, as a slow one is.
+      await vi.waitFor(() => expect(updates).toHaveBeenCalled())
       release()
       // The running transform ends with what it read, and Vite does not keep it.
       expect(String((await request)!.code)).not.toContain("order: 6")
