@@ -8,7 +8,9 @@ name: packages
 # Three tiers keep within the organisation's runner limits (20 jobs at once, 5 of them macOS): a pull
 # request runs on Linux x64, the merge queue adds the rest of Linux, and the nightly schedule, manual
 # runs and release.yml's gate run every OS (CONTRIBUTING.md, "What CI runs"). A push to `main` runs
-# nothing, since the queue tested that commit.
+# nothing, since the queue tested that commit. A pull request that changes what an engine is linked
+# from (a crate, the toolchain, the build script) also builds every engine and installs once on
+# macOS and on Windows: a break there shows before the merge, not the next morning.
 
 on:
   pull_request:
@@ -37,6 +39,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       kirana: ${{ startsWith(github.head_ref, 'release-please--') && 'false' || steps.changes.outputs.kirana }}
+      engines: ${{ steps.changes.outputs.engines }}
       natives: ${{ steps.natives.outputs.natives }}
 
     steps:
@@ -49,14 +52,17 @@ jobs:
         uses: ./.github/actions/changes
 
       # The engines to build (.github/native-targets.json), by tier: on a pull request, the ones its
-      # jobs install; in the merge queue, every Linux one; otherwise every one.
+      # jobs install, or every one when it changes what an engine is linked from (`engines`); in the
+      # merge queue, every Linux one; otherwise every one.
       - id: natives
         env:
           EVENT: ${{ github.event_name }}
+          ENGINES: ${{ steps.changes.outputs.engines }}
         run: |
-          case "$EVENT" in
-            pull_request) filter='map(select(.tier == "pull-request"))' ;;
-            merge_group) filter='map(select(.tier != null))' ;;
+          case "$EVENT:$ENGINES" in
+            pull_request:true) filter='.' ;;
+            pull_request:*) filter='map(select(.tier == "pull-request"))' ;;
+            merge_group:*) filter='map(select(.tier != null))' ;;
             *) filter='.' ;;
           esac
           echo "natives=$(jq -c "$filter" .github/native-targets.json)" >> "$GITHUB_OUTPUT"
@@ -137,7 +143,7 @@ jobs:
   pack:
     name: pack
     runs-on: ubuntu-26.04
-    needs: [native]
+    needs: [changes, native]
     timeout-minutes: 10
 
     steps:
@@ -156,19 +162,16 @@ jobs:
       - name: Pack
         run: bun run kirana:pack --natives "$GITHUB_WORKSPACE/natives"
 
-      # A pull request packs the three engines it built, the merge queue the five Linux ones;
-      # everything else, all eight and WASI.
+      # One platform package for each target the run built: two on a pull request, four in the
+      # merge queue, all eight otherwise. Both macOS targets come from one job; WASI's package is
+      # checked on its own.
       - name: The compiler package carries no engine of its own
         env:
-          EVENT: ${{ github.event_name }}
+          NATIVES: ${{ needs.changes.outputs.natives }}
         run: |
           cd packages/kirana/dist-packages
           ! tar -tzf kirana-style-compiler-[0-9]*.tgz | grep -q '\.node$'
-          case "$EVENT" in
-            pull_request) expected=2 ;;
-            merge_group) expected=4 ;;
-            *) expected=8 ;;
-          esac
+          expected=$(jq '[.[] | select(.name != "wasm32-wasi") | .targets | split(" ") | length] | add' <<< "$NATIVES")
           test "$(ls | grep -cE '^kirana-style-compiler-(darwin|linux|win32)-')" -eq "$expected"
           test -f kirana-style-compiler-wasm32-wasi-[0-9]*.tgz
           test -f kirana-style-compiler-browser-[0-9]*.tgz
@@ -233,6 +236,41 @@ jobs:
       - name: angular-cli with Yarn Plug'n'Play
         if: matrix.pm == 'yarn-pnp'
         run: bun run kirana:example angular-cli --pm yarn-pnp
+
+  # The engines a pull request built because it changes what they are linked from (`engines` in the
+  # `changes` job), loaded and run where they are for: `install`'s steps once on macOS and once on
+  # Windows, with npm. A build alone does not show an engine that fails when it is loaded.
+  install-engines:
+    name: install (${{ matrix.os }} · npm)
+    runs-on: ${{ matrix.os }}
+    needs: [changes, pack]
+    if: github.event_name == 'pull_request' && needs.changes.outputs.engines == 'true'
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, windows-2025]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: kirana-packages
+          path: packages/kirana/dist-packages
+
+      - uses: ./.github/actions/chromium
+
+      - name: vite-react with npm
+        run: bun run kirana:example vite-react --pm npm
 
   # The WASI engine end to end (KRN-INT-006): installed explicitly, forced, used for a whole build,
   # and required to write the same stylesheet as the native engine on the same project.
@@ -631,6 +669,7 @@ jobs:
         native,
         pack,
         install,
+        install-engines,
         install-wasi,
         browser-engine,
         install-registry,

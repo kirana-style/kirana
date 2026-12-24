@@ -12,6 +12,9 @@ outputs:
   kirana:
     description: "'true' when the Kirana packages, their toolchain or CI changed, or the event is neither a pull request nor a push."
     value: ${{ steps.diff.outputs.kirana }}
+  engines:
+    description: "'true' when what an engine is compiled and linked from changed, Kirana's own sources apart: a crate's manifest or the lockfile, the Rust toolchain, the build script, the napi-rs CLI, or the jobs that build engines. Also whenever `kirana` is 'true' without a difference to read."
+    value: ${{ steps.diff.outputs.engines }}
 
 runs:
   using: composite
@@ -24,7 +27,11 @@ runs:
         BEFORE: ${{ github.event.before }}
         QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
       run: |
-        answer() { echo "kirana=$1" >> "$GITHUB_OUTPUT"; exit 0; }
+        answer() {
+          echo "kirana=$1" >> "$GITHUB_OUTPUT"
+          echo "engines=${2:-$1}" >> "$GITHUB_OUTPUT"
+          exit 0
+        }
         case "$EVENT" in
           pull_request) base=HEAD^1 ;;
           push)
@@ -39,6 +46,14 @@ runs:
         # The packages and the engine, the catalog and lockfile they resolve from, the Node.js pin,
         # and CI itself.
         pattern='^(packages/kirana/|package\.json$|bun\.lock$|bunfig\.toml$|\.npmrc$|\.node-version$|\.github/)'
-        if grep -qE "$pattern" <<< "$changed"; then answer true; fi
+        # What an engine is compiled and linked from besides Kirana's own sources: the crates (a
+        # manifest, the lockfile), the toolchain that compiles them, the build script and its flags,
+        # the napi-rs CLI that drives the build, and the jobs that build engines. A change there can
+        # break one platform alone.
+        linked='^(packages/kirana/(Cargo\.(toml|lock)|rust-toolchain\.toml|crates/[^/]+/(Cargo\.toml|build\.rs)|npm/compiler/scripts/build-native\.ts)$|\.github/(native-targets\.json$|workflows/packages\.yml$|actions/(changes|setup-rust)/))'
+        engines=false
+        if grep -qE "$linked" <<< "$changed"; then engines=true; fi
+        if git diff "$base" HEAD -- package.json | grep -qE '^[+-].*"@napi-rs/cli"'; then engines=true; fi
+        if grep -qE "$pattern" <<< "$changed"; then answer true "$engines"; fi
         echo "::notice::Nothing the Kirana packages are built from changed; their jobs skip."
         answer false

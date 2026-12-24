@@ -144,6 +144,11 @@ runner, the scarce kind, so it starts quickly however many pull requests are
 open. A change to the site or to prose alone skips the package
 jobs.
 
+One kind of pull request does more: one that changes what the engine is linked
+from (a Rust dependency, the Rust toolchain, the engine's build script). It
+builds the engine for every platform and installs it once on macOS and once on
+Windows, because such a change can break one platform alone.
+
 When a maintainer queues it for merging, the merge queue runs the rest of Linux
 once on the commit that will land on `main`: the Arm engines, and installation
 with every package manager on x64 and Arm. It needs no macOS or Windows runner
