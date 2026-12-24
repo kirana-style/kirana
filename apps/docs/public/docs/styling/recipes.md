@@ -50,6 +50,10 @@ button({ tone: props.tone }) // resolved at runtime, reported as dynamic-variant
 Both work. The diagnostic exists so you can see which components carry a runtime
 cost.
 
+An option that is `undefined` or `null` is the group's default either way, so a
+component passes its own optional prop on as it is, with TypeScript's
+`exactOptionalPropertyTypes` too.
+
 ## Slots
 
 A component with several parts gives them one recipe. Each variant lists the

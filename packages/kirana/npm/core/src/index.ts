@@ -198,9 +198,12 @@ type VariantOption<V, G extends keyof V> = keyof V[G] extends infer O
     : O
   : never
 
-/** The options a recipe accepts. */
+/**
+ * The options a recipe accepts. One left out, `undefined` or `null` is the group's default, so a
+ * component passes its own optional props on as they are, under `exactOptionalPropertyTypes` too.
+ */
 export type RecipeOptions<V> = {
-  readonly [G in keyof V]?: VariantOption<V, G> | null
+  readonly [G in keyof V]?: VariantOption<V, G> | null | undefined
 }
 
 /** A compiled recipe. */

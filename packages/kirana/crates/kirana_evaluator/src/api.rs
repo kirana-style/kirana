@@ -827,7 +827,8 @@ impl<'a> Evaluator<'_, 'a, '_> {
                 entries
                     .iter()
                     .filter_map(|(key, value)| match (key, value) {
-                        (_, Value::Undefined) => None,
+                        // The group's default, as the runtime reads them (`options[group] ?? default`).
+                        (_, Value::Undefined | Value::Null) => None,
                         (Key::Str(key), value) => ops::to_string(value).map(|option| (key.to_string(), option)),
                         _ => None,
                     })
