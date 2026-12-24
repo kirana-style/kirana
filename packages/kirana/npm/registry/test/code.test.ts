@@ -284,6 +284,28 @@ describe("a file's code with its formatting set aside", () => {
     ])
   })
 
+  it("reads a script's type parameters as TypeScript, however a formatter wraps them", () => {
+    same("A.svelte", [
+      [
+        '<script lang="ts" generics="Value, Multiple extends boolean | undefined = false">\n  let a = 1\n</script>',
+        '<script\n\tlang="ts"\n\tgenerics="\n\t\tValue,\n\t\tMultiple extends boolean | undefined = false\n\t"\n>\n\tlet a = 1;\n</script>\n',
+      ],
+      [
+        "<script lang=\"ts\" generics=\"Mode extends 'single' | 'multiple' = 'single'\">\n  let a = 1\n</script>",
+        "<script\n  lang=\"ts\"\n  generics=\"\n    Mode extends\n      | 'single'\n      | 'multiple' =\n      'single'\n  \">\n  let a = 1\n</script>\n",
+      ],
+    ])
+    differ("A.svelte", [
+      [
+        '<script lang="ts" generics="T extends string">let a = 1</script>',
+        '<script lang="ts" generics="T extends number">let a = 1</script>',
+      ],
+      // On any other element the attribute is a string, its spaces part of it.
+      ['<Table generics="a  b" />', '<Table generics="a b" />'],
+    ])
+    differ("A.vue", [['<Table generic="a  b" />', '<Table generic="a b" />']])
+  })
+
   it("reads Angular's templates: control flow, bindings and an inline template", () => {
     same("a.html", [
       [
