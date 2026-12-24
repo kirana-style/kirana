@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@tanstack/highlight": "^1.2.12",
-    "@tanstack/markdown": "^1.2.3"
+    "@tanstack/markdown": "^1.2.4"
   },
   "devDependencies": {
     "@types/node": "catalog:",

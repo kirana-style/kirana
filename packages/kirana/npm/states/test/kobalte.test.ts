@@ -16,6 +16,7 @@ import {
   NavigationMenu,
   Progress,
   Resizable,
+  SegmentedControl,
   Steps,
   Switch,
   Tabs,
@@ -124,8 +125,15 @@ describe("@kirana-style/states/kobalte", () => {
     expect(Progress.Fill.progress.complete).toBe('[data-progress="complete"]')
     expect(Toast.Root.swipe.end).toBe('[data-swipe="end"]')
     expect(Steps.Trigger.state.open).toBe('[data-state="open"]')
-    // A segment's separator, rendered in place of the segment when it is a literal.
+    // A segment's separator, rendered in place of the segment when it is a literal, and the
+    // editable segment, a component of its own that the part hands its props to.
     expect(DateField.Segment.separator).toBe("[data-separator]")
+    expect(DateField.Segment.placeholder).toBe("[data-placeholder]")
+    expect(DateField.Segment.type.dayPeriod).toBe('[data-type="dayPeriod"]')
+    expect(DateField.Segment.invalid).toBe("[data-invalid]")
+    // The tabs' indicator says when it resizes; the segmented control's writes a constant `false`.
+    expect(Tabs.Indicator.resizing).toBe("[data-resizing]")
+    expect(Object.keys(SegmentedControl.Indicator)).toEqual(["orientation"])
     expect(Calendar.GridBodyCellTrigger.today).toBe("[data-today]")
     expect(Resizable.Handle.dragging).toBe("[data-dragging]")
     // Not states: a collection key, markers, and the calendar cell's constant `data-type="day"`.

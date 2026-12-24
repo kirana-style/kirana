@@ -200,10 +200,10 @@ condition keys; the selectors and descriptions are otherwise as React Aria write
 
 The descriptions of some states come from the libraries' own declarations, each used under the MIT
 License, whose full text with its copyright notice ships in this package's `licenses/`: Ariakit's
-(`@ariakit/react` 0.4.44, Copyright (c) 2025-present Ariakit FZ-LLC, `licenses/ariakit.txt`),
-Kobalte's (`@kobalte/core` 2.1.1, `licenses/kobalte.txt`), spartan's (`@spartan-ng/brain` 1.11.3,
+(`@ariakit/react` 0.4.45, Copyright (c) 2025-present Ariakit FZ-LLC, `licenses/ariakit.txt`),
+Kobalte's (`@kobalte/core` 2.1.2, `licenses/kobalte.txt`), spartan's (`@spartan-ng/brain` 1.11.3,
 Copyright (c) 2024 ROBIN GOETZ, `licenses/spartan-ng.txt`) and Angular Aria's (`@angular/aria`
-22.3.4, Copyright (c) 2026 Google LLC, `licenses/angular-aria.txt`).
+22.3.5, Copyright (c) 2026 Google LLC, `licenses/angular-aria.txt`).
 
 This package is not affiliated with Base UI, MUI, Chakra UI, Ark UI, Adobe, WorkOS, Tailwind Labs,
 Kobalte, Ariakit, Melt, spartan or Google. Kirana itself is MIT

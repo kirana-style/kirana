@@ -12,7 +12,7 @@ runs:
     # .node-version, `packageManager`), so a job restores them instead of running the installer; a
     # miss or an invalid restore installs as before.
     - name: Setup Vite+
-      uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
+      uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
       with:
         node-version-file: .node-version
         cache: true

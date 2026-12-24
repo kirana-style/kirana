@@ -101,6 +101,10 @@ export const ARIAKIT_NOT_STATES: ReadonlyMap<string, string> = new Map([
     "mirrors a store state Ariakit's own code says is not part of its public API",
   ],
   [
+    "data-portal-placeholder",
+    "marks the element a portal renders in its place until its own node exists",
+  ],
+  [
     "data-truly-disabled",
     "tells an outer hook whether an inner one disabled the element fully, for Ariakit itself",
   ],
