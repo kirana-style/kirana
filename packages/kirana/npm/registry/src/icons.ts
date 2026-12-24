@@ -14,6 +14,7 @@
  */
 import { addImport } from "@kirana-style/compiler"
 
+import { HUGEICONS_SHORT } from "./hugeicons-short.generated.ts"
 import { ICON_NOTICES } from "./inline-icons.ts"
 import type { InlineIcon } from "./inline-icons.ts"
 import { RegistryError } from "./read.ts"
@@ -35,6 +36,29 @@ const named = (from: string) => (icons: string[]) => [
   `import { ${icons.join(", ")} } from "${from}"`,
 ]
 const plain = (icon: string, rest: string) => `<${icon}${rest} />`
+
+const HUGEICONS = "@hugeicons/core-free-icons"
+
+/**
+ * Hugeicons' imports: its component from `component`, and each icon from the icon's own module.
+ * The package's root is one module holding every icon since 4.5.1, and a bundler keeps a module in
+ * one chunk: an icon only a lazy page draws would load with every page. A short name
+ * (`SearchIcon`) has no module; it is imported from the one it names (`Search01Icon`). A name
+ * that does not end in `Icon` follows no such rule and stays a named import from the root.
+ */
+const hugeicons = (component: string) => (icons: string[]) => {
+  const own = icons.filter((icon) => icon.endsWith("Icon"))
+  const other = icons.filter((icon) => !icon.endsWith("Icon"))
+  return [
+    `import { HugeiconsIcon } from "${component}"`,
+    ...own.map((icon) => {
+      const base = icon.slice(0, -"Icon".length)
+      const module = HUGEICONS_SHORT.has(base) ? `${base}01Icon` : icon
+      return `import ${icon} from "${HUGEICONS}/${module}"`
+    }),
+    ...(other.length > 0 ? named(HUGEICONS)(other) : []),
+  ]
+}
 
 /** Drawn inline from the library's data: no package has it for the framework. */
 const INLINE = "inline"
@@ -92,11 +116,8 @@ const DRAWINGS: Record<
       element: plain,
     },
     hugeicons: {
-      packages: ["@hugeicons/react", "@hugeicons/core-free-icons"],
-      imports: (icons) => [
-        `import { HugeiconsIcon } from "@hugeicons/react"`,
-        ...named("@hugeicons/core-free-icons")(icons),
-      ],
+      packages: ["@hugeicons/react", HUGEICONS],
+      imports: hugeicons("@hugeicons/react"),
       element: (icon, rest) =>
         `<HugeiconsIcon icon={${icon}} strokeWidth={2}${rest} />`,
     },
@@ -123,11 +144,8 @@ const DRAWINGS: Record<
       element: plain,
     },
     hugeicons: {
-      packages: ["@hugeicons/vue", "@hugeicons/core-free-icons"],
-      imports: (icons) => [
-        `import { HugeiconsIcon } from "@hugeicons/vue"`,
-        ...named("@hugeicons/core-free-icons")(icons),
-      ],
+      packages: ["@hugeicons/vue", HUGEICONS],
+      imports: hugeicons("@hugeicons/vue"),
       element: (icon, rest) =>
         `<HugeiconsIcon :icon="${icon}" :stroke-width="2"${rest} />`,
     },
@@ -156,11 +174,8 @@ const DRAWINGS: Record<
       element: plain,
     },
     hugeicons: {
-      packages: ["@hugeicons/svelte", "@hugeicons/core-free-icons"],
-      imports: (icons) => [
-        `import { HugeiconsIcon } from "@hugeicons/svelte"`,
-        ...named("@hugeicons/core-free-icons")(icons),
-      ],
+      packages: ["@hugeicons/svelte", HUGEICONS],
+      imports: hugeicons("@hugeicons/svelte"),
       element: (icon, rest) =>
         `<HugeiconsIcon icon={${icon}} strokeWidth={2}${rest} />`,
     },

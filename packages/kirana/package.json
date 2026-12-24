@@ -7,6 +7,7 @@
   "license": "MIT",
   "scripts": {
     "gen:css-data": "bun scripts/gen-css-data.ts",
+    "gen:hugeicons": "bun scripts/gen-hugeicons.ts",
     "test": "vp test run",
     "check": "bun run check:rust && bun run test:rust && bun run test",
     "check:rust": "bun scripts/rust.ts \"cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo deny check\"",

@@ -62,8 +62,9 @@ describe("KRN-DX-028 the icon placeholder, resolved at install", () => {
       "@hugeicons/core-free-icons",
     ])
     expect(huge.content).toContain(
-      'import { HugeiconsIcon } from "@hugeicons/react"\nimport { Tick02Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons"'
+      'import { HugeiconsIcon } from "@hugeicons/react"\nimport Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"\nimport UnfoldMoreIcon from "@hugeicons/core-free-icons/UnfoldMoreIcon"\n'
     )
+    expect(huge.content).not.toContain('from "@hugeicons/core-free-icons"')
     expect(huge.content).toContain(
       "<HugeiconsIcon icon={Tick02Icon} strokeWidth={2} />"
     )
@@ -74,6 +75,42 @@ describe("KRN-DX-028 the icon placeholder, resolved at install", () => {
       expect(() => resolveIcons("x", REACT, "react", library)).toThrow(
         `x:9: an <IconPlaceholder> names no ${library} icon`
       )
+  })
+
+  it("imports each Hugeicons icon from its own module, a short name from the one it names", () => {
+    const drawn = (names: string[]) =>
+      `import { IconPlaceholder } from "@/registry/lib/icons/icon-placeholder"\nexport const Icons = () => <>${names
+        .map((name) => `<IconPlaceholder lucide="XIcon" hugeicons="${name}" />`)
+        .join("")}</>\n`
+    // `SearchIcon` and `HomeIcon` are the root's other names for `Search01Icon` and `Home01Icon`;
+    // `Search02Icon` and `ArrowDownAzIcon` have modules, the second through an entry of its own.
+    const { content } = resolveIcons(
+      "x",
+      drawn(["SearchIcon", "Search02Icon", "HomeIcon", "ArrowDownAzIcon"]),
+      "react",
+      "hugeicons"
+    )
+    expect(content).toBe(
+      `import { HugeiconsIcon } from "@hugeicons/react"
+import ArrowDownAzIcon from "@hugeicons/core-free-icons/ArrowDownAzIcon"
+import HomeIcon from "@hugeicons/core-free-icons/Home01Icon"
+import Search02Icon from "@hugeicons/core-free-icons/Search02Icon"
+import SearchIcon from "@hugeicons/core-free-icons/Search01Icon"
+
+export const Icons = () => <><HugeiconsIcon icon={SearchIcon} strokeWidth={2} /><HugeiconsIcon icon={Search02Icon} strokeWidth={2} /><HugeiconsIcon icon={HomeIcon} strokeWidth={2} /><HugeiconsIcon icon={ArrowDownAzIcon} strokeWidth={2} /></>
+`
+    )
+    // A name in another of the package's forms follows no rule: it stays a named import.
+    expect(
+      resolveIcons(
+        "x",
+        drawn(["Search01Icon", "Search", "HomeFreeIcons"]),
+        "react",
+        "hugeicons"
+      ).content
+    ).toContain(
+      'import { HugeiconsIcon } from "@hugeicons/react"\nimport Search01Icon from "@hugeicons/core-free-icons/Search01Icon"\nimport { HomeFreeIcons, Search } from "@hugeicons/core-free-icons"\n'
+    )
   })
 
   it("draws them in a Vue part's template, with the imports in its <script setup>", () => {
@@ -88,9 +125,17 @@ import { ChevronDownIcon } from "@lucide/vue"
   <ChevronDownIcon :sx="[select.icon]" />
 </template>
 `)
-    expect(resolveIcons("x", VUE, "vue", "hugeicons").content).toContain(
-      '<HugeiconsIcon :icon="UnfoldMoreIcon" :stroke-width="2" :sx="[select.icon]" />'
-    )
+    expect(resolveIcons("x", VUE, "vue", "hugeicons").content)
+      .toBe(`<script setup lang="ts">
+import { select } from "@/registry/ui/select.styles"
+import { HugeiconsIcon } from "@hugeicons/vue"
+import UnfoldMoreIcon from "@hugeicons/core-free-icons/UnfoldMoreIcon"
+</script>
+
+<template>
+  <HugeiconsIcon :icon="UnfoldMoreIcon" :stroke-width="2" :sx="[select.icon]" />
+</template>
+`)
     for (const library of ["tabler", "phosphor", "remixicon"] as const)
       expect(resolveIcons("x", VUE, "vue", library).packages).toHaveLength(1)
   })
@@ -186,8 +231,12 @@ describe("KRN-DX-033 icons on Svelte, Solid and Angular", () => {
     expect(lucide.content).toContain('import { XIcon } from "@lucide/svelte"')
     expect(lucide.content).toContain("<XIcon sx={dialog.close} />")
     expect(lucide.content).not.toContain("IconPlaceholder")
-    expect(resolveIcons("x", SVELTE, "svelte", "hugeicons").content).toContain(
+    const huge = resolveIcons("x", SVELTE, "svelte", "hugeicons").content
+    expect(huge).toContain(
       "<HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} sx={dialog.close} />"
+    )
+    expect(huge).toContain(
+      'import { HugeiconsIcon } from "@hugeicons/svelte"\nimport Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"\n'
     )
     expect(resolveIcons("x", SVELTE, "svelte", "tabler").packages).toEqual([
       "@tabler/icons-svelte",

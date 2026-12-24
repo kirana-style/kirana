@@ -137,6 +137,10 @@ jobs:
       - name: Generated states are current
         run: bun run gen:states && git diff --exit-code npm/states/src
 
+      # `ui add` imports each Hugeicons icon from its own module, and reads which names have none from a table generated from the installed package's index; the committed file must match.
+      - name: Generated Hugeicons short names are current
+        run: bun run gen:hugeicons && git diff --exit-code npm/registry/src/hugeicons-short.generated.ts
+
   kirana-coverage:
     runs-on: ubuntu-26.04
     name: kirana · tests and 100% coverage

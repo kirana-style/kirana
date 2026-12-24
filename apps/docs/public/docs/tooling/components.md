@@ -238,6 +238,12 @@ where the library has a package for your framework:
 | Phosphor     | package    | package | inline  | inline  | inline  |
 | Remix Icon   | package    | inline  | inline  | inline  | inline  |
 
+A Hugeicons icon is imported from its own file
+(`import Search02Icon from "@hugeicons/core-free-icons/Search02Icon"`), so a
+bundler puts it in the chunk of the page that draws it. Imported by name from
+the package's root, every icon an app draws loads with its first page since
+Hugeicons 4.5.1.
+
 A project that lists `@solidjs/web` is on Solid 2: Lucide comes from
 `@lucide/solid`, its package for Solid 2, and Tabler, whose Solid package needs
 Solid 1, is drawn inline. A base its registry says needs the other Solid is
