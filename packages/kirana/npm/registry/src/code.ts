@@ -9,14 +9,23 @@
  *
  * A hand edit the form sets aside (to a comment, to the spaces in JSX text, to the order of imports)
  * reads as reformatted too: the project's file is then kept, never lost. Changing the form changes
- * the `code` hashes lockfiles record; one recorded before reads as reformatted only through the text
- * installing writes now.
+ * the `code` hashes lockfiles record, so the form before the last change stays readable (`FORMS`):
+ * a hash recorded with it still says reformatted. One older than that reads as reformatted only
+ * through the text installing writes now.
  */
 import { asInstalled, hashOf } from "@kirana-style/compiler/installed-files"
 
 const fail = (): never => {
   throw new Error("unreadable")
 }
+
+/**
+ * The form as it is read now, and as releases up to 0.4.9 read it and their lockfiles hold it:
+ * without the export statements sorted, a ternary's bracketed test, a type predicate's leading `|`
+ * and Svelte's directive shorthand set aside, and with Svelte's `generics` a string.
+ */
+const FORMS = ["current", "previous"] as const
+type Form = (typeof FORMS)[number]
 
 const IDENTIFIER = /[A-Za-z_$#\u0080-\uffff][\w$\u0080-\uffff]*/y
 const NUMBER =
@@ -115,6 +124,58 @@ const BEFORE_TYPE = new Set([
   "satisfies",
   "extends",
 ])
+/**
+ * What a ternary's whole test follows, so that brackets around it hold nothing an operator before
+ * them could take a part of: `!(a && b) ? …` and `a > (b && c) ? …` need theirs.
+ */
+const BEFORE_WHOLE = new Set([
+  "(",
+  "[",
+  "{",
+  ",",
+  "=",
+  "=>",
+  "?",
+  ":",
+  "...",
+  "${",
+  "return",
+  "throw",
+  "extends",
+])
+/** What follows a `?` that marks something optional, not a ternary: `[(A | B)?]`, `(a)?: T`. */
+const AFTER_OPTIONAL = new Set<string | undefined>([
+  undefined,
+  "]",
+  ",",
+  ")",
+  ":",
+  "=",
+  "}",
+])
+/** Operators that bind looser than a ternary's test, or as loosely: brackets around them stay. */
+const LOOSER = new Set([
+  "?",
+  ",",
+  "=>",
+  "=",
+  "+=",
+  "-=",
+  "*=",
+  "/=",
+  "%=",
+  "**=",
+  "<<=",
+  "&=",
+  "|=",
+  "^=",
+  "&&=",
+  "||=",
+  "??=",
+  "yield",
+  "extends",
+  "infer",
+])
 const NAME = /^[A-Za-z_$][\w$]*$/
 const SIMPLE_ESCAPES: Record<string, string> = {
   n: "\n",
@@ -172,11 +233,13 @@ class Script {
 
   readonly source: string
   readonly jsx: boolean
+  readonly form: Form
   at: number
 
-  constructor(source: string, jsx: boolean, at: number) {
+  constructor(source: string, jsx: boolean, at: number, form: Form) {
     this.source = source
     this.jsx = jsx
+    this.form = form
     this.at = at
   }
 
@@ -306,7 +369,7 @@ class Script {
     this.tokens.splice(
       start,
       Infinity,
-      `\`${markup(text, "angular").join("\n")}`,
+      `\`${markup(text, "angular", this.form).join("\n")}`,
       ...substitutions
     )
   }
@@ -344,7 +407,8 @@ class Script {
     } while (depth > 0)
     this.tokens.push(
       "<",
-      ...script(this.source.slice(start + 1, this.at - 1), false).tokens,
+      ...script(this.source.slice(start + 1, this.at - 1), false, this.form)
+        .tokens,
       ">"
     )
   }
@@ -433,13 +497,33 @@ class Script {
   }
 }
 
+/** Whether nothing at the top of a bracketed expression binds looser than a ternary's test does. */
+function bindsTighter(tokens: string[]): boolean {
+  let depth = 0
+  return tokens.every((token, index) => {
+    if (token === "(" || token === "[" || token === "{" || token === "${")
+      depth++
+    else if (token === ")" || token === "]" || token === "}") depth--
+    else if (depth === 0 && LOOSER.has(token))
+      // `>=` is read as `>` and `=`; `>>=` assigns.
+      return (
+        token === "=" && tokens[index - 1] === ">" && tokens[index - 2] !== ">"
+      )
+    return true
+  })
+}
+
 /**
  * Drops what formatters add or remove: semicolons, trailing commas, parentheses around JSX, around a
- * whole `return` value, arrow body, assigned value or spread, around a ternary's branch, and around an
- * arrow's one parameter, a type's leading `|` or `&`; and writes an object key that needs no quotes
- * without them.
+ * whole `return` value, arrow body, assigned value or spread, around a ternary's branch or its whole
+ * test, and around an arrow's one parameter, a type's leading `|` or `&`; and writes an object key
+ * that needs no quotes without them.
  */
-function tidy(tokens: string[], elements: [number, number][]): string[] {
+function tidy(
+  tokens: string[],
+  elements: [number, number][],
+  form: Form
+): string[] {
   // Semicolons and trailing commas first, so that `(\n  value,\n) =>` is an arrow's one parameter.
   const moved: number[] = []
   const bare: string[] = []
@@ -457,10 +541,12 @@ function tidy(tokens: string[], elements: [number, number][]): string[] {
   )
   const dropped = new Set<number>()
   const open: number[] = []
+  const closes = new Map<number, number>()
   bare.forEach((token, index) => {
     if (token === "(") open.push(index)
     if (token !== ")") return
     const start = open.pop()!
+    closes.set(start, index)
     const before = bare[start - 1]
     const after = bare[index + 1]
     const last =
@@ -472,14 +558,41 @@ function tidy(tokens: string[], elements: [number, number][]): string[] {
     const branch = (before === "?" || before === ":") && last
     const parameter =
       inner.length === 1 && NAME.test(inner[0]!) && after === "=>"
-    if (jsx.has(`${start + 1}:${index - 1}`) || whole || branch || parameter)
+    // `a >= (b && c) ? …`: that `=` is half of `>=`, which is read as `>` and `=`.
+    const test =
+      form === "current" &&
+      after === "?" &&
+      !AFTER_OPTIONAL.has(bare[index + 2]) &&
+      (before === undefined || BEFORE_WHOLE.has(before)) &&
+      !(before === "=" && bare[start - 2] === ">") &&
+      bindsTighter(inner)
+    if (
+      jsx.has(`${start + 1}:${index - 1}`) ||
+      whole ||
+      branch ||
+      parameter ||
+      test
+    )
       dropped.add(start).add(index)
+    // A pair that holds only another pair: `: ((a ?? b))`, as Prettier's `experimentalTernaries`
+    // writes a branch. Not one around an object, which would read as a block: `() => (({}))`.
+    if (form === "current" && (whole || branch))
+      for (
+        let from = start + 1;
+        closes.get(from) === index + start - from && bare[from + 1] !== "{";
+        from++
+      )
+        dropped.add(from).add(index + start - from)
   })
   const result: string[] = []
   bare.forEach((token, index) => {
     if (dropped.has(index)) return
     const before = result.at(-1)!
-    if ((token === "|" || token === "&") && BEFORE_TYPE.has(before)) return
+    if (
+      (token === "|" || token === "&") &&
+      (BEFORE_TYPE.has(before) || (before === "is" && form === "current"))
+    )
+      return
     // A key starts a member: after `{`, `,`, or the member before, whose `;` is dropped or optional.
     const colon = bare[index + (bare[index + 1] === "?" ? 2 : 1)]
     const member =
@@ -514,10 +627,61 @@ function sortNames(statement: string[]): string[] {
   ]
 }
 
-/** The module's top-level imports first, sorted, as Biome, Oxfmt and import-sorting plugins sort them. */
-function sortImports(tokens: string[]): string[] {
+/**
+ * Where the export statement at `at` ends when it only lists names (`export { a }`, `export type
+ * { A }`, either with `from "…"`, and `export * from "…"`), or -1 for one that declares something.
+ */
+function exportList(tokens: string[], at: number): number {
+  let end = at + (tokens[at + 1] === "type" ? 2 : 1)
+  if (tokens[end] === "{") end = tokens.indexOf("}", end)
+  else if (tokens[end] !== "*") return -1
+  else if (tokens[end + 1] === "as") end += 2
+  return tokens[end + 1] === "from" ? end + 2 : end
+}
+
+/**
+ * A run of export statements that only list names, as text: sorted, and the lists of one kind for
+ * one source as one, since Biome sorts such a run and merges those.
+ */
+function sortExports(statements: string[][]): string[] {
+  const lists = new Map<string, { statement: string[]; names: string[] }>()
+  const result: string[] = []
+  for (const statement of statements) {
+    const open = statement.indexOf("{")
+    if (open < 0) {
+      result.push(statement.join(" "))
+      continue
+    }
+    const close = statement.indexOf("}")
+    const key = [...statement.slice(0, open), ...statement.slice(close)].join(
+      " "
+    )
+    const list = lists.get(key) ?? { statement, names: [] }
+    if (list.names.length > 0 && close > open + 1) list.names.push(",")
+    list.names.push(...statement.slice(open + 1, close))
+    lists.set(key, list)
+  }
+  for (const { statement, names } of lists.values()) {
+    const open = statement.indexOf("{")
+    result.push(
+      sortNames([
+        ...statement.slice(0, open + 1),
+        ...names,
+        ...statement.slice(statement.indexOf("}")),
+      ]).join(" ")
+    )
+  }
+  return result.sort()
+}
+
+/**
+ * The module's top-level imports first, sorted, as Biome, Oxfmt and import-sorting plugins sort them,
+ * and each run of export statements that only list names sorted too.
+ */
+function sortImports(tokens: string[], form: Form): string[] {
   const imports: string[] = []
   const rest: string[] = []
+  let exports: string[][] = []
   let depth = 0
   for (let index = 0; index < tokens.length; index++) {
     const token = tokens[index]!
@@ -536,28 +700,40 @@ function sortImports(tokens: string[]): string[] {
       index = end
       continue
     }
+    const end =
+      depth === 0 && token === "export" && form === "current"
+        ? exportList(tokens, index)
+        : -1
+    if (end >= 0) {
+      exports.push(tokens.slice(index, end + 1))
+      index = end
+      continue
+    }
+    rest.push(...sortExports(exports))
+    exports = []
     if (token === "{" || token === "(" || token === "[" || token === "${")
       depth++
     if (token === "}" || token === ")" || token === "]") depth--
     rest.push(token)
   }
-  return [...imports.sort(), ...rest]
+  return [...imports.sort(), ...rest, ...sortExports(exports)]
 }
 
 /** Script tokens from `at`, tidied: to the end, or to the `close` that closes the one before. */
 function script(
   source: string,
   jsx: boolean,
+  form: Form,
   at = 0,
   close?: string
 ): { tokens: string[]; at: number } {
-  const reader = new Script(source, jsx, at)
+  const reader = new Script(source, jsx, at, form)
   reader.code(close)
-  return { tokens: tidy(reader.tokens, reader.elements), at: reader.at }
+  return { tokens: tidy(reader.tokens, reader.elements, form), at: reader.at }
 }
 
-const scriptModule = (source: string, jsx: boolean) =>
-  sortImports(script(source, jsx).tokens)
+const scriptModule = (source: string, jsx: boolean, form: Form) =>
+  sortImports(script(source, jsx, form).tokens, form)
 
 const CSS_NUMBER = /(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/y
 const CSS_UNIT = /[A-Za-z%]+/y
@@ -684,6 +860,11 @@ const DIRECTIVE: Record<Flavour, RegExp> = {
   astro: /^$/,
 }
 
+/**
+ * Svelte's directives that stand for `={name}` when written alone: `bind:name`, `class:name` and
+ * `style:name`, the last with modifiers (`style:name|important`).
+ */
+const SHORTHAND = /^(?:bind|class|style):([^|]+)/
 /** The attribute of a `<script>` that holds its type parameters, which formatters lay out as TypeScript. */
 const TYPE_PARAMETERS: Partial<Record<Flavour, string>> = {
   vue: "generic",
@@ -696,7 +877,7 @@ const TYPE_PARAMETERS: Partial<Record<Flavour, string>> = {
  * read as its kind. Svelte and Astro write expressions in `{…}`, Vue and Angular in `{{…}}` and in
  * their directives' values; an Astro file's frontmatter is a module.
  */
-function markup(source: string, flavour: Flavour): string[] {
+function markup(source: string, flavour: Flavour, form: Form): string[] {
   const tokens: string[] = []
   const braces = flavour === "svelte" || flavour === "astro"
   const jsx = flavour === "astro"
@@ -710,15 +891,16 @@ function markup(source: string, flavour: Flavour): string[] {
   const space = () => exec(/\s*/y)
   /** `{…}` from `from`, the `{` before it, as script, then past its `}`. */
   const expression = (text: string, from: number) => {
-    const read = script(text, jsx, from, "}")
+    const read = script(text, jsx, form, from, "}")
     return { tokens: ["{", ...read.tokens, "}"], at: read.at + 1 }
   }
   const value = (element: string, name: string, body: string): string[] => {
-    if (
-      DIRECTIVE[flavour].test(name) ||
-      (element === "script" && name === TYPE_PARAMETERS[flavour])
-    )
-      return ["{", ...script(body, false).tokens, "}"]
+    const typeParameters =
+      form === "current"
+        ? element === "script" && name === TYPE_PARAMETERS[flavour]
+        : flavour === "vue" && name === "generic"
+    if (DIRECTIVE[flavour].test(name) || typeParameters)
+      return ["{", ...script(body, false, form).tokens, "}"]
     if (name === "style") return ["{", ...style(body, false), "}"]
     if (!braces || !body.includes("{")) return [JSON.stringify(body)]
     const parts: string[] = []
@@ -761,11 +943,17 @@ function markup(source: string, flavour: Flavour): string[] {
       space()
       if (braces && source[at] === "{") {
         const read = expression(source, at + 1)
-        // `name={name}` is `{name}`, as Svelte's formatter writes it.
-        if (read.tokens.length === 3 && read.tokens[1] === attribute)
-          tokens.pop()
-        tokens.push(...read.tokens)
         at = read.at
+        // `name={name}` is `{name}`, and `bind:name={name}` is `bind:name`, as Svelte's formatter
+        // writes them.
+        const named = read.tokens.length === 3 ? read.tokens[1] : undefined
+        const bound =
+          form === "current" && flavour === "svelte"
+            ? SHORTHAND.exec(attribute)?.[1]
+            : undefined
+        if (named !== undefined && named === bound) continue
+        if (named === attribute) tokens.pop()
+        tokens.push(...read.tokens)
         continue
       }
       const quoted = exec(/"([^"]*)"|'([^']*)'|([^\s"'>]+)/y) ?? fail()
@@ -785,14 +973,15 @@ function markup(source: string, flavour: Flavour): string[] {
     const lang = attributes.lang ?? ""
     tokens.push(
       ...(lower === "script"
-        ? scriptModule(body, lang.endsWith("x"))
+        ? scriptModule(body, lang.endsWith("x"), form)
         : style(body, /^(?:scss|less)$/.test(lang)))
     )
     at = end
   }
   if (flavour === "astro") {
     const front = exec(/\s*---\r?\n([\s\S]*?)\r?\n---/y)
-    if (front) tokens.push("---", ...scriptModule(front[1]!, false), "---")
+    if (front)
+      tokens.push("---", ...scriptModule(front[1]!, false, form), "---")
   }
   while (at < source.length) {
     if (source.startsWith("<!--", at)) {
@@ -806,8 +995,8 @@ function markup(source: string, flavour: Flavour): string[] {
       // Svelte's blocks: `{#if …}`, `{:else}`, `{/if}`, `{@html …}`.
       const sigil = exec(/\{\s*([#:/@][\w-]*)/y)
       const read = sigil
-        ? script(source, jsx, at, "}")
-        : script(source, jsx, at + 1, "}")
+        ? script(source, jsx, form, at, "}")
+        : script(source, jsx, form, at + 1, "}")
       tokens.push(sigil ? `{${sigil[1]}` : "{", ...read.tokens, "}")
       at = read.at + 1
     } else if (flavour === "angular" && /^@\w/.test(source.slice(at, at + 2))) {
@@ -815,7 +1004,7 @@ function markup(source: string, flavour: Flavour): string[] {
       tokens.push(`@${exec(/@(\w+(?:\s+if\b)?)/y)![1]!.replace(/\s+/, " ")}`)
       space()
       if (source[at] === "(") {
-        const read = script(source, false, at + 1, ")")
+        const read = script(source, false, form, at + 1, ")")
         tokens.push("(", ...read.tokens, ")")
         at = read.at + 1
         space()
@@ -832,7 +1021,7 @@ function markup(source: string, flavour: Flavour): string[] {
       if (end < 0) fail()
       tokens.push(
         "{{",
-        ...script(source.slice(at + 2, end), false).tokens,
+        ...script(source.slice(at + 2, end), false, form).tokens,
         "}}"
       )
       at = end + 2
@@ -852,18 +1041,27 @@ function markup(source: string, flavour: Flavour): string[] {
 }
 
 /** How each kind of file is read, by its extension. */
-const KINDS = new Map<string, (content: string) => string[]>([
+const KINDS = new Map<string, (content: string, form: Form) => string[]>([
   ...["ts", "mts", "cts"].map(
     (extension) =>
-      [extension, (content: string) => scriptModule(content, false)] as const
+      [
+        extension,
+        (content: string, form: Form) => scriptModule(content, false, form),
+      ] as const
   ),
   ...["tsx", "jsx", "js", "mjs", "cjs"].map(
     (extension) =>
-      [extension, (content: string) => scriptModule(content, true)] as const
+      [
+        extension,
+        (content: string, form: Form) => scriptModule(content, true, form),
+      ] as const
   ),
   ...["json", "jsonc", "json5"].map(
     (extension) =>
-      [extension, (content: string) => script(content, false).tokens] as const
+      [
+        extension,
+        (content: string, form: Form) => script(content, false, form).tokens,
+      ] as const
   ),
   ...["css", "pcss", "postcss"].map(
     (extension) =>
@@ -875,26 +1073,42 @@ const KINDS = new Map<string, (content: string) => string[]>([
   ),
   ...(["vue", "svelte", "astro"] as const).map(
     (extension) =>
-      [extension, (content: string) => markup(content, extension)] as const
+      [
+        extension,
+        (content: string, form: Form) => markup(content, extension, form),
+      ] as const
   ),
-  ["html", (content: string) => markup(content, "angular")],
+  ["html", (content: string, form: Form) => markup(content, "angular", form)],
 ])
 
 /** The file's code with its formatting set aside, or none for a kind or a text it cannot read. */
-export function codeOf(file: string, content: string): string | undefined {
+export function codeOf(
+  file: string,
+  content: string,
+  form: Form = "current"
+): string | undefined {
   const read = KINDS.get(/\.([^./\\]+)$/.exec(file)?.[1]?.toLowerCase() ?? "")
   if (read === undefined) return undefined
   try {
-    return read(content).join("\n")
+    return read(content, form).join("\n")
   } catch {
     return undefined
   }
 }
 
 /** The hash of the file's code (`code` in the lockfile), or none when it has no form. */
-export function codeHash(file: string, content: string): string | undefined {
-  const code = codeOf(file, content)
+export function codeHash(
+  file: string,
+  content: string,
+  form: Form = "current"
+): string | undefined {
+  const code = codeOf(file, content, form)
   return code === undefined ? undefined : hashOf(code)
+}
+
+/** Whether `code`, a lockfile's, is the hash of this text's code as it is read now or was before. */
+export function hasCode(file: string, content: string, code: string): boolean {
+  return FORMS.some((form) => codeHash(file, content, form) === code)
 }
 
 /** Whether two texts of a file are the same code, however each is formatted. */
@@ -916,7 +1130,7 @@ export function againstInstalled(
   installed?: string
 ): "same" | "reformatted" | "changed" {
   if (asInstalled(current, was)) return "same"
-  if (was.code !== undefined && codeHash(file, current) === was.code)
+  if (was.code !== undefined && hasCode(file, current, was.code))
     return "reformatted"
   if (
     installed !== undefined &&

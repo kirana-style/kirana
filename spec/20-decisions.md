@@ -1856,7 +1856,7 @@ Decisions adopted while building M0 and M1.
 ### D-108 — Installed files name each other through the project's aliases
 
 - **Status:** Accepted (2026-10-25). For `kirana-style ui add`. Amended 2026-11-24,
-  2026-12-03, 2026-12-04 and 2026-12-08.
+  2026-12-03, 2026-12-04, 2026-12-08 and 2026-12-24.
 - **Decision:** a registry file names another installed file as `@/registry/<type>/<path>`, its
   type and path exactly as the item lists that file. Installation rewrites the prefix to the
   project's alias for the type (`ui.aliases`, defaulting to shadcn/ui's `@/components/ui`, `@/lib`,
@@ -1869,8 +1869,9 @@ Decisions adopted while building M0 and M1.
   `--overwrite` (where a project that had changed nothing saw 23 files marked `!`). A file whose code is the same with other formatting is kept as the
   project has it and said apart (`~`, not `!`): Kirana compares a canonical form of the code, its
   tokens without whitespace and comments and with what formatters choose freely written one way
-  (quotes, semicolons, trailing commas, optional parentheses, JSX text as React reads it, import
-  order), for scripts, JSON, CSS and the markup of Vue, Svelte, Astro and Angular components; any
+  (quotes, semicolons, trailing commas, optional parentheses, JSX text as React reads it, the order
+  of imports and of export lists, Svelte's shorthand), for scripts, JSON, CSS and the markup of Vue,
+  Svelte, Astro and Angular components; any
   other file byte for byte. The lockfile records the hash of that form beside the other two
   (`code`), so `update`, `diff` and `remove` read a reformatted file as installed. Once they have
   written, `init`, `add`, `update` and `preset` run the project's formatter on the files they
@@ -1911,6 +1912,14 @@ Decisions adopted while building M0 and M1.
   differs. A lockfile written before `code` hashes reads a reformatted file as installed only while
   the registry's file is the one installed; `add` records the hashes again for every item it
   touches. Changing the form changes the hashes lockfiles hold: a later change is a decision.
+  The change of 2026-12-24 sets aside what three formatters were found to rewrite in a registry of
+  22,878 files: a run of export lists sorted, the lists for one source merged (Biome's
+  `check --write`); the brackets around a ternary's whole test and a branch's doubled ones
+  (Prettier's `experimentalTernaries`); a type predicate's leading `|`; Svelte's directive shorthand
+  (`bind:value` for `bind:value={value}`); and a script's type parameters wrapped over lines, in
+  Svelte's `generics` as in Vue's `generic`. It alters the form of 1,292 of those files, each one
+  that ends in export lists, so the form before it stays readable: a hash that a release up to
+  0.4.9 recorded still says reformatted. The reader holds that one earlier form, not every one.
   Running the formatter spawns a process per install and depends on the project's configuration;
   a formatter Kirana does not know (dprint, a script under another name) is not run, and under
   Yarn's Plug'n'Play, with no `node_modules`, the formatter is named rather than run.
