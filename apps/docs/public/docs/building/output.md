@@ -121,7 +121,7 @@ as this build writes them
 ([an editor in a web page](/docs/tooling/editor#an-editor-in-a-web-page)).
 
 Measured on the three applications of
-[the benchmarks](/docs/project/benchmarks), Kirana 0.4.9 with
+[the benchmarks](/docs/project/benchmarks), Kirana 0.4.10 with
 dense names against hashed names: the CSS in gzip, 20 % smaller; the
 CSS and JavaScript a page downloads, 3 % smaller; cold builds,
 level. On this site, the stylesheet is 12.7 % smaller in
