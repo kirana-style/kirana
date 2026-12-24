@@ -12,6 +12,7 @@ import { pointer, spacing } from "@workspace/docs-ui/kit/tokens"
 import { ThemeMenu } from "@workspace/docs-ui/theme-menu.tsx"
 
 import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
+import { DocsManifest } from "@/components/docs-manifest"
 import { QuickStart } from "@/components/site/cta"
 import { HeaderLinks } from "@/components/site/header"
 import { Wordmark } from "@workspace/docs-ui/wordmark.tsx"
@@ -47,31 +48,33 @@ function Docs() {
   const path = useRouterState({ select: (state) => state.location.pathname })
   const current = path.replace(/\/+$/, "") || "/docs"
   return (
-    <DocsLayout
-      current={current}
-      logo={
-        <Link
-          to="/"
-          aria-label="kirana style, home"
-          {...styleProps(styles.brand)}
-        >
-          <KiranaMark variant="blue" title={null} sx={styles.logo} />
-          <Wordmark />
-        </Link>
-      }
-      actions={
-        <>
-          <ThemeMenu />
-          <HeaderLinks />
-          {/* Kirana UI where the site header has "Quick start": the reader is past the start. */}
-          <QuickStart size="sm" href={UI_SITE} hue="around" hideOnPhone>
-            Kirana UI
-          </QuickStart>
-        </>
-      }
-      banner={<StatusBanner />}
-    >
-      <Outlet />
-    </DocsLayout>
+    <DocsManifest>
+      <DocsLayout
+        current={current}
+        logo={
+          <Link
+            to="/"
+            aria-label="kirana style, home"
+            {...styleProps(styles.brand)}
+          >
+            <KiranaMark variant="blue" title={null} sx={styles.logo} />
+            <Wordmark />
+          </Link>
+        }
+        actions={
+          <>
+            <ThemeMenu />
+            <HeaderLinks />
+            {/* Kirana UI where the site header has "Quick start": the reader is past the start. */}
+            <QuickStart size="sm" href={UI_SITE} hue="around" hideOnPhone>
+              Kirana UI
+            </QuickStart>
+          </>
+        }
+        banner={<StatusBanner />}
+      >
+        <Outlet />
+      </DocsLayout>
+    </DocsManifest>
   )
 }

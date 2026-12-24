@@ -375,6 +375,20 @@ export default defineConfig({
       "import/newline-after-import": "error",
       "import/no-commonjs": "error",
       "import/no-duplicates": "error",
+      // The package's root is one module holding every icon outside webpack, so a name imported
+      // from it puts them all in whichever file first needs one. `ui add` writes the same form.
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@hugeicons/core-free-icons",
+              message:
+                'Import each icon from its own module: import Search01Icon from "@hugeicons/core-free-icons/Search01Icon".',
+            },
+          ],
+        },
+      ],
       "unicorn/prefer-node-protocol": "error",
       "typescript/ban-ts-comment": [
         "error",
