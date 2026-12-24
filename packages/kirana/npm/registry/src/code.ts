@@ -684,6 +684,12 @@ const DIRECTIVE: Record<Flavour, RegExp> = {
   astro: /^$/,
 }
 
+/** The attribute of a `<script>` that holds its type parameters, which formatters lay out as TypeScript. */
+const TYPE_PARAMETERS: Partial<Record<Flavour, string>> = {
+  vue: "generic",
+  svelte: "generics",
+}
+
 /**
  * A component's markup into tokens: tags and attributes, each value a string or an expression read
  * as script, text with its whitespace collapsed, comments dropped, and each script and style block
@@ -707,10 +713,10 @@ function markup(source: string, flavour: Flavour): string[] {
     const read = script(text, jsx, from, "}")
     return { tokens: ["{", ...read.tokens, "}"], at: read.at + 1 }
   }
-  const value = (name: string, body: string): string[] => {
+  const value = (element: string, name: string, body: string): string[] => {
     if (
       DIRECTIVE[flavour].test(name) ||
-      (flavour === "vue" && name === "generic")
+      (element === "script" && name === TYPE_PARAMETERS[flavour])
     )
       return ["{", ...script(body, false).tokens, "}"]
     if (name === "style") return ["{", ...style(body, false), "}"]
@@ -768,7 +774,7 @@ function markup(source: string, flavour: Flavour): string[] {
         "\n"
       )
       attributes[attribute] = body
-      tokens.push(...value(attribute, body))
+      tokens.push(...value(lower, attribute, body))
     }
     at++
     tokens.push(">")
