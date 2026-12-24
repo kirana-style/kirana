@@ -319,7 +319,7 @@ or a script. The exit code is 1 when anything is an error:
 
 ```console
 $ kirana-style check src/card.tsx --format json
-[{"code":"KRN1201","name":"unknown-property","severity":"error","file":"src/card.tsx","span":{"start":89,"end":102},"message":"colr is not a CSS property","help":["did you mean `color`?"],"line":5,"column":3,"endLine":5,"endColumn":16}]
+[{"code":"KRN1201","name":"unknown-property","severity":"error","file":"src/card.tsx","span":{"start":89,"end":102},"message":"colr is not a CSS property","help":["did you mean `color`?"],"href":"https://kirana.style/docs/tooling/diagnostics#unknown-property","line":5,"column":3,"endLine":5,"endColumn":16}]
 ```
 
 Each entry has these fields:
@@ -334,6 +334,8 @@ Each entry has these fields:
 | `span`                 | The same place as byte offsets in the file                                       |
 | `message`              | What is wrong                                                                    |
 | `help`                 | What to do: for a misspelt property, condition or keyword, the nearest valid one |
+| `tag`                  | `unnecessary` on an entry that never applies, `deprecated` on an obsolete name   |
+| `href`                 | The diagnostic's row on the [reference page](/docs/tooling/diagnostics)          |
 
 A diagnostic that belongs to no place in a file has no position fields. A
 configuration that does not validate, or a `kirana.config.*` that fails to load,

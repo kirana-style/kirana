@@ -9,7 +9,8 @@
       "end": 165
     },
     "message": "token dynamic.value is not known at build time",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-token"
   },
   {
     "code": "KRN1503",
@@ -21,7 +22,8 @@
       "end": 227
     },
     "message": "token values must be known at build time",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-token"
   },
   {
     "code": "KRN1503",
@@ -33,7 +35,8 @@
       "end": 294
     },
     "message": "token values must be known at build time",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-token"
   },
   {
     "code": "KRN1503",
@@ -45,7 +48,8 @@
       "end": 335
     },
     "message": "token values must be known at build time",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-token"
   },
   {
     "code": "KRN1503",
@@ -57,7 +61,8 @@
       "end": 438
     },
     "message": "token values must be known at build time",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-token"
   },
   {
     "code": "KRN1101",
@@ -69,6 +74,7 @@
       "end": 491
     },
     "message": "defineTokens(namespace, values) takes a string and an object",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   }
 ]

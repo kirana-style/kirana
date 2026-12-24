@@ -104,8 +104,8 @@ an error diagnostic, 2 a bad configuration or argument.
    `⚠` warning, `☞` info) and `KRN1234 name: message`, with the location and a `help:` line
    (infos in unedited components from a registry are one count unless `--all-infos`);
    `--format json` gives you
-   `{ code, name, severity, file, line, column, endLine, endColumn, span, message, help }` to act
-   on, and `--max-warnings 0` fails on any warning. For a misspelt name, `help` is the fix: the
+   `{ code, name, severity, file, line, column, endLine, endColumn, span, message, help, href }`
+   to act on (`href` is the code's row in the reference), and `--max-warnings 0` fails on any warning. For a misspelt name, `help` is the fix: the
    nearest valid property, condition, token, recipe variant or keyword (``did you mean `color`?``);
    apply it and check again. Fix every error; `references/diagnostics.md` explains each code. In
    CI, `--format github` annotates each line of the pull request. Do not silence a

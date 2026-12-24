@@ -9,7 +9,8 @@
       "end": 1214
     },
     "message": "zIndex is set at runtime through --kaS",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -21,6 +22,7 @@
       "end": 1265
     },
     "message": "flexShrink is set at runtime through --k64",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   }
 ]

@@ -9,7 +9,8 @@
       "end": 1546
     },
     "message": "width is set at runtime through --kaJ",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1211",
@@ -23,7 +24,8 @@
     "message": "height: `b` is not a keyword the CSS data has for it",
     "help": [
       "its keywords: `auto`, `fit-content`, `max-content`, `min-content`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   },
   {
     "code": "KRN1601",
@@ -35,7 +37,8 @@
       "end": 1644
     },
     "message": "content is set at runtime through --k5o",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -47,7 +50,8 @@
       "end": 1944
     },
     "message": "fontStyle is set at runtime through --k6k",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -59,7 +63,8 @@
       "end": 1975
     },
     "message": "tabSize is set at runtime through --k9t",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1211",
@@ -73,7 +78,8 @@
     "message": "color: `fallback` is not a keyword the CSS data has for it",
     "help": [
       "it takes a colour"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   },
   {
     "code": "KRN1211",
@@ -87,7 +93,8 @@
     "message": "background-color: `no` is not a keyword the CSS data has for it",
     "help": [
       "it takes a colour"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   },
   {
     "code": "KRN1601",
@@ -99,7 +106,8 @@
       "end": 2190
     },
     "message": "borderTopColor is set at runtime through --kl",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -111,7 +119,8 @@
       "end": 2234
     },
     "message": "borderLeftColor is set at runtime through --ko",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -123,7 +132,8 @@
       "end": 2279
     },
     "message": "borderRightColor is set at runtime through --km",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -135,7 +145,8 @@
       "end": 2383
     },
     "message": "opacity is set at runtime through --k88",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -147,7 +158,8 @@
       "end": 2420
     },
     "message": "letterSpacing is set at runtime through --k7e",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -159,7 +171,8 @@
       "end": 2459
     },
     "message": "wordSpacing is set at runtime through --kaN",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -171,7 +184,8 @@
       "end": 2504
     },
     "message": "textIndent is set at runtime through --k9S",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -183,6 +197,7 @@
       "end": 2611
     },
     "message": "inset is set at runtime through --ku",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   }
 ]

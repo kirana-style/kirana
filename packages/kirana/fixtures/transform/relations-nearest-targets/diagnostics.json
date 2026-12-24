@@ -11,7 +11,8 @@
     "message": "a `nearest()` read cannot be written under a select target: the svg would read the nearest anchor above itself, which may be this element or one inside it",
     "help": [
       "read the relation with `within()` here, or style the target on its own element"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsupported-contextual-target"
   },
   {
     "code": "KRN1301",
@@ -25,7 +26,8 @@
     "message": "a `nearest()` read cannot be written under ::before: a pseudo-element reads the element that carries it, so an anchor would read its own state",
     "help": [
       "read the relation with `within()` here, or give the pseudo-element's value a custom property this element sets"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1301",
@@ -39,7 +41,8 @@
     "message": "\"hover\": expected a pseudo-class, an attribute selector or an at-rule",
     "help": [
       "did you mean `:hover`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1101",
@@ -51,7 +54,8 @@
       "end": 871
     },
     "message": "nearest() takes a state, then `{ outside: relation }` or `{ outside: [relations] }`",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -63,7 +67,8 @@
       "end": 935
     },
     "message": "a relation's own anchor is never outside it",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -75,7 +80,8 @@
       "end": 1010
     },
     "message": "nearest() takes a state, then `{ outside: relation }` or `{ outside: [relations] }`",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1302",
@@ -89,7 +95,8 @@
     "message": "gap: `relation Within .kr0nqa` and `relation Nearest .kr0nqa:focus` have equal precedence and can match together",
     "help": [
       "nest one condition inside the other to state which wins"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#ambiguous-precedence"
   },
   {
     "code": "KRN1405",
@@ -103,6 +110,7 @@
     "message": "reads `:focus` through a relation whose anchor this element carries: the read matches inside another element with the anchor, never on this element's own state",
     "help": [
       "for this element's own state, use `:focus` as the condition key; to read an outer instance's, keep the read"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#relation-read-on-anchor"
   }
 ]

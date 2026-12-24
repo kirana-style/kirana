@@ -86,6 +86,7 @@ const diagnostic = (severity: Diagnostic["severity"]): Diagnostic => ({
   span: { start: 0, end: 0 },
   message: severity,
   help: [],
+  href: `https://kirana.style/docs/tooling/diagnostics#${NAMES[severity][1]}`,
 })
 
 describe("host helpers", () => {

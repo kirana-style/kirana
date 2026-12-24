@@ -633,7 +633,12 @@ properties typed one keystroke at a time would grow), start over past their boun
 explanation, and optional fixes, and MUST render identically in the CLI (human and JSON), the language
 server (LSP `Diagnostic`), lint rules, and CI annotations. A diagnostic's code and name never change
 meaning once released. The human rendering is Oxc's graphical report, the one Oxlint prints (D-116),
-and the bundler adapters print the same text through the engine (`renderDiagnostics`):
+and the bundler adapters print the same text through the engine (`renderDiagnostics`). As data, a
+diagnostic also carries the address of its row on the reference page (`href`) and, where its span is
+exactly the entry it is about, what an editor draws over it (`tag`: `unnecessary` for an entry that
+never applies, `deprecated` for a name CSS has replaced). The language server sends them as the
+code's description and the diagnostic's tags; the engine's JSON holds the same two fields, so a host
+that is no editor can link and draw as one does. The human rendering:
 
 ```text
   × KRN1403 relation-placement: reads field.within(…) but the anchor is on this element's sibling

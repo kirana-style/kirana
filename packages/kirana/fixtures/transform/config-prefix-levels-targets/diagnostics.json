@@ -9,7 +9,8 @@
       "end": 217
     },
     "message": "width is set at runtime through --dsaJ",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1204",
@@ -23,7 +24,8 @@
     "message": "padding cannot be split, so it stays one shorthand atom; if a later style removes one of its longhands, the remaining longhands receive this whole value, which is only valid for a single component",
     "help": [
       "write the longhands instead when a later style removes some of them"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsplittable-shorthand"
   },
   {
     "code": "KRN1902",
@@ -35,6 +37,7 @@
       "end": 0
     },
     "message": "the stylesheet is lowered for targets below the default floor",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#target-lowering"
   }
 ]

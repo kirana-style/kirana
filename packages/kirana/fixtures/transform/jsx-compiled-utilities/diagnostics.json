@@ -9,6 +9,7 @@
       "end": 401
     },
     "message": "`unknown-utility` is not a utility",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-utility"
   }
 ]

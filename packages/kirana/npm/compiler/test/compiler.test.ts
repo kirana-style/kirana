@@ -1141,6 +1141,7 @@ describe("diagnostic formatting", () => {
     severity: "error" as const,
     span: { start: 4, end: 9 },
     message: "m",
+    href: "https://kirana.style/docs/tooling/diagnostics#relation-placement",
   }
 
   it("draws the engine's graphical report, as the command line prints it (D-116)", () => {

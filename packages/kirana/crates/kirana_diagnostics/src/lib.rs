@@ -103,8 +103,13 @@ catalogue! {
     UnknownClassName = "KRN1905", "unknown-class-name", Error;
 }
 
+/// The page whose table has a row for every diagnostic, each with the diagnostic's name as its id
+/// (`apps/docs/scripts/check-consistency.ts` holds the page to this address and that id).
+pub const PAGE: &str = "https://kirana.style/docs/tooling/diagnostics";
+
 /// What an editor draws over the code a diagnostic is about, beside its underline.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Tag {
     /// The code never applies: faded.
     Unnecessary,
@@ -116,6 +121,11 @@ impl Code {
     /// Looks a code up by its kebab-case name.
     pub fn from_name(name: &str) -> Option<Code> {
         Code::ALL.iter().copied().find(|code| code.name() == name)
+    }
+
+    /// Where the diagnostic is explained: its row on [`PAGE`].
+    pub fn href(self) -> String {
+        format!("{PAGE}#{}", self.name())
     }
 
     /// How an editor draws the entry the diagnostic is about. `unused-sx` and `relation-unused` have
@@ -156,7 +166,6 @@ pub struct Diagnostic {
     /// Concrete fixes (KRN-DYN-006).
     pub help: Vec<String>,
     /// Its code's [`Code::tag`], when the span is exactly what the tag is about ([`Diagnostic::tagged`]).
-    /// For the language server only: it is not serialized.
     pub tag: Option<Tag>,
 }
 
@@ -171,6 +180,11 @@ impl Serialize for Diagnostic {
             span: Span,
             message: &'a str,
             help: &'a [String],
+            /// Only on a diagnostic that has one: most have none to draw.
+            #[serde(skip_serializing_if = "Option::is_none")]
+            tag: Option<Tag>,
+            /// What a language server sends as the code's description, for every other host.
+            href: String,
         }
         Wire {
             code: self.code.code(),
@@ -180,13 +194,16 @@ impl Serialize for Diagnostic {
             span: self.span,
             message: &self.message,
             help: &self.help,
+            tag: self.tag,
+            href: self.code.href(),
         }
         .serialize(serializer)
     }
 }
 
 /// The shape [`Serialize`] writes, read back: a host hands the engine's diagnostics back to be
-/// rendered (`renderDiagnostics`). The name says which diagnostic it is; the code follows from it.
+/// rendered (`renderDiagnostics`). The name says which diagnostic it is; the code and the page's
+/// address follow from it.
 impl<'de> Deserialize<'de> for Diagnostic {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         #[derive(Deserialize)]
@@ -197,6 +214,8 @@ impl<'de> Deserialize<'de> for Diagnostic {
             span: Span,
             message: String,
             help: Vec<String>,
+            #[serde(default)]
+            tag: Option<Tag>,
         }
         let wire = Wire::deserialize(deserializer)?;
         let code = Code::from_name(&wire.name)
@@ -208,7 +227,7 @@ impl<'de> Deserialize<'de> for Diagnostic {
             span: wire.span,
             message: wire.message,
             help: wire.help,
-            tag: None,
+            tag: wire.tag,
         })
     }
 }

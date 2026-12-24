@@ -73,9 +73,10 @@ on:
 - **a `/docs/<page>#<heading>` link** to a page or a heading that does not exist, in a page, a
   component or a document (a README, a skill, the spec, a design note, written there with the
   domain); in markdown, a `/docs/<page>` link with no heading to a page that does not exist;
-- **an editor's link to a diagnostic** that reaches nothing: the language server links each code to
-  `DIAGNOSTICS_PAGE` in `kirana_lsp` with the diagnostic's name as the fragment, so that page must
-  draw the table, each row must carry its name as its id, and no heading may take it;
+- **a diagnostic's link** that reaches nothing: every diagnostic carries `PAGE` of
+  `kirana_diagnostics` with its name as the fragment (`href`), which an editor shows as the code's
+  link, so that page must draw the table, each row must carry its name as its id, and no heading may
+  take it;
 - **a document's relative link** (`[decisions](./20-decisions.md#d-054)`) to a file or a heading
   that does not exist;
 - **a Markdown path in backticks with its folder** (`` `design-notes/dense-names.md` ``) in a

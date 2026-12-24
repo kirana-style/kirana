@@ -11,7 +11,8 @@
     "message": "string `sx` values need a utility grammar",
     "help": [
       "add a preset that declares one (`import scales from \"@kirana-style/preset-scales/preset\"`, then `presets: [scales()]`), or write css({ … })"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-surface-disabled"
   },
   {
     "code": "KRN1702",
@@ -25,7 +26,8 @@
     "message": "string `sx` values need a utility grammar",
     "help": [
       "add a preset that declares one (`import scales from \"@kirana-style/preset-scales/preset\"`, then `presets: [scales()]`), or write css({ … })"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-surface-disabled"
   },
   {
     "code": "KRN1703",
@@ -39,7 +41,8 @@
     "message": "a component from \"headless\" receives `sx`, which it does not read",
     "help": [
       "spread the compiled props instead: {...props(styles.root, sx)}"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#sx-on-external-component"
   },
   {
     "code": "KRN1703",
@@ -53,6 +56,7 @@
     "message": "a component from \"headless\" receives `sx`, which it does not read",
     "help": [
       "spread the compiled props instead: {...props(styles.root, sx)}"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#sx-on-external-component"
   }
 ]

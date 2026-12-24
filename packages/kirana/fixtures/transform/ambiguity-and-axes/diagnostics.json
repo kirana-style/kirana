@@ -11,7 +11,8 @@
     "message": "color: `[data-state=\"open\"]` and `[aria-expanded=\"true\"]` have equal precedence and can match together",
     "help": [
       "nest one condition inside the other to state which wins"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#ambiguous-precedence"
   },
   {
     "code": "KRN1302",
@@ -25,7 +26,8 @@
     "message": "color: `[aria-expanded=\"true\"]` and `[data-state=\"closed\"]` have equal precedence and can match together",
     "help": [
       "nest one condition inside the other to state which wins"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#ambiguous-precedence"
   },
   {
     "code": "KRN1205",
@@ -39,7 +41,8 @@
     "message": "padding-inline-start and padding-left are both set with the same number of longhands; the physical property wins",
     "help": [
       "use one axis family on an element"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#mixed-logical-physical"
   },
   {
     "code": "KRN1205",
@@ -53,7 +56,8 @@
     "message": "margin-inline-end and margin-right are both set; margin-right is written later but margin-inline-end wins because it sets fewer longhands",
     "help": [
       "use one axis family on an element"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#mixed-logical-physical"
   },
   {
     "code": "KRN1205",
@@ -67,6 +71,7 @@
     "message": "padding-block-start and padding-top are both set; padding-block-start is written later but padding-top wins because it sets fewer longhands",
     "help": [
       "use one axis family on an element"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#mixed-logical-physical"
   }
 ]

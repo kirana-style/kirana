@@ -145,7 +145,8 @@ subcommand, `ui`'s included, without loading the project's configuration. `ui --
 without `@kirana-style/registry` says what `ui` is and how to get it. No help, error or diagnostic
 text names a requirement or decision id of this specification. A test holds the list in `--help`
 equal to the commands the CLI dispatches, so a new command cannot be left out of it. `check
---format json` writes each diagnostic as `{ code, name, severity, file, span, message, help }`, and
+--format json` writes each diagnostic as `{ code, name, severity, file, span, message, help, href }`,
+with `tag` on one that has it (KRN-CMP-011), and
 `line`, `column`, `endLine` and `endColumn` (1-based, in characters, as the terminal report counts
 them) for one with a span in a file; its output is that array alone, a configuration that fails
 being a KRN1901 entry of it and `--stats` going to standard error. A path given to `check`, `build`,

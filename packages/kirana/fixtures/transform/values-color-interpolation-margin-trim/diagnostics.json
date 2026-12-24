@@ -9,7 +9,8 @@
       "end": 448
     },
     "message": "margin-trim: `all` is not a value it takes (none | block | [ block-start || block-end ])",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1211",
@@ -23,6 +24,7 @@
     "message": "margin-trim: `in-flow` is not a keyword the CSS data has for it",
     "help": [
       "its keywords: `block`, `block-end`, `block-start`, `none`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   }
 ]

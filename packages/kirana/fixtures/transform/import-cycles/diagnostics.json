@@ -11,7 +11,8 @@
     "message": "`tone` reads a value through an import cycle, value-a.ts → value-b.ts → value-a.ts, so it compiles as a runtime value",
     "help": [
       "move what both modules need into a module of its own, which neither of them imports back"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#import-cycle"
   },
   {
     "code": "KRN1601",
@@ -23,7 +24,8 @@
       "end": 200
     },
     "message": "color is set at runtime through --k50",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -35,7 +37,8 @@
       "end": 223
     },
     "message": "borderColor is set at runtime through --kk",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -47,6 +50,7 @@
       "end": 253
     },
     "message": "outlineColor is set at runtime through --k8c",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   }
 ]

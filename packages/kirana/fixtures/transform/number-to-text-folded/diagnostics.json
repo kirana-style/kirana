@@ -9,6 +9,7 @@
       "end": 1322
     },
     "message": "z-index: `1e+21` is not a value it takes (auto | <integer>)",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   }
 ]

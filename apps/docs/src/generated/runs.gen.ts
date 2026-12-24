@@ -8,7 +8,7 @@ export const RUNS = {
   "check": {
     "command": "kirana-style check src/card.tsx --format json",
     "code": 1,
-    "output": "[{\"code\":\"KRN1201\",\"name\":\"unknown-property\",\"severity\":\"error\",\"file\":\"src/card.tsx\",\"span\":{\"start\":89,\"end\":102},\"message\":\"colr is not a CSS property\",\"help\":[\"did you mean `color`?\"],\"line\":5,\"column\":3,\"endLine\":5,\"endColumn\":16}]"
+    "output": "[{\"code\":\"KRN1201\",\"name\":\"unknown-property\",\"severity\":\"error\",\"file\":\"src/card.tsx\",\"span\":{\"start\":89,\"end\":102},\"message\":\"colr is not a CSS property\",\"help\":[\"did you mean `color`?\"],\"href\":\"https://kirana.style/docs/tooling/diagnostics#unknown-property\",\"line\":5,\"column\":3,\"endLine\":5,\"endColumn\":16}]"
   },
   "github": {
     "command": "kirana-style check src/card.tsx --format github",

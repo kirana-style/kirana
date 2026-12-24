@@ -11,7 +11,8 @@
     "message": "the values of firstThatWorks() set different longhands of padding",
     "help": [
       "give every value the same shape, or write the longhands separately"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-fallback"
   },
   {
     "code": "KRN1207",
@@ -25,7 +26,8 @@
     "message": "--gap accepts any value, so the browser keeps the preferred one and never falls back",
     "help": [
       "put the fallback where the variable is read: var(--name, fallback)"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#fallback-on-variable"
   },
   {
     "code": "KRN1206",
@@ -37,7 +39,8 @@
       "end": 1217
     },
     "message": "firstThatWorks() needs at least one value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-fallback"
   },
   {
     "code": "KRN1206",
@@ -49,7 +52,8 @@
       "end": 1303
     },
     "message": "firstThatWorks() cannot be nested",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-fallback"
   },
   {
     "code": "KRN1206",
@@ -61,7 +65,8 @@
       "end": 1383
     },
     "message": "this value of firstThatWorks() is not a CSS value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-fallback"
   },
   {
     "code": "KRN1206",
@@ -75,7 +80,8 @@
     "message": "the values of firstThatWorks() set different longhands of padding",
     "help": [
       "give every value the same shape, or write the longhands separately"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-fallback"
   },
   {
     "code": "KRN1203",
@@ -89,7 +95,8 @@
     "message": "width does not accept a bare number (10)",
     "help": [
       "write the unit, for example \"10px\""
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unitless-length"
   },
   {
     "code": "KRN1206",
@@ -103,6 +110,7 @@
     "message": "every value of firstThatWorks() must be known at build time",
     "help": [
       "for a value known only at runtime, read a variable with a fallback: var(--name, fallback)"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-fallback"
   }
 ]

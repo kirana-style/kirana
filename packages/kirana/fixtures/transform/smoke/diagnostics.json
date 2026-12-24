@@ -9,6 +9,7 @@
       "end": 588
     },
     "message": "inlineSize is set at runtime through --k76",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   }
 ]

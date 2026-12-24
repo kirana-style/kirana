@@ -11,7 +11,8 @@
     "message": "`mode-dark:p-1`: `mode-dark` is a relation's condition, which a utility string cannot hold",
     "help": [
       "write the style with css() and the condition as a key: [mode.dark]"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-unsupported"
   },
   {
     "code": "KRN1707",
@@ -25,7 +26,8 @@
     "message": "`md:scroll-fade`: `scroll-fade` is a handle, applied whole: a variant cannot make it conditional, nor `-` or `!` change it",
     "help": [
       "apply the handle where the condition holds, or write its declarations under the condition in css()"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-unsupported"
   },
   {
     "code": "KRN1707",
@@ -39,6 +41,7 @@
     "message": "`not-a-handle`: `notAHandle` is not a style handle",
     "help": [
       "point `utilities.handles` at an export css() made"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-unsupported"
   }
 ]

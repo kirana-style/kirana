@@ -11,7 +11,8 @@
     "message": "`:hover` under select.descendant(\"svg\") is the state of this element, not of the svg",
     "help": [
       "for the svg's own state, put it in the target: `[select.descendant(\"svg:hover\")]`; for this element's, write the key with `&` before it: `\"&:hover\"`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#select-state-on-parent"
   },
   {
     "code": "KRN1303",
@@ -25,7 +26,8 @@
     "message": "a contextual target is one compound selector: an element name, classes, attribute selectors and pseudo-classes, with no combinator or pseudo-element",
     "help": [
       "for example select.descendant('svg'), select.descendant('.ts-chart__grid') or select.child('[data-slot=\"icon\"]:hover'); a pseudo-element is a key inside the target's style"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsupported-contextual-target"
   },
   {
     "code": "KRN1303",
@@ -39,7 +41,8 @@
     "message": "a contextual target is one compound selector: an element name, classes, attribute selectors and pseudo-classes, with no combinator or pseudo-element",
     "help": [
       "for example select.descendant('svg'), select.descendant('.ts-chart__grid') or select.child('[data-slot=\"icon\"]:hover'); a pseudo-element is a key inside the target's style"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsupported-contextual-target"
   },
   {
     "code": "KRN1303",
@@ -53,7 +56,8 @@
     "message": "a contextual target is one compound selector: an element name, classes, attribute selectors and pseudo-classes, with no combinator or pseudo-element",
     "help": [
       "for example select.descendant('svg'), select.descendant('.ts-chart__grid') or select.child('[data-slot=\"icon\"]:hover'); a pseudo-element is a key inside the target's style"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsupported-contextual-target"
   },
   {
     "code": "KRN1303",
@@ -67,7 +71,8 @@
     "message": "a contextual target is one compound selector: an element name, classes, attribute selectors and pseudo-classes, with no combinator or pseudo-element",
     "help": [
       "for example select.descendant('svg'), select.descendant('.ts-chart__grid') or select.child('[data-slot=\"icon\"]:hover'); a pseudo-element is a key inside the target's style"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsupported-contextual-target"
   },
   {
     "code": "KRN1303",
@@ -81,7 +86,8 @@
     "message": "a contextual target is one compound selector: an element name, classes, attribute selectors and pseudo-classes, with no combinator or pseudo-element",
     "help": [
       "for example select.descendant('svg'), select.descendant('.ts-chart__grid') or select.child('[data-slot=\"icon\"]:hover'); a pseudo-element is a key inside the target's style"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsupported-contextual-target"
   },
   {
     "code": "KRN1102",
@@ -93,7 +99,8 @@
       "end": 1031
     },
     "message": "pseudo-elements cannot nest",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsupported-syntax"
   },
   {
     "code": "KRN1303",
@@ -105,6 +112,7 @@
       "end": 1123
     },
     "message": "select.* keys are top-level style keys whose value is a style object",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsupported-contextual-target"
   }
 ]

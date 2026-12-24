@@ -11,6 +11,7 @@
     "message": "reads a relation `parent` of its anchor, but its parent in this tree does not carry the anchor",
     "help": [
       "put the anchor on the parent element, or read it with `within`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#relation-placement"
   }
 ]

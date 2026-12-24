@@ -11,7 +11,8 @@
     "message": "`space[7]` is undefined: the array has 6 items, so `padding` is skipped",
     "help": [
       "to leave it out on purpose, write `space[7] ?? undefined`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#missing-key"
   },
   {
     "code": "KRN1106",
@@ -26,7 +27,8 @@
     "help": [
       "did you mean `name`?",
       "to leave it out on purpose, write `card.nmae ?? undefined`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#missing-key"
   },
   {
     "code": "KRN1211",
@@ -40,7 +42,8 @@
     "message": "anchor-scope: `card` is not a keyword the CSS data has for it",
     "help": [
       "its keywords: `all`, `none`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   },
   {
     "code": "KRN1106",
@@ -55,7 +58,8 @@
     "help": [
       "did you mean `dark`?",
       "to leave it out on purpose, write `mode.drak ?? undefined`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#missing-key"
   },
   {
     "code": "KRN1106",
@@ -69,7 +73,8 @@
     "message": "`palette.opacity` is undefined: the object has no key \"opacity\", so the `from` keyframe skips `opacity`",
     "help": [
       "to leave it out on purpose, write `palette.opacity ?? undefined`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#missing-key"
   },
   {
     "code": "KRN1106",
@@ -84,7 +89,8 @@
     "help": [
       "did you mean `small`?",
       "to leave it out on purpose, write `palette.smal ?? undefined`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#missing-key"
   },
   {
     "code": "KRN1106",
@@ -98,6 +104,7 @@
     "message": "`palette.large` is undefined: the object has no key \"large\", so the compound variant leaves `size` out and applies whatever `size` is",
     "help": [
       "to leave it out on purpose, write `palette.large ?? undefined`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#missing-key"
   }
 ]

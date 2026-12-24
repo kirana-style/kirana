@@ -11,6 +11,7 @@
     "message": "padding-inline-start and padding-left are both set with the same number of longhands; the physical property wins",
     "help": [
       "use one axis family on an element"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#mixed-logical-physical"
   }
 ]

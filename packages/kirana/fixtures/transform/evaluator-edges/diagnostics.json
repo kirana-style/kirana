@@ -9,7 +9,8 @@
       "end": 1208
     },
     "message": "width is set at runtime through --kaJ",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -21,7 +22,8 @@
       "end": 1492
     },
     "message": "paddingTop is set at runtime through --k4",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -33,7 +35,8 @@
       "end": 1523
     },
     "message": "paddingBottom is set at runtime through --k1",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1102",
@@ -45,7 +48,8 @@
       "end": 1671
     },
     "message": "select must be called where it is used",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsupported-syntax"
   },
   {
     "code": "KRN1211",
@@ -59,7 +63,8 @@
     "message": "left: `undefined` is not a keyword the CSS data has for it",
     "help": [
       "its keywords: `auto`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   },
   {
     "code": "KRN1601",
@@ -71,7 +76,8 @@
       "end": 1762
     },
     "message": "right is set at runtime through --ky",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -83,7 +89,8 @@
       "end": 1797
     },
     "message": "content is set at runtime through --k5o",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -95,7 +102,8 @@
       "end": 1833
     },
     "message": "quotes is set at runtime through --k8G",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -107,7 +115,8 @@
       "end": 1870
     },
     "message": "columnRule is set at runtime through --k57",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -119,7 +128,8 @@
       "end": 1942
     },
     "message": "rowGap is set at runtime through --kK",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -131,7 +141,8 @@
       "end": 1970
     },
     "message": "textIndent is set at runtime through --k9S",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -143,7 +154,8 @@
       "end": 2053
     },
     "message": "borderSpacing is set at runtime through --k4z",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -155,7 +167,8 @@
       "end": 2076
     },
     "message": "columnWidth is set at runtime through --k5c",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -167,7 +180,8 @@
       "end": 2113
     },
     "message": "maxHeight is set at runtime through --k7Q",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -179,7 +193,8 @@
       "end": 2149
     },
     "message": "outlineOffset is set at runtime through --k8d",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -191,7 +206,8 @@
       "end": 2182
     },
     "message": "zIndex is set at runtime through --kaS",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -203,7 +219,8 @@
       "end": 2257
     },
     "message": "flexGrow is set at runtime through --k62",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1101",
@@ -215,7 +232,8 @@
       "end": 2306
     },
     "message": "condition constructors take a query string",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -227,7 +245,8 @@
       "end": 2318
     },
     "message": "condition constructors take a query string",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -239,7 +258,8 @@
       "end": 2331
     },
     "message": "container() takes a query string and an optional name",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -251,7 +271,8 @@
       "end": 2437
     },
     "message": "token names must be static strings",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1202",
@@ -263,7 +284,8 @@
       "end": 2423
     },
     "message": "token keys.flag is not a CSS value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1101",
@@ -275,7 +297,8 @@
       "end": 2964
     },
     "message": "this value cannot be evaluated at build time (object with methods or accessors)",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1301",
@@ -289,7 +312,8 @@
     "message": "conditions nest inside property values",
     "help": [
       "write `property: { [condition]: value }`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1301",
@@ -303,7 +327,8 @@
     "message": "\"hover\": expected a pseudo-class, an attribute selector or an at-rule",
     "help": [
       "did you mean `:hover`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1201",
@@ -317,7 +342,8 @@
     "message": "colour is not a CSS property",
     "help": [
       "did you mean `color`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-property"
   },
   {
     "code": "KRN1603",
@@ -331,7 +357,8 @@
     "message": "a property or condition key must be known at build time",
     "help": [
       "use a fixed key, or move the choice into a conditional value"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-key"
   },
   {
     "code": "KRN1201",
@@ -343,7 +370,8 @@
       "end": 3146
     },
     "message": "1 is not a CSS property",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-property"
   },
   {
     "code": "KRN1101",
@@ -355,7 +383,8 @@
       "end": 3177
     },
     "message": "this value cannot be evaluated at build time (unsupported key)",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1202",
@@ -367,7 +396,8 @@
       "end": 3278
     },
     "message": "a style handle is not a property value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1601",
@@ -379,7 +409,8 @@
       "end": 3266
     },
     "message": "width is set at runtime through --kaJ",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1204",
@@ -393,7 +424,8 @@
     "message": "inset cannot be split, so it stays one shorthand atom; if a later style removes one of its longhands, the remaining longhands receive this whole value, which is only valid for a single component",
     "help": [
       "write the longhands instead when a later style removes some of them"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsplittable-shorthand"
   },
   {
     "code": "KRN1204",
@@ -407,6 +439,7 @@
     "message": "margin cannot be split, so it stays one shorthand atom; if a later style removes one of its longhands, the remaining longhands receive this whole value, which is only valid for a single component",
     "help": [
       "write the longhands instead when a later style removes some of them"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsplittable-shorthand"
   }
 ]

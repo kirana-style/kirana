@@ -25,6 +25,11 @@ In an editor, a diagnostic's code links to its row in the table below. An entry
 that can never apply is also faded, and an obsolete property struck through,
 unless what is underlined holds styles that do apply.
 
+Every other host has the same two facts. Each diagnostic the engine reports
+carries that row's address as `href`, and a `tag` where an editor would fade or
+strike through, in the [JSON report](/docs/tooling/cli) and in a bundler plugin
+alike.
+
 The table below is generated from the compiler's own catalogue at build time, so
 it cannot drift from what the compiler actually emits.
 

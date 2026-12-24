@@ -1140,10 +1140,6 @@ fn publish(path: &Path, diagnostics: Vec<lsp_types::Diagnostic>) -> Notification
     )
 }
 
-/// The page whose table has a row for every diagnostic, each with the diagnostic's name as its id
-/// (`apps/docs/scripts/check-consistency.ts` holds the page to this address and that id).
-const DIAGNOSTICS_PAGE: &str = "https://kirana.style/docs/tooling/diagnostics";
-
 /// An engine diagnostic as LSP shows it; the help lines follow the message, which every client
 /// displays (related information is not shown by all of them). Its code links to its row in the
 /// reference, and an entry that never applies or is obsolete says so to be faded or struck through.
@@ -1162,7 +1158,7 @@ pub(crate) fn to_lsp(diagnostic: &Diagnostic, index: &LineIndex<'_>) -> lsp_type
         }),
         code: Some(NumberOrString::String(diagnostic.code.name().to_owned())),
         code_description: Some(CodeDescription {
-            href: format!("{DIAGNOSTICS_PAGE}#{}", diagnostic.code.name()).parse().expect("a page's address is a URI"),
+            href: diagnostic.code.href().parse().expect("a page's address is a URI"),
         }),
         source: Some("kirana".to_owned()),
         message,

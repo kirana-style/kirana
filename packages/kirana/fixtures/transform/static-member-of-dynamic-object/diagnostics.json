@@ -9,7 +9,8 @@
       "end": 350
     },
     "message": "lineHeight is set at runtime through --k7i",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -21,7 +22,8 @@
       "end": 441
     },
     "message": "inlineSize is set at runtime through --k76",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -33,7 +35,8 @@
       "end": 517
     },
     "message": "padding is set at runtime through --k0",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -45,7 +48,8 @@
       "end": 620
     },
     "message": "blockSize is set at runtime through --k4e",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -57,7 +61,8 @@
       "end": 849
     },
     "message": "inlineSize is set at runtime through --k76",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -69,7 +74,8 @@
       "end": 1245
     },
     "message": "letterSpacing is set at runtime through --k7e",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -81,7 +87,8 @@
       "end": 1564
     },
     "message": "lineHeight is set at runtime through --k7i",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -93,7 +100,8 @@
       "end": 1662
     },
     "message": "lineHeight is set at runtime through --k7i",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -105,7 +113,8 @@
       "end": 1755
     },
     "message": "lineHeight is set at runtime through --k7i",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -117,6 +126,7 @@
       "end": 1855
     },
     "message": "lineHeight is set at runtime through --k7i",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   }
 ]

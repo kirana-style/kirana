@@ -11,7 +11,8 @@
     "message": "color: `gren` is not a keyword the CSS data has for it",
     "help": [
       "did you mean `green`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   },
   {
     "code": "KRN1211",
@@ -25,7 +26,8 @@
     "message": "border-color: `balck` is not a keyword the CSS data has for it",
     "help": [
       "did you mean `black`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   },
   {
     "code": "KRN1211",
@@ -39,7 +41,8 @@
     "message": "box-shadow: `whte` is not a keyword the CSS data has for it",
     "help": [
       "did you mean `white`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   },
   {
     "code": "KRN1306",
@@ -53,7 +56,8 @@
     "message": "`widht` is not a media feature, so the query never matches",
     "help": [
       "did you mean `width`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-media-feature"
   },
   {
     "code": "KRN1306",
@@ -67,7 +71,8 @@
     "message": "`prefers-color-schem` is not a media feature, so the query never matches",
     "help": [
       "did you mean `prefers-color-scheme`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-media-feature"
   },
   {
     "code": "KRN1306",
@@ -81,7 +86,8 @@
     "message": "`hovr` is not a value of `hover`, so the query never matches",
     "help": [
       "did you mean `hover`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-media-feature"
   },
   {
     "code": "KRN1306",
@@ -95,7 +101,8 @@
     "message": "`min-widht` is not a container feature, so the query never matches",
     "help": [
       "did you mean `min-width`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-media-feature"
   },
   {
     "code": "KRN1306",
@@ -109,7 +116,8 @@
     "message": "`redcue` is not a value of `prefers-reduced-motion`, so the query never matches",
     "help": [
       "did you mean `reduce`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-media-feature"
   },
   {
     "code": "KRN1306",
@@ -123,7 +131,8 @@
     "message": "`inline-sise` is not a container feature, so the query never matches",
     "help": [
       "did you mean `inline-size`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-media-feature"
   },
   {
     "code": "KRN1306",
@@ -137,7 +146,8 @@
     "message": "`prefers-reduced-motoin` is not a media feature, so the query never matches",
     "help": [
       "did you mean `prefers-reduced-motion`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-media-feature"
   },
   {
     "code": "KRN1305",
@@ -151,7 +161,9 @@
     "message": "`@media (width < 400px)` and `@media (width >= 800px)` never match one element together, so nothing here can apply",
     "help": [
       "it is left out of the stylesheet; write each state's value under its own key"
-    ]
+    ],
+    "tag": "unnecessary",
+    "href": "https://kirana.style/docs/tooling/diagnostics#unreachable-entry"
   },
   {
     "code": "KRN1212",
@@ -165,7 +177,9 @@
     "message": "gridGap is obsolete, replaced by gap",
     "help": [
       "write `gap`, which means the same"
-    ]
+    ],
+    "tag": "deprecated",
+    "href": "https://kirana.style/docs/tooling/diagnostics#obsolete-property"
   },
   {
     "code": "KRN1212",
@@ -179,7 +193,9 @@
     "message": "grid-row-gap is obsolete, replaced by row-gap",
     "help": [
       "write `row-gap`, which means the same"
-    ]
+    ],
+    "tag": "deprecated",
+    "href": "https://kirana.style/docs/tooling/diagnostics#obsolete-property"
   },
   {
     "code": "KRN1212",
@@ -193,7 +209,9 @@
     "message": "pageBreakBefore is obsolete, replaced by breakBefore",
     "help": [
       "write `breakBefore`: `always` is `page` there"
-    ]
+    ],
+    "tag": "deprecated",
+    "href": "https://kirana.style/docs/tooling/diagnostics#obsolete-property"
   },
   {
     "code": "KRN1212",
@@ -207,6 +225,8 @@
     "message": "pageBreakInside is obsolete, replaced by breakInside",
     "help": [
       "write `breakInside`, which means the same"
-    ]
+    ],
+    "tag": "deprecated",
+    "href": "https://kirana.style/docs/tooling/diagnostics#obsolete-property"
   }
 ]

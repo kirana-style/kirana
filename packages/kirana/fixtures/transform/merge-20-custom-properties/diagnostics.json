@@ -11,6 +11,7 @@
     "message": "gap cannot be split, so it stays one shorthand atom; if a later style removes one of its longhands, the remaining longhands receive this whole value, which is only valid for a single component",
     "help": [
       "write the longhands instead when a later style removes some of them"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsplittable-shorthand"
   }
 ]

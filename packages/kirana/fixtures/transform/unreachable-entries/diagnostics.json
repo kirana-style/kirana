@@ -11,6 +11,8 @@
     "message": "`[data-side=\"bottom\"]` and `[data-side=\"top\"]` never match one element together, so nothing here can apply",
     "help": [
       "it is left out of the stylesheet; write each state's value under its own key"
-    ]
+    ],
+    "tag": "unnecessary",
+    "href": "https://kirana.style/docs/tooling/diagnostics#unreachable-entry"
   }
 ]

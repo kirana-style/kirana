@@ -11,7 +11,8 @@
     "message": "own() takes attribute names, such as \"data-side\"",
     "help": [
       "name the attribute, not a selector: own(\"data-side\")"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1202",
@@ -25,7 +26,8 @@
     "message": "own() takes attribute names, such as \"data-side\"",
     "help": [
       "name the attribute, not a selector: own(\"data-side\")"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1202",
@@ -37,6 +39,7 @@
       "end": 1769
     },
     "message": "own() needs at least one attribute name",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   }
 ]

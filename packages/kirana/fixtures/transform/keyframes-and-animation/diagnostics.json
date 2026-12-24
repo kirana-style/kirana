@@ -9,7 +9,8 @@
       "end": 398
     },
     "message": "keyframes() takes an object of frames",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -21,7 +22,8 @@
       "end": 445
     },
     "message": "each keyframe is a selector string with a style object",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1202",
@@ -33,7 +35,8 @@
       "end": 512
     },
     "message": "keyframe declaration colour: \"red\" is invalid",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1101",
@@ -45,6 +48,7 @@
       "end": 615
     },
     "message": "keyframe declarations must be static",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   }
 ]

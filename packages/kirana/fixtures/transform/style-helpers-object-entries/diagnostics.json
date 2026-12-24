@@ -9,7 +9,8 @@
       "end": 4703
     },
     "message": "color is set at runtime through --k50",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -21,7 +22,8 @@
       "end": 4742
     },
     "message": "backgroundColor is set at runtime through --k44",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -33,7 +35,8 @@
       "end": 4779
     },
     "message": "outlineColor is set at runtime through --k8c",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -45,7 +48,8 @@
       "end": 4816
     },
     "message": "borderBlockColor is set at runtime through --k1v",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -57,7 +61,8 @@
       "end": 4854
     },
     "message": "borderInlineColor is set at runtime through --k1m",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -69,7 +74,8 @@
       "end": 4891
     },
     "message": "caretColor is set at runtime through --k4U",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -81,7 +87,8 @@
       "end": 4928
     },
     "message": "stroke is set at runtime through --k9k",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -93,7 +100,8 @@
       "end": 4966
     },
     "message": "floodColor is set at runtime through --k67",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -105,7 +113,8 @@
       "end": 5011
     },
     "message": "lightingColor is set at runtime through --k7f",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -117,7 +126,8 @@
       "end": 5046
     },
     "message": "stopColor is set at runtime through --k9i",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -129,7 +139,8 @@
       "end": 5081
     },
     "message": "scrollbarColor is set at runtime through --k9a",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -141,7 +152,8 @@
       "end": 5126
     },
     "message": "borderInlineEndColor is set at runtime through --k1o",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -153,7 +165,8 @@
       "end": 5183
     },
     "message": "borderBlockStartColor is set at runtime through --k1w",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -165,7 +178,8 @@
       "end": 5223
     },
     "message": "textEmphasisColor is set at runtime through --k9O",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -177,7 +191,8 @@
       "end": 5276
     },
     "message": "borderInlineStartColor is set at runtime through --k1n",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -189,7 +204,8 @@
       "end": 5316
     },
     "message": "accentColor is set at runtime through --k3B",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -201,7 +217,8 @@
       "end": 5364
     },
     "message": "borderLeftColor is set at runtime through --ko",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -213,7 +230,8 @@
       "end": 5405
     },
     "message": "borderRightColor is set at runtime through --km",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -225,7 +243,8 @@
       "end": 5449
     },
     "message": "borderTopColor is set at runtime through --kl",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -237,7 +256,8 @@
       "end": 5504
     },
     "message": "borderBottomColor is set at runtime through --kn",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -249,7 +269,8 @@
       "end": 5542
     },
     "message": "outlineStyle is set at runtime through --k8e",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -261,7 +282,8 @@
       "end": 5594
     },
     "message": "columnRuleStyle is set at runtime through --k59",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -273,7 +295,8 @@
       "end": 5646
     },
     "message": "borderInlineStyle is set at runtime through --k1p",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -285,7 +308,8 @@
       "end": 5697
     },
     "message": "borderBlockStyle is set at runtime through --k1y",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -297,7 +321,8 @@
       "end": 5737
     },
     "message": "columnRuleColor is set at runtime through --k58",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -309,7 +334,8 @@
       "end": 5818
     },
     "message": "textDecorationColor is set at runtime through --k9F",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -321,7 +347,8 @@
       "end": 5872
     },
     "message": "fill is set at runtime through --k5U",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -333,7 +360,8 @@
       "end": 5911
     },
     "message": "background is set at runtime through --k40",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -345,6 +373,7 @@
       "end": 5970
     },
     "message": "content is set at runtime through --k5o",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   }
 ]

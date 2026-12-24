@@ -11,7 +11,8 @@
     "message": "string `sx` values need a utility grammar",
     "help": [
       "add a preset that declares one (`import scales from \"@kirana-style/preset-scales/preset\"`, then `presets: [scales()]`), or write css({ … })"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-surface-disabled"
   },
   {
     "code": "KRN1702",
@@ -25,7 +26,8 @@
     "message": "string `sx` values need a utility grammar",
     "help": [
       "add a preset that declares one (`import scales from \"@kirana-style/preset-scales/preset\"`, then `presets: [scales()]`), or write css({ … })"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-surface-disabled"
   },
   {
     "code": "KRN1702",
@@ -39,7 +41,8 @@
     "message": "string `sx` values need a utility grammar",
     "help": [
       "add a preset that declares one (`import scales from \"@kirana-style/preset-scales/preset\"`, then `presets: [scales()]`), or write css({ … })"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-surface-disabled"
   },
   {
     "code": "KRN1102",
@@ -53,7 +56,8 @@
     "message": "a style object must be compiled with css() before it is applied",
     "help": [
       "wrap the object: css({ … })"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsupported-syntax"
   },
   {
     "code": "KRN1102",
@@ -65,7 +69,8 @@
       "end": 900
     },
     "message": "this value is not a style handle",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsupported-syntax"
   },
   {
     "code": "KRN1703",
@@ -79,7 +84,8 @@
     "message": "a component from \"headless\" receives `sx`, which it does not read",
     "help": [
       "spread the compiled props instead: {...props(styles.root, sx)}"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#sx-on-external-component"
   },
   {
     "code": "KRN1703",
@@ -93,7 +99,8 @@
     "message": "a component from \"headless\" receives `sx`, which it does not read",
     "help": [
       "spread the compiled props instead: {...props(styles.root, sx)}"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#sx-on-external-component"
   },
   {
     "code": "KRN1102",
@@ -105,7 +112,8 @@
       "end": 991
     },
     "message": "this value is not a style handle",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsupported-syntax"
   },
   {
     "code": "KRN1701",
@@ -119,6 +127,7 @@
     "message": "the component takes `sx` but never applies it",
     "help": [
       "pass it last in the root element's sx array: sx={[styles.root, sx]}"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unused-sx"
   }
 ]

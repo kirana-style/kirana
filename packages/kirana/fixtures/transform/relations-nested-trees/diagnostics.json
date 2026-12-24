@@ -11,6 +11,7 @@
     "message": "reads a relation `within` its anchor, but no ancestor in this tree carries the anchor",
     "help": [
       "move the anchor to an element that wraps this one, or read it with `after`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#relation-placement"
   }
 ]

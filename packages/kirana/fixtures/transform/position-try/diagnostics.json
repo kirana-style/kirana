@@ -11,7 +11,8 @@
     "message": "color has no effect in @position-try",
     "help": [
       "a fallback position sets only inset, margin, size, self-alignment, position-anchor and position-area"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-position-try"
   },
   {
     "code": "KRN1101",
@@ -25,7 +26,8 @@
     "message": "positionTry() takes an object of declarations",
     "help": [
       "for example positionTry({ positionArea: \"bottom\", marginTop: \"4px\" })"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1208",
@@ -37,7 +39,8 @@
       "end": 831
     },
     "message": "a @position-try block takes property names as keys",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-position-try"
   },
   {
     "code": "KRN1201",
@@ -51,7 +54,8 @@
     "message": "marginTopp is not a CSS property",
     "help": [
       "did you mean `marginTop`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-property"
   },
   {
     "code": "KRN1208",
@@ -63,7 +67,8 @@
       "end": 949
     },
     "message": "top: this value is not a CSS value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-position-try"
   },
   {
     "code": "KRN1208",
@@ -75,6 +80,7 @@
       "end": 1042
     },
     "message": "top: a definition's values must be known at build time",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-position-try"
   }
 ]

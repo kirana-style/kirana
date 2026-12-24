@@ -11,7 +11,8 @@
     "message": "\":focus\" is a condition, and conditions nest inside property values",
     "help": [
       "write `property: { [condition]: value }`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1203",
@@ -25,7 +26,8 @@
     "message": "width does not accept a bare number (5)",
     "help": [
       "write the unit, for example \"5px\""
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unitless-length"
   },
   {
     "code": "KRN1301",
@@ -37,7 +39,8 @@
       "end": 269
     },
     "message": "\"0\": expected a pseudo-class, an attribute selector or an at-rule",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1301",
@@ -51,7 +54,8 @@
     "message": "\":hover\" is a condition, and conditions nest inside property values",
     "help": [
       "write `property: { [condition]: value }`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1301",
@@ -65,7 +69,8 @@
     "message": "conditions nest inside property values",
     "help": [
       "write `property: { [condition]: value }`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1301",
@@ -79,7 +84,8 @@
     "message": "\":hover\" is a condition, and conditions nest inside property values",
     "help": [
       "write `property: { [condition]: value }`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1301",
@@ -93,7 +99,8 @@
     "message": "\":hover\" is a condition, and conditions nest inside property values",
     "help": [
       "write `property: { [condition]: value }`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1202",
@@ -105,7 +112,8 @@
       "end": 855
     },
     "message": "padding: a value cannot contain ';'",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1203",
@@ -119,6 +127,7 @@
     "message": "margin does not accept a bare number (3)",
     "help": [
       "write the unit, for example \"3px\""
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unitless-length"
   }
 ]
