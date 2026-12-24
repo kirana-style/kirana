@@ -37,7 +37,7 @@
     "@kirana-style/core": "workspace:*",
     "@tanstack/charts": "catalog:",
     "@tanstack/highlight": "^1.2.12",
-    "@tanstack/markdown": "^1.2.3",
+    "@tanstack/markdown": "^1.2.4",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "catalog:",
     "@workspace/docs-core": "workspace:*",
@@ -55,7 +55,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@workspace/vite-config": "workspace:*",
-    "cf": "^1.2.0",
+    "cf": "^1.4.0",
     "playwright": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"

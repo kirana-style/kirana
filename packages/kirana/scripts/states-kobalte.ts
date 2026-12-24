@@ -1154,16 +1154,31 @@ type Element = Map<string, Written>
 /** A component's elements, one per way it renders, with the descriptions its JSDoc gives. */
 type Rendered = { elements: Element[]; docs: Map<string, string> }
 
-const renderedBy = new Map<Node, Rendered>()
+/** What each component renders, by the names it is handed its props under (none: as its own). */
+const renderedBy = new Map<Node, Map<string, Rendered>>()
 
 /**
  * The names in a component's body that hold the props it is given: the parameter, and what is
- * made from it (`merge(defaults, props)`, `omit(mergedProps, …)`, `() => omit(others, …)`).
+ * made from it (`merge(defaults, props)`, `omit(mergedProps, …)`, `() => omit(others, …)`). A
+ * component handed another's props under names of its own (`<Inner others={others} />`) holds
+ * them where it reads one of those off its parameter (`props.others`), which is not itself them.
  */
-function propsNames(fn: Node): Set<string> {
+function propsNames(fn: Node, handed?: ReadonlySet<string>): Set<string> {
   const names = new Set<string>()
   const first = (fn.params as Node[])[0]
-  if (first?.type === "Identifier") names.add(first.name as string)
+  const parameter =
+    first?.type === "Identifier" ? (first.name as string) : undefined
+  if (parameter && !handed) names.add(parameter)
+  const isHanded = (raw: Node) => {
+    const node = unwrap(raw)
+    return (
+      handed !== undefined &&
+      node.type === "MemberExpression" &&
+      !node.computed &&
+      name(node.object) === parameter &&
+      handed.has(name(node.property) ?? "")
+    )
+  }
   const declarators: Node[] = []
   walk(fn.body, (node) => {
     if (node.type === "VariableDeclarator" && node.init) declarators.push(node)
@@ -1171,7 +1186,10 @@ function propsNames(fn: Node): Set<string> {
   for (let grown = true; grown;) {
     grown = false
     for (const declarator of declarators)
-      if (fromProps(declarator.init as Node, names))
+      if (
+        isHanded(declarator.init as Node) ||
+        fromProps(declarator.init as Node, names)
+      )
         walk(declarator.id, (id) => {
           if (id.type === "Identifier" && !names.has(id.name as string)) {
             names.add(id.name as string)
@@ -1199,6 +1217,22 @@ function fromProps(raw: Node, names: ReadonlySet<string>): boolean {
       (node.arguments as Node[]).some((arg) => fromProps(arg, names))
     )
   return false
+}
+
+/** The names a component's props are handed on under, whole: `<Inner others={others} />`. */
+function handedOn(opening: Node, own: ReadonlySet<string>): Set<string> {
+  const names = new Set<string>()
+  for (const attribute of opening.attributes as Node[]) {
+    const value = attribute.value as Node | null
+    const handedName = name(attribute.name)
+    if (
+      handedName &&
+      value?.type === "JSXExpressionContainer" &&
+      fromProps(value.expression as Node, own)
+    )
+      names.add(handedName)
+  }
+  return names
 }
 
 /** What one element's attributes write, in the order Solid applies them. */
@@ -1307,14 +1341,23 @@ function componentOf(
 /**
  * Every element a component may render with the props it is given, each with what is written on
  * it there and by the component that element is (a part rendered as `<ButtonRoot … {...others}>`
- * has the button's states too).
+ * has the button's states too). A component it hands those props on to under a name, to spread
+ * on an element of its own (a date field's segment, whose editable half is one), renders the
+ * part's elements too.
  */
-function rendered(fn: Node, module: Module): Rendered {
-  const known = renderedBy.get(fn)
+function rendered(
+  fn: Node,
+  module: Module,
+  handed?: ReadonlySet<string>
+): Rendered {
+  const cached = renderedBy.get(fn) ?? new Map<string, Rendered>()
+  renderedBy.set(fn, cached)
+  const key = handed ? [...handed].sort().join(" ") : ""
+  const known = cached.get(key)
   if (known) return known
   // Nothing while it is being read, so a component that renders itself ends.
-  renderedBy.set(fn, { elements: [], docs: new Map() })
-  const own = propsNames(fn)
+  cached.set(key, { elements: [], docs: new Map() })
+  const own = propsNames(fn, handed)
   const docs = dataDocs(fn, module)
   const elements: Element[] = []
   walk(fn.body, (node) => {
@@ -1324,16 +1367,17 @@ function rendered(fn: Node, module: Module): Rendered {
         attribute.type === "JSXSpreadAttribute" &&
         fromProps(attribute.argument as Node, own)
     )
-    if (!takesProps) return
+    const handsOn = takesProps ? undefined : handedOn(node, own)
+    if (handsOn?.size === 0) return
     const env = envAt(node, module)
-    const attributes = attributesOf(node, env)
+    const attributes: Element = takesProps ? attributesOf(node, env) : new Map()
     const tag = componentOf(jsxValue(node.name as Node, env))
     if (!tag) {
-      elements.push(attributes)
+      if (takesProps) elements.push(attributes)
       return
     }
     // A component: its element has what this one passes it and what it writes itself.
-    const inner = rendered(tag.node, tag.env.module)
+    const inner = rendered(tag.node, tag.env.module, handsOn)
     for (const [attribute, doc] of inner.docs)
       if (!docs.has(attribute)) docs.set(attribute, doc)
     for (const element of inner.elements) {
@@ -1352,7 +1396,7 @@ function rendered(fn: Node, module: Module): Rendered {
   for (const element of elements)
     for (const [attribute, wrote] of handlers) add(element, attribute, wrote)
   const result = { elements, docs }
-  renderedBy.set(fn, result)
+  cached.set(key, result)
   return result
 }
 
