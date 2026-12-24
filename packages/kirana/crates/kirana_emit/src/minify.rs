@@ -14,7 +14,9 @@ pub enum Kind {
 /// Minifies `text` of the given kind. Quoted strings and `url(…)` bodies pass through unchanged.
 pub fn compact(text: &str, kind: Kind) -> String {
     let text = if kind == Kind::AtRule { ranges(text) } else { text.to_owned() };
-    let chars: Vec<char> = text.chars().collect();
+    // PERF: sized for the text, as a `collect` grows from a quarter of it, a reallocation or two a call.
+    let mut chars: Vec<char> = Vec::with_capacity(text.len());
+    chars.extend(text.chars());
     let mut out = String::with_capacity(text.len());
     let mut index = 0;
     while index < chars.len() {

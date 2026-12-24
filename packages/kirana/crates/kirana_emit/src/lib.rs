@@ -192,6 +192,19 @@ pub fn selector(atom: &Atom) -> String {
 /// [`selector`] written onto `out`: a rule's selector list is built in one string.
 fn push_selector(out: &mut String, atom: &Atom) {
     let conditions = atom.key.conditions.conditions();
+    // PERF: room for the whole selector at once: written piece by piece, a string grows three or
+    // four times, and a stylesheet has a selector per atom.
+    out.reserve(
+        2 + atom.class.len()
+            + conditions
+                .iter()
+                .map(|condition| match condition {
+                    Condition::Pseudo(text) | Condition::Attribute(text) => text.len() + 8,
+                    Condition::Relation { marker, state, .. } => marker.len() + state.len() + 24,
+                    _ => 0,
+                })
+                .sum::<usize>(),
+    );
     let compound = |out: &mut String| {
         for condition in conditions {
             if let Condition::Pseudo(text) | Condition::Attribute(text) = condition {
