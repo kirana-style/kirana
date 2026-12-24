@@ -220,6 +220,10 @@ jobs:
   # The full build, pack and installation matrix, every OS and all nine engines, on the tagged
   # commit: what is published is exactly what passed. The merge queue runs Linux only, so this gate
   # and the nightly run are where macOS and Windows installs are tested.
+  #
+  # The publish jobs name this job's result instead of asking `!failure()`. A gate with a job
+  # that no runner took (a busy macOS pool) ends red, yet `failure()` and `cancelled()` are both
+  # false for it, so `!failure()` would ask for the approval of a release that did not pass.
   packages:
     needs: release-please
     if: needs.release-please.outputs.created == 'true' || contains(inputs.publish, 'npm')
@@ -229,9 +233,11 @@ jobs:
 
   npm:
     needs: [release-please, packages]
-    # A release, or a re-publish of this target (workflow_dispatch). `packages` may be skipped then.
+    # A release, or a re-publish of this target (workflow_dispatch), and only past the gate:
+    # `packages` passed, or was skipped in a re-publish that packs nothing.
     if: >-
-      !failure() && !cancelled() &&
+      !cancelled() && needs.release-please.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.packages.result) &&
       (needs.release-please.outputs.created == 'true' || contains(inputs.publish, 'npm'))
     runs-on: ubuntu-26.04
     # Above publish-npm.ts's own worst case: four waits of at most 20 minutes each before a level, and
@@ -282,9 +288,11 @@ jobs:
 
   rubygems:
     needs: [release-please, packages]
-    # A release, or a re-publish of this target (workflow_dispatch). `packages` may be skipped then.
+    # A release, or a re-publish of this target (workflow_dispatch), and only past the gate:
+    # `packages` passed, or was skipped in a re-publish that packs nothing.
     if: >-
-      !failure() && !cancelled() &&
+      !cancelled() && needs.release-please.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.packages.result) &&
       (needs.release-please.outputs.created == 'true' || contains(inputs.publish, 'rubygems'))
     runs-on: ubuntu-26.04
     timeout-minutes: 15
@@ -323,9 +331,11 @@ jobs:
 
   hex:
     needs: [release-please, packages]
-    # A release, or a re-publish of this target (workflow_dispatch). `packages` may be skipped then.
+    # A release, or a re-publish of this target (workflow_dispatch), and only past the gate:
+    # `packages` passed, or was skipped in a re-publish that packs nothing.
     if: >-
-      !failure() && !cancelled() &&
+      !cancelled() && needs.release-please.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.packages.result) &&
       (needs.release-please.outputs.created == 'true' || contains(inputs.publish, 'hex'))
     runs-on: ubuntu-26.04
     timeout-minutes: 15
@@ -360,9 +370,11 @@ jobs:
 
   editors:
     needs: [release-please, packages]
-    # A release, or a re-publish of this target (workflow_dispatch). `packages` may be skipped then.
+    # A release, or a re-publish of this target (workflow_dispatch), and only past the gate:
+    # `packages` passed, or was skipped in a re-publish that packs nothing.
     if: >-
-      !failure() && !cancelled() &&
+      !cancelled() && needs.release-please.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.packages.result) &&
       (needs.release-please.outputs.created == 'true' || contains(inputs.publish, 'editors'))
     runs-on: ubuntu-26.04
     timeout-minutes: 20
@@ -432,9 +444,11 @@ jobs:
   # read-only kirana-php mirror (kirana-style/kirana), and the kirana/kirana alias gets the same tag.
   php:
     needs: [release-please, packages]
-    # A release, or a re-publish of this target (workflow_dispatch). `packages` may be skipped then.
+    # A release, or a re-publish of this target (workflow_dispatch), and only past the gate:
+    # `packages` passed, or was skipped in a re-publish that packs nothing.
     if: >-
-      !failure() && !cancelled() &&
+      !cancelled() && needs.release-please.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.packages.result) &&
       (needs.release-please.outputs.created == 'true' || contains(inputs.publish, 'php'))
     runs-on: ubuntu-26.04
     timeout-minutes: 15
@@ -491,9 +505,11 @@ jobs:
   # either it says so and passes. Zed reviews and merges, so `verify` does not wait for it.
   zed:
     needs: [release-please, packages]
-    # A release, or a re-publish of this target (workflow_dispatch). `packages` may be skipped then.
+    # A release, or a re-publish of this target (workflow_dispatch), and only past the gate:
+    # `packages` passed, or was skipped in a re-publish that packs nothing.
     if: >-
-      !failure() && !cancelled() &&
+      !cancelled() && needs.release-please.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.packages.result) &&
       (needs.release-please.outputs.created == 'true' || contains(inputs.publish, 'zed'))
     runs-on: ubuntu-26.04
     timeout-minutes: 15

@@ -1,16 +1,20 @@
 name: retry
 
-# GitHub re-runs nothing on its own. When `ci` or `packages` fails only because jobs never reached a
-# runner (a busy macOS pool: "not acquired by Runner", abandoned, cancelled while queued), this
-# re-runs the failed jobs, which re-runs the result checks after them. A job that ran and failed in
-# its own steps is never retried, and a run is retried twice at most.
+# GitHub re-runs nothing on its own. When `ci`, `packages` or a release's gate fails only because
+# jobs never reached a runner (a busy macOS pool: "not acquired by Runner", abandoned, cancelled
+# while queued), this re-runs the failed jobs, which re-runs the result checks after them. A job
+# that ran and failed in its own steps is never retried, and a run is retried twice at most.
+#
+# In `release` only the gate's jobs (`packages / …`) count. A publish job whose approval was
+# rejected has no runner and no step either, and running it again would ask for the approval that
+# was just refused. A gate that passes on the second try still stops at that approval.
 #
 # `workflow_run` runs in this repository with its own token, for pull requests from forks too; it
 # checks out nothing, so no code from a pull request runs with that token.
 
 on:
   workflow_run:
-    workflows: [ci, packages]
+    workflows: [ci, packages, release]
     types: [completed]
 
 permissions:
@@ -28,6 +32,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN: ${{ github.event.workflow_run.id }}
+          WORKFLOW: ${{ github.event.workflow_run.name }}
         run: |
           jobs=$(gh api --paginate "repos/$REPO/actions/runs/$RUN/jobs?filter=latest&per_page=100" --jq '.jobs[]' | jq -s .)
           # What did not pass, apart from the result checks, which only report the others.
@@ -36,10 +41,13 @@ jobs:
             | select(.name | endswith(" result") | not)]' <<< "$jobs")
           # A job that never reached a runner has no runner name and ran no step.
           unrun=$(jq '[.[] | select((.runner_name // "") == "" and ((.steps // []) | length) == 0)]' <<< "$failed")
+          if [ "$WORKFLOW" = release ]; then
+            unrun=$(jq '[.[] | select(.name | startswith("packages / "))]' <<< "$unrun")
+          fi
           jq -r '.[] | "\(.name): \(.conclusion), runner: \(if (.runner_name // "") == "" then "none" else .runner_name end)"' <<< "$failed"
           count=$(jq length <<< "$failed")
           if [ "$count" -eq 0 ] || [ "$(jq length <<< "$unrun")" -ne "$count" ]; then
-            echo "A job failed in its own steps, or nothing did: not retried."
+            echo "A job failed in its own steps, an approval was refused, or nothing failed: not retried."
             exit 0
           fi
           echo "::notice::$count job(s) never reached a runner: re-running them."
