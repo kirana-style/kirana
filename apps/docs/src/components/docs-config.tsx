@@ -2,13 +2,11 @@
  * This site's docs, as docs-ui needs them: its link, its search, its data and
  * the five tabs its sections are grouped into.
  */
-import {
-  BookOpen01Icon,
-  Flag01Icon,
-  Layers01Icon,
-  Route01Icon,
-  SourceCodeIcon,
-} from "@hugeicons/core-free-icons"
+import BookOpen01Icon from "@hugeicons/core-free-icons/BookOpen01Icon"
+import Flag01Icon from "@hugeicons/core-free-icons/Flag01Icon"
+import Layers01Icon from "@hugeicons/core-free-icons/Layers01Icon"
+import Route01Icon from "@hugeicons/core-free-icons/Route01Icon"
+import SourceCodeIcon from "@hugeicons/core-free-icons/SourceCodeIcon"
 import { useRouter } from "@tanstack/react-router"
 
 import { DocsProvider } from "@workspace/docs-ui/provider.tsx"

@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router"
 import { css, props as styleProps } from "@kirana-style/core"
 import { Markdown } from "@tanstack/markdown/react"
 import type { MarkdownDocument } from "@tanstack/markdown"
-import { ArrowLeft01Icon } from "@hugeicons/core-free-icons"
+import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon"
 import { SVGL } from "@/generated/svgl-icons.gen"
 
 import { accents } from "@workspace/docs-ui/accent.ts"

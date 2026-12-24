@@ -7,7 +7,7 @@
  * loads once.
  */
 import { useRef, useSyncExternalStore } from "react"
-import { InformationCircleIcon } from "@hugeicons/core-free-icons"
+import InformationCircleIcon from "@hugeicons/core-free-icons/InformationCircleIcon"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
 import { css } from "@kirana-style/core"
 import {

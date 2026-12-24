@@ -4,7 +4,7 @@
  * not published says so in place of the link, so the page cannot claim more than npm has.
  */
 import { css } from "@kirana-style/core"
-import { LinkSquare02Icon } from "@hugeicons/core-free-icons"
+import LinkSquare02Icon from "@hugeicons/core-free-icons/LinkSquare02Icon"
 
 import { Icon } from "@workspace/docs-ui/kit/icon"
 import { theme } from "@workspace/docs-ui/kit/theme"

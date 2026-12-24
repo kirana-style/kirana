@@ -13,14 +13,12 @@ import { Button } from "./button"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
 import { toast as styles } from "./toast.styles"
 import { HugeiconsIcon } from "@hugeicons/react"
-import {
-  Alert02Icon,
-  Cancel01Icon,
-  CheckmarkCircle02Icon,
-  InformationCircleIcon,
-  Loading03Icon,
-  MultiplicationSignCircleIcon,
-} from "@hugeicons/core-free-icons"
+import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
+import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
+import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02Icon"
+import InformationCircleIcon from "@hugeicons/core-free-icons/InformationCircleIcon"
+import Loading03Icon from "@hugeicons/core-free-icons/Loading03Icon"
+import MultiplicationSignCircleIcon from "@hugeicons/core-free-icons/MultiplicationSignCircleIcon"
 
 type ToastOptions = {
   id?: string

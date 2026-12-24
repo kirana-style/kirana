@@ -8,7 +8,8 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react"
 import { css, props as styleProps } from "@kirana-style/core"
 import { Link } from "@tanstack/react-router"
-import { FavouriteIcon, Menu01Icon } from "@hugeicons/core-free-icons"
+import FavouriteIcon from "@hugeicons/core-free-icons/FavouriteIcon"
+import Menu01Icon from "@hugeicons/core-free-icons/Menu01Icon"
 
 import { accents, tint } from "@workspace/docs-ui/accent.ts"
 import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"

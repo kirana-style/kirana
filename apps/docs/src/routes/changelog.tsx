@@ -6,7 +6,7 @@
  */
 import { createFileRoute } from "@tanstack/react-router"
 import { css } from "@kirana-style/core"
-import { LinkSquare02Icon } from "@hugeicons/core-free-icons"
+import LinkSquare02Icon from "@hugeicons/core-free-icons/LinkSquare02Icon"
 
 import { sectionTitle, sentence } from "@workspace/docs-core/changelog.ts"
 import type { Release } from "@workspace/docs-core/changelog.ts"

@@ -5,26 +5,24 @@
  * on narrow screens.
  */
 import { css } from "@kirana-style/core"
-import {
-  BrowserIcon,
-  Globe02Icon,
-  Moon02Icon,
-  ServerStack01Icon,
-  ArrowExpandIcon,
-  Atom01Icon,
-  Calculator01Icon,
-  CommandLineIcon,
-  CpuIcon,
-  FileCodeIcon,
-  FileEditIcon,
-  FileScriptIcon,
-  FilterIcon,
-  PackageIcon,
-  PaintBoardIcon,
-  PuzzleIcon,
-  Sorting01Icon,
-  Tick02Icon,
-} from "@hugeicons/core-free-icons"
+import ArrowExpandIcon from "@hugeicons/core-free-icons/ArrowExpandIcon"
+import Atom01Icon from "@hugeicons/core-free-icons/Atom01Icon"
+import BrowserIcon from "@hugeicons/core-free-icons/BrowserIcon"
+import Calculator01Icon from "@hugeicons/core-free-icons/Calculator01Icon"
+import CommandLineIcon from "@hugeicons/core-free-icons/CommandLineIcon"
+import CpuIcon from "@hugeicons/core-free-icons/CpuIcon"
+import FileCodeIcon from "@hugeicons/core-free-icons/FileCodeIcon"
+import FileEditIcon from "@hugeicons/core-free-icons/FileEditIcon"
+import FileScriptIcon from "@hugeicons/core-free-icons/FileScriptIcon"
+import FilterIcon from "@hugeicons/core-free-icons/FilterIcon"
+import Globe02Icon from "@hugeicons/core-free-icons/Globe02Icon"
+import Moon02Icon from "@hugeicons/core-free-icons/Moon02Icon"
+import PackageIcon from "@hugeicons/core-free-icons/PackageIcon"
+import PaintBoardIcon from "@hugeicons/core-free-icons/PaintBoardIcon"
+import PuzzleIcon from "@hugeicons/core-free-icons/PuzzleIcon"
+import ServerStack01Icon from "@hugeicons/core-free-icons/ServerStack01Icon"
+import Sorting01Icon from "@hugeicons/core-free-icons/Sorting01Icon"
+import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import { SVGL } from "@/generated/svgl-icons.gen"
 
 import { PALETTE, accents } from "@workspace/docs-ui/accent.ts"

@@ -6,7 +6,7 @@
  * showcase are built from it.
  */
 import { css } from "@kirana-style/core"
-import { SourceCodeIcon } from "@hugeicons/core-free-icons"
+import SourceCodeIcon from "@hugeicons/core-free-icons/SourceCodeIcon"
 
 import {
   CodeBlock,

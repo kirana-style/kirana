@@ -5,16 +5,14 @@
  */
 import { Fragment } from "react"
 import { css } from "@kirana-style/core"
-import {
-  BarChartIcon,
-  ChartAreaIcon,
-  ChartLineData01Icon,
-  ChartRadarIcon,
-  ChartRoseIcon,
-  CommandLineIcon,
-  FileCodeIcon,
-  PieChart01Icon,
-} from "@hugeicons/core-free-icons"
+import BarChartIcon from "@hugeicons/core-free-icons/BarChartIcon"
+import ChartAreaIcon from "@hugeicons/core-free-icons/ChartAreaIcon"
+import ChartLineData01Icon from "@hugeicons/core-free-icons/ChartLineData01Icon"
+import ChartRadarIcon from "@hugeicons/core-free-icons/ChartRadarIcon"
+import ChartRoseIcon from "@hugeicons/core-free-icons/ChartRoseIcon"
+import CommandLineIcon from "@hugeicons/core-free-icons/CommandLineIcon"
+import FileCodeIcon from "@hugeicons/core-free-icons/FileCodeIcon"
+import PieChart01Icon from "@hugeicons/core-free-icons/PieChart01Icon"
 
 import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"
 import type { SvglIcon } from "@workspace/docs-ui/brand-icon.tsx"

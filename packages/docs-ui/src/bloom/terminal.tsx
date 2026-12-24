@@ -4,7 +4,7 @@
  * same block is a quiet tile.
  */
 import { css } from "@kirana-style/core"
-import { CommandLineIcon } from "@hugeicons/core-free-icons"
+import CommandLineIcon from "@hugeicons/core-free-icons/CommandLineIcon"
 
 import { Icon } from "@workspace/docs-ui/kit/icon"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"

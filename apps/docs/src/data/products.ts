@@ -3,14 +3,12 @@
  * planned. The roadmap shows them (`components/site/product-table.tsx`). A product without `href` is
  * not there to use yet, and the table marks it "Planned".
  */
-import {
-  Book02Icon,
-  ComponentIcon,
-  Layout01Icon,
-  Mail01Icon,
-  Pdf01Icon,
-  SmartPhone01Icon,
-} from "@hugeicons/core-free-icons"
+import Book02Icon from "@hugeicons/core-free-icons/Book02Icon"
+import ComponentIcon from "@hugeicons/core-free-icons/ComponentIcon"
+import Layout01Icon from "@hugeicons/core-free-icons/Layout01Icon"
+import Mail01Icon from "@hugeicons/core-free-icons/Mail01Icon"
+import Pdf01Icon from "@hugeicons/core-free-icons/Pdf01Icon"
+import SmartPhone01Icon from "@hugeicons/core-free-icons/SmartPhone01Icon"
 
 import type { SceneId } from "../brand/scenes.ts"
 import { UI_ON } from "./kirana-ui.ts"

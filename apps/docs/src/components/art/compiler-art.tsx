@@ -2,12 +2,10 @@
  * The compiler page's scene, in its own module so it can be imported outside the route (a route
  * file exports only its route).
  */
-import {
-  CpuIcon,
-  FilterHorizontalIcon,
-  Files01Icon,
-  FileScriptIcon,
-} from "@hugeicons/core-free-icons"
+import CpuIcon from "@hugeicons/core-free-icons/CpuIcon"
+import FileScriptIcon from "@hugeicons/core-free-icons/FileScriptIcon"
+import Files01Icon from "@hugeicons/core-free-icons/Files01Icon"
+import FilterHorizontalIcon from "@hugeicons/core-free-icons/FilterHorizontalIcon"
 
 import { NOTED } from "@/data/benchmarks"
 import { At, Pill, Scene, Stage, Tag, Tile } from "@/components/site/visuals"

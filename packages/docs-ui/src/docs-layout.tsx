@@ -6,11 +6,9 @@
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { css, props as styleProps } from "@kirana-style/core"
-import {
-  ArrowDown01Icon,
-  Menu01Icon,
-  SidebarLeftIcon,
-} from "@hugeicons/core-free-icons"
+import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon"
+import Menu01Icon from "@hugeicons/core-free-icons/Menu01Icon"
+import SidebarLeftIcon from "@hugeicons/core-free-icons/SidebarLeftIcon"
 import { motion, useReducedMotion } from "motion/react"
 import { Button } from "@workspace/ui/components/button"
 import {

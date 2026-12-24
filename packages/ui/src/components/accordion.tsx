@@ -8,7 +8,8 @@ import { props as styleProps } from "@kirana-style/core"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
 import { accordion } from "./accordion.styles"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { ArrowDown01Icon, ArrowUp01Icon } from "@hugeicons/core-free-icons"
+import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon"
+import ArrowUp01Icon from "@hugeicons/core-free-icons/ArrowUp01Icon"
 
 function Accordion<Value = unknown>({
   sx,

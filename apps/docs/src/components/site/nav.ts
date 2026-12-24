@@ -2,30 +2,28 @@
  * What the site header and footer link to. One list, so the mega-menu, the
  * mobile menu and the footer never disagree about where a page lives.
  */
-import {
-  ArrowDataTransferHorizontalIcon,
-  BookOpen01Icon,
-  Clock01Icon,
-  CommandLineIcon,
-  ComponentIcon,
-  FavouriteIcon,
-  GitBranchIcon,
-  GitCompareIcon,
-  HandshakeIcon,
-  Idea01Icon,
-  Image01Icon,
-  JusticeScale01Icon,
-  Layers01Icon,
-  News01Icon,
-  PackageIcon,
-  PlayIcon,
-  RoboticIcon,
-  Rocket01Icon,
-  Route01Icon,
-  SourceCodeIcon,
-  SparklesIcon,
-  UserGroupIcon,
-} from "@hugeicons/core-free-icons"
+import ArrowDataTransferHorizontalIcon from "@hugeicons/core-free-icons/ArrowDataTransferHorizontalIcon"
+import BookOpen01Icon from "@hugeicons/core-free-icons/BookOpen01Icon"
+import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon"
+import CommandLineIcon from "@hugeicons/core-free-icons/CommandLineIcon"
+import ComponentIcon from "@hugeicons/core-free-icons/ComponentIcon"
+import FavouriteIcon from "@hugeicons/core-free-icons/FavouriteIcon"
+import GitBranchIcon from "@hugeicons/core-free-icons/GitBranchIcon"
+import GitCompareIcon from "@hugeicons/core-free-icons/GitCompareIcon"
+import HandshakeIcon from "@hugeicons/core-free-icons/HandshakeIcon"
+import Idea01Icon from "@hugeicons/core-free-icons/Idea01Icon"
+import Image01Icon from "@hugeicons/core-free-icons/Image01Icon"
+import JusticeScale01Icon from "@hugeicons/core-free-icons/JusticeScale01Icon"
+import Layers01Icon from "@hugeicons/core-free-icons/Layers01Icon"
+import News01Icon from "@hugeicons/core-free-icons/News01Icon"
+import PackageIcon from "@hugeicons/core-free-icons/PackageIcon"
+import PlayIcon from "@hugeicons/core-free-icons/PlayIcon"
+import RoboticIcon from "@hugeicons/core-free-icons/RoboticIcon"
+import Rocket01Icon from "@hugeicons/core-free-icons/Rocket01Icon"
+import Route01Icon from "@hugeicons/core-free-icons/Route01Icon"
+import SourceCodeIcon from "@hugeicons/core-free-icons/SourceCodeIcon"
+import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon"
+import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 
 import type { SceneId } from "@/brand/scenes"
 import { PLAYGROUND } from "@/data/links"

@@ -6,7 +6,7 @@
  */
 import type { ComponentProps, ReactNode } from "react"
 import { css } from "@kirana-style/core"
-import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 
 import { accent, accents } from "@workspace/docs-ui/accent.ts"
 import { Button } from "@workspace/ui/components/button"

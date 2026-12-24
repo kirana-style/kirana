@@ -5,7 +5,7 @@
  */
 import { Suspense, lazy, useEffect, useState } from "react"
 import { css } from "@kirana-style/core"
-import { Search01Icon } from "@hugeicons/core-free-icons"
+import Search01Icon from "@hugeicons/core-free-icons/Search01Icon"
 import { Kbd, KbdGroup } from "@workspace/ui/components/kbd"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
 import { Icon } from "./kit/icon"

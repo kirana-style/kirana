@@ -1,5 +1,5 @@
 import { css } from "@kirana-style/core"
-import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
 import { Icon } from "@workspace/docs-ui/kit/icon"

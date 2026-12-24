@@ -6,12 +6,10 @@
 import { createContext } from "react"
 import { css } from "@kirana-style/core"
 import type { StyleHandle } from "@kirana-style/core"
-import {
-  Alert02Icon,
-  CheckmarkCircle02Icon,
-  InformationCircleIcon,
-  Idea01Icon,
-} from "@hugeicons/core-free-icons"
+import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
+import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02Icon"
+import Idea01Icon from "@hugeicons/core-free-icons/Idea01Icon"
+import InformationCircleIcon from "@hugeicons/core-free-icons/InformationCircleIcon"
 
 import {
   Alert,

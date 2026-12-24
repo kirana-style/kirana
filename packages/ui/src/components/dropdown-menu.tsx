@@ -22,7 +22,8 @@ import {
 } from "./menu.styles"
 import { popupMotion } from "./overlay.styles"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { ArrowRight01Icon, Tick02Icon } from "@hugeicons/core-free-icons"
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
+import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 
 function DropdownMenu({
   ...props

@@ -6,7 +6,9 @@
  */
 import { useEffect } from "react"
 import { css } from "@kirana-style/core"
-import { ComputerIcon, Moon02Icon, Sun03Icon } from "@hugeicons/core-free-icons"
+import ComputerIcon from "@hugeicons/core-free-icons/ComputerIcon"
+import Moon02Icon from "@hugeicons/core-free-icons/Moon02Icon"
+import Sun03Icon from "@hugeicons/core-free-icons/Sun03Icon"
 
 import { Button } from "@workspace/ui/components/button"
 import { Kbd } from "@workspace/ui/components/kbd"

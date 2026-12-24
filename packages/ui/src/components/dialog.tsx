@@ -11,7 +11,7 @@ import { backdropMotion, modalMotion } from "./overlay.styles"
 import { visuallyHidden } from "./visually-hidden.styles"
 import { Button } from "./button"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { Cancel01Icon } from "@hugeicons/core-free-icons"
+import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
 
 function Dialog({
   ...props

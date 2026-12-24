@@ -1,12 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { css } from "@kirana-style/core"
-import {
-  FavouriteIcon,
-  GitBranchIcon,
-  JusticeScale01Icon,
-  SourceCodeIcon,
-  UserGroupIcon,
-} from "@hugeicons/core-free-icons"
+import FavouriteIcon from "@hugeicons/core-free-icons/FavouriteIcon"
+import GitBranchIcon from "@hugeicons/core-free-icons/GitBranchIcon"
+import JusticeScale01Icon from "@hugeicons/core-free-icons/JusticeScale01Icon"
+import SourceCodeIcon from "@hugeicons/core-free-icons/SourceCodeIcon"
+import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 
 import { Button } from "@workspace/ui/components/button"
 import { theme } from "@workspace/docs-ui/kit/theme"

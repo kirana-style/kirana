@@ -8,7 +8,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react"
 import { css } from "@kirana-style/core"
 
-import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons"
+import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon"
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 
 import { Button } from "@workspace/ui/components/button"
 import {

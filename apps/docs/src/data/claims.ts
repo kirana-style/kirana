@@ -3,19 +3,17 @@
  * features behind them, and the frameworks with a guide. Each item links to the page that shows it.
  */
 import { RUNTIME_SIZE } from "@/data/benchmarks"
-import {
-  Alert02Icon,
-  Bug01Icon,
-  CpuIcon,
-  DashboardSpeed01Icon,
-  GitMergeIcon,
-  Layers01Icon,
-  Moon02Icon,
-  Route01Icon,
-  SourceCodeIcon,
-  Target02Icon,
-  TextIcon,
-} from "@hugeicons/core-free-icons"
+import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
+import Bug01Icon from "@hugeicons/core-free-icons/Bug01Icon"
+import CpuIcon from "@hugeicons/core-free-icons/CpuIcon"
+import DashboardSpeed01Icon from "@hugeicons/core-free-icons/DashboardSpeed01Icon"
+import GitMergeIcon from "@hugeicons/core-free-icons/GitMergeIcon"
+import Layers01Icon from "@hugeicons/core-free-icons/Layers01Icon"
+import Moon02Icon from "@hugeicons/core-free-icons/Moon02Icon"
+import Route01Icon from "@hugeicons/core-free-icons/Route01Icon"
+import SourceCodeIcon from "@hugeicons/core-free-icons/SourceCodeIcon"
+import Target02Icon from "@hugeicons/core-free-icons/Target02Icon"
+import TextIcon from "@hugeicons/core-free-icons/TextIcon"
 
 import { FRAMEWORK_GUIDES, GUIDE_GROUPS } from "@/data/frameworks"
 import type { GuideGroup } from "@/data/frameworks"

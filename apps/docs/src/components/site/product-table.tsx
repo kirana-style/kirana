@@ -3,7 +3,7 @@
  * out and marked "Planned" when it is not. The roadmap shows it (`<!-- ::products -->`).
  */
 import { css } from "@kirana-style/core"
-import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 
 import { accent, tint } from "@workspace/docs-ui/accent.ts"
 import { Icon } from "@workspace/docs-ui/kit/icon"

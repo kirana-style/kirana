@@ -4,13 +4,11 @@
  */
 import { useRouterState } from "@tanstack/react-router"
 import { css } from "@kirana-style/core"
-import {
-  BookOpen01Icon,
-  CheckListIcon,
-  Rocket01Icon,
-  SourceCodeIcon,
-  Wrench01Icon,
-} from "@hugeicons/core-free-icons"
+import BookOpen01Icon from "@hugeicons/core-free-icons/BookOpen01Icon"
+import CheckListIcon from "@hugeicons/core-free-icons/CheckListIcon"
+import Rocket01Icon from "@hugeicons/core-free-icons/Rocket01Icon"
+import SourceCodeIcon from "@hugeicons/core-free-icons/SourceCodeIcon"
+import Wrench01Icon from "@hugeicons/core-free-icons/Wrench01Icon"
 
 import { Button } from "@workspace/ui/components/button"
 import { radius, theme } from "@workspace/docs-ui/kit/theme"
