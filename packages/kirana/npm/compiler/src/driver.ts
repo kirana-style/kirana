@@ -598,6 +598,17 @@ export class Driver {
   }
 
   /**
+   * `finishedStylesheet` as it stands for `named`, changing nothing: with `dense`, in the codes
+   * given so far, a definition that has none under its full name. A host hashes it into the name of
+   * a chunk that names the stylesheet, which is settled before the bundle's other assets exist for
+   * `finishedStylesheet` to read.
+   */
+  stylesheetSoFar(named: Iterable<string>, dense = false): string {
+    const { css } = this.#compiler.finishedStylesheet(true, [...named])
+    return dense ? this.#compiler.denseRename(css) : css
+  }
+
+  /**
    * The source map of `css`, a stylesheet this session wrote (`stylesheet`, `finishedStylesheet`),
    * as JSON (KRN-OUT-012), as `stylesheet(…, { map })` gives it. The last dense stylesheet
    * `finishedStylesheet` gave maps through the text it was renamed from, which names each rule's

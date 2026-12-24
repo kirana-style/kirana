@@ -294,6 +294,14 @@ impl Compiler {
         self.project.dense_stylesheet(&text, &named)
     }
 
+    /// A stylesheet with the dense names the session has given so far (D-084), giving none: a
+    /// definition without a code keeps its name, and may still get one. What a finished stylesheet
+    /// reads as before the bundle's other assets are known.
+    #[napi]
+    pub fn dense_rename(&self, text: String) -> String {
+        self.project.dense_rename(&text)
+    }
+
     /// `text`, another stylesheet of the bundle, with every definition that has a code renamed
     /// (D-084); `None` when it names none.
     #[napi]

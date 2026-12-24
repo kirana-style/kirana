@@ -136,7 +136,9 @@ pipeline — as a side-effect import, a `?url` import for a `<link>`, or without
 serve its content: in development the live stylesheet, updated through CSS HMR; in production the
 placeholder rule, which the adapter replaces with the finished stylesheet once every module has compiled,
 renaming the asset by its content hash and patching every chunk and asset that names it (including
-`index.html` and server chunks). The CLI writes the stylesheet to a chosen path (`kirana-style build --out`).
+`index.html` and server chunks). A chunk that holds the entry's module takes the stylesheet's hash
+into its own (D-140), so a chunk whose only change is the stylesheet's name is renamed with it, and
+no name a build gives by content holds two contents. The CLI writes the stylesheet to a chosen path (`kirana-style build --out`).
 Development and production share layer order and precedence (D-037, KRN-OUT-007 in
 [13](./13-output-and-performance.md)).
 

@@ -66,6 +66,12 @@ export declare class Compiler {
    */
   denseStylesheet(text: string, named: Array<string>): string
   /**
+   * A stylesheet with the dense names the session has given so far (D-084), giving none: a
+   * definition without a code keeps its name, and may still get one. What a finished stylesheet
+   * reads as before the bundle's other assets are known.
+   */
+  denseRename(text: string): string
+  /**
    * `text`, another stylesheet of the bundle, with every definition that has a code renamed
    * (D-084); `None` when it names none.
    */

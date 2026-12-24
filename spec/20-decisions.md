@@ -3060,6 +3060,43 @@ Decisions adopted while building M0 and M1.
 - **Elaborated in:** [08-conditions-and-cascade](./08-conditions-and-cascade.md#value-normalization),
   [10-compiler-architecture](./10-compiler-architecture.md#diagnostic-catalogue).
 
+### D-140 — A chunk that names the stylesheet is named after it too
+
+- **Status:** Accepted (2026-12-24).
+- **Decision:** under a host that bundles CSS (Vite), the adapter answers `augmentChunkHash` for
+  every chunk that holds the stylesheet entry's module, imported for its side effect, by a lazily
+  loaded module or as `?url`, with the hash of the stylesheet as it stands: finished from the names
+  every rendered chunk holds, in the dense codes given so far (`Driver.stylesheetSoFar`, which
+  changes nothing). The chunk's name then follows the stylesheet's content, and the chunks that
+  import it follow through the bundler's own hashing.
+- **Rationale:** the host names the stylesheet's asset from the placeholder, and the adapter can
+  write the finished stylesheet only in `generateBundle`, once every chunk is rendered and the
+  bundle's other assets can be read (D-086): there it renames the asset by its content and points
+  the chunks that name it at the new name. Chunk names are settled before `generateBundle`. So a
+  build that changed the stylesheet alone (a token's value, a global style, a compiler that writes
+  other CSS for the same classes) gave the chunk holding the stylesheet's URL, or the preload list
+  naming it, other bytes under the same name, and files a build names by content are served as
+  immutable: a browser that held the chunk went on linking the stylesheet of the build before.
+  Vite has no such gap for a stylesheet of its own, which it names in `renderChunk`. Every
+  `renderChunk` has run by `augmentChunkHash`, on every Rolldown the adapters support, so the names
+  the stylesheet is finished from are known there. Rolldown 1.6's `renderBundle` hook answers the
+  same problem, and is experimental and missing from Vite before 8.4.6; nothing here needs it.
+- **Measured:** the docs site built twice, one token's value changed in between. Before, two files
+  kept their names with other content, the main chunk and its source map; now none does, and 71 of
+  its 192 chunks take new names with the stylesheet (the main chunk and the chunks that import it).
+  The hash takes 2 to 3 ms of a 10 s build: the stylesheet it reads is the one `generateBundle`
+  writes, which the engine keeps.
+- **Trade-off:** a change to the stylesheet alone now renames the chunk that imports it and that
+  chunk's importers, as a change to any CSS a chunk imports does in Vite. The hash reads the
+  stylesheet before the bundle's other assets are read: a token or keyframes that only another
+  plugin's stylesheet names is not in it, so a build that changes only whether such a file names
+  one can still leave the chunk its name. Rolldown alone writes the stylesheet under a name the
+  project chooses, with no hash to follow. The engine gained one function for it, a stylesheet
+  renamed in the codes given so far that gives none: the finished stylesheet's own renaming gives
+  the remaining definitions their codes and keeps the others' names for the session, which has to
+  wait for the bundle's assets.
+- **Elaborated in:** [11-integrations](./11-integrations.md#stylesheet-entry).
+
 ## Index by document
 
 | Document                                                      | Decisions                                                                                                                                                                                                               |
@@ -3070,7 +3107,7 @@ Decisions adopted while building M0 and M1.
 | [08-conditions-and-cascade](./08-conditions-and-cascade.md)   | D-011, D-012, D-013, D-014, D-015, D-016, D-036, D-038, D-042, D-061, D-062, D-089, D-090, D-092, D-096, D-098, D-099, D-101, D-104, D-105, D-112, D-114, D-117, D-119, D-131, D-133, D-136, D-137, D-138, D-139        |
 | [09-dynamic-styles](./09-dynamic-styles.md)                   | D-017, D-018, D-037, D-043, D-083, D-084, D-095                                                                                                                                                                         |
 | [10-compiler-architecture](./10-compiler-architecture.md)     | D-006, D-021, D-022, D-023, D-024, D-025, D-037, D-039, D-041, D-044, D-045, D-084, D-085, D-113, D-116, D-118, D-123, D-131, D-132, D-137, D-139                                                                       |
-| [11-integrations](./11-integrations.md)                       | D-027, D-028, D-029, D-050, D-052, D-053, D-054, D-055, D-065, D-067, D-068, D-069, D-070, D-071, D-072, D-073, D-099, D-100, D-102, D-113, D-130, D-135, D-137                                                         |
+| [11-integrations](./11-integrations.md)                       | D-027, D-028, D-029, D-050, D-052, D-053, D-054, D-055, D-065, D-067, D-068, D-069, D-070, D-071, D-072, D-073, D-099, D-100, D-102, D-113, D-130, D-135, D-137, D-140                                                  |
 | [12-tooling-and-dx](./12-tooling-and-dx.md)                   | D-003, D-030, D-031, D-063, D-064, D-066, D-077, D-078, D-079, D-080, D-081, D-082, D-093, D-096, D-097, D-103, D-106, D-107, D-108, D-109, D-110, D-111, D-116, D-120, D-124, D-125, D-126, D-127, D-128, D-129        |
 | [13-output-and-performance](./13-output-and-performance.md)   | D-020, D-026, D-027, D-036, D-037, D-039, D-044, D-048, D-083, D-087, D-114, D-123, D-134                                                                                                                               |
 | [14-benchmark-methodology](./14-benchmark-methodology.md)     | D-032                                                                                                                                                                                                                   |

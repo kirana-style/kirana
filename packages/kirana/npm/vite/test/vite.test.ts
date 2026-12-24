@@ -495,6 +495,74 @@ describe("KRN-INT-002 production build", () => {
     expect(js.code).not.toContain('@kirana-style/core"')
   })
 
+  it("names a chunk after the stylesheet it names, so no name holds two contents", async () => {
+    const lazy = `import { css, cx } from "@kirana-style/core"
+import { space } from "./tokens"
+const note = css({ padding: space[4] })
+export const show = () => {
+  document.body.className = String(cx(note))
+}
+`
+    const opens =
+      'document.body.onclick = () => import("./lazy").then((module) => module.show())\n'
+    const stylesheet = 'import "@kirana-style/core/stylesheet.css"\n'
+    // Where the stylesheet is imported: as a URL the entry holds, by a lazily loaded module, whose
+    // stylesheet the entry's preload list names, and by the entry, where only the page names it.
+    const setups = {
+      url: [
+        `import href from "@kirana-style/core/stylesheet.css?url"\ndocument.body.dataset.href = href\n${opens}`,
+        lazy,
+      ],
+      lazy: [opens, stylesheet + lazy],
+      entry: [stylesheet + opens, lazy],
+    }
+    for (const [setup, [main, loaded]] of Object.entries(setups)) {
+      const root = app()
+      writeFileSync(path.join(root, "src/main.ts"), main!)
+      writeFileSync(path.join(root, "src/lazy.ts"), loaded!)
+      // One token's value changes, which only the stylesheet holds.
+      const built = async (value: string) => {
+        writeFileSync(
+          path.join(root, "src/tokens.ts"),
+          `import { defineTokens } from "@kirana-style/core"\nexport const space = defineTokens("space", { 4: "${value}" })\n`
+        )
+        const { output } = (await build({
+          root,
+          logLevel: "silent",
+          configFile: false,
+          plugins: [kirana()],
+          build: { write: false },
+        })) as Rolldown.RolldownOutput
+        return new Map(
+          output.map((file) => [
+            file.fileName,
+            file.type === "chunk" ? file.code : String(file.source),
+          ])
+        )
+      }
+      const before = await built("1rem")
+      const after = await built("2rem")
+      const [css, ...others] = [...after.keys()].filter((name) =>
+        name.endsWith(".css")
+      )
+      expect(others, setup).toEqual([])
+      expect(before.has(css!), setup).toBe(false)
+      // The page is the one file whose name is not its content's.
+      for (const [name, content] of after)
+        if (name !== "index.html" && before.has(name))
+          expect(before.get(name), `${setup}: ${name}`).toBe(content)
+      const holders = [...after].filter(
+        ([name, content]) =>
+          name.endsWith(".js") && content.includes(path.posix.basename(css!))
+      )
+      expect(holders.length, setup).toBe(setup === "entry" ? 0 : 1)
+      // The same build again gives the same names.
+      expect([...(await built("2rem")).keys()], setup).toEqual([
+        ...after.keys(),
+      ])
+    }
+  })
+
   it("writes a runtime token whose module only compiled code read (D-086)", async () => {
     const root = app()
     writeFileSync(
