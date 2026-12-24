@@ -1157,7 +1157,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Recipes",
     "section": "composition",
     "heading": "Static calls compile to a constant",
-    "text": "When the options are known at build time, the call disappears: the element gets a class string, and no recipe table ships. When an option is a runtime value, the recipe resolves through the small private runtime instead, and the compiler tells you it did ( , informational). Both work. The diagnostic exists so you can see which components carry a runtime cost."
+    "text": "When the options are known at build time, the call disappears: the element gets a class string, and no recipe table ships. When an option is a runtime value, the recipe resolves through the small private runtime instead, and the compiler tells you it did ( , informational). Both work. The diagnostic exists so you can see which components carry a runtime cost. An option that is or is the group's default either way, so a component passes its own optional prop on as it is, with TypeScript's too."
   },
   {
     "id": "/docs/styling/recipes#slots",

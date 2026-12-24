@@ -1021,6 +1021,18 @@
           "brotli": 486
         }
       },
+      "recipe-empty-options": {
+        "css": {
+          "raw": 287,
+          "gzip": 171,
+          "brotli": 142
+        },
+        "js": {
+          "raw": 901,
+          "gzip": 473,
+          "brotli": 403
+        }
+      },
       "recipes": {
         "css": {
           "raw": 695,
@@ -1768,7 +1780,7 @@
       "instantiations": 422
     },
     "recipe": {
-      "types": 2482,
+      "types": 2481,
       "instantiations": 1499
     },
     "states": {

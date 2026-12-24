@@ -196,7 +196,9 @@ const s = card({ size })
 
 **KRN-API-006** — `recipe()` MUST support `base`, `variants` (including boolean `true`/`false` keys),
 `compoundVariants`, `defaultVariants`, and `slots`. Variant option types MUST be inferred from the
-definition; an option or slot name that the recipe does not declare is `unknown-variant` or `unknown-slot`. A call with statically known options MUST compile to a constant class string; runtime
+definition; an option or slot name that the recipe does not declare is `unknown-variant` or `unknown-slot`.
+An option that is `undefined` or `null` is its group's default, in the types (under
+`exactOptionalPropertyTypes` too), in a folded call and at runtime alike. A call with statically known options MUST compile to a constant class string; runtime
 options merge the chosen parts through the private runtime (D-020, D-043, [09](./09-dynamic-styles.md)).
 Compound variants apply after base and variants in merge order, and a recipe call's handles may be spread
 into a handle list (`[ring, ...variants(options), sx]`).

@@ -36,6 +36,9 @@ describe("type entries", () => {
   it("types a relation's reads, nearest() with its options", () =>
     check("relations"))
 
+  it("takes a component's own optional props under exactOptionalPropertyTypes", () =>
+    check("exact-optional"))
+
   // One entry for both: Preact 11 moved its elements' types out of the `JSX` namespace.
   it.each(["preact10-elements", "preact11-elements"])(
     "types sx on the elements of %s with @kirana-style/core/preact",

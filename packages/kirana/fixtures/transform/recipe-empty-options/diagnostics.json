@@ -1,0 +1,14 @@
+[
+  {
+    "code": "KRN1605",
+    "name": "dynamic-variant",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 838,
+      "end": 854
+    },
+    "message": "variant options are chosen at runtime from the recipe's table",
+    "help": []
+  }
+]
