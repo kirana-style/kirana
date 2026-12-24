@@ -160,6 +160,15 @@ callback passed by name, a default, a third parameter, a value that is not an ob
 leaves the call a runtime value. Outside a descriptor these globals are not folded: `Object.fromEntries()`
 there still builds a plain object at runtime, which `not-evaluable` reports.
 
+A function written in a descriptor's body, an arrow or a function expression, is a descriptor too. It
+reads the parameters of the functions it is written in, with the values the call that made it held, so
+it folds handed to another function (`value((v) => pick(key, v))`), returned (`(unit) => (n) => …`) or
+called in place, in any module its value travels to. A parameter's default reads the parameters
+before it; one that reads a later one, or a function written there that does, is not folded, since
+JavaScript sets it only afterwards. An `async` function and a generator are never descriptors. What
+the calls in flight nest is bounded (256 expressions, their bodies counted): past it, as in a function
+handed itself (`g => g(g)`), the call is a runtime value.
+
 A call of the global `String`, in a descriptor or not, folds to what a template literal makes of its
 first argument, by the one conversion both use: `String(ROW)` is `` `${ROW}` ``, and `String()` is
 the empty string. JavaScript ignores the arguments after the first; the call folds once each of them

@@ -131,7 +131,10 @@ The span of a `dynamic-key` or `dynamic-spread` is the key or the spread itself.
 bound to a name and then used as a style (`css(keyed)`, `sx={keyed}`, `{ ...keyed }`), is reported the
 same way, at the key where it is written; imported from another module, it is reported where the style
 uses it, naming that module. Such a binding is never merged at runtime as a handle, which would apply
-nothing.
+nothing. When what a `dynamic-spread` spreads is a call of a project function that did not fold, or a
+binding with a member that is one, its help says where folding stopped, as `not-evaluable` does: the
+member, the function, the part of its body or of a function it is given or calls, and the module that
+is in when it is another.
 
 ## Private runtime
 

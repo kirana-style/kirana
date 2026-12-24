@@ -124,16 +124,3 @@ pub struct TokenEntry {
     pub variable: bool,
     pub span: (u32, u32),
 }
-
-/// Converts a value from one module into one another module may hold: spans are meaningless
-/// outside their module, so every dynamic part becomes unknown.
-pub fn portable(value: &Value) -> Value {
-    match value {
-        Value::Dynamic(_) => Value::unknown("not static in its module"),
-        Value::Array(items) => Value::Array(Arc::new(items.iter().map(portable).collect())),
-        Value::Object(entries) => {
-            Value::Object(Arc::new(entries.iter().map(|(key, value)| (key.clone(), portable(value))).collect()))
-        }
-        other => other.clone(),
-    }
-}

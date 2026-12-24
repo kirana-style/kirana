@@ -3211,9 +3211,27 @@ const fade = (names: string) => ({ animationName: names.split(",").join(", ") })
 css(fade("in, out")) // error: not-evaluable - stops at `.split` in the value of `animationName`
 ```
 
+A `dynamic-spread` says the same when what it spreads is such a call, or an object
+with one inside, in this module or another:
+
+```tsx
+css({ ...checkControl }) // error: dynamic-spread
+// `checkControl.color` is known only at runtime: the compiler stops folding
+// `under()` at `now` in its result, in core/states.ts
+```
+
 A helper folds when its body is one `return` of values built from its
 parameters, constants and operators. String and array methods other than `.map()`
 do not run, and neither do statements before the `return`.
+
+A helper may take a function or return one, and a function written inside it reads
+its parameters:
+
+```tsx
+const scale = (unit: string) => (steps: number) => `${steps * 4}${unit}`
+const px = scale("px")
+css({ padding: px(2) }) // padding: 8px
+```
 
 Write the declarations out instead. A value the compiler cannot read in a handle
 position is otherwise taken as a handle known at runtime, which is what lets

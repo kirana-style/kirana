@@ -85,6 +85,18 @@
           "brotli": 192
         }
       },
+      "closures": {
+        "css": {
+          "raw": 833,
+          "gzip": 404,
+          "brotli": 361
+        },
+        "js": {
+          "raw": 2181,
+          "gzip": 1071,
+          "brotli": 902
+        }
+      },
       "comment-only-and-types": {
         "css": {
           "raw": 85,

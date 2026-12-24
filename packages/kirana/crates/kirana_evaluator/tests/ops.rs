@@ -118,7 +118,12 @@ fn unary_operators() {
         (num(1.0), "number"),
         (Value::str(""), "string"),
         (
-            Value::Function(Arc::new(Descriptor { params: 0, defaults: vec![], body: Expr::Value(Value::Null) })),
+            Value::Function(Arc::new(Descriptor {
+                captured: vec![],
+                params: 0,
+                defaults: vec![],
+                body: Arc::new(Expr::Value(Value::Null)),
+            })),
             "function",
         ),
     ] {

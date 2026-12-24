@@ -279,6 +279,9 @@ pub enum Expr {
         slots: Vec<Slot>,
         body: Box<Expr>,
     },
+    /// A function written in the body, with nothing [`captured`](Descriptor::captured) yet: its
+    /// value is the function with the scope it is evaluated in.
+    Function(Arc<Descriptor>),
 }
 
 /// A global function the evaluator runs on build-time values.
@@ -347,14 +350,19 @@ pub enum LogicalOp {
     Coalesce,
 }
 
-/// A small pure function the evaluator may apply at build time.
+/// A small pure function the evaluator may apply at build time. [`Expr::Param`] counts its scope:
+/// what it captured, then its own parameters.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Descriptor {
+    /// The scope of the function it is written in, as that call left it (`key` in
+    /// `(key, value) => value((v) => pick(key, v))`); empty for a function of a module.
+    pub captured: Vec<Value>,
     pub params: usize,
-    /// Each parameter written with a default (`later = color`), by index: the default is evaluated
-    /// in the function's scope when the argument is absent or `undefined`.
+    /// Each parameter written with a default (`later = color`), by its index among the parameters:
+    /// the default is evaluated in the function's scope when the argument is absent or `undefined`.
     pub defaults: Vec<(usize, Expr)>,
-    pub body: Expr,
+    /// Shared by every value of the function: one written in another has a value for each call.
+    pub body: Arc<Expr>,
 }
 
 /// The reason prefix of [`Value::unresolved`].

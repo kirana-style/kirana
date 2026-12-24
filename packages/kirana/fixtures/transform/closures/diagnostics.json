@@ -1,0 +1,220 @@
+[
+  {
+    "code": "KRN1601",
+    "name": "dynamic-bridged",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 1593,
+      "end": 1600
+    },
+    "message": "padding is set at runtime through --k0",
+    "help": []
+  },
+  {
+    "code": "KRN1604",
+    "name": "dynamic-spread",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 2392,
+      "end": 2412
+    },
+    "message": "a spread in a style must be known at build time",
+    "help": [
+      "the compiler stops folding `stamped()` at `now` in its result, in core/states.ts",
+      "declare the properties explicitly instead of spreading a runtime object"
+    ]
+  },
+  {
+    "code": "KRN1604",
+    "name": "dynamic-spread",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 2451,
+      "end": 2478
+    },
+    "message": "a spread in a style must be known at build time",
+    "help": [
+      "the compiler stops folding `states.stamped()` at `now` in its result, in core/states.ts",
+      "declare the properties explicitly instead of spreading a runtime object"
+    ]
+  },
+  {
+    "code": "KRN1604",
+    "name": "dynamic-spread",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 2493,
+      "end": 2508
+    },
+    "message": "a spread in a style must be known at build time",
+    "help": [
+      "`checkControl.color.on` is known only at runtime: the compiler stops folding `stamped()` at `now` in its result, in core/states.ts",
+      "declare the properties explicitly instead of spreading a runtime object"
+    ]
+  },
+  {
+    "code": "KRN1604",
+    "name": "dynamic-spread",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 2545,
+      "end": 2586
+    },
+    "message": "a spread in a style must be known at build time",
+    "help": [
+      "the compiler stops folding `under()` at a function it is given (`now` in the value of `base`)",
+      "declare the properties explicitly instead of spreading a runtime object"
+    ]
+  },
+  {
+    "code": "KRN1604",
+    "name": "dynamic-spread",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 2625,
+      "end": 2684
+    },
+    "message": "a spread in a style must be known at build time",
+    "help": [
+      "the compiler stops folding `under()` at a function it is given (`Date.now` in the value of `base`)",
+      "declare the properties explicitly instead of spreading a runtime object"
+    ]
+  },
+  {
+    "code": "KRN1604",
+    "name": "dynamic-spread",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 2723,
+      "end": 2753
+    },
+    "message": "a spread in a style must be known at build time",
+    "help": [
+      "the compiler stops folding `at()` at an argument it has no parameter for",
+      "declare the properties explicitly instead of spreading a runtime object"
+    ]
+  },
+  {
+    "code": "KRN1604",
+    "name": "dynamic-spread",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 2941,
+      "end": 2950
+    },
+    "message": "a spread in a style must be known at build time",
+    "help": [
+      "`listed[\":focus\"].deep` is known only at runtime: the compiler stops folding `split()` at `.split` in its result",
+      "declare the properties explicitly instead of spreading a runtime object"
+    ]
+  },
+  {
+    "code": "KRN1604",
+    "name": "dynamic-spread",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 3046,
+      "end": 3054
+    },
+    "message": "a spread in a style must be known at build time",
+    "help": [
+      "`sheet.color` is known only at runtime",
+      "declare the properties explicitly instead of spreading a runtime object"
+    ]
+  },
+  {
+    "code": "KRN1604",
+    "name": "dynamic-spread",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 3224,
+      "end": 3232
+    },
+    "message": "a spread in a style must be known at build time",
+    "help": [
+      "declare the properties explicitly instead of spreading a runtime object"
+    ]
+  },
+  {
+    "code": "KRN1604",
+    "name": "dynamic-spread",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 3243,
+      "end": 3264
+    },
+    "message": "a spread in a style must be known at build time",
+    "help": [
+      "the compiler stops folding `at()` at an argument known only at runtime",
+      "declare the properties explicitly instead of spreading a runtime object"
+    ]
+  },
+  {
+    "code": "KRN1604",
+    "name": "dynamic-spread",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 3275,
+      "end": 3289
+    },
+    "message": "a spread in a style must be known at build time",
+    "help": [
+      "`conditional[…][\":hover\"]` is known only at runtime",
+      "declare the properties explicitly instead of spreading a runtime object"
+    ]
+  },
+  {
+    "code": "KRN1601",
+    "name": "dynamic-bridged",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 3731,
+      "end": 3743
+    },
+    "message": "width is set at runtime through --kaJ",
+    "help": []
+  },
+  {
+    "code": "KRN1604",
+    "name": "dynamic-spread",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 3756,
+      "end": 3772
+    },
+    "message": "a spread in a style must be known at build time",
+    "help": [
+      "the compiler stops folding `lazily()` at `async () => value` in the value of `color`",
+      "declare the properties explicitly instead of spreading a runtime object"
+    ]
+  },
+  {
+    "code": "KRN1604",
+    "name": "dynamic-spread",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 3785,
+      "end": 3804
+    },
+    "message": "a spread in a style must be known at build time",
+    "help": [
+      "the compiler stops folding `endless()` at a call nested too deep in the value of `color`",
+      "declare the properties explicitly instead of spreading a runtime object"
+    ]
+  }
+]

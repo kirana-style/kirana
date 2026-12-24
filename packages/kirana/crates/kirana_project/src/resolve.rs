@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock, RwLock, Weak};
 
-use kirana_evaluator::{Ambiguous, Context, Evaluator, Host, ImportName, portable};
+use kirana_evaluator::{Ambiguous, Context, Evaluator, Host, ImportName};
 use kirana_ir::{Dep, Key, Value};
 use kirana_shared::{Fs, FxHashMap, FxHashSet, hash64};
 use oxc_resolver::{FileSystem, FileSystemOs, ResolveError, ResolveOptions, Resolver, TsconfigDiscovery};
@@ -714,7 +714,7 @@ impl<'p> ModuleHost<'p> {
                         .into_iter()
                         .map(|name| {
                             let before = nested.cycles.borrow().len();
-                            let value = portable(&evaluator.export(&name));
+                            let value = evaluator.portable(&evaluator.export(&name));
                             // A value left unknown by a cycle closed while it was evaluated says so, however
                             // far it travels: the module that reads it names the cycle.
                             let value = match nested.cycles.borrow().get(before) {
