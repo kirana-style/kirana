@@ -52,7 +52,7 @@ Full page: https://kirana.style/docs/tooling/diagnostics.md
 | KRN1601 | `dynamic-bridged` | info | Info: a runtime value became a custom property and an inline `style`. Fine for continuous values; a few known values are cheaper as variants. |
 | KRN1602 | `branch-budget-exceeded` | error | Too many runtime branches in one style. Split it into separate handles, or raise `dynamic.branchBudget`. |
 | KRN1603 | `dynamic-key` | error | A property or condition key known only at runtime. Use a fixed key and put the choice in the value. |
-| KRN1604 | `dynamic-spread` | error | A runtime object spread into a style. Declare the properties explicitly. |
+| KRN1604 | `dynamic-spread` | error | A runtime object spread into a style. Declare the properties explicitly; for a call of a helper, the help says where folding it stopped. |
 | KRN1605 | `dynamic-variant` | info | Info: a recipe call with a runtime option resolves through the runtime table. Pass literal options where you can. |
 | KRN1701 | `unused-sx` | warning | A component takes `sx` and never applies it. Pass it on: `sx={[styles.root, sx]}`, and take it out of a rest spread. |
 | KRN1702 | `utility-surface-disabled` | error | A string `sx` without a utility grammar. Add a preset that declares one (`presets: [scales()]`), or write `css({…})`. |

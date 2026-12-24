@@ -1,0 +1,52 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.atoms {
+  .k0_NlYA {
+    padding: var(--k0);
+  }
+  .kJ_ASX8 {
+    gap: 2px;
+  }
+  .k50_W0yl {
+    color: black;
+  }
+  .k6W_5QUl {
+    height: 2rem;
+  }
+  .k7Q_odPr {
+    max-height: 50%;
+  }
+  .k7V_A8Sp {
+    min-height: 3rem;
+  }
+  .k88_tIfm {
+    opacity: 1;
+  }
+  .kaJ_WDdC {
+    width: 8px;
+  }
+  .kaJ_4ffC {
+    width: var(--kaJ);
+  }
+  .kadTgi_JOZ0 {
+    --first: ax-0;
+  }
+  .kaogy8_91ko {
+    --shadowed: axa;
+  }
+  .khZkAP_rKbr {
+    --second: ay-1;
+  }
+  .k50-KFHz_LB88:where(:hover) {
+    color: blue;
+  }
+  .k50-KFHz_D9ur:where(:hover), .k50-FYbQ_D9ur:where(:focus:hover) {
+    color: red;
+  }
+  .k88-t9us_FaDM:where(:active) {
+    opacity: 0.9;
+  }
+  .k88-ZNaN_zzQn:where(:active:focus-visible) {
+    opacity: 0.8;
+  }
+}

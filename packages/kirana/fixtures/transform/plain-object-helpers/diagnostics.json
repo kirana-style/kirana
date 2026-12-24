@@ -92,7 +92,7 @@
       "start": 1350,
       "end": 1357
     },
-    "message": "dated() builds a plain object at runtime, which no merge can apply: the compiler stops at a parameter's default",
+    "message": "dated() builds a plain object at runtime, which no merge can apply: the compiler stops at `new Date()` in a parameter's default",
     "help": [
       "write the declarations in css({ … }), or make the helper one `return` of values the compiler folds"
     ]
@@ -120,7 +120,7 @@
       "start": 1596,
       "end": 1608
     },
-    "message": "built() builds a plain object at runtime, which no merge can apply: the compiler stops at the value of `color`",
+    "message": "built() builds a plain object at runtime, which no merge can apply: the compiler stops at `new String(tone)` in the value of `color`",
     "help": [
       "write the declarations in css({ … }), or make the helper one `return` of values the compiler folds"
     ]
@@ -134,7 +134,7 @@
       "start": 1725,
       "end": 1739
     },
-    "message": "keyed() builds a plain object at runtime, which no merge can apply: the compiler stops at its result",
+    "message": "keyed() builds a plain object at runtime, which no merge can apply: the compiler stops at `new String(key)` in its result",
     "help": [
       "write the declarations in css({ … }), or make the helper one `return` of values the compiler folds"
     ]
@@ -190,7 +190,7 @@
       "start": 2103,
       "end": 2116
     },
-    "message": "shared() builds a plain object at runtime, which no merge can apply: the compiler stops at its body, which is more than a single `return`",
+    "message": "shared() builds a plain object at runtime, which no merge can apply: the compiler stops at its body, which is more than a single `return`, in helpers.ts",
     "help": [
       "write the declarations in css({ … }), or make the helper one `return` of values the compiler folds"
     ]

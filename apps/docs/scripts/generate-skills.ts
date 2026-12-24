@@ -104,7 +104,7 @@ const FIXES: Record<string, string> = {
   "dynamic-key":
     "A property or condition key known only at runtime. Use a fixed key and put the choice in the value.",
   "dynamic-spread":
-    "A runtime object spread into a style. Declare the properties explicitly.",
+    "A runtime object spread into a style. Declare the properties explicitly; for a call of a helper, the help says where folding it stopped.",
   "dynamic-variant":
     "Info: a recipe call with a runtime option resolves through the runtime table. Pass literal options where you can.",
   "unused-sx":

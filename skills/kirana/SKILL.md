@@ -58,10 +58,12 @@ borrows from all three:
 8. **Everything in a style is static.** Keys, spreads and token values must be known at build time;
    imports must resolve. The compiler reports what it cannot evaluate instead of guessing. A helper
    that computes a value is fine: default parameters, optional values, `in`, and `Object.entries`,
-   `Object.fromEntries` and `.map()` with a callback written in place all run at build time. A whole
+   `Object.fromEntries`, `.map()` with a callback written in place, and a function the helper takes,
+   returns or writes inside itself, reading its parameters, all run at build time. A whole
    style built from data (`css(Object.fromEntries(rows))`) is `not-evaluable`: write the
    declarations out. So is a call of a helper whose every `return` is an object, when its body is
-   more than one `return` or calls a string method (`.split()`): the error names where it stopped.
+   more than one `return` or calls a string method (`.split()`): the error names where it stopped,
+   as a `dynamic-spread` of such a call does.
 9. **Name the longhands you set** and prefer logical properties (`paddingInline`, `marginBlockStart`).
    A font size goes with its line height.
 10. **A ladder decides what wins, not specificity or source order.** Every rule is one class. More

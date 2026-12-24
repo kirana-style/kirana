@@ -13,18 +13,23 @@ use kirana_shared::FxHashMap;
 use oxc_ast::AstKind;
 use oxc_ast::ast::{
     Argument, ArrayExpressionElement, ArrayPatternElement, ArrowFunctionBody, ArrowFunctionExpression, BindingPattern,
-    ChainElement, Expression, Function, FunctionBody, IdentifierReference, ModuleExportName, ObjectExpression,
-    ObjectPropertyKind, PropertyKey, ReturnStatement, Statement, StringLiteral, TemplateElement,
+    ChainElement, Expression, FormalParameters, Function, FunctionBody, IdentifierReference, ModuleExportName,
+    ObjectExpression, ObjectPropertyKind, PropertyKey, ReturnStatement, Statement, StringLiteral, TemplateElement,
 };
 use oxc_ast_visit::Visit;
 use oxc_semantic::SymbolId;
 use oxc_span::GetSpan;
+use oxc_syntax::identifier::is_identifier_name;
 use oxc_syntax::operator::{BinaryOperator, LogicalOperator, UnaryOperator};
 use oxc_syntax::scope::ScopeFlags;
 
 use crate::{Context, Definitions, Host, ImportName, ops};
 
 const MAX_DEPTH: u32 = 64;
+
+/// How deep the expressions of the functions being applied may nest, a call's in the body that makes
+/// it: far past what a helper needs, and well inside the stack of a worker thread.
+const MAX_APPLIED: u32 = 256;
 
 /// Whether an expression is written out in full but for the bindings it reads: strings, numbers,
 /// `null`, and objects of them, under plain keys or computed ones written out the same way. A
@@ -107,13 +112,16 @@ pub(crate) struct RuntimePart<'r> {
     pub span: (u32, u32),
     pub file: &'r str,
     pub origin: Option<&'r str>,
+    /// Why what is spread is known only at runtime, when the compiler can say, as a help line.
+    pub why: Option<&'r str>,
 }
 
 impl<'r> RuntimePart<'r> {
-    /// `{kind}{start}:{end}@{file}`, then a line with the origin when there is one.
+    /// `{kind}{start}:{end}@{file}`, then a line with the origin and one with why, each empty when
+    /// there is none.
     pub fn reason(&self) -> Arc<str> {
-        let origin = self.origin.map(|origin| format!("\n{origin}")).unwrap_or_default();
-        Arc::from(format!("{}{}:{}@{}{origin}", self.kind, self.span.0, self.span.1, self.file))
+        let (origin, why) = (self.origin.unwrap_or_default(), self.why.unwrap_or_default());
+        Arc::from(format!("{}{}:{}@{}\n{origin}\n{why}", self.kind, self.span.0, self.span.1, self.file))
     }
 
     /// The part a reason describes, when it is one.
@@ -121,13 +129,18 @@ impl<'r> RuntimePart<'r> {
         let (kind, at) = [DYNAMIC_KEY, DYNAMIC_SPREAD]
             .into_iter()
             .find_map(|kind| reason.strip_prefix(kind).map(|at| (kind, at)))?;
-        let (at, origin) = match at.split_once('\n') {
-            Some((at, origin)) => (at, Some(origin)),
-            None => (at, None),
-        };
+        let (at, notes) = at.split_once('\n').unwrap_or_default();
+        let (origin, why) = notes.split_once('\n').unwrap_or_default();
+        let given = |note: &'r str| (!note.is_empty()).then_some(note);
         let (place, file) = at.split_once('@').unwrap_or_default();
         let (start, end) = place.split_once(':').unwrap_or_default();
-        Some(Self { kind, span: (start.parse().unwrap_or_default(), end.parse().unwrap_or_default()), file, origin })
+        Some(Self {
+            kind,
+            span: (start.parse().unwrap_or_default(), end.parse().unwrap_or_default()),
+            file,
+            origin: given(origin),
+            why: given(why),
+        })
     }
 }
 
@@ -136,9 +149,88 @@ pub(crate) fn sp(span: oxc_span::Span) -> (u32, u32) {
     (span.start, span.end)
 }
 
-/// The reason prefix of a function the compiler cannot fold but can see only ever builds a plain
-/// object, every `return` an object literal; what stopped it follows. A call of it is not a handle.
+/// The first line of the reason of a function the compiler cannot fold. Two more say where it
+/// stopped, and in which module ([`function_stop`]).
+const FUNCTION: &str = "function";
+
+/// The same for a function the compiler can see only ever builds a plain object, every `return` an
+/// object literal; where it stopped follows on the line. A call of it is not a handle.
 const OBJECT_FUNCTION: &str = "a function that builds an object: ";
+
+/// The first line of the reason of a value another module knows only at runtime. For a call of a
+/// project function, three more name the callee, where folding it stopped and in which module.
+const NOT_STATIC: &str = "not static in its module";
+
+/// Where folding a function stopped and the module that is in, from its value's reason.
+fn function_stop(reason: &str) -> Option<(&str, &str)> {
+    let (first, rest) = reason.split_once('\n')?;
+    match first.strip_prefix(OBJECT_FUNCTION) {
+        Some(at) => Some((at, rest)),
+        None => (first == FUNCTION).then(|| rest.split_once('\n')).flatten(),
+    }
+}
+
+/// A call of a project function the compiler could not fold: its callee as written here, and where
+/// folding it stopped. Made for every such call, so it only becomes text for a report.
+struct Unfolded {
+    callee: (u32, u32),
+    stop: Stop,
+}
+
+enum Stop {
+    /// In the function: its value's reason.
+    Function(Arc<str>),
+    /// In a function it is given: that one's reason.
+    Given(Arc<str>),
+    /// At an argument known only at runtime.
+    Argument,
+    /// Applying it to static arguments.
+    Applied(String),
+}
+
+/// The part of a function's body that did not lower: its source, or where a function it calls
+/// stopped, with that one's module when it is another.
+struct Refused {
+    at: String,
+    file: Option<String>,
+}
+
+/// A function as it is written.
+struct FunctionSource<'e, 'a> {
+    params: &'e FormalParameters<'a>,
+    /// The one expression it returns.
+    body: Option<&'e Expression<'a>>,
+    /// Whether it only ever builds an object.
+    objects: bool,
+}
+
+impl<'e, 'a> FunctionSource<'e, 'a> {
+    fn arrow(arrow: &'e ArrowFunctionExpression<'a>) -> Option<Self> {
+        let (body, objects) = match &arrow.body {
+            ArrowFunctionBody::FunctionBody(body) => (single_return(body), returns_objects(body)),
+            body => (Some(body.to_expression()), object_expression(body.to_expression()).is_some()),
+        };
+        (!arrow.r#async).then_some(Self { params: &arrow.params, body, objects })
+    }
+
+    fn function(function: &'e Function<'a>) -> Option<Self> {
+        let body = function.body.as_deref();
+        (!function.r#async && !function.generator).then_some(Self {
+            params: &function.params,
+            body: body.and_then(single_return),
+            objects: body.is_some_and(returns_objects),
+        })
+    }
+
+    /// The function an expression is, when it is written there.
+    fn expression(expression: &'e Expression<'a>) -> Option<Self> {
+        match expression {
+            Expression::ArrowFunctionExpression(arrow) => Self::arrow(arrow),
+            Expression::FunctionExpression(function) => Self::function(function),
+            _ => None,
+        }
+    }
+}
 
 /// A call that can only build a plain object at runtime: the callee as written, and for a helper
 /// of the project's own, where the compiler stopped folding it.
@@ -216,9 +308,16 @@ pub struct Evaluator<'p, 'a, 'c> {
     /// other, except where a style handle is expected: no merge can apply an object, so it is
     /// reported there.
     pub(crate) plain_objects: RefCell<FxHashMap<(u32, u32), PlainObject>>,
-    /// The member a pure function's body last failed to read (`.split` on a string): where a call
-    /// that cannot be folded stopped, for its report.
+    /// The calls of project functions that did not fold, by span ([`Unfolded`]).
+    unfolded: RefCell<FxHashMap<(u32, u32), Unfolded>>,
+    /// The part of a pure function's body that last failed on static values (`.split` on a string):
+    /// where a call that cannot be folded stopped, for its report.
     stopped: RefCell<Option<Arc<str>>>,
+    /// The innermost part of the function being lowered that did not lower ([`Refused`]).
+    refused: RefCell<Option<Refused>>,
+    /// The reason of every function of this module with more than a `return`, most of what a module
+    /// of components declares.
+    statements: std::cell::OnceCell<Arc<str>>,
     /// Bindings of an object whose key, or a spread in it, is decided at runtime, by the span of each
     /// read, with the reason it is not a style. A read is a runtime value like any other, except
     /// where a style is expected: there it is reported at the key or the spread, not merged at
@@ -237,6 +336,8 @@ pub struct Evaluator<'p, 'a, 'c> {
     repeated: RefCell<Repeated>,
     pub(crate) definitions: RefCell<Definitions>,
     depth: Cell<u32>,
+    /// How deep [`apply`] runs, all the calls it is in counted.
+    applied: Cell<u32>,
     /// Where each style-object key of this module was written, by the address of its `Arc<str>`.
     /// A key keeps its `Arc` however its object travels (`const styles = {…}`, `css(styles.a)`), so
     /// a diagnostic can point at the property instead of the whole `css()` argument. The entry holds
@@ -357,7 +458,10 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             statics: RefCell::default(),
             calls: RefCell::default(),
             plain_objects: RefCell::default(),
+            unfolded: RefCell::default(),
             stopped: RefCell::default(),
+            refused: RefCell::default(),
+            statements: std::cell::OnceCell::new(),
             runtime_objects: RefCell::default(),
             diagnostics: RefCell::default(),
             reports: Cell::new(0),
@@ -365,6 +469,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             repeated: RefCell::default(),
             definitions: RefCell::default(),
             depth: Cell::new(0),
+            applied: Cell::new(0),
             key_spans: RefCell::default(),
             computed: RefCell::default(),
             misses: RefCell::default(),
@@ -841,7 +946,10 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                                         .reason(),
                                         _ => reason,
                                     },
-                                    None => self.runtime_part(DYNAMIC_SPREAD, at),
+                                    None => {
+                                        let why = self.why_runtime(&spread.argument);
+                                        self.runtime_part(DYNAMIC_SPREAD, at, why.as_deref())
+                                    }
                                 });
                             }
                         },
@@ -866,7 +974,13 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                                     }
                                     value => match to_key(&value) {
                                         Some(key) => key,
-                                        None => return Value::Unknown(self.runtime_part(DYNAMIC_KEY, sp(key.span()))),
+                                        None => {
+                                            return Value::Unknown(self.runtime_part(
+                                                DYNAMIC_KEY,
+                                                sp(key.span()),
+                                                None,
+                                            ));
+                                        }
                                     },
                                 },
                                 _ => return Value::unknown("unsupported key"),
@@ -959,14 +1073,9 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                 element => self.eval_member_element(element, span),
             },
             Expression::CallExpression(call) => self.call(call),
-            Expression::ArrowFunctionExpression(arrow) => {
-                let (body, objects) = match &arrow.body {
-                    ArrowFunctionBody::FunctionBody(body) => (single_return(body), returns_objects(body)),
-                    body => (Some(body.to_expression()), object_expression(body.to_expression()).is_some()),
-                };
-                self.lower_function(&arrow.params.items, arrow.params.rest.is_some(), body, objects)
+            Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_) => {
+                self.lower_function(FunctionSource::expression(expression))
             }
-            Expression::FunctionExpression(function) => self.lower_declared_function(function),
             _ => open(),
         }
     }
@@ -1140,8 +1249,103 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
     }
 
     /// The reason of an object literal with a key or a spread decided at runtime, written here.
-    fn runtime_part(&self, kind: &'static str, span: (u32, u32)) -> Arc<str> {
-        RuntimePart { kind, span, file: self.ctx.file, origin: None }.reason()
+    fn runtime_part(&self, kind: &'static str, span: (u32, u32), why: Option<&str>) -> Arc<str> {
+        RuntimePart { kind, span, file: self.ctx.file, origin: None, why }.reason()
+    }
+
+    /// Why an object spread into a style is known only at runtime, when a call of a project function
+    /// that did not fold makes it so, or one member of a binding does: a help line naming the
+    /// member and where folding stopped.
+    fn why_runtime(&self, spread: &Expression<'a>) -> Option<String> {
+        let mut value = match self.quietly(|| self.read(spread)) {
+            Read::Value(value) => value,
+            Read::Partial(partial) => partial.reached,
+        };
+        let mut path = String::new();
+        while let Value::Object(entries) = &value
+            && let Some((key, member)) = entries.iter().find(|(_, member)| !member.is_static())
+        {
+            path.push_str(&match key.as_str() {
+                Some(name) if is_identifier_name(name) => format!(".{name}"),
+                Some(name) => format!("[{name:?}]"),
+                None => "[…]".to_owned(),
+            });
+            value = member.clone();
+        }
+        let stopped = match &value {
+            Value::Dynamic(dynamic) => match &**dynamic {
+                Dynamic::Open(span) => self.unfolded.borrow().get(span).map(|call| {
+                    let (at, file) = self.stop(&call.stop);
+                    (self.excerpt(call.callee), self.located(&at, &file))
+                }),
+                _ => None,
+            },
+            Value::Unknown(reason) => match reason.splitn(4, '\n').collect::<Vec<_>>()[..] {
+                [NOT_STATIC, callee, at, file] => Some((callee.to_owned(), self.located(at, file))),
+                _ => None,
+            },
+            _ => None,
+        }
+        .map(|(callee, at)| format!("the compiler stops folding `{callee}()` at {at}"));
+        if path.is_empty() {
+            return stopped;
+        }
+        let member = format!("`{}{path}` is known only at runtime", self.excerpt(sp(spread.span())));
+        Some(stopped.map_or_else(|| member.clone(), |stopped| format!("{member}: {stopped}")))
+    }
+
+    /// Where folding a call stopped, and in which module.
+    fn stop(&self, stop: &Stop) -> (String, String) {
+        let here = |at: &str| (at.to_owned(), self.ctx.file.to_owned());
+        let function = |reason: &str| {
+            let (at, file) = function_stop(reason).unwrap_or_default();
+            (at.to_owned(), file.to_owned())
+        };
+        match stop {
+            Stop::Function(reason) => function(reason),
+            Stop::Given(reason) => {
+                let (at, file) = function(reason);
+                (format!("a function it is given ({at})"), file)
+            }
+            Stop::Argument => here("an argument known only at runtime"),
+            Stop::Applied(at) => here(at),
+        }
+    }
+
+    /// `at`, with the module it is in when that is not this one.
+    fn located(&self, at: &str, file: &str) -> String {
+        if file == self.ctx.file { at.to_owned() } else { format!("{at}, in {file}") }
+    }
+
+    /// The source at `span` on one line, cut where it is long.
+    fn excerpt(&self, span: (u32, u32)) -> String {
+        const LONGEST: usize = 48;
+        let source = &self.parsed.source[span.0 as usize..span.1 as usize];
+        let line = source.lines().next().unwrap_or_default();
+        let shown: String = line.chars().take(LONGEST).collect();
+        if shown.len() == source.len() { shown } else { format!("{}…", shown.trim_end()) }
+    }
+
+    /// Converts a value of this module into one another module may hold: spans are meaningless
+    /// outside their module, so every dynamic part becomes unknown, a call of a project function that
+    /// did not fold with where it stopped.
+    pub fn portable(&self, value: &Value) -> Value {
+        match value {
+            Value::Dynamic(dynamic) => {
+                if let Dynamic::Open(span) = &**dynamic
+                    && let Some(call) = self.unfolded.borrow().get(span)
+                {
+                    let (at, file) = self.stop(&call.stop);
+                    return Value::unknown(format!("{NOT_STATIC}\n{}\n{at}\n{file}", self.excerpt(call.callee)));
+                }
+                Value::unknown(NOT_STATIC)
+            }
+            Value::Array(items) => Value::Array(Arc::new(items.iter().map(|item| self.portable(item)).collect())),
+            Value::Object(entries) => Value::Object(Arc::new(
+                entries.iter().map(|(key, value)| (key.clone(), self.portable(value))).collect(),
+            )),
+            other => other.clone(),
+        }
     }
 
     /// Why a value is such an object, or a read of a binding of one.
@@ -1480,31 +1684,46 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             return value;
         }
         let start = self.held.borrow().len();
-        let callee = self.eval(&call.callee);
+        // A function known not to fold is read as a runtime value; what it is says where it stopped.
+        let (callee, reached) = match self.read(&call.callee) {
+            Read::Value(value) => (value, None),
+            Read::Partial(partial) => {
+                let reached = partial.reached.clone();
+                (self.runtime_read(partial), Some(reached))
+            }
+        };
         let value = match &callee {
             Value::Api(api) => self.api_call(*api, call),
             Value::Method(method) => self.method_call(method, call),
             Value::Recipe(recipe) => self.recipe_call(recipe, call),
             Value::Function(descriptor) => {
-                let arguments: Option<Vec<Value>> = call
-                    .arguments
-                    .iter()
-                    .map(|argument| match argument {
-                        Argument::SpreadElement(_) => None,
-                        argument => Some(self.eval(argument.to_expression())).filter(Value::is_static),
-                    })
-                    .collect();
-                let applied = arguments.as_ref().and_then(|arguments| apply(descriptor, arguments, self, span));
+                let mut runtime = None;
+                let mut arguments = Vec::with_capacity(call.arguments.len());
+                for argument in &call.arguments {
+                    match argument.as_expression().map(|argument| self.eval(argument)) {
+                        Some(value) if value.is_static() => arguments.push(value),
+                        Some(Value::Unknown(reason)) if function_stop(&reason).is_some() => {
+                            runtime = Some(Stop::Given(reason));
+                            break;
+                        }
+                        _ => {
+                            runtime = Some(Stop::Argument);
+                            break;
+                        }
+                    }
+                }
+                self.stopped.take();
+                let applied = if runtime.is_some() { None } else { apply(descriptor, &arguments, self, span) };
                 applied.unwrap_or_else(|| {
                     // A helper whose result is an object literal builds a plain object.
-                    if let Expr::Object(properties) = &descriptor.body {
-                        let stopped_at = match &arguments {
-                            Some(arguments) => self.stopped_at(descriptor, properties, arguments, span),
-                            None => "an argument known only at runtime".to_owned(),
-                        };
-                        self.plain_object(call, Some(stopped_at));
-                    }
-                    Value::Dynamic(Arc::new(Dynamic::Open(span)))
+                    let properties = match &*descriptor.body {
+                        Expr::Object(properties) => Some(properties.as_slice()),
+                        _ => None,
+                    };
+                    let stop = runtime.unwrap_or_else(|| {
+                        Stop::Applied(self.stopped_at(descriptor, properties.unwrap_or_default(), &arguments, span))
+                    });
+                    self.stopped_call(call, stop, properties.is_some())
                 })
             }
             _ if let Some(builtin) = self.global_function(&call.callee) => self.global_call(builtin, call),
@@ -1513,10 +1732,16 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                     self.plain_objects
                         .borrow_mut()
                         .insert(span, PlainObject { builder: Arc::from(name), stopped_at: None });
-                } else if let Some(stopped_at) = self.object_function(&call.callee) {
-                    self.plain_object(call, Some(stopped_at));
                 }
-                Value::Dynamic(Arc::new(Dynamic::Open(span)))
+                match reached.as_ref().unwrap_or(&callee) {
+                    Value::Unknown(reason) if function_stop(reason).is_some() => {
+                        // Only a function called by its name is known here never to give a handle.
+                        let object = reason.starts_with(OBJECT_FUNCTION)
+                            && matches!(call.callee.without_parentheses(), Expression::Identifier(_));
+                        self.stopped_call(call, Stop::Function(reason.clone()), object)
+                    }
+                    _ => Value::Dynamic(Arc::new(Dynamic::Open(span))),
+                }
             }
         };
         self.keep_held(Memo::Call(span), start);
@@ -1524,30 +1749,23 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
         value
     }
 
-    /// Where lowering stopped, when `callee` names a function, of this module or imported, that the
-    /// compiler cannot fold and that only ever builds an object. A read of the name is a runtime
-    /// value, so the binding's own value is asked.
-    fn object_function(&self, callee: &Expression<'a>) -> Option<String> {
-        let Expression::Identifier(identifier) = callee.without_parentheses() else { return None };
-        match self.symbol_value(self.symbol_of(identifier)?) {
-            Value::Unknown(reason) => reason.strip_prefix(OBJECT_FUNCTION).map(str::to_owned),
-            _ => None,
+    /// The value of `call`, of a project function that did not fold: a runtime value, recorded with
+    /// where folding stopped, and as a plain object when the function only ever builds one.
+    fn stopped_call(&self, call: &oxc_ast::ast::CallExpression<'a>, stop: Stop, object: bool) -> Value {
+        let (span, callee) = (sp(call.span), sp(call.callee.span()));
+        if object {
+            let builder = format!("{}()", &self.parsed.source[callee.0 as usize..callee.1 as usize]);
+            let (at, file) = self.stop(&stop);
+            let stopped_at = Some(Arc::from(self.located(&at, &file)));
+            self.plain_objects.borrow_mut().insert(span, PlainObject { builder: Arc::from(builder), stopped_at });
         }
+        self.unfolded.borrow_mut().insert(span, Unfolded { callee, stop });
+        Value::Dynamic(Arc::new(Dynamic::Open(span)))
     }
 
-    /// Records `call`, of a helper that builds an object, as a plain object: by the callee as
-    /// written, with where folding it stopped.
-    fn plain_object(&self, call: &oxc_ast::ast::CallExpression<'a>, stopped_at: Option<String>) {
-        let callee = call.callee.span();
-        let builder = format!("{}()", &self.parsed.source[callee.start as usize..callee.end as usize]);
-        self.plain_objects
-            .borrow_mut()
-            .insert(sp(call.span), PlainObject { builder: Arc::from(builder), stopped_at: stopped_at.map(Arc::from) });
-    }
-
-    /// Where a helper whose result is an object literal stopped folding at a call with static
-    /// arguments: an argument too many, a default, or the first property whose value does not fold,
-    /// with the member it could not read there.
+    /// Where a helper stopped folding at a call with static arguments: an argument too many, a
+    /// default, or the first property of the object it returns (`properties`) whose value does not
+    /// fold, with the member it could not read there.
     fn stopped_at(
         &self,
         descriptor: &Descriptor,
@@ -1561,14 +1779,14 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
         // Each part on its own, with the same defaults: a default that does not fold stops them all.
         let stops = |body: &Expr| {
             self.stopped.take();
-            let part =
-                Descriptor { params: descriptor.params, defaults: descriptor.defaults.clone(), body: body.clone() };
+            let part = Descriptor { body: Arc::new(body.clone()), ..descriptor.clone() };
             apply(&part, arguments, self, span).is_none().then(|| self.stopped.take())
         };
-        let at = |what: String, member: Option<Arc<str>>| match member {
-            Some(member) => format!("`.{member}` in {what}"),
+        let at = |what: String, part: Option<Arc<str>>| match part {
+            Some(part) => format!("{part} in {what}"),
             None => what,
         };
+        let whole = self.stopped.take();
         if let Some(member) = stops(&Expr::Value(Value::Undefined)) {
             return at("a parameter's default".to_owned(), member);
         }
@@ -1579,7 +1797,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                 return at(format!("the value of `{name}`"), member);
             }
         }
-        "its result".to_owned()
+        at("its result".to_owned(), whole)
     }
 
     /// The name of a global that only ever builds a plain object (`Object.fromEntries`,
@@ -1669,53 +1887,69 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
     }
 
     fn lower_declared_function(&self, function: &Function<'a>) -> Value {
-        if function.generator || function.r#async {
-            return Value::unknown("function");
-        }
-        let body = function.body.as_deref();
-        self.lower_function(
-            &function.params.items,
-            function.params.rest.is_some(),
-            body.and_then(single_return),
-            body.is_some_and(returns_objects),
-        )
+        self.lower_function(FunctionSource::function(function))
     }
 
-    /// A function as a descriptor the evaluator can apply. One it cannot lower is unknown; when it
-    /// only ever builds an object (`objects`), the reason says where lowering stopped, so a call of
-    /// it where a handle is expected is reported rather than merged at runtime.
-    fn lower_function(
+    /// A function as a descriptor the evaluator can apply. One it cannot lower is unknown, and its
+    /// reason says where lowering stopped: a call of it is reported with that where a style needs its
+    /// value, and where a handle is expected when it only ever builds an object, rather than
+    /// merged at runtime.
+    fn lower_function(&self, written: Option<FunctionSource<'_, 'a>>) -> Value {
+        let Some(written) = written else { return Value::unknown(FUNCTION) };
+        self.refused.take();
+        let stopped = match self.descriptor(&written, &[]) {
+            Ok(descriptor) => return Value::Function(Arc::new(descriptor)),
+            Err(stopped) => stopped,
+        };
+        let statements = "its body, which is more than a single `return`";
+        if written.body.is_none() && !written.objects {
+            let reason = || Arc::from(format!("{FUNCTION}\n{statements}\n{}", self.ctx.file));
+            return Value::Unknown(self.statements.get_or_init(reason).clone());
+        }
+        let refused = self.refused.take();
+        let place = match (stopped, written.body) {
+            (Some(place), _) => place.to_owned(),
+            (None, Some(body)) => self.unlowered(body, &scope(written.params, &[]).unwrap_or_default()),
+            (None, None) => statements.to_owned(),
+        };
+        let (at, file) = match refused {
+            Some(Refused { at, file: Some(file) }) => (at, file),
+            Some(Refused { at, file: None }) => (format!("`{at}` in {place}"), self.ctx.file.to_owned()),
+            None => (place, self.ctx.file.to_owned()),
+        };
+        Value::unknown(if written.objects {
+            format!("{OBJECT_FUNCTION}{at}\n{file}")
+        } else {
+            format!("{FUNCTION}\n{at}\n{file}")
+        })
+    }
+
+    /// `written` as a descriptor, its scope the scope of the function it is written in (`outer`,
+    /// empty in a module) and then its own parameters. What could not be lowered instead: a part of
+    /// its signature, or its body (`None`).
+    fn descriptor(
         &self,
-        params: &[oxc_ast::ast::FormalParameter<'a>],
-        has_rest: bool,
-        body: Option<&Expression<'a>>,
-        objects: bool,
-    ) -> Value {
-        let stop =
-            |at: &str| Value::unknown(if objects { format!("{OBJECT_FUNCTION}{at}") } else { "function".into() });
-        let Some(body) = body else { return stop("its body, which is more than a single `return`") };
-        let mut symbols = Vec::new();
-        for param in params {
-            match &param.pattern {
-                BindingPattern::BindingIdentifier(identifier) => symbols.push(identifier.symbol_id.get()),
-                _ => return stop("a parameter that is a pattern, not a name"),
-            }
+        written: &FunctionSource<'_, 'a>,
+        outer: &[Option<SymbolId>],
+    ) -> Result<Descriptor, Option<&'static str>> {
+        let Some(body) = written.body else { return Err(None) };
+        let Some(scope) = scope(written.params, outer) else {
+            return Err(Some("a parameter that is a pattern, not a name"));
+        };
+        if written.params.rest.is_some() {
+            return Err(Some("its rest parameter"));
         }
-        if has_rest {
-            return stop("its rest parameter");
-        }
-        // A default reads the function's scope, the parameters before it included.
+        // A default reads the function's scope as far as it is filled: the parameters before it. A
+        // later one is not lowered, as a function written in a default would read it once it is set.
         let mut defaults = Vec::new();
-        for (index, param) in params.iter().enumerate() {
+        for (index, param) in written.params.items.iter().enumerate() {
             if let Some(initializer) = &param.initializer {
-                let Some(default) = self.lower(initializer, &symbols) else { return stop("a parameter's default") };
-                defaults.push((index, default));
+                let filled = &scope[..outer.len() + index];
+                defaults.push((index, self.lower(initializer, filled).ok_or(Some("a parameter's default"))?));
             }
         }
-        match self.lower(body, &symbols) {
-            Some(body) => Value::Function(Arc::new(Descriptor { params: symbols.len(), defaults, body })),
-            None => stop(&self.unlowered(body, &symbols)),
-        }
+        let body = Arc::new(self.lower(body, &scope).ok_or(None)?);
+        Ok(Descriptor { captured: Vec::new(), params: scope.len() - outer.len(), defaults, body })
     }
 
     /// The first property of an object literal whose value does not lower, for a report.
@@ -1731,7 +1965,31 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
         "its result".to_owned()
     }
 
+    /// Lowers an expression of a function's body, `params` being the function's scope. The innermost
+    /// part that does not lower is kept, for the reason of the function's value.
     fn lower(&self, expression: &Expression<'a>, params: &[Option<SymbolId>]) -> Option<Expr> {
+        let lowered = self.lower_inner(expression, params);
+        if lowered.is_none() && self.refused.borrow().is_none() {
+            let refused = self.refusal(expression);
+            self.refused.replace(Some(refused));
+        }
+        lowered
+    }
+
+    /// Why `expression` itself did not lower: its source, or, for a function of the project that does
+    /// not fold, where that one stopped.
+    fn refusal(&self, expression: &Expression<'a>) -> Refused {
+        if let Expression::Identifier(identifier) = expression
+            && let Some(Value::Unknown(reason)) = self.symbol_of(identifier).map(|symbol| self.symbol_value(symbol))
+            && let Some((at, file)) = function_stop(&reason)
+            && at.starts_with('`')
+        {
+            return Refused { at: at.to_owned(), file: Some(file.to_owned()) };
+        }
+        Refused { at: self.excerpt(sp(expression.span())), file: None }
+    }
+
+    fn lower_inner(&self, expression: &Expression<'a>, params: &[Option<SymbolId>]) -> Option<Expr> {
         let lower = |inner: &Expression<'a>| self.lower(inner, params).map(Box::new);
         Some(match expression {
             Expression::Identifier(identifier) => {
@@ -1755,11 +2013,17 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                 Some(object) => {
                     Expr::Member { object, property: Box::new(Expr::Value(Value::str(member.property.name.as_str()))) }
                 }
-                None => self.bound_member(expression, params)?,
+                None => {
+                    self.refused.take();
+                    self.bound_member(expression, params)?
+                }
             },
             Expression::ComputedMemberExpression(member) => match lower(&member.object) {
                 Some(object) => Expr::Member { object, property: lower(&member.expression)? },
-                None => self.bound_member(expression, params)?,
+                None => {
+                    self.refused.take();
+                    self.bound_member(expression, params)?
+                }
             },
             Expression::BinaryExpression(binary) => Expr::Binary {
                 operator: binary_op(binary.operator)?,
@@ -1833,6 +2097,10 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                     .collect::<Option<_>>()?,
             ),
             Expression::CallExpression(call) => self.lower_call(call, params)?,
+            // A function written here reads this one's scope, which its value takes with it.
+            Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_) => {
+                Expr::Function(Arc::new(self.descriptor(&FunctionSource::expression(expression)?, params).ok()?))
+            }
             other => Expr::Value(Some(self.eval(other)).filter(Value::is_static)?),
         })
     }
@@ -1906,21 +2174,12 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
         callback: &Expression<'a>,
         params: &[Option<SymbolId>],
     ) -> Option<Expr> {
-        let (formal, rest, body) = match callback.without_parentheses() {
-            Expression::ArrowFunctionExpression(arrow) if !arrow.r#async => (
-                &arrow.params,
-                arrow.params.rest.is_some(),
-                match &arrow.body {
-                    ArrowFunctionBody::FunctionBody(body) => single_return(body)?,
-                    body => body.to_expression(),
-                },
-            ),
-            Expression::FunctionExpression(function) if !function.r#async && !function.generator => {
-                (&function.params, function.params.rest.is_some(), function.body.as_deref().and_then(single_return)?)
-            }
-            _ => return None,
-        };
-        if rest || formal.items.len() > 2 || formal.items.iter().any(|param| param.initializer.is_some()) {
+        let FunctionSource { params: formal, body, .. } = FunctionSource::expression(callback.without_parentheses())?;
+        let body = body?;
+        if formal.rest.is_some()
+            || formal.items.len() > 2
+            || formal.items.iter().any(|param| param.initializer.is_some())
+        {
             return None;
         }
         let mut scope = params.to_vec();
@@ -2046,7 +2305,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                     }
                     declaration => declaration.as_expression().map_or_else(
                         || Value::unknown("default export"),
-                        |expression| crate::portable(&self.exported(expression)),
+                        |expression| self.portable(&self.exported(expression)),
                     ),
                 }),
                 Statement::ExportAllDeclaration(export) => export
@@ -2062,7 +2321,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
 
     /// The value `export default` gives: a binding that is not static as a whole is exported as it
     /// is, as `export const` exports it, and the importer's copy keeps only what is static in it
-    /// ([`crate::portable`]).
+    /// ([`Evaluator::portable`]).
     fn exported(&self, expression: &Expression<'a>) -> Value {
         match self.read(expression) {
             Read::Value(value) => value,
@@ -2122,6 +2381,16 @@ const ALL_APIS: [Api; 19] = [
     Api::CounterStyle,
     Api::Own,
 ];
+
+/// A function's scope: `outer`, the scope of the function it is written in, then its parameters.
+/// None when one is a pattern.
+fn scope(params: &FormalParameters<'_>, outer: &[Option<SymbolId>]) -> Option<Vec<Option<SymbolId>>> {
+    let own = params.items.iter().map(|param| match &param.pattern {
+        BindingPattern::BindingIdentifier(identifier) => Some(identifier.symbol_id.get()),
+        _ => None,
+    });
+    outer.iter().copied().map(Some).chain(own).collect()
+}
 
 fn single_return<'a, 'b>(body: &'b FunctionBody<'a>) -> Option<&'b Expression<'a>> {
     match body.statements.as_slice() {
@@ -2259,7 +2528,25 @@ pub(crate) fn apply(
     evaluator: &Evaluator<'_, '_, '_>,
     span: (u32, u32),
 ) -> Option<Value> {
+    /// Runs a part of a body, unless it nests too deep: a function handed itself (`g => g(g)`) would
+    /// call without end.
     fn run(expr: &Expr, arguments: &[Value], evaluator: &Evaluator<'_, '_, '_>, span: (u32, u32)) -> Option<Value> {
+        let depth = evaluator.applied.get();
+        if depth >= MAX_APPLIED {
+            evaluator.stopped.replace(Some(Arc::from("a call nested too deep")));
+            return None;
+        }
+        evaluator.applied.set(depth + 1);
+        let value = run_part(expr, arguments, evaluator, span);
+        evaluator.applied.set(depth);
+        value
+    }
+    fn run_part(
+        expr: &Expr,
+        arguments: &[Value],
+        evaluator: &Evaluator<'_, '_, '_>,
+        span: (u32, u32),
+    ) -> Option<Value> {
         let run = |expr: &Expr, arguments: &[Value]| run(expr, arguments, evaluator, span);
         Some(match expr {
             Expr::Value(value) => value.clone(),
@@ -2284,7 +2571,7 @@ pub(crate) fn apply(
                 let found = evaluator.member(&object, &key, span);
                 if !found.is_static() {
                     // Where a call stopped, should it be reported.
-                    evaluator.stopped.replace(Some(Arc::from(key)));
+                    evaluator.stopped.replace(Some(Arc::from(format!("`.{key}`"))));
                     return None;
                 }
                 found
@@ -2351,19 +2638,24 @@ pub(crate) fn apply(
                 }
                 Value::Array(Arc::new(mapped))
             }
+            Expr::Function(written) => {
+                Value::Function(Arc::new(Descriptor { captured: arguments.to_vec(), ..(**written).clone() }))
+            }
         })
     }
     if arguments.len() > descriptor.params {
         return None;
     }
-    let mut arguments = arguments.to_vec();
-    arguments.resize(descriptor.params, Value::Undefined);
+    let first = descriptor.captured.len();
+    let mut scope = Vec::with_capacity(first + descriptor.params);
+    scope.extend(descriptor.captured.iter().chain(arguments).cloned());
+    scope.resize(first + descriptor.params, Value::Undefined);
     for (index, default) in &descriptor.defaults {
-        if arguments[*index] == Value::Undefined {
-            arguments[*index] = run(default, &arguments, evaluator, span)?;
+        if scope[first + index] == Value::Undefined {
+            scope[first + index] = run(default, &scope[..first + index], evaluator, span)?;
         }
     }
-    run(&descriptor.body, &arguments, evaluator, span)
+    run(&descriptor.body, &scope, evaluator, span)
 }
 
 /// Runs `Object.entries`, `keys`, `values` or `fromEntries`, `String` or `Number`, on static values.

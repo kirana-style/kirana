@@ -256,7 +256,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
             let (span, from) =
                 if part.file == self.ctx.file { (part.span, part.origin) } else { (span, Some(part.file)) };
             if part.kind == DYNAMIC_SPREAD {
-                self.report(
+                self.report_helps(
                     Code::DynamicSpread,
                     span,
                     match from {
@@ -265,7 +265,10 @@ impl<'a> Evaluator<'_, 'a, '_> {
                             "a spread in a style must be known at build time: this object, from {file}, spreads a runtime value"
                         ),
                     },
-                    Some("declare the properties explicitly instead of spreading a runtime object"),
+                    &[part.why, Some("declare the properties explicitly instead of spreading a runtime object")]
+                        .into_iter()
+                        .flatten()
+                        .collect::<Vec<_>>(),
                 );
             } else {
                 self.report(
@@ -281,6 +284,8 @@ impl<'a> Evaluator<'_, 'a, '_> {
                 );
             }
         } else {
+            // A function's reason goes on with where folding it stopped, which matters to its calls.
+            let reason = reason.lines().next().unwrap_or_default();
             self.report(
                 Code::NotEvaluable,
                 span,
@@ -1262,7 +1267,7 @@ mod tests {
     }
 
     /// A runtime key's or spread's reason reads back as written: a module under a scope (`@acme`)
-    /// keeps its name whole, and an origin comes after it on its own line.
+    /// keeps its name whole, and an origin and a why come after it, each on its own line.
     #[test]
     fn a_runtime_part_reads_back_from_its_reason() {
         let part = RuntimePart {
@@ -1270,15 +1275,20 @@ mod tests {
             span: (3, 9),
             file: "node_modules/@acme/ui/a.ts",
             origin: None,
+            why: None,
         };
         let reason = part.reason();
-        assert_eq!(&*reason, "dynamic key@3:9@node_modules/@acme/ui/a.ts");
+        assert_eq!(&*reason, "dynamic key@3:9@node_modules/@acme/ui/a.ts\n\n");
         let read = RuntimePart::read(&reason).unwrap();
         assert_eq!((read.kind, read.span, read.file, read.origin), (part.kind, part.span, part.file, None));
+        assert!(read.why.is_none());
         let anchored =
             RuntimePart { kind: DYNAMIC_SPREAD, file: "card.tsx", origin: Some("parts.ts"), ..part }.reason();
         let read = RuntimePart::read(&anchored).unwrap();
         assert_eq!((read.kind, read.file, read.origin), (DYNAMIC_SPREAD, "card.tsx", Some("parts.ts")));
+        let explained = RuntimePart { why: Some("`parts.a` is known only at runtime"), ..part }.reason();
+        let read = RuntimePart::read(&explained).unwrap();
+        assert_eq!((read.origin, read.why), (None, Some("`parts.a` is known only at runtime")));
         assert!(RuntimePart::read("global").is_none());
     }
 

@@ -82,6 +82,7 @@
     },
     "message": "a spread in a style must be known at build time",
     "help": [
+      "the compiler stops folding `keyed()` at `{ \"\\uD800\": value }` in its result",
       "declare the properties explicitly instead of spreading a runtime object"
     ]
   },
