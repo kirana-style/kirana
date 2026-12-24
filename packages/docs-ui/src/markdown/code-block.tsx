@@ -7,13 +7,11 @@
  */
 import { useState } from "react"
 import { css } from "@kirana-style/core"
-import {
-  Cancel01Icon,
-  CommandLineIcon,
-  File01Icon,
-  SourceCodeIcon,
-  Tick02Icon,
-} from "@hugeicons/core-free-icons"
+import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
+import CommandLineIcon from "@hugeicons/core-free-icons/CommandLineIcon"
+import File01Icon from "@hugeicons/core-free-icons/File01Icon"
+import SourceCodeIcon from "@hugeicons/core-free-icons/SourceCodeIcon"
+import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 
 import { CopyMark, useCopied } from "../kit/copy-mark.tsx"
 

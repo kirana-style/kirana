@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { css, props as styleProps } from "@kirana-style/core"
-import { Search01Icon } from "@hugeicons/core-free-icons"
+import Search01Icon from "@hugeicons/core-free-icons/Search01Icon"
 
 import { accent, tint } from "@workspace/docs-ui/accent.ts"
 import { Icon } from "@workspace/docs-ui/kit/icon"

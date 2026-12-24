@@ -4,7 +4,7 @@
  * sources the rest of the site reads, so a count is never typed twice.
  */
 import { css } from "@kirana-style/core"
-import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 
 import { accent } from "@workspace/docs-ui/accent.ts"
 import { Icon } from "@workspace/docs-ui/kit/icon"

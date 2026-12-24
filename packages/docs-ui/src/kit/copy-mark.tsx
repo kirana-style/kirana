@@ -6,7 +6,8 @@
  */
 import { useEffect, useState } from "react"
 import { css } from "@kirana-style/core"
-import { Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons"
+import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon"
+import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
 

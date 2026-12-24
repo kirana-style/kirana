@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { css } from "@kirana-style/core"
-import { Cancel01Icon, Tick02Icon } from "@hugeicons/core-free-icons"
+import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
+import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 
 import { Button } from "@workspace/ui/components/button"
 import {

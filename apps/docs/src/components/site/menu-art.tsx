@@ -2,12 +2,10 @@
  * The small scenes in the mega-menu's featured cards, built from the
  * illustration kit so they share its tiles, pills and glow.
  */
-import {
-  Cancel01Icon,
-  FileCodeIcon,
-  FileScriptIcon,
-  Tick02Icon,
-} from "@hugeicons/core-free-icons"
+import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
+import FileCodeIcon from "@hugeicons/core-free-icons/FileCodeIcon"
+import FileScriptIcon from "@hugeicons/core-free-icons/FileScriptIcon"
+import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 
 import type { Featured } from "./nav"
 import { At, Card, Caret, Pill, Row, Scene, T, Tag, Tile } from "./visuals"

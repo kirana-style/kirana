@@ -3,7 +3,7 @@
  * `<!-- ::lint-rules -->`. Their markdown twins come from `src/data/tooling.ts`.
  */
 import { css } from "@kirana-style/core"
-import { CommandLineIcon } from "@hugeicons/core-free-icons"
+import CommandLineIcon from "@hugeicons/core-free-icons/CommandLineIcon"
 
 import { accent, accents, tint } from "@workspace/docs-ui/accent.ts"
 import type { SvglIcon } from "@workspace/docs-ui/brand-icon.tsx"

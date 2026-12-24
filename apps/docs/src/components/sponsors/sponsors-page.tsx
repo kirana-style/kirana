@@ -1,12 +1,10 @@
 import { css } from "@kirana-style/core"
-import {
-  Bug01Icon,
-  BookOpen01Icon,
-  Cancel01Icon,
-  CodeIcon,
-  FavouriteIcon,
-  Tick02Icon,
-} from "@hugeicons/core-free-icons"
+import BookOpen01Icon from "@hugeicons/core-free-icons/BookOpen01Icon"
+import Bug01Icon from "@hugeicons/core-free-icons/Bug01Icon"
+import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
+import CodeIcon from "@hugeicons/core-free-icons/CodeIcon"
+import FavouriteIcon from "@hugeicons/core-free-icons/FavouriteIcon"
+import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"

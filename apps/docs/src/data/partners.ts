@@ -4,11 +4,9 @@
  * provides, with no tiers, since a service is not an amount.
  */
 import type { IconProps } from "@workspace/docs-ui/kit/icon"
-import {
-  AiBrain01Icon,
-  CloudServerIcon,
-  CpuIcon,
-} from "@hugeicons/core-free-icons"
+import AiBrain01Icon from "@hugeicons/core-free-icons/AiBrain01Icon"
+import CloudServerIcon from "@hugeicons/core-free-icons/CloudServerIcon"
+import CpuIcon from "@hugeicons/core-free-icons/CpuIcon"
 
 /** What a partner can provide, in the order the page lists it. An area with `today` and `unlocks`
  * spans the grid's width, for the room its two paragraphs need. */

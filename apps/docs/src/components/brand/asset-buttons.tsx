@@ -1,7 +1,7 @@
 /**
  * The two actions every brand file offers: copy its SVG source, or download it.
  */
-import { Download04Icon } from "@hugeicons/core-free-icons"
+import Download04Icon from "@hugeicons/core-free-icons/Download04Icon"
 
 import { Button } from "@workspace/ui/components/button"
 import { CopyMark, useCopied } from "@workspace/docs-ui/kit/copy-mark.tsx"

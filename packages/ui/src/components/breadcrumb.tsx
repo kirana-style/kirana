@@ -7,10 +7,8 @@ import type { Sx } from "@workspace/ui/lib/kirana/sx"
 import { breadcrumb } from "./breadcrumb.styles"
 import { visuallyHidden } from "./visually-hidden.styles"
 import { HugeiconsIcon } from "@hugeicons/react"
-import {
-  ArrowRight01Icon,
-  MoreHorizontalCircle01Icon,
-} from "@hugeicons/core-free-icons"
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
+import MoreHorizontalCircle01Icon from "@hugeicons/core-free-icons/MoreHorizontalCircle01Icon"
 
 type El<T extends "nav" | "ol" | "li" | "span"> = Omit<
   React.ComponentProps<T>,

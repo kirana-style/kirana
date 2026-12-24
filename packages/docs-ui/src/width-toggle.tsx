@@ -5,7 +5,7 @@
  */
 import { useSyncExternalStore } from "react"
 import { css } from "@kirana-style/core"
-import { MoveHorizontalIcon } from "@hugeicons/core-free-icons"
+import MoveHorizontalIcon from "@hugeicons/core-free-icons/MoveHorizontalIcon"
 
 import { Icon } from "./kit/icon"
 import { alpha, radius, theme } from "./kit/theme"

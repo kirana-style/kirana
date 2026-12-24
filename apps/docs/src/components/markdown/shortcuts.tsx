@@ -5,15 +5,13 @@
  * project's road), and rises a little while the card is hovered.
  */
 import { css } from "@kirana-style/core"
-import {
-  CpuIcon,
-  FileCodeIcon,
-  FileEditIcon,
-  FileScriptIcon,
-  Flag01Icon,
-  Tick02Icon,
-  UserGroupIcon,
-} from "@hugeicons/core-free-icons"
+import CpuIcon from "@hugeicons/core-free-icons/CpuIcon"
+import FileCodeIcon from "@hugeicons/core-free-icons/FileCodeIcon"
+import FileEditIcon from "@hugeicons/core-free-icons/FileEditIcon"
+import FileScriptIcon from "@hugeicons/core-free-icons/FileScriptIcon"
+import Flag01Icon from "@hugeicons/core-free-icons/Flag01Icon"
+import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
+import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 import { SVGL } from "@/generated/svgl-icons.gen"
 
 import { PANE } from "@workspace/docs-ui/kit/bloom.ts"

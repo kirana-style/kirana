@@ -4,7 +4,7 @@
  * components chapter and `/ecosystem` show it.
  */
 import { css } from "@kirana-style/core"
-import { Layout01Icon } from "@hugeicons/core-free-icons"
+import Layout01Icon from "@hugeicons/core-free-icons/Layout01Icon"
 
 import type { SvglIcon } from "@workspace/docs-ui/brand-icon.tsx"
 import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"

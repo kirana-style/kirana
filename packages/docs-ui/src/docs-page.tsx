@@ -5,12 +5,10 @@
  * is the Kirana site's cards, which lift on hover.
  */
 import { css } from "@kirana-style/core"
-import {
-  ArrowLeft01Icon,
-  ArrowLeft02Icon,
-  ArrowRight01Icon,
-  ArrowRight02Icon,
-} from "@hugeicons/core-free-icons"
+import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon"
+import ArrowLeft02Icon from "@hugeicons/core-free-icons/ArrowLeft02Icon"
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
+import ArrowRight02Icon from "@hugeicons/core-free-icons/ArrowRight02Icon"
 import type { PageMeta, PageHeading } from "@workspace/docs-core/types.ts"
 import { field, pane } from "./kit/bloom.ts"
 import { Icon } from "./kit/icon"

@@ -6,13 +6,11 @@
  */
 import { useState } from "react"
 import { css } from "@kirana-style/core"
-import {
-  ArrowDown01Icon,
-  ChatGptIcon,
-  ClaudeIcon,
-  Copy01Icon,
-  FileScriptIcon,
-} from "@hugeicons/core-free-icons"
+import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon"
+import ChatGptIcon from "@hugeicons/core-free-icons/ChatGptIcon"
+import ClaudeIcon from "@hugeicons/core-free-icons/ClaudeIcon"
+import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon"
+import FileScriptIcon from "@hugeicons/core-free-icons/FileScriptIcon"
 
 import {
   DropdownMenu,

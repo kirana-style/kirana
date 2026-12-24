@@ -6,7 +6,7 @@
 import { css } from "@kirana-style/core"
 import { d3Curve, defineChart, lineY } from "@tanstack/charts"
 import { scalePoint } from "@tanstack/charts/scales/point"
-import { ArrowDown02Icon } from "@hugeicons/core-free-icons"
+import ArrowDown02Icon from "@hugeicons/core-free-icons/ArrowDown02Icon"
 import { scaleLog } from "d3-scale"
 import { curveMonotoneX } from "d3-shape"
 

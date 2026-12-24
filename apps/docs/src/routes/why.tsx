@@ -1,11 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { css } from "@kirana-style/core"
-import {
-  Alert02Icon,
-  CpuIcon,
-  Flag01Icon,
-  SourceCodeIcon,
-} from "@hugeicons/core-free-icons"
+import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
+import CpuIcon from "@hugeicons/core-free-icons/CpuIcon"
+import Flag01Icon from "@hugeicons/core-free-icons/Flag01Icon"
+import SourceCodeIcon from "@hugeicons/core-free-icons/SourceCodeIcon"
 
 import { accent, tint } from "@workspace/docs-ui/accent.ts"
 import { Button } from "@workspace/ui/components/button"

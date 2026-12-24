@@ -6,16 +6,14 @@
  */
 import { useState } from "react"
 import { css, keyframes } from "@kirana-style/core"
-import {
-  Alert02Icon,
-  ArrowUpRight01Icon,
-  ColorsIcon,
-  CursorMagicSelection02Icon,
-  LayoutRightIcon,
-  TextFontIcon,
-  ViewOffSlashIcon,
-  VisualStudioCodeIcon,
-} from "@hugeicons/core-free-icons"
+import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
+import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon"
+import ColorsIcon from "@hugeicons/core-free-icons/ColorsIcon"
+import CursorMagicSelection02Icon from "@hugeicons/core-free-icons/CursorMagicSelection02Icon"
+import LayoutRightIcon from "@hugeicons/core-free-icons/LayoutRightIcon"
+import TextFontIcon from "@hugeicons/core-free-icons/TextFontIcon"
+import ViewOffSlashIcon from "@hugeicons/core-free-icons/ViewOffSlashIcon"
+import VisualStudioCodeIcon from "@hugeicons/core-free-icons/VisualStudioCodeIcon"
 
 import { pane } from "@workspace/docs-ui/kit/bloom.ts"
 import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"

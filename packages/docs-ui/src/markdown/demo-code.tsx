@@ -7,7 +7,8 @@
  */
 import { useEffect, useState } from "react"
 import { css } from "@kirana-style/core"
-import { ArrowUp01Icon, LinkSquare02Icon } from "@hugeicons/core-free-icons"
+import ArrowUp01Icon from "@hugeicons/core-free-icons/ArrowUp01Icon"
+import LinkSquare02Icon from "@hugeicons/core-free-icons/LinkSquare02Icon"
 import { Button } from "@workspace/ui/components/button"
 import { Icon } from "../kit/icon"
 import { useDocs } from "../provider"

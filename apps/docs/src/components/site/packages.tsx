@@ -4,18 +4,16 @@
  * versions and descriptions come from the packages themselves.
  */
 import { css } from "@kirana-style/core"
-import {
-  CheckListIcon,
-  CodeIcon,
-  CubeIcon,
-  FileCodeIcon,
-  FileScriptIcon,
-  GridViewIcon,
-  PaintBrush01Icon,
-  PlugSocketIcon,
-  RoboticIcon,
-  SparklesIcon,
-} from "@hugeicons/core-free-icons"
+import CheckListIcon from "@hugeicons/core-free-icons/CheckListIcon"
+import CodeIcon from "@hugeicons/core-free-icons/CodeIcon"
+import CubeIcon from "@hugeicons/core-free-icons/CubeIcon"
+import FileCodeIcon from "@hugeicons/core-free-icons/FileCodeIcon"
+import FileScriptIcon from "@hugeicons/core-free-icons/FileScriptIcon"
+import GridViewIcon from "@hugeicons/core-free-icons/GridViewIcon"
+import PaintBrush01Icon from "@hugeicons/core-free-icons/PaintBrush01Icon"
+import PlugSocketIcon from "@hugeicons/core-free-icons/PlugSocketIcon"
+import RoboticIcon from "@hugeicons/core-free-icons/RoboticIcon"
+import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon"
 
 import { accent } from "@workspace/docs-ui/accent.ts"
 import type { AccentName } from "@workspace/docs-ui/accent.ts"

@@ -1,11 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { css } from "@kirana-style/core"
-import {
-  Analytics01Icon,
-  FileScriptIcon,
-  Layers01Icon,
-  SourceCodeIcon,
-} from "@hugeicons/core-free-icons"
+import Analytics01Icon from "@hugeicons/core-free-icons/Analytics01Icon"
+import FileScriptIcon from "@hugeicons/core-free-icons/FileScriptIcon"
+import Layers01Icon from "@hugeicons/core-free-icons/Layers01Icon"
+import SourceCodeIcon from "@hugeicons/core-free-icons/SourceCodeIcon"
 
 import { Button } from "@workspace/ui/components/button"
 import { theme } from "@workspace/docs-ui/kit/theme"

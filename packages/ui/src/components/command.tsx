@@ -17,7 +17,8 @@ import {
 } from "./dialog"
 import { InputGroup, InputGroupAddon } from "./input-group"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { SearchIcon, Tick02Icon } from "@hugeicons/core-free-icons"
+import SearchIcon from "@hugeicons/core-free-icons/Search01Icon"
+import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 
 type Props<P> = Omit<P, "className"> & { sx?: Sx }
 

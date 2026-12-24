@@ -4,7 +4,7 @@
  * editor's own LSP configuration. Cells are split by hairlines, as rows inside a pane are.
  */
 import { css } from "@kirana-style/core"
-import { CommandLineIcon } from "@hugeicons/core-free-icons"
+import CommandLineIcon from "@hugeicons/core-free-icons/CommandLineIcon"
 
 import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"

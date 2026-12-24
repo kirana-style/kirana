@@ -3,15 +3,13 @@
  * drawing on a field of its own colourway.
  */
 import { css } from "@kirana-style/core"
-import {
-  ChatGptIcon,
-  CommandLineIcon,
-  FileCodeIcon,
-  FileScriptIcon,
-  RoboticIcon,
-  SparklesIcon,
-  Tick02Icon,
-} from "@hugeicons/core-free-icons"
+import ChatGptIcon from "@hugeicons/core-free-icons/ChatGptIcon"
+import CommandLineIcon from "@hugeicons/core-free-icons/CommandLineIcon"
+import FileCodeIcon from "@hugeicons/core-free-icons/FileCodeIcon"
+import FileScriptIcon from "@hugeicons/core-free-icons/FileScriptIcon"
+import RoboticIcon from "@hugeicons/core-free-icons/RoboticIcon"
+import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon"
+import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import { SVGL } from "@/generated/svgl-icons.gen"
 
 import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"

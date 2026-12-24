@@ -7,17 +7,15 @@
  */
 import { useState } from "react"
 import { css, keyframes } from "@kirana-style/core"
-import {
-  AlertDiamondIcon,
-  ArrowRight01Icon,
-  ArrowDataTransferHorizontalIcon,
-  CodeIcon,
-  GitMergeIcon,
-  LinkSquare02Icon,
-  PaintBoardIcon,
-  SearchList01Icon,
-  ToggleOnIcon,
-} from "@hugeicons/core-free-icons"
+import AlertDiamondIcon from "@hugeicons/core-free-icons/AlertDiamondIcon"
+import ArrowDataTransferHorizontalIcon from "@hugeicons/core-free-icons/ArrowDataTransferHorizontalIcon"
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
+import CodeIcon from "@hugeicons/core-free-icons/CodeIcon"
+import GitMergeIcon from "@hugeicons/core-free-icons/GitMergeIcon"
+import LinkSquare02Icon from "@hugeicons/core-free-icons/LinkSquare02Icon"
+import PaintBoardIcon from "@hugeicons/core-free-icons/PaintBoardIcon"
+import SearchList01Icon from "@hugeicons/core-free-icons/SearchList01Icon"
+import ToggleOnIcon from "@hugeicons/core-free-icons/ToggleOnIcon"
 
 import { accent } from "@workspace/docs-ui/accent.ts"
 import { Icon } from "@workspace/docs-ui/kit/icon"

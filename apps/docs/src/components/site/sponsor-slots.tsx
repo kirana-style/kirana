@@ -5,7 +5,8 @@
  * frame that links to the tiers: an invitation, never a fake logo.
  */
 import { css } from "@kirana-style/core"
-import { ArrowRight01Icon, FavouriteIcon } from "@hugeicons/core-free-icons"
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
+import FavouriteIcon from "@hugeicons/core-free-icons/FavouriteIcon"
 
 import { accent, accents, tint } from "@workspace/docs-ui/accent.ts"
 import { Icon } from "@workspace/docs-ui/kit/icon"

@@ -8,7 +8,7 @@
 import { useState } from "react"
 import { css } from "@kirana-style/core"
 
-import { ArrowDown02Icon } from "@hugeicons/core-free-icons"
+import ArrowDown02Icon from "@hugeicons/core-free-icons/ArrowDown02Icon"
 
 import { field, pane, tone } from "@workspace/docs-ui/kit/bloom.ts"
 import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"

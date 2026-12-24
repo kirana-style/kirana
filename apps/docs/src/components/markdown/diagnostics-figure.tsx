@@ -3,12 +3,10 @@
  * red and carries the code the compiler reports for it: the same KRN1401 the homepage shows.
  */
 import { css } from "@kirana-style/core"
-import {
-  Alert02Icon,
-  CommandLineIcon,
-  FileCodeIcon,
-  Tick02Icon,
-} from "@hugeicons/core-free-icons"
+import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
+import CommandLineIcon from "@hugeicons/core-free-icons/CommandLineIcon"
+import FileCodeIcon from "@hugeicons/core-free-icons/FileCodeIcon"
+import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 
 import { accents } from "@workspace/docs-ui/accent.ts"
 import { Icon } from "@workspace/docs-ui/kit/icon"

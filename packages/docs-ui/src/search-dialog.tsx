@@ -6,12 +6,10 @@
  */
 import { useEffect, useRef, useState } from "react"
 import { css } from "@kirana-style/core"
-import {
-  File02Icon,
-  GridIcon,
-  Search01Icon,
-  TextAlignLeftIcon,
-} from "@hugeicons/core-free-icons"
+import File02Icon from "@hugeicons/core-free-icons/File02Icon"
+import GridIcon from "@hugeicons/core-free-icons/GridIcon"
+import Search01Icon from "@hugeicons/core-free-icons/Search01Icon"
+import TextAlignLeftIcon from "@hugeicons/core-free-icons/TextAlignLeftIcon"
 import {
   Command,
   CommandDialog,

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react"
 import { css } from "@kirana-style/core"
-import { Cancel01Icon } from "@hugeicons/core-free-icons"
+import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
 
 import { DocsLink } from "@/components/docs-link"
 import { VERSION } from "@/data/release"

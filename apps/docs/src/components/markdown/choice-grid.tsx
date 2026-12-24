@@ -4,7 +4,8 @@
  * of the "Choose a framework" page: a larger logo, and a line that wraps instead of being cut.
  */
 import { css } from "@kirana-style/core"
-import { ArrowRight01Icon, PackageIcon } from "@hugeicons/core-free-icons"
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
+import PackageIcon from "@hugeicons/core-free-icons/PackageIcon"
 
 import { accent, tint } from "@workspace/docs-ui/accent.ts"
 import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"

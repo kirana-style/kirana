@@ -2,11 +2,9 @@
  * The /why page's two scenes, the runtime model and the build, in their own module so the brand
  * kit can draw them too (a route file exports only its route).
  */
-import {
-  FileCodeIcon,
-  FileScriptIcon,
-  GlobalIcon,
-} from "@hugeicons/core-free-icons"
+import FileCodeIcon from "@hugeicons/core-free-icons/FileCodeIcon"
+import FileScriptIcon from "@hugeicons/core-free-icons/FileScriptIcon"
+import GlobalIcon from "@hugeicons/core-free-icons/GlobalIcon"
 
 import {
   At,

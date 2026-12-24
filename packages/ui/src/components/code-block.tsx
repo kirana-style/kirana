@@ -7,7 +7,8 @@ import type { Sx } from "@workspace/ui/lib/kirana/sx"
 import { codeBlock } from "./code-block.styles"
 import { visuallyHidden } from "./visually-hidden.styles"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons"
+import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon"
+import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 
 type Div = Omit<React.ComponentProps<"div">, "className"> & { sx?: Sx }
 
