@@ -576,7 +576,10 @@ in React, Vue, Svelte, Solid and Angular markup with the project's icon library 
 Vue and Solid markup (`<IconPlaceholder … />`) and Svelte's, it becomes the library's own component
 where the library has a package for the framework, every other attribute kept, its import added and
 the placeholder's dropped (an import whose module names the placeholder, or that imports only
-`IconPlaceholder`). In Angular markup (the `iconPlaceholder` directive on an `<svg>` in a component's
+`IconPlaceholder`). A Hugeicons icon MUST be imported from its own module of
+`@hugeicons/core-free-icons` (`…/Search02Icon`) and not from the package's root, a short name
+(`SearchIcon`, which has no module) from the one it names (`…/Search01Icon`); a name that does not
+end in `Icon` stays a named import from the root. In Angular markup (the `iconPlaceholder` directive on an `<svg>` in a component's
 template), Lucide's icon MUST become `@lucide/angular`'s component on that `<svg>`
 (`<svg lucideSearch>`, `Lucide` and the placeholder's name without its `Icon` suffix), added to the
 component's `imports` and imported, when the package's declarations at the version the release pins

@@ -2585,7 +2585,8 @@ Decisions adopted while building M0 and M1.
 
 - **Status:** Accepted (2026-11-06). The maintainer's choice, for kirana-ui on Svelte, Solid and
   Angular (KRN-DX-033). Amended 2026-11-29: Lucide on Angular from `@lucide/angular`, a
-  part drawn on its host, and placeholders named at run time.
+  part drawn on its host, and placeholders named at run time. Amended 2026-12-24: a Hugeicons icon
+  is imported from its own module.
 - **Decision:** an icon placeholder becomes the icon library's own component where the library
   publishes a maintained package for the framework (Lucide and Tabler everywhere but Angular,
   Hugeicons and Phosphor on React, Vue and Svelte, Remix Icon on React and Vue). Elsewhere, and for
@@ -2631,6 +2632,22 @@ Decisions adopted while building M0 and M1.
   a half later than before. The reported stall itself (an install idle for minutes after `check:
   kirana-style check on 156 file(s)`, with connections to jsDelivr open) was not reproduced: idle
   pooled connections do not keep Bun or Node running, and a stalled body was already aborted.
+- **Amendment (2026-12-24):** on React, Vue and Svelte a Hugeicons icon is imported from its own
+  module (`import Search02Icon from "@hugeicons/core-free-icons/Search02Icon"`), where every icon
+  of a file was one named import from the package's root. Since 4.5.1 that root is a single module
+  holding every icon for every bundler but webpack, and a bundler keeps a module in one chunk: an
+  icon only a lazily loaded page draws moved into the chunk every page loads. A module per icon
+  splits in any bundler, whatever the root does next, and every release of the package exports it
+  (`./*`). A short name (`SearchIcon`) is the root's other name for `Search01Icon` and has no
+  module, so it is imported from the one it names, under the name the placeholder gives. The short
+  names are a table in the package (679 of them), generated from the index of the version this
+  repository installs and held fresh by CI; a name that does not end in `Icon` follows no rule and
+  stays a named import from the root. Trade-off: one import line per icon, and the table is one
+  version's. It is the same for 4.3.5, 4.4.0, 4.5.0 and 4.5.1, and every short name in it has its
+  module in each release compared back to 1.2.0. Seven names were short names in 4.0.0 and are
+  icons of their own since (`LinkIcon`, `MenuIcon`): a project held on a release that old meets an
+  import that does not resolve for those, which its build reports, where the root's named import
+  resolved.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md#component-registry).
 
 ### D-127 — `ui build` builds a registry from a source that names its files
