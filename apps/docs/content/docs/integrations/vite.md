@@ -129,7 +129,11 @@ import kiranaCss from "@kirana-style/core/stylesheet.css?url"
   carries its map, and devtools name the property key behind each rule
   ([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
 - **In a build** it replaces the placeholder rule with the real stylesheet and
-  renames the asset to a content hash. One plugin serves every environment, and
+  renames the asset to a content hash. The chunk that imports the stylesheet is
+  named after it too, and so are the chunks that import that one: when only the
+  stylesheet changes, say a token's value, every file that names it gets a new
+  name, so files under `/assets/` can be cached as immutable. One plugin serves
+  every environment, and
   the stylesheet holds what has compiled when its build writes it. A framework
   that builds the client before the server (SolidStart) writes it before the
   modules only the server compiles: when the server build then needs styles the

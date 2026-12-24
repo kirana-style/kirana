@@ -14,6 +14,7 @@ import {
   decodeMappings,
   readInlineMap,
   readMapComment,
+  stylesheetPath,
 } from "@kirana-style/compiler/host"
 import { afterAll, describe, expect, it, vi } from "vite-plus/test"
 
@@ -1046,6 +1047,55 @@ describe("components and the stylesheet asset, hook by hook", () => {
       "_astro/index.abcdefgh.css.map",
     ])
     expect(JSON.parse(emitted[0]!.source).file).toBe("index.abcdefgh.css")
+  })
+
+  it("adds the stylesheet's hash to the hash of a chunk that holds its module", async () => {
+    const hashed = async (
+      wide: string,
+      names: KiranaRolldownOptions["names"],
+      host: Parameters<typeof createKirana>[1] = { bundlesCss: true }
+    ) => {
+      const root = app()
+      const main = path.join(root, "src/main.ts")
+      const source = readFileSync(main, "utf8")
+      writeFileSync(
+        path.join(root, "src/tokens.ts"),
+        `import { defineTokens } from "@kirana-style/core"\nexport const space = defineTokens("space", { 4: "${wide}" }, { variable: true })\n`
+      )
+      const { plugin } = createKirana({ root, names }, host)
+      const holds = { moduleIds: [main, `${stylesheetPath(root)}?url`] }
+      // No chunk is rendered yet, as on a dev server, which renders none.
+      expect(plugin.augmentChunkHash.call(context, holds)).toBeUndefined()
+      await (plugin.buildStart as Hook).call(context)
+      const compiled = (await (plugin.transform.handler as Hook).call(
+        context,
+        source,
+        main
+      )) as { code: string }
+      await (plugin.renderChunk as Hook).call(
+        context,
+        compiled.code,
+        { fileName: "main.js" },
+        {}
+      )
+      // A chunk without the stylesheet's module is named by its own code alone.
+      expect(
+        plugin.augmentChunkHash.call(context, { moduleIds: [main] })
+      ).toBeUndefined()
+      return plugin.augmentChunkHash.call(context, holds)
+    }
+    for (const names of ["dense", "hashed"] as const) {
+      const narrow = await hashed("1rem", names)
+      expect(narrow).toMatch(/^[\w-]{8}$/)
+      // The same stylesheet, the same hash; another value of one token, another.
+      expect(await hashed("1rem", names)).toBe(narrow)
+      expect(await hashed("2rem", names)).not.toBe(narrow)
+    }
+    expect(await hashed("1rem", "dense")).not.toBe(
+      await hashed("1rem", "hashed")
+    )
+    // Rolldown alone writes the stylesheet under a name the project chose: nothing to follow.
+    expect(await hashed("1rem", "dense", {})).toBeUndefined()
   })
 
   it("renames the filled stylesheet everywhere it is named", async () => {

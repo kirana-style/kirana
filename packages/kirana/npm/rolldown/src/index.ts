@@ -27,6 +27,7 @@ import {
 } from "@kirana-style/compiler/host"
 import type { RawSourceMap } from "@kirana-style/compiler/host"
 import type { KiranaConfig } from "@kirana-style/core/config"
+import { createHash } from "node:crypto"
 import { readFile } from "node:fs/promises"
 import path from "node:path"
 import type {
@@ -115,6 +116,8 @@ export type KiranaPlugin = {
     chunk: { fileName: string },
     output: { sourcemap?: boolean | "inline" | "hidden" | null }
   ) => Promise<NonNullable<ReturnType<Driver["dense"]>> | null>
+  /** What a chunk holding the stylesheet's module adds to its hash: the stylesheet's own. */
+  augmentChunkHash: (chunk: { moduleIds: string[] }) => string | undefined
   load: {
     filter: { id: RegExp[] }
     handler: (
@@ -224,6 +227,8 @@ export function createKirana(
     return names
   }
   let pruned = new Map<string, string>()
+  /** The session that rendered the chunks about to be named: `augmentChunkHash` cannot wait for it. */
+  let rendering: Driver | undefined
   /**
    * The stylesheet a one-off build wrote and the environment that wrote it, and the modules a later
    * environment compiled styles in. SolidStart builds the client first and renders `<html>` in its
@@ -295,6 +300,7 @@ export function createKirana(
     ) {
       if (development(this)) return null
       const compiler = await session()
+      rendering = compiler
       const names = definitionNames(code, compiler.prefix)
       const late = names.filter((name) => pruned.has(name))
       const tokens = late.filter((name) => name.startsWith("--"))
@@ -319,6 +325,26 @@ export function createKirana(
       return (
         compiler.dense(code, chunk.fileName, Boolean(output.sourcemap)) ?? null
       )
+    },
+
+    /**
+     * A chunk that holds the stylesheet's module is named after the stylesheet too. The host named
+     * the asset from the placeholder, and `generateBundle`, which writes the stylesheet and points
+     * the chunks at its new name, runs after every chunk has its name: a chunk whose only change is
+     * that name would keep its own, and a browser that holds it would go on linking the stylesheet
+     * of the build before. Every chunk is rendered by now, so the names the stylesheet is finished
+     * from are known; the chunks that import this one follow through the bundler's own hashing.
+     */
+    augmentChunkHash(chunk: { moduleIds: string[] }) {
+      if (!host.bundlesCss || rendering === undefined) return undefined
+      const file = stylesheetFile()
+      if (!chunk.moduleIds.some((id) => sameFile(cleanId(id), file)))
+        return undefined
+      const every = new Set([...named.values()].flatMap((names) => [...names]))
+      return createHash("sha256")
+        .update(rendering.stylesheetSoFar(every, dense(this)))
+        .digest("base64url")
+        .slice(0, 8)
     },
 
     load: {

@@ -202,6 +202,38 @@ describe("KRN-INT-001 Driver", () => {
     expect(JSON.parse(driver.sourceMap(other)).sources).toEqual([])
   })
 
+  it("gives the finished stylesheet as it stands, changing nothing (D-084)", async () => {
+    const tokens = `import { defineTokens } from "@kirana-style/core"
+export const space = defineTokens("space", { wide: "2rem" }, { variable: true })
+`
+    const card = `import { css } from "@kirana-style/core"
+import { space } from "./tokens"
+export const card = css({ display: "grid", gap: space.wide })
+`
+    const root = project({
+      "package.json": '{"name":"app"}',
+      "src/tokens.ts": tokens,
+      "src/card.ts": card,
+    })
+    // Two sessions of one project: only the first is asked for the stylesheet as it stands.
+    const finished = async (asked: boolean) => {
+      const driver = await Driver.create({ root })
+      driver.markDense()
+      const { code } = driver.transform(path.join(root, "src/card.ts"), card)
+      driver.dense(code!, "card.js", false)
+      const written = driver.finishedStylesheet([]).css
+      const soFar = asked ? driver.stylesheetSoFar([], true) : undefined
+      // In hashed names it is the written text itself.
+      if (asked) expect(driver.stylesheetSoFar([])).toBe(written)
+      const { css } = driver.finishedStylesheet([], true)
+      expect(css).not.toBe(written)
+      // With nothing else in the bundle to read, it is the stylesheet the bundle gets.
+      if (asked) expect(soFar).toBe(css)
+      return css
+    }
+    expect(await finished(true)).toBe(await finished(false))
+  })
+
   it("answers inspection questions for tooling (KRN-DX-001)", async () => {
     const tokens = `import { defineTokens } from "@kirana-style/core"
 export const color = defineTokens("color", { ink: { light: "black", dark: "white" } })
