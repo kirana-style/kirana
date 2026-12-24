@@ -35,9 +35,11 @@ const env = rustEnvironment()
 
 // The engine allocates with mimalloc (D-123). On Linux it would commit each arena whole as it
 // reserves it, and an editor's session would then hold 7 to 10 MB more than with the system's
-// allocator even after `releaseMemory()`: arenas are committed on demand instead. The define reaches
-// mimalloc's C through `cc-rs`, by the target's own variable, which neither napi's cross toolchain
-// nor cargo-zigbuild sets. A build for the WASI engine compiles no C.
+// allocator even after `releaseMemory()`: arenas are committed on demand instead. It would also keep
+// transparent huge pages whole (its default since 3.5), giving memory back only 2 MiB at a time, and
+// a session would hold 3 to 4 MB of what a build freed: huge pages stay allowed, and a purge may
+// split one. The defines reach mimalloc's C through `cc-rs`, by the target's own variable, which
+// neither napi's cross toolchain nor cargo-zigbuild sets. A build for the WASI engine compiles no C.
 const at = process.argv.findIndex((arg) => arg === "--target" || arg === "-t")
 const target =
   (at >= 0
@@ -47,7 +49,11 @@ const target =
         ?.slice("--target=".length)) ?? hostTriple()
 if (target.includes("-linux-")) {
   const name = `CFLAGS_${target.replaceAll("-", "_")}`
-  env[name] = [env[name], "-DMI_DEFAULT_ARENA_EAGER_COMMIT=0"]
+  env[name] = [
+    env[name],
+    "-DMI_DEFAULT_ARENA_EAGER_COMMIT=0",
+    "-DMI_DEFAULT_ALLOW_THP=1",
+  ]
     .filter(Boolean)
     .join(" ")
 }

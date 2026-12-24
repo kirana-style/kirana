@@ -64,7 +64,8 @@ the rustup install command when Rust is missing.
 
 The engine allocates with mimalloc (D-123), whose C the build compiles: it needs the target's C
 compiler (gcc or clang, MSVC on Windows). On Linux the script builds it with arenas committed on
-demand (`-DMI_DEFAULT_ARENA_EAGER_COMMIT=0` in `CFLAGS_<target>`), so a long session gives its
-memory back. The WASI engine keeps wasi-libc's allocator.
+demand and huge pages it may split (`-DMI_DEFAULT_ARENA_EAGER_COMMIT=0 -DMI_DEFAULT_ALLOW_THP=1` in
+`CFLAGS_<target>`), so a long session gives its memory back. The WASI engine keeps wasi-libc's
+allocator.
 
 `KIRANA_NATIVE_PATH` points the loader at another build.

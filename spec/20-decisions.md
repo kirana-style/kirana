@@ -2488,7 +2488,9 @@ Decisions adopted while building M0 and M1.
   with local-dynamic TLS on Linux, since the engine is loaded with `dlopen` (on musl from the start,
   on glibc since 2026-11-11). On Linux it is built
   with arenas committed on demand (`MI_DEFAULT_ARENA_EAGER_COMMIT=0`, passed by
-  `scripts/build-native.ts` in `CFLAGS_<target>`). A `Compiler` session has `releaseMemory()`
+  `scripts/build-native.ts` in `CFLAGS_<target>`) and, since mimalloc 3.7.3 (2026-12-24), with
+  transparent huge pages allowed but not kept whole (`MI_DEFAULT_ALLOW_THP=1`, mimalloc's default
+  before 3.5). A `Compiler` session has `releaseMemory()`
   (`mi_collect(true)`, for the whole process), and each long session calls it once it goes idle: the Driver a second after
   its last compile, invalidation, removal or stylesheet, on a timer that keeps no process alive; the
   Rolldown plugin (and Vite through it) in `buildEnd`; the language server about a second after its
@@ -2513,6 +2515,9 @@ Decisions adopted while building M0 and M1.
   of that gap. Every native target now compiles C: each job in `packages.yml` needs a C toolchain
   for its target (the runner's gcc against napi's glibc 2.17 sysroot for gnu, `zig cc` for musl,
   Apple's clang, MSVC on both Windows targets), and the `.node` grows by about 146 KB (+1.1 %, 47 KB gzipped).
+  mimalloc 3.7.3 keeps huge pages whole unless told otherwise and then gives memory back only 2 MiB
+  at a time: the site's modules compiled three times left a session 3 to 4 MB above mimalloc 3.3's
+  after `releaseMemory()` (131 against 127 MB), and level with it once a purge may split a huge page.
   Local-dynamic TLS costs a compile 1 to 3 % against initial-exec, which glibc engines used until
   2026-11-11: initial-exec marked the engine `STATIC_TLS`, its 952-byte TLS block took most of the
   1,664 bytes glibc keeps for libraries loaded late, and a second engine in the process failed to

@@ -30,7 +30,6 @@ serde_json = { workspace = true }
 # It costs a compile 1 to 3 %. `scripts/build-native.ts` fails a Linux engine marked `STATIC_TLS`.
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 mimalloc = { workspace = true }
-libmimalloc-sys = { workspace = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 mimalloc = { workspace = true, features = ["local_dynamic_tls"] }

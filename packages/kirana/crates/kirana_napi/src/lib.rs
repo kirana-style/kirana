@@ -565,8 +565,5 @@ static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 /// What `Compiler::release_memory` does, and what the language server calls after a pause.
 fn release_memory() {
     #[cfg(not(target_family = "wasm"))]
-    // SAFETY: `mi_collect` only walks mimalloc's own free lists and arenas; it takes no pointer.
-    unsafe {
-        libmimalloc_sys::mi_collect(true);
-    }
+    mimalloc::collect(true);
 }
