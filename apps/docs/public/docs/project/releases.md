@@ -5,7 +5,7 @@ Source: https://kirana.style/docs/project/releases
 
 ## Today
 
-Every package is at **0.4.9** on npm, released together. Every
+Every package is at **0.4.10** on npm, released together. Every
 release and what came with it is on the [changelog](/changelog), read from
 `CHANGELOG.md` in the repository. `@kirana-style/core` and
 `@kirana-style/compiler` carry a copy of that file; the other packages leave it

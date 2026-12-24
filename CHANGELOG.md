@@ -1,5 +1,58 @@
 # Changelog
 
+## [0.4.10](https://github.com/kirana-style/kirana/compare/v0.4.9...v0.4.10) (2026-12-24)
+
+
+### Features
+
+* a diagnostic links to its page and fades what never applies ([#579](https://github.com/kirana-style/kirana/pull/579)) ([f43454e](https://github.com/kirana-style/kirana/commit/f43454e23e2f5e9ba9cc62f4581ddf63659d0766))
+* a function written in a helper folds, reading its parameters ([#587](https://github.com/kirana-style/kirana/pull/587)) ([db7dceb](https://github.com/kirana-style/kirana/commit/db7dcebd14f6307ed046743d6d97ed7af7ded0c0))
+* every completion row shows the value it stands for ([#578](https://github.com/kirana-style/kirana/pull/578)) ([55a1e78](https://github.com/kirana-style/kirana/commit/55a1e78d6fffa9c8cd3607cbc8c33b89570cdc1e))
+* the editor renames tokens, completes them and moves conditions ([#573](https://github.com/kirana-style/kirana/pull/573)) ([e3da22f](https://github.com/kirana-style/kirana/commit/e3da22ffeb0430420b617083810c0154cc8d8028))
+* the vs code extension adds a context menu ([#580](https://github.com/kirana-style/kirana/pull/580)) ([078a2a9](https://github.com/kirana-style/kirana/commit/078a2a9779060a1851d3a164e8736d65fc7d7f0c))
+
+
+### Bug fixes
+
+* a chunk that names the stylesheet is renamed when it changes ([#593](https://github.com/kirana-style/kirana/pull/593)) ([3b0a52b](https://github.com/kirana-style/kirana/commit/3b0a52bad0315d24438b3f4faed111cec26cf140))
+* a recipe takes an undefined or null option as its default ([#586](https://github.com/kirana-style/kirana/pull/586)) ([ca4b78f](https://github.com/kirana-style/kirana/commit/ca4b78f050e539858b988d9cf0951281c32b0d85))
+* a svelte script's wrapped type parameters read as reformatted ([#589](https://github.com/kirana-style/kirana/pull/589)) ([ebbefef](https://github.com/kirana-style/kirana/commit/ebbefef1bb0db4b33a630c450807b42988ce3b5a))
+* a test run keeps the modules that import the stylesheet ([#566](https://github.com/kirana-style/kirana/pull/566)) ([96cf711](https://github.com/kirana-style/kirana/commit/96cf711aabfdc42d36e9262cc3479e2f186456c5))
+* a word a property never takes warns, however far from a keyword ([#574](https://github.com/kirana-style/kirana/pull/574)) ([7247d69](https://github.com/kirana-style/kirana/commit/7247d69f747a2cf16cf7f3b308a30da8f7ae431a))
+* check counts the notes in installed components, not lists them ([#575](https://github.com/kirana-style/kirana/pull/575)) ([d3c6f46](https://github.com/kirana-style/kirana/commit/d3c6f461ce11d189226cb7a4e6bb89d63d7246bb))
+* sorted exports and other formatter rewrites read as reformatted ([#590](https://github.com/kirana-style/kirana/pull/590)) ([b012eaa](https://github.com/kirana-style/kirana/commit/b012eaa4e7680522f631c10df0eca26550a36515))
+* the condition quick fix finds its style past a brace in a string ([#577](https://github.com/kirana-style/kirana/pull/577)) ([7e695b9](https://github.com/kirana-style/kirana/commit/7e695b9b5211cf7d5643fd80f103056cfeb1bfd1))
+* the editor offers only what compiles and finds real references ([#569](https://github.com/kirana-style/kirana/pull/569)) ([d0ad831](https://github.com/kirana-style/kirana/commit/d0ad8310f2d5858680d70453c3ea1ce4e397a7bd))
+* the editor reads bracketed and aliased tokens and template colours ([#563](https://github.com/kirana-style/kirana/pull/563)) ([f677c16](https://github.com/kirana-style/kirana/commit/f677c1674ff3a013a71a2838f0740b907565dfac))
+* ui add imports each hugeicons icon from its own module ([#594](https://github.com/kirana-style/kirana/pull/594)) ([c0869cc](https://github.com/kirana-style/kirana/commit/c0869cc0d7cf1623fd63bda01df486c53822239c))
+
+
+### Performance
+
+* a build allocates less for conditions and class names ([#564](https://github.com/kirana-style/kirana/pull/564)) ([70dc7ac](https://github.com/kirana-style/kirana/commit/70dc7ac768e5ccc796817f2aab5f96253cb159f3))
+* a build spends less on names and conditions ([#561](https://github.com/kirana-style/kirana/pull/561)) ([2f1a6a1](https://github.com/kirana-style/kirana/commit/2f1a6a17db173730420a5b733b4f74e7023d536b))
+* a hover looks for its style in the files the document reads ([#581](https://github.com/kirana-style/kirana/pull/581)) ([e8f08a6](https://github.com/kirana-style/kirana/commit/e8f08a6f1f57bac7d29b9d19294c93566915ad17))
+* a module's class names are built once ([#562](https://github.com/kirana-style/kirana/pull/562)) ([677d119](https://github.com/kirana-style/kirana/commit/677d1197036e41e42f82ac4ec37d3249f789bf4d))
+* a zero length is one atom however it is written ([#568](https://github.com/kirana-style/kirana/pull/568)) ([641697b](https://github.com/kirana-style/kirana/commit/641697ba56ac715deb8fd166a435270dff62449d))
+* mimalloc 3.7.3 and fewer reallocations in a stylesheet ([#585](https://github.com/kirana-style/kirana/pull/585)) ([9dd2c25](https://github.com/kirana-style/kirana/commit/9dd2c25cd7c0af80c1844f2091e76dd740363192))
+* the command line starts faster ([#565](https://github.com/kirana-style/kirana/pull/565)) ([ffcf33f](https://github.com/kirana-style/kirana/commit/ffcf33fec19fb6411dde8515fbf41786d1eeef1c))
+* tokens and names are written without the formatter ([#559](https://github.com/kirana-style/kirana/pull/559)) ([dc2d6af](https://github.com/kirana-style/kirana/commit/dc2d6afedebbe1212c591325d7666bdfd20d9719))
+
+
+### Documentation
+
+* take the benchmarks of kirana 0.4.9 from kirana-lab ([#557](https://github.com/kirana-style/kirana/pull/557)) ([bda086f](https://github.com/kirana-style/kirana/commit/bda086fa512a0aa64f076b6591139451c9469998))
+* which installed files to leave out of coverage and lint ([#576](https://github.com/kirana-style/kirana/pull/576)) ([347ee34](https://github.com/kirana-style/kirana/commit/347ee344b4886290d17311b861f794bd288ce514))
+
+
+### Dependencies
+
+* bump the minor-and-patch group with 4 updates ([#572](https://github.com/kirana-style/kirana/pull/572)) ([5304140](https://github.com/kirana-style/kirana/commit/5304140c1b2ce359f8189fb3e7b19fbd51b849b2))
+* kobalte 2.1.2 states, napi-rs 3.18 and the week's updates ([#584](https://github.com/kirana-style/kirana/pull/584)) ([380e156](https://github.com/kirana-style/kirana/commit/380e15613f930fce7a48f16d9a0d3cec2997eaff))
+* oxc 0.164 ([#567](https://github.com/kirana-style/kirana/pull/567)) ([03583f6](https://github.com/kirana-style/kirana/commit/03583f6a818935cacb98faa45f76f31ea044e9a1))
+* rolldown 1.6.0 ([#592](https://github.com/kirana-style/kirana/pull/592)) ([bf4a2fd](https://github.com/kirana-style/kirana/commit/bf4a2fd3368249bd08dd75c03991575fa283977b))
+* vite+ 1.12.0, with oxlint 1.99, and webpack 5.114.3 ([#588](https://github.com/kirana-style/kirana/pull/588)) ([c21c333](https://github.com/kirana-style/kirana/commit/c21c333a1c74100f38e4afd6a7439b8f966d9b7d))
+
 ## [0.4.9](https://github.com/kirana-style/kirana/compare/v0.4.8...v0.4.9) (2026-12-20)
 
 
