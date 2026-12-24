@@ -13810,8 +13810,9 @@ Once Prettier, Biome, Oxfmt or `vp fmt` has reformatted an installed file, it is
 no longer byte for byte what was installed, but its code is. Kirana compares the
 code with the formatting set aside: quotes, semicolons, trailing commas,
 indentation and line breaks, the parentheses a formatter adds or drops, comments,
-JSX text as React reads it, and the order of imports. A file that differs only
-there is marked `~`, kept as you have it, and recorded as installed:
+JSX text as React reads it, the order of imports and of export lists, and
+Svelte's shorthand (`bind:value` for `bind:value={value}`). A file that differs
+only there is marked `~`, kept as you have it, and recorded as installed:
 
 ```console
 $ npx kirana-style ui add @acme/card

@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import { hashOf } from "../src/check.ts"
-import { againstInstalled, codeHash, codeOf, sameCode } from "../src/code.ts"
+import {
+  againstInstalled,
+  codeHash,
+  codeOf,
+  hasCode,
+  sameCode,
+} from "../src/code.ts"
 
 /** Each pair is one file as installed and as a formatter leaves it: the same code. */
 const same = (file: string, pairs: [string, string][]) => {
@@ -127,6 +133,95 @@ describe("a file's code with its formatting set aside", () => {
       ],
     ])
     differ("a.ts", [['import { a } from "x"', 'import { b } from "x"']])
+  })
+
+  it("sorts a run of export lists and reads the lists for one source as one, as Biome does", () => {
+    same("a.ts", [
+      [
+        'export { b, a }\nexport type { T }\nexport { c } from "./c"\nexport * from "./y"\nexport * as n from "./n"\nexport type * from "./t"\n',
+        "export type * from './t'\nexport * as n from './n'\nexport * from './y'\nexport { c } from './c'\nexport type { T }\nexport { a, b }\n",
+      ],
+      [
+        'export { a }\nexport { b }\nexport { c } from "./x"\nexport { d } from "./x"',
+        'export { a, b }\nexport { c, d } from "./x"',
+      ],
+      ["export {}\nexport { a }\nexport {}", "export { a }"],
+      // A component's last lines, in a `.tsx` and in a Vue script.
+      [
+        "const A = () => <a />\nexport { A }\nexport type { AProps }",
+        "const A = () => <a />\nexport type { AProps }\nexport { A }",
+      ],
+    ])
+    same("A.vue", [
+      [
+        '<script lang="ts">\nexport { b }\nexport { a }\n</script>',
+        '<script lang="ts">\nexport { a, b }\n</script>',
+      ],
+    ])
+    differ("a.ts", [
+      // A run ends at any other statement, a declaration that is exported too.
+      [
+        "export { a }\nconst k = 1\nexport { k }",
+        "export { k }\nconst k = 1\nexport { a }",
+      ],
+      [
+        "export const a = 1\nexport type B = 2",
+        "export type B = 2\nexport const a = 1",
+      ],
+      ["export type { A }", "export { A }"],
+      ['export { a } from "./x"', 'export { a } from "./y"'],
+      ['export * as a from "./x"', 'export * as b from "./x"'],
+      // Inside a block it is not the module's.
+      [
+        "namespace N { export { b }\nexport { a } }",
+        "namespace N { export { a }\nexport { b } }",
+      ],
+    ])
+  })
+
+  it("reads the parentheses around a ternary's whole test, and a branch's doubled ones", () => {
+    same("a.ts", [
+      ["const a = (b && c) ? 1 : 2", "const a = b && c ? 1 : 2"],
+      ["f(a ? 1 : (b || c) ? 2 : 3)", "f(a ? 1 : b || c ? 2 : 3)"],
+      ["x = (a >= b) ? 1 : 2", "x = a >= b ? 1 : 2"],
+      [
+        "x = (f(a, b) && `${c ? d : e}`) ? 1 : 2",
+        "x = f(a, b) && `${c ? d : e}` ? 1 : 2",
+      ],
+      [
+        "type A<T> = T extends (B | C) ? 1 : 2",
+        "type A<T> = T extends B | C ? 1 : 2",
+      ],
+      // As Prettier's `experimentalTernaries` writes a branch that is cast or defaulted.
+      ["f(a ? 1 : (\n  (b ?? 2)\n))", "f(a ? 1 : b ?? 2)"],
+      ["return ((a as B))", "return a as B"],
+    ])
+    same("A.svelte", [["<p>{(a && b) ? 1 : 2}</p>", "<p>{a && b ? 1 : 2}</p>"]])
+    differ("a.ts", [
+      // An operator before them takes a part of what they hold.
+      ["x = !(a && b) ? 1 : 2", "x = !a && b ? 1 : 2"],
+      ["x = a > (b && c) ? 1 : 2", "x = a > b && c ? 1 : 2"],
+      ["x = a >= (b && c) ? 1 : 2", "x = a >= b && c ? 1 : 2"],
+      // What they hold binds looser than a test.
+      ["x = (a, b) ? 1 : 2", "x = a, b ? 1 : 2"],
+      ["x = (a = b) ? 1 : 2", "x = a = b ? 1 : 2"],
+      ["x = (a >>= b) ? 1 : 2", "x = a >>= b ? 1 : 2"],
+      ["x = (a ? b : c) ? 1 : 2", "x = a ? b : c ? 1 : 2"],
+      // An object in doubled ones would read as a block.
+      ["const f = () => (({}))", "const f = () => {}"],
+      // A call's, and an optional element's.
+      ["x = f(a && b) ? 1 : 2", "x = f a && b ? 1 : 2"],
+      ["type A = [(B | C)?]", "type A = [B | C?]"],
+    ])
+  })
+
+  it("reads a type predicate's leading `|` as formatting", () => {
+    same("a.ts", [
+      [
+        "function f(x: A): x is B | C {}",
+        "function f(x: A): x is\n  | B\n  | C {}",
+      ],
+    ])
   })
 
   it("reads a child of comments one way only, so a long run of them cannot stall it", () => {
@@ -306,6 +401,22 @@ describe("a file's code with its formatting set aside", () => {
     differ("A.vue", [['<Table generic="a  b" />', '<Table generic="a b" />']])
   })
 
+  it("reads Svelte's directive shorthand: `bind:name` is `bind:name={name}`", () => {
+    same("A.svelte", [
+      [
+        "<input bind:value={value} class:active={active} style:color|important={color} />",
+        "<input bind:value class:active style:color|important />",
+      ],
+    ])
+    differ("A.svelte", [
+      ["<input bind:value={other} />", "<input bind:value />"],
+      ["<input bind:value={value()} />", "<input bind:value />"],
+      ["<input use:value={value} />", "<input use:value />"],
+    ])
+    // Astro's `class:list` has no shorthand.
+    differ("A.astro", [["<a class:list={list} />", "<a class:list />"]])
+  })
+
   it("reads Angular's templates: control flow, bindings and an inline template", () => {
     same("a.html", [
       [
@@ -353,5 +464,51 @@ describe("a file's code with its formatting set aside", () => {
     expect(
       againstInstalled("a.md", "# b\n", { written: hashOf("# a\n") }, "# a\n")
     ).toBe("changed")
+  })
+
+  it("still reads a hash that a release up to 0.4.9 recorded, in the form it had", () => {
+    const installed =
+      'export { b }\nexport { a }\nexport const c = (d && e) ? "x" : "y"\n'
+    const formatted =
+      "export { b };\nexport { a };\nexport const c = (d && e) ? 'x' : 'y';\n"
+    const sorted = 'export { a, b }\nexport const c = d && e ? "x" : "y"\n'
+    const before = {
+      written: hashOf(installed),
+      code: codeHash("a.ts", installed, "previous"),
+    }
+    expect(before.code).not.toBe(codeHash("a.ts", installed))
+    expect(againstInstalled("a.ts", formatted, before)).toBe("reformatted")
+    // What only the form of today sets aside needs the text installing writes now.
+    expect(againstInstalled("a.ts", sorted, before)).toBe("changed")
+    expect(againstInstalled("a.ts", sorted, before, installed)).toBe(
+      "reformatted"
+    )
+    const now = {
+      written: hashOf(installed),
+      code: codeHash("a.ts", installed),
+    }
+    expect(againstInstalled("a.ts", sorted, now)).toBe("reformatted")
+    expect(hasCode("a.ts", "export const a = 1\n", before.code!)).toBe(false)
+
+    // The form it had: none of what this one adds, and `generics` a string.
+    const previous = (file: string, text: string) =>
+      codeOf(file, text, "previous")
+    expect(previous("a.ts", formatted)).toBe(previous("a.ts", installed))
+    expect(previous("a.ts", sorted)).not.toBe(previous("a.ts", installed))
+    expect(previous("a.ts", "x = a ? 1 : ((b))")).not.toBe(
+      previous("a.ts", "x = a ? 1 : b")
+    )
+    expect(previous("a.ts", "function f(x: A): x is | B | C {}")).not.toBe(
+      previous("a.ts", "function f(x: A): x is B | C {}")
+    )
+    expect(previous("A.svelte", "<input bind:value={value} />")).not.toBe(
+      previous("A.svelte", "<input bind:value />")
+    )
+    expect(
+      previous("A.svelte", '<script lang="ts" generics="A,  B"></script>')
+    ).toContain('"A,  B"')
+    expect(previous("A.vue", '<Table generic="a  b" />')).toBe(
+      previous("A.vue", '<Table generic="a b" />')
+    )
   })
 })

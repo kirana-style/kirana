@@ -12,7 +12,7 @@ import { diffChange } from "@kirana-style/compiler"
 import { appOf, place, planItem, readIcons, splitPackages } from "./add.ts"
 import type { Placed, Planned } from "./add.ts"
 import { hashOf } from "./check.ts"
-import { againstInstalled, codeHash } from "./code.ts"
+import { againstInstalled, hasCode } from "./code.ts"
 import { failureLine, parseArgs } from "./command.ts"
 import type { Failure, Options } from "./command.ts"
 import { readLockfile } from "./lockfile.ts"
@@ -177,7 +177,7 @@ export async function statusOf(
             was !== undefined &&
             hashOf(next.content) !== was.written &&
             (was.code === undefined ||
-              codeHash(next.relative, next.content) !== was.code),
+              !hasCode(next.relative, next.content, was.code)),
         }
       })
       for (const [relative, was] of Object.entries(locked.files))
