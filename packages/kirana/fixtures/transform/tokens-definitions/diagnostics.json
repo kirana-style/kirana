@@ -9,7 +9,8 @@
       "end": 475
     },
     "message": "the token group has no token \"nope\"",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-token"
   },
   {
     "code": "KRN1505",
@@ -23,6 +24,7 @@
     "message": "space.px is not a variable token, so it cannot be assigned",
     "help": [
       "declare the token with `variable: true`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#token-not-variable"
   }
 ]

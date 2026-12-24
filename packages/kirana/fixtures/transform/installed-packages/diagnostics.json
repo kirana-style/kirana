@@ -9,7 +9,8 @@
       "end": 550
     },
     "message": "width is set at runtime through --kaJ",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1103",
@@ -23,7 +24,8 @@
     "message": "`missing` depends on \"not-installed\" from input.tsx, which cannot be resolved, so it compiles as a runtime value",
     "help": [
       "install the project's dependencies, or check the specifier and the tsconfig paths"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unresolved-import"
   },
   {
     "code": "KRN1601",
@@ -35,7 +37,8 @@
       "end": 652
     },
     "message": "marginTop is set at runtime through --k9",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -47,7 +50,8 @@
       "end": 683
     },
     "message": "marginBottom is set at runtime through --k6",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1103",
@@ -61,7 +65,8 @@
     "message": "`again` depends on \"not-installed\" from reexports.ts, which cannot be resolved, so it compiles as a runtime value",
     "help": [
       "install the project's dependencies, or check the specifier and the tsconfig paths"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unresolved-import"
   },
   {
     "code": "KRN1601",
@@ -73,7 +78,8 @@
       "end": 710
     },
     "message": "marginLeft is set at runtime through --k7",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -85,6 +91,7 @@
       "end": 736
     },
     "message": "height is set at runtime through --k6W",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   }
 ]

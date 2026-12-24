@@ -11,6 +11,7 @@
     "message": "border-bottom-color: `fallback` is not a keyword the CSS data has for it",
     "help": [
       "it takes a colour"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   }
 ]

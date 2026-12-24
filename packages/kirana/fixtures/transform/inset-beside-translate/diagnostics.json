@@ -11,7 +11,8 @@
     "message": "inset-inline-start is logical but translate is physical: with dir=\"rtl\" the inset moves to the other side and the translate still pulls the same way",
     "help": [
       "use left or right for the inset, or give the translate its value under `:dir(rtl)` too"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#mixed-logical-physical"
   },
   {
     "code": "KRN1205",
@@ -25,7 +26,8 @@
     "message": "inset-inline-end is logical but transform is physical: with dir=\"rtl\" the inset moves to the other side and the transform still pulls the same way",
     "help": [
       "use left or right for the inset, or give the translate its value under `:dir(rtl)` too"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#mixed-logical-physical"
   },
   {
     "code": "KRN1205",
@@ -39,7 +41,8 @@
     "message": "inset-inline is logical but transform is physical: with dir=\"rtl\" the inset moves to the other side and the transform still pulls the same way",
     "help": [
       "use left or right for the inset, or give the translate its value under `:dir(rtl)` too"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#mixed-logical-physical"
   },
   {
     "code": "KRN1205",
@@ -53,6 +56,7 @@
     "message": "inset-inline-start is logical but translate is physical: with dir=\"rtl\" the inset moves to the other side and the translate still pulls the same way",
     "help": [
       "use left or right for the inset, or give the translate its value under `:dir(rtl)` too"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#mixed-logical-physical"
   }
 ]

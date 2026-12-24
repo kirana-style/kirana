@@ -11,7 +11,8 @@
     "message": "fade.depth always has a value, so fallback() would never read what follows it",
     "help": [
       "declare it { syntax: \"*\" } with no value, so an element may leave it unset"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-fallback"
   },
   {
     "code": "KRN1206",
@@ -25,7 +26,8 @@
     "message": "plain.gap always has a value, so fallback() would never read what follows it",
     "help": [
       "declare it { syntax: \"*\" } with no value, so an element may leave it unset"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-fallback"
   },
   {
     "code": "KRN1206",
@@ -39,7 +41,8 @@
     "message": "every value of fallback() but the last must be a token",
     "help": [
       "put a plain value last: it is what the chain ends with"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-fallback"
   },
   {
     "code": "KRN1206",
@@ -53,7 +56,8 @@
     "message": "fallback() takes a token and what to read when an element leaves it unset",
     "help": [
       "for example fallback(fade.edge, fade.size, \"2.5rem\")"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-fallback"
   },
   {
     "code": "KRN1206",
@@ -65,7 +69,8 @@
       "end": 2140
     },
     "message": "the last value of fallback() must be known at build time",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-fallback"
   },
   {
     "code": "KRN1206",
@@ -79,7 +84,8 @@
     "message": "the last value of fallback() must be one CSS value",
     "help": [
       "firstThatWorks() writes a declaration per value; a var() chain ends in one"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-fallback"
   },
   {
     "code": "KRN1202",
@@ -91,7 +97,8 @@
       "end": 2320
     },
     "message": "width: `red`, what its unset tokens fall back to, is not a value it takes (auto | <length-percentage [0,∞]> | min-content | max-content | fit-content | fit-content(<length-percentage [0,∞]>) | <calc-size()> | <anchor-size()>)",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1505",
@@ -105,6 +112,7 @@
     "message": "fallback(fade.top, \"1rem\") is not a variable token, so it cannot be assigned",
     "help": [
       "declare the token with `variable: true`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#token-not-variable"
   }
 ]

@@ -11,7 +11,8 @@
     "message": "split() builds a plain object at runtime, which no merge can apply: the compiler stops at `.split` in the value of `animationName`",
     "help": [
       "write the declarations in css({ … }), or make the helper one `return` of values the compiler folds"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -25,7 +26,8 @@
     "message": "reveal() builds a plain object at runtime, which no merge can apply: the compiler stops at its body, which is more than a single `return`",
     "help": [
       "write the declarations in css({ … }), or make the helper one `return` of values the compiler folds"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -39,7 +41,8 @@
     "message": "branches() builds a plain object at runtime, which no merge can apply: the compiler stops at its body, which is more than a single `return`",
     "help": [
       "write the declarations in css({ … }), or make the helper one `return` of values the compiler folds"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -53,7 +56,8 @@
     "message": "sized() builds a plain object at runtime, which no merge can apply: the compiler stops at an argument known only at runtime",
     "help": [
       "write the declarations in css({ … }), or make the helper one `return` of values the compiler folds"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -67,7 +71,8 @@
     "message": "picked() builds a plain object at runtime, which no merge can apply: the compiler stops at a parameter that is a pattern, not a name",
     "help": [
       "write the declarations in css({ … }), or make the helper one `return` of values the compiler folds"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -81,7 +86,8 @@
     "message": "rest() builds a plain object at runtime, which no merge can apply: the compiler stops at its rest parameter",
     "help": [
       "write the declarations in css({ … }), or make the helper one `return` of values the compiler folds"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -95,7 +101,8 @@
     "message": "dated() builds a plain object at runtime, which no merge can apply: the compiler stops at `new Date()` in a parameter's default",
     "help": [
       "write the declarations in css({ … }), or make the helper one `return` of values the compiler folds"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -109,7 +116,8 @@
     "message": "defaulted() builds a plain object at runtime, which no merge can apply: the compiler stops at `.split` in a parameter's default",
     "help": [
       "write the declarations in css({ … }), or make the helper one `return` of values the compiler folds"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -123,7 +131,8 @@
     "message": "built() builds a plain object at runtime, which no merge can apply: the compiler stops at `new String(tone)` in the value of `color`",
     "help": [
       "write the declarations in css({ … }), or make the helper one `return` of values the compiler folds"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -137,7 +146,8 @@
     "message": "keyed() builds a plain object at runtime, which no merge can apply: the compiler stops at `new String(key)` in its result",
     "help": [
       "write the declarations in css({ … }), or make the helper one `return` of values the compiler folds"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -151,7 +161,8 @@
     "message": "spread() builds a plain object at runtime, which no merge can apply: the compiler stops at its result",
     "help": [
       "write the declarations in css({ … }), or make the helper one `return` of values the compiler folds"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -165,7 +176,8 @@
     "message": "one() builds a plain object at runtime, which no merge can apply: the compiler stops at an argument it has no parameter for",
     "help": [
       "write the declarations in css({ … }), or make the helper one `return` of values the compiler folds"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -179,7 +191,8 @@
     "message": "split() builds a plain object at runtime, which no merge can apply: the compiler stops at `.split` in the value of `animationName`",
     "help": [
       "write the declarations in css({ … }), or make the helper one `return` of values the compiler folds"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -193,7 +206,8 @@
     "message": "shared() builds a plain object at runtime, which no merge can apply: the compiler stops at its body, which is more than a single `return`, in helpers.ts",
     "help": [
       "write the declarations in css({ … }), or make the helper one `return` of values the compiler folds"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -207,7 +221,8 @@
     "message": "split() builds a plain object at runtime, which no merge can apply: the compiler stops at `.split` in the value of `animationName`",
     "help": [
       "write the declarations in css({ … }), or make the helper one `return` of values the compiler folds"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1601",
@@ -219,6 +234,7 @@
       "end": 2862
     },
     "message": "width is set at runtime through --kaJ",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   }
 ]

@@ -11,7 +11,8 @@
     "message": "`theme` depends on \"virtual:theme\" from input.tsx, which cannot be resolved, so it compiles as a runtime value",
     "help": [
       "install the project's dependencies, or check the specifier and the tsconfig paths"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unresolved-import"
   },
   {
     "code": "KRN1601",
@@ -23,7 +24,8 @@
       "end": 648
     },
     "message": "color is set at runtime through --k50",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1104",
@@ -37,7 +39,8 @@
     "message": "`tone` reads a value through an import cycle, loop-a.ts → loop-b.ts → loop-a.ts, so it compiles as a runtime value",
     "help": [
       "move what both modules need into a module of its own, which neither of them imports back"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#import-cycle"
   },
   {
     "code": "KRN1601",
@@ -49,7 +52,8 @@
       "end": 738
     },
     "message": "color is set at runtime through --k50",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -61,6 +65,7 @@
       "end": 758
     },
     "message": "borderColor is set at runtime through --kk",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   }
 ]

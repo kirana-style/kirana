@@ -9,7 +9,8 @@
       "end": 2149
     },
     "message": "gap is set at runtime through --kJ",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -21,7 +22,8 @@
       "end": 2166
     },
     "message": "rowGap is set at runtime through --kK",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1501",
@@ -33,6 +35,7 @@
       "end": 2213
     },
     "message": "the token group has no token \"7\"",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-token"
   }
 ]

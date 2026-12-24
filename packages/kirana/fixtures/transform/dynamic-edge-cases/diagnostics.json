@@ -9,7 +9,8 @@
       "end": 381
     },
     "message": "color is set at runtime through --k50-0w85",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -21,7 +22,8 @@
       "end": 381
     },
     "message": "color is set at runtime through --k50-0w85",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -33,7 +35,8 @@
       "end": 442
     },
     "message": "color is set at runtime through --k50-9RcJ",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -45,7 +48,8 @@
       "end": 513
     },
     "message": "width is set at runtime through --kaJ-C9M",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1202",
@@ -57,7 +61,8 @@
       "end": 568
     },
     "message": "color: this value is not a CSS value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1603",
@@ -71,7 +76,8 @@
     "message": "a property or condition key must be known at build time",
     "help": [
       "use a fixed key, or move the choice into a conditional value"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-key"
   },
   {
     "code": "KRN1301",
@@ -83,7 +89,8 @@
       "end": 683
     },
     "message": "only conditions may key a conditional value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1603",
@@ -97,7 +104,8 @@
     "message": "a property or condition key must be known at build time",
     "help": [
       "use a fixed key, or move the choice into a conditional value"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-key"
   },
   {
     "code": "KRN1601",
@@ -109,7 +117,8 @@
       "end": 987
     },
     "message": "color is set at runtime through --k50",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1202",
@@ -121,6 +130,7 @@
       "end": 1250
     },
     "message": "color: this value is not a CSS value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   }
 ]

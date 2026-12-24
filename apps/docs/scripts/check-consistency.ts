@@ -753,30 +753,28 @@ for (const path of await files(pagesDir, /\.json$/)) {
 }
 
 /**
- * The language server links a diagnostic's code to its row on the reference page
- * (`DIAGNOSTICS_PAGE`), so an editor's link lands only while three files agree: the address and the
- * fragment the server writes, the page that draws the table, and the id the table gives a row. The
- * rows then count as places a page may link to, as headings do; a heading with a diagnostic's name
- * would take the link from the row.
+ * Every diagnostic carries the address of its row on the reference page (`PAGE` and `Code::href`),
+ * which the language server gives an editor as the code's link. It lands only while three files
+ * agree: the address and the fragment the engine writes, the page that draws the table, and the id
+ * the table gives a row. The rows then count as places a page may link to, as headings do; a heading
+ * with a diagnostic's name would take the link from the row.
  */
-const SERVER = "packages/kirana/crates/kirana_lsp/src/lib.rs"
+const SERVER = "packages/kirana/crates/kirana_diagnostics/src/lib.rs"
 const TABLE = "apps/docs/src/components/markdown/diagnostics-table.tsx"
 const server = await readFile(join(repository, SERVER), "utf8")
 const reference = server.match(
-  /const DIAGNOSTICS_PAGE: &str = "([^"]+)\/docs\/([^"#]+)";/
+  /pub const PAGE: &str = "([^"]+)\/docs\/([^"#]+)";/
 )
 const referenceSlug = reference?.[2] ?? ""
 const rowIds = headings.get(referenceSlug)
 if (reference?.[1] !== SITE_URL || !rowIds)
   report(
     SERVER,
-    lineOf(server, Math.max(0, server.indexOf("const DIAGNOSTICS_PAGE"))),
-    `DIAGNOSTICS_PAGE is not a docs page of ${SITE_URL}`
+    lineOf(server, Math.max(0, server.indexOf("pub const PAGE"))),
+    `PAGE is not a docs page of ${SITE_URL}`
   )
 else {
-  if (
-    !server.includes('format!("{DIAGNOSTICS_PAGE}#{}", diagnostic.code.name())')
-  )
+  if (!server.includes('format!("{PAGE}#{}", self.name())'))
     report(
       SERVER,
       1,

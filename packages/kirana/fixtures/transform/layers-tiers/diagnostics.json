@@ -11,6 +11,7 @@
     "message": "relation \"group\" is read but its anchor is never applied",
     "help": [
       "apply `relation.anchor` to the element whose state is read"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#relation-without-anchor"
   }
 ]

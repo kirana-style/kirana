@@ -9,6 +9,7 @@
       "end": 854
     },
     "message": "variant options are chosen at runtime from the recipe's table",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-variant"
   }
 ]

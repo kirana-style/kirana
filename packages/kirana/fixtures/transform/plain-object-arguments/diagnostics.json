@@ -11,7 +11,8 @@
     "message": "Object.fromEntries() builds a plain object at runtime, which no merge can apply: a style must be written out to compile",
     "help": [
       "write the declarations in css({ … }), or pass a handle css() made"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -25,7 +26,8 @@
     "message": "Object.assign() builds a plain object at runtime, which no merge can apply: a style must be written out to compile",
     "help": [
       "write the declarations in css({ … }), or pass a handle css() made"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -39,7 +41,8 @@
     "message": "Object.create() builds a plain object at runtime, which no merge can apply: a style must be written out to compile",
     "help": [
       "write the declarations in css({ … }), or pass a handle css() made"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -53,7 +56,8 @@
     "message": "JSON.parse() builds a plain object at runtime, which no merge can apply: a style must be written out to compile",
     "help": [
       "write the declarations in css({ … }), or pass a handle css() made"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -67,7 +71,8 @@
     "message": "structuredClone() builds a plain object at runtime, which no merge can apply: a style must be written out to compile",
     "help": [
       "write the declarations in css({ … }), or pass a handle css() made"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -81,7 +86,8 @@
     "message": "Object.fromEntries() builds a plain object at runtime, which no merge can apply: a style must be written out to compile",
     "help": [
       "write the declarations in css({ … }), or pass a handle css() made"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -95,7 +101,8 @@
     "message": "Object.fromEntries() builds a plain object at runtime, which no merge can apply: a style must be written out to compile",
     "help": [
       "write the declarations in css({ … }), or pass a handle css() made"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1601",
@@ -107,7 +114,8 @@
       "end": 931
     },
     "message": "color is set at runtime through --k50",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -119,7 +127,8 @@
       "end": 1100
     },
     "message": "color is set at runtime through --k50",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -131,6 +140,7 @@
       "end": 1092
     },
     "message": "color is set at runtime through --k50",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   }
 ]

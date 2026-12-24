@@ -9,7 +9,8 @@
       "end": 825
     },
     "message": "wrap-after: a value cannot contain ';'",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1201",
@@ -23,7 +24,8 @@
     "message": "wrapBefore is not a CSS property",
     "help": [
       "if `wrap-before` is a CSS property newer than Kirana's data, list it in the configuration: `extraProperties: [\"wrap-before\"]`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-property"
   },
   {
     "code": "KRN1201",
@@ -37,6 +39,7 @@
     "message": "boxShadowOffsett is not a CSS property",
     "help": [
       "did you mean `boxShadowOffset`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-property"
   }
 ]

@@ -11,7 +11,8 @@
     "message": "`clash` is undefined: tokens/index.ts re-exports it with `export *` from both tokens/a.ts and tokens/b.ts, which export different values, so it exports neither",
     "help": [
       "re-export the one meant by name in tokens/index.ts: `export { clash } from \"./a\"` or `from \"./b\"`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#ambiguous-export"
   },
   {
     "code": "KRN1105",
@@ -25,7 +26,8 @@
     "message": "`clash` is undefined: tokens/index.ts re-exports it with `export *` from both tokens/a.ts and tokens/b.ts, which export different values, so it exports neither",
     "help": [
       "re-export the one meant by name in tokens/index.ts: `export { clash } from \"./a\"` or `from \"./b\"`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#ambiguous-export"
   },
   {
     "code": "KRN1106",
@@ -39,7 +41,8 @@
     "message": "`t.default` is undefined: the object has no key \"default\", so `textDecorationColor` is skipped",
     "help": [
       "to leave it out on purpose, write `t.default ?? undefined`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#missing-key"
   },
   {
     "code": "KRN1106",
@@ -53,7 +56,8 @@
     "message": "`t.typed` is undefined: the object has no key \"typed\", so `borderTopColor` is skipped",
     "help": [
       "to leave it out on purpose, write `t.typed ?? undefined`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#missing-key"
   },
   {
     "code": "KRN1106",
@@ -67,6 +71,7 @@
     "message": "`t.kinds` is undefined: the object has no key \"kinds\", so `borderBottomColor` is skipped",
     "help": [
       "to leave it out on purpose, write `t.kinds ?? undefined`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#missing-key"
   }
 ]

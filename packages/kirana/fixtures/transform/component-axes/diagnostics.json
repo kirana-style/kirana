@@ -11,7 +11,8 @@
     "message": "Card sets padding-top and padding-bottom on the element it applies `sx` to, and they win over padding-block-start and padding-block-end here: a logical side never replaces a physical one",
     "help": [
       "set padding-top and padding-bottom here as well, as Card does"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#mixed-logical-physical"
   },
   {
     "code": "KRN1205",
@@ -25,7 +26,8 @@
     "message": "Panel sets padding-top on the element it applies `sx` to, and it wins over padding-block-start here: a logical side never replaces a physical one",
     "help": [
       "set padding-top here as well, as Panel does"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#mixed-logical-physical"
   },
   {
     "code": "KRN1205",
@@ -39,7 +41,8 @@
     "message": "Inset sets padding-inline-start on the element it applies `sx` to, and it wins over padding-left here: a logical side never replaces a physical one",
     "help": [
       "set padding-inline-start here as well, as Inset does"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#mixed-logical-physical"
   },
   {
     "code": "KRN1601",
@@ -51,7 +54,8 @@
       "end": 976
     },
     "message": "paddingBlock is set at runtime through --kS",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1205",
@@ -65,6 +69,7 @@
     "message": "padding-block-start and padding-top are both set with the same number of longhands; the physical property wins",
     "help": [
       "use one axis family on an element"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#mixed-logical-physical"
   }
 ]

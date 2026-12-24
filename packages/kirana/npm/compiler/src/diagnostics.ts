@@ -11,6 +11,13 @@ export type Diagnostic = {
   span: { start: number; end: number }
   message: string
   help: string[]
+  /**
+   * What an editor draws over the span, on a diagnostic whose span is exactly the entry it is about:
+   * faded for one that never applies, struck through for a name CSS has replaced.
+   */
+  tag?: "unnecessary" | "deprecated"
+  /** The diagnostic's row on the reference page, which an editor opens from its code. */
+  href: string
 }
 
 /** Parses the engine's JSON. */

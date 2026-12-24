@@ -11,6 +11,7 @@
     "message": "padding: `@media not (hover: hover)` and `@media (hover: none)` have equal precedence and can match together",
     "help": [
       "nest one condition inside the other to state which wins"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#ambiguous-precedence"
   }
 ]

@@ -11,7 +11,8 @@
     "message": "token t.script: `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
     "help": [
       "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1202",
@@ -25,7 +26,8 @@
     "message": "token t.inline: `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
     "help": [
       "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1202",
@@ -39,7 +41,8 @@
     "message": "token t.mode: `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
     "help": [
       "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1202",
@@ -53,7 +56,8 @@
     "message": "theme value for t.size: `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
     "help": [
       "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1202",
@@ -65,7 +69,8 @@
       "end": 777
     },
     "message": "keyframe declaration opacity: \"</style>\" is invalid: `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet; write it inside a quoted string, where the stylesheet holds it as `<\\/style`",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1202",
@@ -79,7 +84,8 @@
     "message": "keyframe selector \"from, </style>\": `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
     "help": [
       "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1301",
@@ -93,7 +99,8 @@
     "message": "\"@media screen and </style>\": `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
     "help": [
       "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1301",
@@ -107,7 +114,8 @@
     "message": "\"@supports </style>\": `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
     "help": [
       "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1301",
@@ -121,7 +129,8 @@
     "message": "\"@container card</style> (width > 1px)\": `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
     "help": [
       "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1301",
@@ -135,7 +144,8 @@
     "message": "\"@container </style>\": `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
     "help": [
       "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1301",
@@ -149,6 +159,7 @@
     "message": "\"::part(label </style>)\": `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
     "help": [
       "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   }
 ]

@@ -11,7 +11,8 @@
     "message": "the token group has no token \"primray\"",
     "help": [
       "did you mean `primary`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-token"
   },
   {
     "code": "KRN1501",
@@ -23,7 +24,8 @@
       "end": 363
     },
     "message": "the token group has no token \"zzzzzz\"",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-token"
   },
   {
     "code": "KRN1201",
@@ -37,7 +39,8 @@
     "message": "justifyContnet is not a CSS property",
     "help": [
       "did you mean `justifyContent`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-property"
   },
   {
     "code": "KRN1201",
@@ -51,7 +54,8 @@
     "message": "justify-contnet is not a CSS property",
     "help": [
       "did you mean `justify-content`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-property"
   },
   {
     "code": "KRN1201",
@@ -65,7 +69,8 @@
     "message": "zzzzzzzz is not a CSS property",
     "help": [
       "if `zzzzzzzz` is a CSS property newer than Kirana's data, list it in the configuration: `extraProperties: [\"zzzzzzzz\"]`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-property"
   },
   {
     "code": "KRN1501",
@@ -79,7 +84,8 @@
     "message": "the token group has no token \"primray\"",
     "help": [
       "did you mean `primary`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-token"
   },
   {
     "code": "KRN1501",
@@ -91,7 +97,8 @@
       "end": 559
     },
     "message": "the token group has no token \"qqqqqqqq\"",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-token"
   },
   {
     "code": "KRN1301",
@@ -105,7 +112,8 @@
     "message": "::befor is not a pseudo-element",
     "help": [
       "did you mean `::before`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1301",
@@ -117,7 +125,8 @@
       "end": 605
     },
     "message": "::zzzzzz is not a pseudo-element",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1301",
@@ -131,7 +140,8 @@
     "message": "\":hovr\": :hovr is not a pseudo-class",
     "help": [
       "did you mean `:hover`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1301",
@@ -145,7 +155,8 @@
     "message": "\":focus-visble\": :focus-visble is not a pseudo-class",
     "help": [
       "did you mean `:focus-visible`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1301",
@@ -159,7 +170,8 @@
     "message": "\"hover\": expected a pseudo-class, an attribute selector or an at-rule",
     "help": [
       "did you mean `:hover`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1301",
@@ -173,7 +185,8 @@
     "message": "\"&:active\": expected a pseudo-class, an attribute selector or an at-rule",
     "help": [
       "write `:active`: a condition key is the selector alone, without `&`, except under a `select` target"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1301",
@@ -185,7 +198,8 @@
       "end": 772
     },
     "message": "\"zzzzzz\": expected a pseudo-class, an attribute selector or an at-rule",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1301",
@@ -199,7 +213,8 @@
     "message": "\"@meda (width >= 40rem)\": only @media, @container and @supports conditions are supported",
     "help": [
       "did you mean `@media`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1301",
@@ -211,7 +226,8 @@
       "end": 837
     },
     "message": "\"md\": expected a pseudo-class, an attribute selector or an at-rule",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1211",
@@ -225,7 +241,8 @@
     "message": "display: `flx` is not a keyword the CSS data has for it",
     "help": [
       "did you mean `flex`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   },
   {
     "code": "KRN1211",
@@ -239,7 +256,8 @@
     "message": "margin: `atuo` is not a keyword the CSS data has for it",
     "help": [
       "did you mean `auto`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   },
   {
     "code": "KRN1204",
@@ -253,7 +271,8 @@
     "message": "border cannot be split, so it stays one shorthand atom; if a later style removes one of its longhands, the remaining longhands receive this whole value, which is only valid for a single component",
     "help": [
       "write the longhands instead when a later style removes some of them"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsplittable-shorthand"
   },
   {
     "code": "KRN1211",
@@ -267,7 +286,8 @@
     "message": "border: `soild` is not a keyword the CSS data has for it",
     "help": [
       "did you mean `solid`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   },
   {
     "code": "KRN1211",
@@ -281,7 +301,8 @@
     "message": "position: `absolue` is not a keyword the CSS data has for it",
     "help": [
       "did you mean `absolute`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   },
   {
     "code": "KRN1202",
@@ -295,7 +316,8 @@
     "message": "flex-direction: `columns` is not a value it takes (row | row-reverse | column | column-reverse)",
     "help": [
       "did you mean `column`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1202",
@@ -307,7 +329,8 @@
       "end": 1258
     },
     "message": "float: `bold` is not a value it takes (left | right | none | inline-start | inline-end)",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1204",
@@ -321,7 +344,8 @@
     "message": "border-block cannot be split, so it stays one shorthand atom; if a later style removes one of its longhands, the remaining longhands receive this whole value, which is only valid for a single component",
     "help": [
       "write the longhands instead when a later style removes some of them"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsplittable-shorthand"
   },
   {
     "code": "KRN1211",
@@ -335,7 +359,8 @@
     "message": "overflow: `zzzzzzzz` is not a keyword the CSS data has for it",
     "help": [
       "its keywords: `auto`, `clip`, `hidden`, `scroll`, `visible`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   },
   {
     "code": "KRN1801",
@@ -347,7 +372,8 @@
       "end": 1807
     },
     "message": "variant \"tone\" has no option \"zzzzzz\"",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-variant"
   },
   {
     "code": "KRN1801",
@@ -361,7 +387,8 @@
     "message": "variant \"tone\" has no option \"primay\"",
     "help": [
       "did you mean `primary`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-variant"
   },
   {
     "code": "KRN1801",
@@ -375,7 +402,8 @@
     "message": "variant \"tnoe\" has no option \"ghost\"",
     "help": [
       "did you mean `tone`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-variant"
   },
   {
     "code": "KRN1801",
@@ -387,7 +415,8 @@
       "end": 1807
     },
     "message": "variant \"zzzzzz\" has no option \"x\"",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-variant"
   },
   {
     "code": "KRN1802",
@@ -401,7 +430,8 @@
     "message": "the recipe has no slot \"lable\"",
     "help": [
       "did you mean `label`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-slot"
   },
   {
     "code": "KRN1802",
@@ -413,7 +443,8 @@
       "end": 1807
     },
     "message": "the recipe has no slot \"zzzzzz\"",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-slot"
   },
   {
     "code": "KRN1801",
@@ -427,7 +458,8 @@
     "message": "variant \"tone\" has no option \"ghots\"",
     "help": [
       "did you mean `ghost`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-variant"
   },
   {
     "code": "KRN1801",
@@ -441,7 +473,8 @@
     "message": "the recipe has no variant \"tnoe\"",
     "help": [
       "did you mean `tone`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-variant"
   },
   {
     "code": "KRN1801",
@@ -453,7 +486,8 @@
       "end": 1961
     },
     "message": "the recipe has no variant \"zzzzzz\"",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-variant"
   },
   {
     "code": "KRN1801",
@@ -465,6 +499,7 @@
       "end": 2003
     },
     "message": "variant \"tone\" has no option \"zzzzzz\"",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-variant"
   }
 ]

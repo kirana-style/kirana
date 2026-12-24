@@ -9,7 +9,8 @@
       "end": 535
     },
     "message": "keyframe declarations must be static",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1202",
@@ -23,7 +24,8 @@
     "message": "token rejected.badSyntax has an invalid syntax; write a CSS syntax string",
     "help": [
       "for example { value: \"0px\", syntax: \"<length-percentage>\" }"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1202",
@@ -37,7 +39,8 @@
     "message": "token rejected.quoted has an invalid syntax; write a CSS syntax string",
     "help": [
       "for example { value: \"0px\", syntax: \"<length-percentage>\" }"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1202",
@@ -51,7 +54,8 @@
     "message": "registered token rejected.modes takes one `value`, its initial value",
     "help": [
       "an @property initial value cannot differ per mode; only syntax \"*\" may leave it out"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1202",
@@ -65,6 +69,7 @@
     "message": "registered token layer.noValue takes one `value`, its initial value",
     "help": [
       "an @property initial value cannot differ per mode; only syntax \"*\" may leave it out"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   }
 ]

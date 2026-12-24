@@ -9,7 +9,8 @@
       "end": 453
     },
     "message": "group is a token group; override its tokens",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1202",
@@ -21,7 +22,8 @@
       "end": 453
     },
     "message": "theme value for theme.primary is not a CSS value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1501",
@@ -33,7 +35,8 @@
       "end": 453
     },
     "message": "the token group has no token \"missing\"",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-token"
   },
   {
     "code": "KRN1505",
@@ -47,7 +50,8 @@
     "message": "fixed.size is not a variable token, so a theme cannot override it",
     "help": [
       "declare the token with `variable: true`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#token-not-variable"
   },
   {
     "code": "KRN1101",
@@ -59,6 +63,7 @@
       "end": 560
     },
     "message": "defineTheme(tokens, overrides) takes a token group and an object",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   }
 ]

@@ -11,7 +11,8 @@
     "message": "\"hover\": expected a pseudo-class, an attribute selector or an at-rule",
     "help": [
       "did you mean `:hover`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1101",
@@ -23,7 +24,8 @@
       "end": 497
     },
     "message": "a relation state must be a selector string",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1405",
@@ -37,7 +39,8 @@
     "message": "reads `[data-disabled=\"true\"]` through a relation whose anchor this element carries: the read matches inside another element with the anchor, never on this element's own state",
     "help": [
       "for this element's own state, use `[data-disabled=\"true\"]` as the condition key; to read an outer instance's, keep the read"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#relation-read-on-anchor"
   },
   {
     "code": "KRN1403",
@@ -51,7 +54,8 @@
     "message": "reads a relation `within` its anchor, but no ancestor in this tree carries the anchor",
     "help": [
       "move the anchor to an element that wraps this one, or read it with `after`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#relation-placement"
   },
   {
     "code": "KRN1403",
@@ -65,7 +69,8 @@
     "message": "reads a relation `after` its anchor, but no earlier sibling carries the anchor",
     "help": [
       "put the anchor on an earlier sibling, or read it with `within`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#relation-placement"
   },
   {
     "code": "KRN1403",
@@ -79,7 +84,8 @@
     "message": "reads a relation `before` its anchor, but no later sibling carries the anchor",
     "help": [
       "put the anchor on a later sibling"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#relation-placement"
   },
   {
     "code": "KRN1101",
@@ -91,7 +97,8 @@
       "end": 1202
     },
     "message": "relation() takes a string name",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1402",
@@ -103,6 +110,7 @@
       "end": 147
     },
     "message": "relation \"unused\" is anchored but never read",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#relation-unused"
   }
 ]

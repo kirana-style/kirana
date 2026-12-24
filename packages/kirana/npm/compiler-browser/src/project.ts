@@ -93,6 +93,13 @@ export type Diagnostic = {
   file: string
   message: string
   help: string[]
+  /**
+   * What an editor draws over the span, on a diagnostic whose span is exactly the entry it is about:
+   * faded for one that never applies, struck through for a name CSS has replaced.
+   */
+  tag?: "unnecessary" | "deprecated"
+  /** The diagnostic's row on the reference page, which an editor opens from its code. */
+  href: string
   /** UTF-8 byte offsets, as the engine counts. */
   span: { start: number; end: number }
   /** Where the span starts and ends; undefined when the diagnostic names no file of the project. */

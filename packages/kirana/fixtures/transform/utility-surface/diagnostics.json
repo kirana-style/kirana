@@ -11,7 +11,8 @@
     "message": "`bg-x` is not a utility",
     "help": [
       "did you mean `border`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-utility"
   },
   {
     "code": "KRN1601",
@@ -23,7 +24,8 @@
       "end": 819
     },
     "message": "width is set at runtime through --kaJ",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1706",
@@ -37,7 +39,8 @@
     "message": "a utility string must be written out: interpolated utilities cannot compile",
     "help": [
       "write the values as an object — css({ paddingInline: n }) — or pick between whole strings"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-not-static"
   },
   {
     "code": "KRN1706",
@@ -51,7 +54,8 @@
     "message": "a utility string must be written out: interpolated utilities cannot compile",
     "help": [
       "write the values as an object — css({ paddingInline: n }) — or pick between whole strings"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-not-static"
   },
   {
     "code": "KRN1706",
@@ -65,7 +69,8 @@
     "message": "a utility string must be written out: interpolated utilities cannot compile",
     "help": [
       "write the values as an object — css({ paddingInline: n }) — or pick between whole strings"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-not-static"
   },
   {
     "code": "KRN1706",
@@ -79,7 +84,8 @@
     "message": "a utility string must be written out: interpolated utilities cannot compile",
     "help": [
       "write the values as an object — css({ paddingInline: n }) — or pick between whole strings"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-not-static"
   },
   {
     "code": "KRN1704",
@@ -93,7 +99,8 @@
     "message": "`pad-4` is not a utility",
     "help": [
       "did you mean `p`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-utility"
   },
   {
     "code": "KRN1704",
@@ -105,7 +112,8 @@
       "end": 1214
     },
     "message": "`p-99`: no such value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-utility"
   },
   {
     "code": "KRN1704",
@@ -117,7 +125,8 @@
       "end": 1214
     },
     "message": "`w-a/2`: no such value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-utility"
   },
   {
     "code": "KRN1704",
@@ -129,7 +138,8 @@
       "end": 1214
     },
     "message": "`text-blue-600/150`: no such value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-utility"
   },
   {
     "code": "KRN1704",
@@ -141,7 +151,8 @@
       "end": 1214
     },
     "message": "`p-4/50`: no such value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-utility"
   },
   {
     "code": "KRN1704",
@@ -153,7 +164,8 @@
       "end": 1214
     },
     "message": "`-p-4`: no such value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-utility"
   },
   {
     "code": "KRN1704",
@@ -165,7 +177,8 @@
       "end": 1214
     },
     "message": "`-flex`: no such value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-utility"
   },
   {
     "code": "KRN1704",
@@ -177,7 +190,8 @@
       "end": 1214
     },
     "message": "`flex-x`: no such value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-utility"
   },
   {
     "code": "KRN1704",
@@ -191,7 +205,8 @@
     "message": "`roun` is not a utility",
     "help": [
       "did you mean `rounded`, `rounded-t`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-utility"
   },
   {
     "code": "KRN1704",
@@ -203,7 +218,8 @@
       "end": 1214
     },
     "message": "`text-blue`: no such value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-utility"
   },
   {
     "code": "KRN1704",
@@ -215,7 +231,8 @@
       "end": 1214
     },
     "message": "`text-transparent`: no such value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-utility"
   },
   {
     "code": "KRN1704",
@@ -227,7 +244,8 @@
       "end": 1214
     },
     "message": "`text-[]`: no such value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-utility"
   },
   {
     "code": "KRN1704",
@@ -239,7 +257,8 @@
       "end": 1214
     },
     "message": "`p-[3px`: no such value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-utility"
   },
   {
     "code": "KRN1705",
@@ -253,7 +272,8 @@
     "message": "`hovr:p-1`: no variant `hovr`",
     "help": [
       "did you mean `hover`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-utility-variant"
   },
   {
     "code": "KRN1707",
@@ -267,7 +287,8 @@
     "message": "`!p-1`: `!important` has no place in Kirana's cascade",
     "help": [
       "the precedence ladder decides which value wins; see `kirana-style trace`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-unsupported"
   },
   {
     "code": "KRN1707",
@@ -281,7 +302,8 @@
     "message": "`p-1!`: `!important` has no place in Kirana's cascade",
     "help": [
       "the precedence ladder decides which value wins; see `kirana-style trace`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-unsupported"
   },
   {
     "code": "KRN1707",
@@ -295,7 +317,8 @@
     "message": "`group-hover:p-1`: `group-hover:` reads another element's state",
     "help": [
       "declare a relation and read it in css(): relation(\"…\").within(…)"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-unsupported"
   },
   {
     "code": "KRN1707",
@@ -309,7 +332,8 @@
     "message": "`peer-checked:p-1`: `peer-checked:` reads another element's state",
     "help": [
       "declare a relation and read it in css(): relation(\"…\").within(…)"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-unsupported"
   },
   {
     "code": "KRN1707",
@@ -323,6 +347,7 @@
     "message": "`[&_svg]:p-1`: arbitrary selector variants are not utilities",
     "help": [
       "style descendants with select.* in css()"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-unsupported"
   }
 ]

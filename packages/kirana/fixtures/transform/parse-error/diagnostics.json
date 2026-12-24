@@ -9,6 +9,7 @@
       "end": 55
     },
     "message": "Unexpected token",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#parse-error"
   }
 ]

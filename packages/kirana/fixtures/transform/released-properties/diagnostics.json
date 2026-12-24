@@ -11,7 +11,8 @@
     "message": "row-rule-break: `nrmal` is not a keyword the CSS data has for it",
     "help": [
       "did you mean `normal`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   },
   {
     "code": "KRN1202",
@@ -23,7 +24,8 @@
       "end": 708
     },
     "message": "rule-overlap: `solid` is not a value it takes (row-over-column | column-over-row)",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1203",
@@ -37,7 +39,8 @@
     "message": "fit-tolerance does not accept a bare number (5)",
     "help": [
       "write the unit, for example \"5px\""
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unitless-length"
   },
   {
     "code": "KRN1201",
@@ -51,6 +54,7 @@
     "message": "rowRuleColour is not a CSS property",
     "help": [
       "did you mean `rowRuleColor`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-property"
   }
 ]

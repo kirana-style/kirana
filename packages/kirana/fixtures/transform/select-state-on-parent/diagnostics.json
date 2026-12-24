@@ -11,7 +11,8 @@
     "message": "`:hover` under select.child(\"a\") is the state of this element, not of the a",
     "help": [
       "for the a's own state, put it in the target: `[select.child(\"a:hover\")]`; for this element's, write the key with `&` before it: `\"&:hover\"`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#select-state-on-parent"
   },
   {
     "code": "KRN1304",
@@ -25,7 +26,8 @@
     "message": "`:focus-visible:hover` under select.descendant(\"svg\") is the state of this element, not of the svg",
     "help": [
       "for the svg's own state, put it in the target: `[select.descendant(\"svg:focus-visible:hover\")]`; for this element's, write the key with `&` before it: `\"&:focus-visible:hover\"`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#select-state-on-parent"
   },
   {
     "code": "KRN1304",
@@ -39,7 +41,8 @@
     "message": "`:hover` under select.descendant(\"svg\") is the state of this element, not of the svg",
     "help": [
       "for the svg's own state, put it in the target: `[select.descendant(\"svg:hover\")]`; for this element's, write the key with `&` before it: `\"&[data-open]:hover\"`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#select-state-on-parent"
   },
   {
     "code": "KRN1301",
@@ -53,7 +56,8 @@
     "message": "\"& :hover\": expected a pseudo-class, an attribute selector or an at-rule",
     "help": [
       "write `&:hover`, with no space after `&`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1301",
@@ -67,7 +71,8 @@
     "message": "\"&:hovr\": :hovr is not a pseudo-class",
     "help": [
       "did you mean `&:hover`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   },
   {
     "code": "KRN1301",
@@ -81,6 +86,7 @@
     "message": "\"&:hover\": expected a pseudo-class, an attribute selector or an at-rule",
     "help": [
       "write `:hover`: a condition key is the selector alone, without `&`, except under a `select` target"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
   }
 ]

@@ -11,7 +11,8 @@
     "message": "`dispaly` is not a CSS property, so the condition never matches",
     "help": [
       "did you mean `display`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-media-feature"
   },
   {
     "code": "KRN1306",
@@ -25,7 +26,8 @@
     "message": "`gird` is not a value of `display`, so the condition never matches",
     "help": [
       "did you mean `grid`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-media-feature"
   },
   {
     "code": "KRN1306",
@@ -39,7 +41,8 @@
     "message": "`selctor` is not a supports function, so the condition never matches",
     "help": [
       "did you mean `selector`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-media-feature"
   },
   {
     "code": "KRN1306",
@@ -53,7 +56,8 @@
     "message": "`heigth` is not a CSS property, so the condition never matches",
     "help": [
       "did you mean `height`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-media-feature"
   },
   {
     "code": "KRN1306",
@@ -67,7 +71,8 @@
     "message": "`backdrop-filtre` is not a CSS property, so the condition never matches",
     "help": [
       "did you mean `backdrop-filter`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-media-feature"
   },
   {
     "code": "KRN1306",
@@ -81,7 +86,8 @@
     "message": "`font-tec` is not a supports function, so the condition never matches",
     "help": [
       "did you mean `font-tech`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-media-feature"
   },
   {
     "code": "KRN1306",
@@ -95,6 +101,7 @@
     "message": "`animation-timline` is not a CSS property, so the condition never matches",
     "help": [
       "did you mean `animation-timeline`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-media-feature"
   }
 ]

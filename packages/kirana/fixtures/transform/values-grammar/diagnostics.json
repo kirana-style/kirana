@@ -9,7 +9,8 @@
       "end": 216
     },
     "message": "padding: `red` is not a value it takes (<'padding-top'>{1,4})",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1202",
@@ -21,7 +22,8 @@
       "end": 237
     },
     "message": "display: `center` is not a value it takes ([ <display-outside> || <display-inside> ] | <display-listitem> | <display-internal> | <display-box> | <display-legacy>)",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1202",
@@ -33,7 +35,8 @@
       "end": 254
     },
     "message": "width: `-4px` is not a value it takes (auto | <length-percentage [0,∞]> | min-content | max-content | fit-content | fit-content(<length-percentage [0,∞]>) | <calc-size()> | <anchor-size()>)",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1202",
@@ -45,7 +48,8 @@
       "end": 271
     },
     "message": "z-index: `1.5` is not a value it takes (auto | <integer>)",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1202",
@@ -57,6 +61,7 @@
       "end": 290
     },
     "message": "margin: `1rem,` is not a value it takes (<'margin-top'>{1,4})",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   }
 ]

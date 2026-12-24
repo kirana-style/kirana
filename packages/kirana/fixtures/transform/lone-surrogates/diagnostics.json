@@ -9,7 +9,8 @@
       "end": 600
     },
     "message": "this value cannot be evaluated at build time (a string with a lone surrogate)",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -21,7 +22,8 @@
       "end": 621
     },
     "message": "this value cannot be evaluated at build time (a string with a lone surrogate)",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1601",
@@ -33,7 +35,8 @@
       "end": 636
     },
     "message": "width is set at runtime through --kaJ",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -45,7 +48,8 @@
       "end": 686
     },
     "message": "marginTop is set at runtime through --k9",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -57,7 +61,8 @@
       "end": 714
     },
     "message": "marginBottom is set at runtime through --k6",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1101",
@@ -69,7 +74,8 @@
       "end": 820
     },
     "message": "this value cannot be evaluated at build time (a string with a lone surrogate)",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1604",
@@ -84,7 +90,8 @@
     "help": [
       "the compiler stops folding `keyed()` at `{ \"\\uD800\": value }` in its result",
       "declare the properties explicitly instead of spreading a runtime object"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-spread"
   },
   {
     "code": "KRN1702",
@@ -98,7 +105,8 @@
     "message": "string `sx` values need a utility grammar",
     "help": [
       "add a preset that declares one (`import scales from \"@kirana-style/preset-scales/preset\"`, then `presets: [scales()]`), or write css({ … })"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-surface-disabled"
   },
   {
     "code": "KRN1702",
@@ -112,6 +120,7 @@
     "message": "string `sx` values need a utility grammar",
     "help": [
       "add a preset that declares one (`import scales from \"@kirana-style/preset-scales/preset\"`, then `presets: [scales()]`), or write css({ … })"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-surface-disabled"
   }
 ]

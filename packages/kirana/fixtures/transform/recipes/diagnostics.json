@@ -9,7 +9,8 @@
       "end": 1155
     },
     "message": "variant options are chosen at runtime from the recipe's table",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-variant"
   },
   {
     "code": "KRN1801",
@@ -21,7 +22,8 @@
       "end": 1348
     },
     "message": "variant \"tone\" has no option \"loud\"",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-variant"
   },
   {
     "code": "KRN1801",
@@ -33,7 +35,8 @@
       "end": 1378
     },
     "message": "the recipe has no variant \"shape\"",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-variant"
   },
   {
     "code": "KRN1802",
@@ -45,7 +48,8 @@
       "end": 1429
     },
     "message": "the recipe has no slot \"head\"",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-slot"
   },
   {
     "code": "KRN1801",
@@ -57,7 +61,8 @@
       "end": 1506
     },
     "message": "variant \"tone\" has no option \"x\"",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-variant"
   },
   {
     "code": "KRN1101",
@@ -69,7 +74,8 @@
       "end": 1521
     },
     "message": "recipe() takes a configuration object",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -81,6 +87,7 @@
       "end": 1627
     },
     "message": "a recipe definition must be static",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   }
 ]

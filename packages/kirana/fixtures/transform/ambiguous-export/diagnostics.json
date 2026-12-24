@@ -11,7 +11,8 @@
     "message": "`accent` is undefined: palette/index.ts re-exports it with `export *` from both palette/warm.ts and palette/cool.ts, which export different values, so it exports neither",
     "help": [
       "re-export the one meant by name in palette/index.ts: `export { accent } from \"./warm\"` or `from \"./cool\"`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#ambiguous-export"
   },
   {
     "code": "KRN1105",
@@ -25,7 +26,8 @@
     "message": "`ink` is undefined: palette/index.ts re-exports it with `export *` from both palette/cool.ts and shared/brand.ts, which export different values, so it exports neither",
     "help": [
       "re-export the one meant by name in palette/index.ts: `export { ink } from \"./cool\"` or `from \"../shared/brand\"`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#ambiguous-export"
   },
   {
     "code": "KRN1105",
@@ -39,7 +41,8 @@
     "message": "`accent` is undefined: palette/index.ts re-exports it with `export *` from both palette/warm.ts and palette/cool.ts, which export different values, so it exports neither",
     "help": [
       "re-export the one meant by name in palette/index.ts: `export { accent } from \"./warm\"` or `from \"./cool\"`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#ambiguous-export"
   },
   {
     "code": "KRN1105",
@@ -53,7 +56,8 @@
     "message": "`accent` is undefined: palette/index.ts re-exports it with `export *` from both palette/warm.ts and palette/cool.ts, which export different values, so it exports neither",
     "help": [
       "re-export the one meant by name in palette/index.ts: `export { accent } from \"./warm\"` or `from \"./cool\"`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#ambiguous-export"
   },
   {
     "code": "KRN1105",
@@ -67,7 +71,8 @@
     "message": "`accent` is undefined: palette/index.ts re-exports it with `export *` from both palette/warm.ts and palette/cool.ts, which export different values, so it exports neither",
     "help": [
       "re-export the one meant by name in palette/index.ts: `export { accent } from \"./warm\"` or `from \"./cool\"`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#ambiguous-export"
   },
   {
     "code": "KRN1106",
@@ -81,7 +86,8 @@
     "message": "`palette.nothing` is undefined: the object has no key \"nothing\", so `color` is skipped",
     "help": [
       "to leave it out on purpose, write `palette.nothing ?? undefined`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#missing-key"
   },
   {
     "code": "KRN1106",
@@ -95,6 +101,7 @@
     "message": "`core.nothing` is undefined: the object has no key \"nothing\", so `backgroundColor` is skipped",
     "help": [
       "to leave it out on purpose, write `core.nothing ?? undefined`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#missing-key"
   }
 ]

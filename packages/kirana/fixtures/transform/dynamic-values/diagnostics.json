@@ -9,7 +9,8 @@
       "end": 353
     },
     "message": "inlineSize is set at runtime through --k76",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -21,7 +22,8 @@
       "end": 437
     },
     "message": "padding is set at runtime through --k0",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -33,7 +35,8 @@
       "end": 464
     },
     "message": "width is set at runtime through --kaJ-aje",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -45,7 +48,8 @@
       "end": 491
     },
     "message": "height is set at runtime through --k6W-aje-KFHz",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -57,7 +61,8 @@
       "end": 555
     },
     "message": "margin is set at runtime through --k5",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1601",
@@ -69,7 +74,8 @@
       "end": 555
     },
     "message": "margin is set at runtime through --k5",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   },
   {
     "code": "KRN1202",
@@ -81,7 +87,8 @@
       "end": 742
     },
     "message": "color: this value is not a CSS value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1603",
@@ -95,7 +102,8 @@
     "message": "a property or condition key must be known at build time",
     "help": [
       "use a fixed key, or move the choice into a conditional value"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-key"
   },
   {
     "code": "KRN1604",
@@ -109,6 +117,7 @@
     "message": "a spread in a style must be known at build time",
     "help": [
       "declare the properties explicitly instead of spreading a runtime object"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-spread"
   }
 ]

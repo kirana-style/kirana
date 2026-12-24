@@ -9,7 +9,8 @@
       "end": 408
     },
     "message": "padding: the token's value `royalblue` is not one it takes (<'padding-top'>{1,4})",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
   {
     "code": "KRN1202",
@@ -21,6 +22,7 @@
       "end": 424
     },
     "message": "gap: `light-dark(black, white)` is not a value it takes (<'row-gap'> <'column-gap'>?)",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   }
 ]

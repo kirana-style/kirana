@@ -11,6 +11,7 @@
     "message": "`relation Nearest .kr7anx[data-tone=\"dark\"]` and `relation Nearest .kr7anx[data-tone=\"light\"]` never match one element together, so nothing here can apply",
     "help": [
       "it is left out of the stylesheet; write each state's value under its own key"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unreachable-entry"
   }
 ]

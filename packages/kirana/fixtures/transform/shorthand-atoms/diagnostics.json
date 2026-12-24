@@ -11,7 +11,8 @@
     "message": "border-radius cannot be split, so it stays one shorthand atom; if a later style removes one of its longhands, the remaining longhands receive this whole value, which is only valid for a single component",
     "help": [
       "write the longhands instead when a later style removes some of them"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsplittable-shorthand"
   },
   {
     "code": "KRN1204",
@@ -25,7 +26,8 @@
     "message": "border cannot be split, so it stays one shorthand atom; if a later style removes one of its longhands, the remaining longhands receive this whole value, which is only valid for a single component",
     "help": [
       "write the longhands instead when a later style removes some of them"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsplittable-shorthand"
   },
   {
     "code": "KRN1204",
@@ -39,7 +41,8 @@
     "message": "border-top cannot be split, so it stays one shorthand atom; if a later style removes one of its longhands, the remaining longhands receive this whole value, which is only valid for a single component",
     "help": [
       "write the longhands instead when a later style removes some of them"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsplittable-shorthand"
   },
   {
     "code": "KRN1204",
@@ -53,7 +56,8 @@
     "message": "overscroll-behavior cannot be split, so it stays one shorthand atom; if a later style removes one of its longhands, the remaining longhands receive this whole value, which is only valid for a single component",
     "help": [
       "write the longhands instead when a later style removes some of them"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsplittable-shorthand"
   },
   {
     "code": "KRN1601",
@@ -65,6 +69,7 @@
       "end": 1006
     },
     "message": "inset is set at runtime through --ku",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   }
 ]

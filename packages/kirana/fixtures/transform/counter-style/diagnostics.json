@@ -11,7 +11,8 @@
     "message": "counterStyle() takes an object of descriptors",
     "help": [
       "for example counterStyle({ system: \"cyclic\", symbols: '\"✓\"', suffix: '\" \"' })"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1210",
@@ -23,7 +24,8 @@
       "end": 1123
     },
     "message": "a @counter-style block takes descriptor names as keys",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-counter-style"
   },
   {
     "code": "KRN1210",
@@ -37,7 +39,8 @@
     "message": "color is not a @counter-style descriptor",
     "help": [
       "the descriptors are system, symbols, additiveSymbols, negative, prefix, suffix, range, pad, fallback and speakAs"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-counter-style"
   },
   {
     "code": "KRN1210",
@@ -51,7 +54,8 @@
     "message": "symbols reads a custom property, which a @counter-style descriptor cannot",
     "help": [
       "use an inlined token or a literal value"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-counter-style"
   },
   {
     "code": "KRN1210",
@@ -63,7 +67,8 @@
       "end": 1297
     },
     "message": "a cyclic counter style needs symbols",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-counter-style"
   },
   {
     "code": "KRN1210",
@@ -75,7 +80,8 @@
       "end": 1363
     },
     "message": "a fixed counter style needs symbols",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-counter-style"
   },
   {
     "code": "KRN1210",
@@ -87,7 +93,8 @@
       "end": 1446
     },
     "message": "a numeric counter style needs symbols",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-counter-style"
   },
   {
     "code": "KRN1210",
@@ -99,7 +106,8 @@
       "end": 1525
     },
     "message": "an additive counter style needs additiveSymbols",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-counter-style"
   },
   {
     "code": "KRN1210",
@@ -111,7 +119,8 @@
       "end": 1620
     },
     "message": "a counter style that extends another takes no symbols of its own",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-counter-style"
   },
   {
     "code": "KRN1210",
@@ -123,7 +132,8 @@
       "end": 1672
     },
     "message": "symbols is empty",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-counter-style"
   },
   {
     "code": "KRN1210",
@@ -135,7 +145,8 @@
       "end": 1729
     },
     "message": "the value of symbols is not a CSS value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-counter-style"
   },
   {
     "code": "KRN1206",
@@ -147,7 +158,8 @@
       "end": 1794
     },
     "message": "firstThatWorks() needs at least one value",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-fallback"
   },
   {
     "code": "KRN1210",
@@ -159,6 +171,7 @@
       "end": 1895
     },
     "message": "symbols must be known at build time",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-counter-style"
   }
 ]

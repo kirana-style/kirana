@@ -9,6 +9,7 @@
       "end": 0
     },
     "message": "token namespace \"shared\" is also declared in a.ts",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#token-namespace-collision"
   }
 ]

@@ -9,7 +9,8 @@
       "end": 17
     },
     "message": "@kirana-style/core has no default export",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsupported-syntax"
   },
   {
     "code": "KRN1102",
@@ -21,7 +22,8 @@
       "end": 134
     },
     "message": "@kirana-style/core has no export \"unknownExport\"",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsupported-syntax"
   },
   {
     "code": "KRN1102",
@@ -33,7 +35,8 @@
       "end": 181
     },
     "message": "css must be called where it is used",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsupported-syntax"
   },
   {
     "code": "KRN1102",
@@ -45,7 +48,8 @@
       "end": 217
     },
     "message": "select is not a function",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsupported-syntax"
   },
   {
     "code": "KRN1102",
@@ -57,7 +61,8 @@
       "end": 245
     },
     "message": "mode is not a function",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsupported-syntax"
   },
   {
     "code": "KRN1102",
@@ -71,7 +76,8 @@
     "message": "css() takes style objects and handles, not strings",
     "help": [
       "write the declarations as an object"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsupported-syntax"
   },
   {
     "code": "KRN1102",
@@ -83,6 +89,7 @@
       "end": 403
     },
     "message": "css must be called where it is used",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsupported-syntax"
   }
 ]

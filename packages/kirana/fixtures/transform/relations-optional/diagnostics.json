@@ -9,7 +9,8 @@
       "end": 1135
     },
     "message": "relation() takes a string name, then `{ optional: true }` at most",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -21,7 +22,8 @@
       "end": 1194
     },
     "message": "relation() takes a string name, then `{ optional: true }` at most",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1101",
@@ -33,7 +35,8 @@
       "end": 1256
     },
     "message": "relation() takes a string name, then `{ optional: true }` at most",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1401",
@@ -47,7 +50,8 @@
     "message": "relation \"plain\" is read but its anchor is never applied",
     "help": [
       "apply `relation.anchor` to the element whose state is read"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#relation-without-anchor"
   },
   {
     "code": "KRN1401",
@@ -61,7 +65,8 @@
     "message": "relation \"required\" is read but its anchor is never applied",
     "help": [
       "apply `relation.anchor` to the element whose state is read"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#relation-without-anchor"
   },
   {
     "code": "KRN1402",
@@ -73,6 +78,7 @@
       "end": 663
     },
     "message": "relation \"lonely\" is anchored but never read",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#relation-unused"
   }
 ]

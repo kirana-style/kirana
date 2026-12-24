@@ -11,7 +11,8 @@
     "message": "position: `abs` is not a keyword the CSS data has for it",
     "help": [
       "its keywords: `absolute`, `fixed`, `relative`, `static`, `sticky`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   },
   {
     "code": "KRN1211",
@@ -25,7 +26,8 @@
     "message": "display: `blockish` is not a keyword the CSS data has for it",
     "help": [
       "its keywords: `block`, `contents`, `flex`, `flow`, `flow-root`, `grid`, among others"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   },
   {
     "code": "KRN1211",
@@ -39,7 +41,8 @@
     "message": "display: `inline-blockish` is not a keyword the CSS data has for it",
     "help": [
       "its keywords: `block`, `contents`, `flex`, `flow`, `flow-root`, `grid`, among others"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   },
   {
     "code": "KRN1211",
@@ -53,7 +56,8 @@
     "message": "color: `primary` is not a keyword the CSS data has for it",
     "help": [
       "it takes a colour"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   },
   {
     "code": "KRN1211",
@@ -67,7 +71,8 @@
     "message": "accent-color: `brand` is not a keyword the CSS data has for it",
     "help": [
       "it takes a colour, or a keyword: `auto`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   },
   {
     "code": "KRN1211",
@@ -81,6 +86,7 @@
     "message": "padding: `tiny` is not a keyword the CSS data has for it",
     "help": [
       "it takes `<'padding-top'>{1,4}`"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-keyword"
   }
 ]

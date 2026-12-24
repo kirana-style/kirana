@@ -11,7 +11,8 @@
     "message": "Trigger passes its props, `sx` included, to \"menu-lib\", which does not read it",
     "help": [
       "take `sx` out of that component's props and pass it on: sx={[styles.root, sx]} on an element, {...props(styles.root, sx)} on an installed component"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#sx-on-external-component"
   },
   {
     "code": "KRN1703",
@@ -25,7 +26,8 @@
     "message": "Block passes its props, `sx` included, to \"menu-lib\", which does not read it",
     "help": [
       "take `sx` out of that component's props and pass it on: sx={[styles.root, sx]} on an element, {...props(styles.root, sx)} on an installed component"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#sx-on-external-component"
   },
   {
     "code": "KRN1703",
@@ -39,7 +41,8 @@
     "message": "Concise passes its props, `sx` included, to \"menu-lib\", which does not read it",
     "help": [
       "take `sx` out of that component's props and pass it on: sx={[styles.root, sx]} on an element, {...props(styles.root, sx)} on an installed component"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#sx-on-external-component"
   },
   {
     "code": "KRN1703",
@@ -53,7 +56,8 @@
     "message": "Aliased passes its props, `sx` included, to \"menu-lib\", which does not read it",
     "help": [
       "take `sx` out of that component's props and pass it on: sx={[styles.root, sx]} on an element, {...props(styles.root, sx)} on an installed component"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#sx-on-external-component"
   },
   {
     "code": "KRN1703",
@@ -67,7 +71,8 @@
     "message": "Host passes its props, `sx` included, to <div>, which does not read it",
     "help": [
       "take `sx` out of that component's props and pass it on: sx={[styles.root, sx]} on an element, {...props(styles.root, sx)} on an installed component"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#sx-on-external-component"
   },
   {
     "code": "KRN1703",
@@ -81,6 +86,7 @@
     "message": "Overloaded passes its props, `sx` included, to \"menu-lib\", which does not read it",
     "help": [
       "take `sx` out of that component's props and pass it on: sx={[styles.root, sx]} on an element, {...props(styles.root, sx)} on an installed component"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#sx-on-external-component"
   }
 ]

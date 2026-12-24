@@ -11,7 +11,8 @@
     "message": "a property or condition key must be known at build time",
     "help": [
       "use a fixed key, or move the choice into a conditional value"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-key"
   },
   {
     "code": "KRN1604",
@@ -25,7 +26,8 @@
     "message": "a spread in a style must be known at build time",
     "help": [
       "declare the properties explicitly instead of spreading a runtime object"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-spread"
   },
   {
     "code": "KRN1603",
@@ -39,7 +41,8 @@
     "message": "a property or condition key must be known at build time: this object, from parts.ts, has one decided at runtime",
     "help": [
       "use a fixed key, or move the choice into a conditional value"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-key"
   },
   {
     "code": "KRN1603",
@@ -53,7 +56,8 @@
     "message": "a property or condition key must be known at build time: this object, from parts.ts, has one decided at runtime",
     "help": [
       "use a fixed key, or move the choice into a conditional value"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-key"
   },
   {
     "code": "KRN1604",
@@ -67,7 +71,8 @@
     "message": "a spread in a style must be known at build time: this object, from parts.ts, spreads a runtime value",
     "help": [
       "declare the properties explicitly instead of spreading a runtime object"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-spread"
   },
   {
     "code": "KRN1601",
@@ -79,6 +84,7 @@
       "end": 1023
     },
     "message": "color is set at runtime through --k50",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
   }
 ]

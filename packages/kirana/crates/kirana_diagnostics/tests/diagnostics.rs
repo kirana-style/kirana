@@ -115,7 +115,29 @@ fn renders_human_and_json() {
 
     ☞ KRN1601 dynamic-bridged: bridged (src/a.tsx)
     ");
-    insta::assert_snapshot!(render_json(&[project]), @r#"[{"code":"KRN1402","name":"relation-unused","severity":"warning","file":"","span":{"start":0,"end":0},"message":"never read","help":[]}]"#);
+    insta::assert_snapshot!(render_json(&[project]), @r#"[{"code":"KRN1402","name":"relation-unused","severity":"warning","file":"","span":{"start":0,"end":0},"message":"never read","help":[],"href":"https://kirana.style/docs/tooling/diagnostics#relation-unused"}]"#);
+}
+
+/// Every diagnostic carries the address of its row on the reference page, and one whose span is
+/// exactly the entry carries what an editor draws over it. Both read back.
+#[test]
+fn a_diagnostic_carries_its_page_and_its_tag() {
+    assert_eq!(Code::UnreachableEntry.href(), format!("{}#unreachable-entry", kirana_diagnostics::PAGE));
+    let around = Diagnostic::new(Code::UnreachableEntry, "a.tsx", Span::new(4, 9), "never applies");
+    let exact = around.clone().tagged();
+    let obsolete = Diagnostic::new(Code::ObsoleteProperty, "a.tsx", Span::new(1, 2), "replaced").tagged();
+    // A code with nothing to draw stays without, tagged or not.
+    let plain = Diagnostic::new(Code::RelationUnused, "", Span::default(), "never read").tagged();
+    let json: serde_json::Value =
+        serde_json::from_str(&render_json(&[around.clone(), exact.clone(), obsolete.clone(), plain.clone()])).unwrap();
+    assert_eq!(json[0].get("tag"), None);
+    assert_eq!(json[1]["tag"], "unnecessary");
+    assert_eq!(json[2]["tag"], "deprecated");
+    assert_eq!(json[3].get("tag"), None);
+    assert_eq!(json[1]["href"], "https://kirana.style/docs/tooling/diagnostics#unreachable-entry");
+    assert_eq!(json[3]["href"], "https://kirana.style/docs/tooling/diagnostics#relation-unused");
+    let read: Vec<Diagnostic> = serde_json::from_value(json).unwrap();
+    assert_eq!(read, vec![around, exact, obsolete, plain]);
 }
 
 /// What `render_json` writes reads back as the same diagnostics; an unknown name is refused.

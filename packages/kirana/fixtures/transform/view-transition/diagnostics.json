@@ -9,7 +9,8 @@
       "end": 1012
     },
     "message": "a view transition has four parts, group, imagePair, old and new, each a style object",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-view-transition"
   },
   {
     "code": "KRN1209",
@@ -21,7 +22,8 @@
       "end": 1087
     },
     "message": "a view-transition part applies under media() and supports() conditions only",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-view-transition"
   },
   {
     "code": "KRN1101",
@@ -35,7 +37,8 @@
     "message": "viewTransition() takes an object of parts",
     "help": [
       "for example viewTransition({ old: { animationName: fadeOut } })"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#not-evaluable"
   },
   {
     "code": "KRN1209",
@@ -47,7 +50,8 @@
       "end": 1213
     },
     "message": "a view-transition part takes property names as keys",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-view-transition"
   },
   {
     "code": "KRN1209",
@@ -59,7 +63,8 @@
       "end": 1305
     },
     "message": "a view-transition part applies under media() and supports() conditions only",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-view-transition"
   },
   {
     "code": "KRN1209",
@@ -71,7 +76,8 @@
       "end": 1366
     },
     "message": "a view transition has four parts, group, imagePair, old and new, each a style object",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-view-transition"
   },
   {
     "code": "KRN1201",
@@ -85,7 +91,8 @@
     "message": "animationDurationn is not a CSS property",
     "help": [
       "did you mean `animationDuration`?"
-    ]
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-property"
   },
   {
     "code": "KRN1209",
@@ -97,6 +104,7 @@
       "end": 1569
     },
     "message": "animationDuration: a definition's values must be known at build time",
-    "help": []
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-view-transition"
   }
 ]
