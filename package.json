@@ -45,7 +45,7 @@
       "react-dom": "^19.3.1",
       "tsrs": "7.1.0",
       "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
-      "rolldown": "^1.5.1",
+      "rolldown": "^1.6.0",
       "esbuild": "^0.28.2",
       "emnapi": "2.0.0-rc.1",
       "@emnapi/core": "2.0.0-rc.1",
