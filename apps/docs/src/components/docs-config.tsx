@@ -7,6 +7,7 @@ import Flag01Icon from "@hugeicons/core-free-icons/Flag01Icon"
 import Layers01Icon from "@hugeicons/core-free-icons/Layers01Icon"
 import Route01Icon from "@hugeicons/core-free-icons/Route01Icon"
 import SourceCodeIcon from "@hugeicons/core-free-icons/SourceCodeIcon"
+import { useCallback, useState } from "react"
 import { useRouter } from "@tanstack/react-router"
 
 import { DocsProvider } from "@workspace/docs-ui/provider.tsx"
@@ -16,7 +17,6 @@ import { DocsLink } from "@/components/docs-link"
 import { pageIcon } from "@/components/site/brands"
 import { RailSponsor, SidebarSponsor } from "@/components/site/sponsor-slots"
 import { SITE_URL } from "@/data/links"
-import { NAV, PAGES } from "@/generated/content.gen"
 import { loadSearch, search } from "@/lib/search"
 
 /**
@@ -74,17 +74,36 @@ export const TABS: readonly DocsTab[] = [
   },
 ]
 
+/** No manifest yet: the docs layout brings its own, and search asks for it with its records. */
+const NONE: Pick<DocsConfig, "nav" | "pages"> = { nav: [], pages: [] }
+
+/**
+ * The docs configuration every page of the site stands in, without the manifest: the list of every
+ * docs page and its headings is the docs' to load (`DocsManifest`, in the docs layout), not the
+ * home page's. Search opened anywhere else names its hits' sections and kinds from the manifest,
+ * so it arrives with the search records.
+ */
 export function SiteDocsProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter()
+  const [manifest, setManifest] = useState(NONE)
+  const load = useCallback(
+    () =>
+      Promise.all([
+        loadSearch(),
+        import("@/components/docs-manifest").then(({ MANIFEST }) =>
+          setManifest(MANIFEST)
+        ),
+      ]),
+    []
+  )
   const value: DocsConfig = {
     Link: DocsLink,
-    nav: NAV,
-    pages: PAGES,
+    ...manifest,
     tabs: TABS,
     railFooter: <RailSponsor />,
     sidebarFooter: <SidebarSponsor />,
     search: (query) => search(query),
-    loadSearch,
+    loadSearch: load,
     navigate: (href) => {
       const [path = "", hash] = href.split("#")
       void router.navigate({

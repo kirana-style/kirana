@@ -32,7 +32,6 @@ import {
 import { DocsLink } from "@/components/docs-link"
 import { LogoIcon, PAGE_LOGOS } from "@/components/site/brands"
 import { More } from "@/components/page-section"
-import { loadDocument } from "@/lib/pages"
 
 import { FRAMEWORK_GROUPS, FRAMEWORKS } from "@/data/claims"
 
@@ -240,10 +239,14 @@ export function InstallExplorer() {
   useEffect(() => {
     if (setups[href]) return
     let live = true
-    void loadDocument(href).then((document) => {
-      if (live && document)
-        setSetups((known) => ({ ...known, [href]: readSetup(document) }))
-    })
+    // Imported when a framework is first asked for: the pages' module holds the docs' manifest,
+    // which a blog post showing this explorer has no other use for.
+    void import("@/lib/pages")
+      .then(({ loadDocument }) => loadDocument(href))
+      .then((document) => {
+        if (live && document)
+          setSetups((known) => ({ ...known, [href]: readSetup(document) }))
+      })
     return () => {
       live = false
     }

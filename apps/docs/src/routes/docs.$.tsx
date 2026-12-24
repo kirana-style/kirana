@@ -4,17 +4,15 @@ import { Markdown } from "@tanstack/markdown/react"
 import { DocsPage } from "@workspace/docs-ui/docs-page.tsx"
 
 import { markdownComponents } from "@/components/markdown"
-import {
-  MOVED,
-  findPage,
-  loadDocument,
-  neighbours,
-  pageHref,
-} from "@/lib/pages"
+import { neighbours } from "@/lib/pages"
 import { pageHead } from "@/lib/page-head"
 
 export const Route = createFileRoute("/docs/$")({
   loader: async ({ params }) => {
+    // Imported here, not at the top: the loader stays in the site's first file, and the list of
+    // every page with it, on pages that never open the docs.
+    const { MOVED, findPage, loadDocument, pageHref } =
+      await import("@/lib/pages")
     const href = pageHref(params._splat)
     const moved = MOVED[href]
     if (moved) throw redirect({ href: moved, statusCode: 301 })

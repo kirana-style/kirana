@@ -28,7 +28,6 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome"
 import { ChapterLabel, chapter } from "@/components/site/chapter"
 import { Rail } from "@/components/site/patterns"
 import { SITE_URL } from "@/data/links"
-import { POSTS } from "@/generated/content.gen"
 import { postHead } from "@/lib/page-head"
 
 const documents = import.meta.glob<{ default: MarkdownDocument }>(
@@ -37,10 +36,17 @@ const documents = import.meta.glob<{ default: MarkdownDocument }>(
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => {
+    // Imported here, and the other posts handed on from here: the posts are listed in one module
+    // with every page of the docs, which a post then never loads.
+    const { POSTS } = await import("@/generated/content.gen")
     const meta = POSTS.find((post) => post.href === `/blog/${params.slug}`)
     const load = documents[`../generated/pages/blog/${params.slug}.json`]
     if (!meta || !load) throw notFound()
-    return { meta, document: (await load()).default }
+    return {
+      meta,
+      document: (await load()).default,
+      others: POSTS.filter((post) => post.href !== meta.href).slice(0, 3),
+    }
   },
   head: ({ loaderData }) => (loaderData ? postHead(loaderData.meta) : {}),
   component: Post,
@@ -180,9 +186,8 @@ function CopyLink({ url }: { url: string }) {
 }
 
 function Post() {
-  const { meta, document } = Route.useLoaderData()
+  const { meta, document, others } = Route.useLoaderData()
   const url = `${SITE_URL}${meta.href}`
-  const others = POSTS.filter((post) => post.href !== meta.href).slice(0, 3)
 
   return (
     <>

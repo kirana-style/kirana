@@ -11,6 +11,9 @@ import viteReact from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 import { lazyPlugins } from "vite-plus"
 
+/** The brands' logos of the docs frame (`packages/docs-ui/src/brands`), on either kind of path. */
+const LOGO = /[\\/]docs-ui[\\/]src[\\/]brands[\\/]/
+
 /**
  * @param {{ cloudflare?: boolean, prerender?: boolean }} [options] `cloudflare` builds a Cloudflare
  *   Worker and runs its server half in workerd under `vite dev` too, so a Node-only API fails
@@ -54,6 +57,11 @@ export function defineAppConfig(options = {}) {
       viteReact(),
     ]),
     build: {
+      // A logo is a file of its own, never a data URI. Vite's default writes every image under
+      // 4 kB into the JavaScript that names it and again into each page that shows it, so a map
+      // of the brands' logos put all of them in the first chunk, and a page showing forty carried
+      // them twice more. As files under /assets/ a browser fetches each once and keeps it.
+      assetsInlineLimit: (file) => (LOGO.test(file) ? false : undefined),
       cssMinify: true,
       minify: true,
       // Published beside the bundles, so a stack trace from the deployed site, and Lighthouse's
