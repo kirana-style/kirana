@@ -57,22 +57,22 @@ export type Settings = {
   /** The configuration's directory, where a path template starts; the working directory without one. */
   root: string
   /** The configuration file, when there is one. */
-  file?: string
+  file?: string | undefined
   /**
    * In a workspace (D-129): the app whose `ui.workspace` names this package, where the commands run
    * and where the stylesheets, fonts and `<html>` styles are wired; `root` is then the package's.
    */
-  app?: { root: string; file?: string }
+  app?: { root: string; file?: string | undefined } | undefined
   registries: ReadonlyMap<string, Registry>
   /** `ui.framework` and `ui.base`, when set. */
-  framework?: Framework
-  base?: string
+  framework?: Framework | undefined
+  base?: string | undefined
   /** `ui.iconLibrary`, Lucide by default, as shadcn/ui's. */
   iconLibrary: IconLibrary
   /** `ui.design`: the design system's axis values the project uses, none by default. */
   design: Readonly<Record<string, string>>
   /** `ui.allDesigns`: style modules and design files as written, every design kept. */
-  allDesigns?: true
+  allDesigns?: true | undefined
   /** The defaults, with `ui.aliases` over them. */
   aliases: Readonly<Partial<Record<AliasedType, string>>>
 }

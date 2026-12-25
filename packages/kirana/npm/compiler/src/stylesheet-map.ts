@@ -9,10 +9,10 @@ import { PLACEHOLDER_RULE } from "./host.ts"
 /** A source map (version 3) as its JSON holds it. */
 export type RawSourceMap = {
   version: number
-  file?: string
-  sourceRoot?: string
+  file?: string | undefined
+  sourceRoot?: string | undefined
   sources: string[]
-  sourcesContent?: (string | null)[]
+  sourcesContent?: (string | null)[] | undefined
   names: string[]
   mappings: string
 }

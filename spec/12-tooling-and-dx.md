@@ -718,7 +718,11 @@ design it was found in (none where it was found in every design checked); an ins
 an error of the item installed, and an item needing another registry's item is skipped and said.
 An error stops the build with exit 1. `--namespace <@ns>` names the registry as its items name one
 another in full (`@registry` by default). `@kirana-style/registry` MUST export the check as
-`checkInstalled(items, options)`, and a finding's line as `installedLine(problem)`.
+`checkInstalled(items, options)`, and a finding's line as `installedLine(problem)`. An option that
+is `undefined` MUST be one left out, at runtime and in the types (under
+`exactOptionalPropertyTypes` too), for every options object the functions of
+`@kirana-style/registry` and `@kirana-style/compiler` take: a caller hands on a value that may not
+be set as it has it.
 
 **KRN-DX-035** — `kirana-style ui mcp` MUST be a Model Context Protocol server over stdio (D-128):
 each line of stdin a JSON-RPC 2.0 message, each answer one line of stdout, nothing else written

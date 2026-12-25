@@ -830,6 +830,10 @@ const report = await checkInstalled(items, {
 for (const problem of report.problems) console.log(installedLine(problem))
 ```
 
+An option that is `undefined` is one left out, so a builder passes on a flag that
+may not have been given as it has it, with TypeScript's
+`exactOptionalPropertyTypes` too.
+
 ### Two bases on two majors
 
 Two bases of one framework can need two majors of one package: a Solid base on

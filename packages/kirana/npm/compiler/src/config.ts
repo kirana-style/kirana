@@ -221,7 +221,7 @@ export async function importOrRequire(
 /** A configuration resolved for the engine. */
 export type ResolvedConfig = {
   /** The file it was loaded from, if any. */
-  file?: string
+  file?: string | undefined
   json: string
   /** Whether the file has `ui` settings, which the engine's JSON leaves out. */
   ui: boolean
@@ -276,7 +276,7 @@ export function resolveConfigSync(
   root: string,
   inline?: KiranaConfig,
   load?: (file: string) => unknown
-): { file?: string; json: string } {
+): { file?: string | undefined; json: string } {
   return resolveFoundConfigSync(root, findConfigFile(root), inline, load)
 }
 
@@ -286,7 +286,7 @@ export function resolveFoundConfigSync(
   file: string | undefined,
   inline: KiranaConfig = {},
   load: (file: string) => unknown = createRequire(import.meta.url)
-): { file?: string; json: string } {
+): { file?: string | undefined; json: string } {
   const config = file
     ? configOf(file, () => asWrittenSync(() => load(file)))
     : {}
@@ -509,7 +509,7 @@ export function compiles(include: readonly string[], file: string): boolean {
  * undefined for React and when there is no readable `tsconfig.json`.
  */
 export function jsxDetection(root: string): {
-  jsx?: "preact" | "solid" | "qwik"
+  jsx?: "preact" | "solid" | "qwik" | undefined
   files: string[]
 } {
   try {

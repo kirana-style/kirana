@@ -41,7 +41,10 @@ export function engineJson(
   root: string,
   config: KiranaConfig,
   inline: KiranaConfig,
-  options: { jsx?: JsxMode; resolveModule?: ResolveModule } = {}
+  options: {
+    jsx?: JsxMode | undefined
+    resolveModule?: ResolveModule | undefined
+  } = {}
 ): string {
   // `ui` is `kirana-style ui`'s (D-103), never the engine's, which refuses keys it does not know.
   const {
