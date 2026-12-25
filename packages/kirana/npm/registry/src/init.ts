@@ -55,6 +55,12 @@ import type { AngularApp } from "./angular-cli.ts"
 import { parseArgs } from "./command.ts"
 import type { Options } from "./command.ts"
 import {
+  DIRECTION_ITEM,
+  giveDirection,
+  listsDirection,
+  providerOf,
+} from "./direction.ts"
+import {
   axisItems,
   importFonts,
   loadsLine,
@@ -92,6 +98,7 @@ import {
   findDocument,
   htmlAt,
   htmlTag,
+  libraryOf,
   optionAttributes,
   rendersHtml,
   settingsOf,
@@ -1721,8 +1728,17 @@ export async function runInit(
     const items = templateItems.map((item) =>
       item.startsWith("@") ? item : `${home}/${item}`
     )
+    // Right to left, the registry's direction provider with the design system, where its index
+    // lists one for the project: the components' library reads its direction from it.
+    const provider = `${home}/${DIRECTION_ITEM}`
+    const provided =
+      asked.dir === "rtl" &&
+      (await indexOf(home).then(
+        (index) => listsDirection(index, settings.framework, settings.base),
+        () => false
+      ))
     planned = await plan(
-      [design, ...fonts, ...items],
+      [design, ...fonts, ...items, ...(provided ? [provider] : [])],
       settings,
       project,
       options
@@ -1758,7 +1774,37 @@ export async function runInit(
     }
     if (Object.keys(attributes).length > 0)
       setAttributes(appFiles, attributes, appLines.report, appLines.manual)
-    if (asked.dir === "rtl") manual.push(direction(settings.base))
+    if ("dir" in asked) {
+      const installed = placed.filter((file) => file.item === provider)
+      const document = findDocument(
+        appFiles.scripts(),
+        (file) => appFiles.read(file),
+        appFiles.nuxt,
+        viteRoot(app)
+      )
+      const given = giveDirection(
+        asked.dir === "rtl" ? "rtl" : "ltr",
+        document === undefined
+          ? undefined
+          : { file: document, text: appFiles.read(document)! },
+        appFiles.listed,
+        provided ? providerOf(installed, settings.aliases) : undefined,
+        libraryOf(settings.base),
+        direction(settings.base),
+        // A project that renders the provider already, outside the provider's own files.
+        appFiles
+          .scripts()
+          .some(
+            (file) =>
+              !installed.some(
+                (entry) => entry.destination === path.join(app, file)
+              ) && /<DirectionProvider\b/.test(appFiles.read(file)!)
+          )
+      )
+      if (given.text !== undefined) appFiles.write(document!, given.text)
+      if (given.report !== undefined) appLines.report.push(given.report)
+      if (given.manual !== undefined) manual.push(given.manual)
+    }
     lockfile = readLockfile(root)
     markUntouched(placed, lockfile)
   } catch (error) {

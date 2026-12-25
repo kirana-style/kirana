@@ -908,6 +908,108 @@ void createInertiaApp({});
     expect(read(plain, "index.html")).toContain('<html lang="en">')
   })
 
+  it("with --rtl, installs the registry's direction provider and puts it around the app where the document is hydrated", async () => {
+    // A registry that has the item, for the framework's one base.
+    const provider =
+      '"use client"\n\nexport { DirectionProvider, useDirection } from "@base-ui/react/direction-provider"\n'
+    const registry = {
+      "acme/direction.json": JSON.stringify({
+        name: "direction",
+        type: "component",
+        version: "1.0.0",
+        frameworks: {
+          react: {
+            base: {
+              files: [file("direction.tsx", "ui", provider)],
+              dependencies: { "@base-ui/react": "^1.0.0" },
+            },
+          },
+        },
+      }),
+      "acme/index.json": JSON.stringify({
+        items: [
+          ...INDEX.items,
+          {
+            name: "direction",
+            type: "component",
+            version: "1.0.0",
+            frameworks: { react: ["base"] },
+          },
+        ],
+      }),
+    }
+    // Next.js hydrates the layout that renders <html>: the provider goes around <body>'s children.
+    const layout = next(registry)
+    const dry = await init(layout, "--registry", ACME, "--rtl", "--dry-run")
+    const line =
+      'setup: app/layout.tsx: <body>\'s children in <DirectionProvider direction="rtl">, from @/components/ui/direction\n'
+    expect(dry.text).toContain(line)
+    expect(read(layout, "app/layout.tsx")).not.toContain("DirectionProvider")
+    const { code, text } = await init(layout, "--registry", ACME, "--rtl")
+    expect(code).toBe(0)
+    expect(text).toContain(
+      "@acme/direction 1.0.0 · react/base\n  + components/ui/direction.tsx\n"
+    )
+    expect(text).toContain(line)
+    expect(text).not.toContain("by hand: dir=")
+    expect(text).toContain("npm install @base-ui/react@^1.0.0")
+    expect(read(layout, "components/ui/direction.tsx")).toBe(provider)
+    expect(read(layout, "app/layout.tsx")).toBe(
+      'import "./globals.css"\nimport { htmlStyles } from "@/lib/kit/document"\nimport { DirectionProvider } from "@/components/ui/direction"\n\nexport default function RootLayout({ children }: { children: React.ReactNode }) {\n  return (\n    <html dir="rtl" sx={htmlStyles} lang="en">\n      <body><DirectionProvider direction="rtl">{children}</DirectionProvider></body>\n    </html>\n  )\n}\n'
+    )
+    expect(Object.keys(readLockfile(layout).items)).toEqual([
+      "@acme/direction",
+      "@acme/kit",
+    ])
+    // Around the app already, saying the other direction: set, in place; --no-rtl sets it back,
+    // and the provider stays.
+    const around = (direction: string) =>
+      `import { DirectionProvider } from "@/components/ui/direction"\n\nexport default ({ children }) => <html><body><DirectionProvider direction="${direction}">{children}</DirectionProvider></body></html>\n`
+    const set = next({ ...registry, "app/layout.tsx": around("ltr") })
+    expect((await init(set, "--registry", ACME, "--rtl")).text).toContain(
+      'setup: app/layout.tsx: <DirectionProvider direction="rtl">\n'
+    )
+    expect(read(set, "app/layout.tsx")).toContain(
+      '<html dir="rtl" sx={htmlStyles}><body><DirectionProvider direction="rtl">{children}'
+    )
+    const back = next({ ...registry, "app/layout.tsx": around("rtl") })
+    const off = await init(back, "--registry", ACME, "--no-rtl")
+    expect(off.text).toContain(
+      'setup: app/layout.tsx: <DirectionProvider direction="ltr">, which stays around the app\n'
+    )
+    expect(off.text).not.toContain("@acme/direction")
+    expect(read(back, "app/layout.tsx")).toContain(
+      '<html sx={htmlStyles}><body><DirectionProvider direction="ltr">{children}'
+    )
+    // A page a script fills (Vite): installed, and a step by hand that names the element and the
+    // file; a project that renders the provider already is told nothing.
+    const page = vite(registry)
+    const manual = await init(page, "--registry", ACME, "--rtl")
+    expect(manual.text).toContain(
+      "@acme/direction 1.0.0 · react/base\n  + src/components/ui/direction.tsx\n"
+    )
+    expect(manual.text).toContain(
+      'by hand: dir="rtl" is on <html>: give your components\' library the direction too, which it reads from a provider: wrap the app in <DirectionProvider direction="rtl">, with import { DirectionProvider } from "@/components/ui/direction" (installed at src/components/ui/direction.tsx)\n'
+    )
+    const rendered = vite({
+      ...registry,
+      "src/App.tsx":
+        'import { DirectionProvider } from "@/components/ui/direction"\n\nexport default function App() {\n  return <DirectionProvider direction="rtl" />\n}\n',
+    })
+    expect(
+      (await init(rendered, "--registry", ACME, "--rtl")).text
+    ).not.toContain("by hand: dir=")
+    // A registry whose index cannot be read, the design system named, has no provider to install:
+    // the step as it was.
+    const unread = vite({ "acme/index.json": "{" })
+    expect(
+      (await init(unread, "--registry", ACME, "--design", "@acme/kit", "--rtl"))
+        .text
+    ).toContain(
+      "wrap the app in the registry's DirectionProvider (kirana-style ui add direction)"
+    )
+  })
+
   it("names the design system with --design, and the framework and base with their flags", async () => {
     const cwd = vite({
       "acme/kit.json": JSON.stringify({

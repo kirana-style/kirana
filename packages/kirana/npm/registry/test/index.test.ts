@@ -137,7 +137,7 @@ describe("KRN-DX-020 the commands kirana-style ui runs", () => {
   it("says what --pointer, --rtl and --no-check do", async () => {
     const { text } = await run("--help")
     expect(text).toContain(
-      '--pointer (data-pointer on <html>: buttons get the\n                         pointer cursor) and --rtl (dir="rtl" on <html>)'
+      '--pointer (data-pointer on <html>: buttons get the\n                         pointer cursor) and --rtl (dir="rtl" on <html>, and the registry\'s\n                         direction provider installed and put around the app, or named in a step\n                         by hand)'
     )
     expect(text).toContain("--pointer, --rtl, --no-pointer, --no-rtl as init's")
     expect(text).toContain(
