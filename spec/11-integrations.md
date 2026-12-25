@@ -239,6 +239,29 @@ dev server of every Vite-based example and requires a style edit to reach the pa
 a reload where the framework updates components that way (Vue, Nuxt, Svelte, SvelteKit). (The watch-build-only
 limitation recorded earlier is resolved.)
 
+A page of Vite's dev server can wait for its styles. The server has compiled a module's rules when
+it answers the import, and the page's `<style>` follows after the update, so a page that imports a
+module and reads a computed style at once reads it too soon. `waitForStyles()`, from
+`@kirana-style/vite/client`, MUST resolve once the page's stylesheet holds every rule the server had
+compiled when it was called. It imports nothing and needs no hot channel of its own: the stylesheet
+module asks for it (`kirana:stylesheet-ask`, with an id and the revision the page holds). The server
+MUST answer that page at once with the revision the stylesheet stands at as it reads the ask
+(`kirana:stylesheet-answer`), and MUST send a page behind that revision the update then, with what a
+burst of transforms was holding back. The promise resolves when the page holds a stylesheet of at
+least the answered revision, and only then: an update sent before the server read the ask settles
+nothing. With HMR on, the update runs the stylesheet module again, so those waiting are kept on
+`globalThis`, and the new instance settles what the old one was asked; with HMR off the module's own
+fetch settles them, and a fetch that fails MUST reject those its revision would have settled. It has
+no timeout. In a build, and on a page whose scripts have not imported the stylesheet (one that only
+links it), it MUST resolve at once.
+
+The revision a page's stylesheet module reports MUST be the one its text was read at. The server
+ends that text with the revision, in a comment the module's code takes out again, so the page's
+stylesheet is the text alone; the text Vite serves as CSS (`?direct`) and as a string (`?inline`)
+never carries it. Where a CSS transformer drops comments (Lightning CSS), the module reports the
+revision noted as it loaded, which can run ahead of its text when a second request for the module
+loads while the first is still being transformed.
+
 Each built host has an example under `packages/kirana/examples/` that CI installs from the packed
 tarballs, builds and checks in Chromium (the compatibility matrix).
 
@@ -518,7 +541,9 @@ flowchart LR
 without a full reload when only styles changed, with the registry's exact atom set (removed atoms leave the
 stylesheet) and the production layer order. Editing a module that exports tokens or relations MUST re-run
 only the affected importers reported by the engine
-([10](./10-compiler-architecture.md#incremental-graphs)).
+([10](./10-compiler-architecture.md#incremental-graphs)). On Vite's dev server a page MUST be able to
+wait until its stylesheet holds the rules of the modules it has imported (`waitForStyles`, under
+[development servers](#bundlers-and-build-tools)).
 
 **KRN-INT-010** — A host that runs loaders but no plugins (Next.js with Turbopack) MUST get the same
 stylesheet as every other host: a loader rewrites each module's styles, and a PostCSS plugin replaces

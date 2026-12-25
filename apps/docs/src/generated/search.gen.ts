@@ -3684,7 +3684,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/integrations/vite",
     "page": "Vite",
     "section": "bundlers",
-    "text": "The @kirana-style/vite plugin: its options, the stylesheet entry, hot updates and the built asset. vite rolldown plugin hmr stylesheet build vitest browser mode "
+    "text": "The @kirana-style/vite plugin: its options, the stylesheet entry, hot updates and the built asset. vite rolldown plugin hmr stylesheet build vitest browser mode waitForStyles "
   },
   {
     "id": "/docs/integrations/vite#vite",
@@ -3741,6 +3741,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "section": "bundlers",
     "heading": "Vitest",
     "text": "Vitest runs on Vite, so the plugin in your vite.config compiles the modules your tests import, to the class names the app ships. In browser mode, import the stylesheet in a setup file, as your app's entry does: Browser mode turns Vite's hot updates off, so a component a test imports compiles after the page loaded the stylesheet, and no hot update can bring its rules. The plugin tells the page the stylesheet changed, and the stylesheet fetches itself again, a moment after the component's module compiled. Read a style with an assertion that retries rather than right after mounting: The page's stylesheet is replaced only when its text changed, so an update that adds nothing does not restyle the page and cut a running transition short. In a run without a browser (jsdom, happy-dom, node) there is no page to restyle. A module that imports the stylesheet is compiled once and keeps that result while the stylesheet grows."
+  },
+  {
+    "id": "/docs/integrations/vite#waiting-for-the-styles",
+    "href": "/docs/integrations/vite#waiting-for-the-styles",
+    "page": "Vite",
+    "section": "bundlers",
+    "heading": "Waiting for the styles",
+    "text": "Where a test reads a style itself, with getComputedStyle, a measurement or a screenshot, a retrying assertion is no help. Wait for the stylesheet first: waitForStyles() resolves once the page's stylesheet holds the rules of every module the page had imported when you called it. The dev server has compiled those rules by the time it answers an import, so the page asks it which stylesheet is current and waits until it holds that one. That takes about one round trip to the server, however many modules compiled, where a fixed pause has to be long enough for the slowest one. It works on any page of the dev server whose scripts import the stylesheet, with hot updates on or off, so in an end-to-end test against vite dev as well. It has no timeout. Race it against one where a test needs one. It rejects when the stylesheet cannot be fetched. It resolves at once where there is nothing to wait for: in a build, and on a page that links the stylesheet as a URL instead of importing it from a script. Call it after the import. It waits for what the server had compiled when it was called, not for a module the page asks for later."
   },
   {
     "id": "/docs/integrations/vite#a-stylesheet-of-your-own",
