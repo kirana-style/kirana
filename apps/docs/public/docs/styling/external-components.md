@@ -1,12 +1,10 @@
 # Styling other people's components
 Source: https://kirana.style/docs/styling/external-components
 
-# Styling other people's components
-
 `sx` works on elements your module renders. A component from an installed package
 renders its own elements, and unless it happens to read a prop called `sx`, giving
 it one does nothing. A Kirana library listed in
-[`libraries`](/docs/building/libraries) is the exception: the app compiles it as
+[`libraries`](https://kirana.style/docs/building/libraries.md) is the exception: the app compiles it as
 its own, and its components read `sx`.
 
 The compiler catches this rather than letting you find it in the browser:
@@ -45,7 +43,7 @@ The alias `props as styleProps` is a convention, not an API: `props` is a common
 identifier, and the alias keeps the import from shadowing a parameter.
 
 To style a part's states (a switch that is checked, a popup that opened below its
-trigger), take the keys from [component states](/docs/styling/states) instead of
+trigger), take the keys from [component states](https://kirana.style/docs/styling/states.md) instead of
 typing the attributes.
 
 ## The case one module away
@@ -90,7 +88,7 @@ rendering your element.
 Two options, in order:
 
 1. **Style it from an ancestor you do render** with
-   [`select.descendant`](/docs/styling/contextual). Contextual styles sit in a
+   [`select.descendant`](https://kirana.style/docs/styling/contextual.md). Contextual styles sit in a
    lower layer, so the element's own styles still win.
 2. **Global CSS**, scoped by an attribute the library sets. This is the last
    resort: it is markup you do not own, and nothing checks it.

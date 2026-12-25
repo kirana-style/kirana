@@ -1,8 +1,6 @@
 # Tauri
 Source: https://kirana.style/docs/frameworks/tauri
 
-# Tauri
-
 A Tauri app is a Rust core and a web frontend. `create-tauri-app` builds the
 frontend with Vite, so Kirana's Vite plugin goes there, and nothing changes in
 `src-tauri`. Tested by `examples/tauri`, whose frontend is built and checked in
@@ -77,13 +75,13 @@ included.
 Tauri shows your pages in the system's webview: WebView2 on Windows, WKWebView on
 macOS and iOS, WebKitGTK on Linux and Android's WebView. When the app supports
 older macOS, iOS or Linux releases, set
-[`targets.safari`](/docs/frameworks/desktop#set-targets-to-the-oldest-engine-you-support)
+[`targets.safari`](https://kirana.style/docs/frameworks/desktop.md#set-targets-to-the-oldest-engine-you-support)
 to the oldest WebKit among them.
 
 ## Next
 
-- [Desktop and mobile apps](/docs/frameworks/desktop), for the engines and their
+- [Desktop and mobile apps](https://kirana.style/docs/frameworks/desktop.md), for the engines and their
   targets.
-- [React](/docs/frameworks/react), or the guide for the frontend framework you
+- [React](https://kirana.style/docs/frameworks/react.md), or the guide for the frontend framework you
   picked in `create-tauri-app`.
-- [The Vite plugin](/docs/integrations/vite).
+- [The Vite plugin](https://kirana.style/docs/integrations/vite.md).

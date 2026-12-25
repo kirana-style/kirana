@@ -1,10 +1,8 @@
 # Nuxt
 Source: https://kirana.style/docs/frameworks/nuxt
 
-# Nuxt
-
 Nuxt compiles Vue components with Vite, so Kirana works as it does in
-[Vue](/docs/frameworks/vue): styles in `<script setup>`, `:sx` in the template.
+[Vue](https://kirana.style/docs/frameworks/vue.md): styles in `<script setup>`, `:sx` in the template.
 Pages rendered on the server and hydrated in the browser are styled from the first
 byte. Tested by `examples/nuxt`, built as a static site and run on the dev
 server.
@@ -114,7 +112,7 @@ edit the configuration, the step it prints by hand names it too.
 
 ## Next
 
-- [Your first component](/docs/start/first-component): a button with a hover state
+- [Your first component](https://kirana.style/docs/start/first-component.md): a button with a hover state
   and a variant, and the CSS it compiles to.
-- [Vue](/docs/frameworks/vue): how `:sx` compiles, and what to keep in the script.
-- [Styles](/docs/styling/styles) and [conditions](/docs/styling/conditions).
+- [Vue](https://kirana.style/docs/frameworks/vue.md): how `:sx` compiles, and what to keep in the script.
+- [Styles](https://kirana.style/docs/styling/styles.md) and [conditions](https://kirana.style/docs/styling/conditions.md).

@@ -1,8 +1,6 @@
 # Registries for AI assistants
 Source: https://kirana.style/docs/tooling/mcp
 
-# Registries for AI assistants
-
 `kirana-style ui mcp` is a [Model Context Protocol](https://modelcontextprotocol.io)
 server for your project. An assistant that speaks the protocol can search your
 registries, read what an item is and what its files hold, and get the command
@@ -10,7 +8,7 @@ that installs it, without you pasting any of it in.
 
 It runs over stdio from your project's directory, with the
 `@kirana-style/registry` package your project already has for
-[`kirana-style ui`](/docs/tooling/components). Tell your assistant the command:
+[`kirana-style ui`](https://kirana.style/docs/tooling/components.md). Tell your assistant the command:
 
 ```bash
 claude mcp add kirana -- npx kirana-style ui mcp   # Claude Code

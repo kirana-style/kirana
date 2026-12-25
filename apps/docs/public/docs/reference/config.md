@@ -1,8 +1,6 @@
 # Configuration reference
 Source: https://kirana.style/docs/reference/config
 
-# Configuration reference
-
 Every key there is, and what each one changes.
 
 A configuration Kirana cannot read is `invalid-config`, and `kirana-style check`
@@ -28,7 +26,7 @@ layers: { before?: string[], after?: string[], tiers?: boolean }   // default: {
 Layer names placed around Kirana's own layer, for your global CSS. Each must be a
 valid CSS identifier, and none may be `kirana`. `tiers` puts each step of the
 precedence ladder in a sub-layer of `kirana.atoms`. See
-[layers](/docs/config/layers).
+[layers](https://kirana.style/docs/config/layers.md).
 
 ## `targets`
 
@@ -61,7 +59,7 @@ dynamic: { branchBudget?: number }   // default: 16
 
 How many branches a class expression may have before the compiler stops and
 reports `branch-budget-exceeded`. Must be at least 1. See
-[values known at runtime](/docs/styling/dynamic).
+[values known at runtime](https://kirana.style/docs/styling/dynamic.md).
 
 ## `jsx`
 
@@ -81,7 +79,7 @@ projects never set it:
 | `"solid"`  | `class`          | `"solid-js"`, `"solid-js/h"`, and on Solid 2 `"@solidjs/web"`, `"@solidjs/h"` |
 | `"qwik"`   | `class`          | `"@qwik.dev/core"`, `"@builder.io/qwik"`                                      |
 
-See [supported frameworks](/docs/frameworks/overview).
+See [supported frameworks](https://kirana.style/docs/frameworks/overview.md).
 
 ## `libraries`
 
@@ -94,7 +92,7 @@ published Kirana library ships its `css()` calls uncompiled; listing it here put
 its styles in your stylesheet, deduplicated with yours and under your prefix,
 targets and layers. Leave a library out and its first `css()` throws with a message
 naming this key. Kirana's own scales preset is compiled without being listed. See
-[publishing a library](/docs/building/libraries).
+[publishing a library](https://kirana.style/docs/building/libraries.md).
 
 ## `presets`
 
@@ -105,7 +103,7 @@ presets: [scales()] // default: []
 ```
 
 Presets contribute data to the configuration: today, a utility grammar that
-turns on [utility strings](/docs/styling/utilities). A preset is
+turns on [utility strings](https://kirana.style/docs/styling/utilities.md). A preset is
 `{ name: string, utilities?: UtilityGrammar }`; later presets replace earlier ones
 scale by scale, root by root, variant by variant and handle by handle.
 
@@ -197,7 +195,7 @@ diagnostics: {
 **Errors cannot be re-levelled.** An error means the output would be wrong, so
 turning it into a warning would only hide a broken build. Trying is
 `invalid-config`, as is naming a diagnostic that does not exist. The
-[diagnostics reference](/docs/tooling/diagnostics) lists which ones can move.
+[diagnostics reference](https://kirana.style/docs/tooling/diagnostics.md) lists which ones can move.
 
 ## `conditions.exclusive`
 
@@ -234,7 +232,7 @@ conditions that no vocabulary holds together are exclusive, since a component is
 built on one library. At least two vocabularies, each entry exactly one attribute
 or pseudo-class selector. `exclusiveAcross()` from `@kirana-style/states` builds
 them from the library vocabularies; see
-[one look for several libraries](/docs/styling/states#one-look-for-several-libraries).
+[one look for several libraries](https://kirana.style/docs/styling/states.md#one-look-for-several-libraries).
 
 ## `conditions.ownAttributes`
 
@@ -248,7 +246,7 @@ side, but on your component the attribute is yours: `exclusiveAcross` keeps noth
 apart by it, so a sheet's side nested in React Aria's entering state is emitted
 rather than left out. Two values of the attribute still never meet. To claim one
 for a single component, leaving it to the vocabulary elsewhere, use
-[`own()`](/docs/reference/api#own-attributes) in that component's style.
+[`own()`](https://kirana.style/docs/reference/api.md#own-attributes) in that component's style.
 
 ## `classes`
 
@@ -260,7 +258,7 @@ The class map for server templates. `modules` are files or folders, relative to
 the root, whose exported handles Blade, Twig, ERB, HEEx and Edge templates name.
 The build and dev commands write their class strings to `out`, and compile the
 modules whatever paths they were given. A recipe or a runtime value among the
-exports is `classes-not-static`. See [server templates](/docs/frameworks/server-templates).
+exports is `classes-not-static`. See [server templates](https://kirana.style/docs/frameworks/server-templates.md).
 
 ## `externals`
 
@@ -275,8 +273,8 @@ import from one is a runtime value, as an installed package's is, instead of an
 Who sets them:
 
 - the Ember adapter adds Ember's own: `@ember/`, `@glimmer/`, `@embroider/virtual/`;
-- [Meteor](/docs/frameworks/meteor) sets `meteor/`;
-- [Docusaurus](/docs/frameworks/docusaurus) sets its webpack aliases, such as
+- [Meteor](https://kirana.style/docs/frameworks/meteor.md) sets `meteor/`;
+- [Docusaurus](https://kirana.style/docs/frameworks/docusaurus.md) sets its webpack aliases, such as
   `@theme/` and `@docusaurus/`.
 
 ## `extraProperties`
@@ -330,7 +328,7 @@ declare module "@kirana-style/core" {
 ui: { framework: "react", iconLibrary: "lucide" } // default: none
 ```
 
-The component registry's settings, read by [`kirana-style ui`](/docs/tooling/cli#kirana-style-ui)
+The component registry's settings, read by [`kirana-style ui`](https://kirana.style/docs/tooling/cli.md#kirana-style-ui)
 (`@kirana-style/registry`) and never by the compiler, which accepts the key and
 leaves it out of every compile.
 
@@ -386,7 +384,7 @@ ui: { workspace: "../../packages/ui" } // in apps/web/kirana.config.ts
 aliases: { ui: "@workspace/ui/components", lib: "@workspace/ui/lib", component: "@workspace/ui/components", hook: "@workspace/ui/hooks" } // the package's defaults
 ```
 
-See [Installing components](/docs/tooling/components#in-a-monorepo).
+See [Installing components](https://kirana.style/docs/tooling/components.md#in-a-monorepo).
 
 The settings are checked before anything is fetched.
 

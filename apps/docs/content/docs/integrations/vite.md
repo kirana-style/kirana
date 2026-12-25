@@ -1,6 +1,6 @@
 ---
 title: Vite
-description: The @kirana-style/vite plugin: its options, the stylesheet entry, hot updates and the built asset.
+description: "The @kirana-style/vite plugin: its options, the stylesheet entry, hot updates and the built asset."
 section: bundlers
 order: 2
 keywords: [vite, rolldown, plugin, hmr, stylesheet, build, vitest, browser mode]

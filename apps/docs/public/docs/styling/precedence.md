@@ -1,15 +1,13 @@
 # Precedence
 Source: https://kirana.style/docs/styling/precedence
 
-# Precedence
-
 Every rule Kirana writes is a single class, so every rule has the same
 specificity. What wins is decided by a stated ladder, compared in order: the
 first difference decides.
 
 | Step | Comparison              | Higher wins                                                                                                                                                                                                  |
 | ---- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1    | **Origin**              | An element's own style beats a style it inherited from a [contextual selector](/docs/styling/contextual).                                                                                                    |
+| 1    | **Origin**              | An element's own style beats a style it inherited from a [contextual selector](https://kirana.style/docs/styling/contextual.md).                                                                                                    |
 | 2    | **Condition count**     | More conditions win. `md + :hover` beats `:hover` beats `base`.                                                                                                                                              |
 | 3    | **Condition class**     | `attribute` > `pseudo-class` > `relation` > `at-rule`; a relation's `parent()` read ranks as a pseudo-class.                                                                                                 |
 | 4    | **Within a class**      | Pseudo-classes by a fixed table (roughly: structural → `:hover` → `:focus` → `:active` → `:checked` → `:invalid` → `:disabled`). At-rules: `@container` > `@media` > `@supports`; a larger `min-width` wins. |
@@ -65,7 +63,7 @@ Three ways to resolve it:
 
 2. **Say they are exclusive.** When a library guarantees two attributes never
    appear together (`[data-open]` and `[data-closed]`), declare it once in
-   [`conditions.exclusive`](/docs/reference/config).
+   [`conditions.exclusive`](https://kirana.style/docs/reference/config.md).
 
 3. **Use the same value**, if that is the truth. Two entries with the same value
    are never ambiguous.
@@ -80,7 +78,7 @@ and its negation. A negated width query ranks as the range it leaves, so
 
 A key nested in another it can never meet, such as two values of one attribute or
 two libraries' states declared apart with
-[`conditions.exclusiveAcross`](/docs/reference/config), matches no element. Its
+[`conditions.exclusiveAcross`](https://kirana.style/docs/reference/config.md), matches no element. Its
 entries are left out of the stylesheet. A style written once for several libraries
 can nest one state helper inside another without shipping rules nothing can match,
 and without a word from the compiler, since the configuration declared the libraries
@@ -90,7 +88,7 @@ apart. Any other such key is a mistake, and the compiler says so with an info,
 An attribute your component writes itself, whatever library it is built on, is
 yours even where a vocabulary names it: a sheet's `data-side`, which Base UI also
 names for its popups. List it in
-[`conditions.ownAttributes`](/docs/reference/config), and its keys meet every
+[`conditions.ownAttributes`](https://kirana.style/docs/reference/config.md), and its keys meet every
 library's states instead of being left out beside them.
 
 That list is the whole project's, so the popups would lose the vocabulary's
@@ -117,7 +115,7 @@ Everything Kirana emits is inside layers, in this order:
 ```
 
 Your own global CSS (a reset, base element styles) goes in layers you name in
-[configuration](/docs/config/layers): those in `layers.before` sit below every
+[configuration](https://kirana.style/docs/config/layers.md): those in `layers.before` sit below every
 Kirana rule, and those in `layers.after` above. Nothing
 Kirana writes is unlayered, custom-property assignments included.
 

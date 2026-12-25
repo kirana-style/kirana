@@ -161,9 +161,9 @@ const TOOLING: { name: string; status?: Status; note: string; href: string }[] =
       href: "/docs/project/agent-skills",
     },
     {
-      name: "Docs framework (docs-core, docs-ui)",
+      name: "Docs frame (docs-ui)",
       status: "Not packaged",
-      note: "What this site runs on, in this repository",
+      note: "What this site is drawn with, in this repository, on the engine @kirana-docs/core",
       href: "/docs",
     },
   ]

@@ -1,13 +1,11 @@
 # webpack
 Source: https://kirana.style/docs/integrations/webpack
 
-# webpack
-
 The plugin adds its loader in front of your own (`enforce: "pre"`), so it reads
 `sx` before your JSX compiler (swc or Babel) compiles it away, and writes the
 finished stylesheet once every module is built. Tested by
-`examples/webpack-react`. Next.js has [its own guide](/docs/frameworks/nextjs),
-and Gatsby, which runs webpack, [its own too](/docs/frameworks/gatsby).
+`examples/webpack-react`. Next.js has [its own guide](https://kirana.style/docs/frameworks/nextjs.md),
+and Gatsby, which runs webpack, [its own too](https://kirana.style/docs/frameworks/gatsby.md).
 
 
 
@@ -44,15 +42,15 @@ in production; turn it off and the file name stops tracking the styles.
 With a `devtool` that writes source maps, the stylesheet carries its map and
 `devtool` writes it as any CSS file's. The plugin then fills the stylesheet in
 after the minifier, which would keep a single place for all of Kirana's rules
-([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
+([debugging](https://kirana.style/docs/tooling/debugging.md#which-key-wrote-this-rule)).
 
 Under a dev server or a watch build, an edited or deleted `kirana.config.*`, or
 one that failed to load, opens the compiler again at the rebuild it starts,
 which compiles every module. After creating a configuration where there was
 none, restart it
-([when the configuration changes](/docs/config/file#when-it-changes)).
+([when the configuration changes](https://kirana.style/docs/config/file.md#when-it-changes)).
 
 ## Next
 
-- [Styles](/docs/styling/styles) and [conditions](/docs/styling/conditions).
-- [Every bundler](/docs/integrations/bundlers).
+- [Styles](https://kirana.style/docs/styling/styles.md) and [conditions](https://kirana.style/docs/styling/conditions.md).
+- [Every bundler](https://kirana.style/docs/integrations/bundlers.md).

@@ -1,8 +1,6 @@
 # TanStack Start
 Source: https://kirana.style/docs/frameworks/tanstack-start
 
-# TanStack Start
-
 This site, and the three applications of our shadcn/ui port, are TanStack
 Start apps; this page is the setup they use. Tested on every change by
 `examples/tanstack-start`, prerendered and on its dev server, and on Solid by
@@ -31,7 +29,7 @@ export default defineConfig({
 ```
 
 On Solid, the same setup takes `@tanstack/solid-start` and `vite-plugin-solid`,
-and `sx` becomes `class`, as in [Solid](/docs/frameworks/solid):
+and `sx` becomes `class`, as in [Solid](https://kirana.style/docs/frameworks/solid.md):
 
 ```ts file="vite.config.ts"
 import kirana from "@kirana-style/vite"
@@ -81,7 +79,7 @@ the scrollbars.
 
 `mode.system` follows the operating system. To let readers choose Light or Dark
 and keep the choice across reloads and tabs, see
-[remembering the reader's choice](/docs/tokens/themes-and-modes#remembering-the-reader-s-choice).
+[remembering the reader's choice](https://kirana.style/docs/tokens/themes-and-modes.md#remembering-the-reader-s-choice).
 
 ## Typing `sx`
 
@@ -101,14 +99,14 @@ Server components work the same way: the compiler runs at build time, so nothing
 of Kirana has to run on the server at request time.
 
 To render on Cloudflare Workers, add Cloudflare's Vite plugin before `kirana()`:
-[Cloudflare Workers](/docs/building/cloudflare-workers) has the setup.
+[Cloudflare Workers](https://kirana.style/docs/building/cloudflare-workers.md) has the setup.
 
 ## Other setups
 
-Every other framework has its own guide in [supported frameworks](/docs/frameworks/overview),
-and React on other bundlers is in [other bundlers](/docs/integrations/bundlers).
+Every other framework has its own guide in [supported frameworks](https://kirana.style/docs/frameworks/overview.md),
+and React on other bundlers is in [other bundlers](https://kirana.style/docs/integrations/bundlers.md).
 
 ## Next
 
-- [Your first component](/docs/start/first-component): a button with a hover state
+- [Your first component](https://kirana.style/docs/start/first-component.md): a button with a hover state
   and a variant, and the CSS it compiles to.

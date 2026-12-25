@@ -1,6 +1,6 @@
 ---
 title: No framework
-description: Use Kirana without a framework: style handles are class strings, merged with cx, for plain TypeScript, web components and server templates.
+description: "Use Kirana without a framework: style handles are class strings, merged with cx, for plain TypeScript, web components and server templates."
 section: frameworks
 order: 14
 keywords: [vanilla, no framework, web components, typescript, cx, className]

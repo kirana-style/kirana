@@ -1,8 +1,6 @@
 # The CLI
 Source: https://kirana.style/docs/tooling/cli
 
-# The CLI
-
 The `kirana-style` command, by what it does:
 
 | What it does                            | Commands                              |
@@ -335,7 +333,7 @@ Each entry has these fields:
 | `message`              | What is wrong                                                                    |
 | `help`                 | What to do: for a misspelt property, condition or keyword, the nearest valid one |
 | `tag`                  | `unnecessary` on an entry that never applies, `deprecated` on an obsolete name   |
-| `href`                 | The diagnostic's row on the [reference page](/docs/tooling/diagnostics)          |
+| `href`                 | The diagnostic's row on the [reference page](https://kirana.style/docs/tooling/diagnostics.md)          |
 
 A diagnostic that belongs to no place in a file has no position fields. A
 configuration that does not validate, or a `kirana.config.*` that fails to load,
@@ -412,11 +410,11 @@ kirana-style build src --out dist/kirana.css --source-map
 With no paths it compiles the project root, as `check` does; a path that does
 not exist fails with exit code 2. Useful when a bundler is not in the picture: a
 library build, a check in CI, or looking at the CSS for yourself. Applications
-normally let the [Vite plugin](/docs/integrations/vite) do this.
+normally let the [Vite plugin](https://kirana.style/docs/integrations/vite.md) do this.
 
 `--source-map` also writes `dist/kirana.css.map` and ends the stylesheet with the
 comment that names it, so the browser's devtools show the property key behind
-each rule ([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
+each rule ([debugging](https://kirana.style/docs/tooling/debugging.md#which-key-wrote-this-rule)).
 `kirana-style dev` takes the flag too. Without it nothing else is written, and the
 stylesheet is the same.
 
@@ -755,21 +753,21 @@ $ kirana-style migrate stylex src
 A run with report items left still exits with 0: the report is work for a
 person, not a failure.
 
-`migrate tailwind` needs a [utility grammar](/docs/styling/utilities) (the preset
+`migrate tailwind` needs a [utility grammar](https://kirana.style/docs/styling/utilities.md) (the preset
 and your theme's scales), and reads `@custom-variant` and `@utility` from any CSS
 file among its paths. See
-[migrating from Tailwind](/docs/migration/from-tailwind#the-codemod).
+[migrating from Tailwind](https://kirana.style/docs/migration/from-tailwind.md#the-codemod).
 
 In those CSS files it reports each `@apply` and `theme()`, which have no Kirana
 counterpart.
 
 `migrate styled-components` reads every file that imports styled-components or
 Emotion, and renames a `.ts` file that gains a component to `.tsx`. See
-[migrating from styled-components](/docs/migration/from-styled-components#the-codemod).
+[migrating from styled-components](https://kirana.style/docs/migration/from-styled-components.md#the-codemod).
 
 `migrate css-modules` converts every `*.module.css` among its paths into a module
 of handles beside it, then rewrites the scripts that import one. Pass both
-together. See [migrating from CSS Modules](/docs/migration/from-css-modules#the-codemod).
+together. See [migrating from CSS Modules](https://kirana.style/docs/migration/from-css-modules.md#the-codemod).
 
 ## The same answers from code
 
@@ -806,7 +804,7 @@ attribute in that file, and throws without a utility grammar. It returns:
 ## `kirana-style lsp`
 
 Start the language server on stdin and stdout. Editors run it for you (see
-[editor support](/docs/tooling/editor)), but any LSP client can:
+[editor support](https://kirana.style/docs/tooling/editor.md)), but any LSP client can:
 
 ```bash
 kirana-style lsp
@@ -849,8 +847,8 @@ takes the same commands as `kirana-style ui`.
 | `kirana-style ui view <item…>`          | Show what an item is: its version, type and description, the Kirana versions it was checked with, its dependencies, its style modules, each framework's bases with their files, and the files every framework installs. `--json` prints the items as read.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `kirana-style ui search [query]`        | List the items of your registries' indexes whose name, title or description holds every word of the query; without one, every item. `--registry <namespace>` searches only that registry (repeatable), `--json` prints the results.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `kirana-style ui validate <document…>`  | Check registry items, indexes and lockfiles: each against its schema, every file's hash against its content, and an item's icon placeholders the installer cannot draw. A document is a file, a URL, or an item of your registries. `--installed` (or `--item`, `--on`) also compiles the valid items as `ui add` installs them, as `build --installed` does, from the folder it runs in. Exit 1 on a problem or an error as installed, 2 without a document, for an unknown option or with unusable settings.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `kirana-style ui build [registry.json]` | Build a registry from its source: each item's files read, imports between the registry's files written as an installed project names them, packages and the items each needs found (at a base's own `bases/<framework>-<base>/package.json` range first), hashed and checked (an icon placeholder the installer cannot draw is reported by file and line), into `--out <dir>` (`public/r`). `--installed` also compiles each item as `ui add` installs it, on each framework and base it lists and each design its flattened builds give, with the items it needs and your design system, and an error there is a problem: `--item <name>` and `--on <framework>[/<base>]` limit it, `--as-written` checks the files as written alone, `--namespace <@ns>` is the namespace your items name each other by. Nothing is written on a problem; exit 1. See [building a registry](/docs/tooling/registries#building-it) and [as installed](/docs/tooling/registries#as-installed).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `kirana-style ui mcp`                   | A Model Context Protocol server over stdio, for AI assistants: your registries, searching and viewing items, their files and the `add` command. See [registries for AI assistants](/docs/tooling/mcp).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `kirana-style ui build [registry.json]` | Build a registry from its source: each item's files read, imports between the registry's files written as an installed project names them, packages and the items each needs found (at a base's own `bases/<framework>-<base>/package.json` range first), hashed and checked (an icon placeholder the installer cannot draw is reported by file and line), into `--out <dir>` (`public/r`). `--installed` also compiles each item as `ui add` installs it, on each framework and base it lists and each design its flattened builds give, with the items it needs and your design system, and an error there is a problem: `--item <name>` and `--on <framework>[/<base>]` limit it, `--as-written` checks the files as written alone, `--namespace <@ns>` is the namespace your items name each other by. Nothing is written on a problem; exit 1. See [building a registry](https://kirana.style/docs/tooling/registries.md#building-it) and [as installed](https://kirana.style/docs/tooling/registries.md#as-installed).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `kirana-style ui mcp`                   | A Model Context Protocol server over stdio, for AI assistants: your registries, searching and viewing items, their files and the `add` command. See [registries for AI assistants](https://kirana.style/docs/tooling/mcp.md).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 A registry is static JSON: one document per item at a URL template holding
 `{name}`, and an index, the item named `index`. An item carries its style modules
@@ -873,7 +871,7 @@ public/r/card.json: /name must match ^[a-z0-9]+(-[a-z0-9]+)*$
 public/r/card.json: /frameworks/react/base/files/0/hash does not match the content, whose hash is sha256-…
 ```
 
-Your registries are named in `kirana.config.*` under [`ui`](/docs/reference/config#ui),
+Your registries are named in `kirana.config.*` under [`ui`](https://kirana.style/docs/reference/config.md#ui),
 which the compiler accepts and never reads. An item of one is named with its
 namespace, and a name alone is Kirana UI's:
 
@@ -951,7 +949,7 @@ change from yours, and a reformatted file from a changed one.
 A component names each icon once for every library, and you get your library's
 own component in its place, from its package (`ui.iconLibrary`, Lucide by
 default), or an inline SVG drawn from the library's data where it has no package
-for your framework ([which](/docs/tooling/components#adding-components)).
+for your framework ([which](https://kirana.style/docs/tooling/components.md#adding-components)).
 
 `view` shows an item without its files' content, before you install it:
 

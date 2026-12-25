@@ -1,11 +1,9 @@
 # Rolldown
 Source: https://kirana.style/docs/integrations/rolldown
 
-# Rolldown
-
 Rolldown on its own does not bundle CSS, so the adapter writes the stylesheet
 itself and your HTML links it. On Vite, which is Rolldown-backed and does bundle
-CSS, use [the Vite plugin](/docs/integrations/vite) instead. Tested by
+CSS, use [the Vite plugin](https://kirana.style/docs/integrations/vite.md) instead. Tested by
 `examples/rolldown-react`.
 
 
@@ -35,7 +33,7 @@ read a changed file's tokens or relations again. An edited or deleted
 `kirana.config.*`, or one that failed to load, opens the compiler again at the
 next rebuild, which compiles every module. After creating a configuration where
 there was none, restart the watch
-([when the configuration changes](/docs/config/file#when-it-changes)).
+([when the configuration changes](https://kirana.style/docs/config/file.md#when-it-changes)).
 
 ## 3. Link the stylesheet
 
@@ -49,7 +47,7 @@ build writes it as `dist/kirana.css`.
 
 With `output.sourcemap` on, the build writes the stylesheet's map beside it, as
 it writes the chunks' maps, and each rule maps to the key that wrote it
-([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
+([debugging](https://kirana.style/docs/tooling/debugging.md#which-key-wrote-this-rule)).
 
 ## Options
 
@@ -69,11 +67,11 @@ kirana({
 ```
 
 All are optional. A build writes short class names, as
-[the Vite plugin's](/docs/integrations/vite#dense-names) production build does
+[the Vite plugin's](https://kirana.style/docs/integrations/vite.md#dense-names) production build does
 (`names: "dense"`, the default unless the project has a class map);
 `names: "hashed"` keeps the structured names.
 
 ## Next
 
-- [Styles](/docs/styling/styles) and [conditions](/docs/styling/conditions).
-- [Every bundler](/docs/integrations/bundlers).
+- [Styles](https://kirana.style/docs/styling/styles.md) and [conditions](https://kirana.style/docs/styling/conditions.md).
+- [Every bundler](https://kirana.style/docs/integrations/bundlers.md).

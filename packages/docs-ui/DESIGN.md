@@ -1,19 +1,20 @@
 # The docs framework: design note
 
-Kirana's documentation site runs on two packages that are meant to become a product of their own, in the
-way `fumadocs-core` and `fumadocs-ui` split the work. This note records how they divide it, the contract
-between them and an app, and the decisions that are not obvious from the code.
+Kirana's documentation site runs on two packages, split in the way `fumadocs-core` and `fumadocs-ui`
+split the work: the engine, published as `@kirana-docs/core` from the `kirana-docs` repository, and this
+frame. This note records how they divide it, the contract between them and an app, and the decisions that
+are not obvious from the code.
 
 ## The split
 
-| Package                | Owns                                                                                                                                                                                                                                              | Knows about React? |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| `@workspace/docs-core` | Content: frontmatter, the markdown parse and its build-time extensions, highlighting, the manifest (pages, nav, posts), the search index and scorer, `llms.txt`, `llms-full.txt` and a markdown twin per page, and `createPages` for lazy loading | No                 |
-| `@workspace/docs-ui`   | Presentation: the docs frame (top bar, section tab row, sidebar, page, table of contents), search dialog, copy-page menu, markdown components, accents, brand icons                                                                               | Yes                |
-| the app (`apps/docs`)  | The site: routes, the site header and footer, marketing pages, the content itself, and the configuration that binds the two                                                                                                                       | —                  |
+| Package               | Owns                                                                                                                                                                                                                                                                    | Knows about React? |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| `@kirana-docs/core`   | Content: frontmatter, the markdown parse and its build-time extensions, highlighting, the manifest (pages, nav, posts), the search index and scorer, `llms.txt`, `llms-full.txt` and a markdown twin per page, and `createPages` and `createDocuments` for lazy loading | No                 |
+| `@workspace/docs-ui`  | Presentation: the docs frame (top bar, section tab row, sidebar, page, table of contents), search dialog, copy-page menu, markdown components, accents, brand icons                                                                                                     | Yes                |
+| the app (`apps/docs`) | The site: routes, the site header and footer, marketing pages, the content itself, and the configuration that binds the two                                                                                                                                             | —                  |
 
-docs-core runs at build time (`generate()`), writes plain files into the app, and has no runtime of its own
-beyond `createPages` and `search`. docs-ui never reads the file system; everything it shows comes through
+The engine runs at build time (`generate()`), writes plain files into the app, and has no runtime of its own
+beyond `createPages`, `createDocuments` and `search`. docs-ui never reads the file system; everything it shows comes through
 `DocsProvider`.
 
 ## The contract: `DocsConfig`
@@ -26,7 +27,7 @@ An app renders `<DocsProvider value={config}>` once, near the root. docs-ui read
 | `nav`      | The generated nav groups, each with a `slug` so tabs can claim sections.                            |
 | `pages`    | The generated page list.                                                                            |
 | `tabs`     | Section tabs: `id`, `label`, `href`, the section slugs each owns, an accent name, an optional icon. |
-| `search`   | A function from query to hits — normally docs-core's scorer over the generated index.               |
+| `search`   | A function from query to hits — normally the engine's scorer over the generated index.              |
 | `navigate` | Client-side navigation to a docs href, hash included (search results use it).                       |
 | `siteUrl`  | Where the markdown twins are served, for the copy-page menu.                                        |
 | `siteName` | The product's name, used in the prompt the copy-page menu sends to an assistant.                    |
@@ -43,7 +44,7 @@ section.
 
 ## Markdown
 
-- docs-core parses with `@tanstack/markdown` and highlights with `@tanstack/highlight` **at build time**; a
+- The engine parses with `@tanstack/markdown` and highlights with `@tanstack/highlight` **at build time**; a
   code block reaches the browser as markup plus its source for the copy button. No highlighter ships.
 - Components are HTML comments: `<!-- ::name attr="…" -->`, or a block with `::start:` / `::end:`. The
   app registers what each renders (`createMarkdownComponents({ … })`); `install` is built in and renders

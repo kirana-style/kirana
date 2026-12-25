@@ -1,8 +1,6 @@
 # esbuild
 Source: https://kirana.style/docs/integrations/esbuild
 
-# esbuild
-
 esbuild writes CSS imported from an entry beside it (`main.css`), and the plugin
 finishes it once every module has loaded, on disk or in `outputFiles` with
 `write: false`. Tested by `examples/esbuild-react`.
@@ -34,7 +32,7 @@ With `context().watch()` and `serve()` the stylesheet follows every edit,
 delivered by esbuild's live reload. Each rebuild hands the compiler the files
 changed since the last one, so a style reads a token's new value, and an edited
 `kirana.config.*` takes effect at the next rebuild
-([when the configuration changes](/docs/config/file#when-it-changes)).
+([when the configuration changes](https://kirana.style/docs/config/file.md#when-it-changes)).
 
 ## Diagnostics
 
@@ -51,9 +49,9 @@ import "@kirana-style/core/stylesheet.css"
 
 With `sourcemap` set, the stylesheet's map goes into the map esbuild writes for
 the CSS file, beside it or inline, and each rule maps to the key that wrote it
-([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
+([debugging](https://kirana.style/docs/tooling/debugging.md#which-key-wrote-this-rule)).
 
 ## Next
 
-- [Styles](/docs/styling/styles) and [conditions](/docs/styling/conditions).
-- [Every bundler](/docs/integrations/bundlers).
+- [Styles](https://kirana.style/docs/styling/styles.md) and [conditions](https://kirana.style/docs/styling/conditions.md).
+- [Every bundler](https://kirana.style/docs/integrations/bundlers.md).

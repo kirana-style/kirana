@@ -1268,7 +1268,6 @@ for (const path of [
   ...(await files(join(app, "scripts"), /\.ts$/)),
   ...(await files(join(app, "content"), /\.md$/)),
   ...(await files(join(repository, "packages/docs-ui/src"), /\.(ts|tsx)$/)),
-  ...(await files(join(repository, "packages/docs-core/src"), /\.ts$/)),
 ]) {
   if (path === LINKS || path === SELF) continue
   const text = await readFile(path, "utf8")

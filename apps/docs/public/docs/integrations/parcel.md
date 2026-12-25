@@ -1,8 +1,6 @@
 # Parcel
 Source: https://kirana.style/docs/integrations/parcel
 
-# Parcel
-
 Parcel runs transformers in worker processes, with no step that sees every
 module. So the work is split as for Next.js on Turbopack: a transformer rewrites
 the styles in each script into class names, and the PostCSS plugin compiles the
@@ -43,5 +41,5 @@ Link that stylesheet from your HTML, as any other.
 
 ## Next
 
-- [PostCSS](/docs/integrations/postcss), and its options.
-- [Every bundler](/docs/integrations/bundlers).
+- [PostCSS](https://kirana.style/docs/integrations/postcss.md), and its options.
+- [Every bundler](https://kirana.style/docs/integrations/bundlers.md).

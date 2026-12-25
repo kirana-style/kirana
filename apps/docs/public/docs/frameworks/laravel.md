@@ -1,16 +1,14 @@
 # Laravel
 Source: https://kirana.style/docs/frameworks/laravel
 
-# Laravel
-
 Blade templates name styles with `@kirana(…)`; the Kirana CLI writes the
 stylesheet and the class map into `public/kirana`. How it fits together:
-[server templates](/docs/frameworks/server-templates). Tested on every change by
+[server templates](https://kirana.style/docs/frameworks/server-templates.md). Tested on every change by
 `examples/laravel`, served by `php artisan serve`, with a style edit checked on
 reload.
 
 A React, Vue or Svelte front end (Inertia) uses [the Vite
-plugin](/docs/integrations/vite) instead, ahead of Laravel's plugin and the
+plugin](https://kirana.style/docs/integrations/vite.md) instead, ahead of Laravel's plugin and the
 framework's:
 
 - `examples/laravel-inertia` tests Inertia's React pages, built into
@@ -81,6 +79,6 @@ your configuration to read it from elsewhere.
 
 ## Next
 
-- [Your first component](/docs/start/first-component): a button with a hover state
+- [Your first component](https://kirana.style/docs/start/first-component.md): a button with a hover state
   and a variant, and the CSS it compiles to.
-- [Server templates](/docs/frameworks/server-templates): merging and the limits.
+- [Server templates](https://kirana.style/docs/frameworks/server-templates.md): merging and the limits.

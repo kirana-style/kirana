@@ -1,5 +1,5 @@
 /**
- * A `md-code` node: markup highlighted at build time (docs-core) and the source to copy, in a card
+ * A `md-code` node: markup highlighted at build time (the docs engine) and the source to copy, in a card
  * with line numbers past three lines. Shell blocks and sessions (`variant: "terminal"`) are a
  * terminal window whose copy takes only the commands; a long file (`collapsible`) starts folded to
  * sixteen lines; a rule's two sides (`do`, `dont`) carry a tick or a cross, and a `pair` stands

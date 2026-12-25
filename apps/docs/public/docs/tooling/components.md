@@ -1,8 +1,6 @@
 # Installing components
 Source: https://kirana.style/docs/tooling/components
 
-# Installing components
-
 `kirana-style ui` copies components from a registry into your project, as
 shadcn/ui's CLI does: the files become yours. It installs one source for every
 framework, rewrites its imports to your aliases, adds the packages it needs, and
@@ -66,7 +64,7 @@ Around the alias, `init` also:
 
 In an app whose pages are server templates (Blade, Twig, ERB), `init` stops before
 it writes anything: the components are React, Vue or Svelte code, so the pages
-need Inertia first. [Server templates](/docs/frameworks/server-templates) use
+need Inertia first. [Server templates](https://kirana.style/docs/frameworks/server-templates.md) use
 Kirana itself.
 
 To start from nothing, take one of Kirana's examples, as the release you run has
@@ -101,7 +99,7 @@ npx @kirana-style/registry init --template vite-react .
 with, written as the root's `packageManager` where the template asks, and goes on
 in the app the template names (`apps/web` in a workspace) as in any project.
 `--dry-run` cannot start from a template. How a registry lists them is in
-[publishing a registry](/docs/tooling/registries#templates).
+[publishing a registry](https://kirana.style/docs/tooling/registries.md#templates).
 
 Under Deno, run it as `deno run -A npm:@kirana-style/registry init --template …`
 and the template installs with `deno install`.
@@ -145,7 +143,7 @@ Solid on ui-sdk or on Kirana Primitives needs Solid 2. Then `init` refuses, befo
 
 A Solid project is on Solid 2 when it lists `@solidjs/web` or a `solid-js` from 2
 on. How a registry says it is in
-[publishing a registry](/docs/tooling/registries#bases-on-another-runtime).
+[publishing a registry](https://kirana.style/docs/tooling/registries.md#bases-on-another-runtime).
 
 Turn on the pointer cursor on buttons, or right to left, with the flags
 shadcn/ui's `init` takes:
@@ -379,7 +377,7 @@ package a Kirana project and wires the app to it:
 
 A tsconfig a framework generates is never edited: a Nuxt app gets the package as
 an alias in its Nuxt configuration instead, which Nuxt writes into the tsconfigs
-it generates and gives Vite ([Nuxt](/docs/frameworks/nuxt#in-a-workspace)).
+it generates and gives Vite ([Nuxt](https://kirana.style/docs/frameworks/nuxt.md#in-a-workspace)).
 
 ```ts file="apps/web/kirana.config.ts"
 import { defineConfig } from "@kirana-style/core/config"
@@ -561,14 +559,14 @@ and keeps the ones you changed. It refuses a component another installed one sti
 ## Your registries
 
 Kirana UI's registry is known as `@kirana`. Name others in `kirana.config.ts`,
-under [`ui.registries`](/docs/reference/config#ui), and install from them by
+under [`ui.registries`](https://kirana.style/docs/reference/config.md#ui), and install from them by
 namespace:
 
 ```bash
 npx kirana-style ui add @acme/card
 ```
 
-[Publishing a registry](/docs/tooling/registries) describes the format, for
+[Publishing a registry](https://kirana.style/docs/tooling/registries.md) describes the format, for
 your own, and `ui build`, which writes it from your sources. An AI assistant can
 search and install from your registries through
-[`kirana-style ui mcp`](/docs/tooling/mcp).
+[`kirana-style ui mcp`](https://kirana.style/docs/tooling/mcp.md).

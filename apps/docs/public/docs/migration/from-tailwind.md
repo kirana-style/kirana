@@ -1,8 +1,6 @@
 # Migrating from Tailwind
 Source: https://kirana.style/docs/migration/from-tailwind
 
-# Migrating from Tailwind
-
 We have done this migration at full scale (every shadcn/ui component, three
 applications) twice: once by hand (by way of the StyleX port), and once with
 `kirana-style migrate tailwind`, until the result matched the Tailwind original with zero computed-style differences.
@@ -14,9 +12,9 @@ So this page is what it costs, not what it should cost in theory.
 2. **Conditions nest inside values.** `hover:bg-black` becomes
    `backgroundColor: { ":hover": … }`.
 3. **A ladder, not specificity.** No `!important`, no arbitrary-variant ordering
-   games. [Precedence](/docs/styling/precedence).
+   games. [Precedence](https://kirana.style/docs/styling/precedence.md).
 4. **Merging replaces entries.** `cn()` deleted a whole utility; Kirana replaces
-   the entries you name. [Merging](/docs/styling/merging).
+   the entries you name. [Merging](https://kirana.style/docs/styling/merging.md).
 
 ## The mapping
 
@@ -33,7 +31,7 @@ So this page is what it costs, not what it should cost in theory.
 | `peer-checked:text-black`     | `{ color: { [peer.after(":checked")]: "black" } }`                          |
 | `[&_svg]:size-4`              | `{ [select.descendant("svg")]: { width: …, height: … } }`                   |
 | `cn(a, b)`                    | `cx(a, b)`, or `sx={[a, b]}`                                                |
-| `cva({ variants })`           | [`recipe({ variants })`](/docs/styling/recipes)                             |
+| `cva({ variants })`           | [`recipe({ variants })`](https://kirana.style/docs/styling/recipes.md)                             |
 | `data-[state=open]:rotate-90` | `{ rotate: { '[data-state="open"]': "90deg" } }`                            |
 
 The vocabulary itself carries over: `@kirana-style/preset-scales` is generated from
@@ -53,17 +51,17 @@ sets widths only, and you name the colour.
 **`cn()` conflict resolution is gone, and that is the point.** `cn("p-2", "p-4")`
 kept the last. Kirana merges per entry, so the same intent is `padding: space[4]`
 written once. But a _conditional_ value you did not name survives. Read
-[merging](/docs/styling/merging) before porting a component with states.
+[merging](https://kirana.style/docs/styling/merging.md) before porting a component with states.
 
 **Arbitrary variants that read classes** (`[&:not([class*='size-'])]`) have no
 equivalent, because Kirana's class names are hashes. Use
-[`select`](/docs/styling/contextual): contextual styles sit in a lower layer, so
+[`select`](https://kirana.style/docs/styling/contextual.md): contextual styles sit in a lower layer, so
 the child's own style wins without a guard.
 
 ## The codemod
 
 > [!TIP] Porting with a coding agent
-> The [`kirana-migrate` skill](/docs/project/agent-skills) gives an agent this
+> The [`kirana-migrate` skill](https://kirana.style/docs/project/agent-skills.md) gives an agent this
 > page's process: the codemod and its report, the traps, and how to prove the
 > port renders the same.
 
@@ -73,11 +71,11 @@ the child's own style wins without a guard.
 | --------------- | ------------------------------------ |
 | class strings   | `css()` objects                      |
 | `cn(…)`         | `sx` arrays                          |
-| `cva`           | [`recipe`](/docs/styling/recipes)    |
-| `group`, `peer` | [relations](/docs/styling/relations) |
-| `[&_svg]:`      | [`select`](/docs/styling/contextual) |
+| `cva`           | [`recipe`](https://kirana.style/docs/styling/recipes.md)    |
+| `group`, `peer` | [relations](https://kirana.style/docs/styling/relations.md) |
+| `[&_svg]:`      | [`select`](https://kirana.style/docs/styling/contextual.md) |
 
-It uses the same [utility grammar](/docs/styling/utilities) as utility strings, so
+It uses the same [utility grammar](https://kirana.style/docs/styling/utilities.md) as utility strings, so
 the object it writes compiles to the atoms of the class string it replaces, except
 where it resolves a composed utility (below).
 
@@ -148,7 +146,7 @@ become `css()` styles or plain values by hand.
 Without a dark variant of your own, a colour's `dark:` value becomes a
 `light-dark()` pair. Any other property's becomes a `{ light, dark }` token in a
 small group at the top of the file, which follows the colour scheme and Kirana's
-[`mode`](/docs/tokens/themes-and-modes) handles.
+[`mode`](https://kirana.style/docs/tokens/themes-and-modes.md) handles.
 
 So where your theme switch sets `.dark`, set `mode.dark` too.
 
@@ -169,7 +167,7 @@ merged into the component's props would replace the component's own.
 `space-x-2` and `divide-y` become a `select.child(":not(:last-child)")` block,
 which, like Tailwind's `:where()` rule, loses to a child's own margin or border.
 
-[Composed utilities](/docs/styling/utilities#composed-utilities) are written
+[Composed utilities](https://kirana.style/docs/styling/utilities.md#composed-utilities) are written
 resolved where nothing else can add a layer: on a host element (`<div>`, not a
 component) whose `className` is one static class list, with no spread props and
 no contextual rule in the project setting a layer it reads. Each condition gets
@@ -238,7 +236,7 @@ A tool that only needs to know what one class string becomes, to draft a value i
 a report rather than rewrite a file, calls the same lowering from code:
 `driver.lowerTailwind(classes, file)` on `@kirana-style/compiler` returns the
 `css()` call, the module that declares what it reads, and what it left out (see
-[the same answers from code](/docs/tooling/cli#the-same-answers-from-code)).
+[the same answers from code](https://kirana.style/docs/tooling/cli.md#the-same-answers-from-code)).
 
 ## Measured: the Tailwind original of our shadcn/ui port
 
@@ -332,11 +330,11 @@ the wrong meaning.
 ## Utility strings or objects?
 
 The codemod writes objects, because an object is what the rest of these docs
-describe and what the [language server](/docs/tooling/editor) explains. But
+describe and what the [language server](https://kirana.style/docs/tooling/editor.md) explains. But
 with the scales preset, `sx="flex items-center gap-2"` is valid Kirana too, and
 compiles to the same atoms. A reasonable split: strings for short layout lines,
 objects for anything with states or tokens of your own. See
-[why vertical styles read well](/docs/start/why-kirana#it-doubles-the-code).
+[why vertical styles read well](https://kirana.style/docs/start/why-kirana.md#it-doubles-the-code).
 
 ## Migrating by hand
 
@@ -345,11 +343,11 @@ are mostly dynamic), work component by component with the mapping above, and:
 
 1. Give every component `sx?: Sx` in place of `className`, and replace
    `cn(base, className)` with `sx={[styles.base, sx]}`.
-2. Turn each `cva` into a [`recipe`](/docs/styling/recipes); `defaultVariants`
+2. Turn each `cva` into a [`recipe`](https://kirana.style/docs/styling/recipes.md); `defaultVariants`
    carry over.
-3. Replace each `group`/`peer` with a declared [relation](/docs/styling/relations);
+3. Replace each `group`/`peer` with a declared [relation](https://kirana.style/docs/styling/relations.md);
    the compiler errors on a read nobody anchors.
-4. Replace `[&_svg]:` and `*:` with [`select`](/docs/styling/contextual), and
+4. Replace `[&_svg]:` and `*:` with [`select`](https://kirana.style/docs/styling/contextual.md), and
    delete the `:not([class*='size-'])` guards: the child's own size wins anyway.
 5. Delete every `dark:` on a colour; write the colour as a `light-dark()` token.
 6. Run `kirana-style check` and resolve every diagnostic before moving on.

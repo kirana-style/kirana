@@ -1,8 +1,6 @@
 # Vue
 Source: https://kirana.style/docs/frameworks/vue
 
-# Vue
-
 Declare styles in `<script setup>` and apply them with `:sx`. Kirana compiles the
 component as it is read, before Vue does. Tested by `examples/vite-vue`.
 
@@ -113,17 +111,17 @@ merged into the compiled one with Vue's `mergeProps`.
 A relation's anchor written in the template, `:sx="[toggle.anchor, root]"`,
 counts as applied, as one in the script does, so the relation's reads are not
 reported unanchored: by the build, `kirana-style check`, the editor and the
-[lint rules](/docs/tooling/lint).
+[lint rules](https://kirana.style/docs/tooling/lint.md).
 
 A component imported from a workspace package, outside the app's root, compiles
 and hot-reloads like one inside it.
 
 ## Nuxt
 
-On Nuxt, follow the [Nuxt guide](/docs/frameworks/nuxt): the plugin goes in
+On Nuxt, follow the [Nuxt guide](https://kirana.style/docs/frameworks/nuxt.md): the plugin goes in
 `nuxt.config.ts` instead.
 
 ## Next
 
-- [Your first component](/docs/start/first-component): a button with a hover state
+- [Your first component](https://kirana.style/docs/start/first-component.md): a button with a hover state
   and a variant, and the CSS it compiles to.

@@ -21,13 +21,13 @@
         "@fontsource-variable/oxanium": "^5.3.1",
         "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
         "@hugeicons/core-free-icons": "catalog:",
+        "@kirana-docs/core": "catalog:",
         "@kirana-style/core": "workspace:*",
         "@tanstack/charts": "catalog:",
         "@tanstack/highlight": "^1.2.12",
         "@tanstack/markdown": "^1.2.4",
         "@tanstack/react-router": "catalog:",
         "@tanstack/react-start": "catalog:",
-        "@workspace/docs-core": "workspace:*",
         "@workspace/docs-ui": "workspace:*",
         "@workspace/ui": "workspace:*",
         "d3-scale": "4.0.3",
@@ -48,32 +48,18 @@
         "vite-plus": "catalog:",
       },
     },
-    "packages/docs-core": {
-      "name": "@workspace/docs-core",
-      "version": "0.0.0",
-      "dependencies": {
-        "@tanstack/highlight": "^1.2.12",
-        "@tanstack/markdown": "^1.2.4",
-      },
-      "devDependencies": {
-        "@types/node": "catalog:",
-        "@vitest/coverage-v8": "catalog:",
-        "vite-plus": "catalog:",
-        "vitest": "catalog:",
-      },
-    },
     "packages/docs-ui": {
       "name": "@workspace/docs-ui",
       "version": "0.0.0",
       "dependencies": {
         "@hugeicons/core-free-icons": "catalog:",
         "@hugeicons/react": "^1.1.11",
+        "@kirana-docs/core": "catalog:",
         "@kirana-style/core": "workspace:*",
         "@tanstack/charts": "catalog:",
         "@tanstack/markdown": "^1.2.4",
         "@tanstack/react-router": "catalog:",
         "@tanstack/react-start": "catalog:",
-        "@workspace/docs-core": "workspace:*",
         "@workspace/ui": "workspace:*",
         "motion": "catalog:",
         "react": "catalog:",
@@ -544,6 +530,7 @@
     "@emnapi/core": "2.0.0-rc.1",
     "@emnapi/runtime": "2.0.0-rc.1",
     "@hugeicons/core-free-icons": "^4.5.1",
+    "@kirana-docs/core": "^0.1.0",
     "@napi-rs/cli": "^3.13.0",
     "@napi-rs/wasm-runtime": "1.3.1",
     "@parcel/plugin": "^2.16.4",
@@ -1132,6 +1119,8 @@
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
     "@keyv/serialize": ["@keyv/serialize@1.1.1", "", {}, "sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA=="],
+
+    "@kirana-docs/core": ["@kirana-docs/core@0.1.0", "", { "dependencies": { "@standard-schema/spec": "^1.1.0", "@tanstack/highlight": "^1.2.12", "@tanstack/markdown": "^1.2.4", "yaml": "^2.9.1" } }, "sha512-ygmL5VdNDIhQfa3RSP7w2ZqW93KWb+JikRP+yY3MaUFZCQYRgigXdtBn5mkWxEyi13l2QNqtNWaFobk4B57JpQ=="],
 
     "@kirana-style/adonis": ["@kirana-style/adonis@workspace:packages/kirana/npm/adonis"],
 
@@ -2452,8 +2441,6 @@
     "@webassemblyjs/wast-printer": ["@webassemblyjs/wast-printer@1.14.1", "", { "dependencies": { "@webassemblyjs/ast": "1.14.1", "@xtuc/long": "4.2.2" } }, "sha512-kPSSXE6De1XOR820C90RIo2ogvZG+c3KiHzqUoO/F34Y2shGzesfqv7o57xrxovZJH/MetF5UjroJ/R/3isoiw=="],
 
     "@webref/css": ["@webref/css@8.8.4", "", { "peerDependencies": { "css-tree": "^3.2.1" } }, "sha512-LPQjIPnD+ThecXKrFfebxj3nwRyCGo1u/ktvqrXu3UzBnyrYG8+dhdvp2cx43XE/K+n5rkC7zHbpWDm49GQZjw=="],
-
-    "@workspace/docs-core": ["@workspace/docs-core@workspace:packages/docs-core"],
 
     "@workspace/docs-ui": ["@workspace/docs-ui@workspace:packages/docs-ui"],
 

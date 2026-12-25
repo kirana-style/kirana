@@ -1,9 +1,9 @@
 /**
  * Regenerates the docs content: `bun run generate:content`, or `--check` in CI.
- * The engine is `@workspace/docs-core`; this file only says where Kirana's
+ * The engine is `@kirana-docs/core`; this file only says where Kirana's
  * content lives and how its `llms.txt` introduces the project.
  */
-import { generate } from "@workspace/docs-core/generate.ts"
+import { generate } from "@kirana-docs/core/generate"
 
 import { FACTS, VERSION } from "../src/data/facts.ts"
 import { PLAYGROUND, SITE_URL, UI_PAGES, UI_SITE } from "../src/data/links.ts"
@@ -28,6 +28,27 @@ await generate({
   generatedBy: "scripts/generate-content.ts",
   regenerateCommand: "bun run generate:content",
   check: process.argv.includes("--check"),
+  // Inline code that names one of these reads as a command line.
+  highlight: {
+    commands: ["kirana-style", "kirana"],
+    flags: [
+      "dry-run",
+      "yes",
+      "install",
+      "preset",
+      "json",
+      "html",
+      "out",
+      "minify",
+      "format",
+      "stats",
+      "write",
+      "report",
+      "webpack",
+      "force",
+      "config-json",
+    ],
+  },
   facts: FACTS,
   plain: {
     frameworks: frameworksMarkdown,

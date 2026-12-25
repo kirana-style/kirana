@@ -1,8 +1,6 @@
 # Cloudflare Workers
 Source: https://kirana.style/docs/building/cloudflare-workers
 
-# Cloudflare Workers
-
 Cloudflare's Vite plugin runs an app's server half inside workerd, the runtime
 Workers use, during `vite dev` and `vite build` alike, so a Node-only API fails on
 your machine rather than after deploying. Kirana's
@@ -77,4 +75,4 @@ environment, so nothing needs configuring.
 
 A stylesheet you write goes through Vite's CSS minifier, which lowers
 `light-dark()` unless `build.cssTarget` is set to Kirana's floor:
-[the Vite guide](/docs/integrations/vite#a-stylesheet-of-your-own) has the setting.
+[the Vite guide](https://kirana.style/docs/integrations/vite.md#a-stylesheet-of-your-own) has the setting.

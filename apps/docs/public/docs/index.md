@@ -1,8 +1,6 @@
 # Introduction
 Source: https://kirana.style/docs
 
-# Introduction
-
 Kirana compiles the styles you write next to your components into a plain CSS file.
 There is no style engine in the browser, no class-name soup to decode, and no
 guessing about which rule wins: the compiler decides at build time, and tells you
@@ -13,11 +11,11 @@ when it cannot.
 The docs have five parts: learn the model, set up your framework, move an
 existing project, look something up, or see where the project stands.
 
-- **Documentation**: The model, writing styles, tokens and configuration. [Quick start](/docs/start/quick-start), [How it works](/docs/start/how-it-works), [Mental model](/docs/start/mental-model)
-- **Frameworks**: An install guide for every framework and bundler, each built on every change. [Vue](/docs/frameworks/vue), [Next.js](/docs/frameworks/nextjs), [TanStack Start](/docs/frameworks/tanstack-start)
-- **Guides**: Moving from Tailwind, StyleX, styled-components or CSS Modules, and building larger systems. [From Tailwind](/docs/migration/from-tailwind), [From StyleX](/docs/migration/from-stylex), [From styled-components](/docs/migration/from-styled-components), [From CSS Modules](/docs/migration/from-css-modules), [A design system](/docs/building/design-system)
-- **Reference**: The API, the command line, and every diagnostic with its code. [API](/docs/reference/api), [CLI](/docs/tooling/cli), [Diagnostics](/docs/tooling/diagnostics)
-- **Project**: Where Kirana stands, what comes next, and how to help. [Status](/docs/project/status), [Roadmap](/docs/project/roadmap), [Contributing](/docs/project/contributing)
+- **Documentation**: The model, writing styles, tokens and configuration. [Quick start](https://kirana.style/docs/start/quick-start.md), [How it works](https://kirana.style/docs/start/how-it-works.md), [Mental model](https://kirana.style/docs/start/mental-model.md)
+- **Frameworks**: An install guide for every framework and bundler, each built on every change. [Vue](https://kirana.style/docs/frameworks/vue.md), [Next.js](https://kirana.style/docs/frameworks/nextjs.md), [TanStack Start](https://kirana.style/docs/frameworks/tanstack-start.md)
+- **Guides**: Moving from Tailwind, StyleX, styled-components or CSS Modules, and building larger systems. [From Tailwind](https://kirana.style/docs/migration/from-tailwind.md), [From StyleX](https://kirana.style/docs/migration/from-stylex.md), [From styled-components](https://kirana.style/docs/migration/from-styled-components.md), [From CSS Modules](https://kirana.style/docs/migration/from-css-modules.md), [A design system](https://kirana.style/docs/building/design-system.md)
+- **Reference**: The API, the command line, and every diagnostic with its code. [API](https://kirana.style/docs/reference/api.md), [CLI](https://kirana.style/docs/tooling/cli.md), [Diagnostics](https://kirana.style/docs/tooling/diagnostics.md)
+- **Project**: Where Kirana stands, what comes next, and how to help. [Status](https://kirana.style/docs/project/status.md), [Roadmap](https://kirana.style/docs/project/roadmap.md), [Contributing](https://kirana.style/docs/project/contributing.md)
 
 ## A first look
 
@@ -34,14 +32,14 @@ of Kirana is left at runtime.
 React, Next.js, vinext, React Router, TanStack Start, Gatsby, Remix, Waku, Vike, Docusaurus, Preact, Solid, SolidStart, Vue, Nuxt, VitePress, Svelte, SvelteKit, Astro, Qwik, Angular, Ember and Meteor; server templates in Laravel, Symfony, Rails, Phoenix and AdonisJS; desktop and
 mobile apps on Electron, Tauri, Electrobun and Capacitor; or no framework at all, on Vite, Rolldown, webpack, Rspack, Rsbuild, Parcel, Bun and esbuild, or Angular's CLI. Each has a complete
 install guide, and each is built and checked in a browser on every change:
-**[pick yours](/docs/frameworks/overview)**.
+**[pick yours](https://kirana.style/docs/frameworks/overview.md)**.
 
 ## What it gives you
 
 - **Typed styles.** Ordinary objects with camelCase CSS property names and real
   values, not a string vocabulary you have to learn. TypeScript checks the names;
   the compiler checks the values ([what it catches, and what it does
-  not](/docs/styling/styles#what-the-compiler-checks)).
+  not](https://kirana.style/docs/styling/styles.md#what-the-compiler-checks)).
 - **Conditions inside values.** `{ base: x, ":hover": y }` reads in the order it
   applies, instead of scattering `hover:` prefixes across a class list.
 - **Predictable precedence.** A stated ladder decides which value wins, and the
@@ -50,7 +48,7 @@ install guide, and each is built and checked in a browser on every change:
   and every colour can be a `light-dark()` pair, so dark mode needs no variant.
 - **Real diagnostics.** 55 checks with codes, severities and help text, from
   unknown properties to a component that forgets to pass `sx` on.
-- **Written well by agents.** The [agent skills](/docs/project/agent-skills) teach
+- **Written well by agents.** The [agent skills](https://kirana.style/docs/project/agent-skills.md) teach
   a coding agent the rules. `kirana-style check --format json` answers it with
   codes, `kirana-style trace` says which value wins and why, and
   `kirana-style export` lists the tokens that exist.
@@ -59,10 +57,10 @@ install guide, and each is built and checked in a browser on every change:
 
 [Kirana UI](https://ui.kirana.style/docs) is shadcn/ui's design system on your framework and
 your headless library, every style compiled by Kirana and installed with
-[`kirana-style ui`](/docs/tooling/components). [Kirana Primitives](https://ui.kirana.style/docs/primitives)
+[`kirana-style ui`](https://kirana.style/docs/tooling/components.md). [Kirana Primitives](https://ui.kirana.style/docs/primitives)
 are headless parts that are the same on every framework, checked state by state:
 a library of their own, not built on Kirana, which Kirana UI uses as one of its
-bases and whose states [`@kirana-style/states`](/docs/styling/states) types.
+bases and whose states [`@kirana-style/states`](https://kirana.style/docs/styling/states.md) types.
 
 ## What it is not
 

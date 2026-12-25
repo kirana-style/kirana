@@ -1,8 +1,6 @@
 # The configuration file
 Source: https://kirana.style/docs/config/file
 
-# The configuration file
-
 Configuration is optional. Every key has a default, and a project with no
 `kirana.config.ts` compiles.
 
@@ -50,7 +48,7 @@ nearest configuration file above it, as TypeScript finds its own configuration. 
 the workspace root, they check each app with the app's own configuration. A path
 with no configuration above it reads the working directory's, and a `--config`
 option makes every path read one file. See
-[the CLI](/docs/tooling/cli#which-configuration).
+[the CLI](https://kirana.style/docs/tooling/cli.md#which-configuration).
 
 ## What overrides what
 
@@ -107,4 +105,4 @@ export default defineConfig({ ...uiConfig, layers: { before: ["reset"] } })
 ```
 
 That is how a component library tells every app what its attributes guarantee;
-see [`conditions.exclusive`](/docs/reference/config).
+see [`conditions.exclusive`](https://kirana.style/docs/reference/config.md).

@@ -1,8 +1,6 @@
 # Astro
 Source: https://kirana.style/docs/frameworks/astro
 
-# Astro
-
 Declare styles in the frontmatter and apply them with `sx`. Kirana compiles the
 component as it is read, before Astro does. Tested by `examples/astro`, and with
 React islands by `examples/astro-react`.
@@ -119,5 +117,5 @@ same runtime.
 
 ## Next
 
-- [Your first component](/docs/start/first-component): a button with a hover state
+- [Your first component](https://kirana.style/docs/start/first-component.md): a button with a hover state
   and a variant, and the CSS it compiles to.

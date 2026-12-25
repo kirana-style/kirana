@@ -7,7 +7,6 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "paths": {
       "@workspace/ui/*": ["../ui/src/*"],
-      "@workspace/docs-core/*": ["../docs-core/src/*"],
       "@workspace/docs-ui/*": ["./src/*"]
     },
     "moduleResolution": "bundler",

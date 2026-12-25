@@ -1,8 +1,6 @@
 # Starting with no preset, then scales
 Source: https://kirana.style/docs/tokens/preset-scales
 
-# From no preset, to scales
-
 Kirana has no opinion about what your spacing scale is. There is no default theme
 to override and nothing to reset. You start with plain CSS, and adopt a vocabulary
 when you want one.
@@ -76,7 +74,7 @@ Tailwind codemod writes `md:` as `[breakpoint.md]`, imported.
 
 The next step is naming the decisions: what `primary` is, what a card's surface
 is, what a border looks like in dark mode. That is
-[semantic tokens](/docs/tokens/semantic-tokens), and it is where a design system
+[semantic tokens](https://kirana.style/docs/tokens/semantic-tokens.md), and it is where a design system
 starts.
 
 ## Level 4: packaging a preset of your own
@@ -93,7 +91,7 @@ import { brand } from "@acme/tokens"
 ```
 
 No registration and no plugin. Inside a workspace the package is compiled with
-your own modules. Installed from npm, list it in [`libraries`](/docs/reference/config#libraries),
+your own modules. Installed from npm, list it in [`libraries`](https://kirana.style/docs/reference/config.md#libraries),
 so its `defineTokens()` calls are compiled too; a token the app reads at runtime
 would otherwise throw in the browser.
 
@@ -109,7 +107,7 @@ export default defineConfig({ presets: [scales()] })
 ```
 
 The `/preset` entry holds only data and imports no tokens, because a
-configuration file runs uncompiled. See [utility strings](/docs/styling/utilities).
+configuration file runs uncompiled. See [utility strings](https://kirana.style/docs/styling/utilities.md).
 
 The grammar composes some utilities through `compose`, a group of registered,
 non-inheriting tokens mirroring Tailwind's `--tw-*` properties, such as
@@ -193,7 +191,7 @@ on a `light-dark()` token and follows the colour scheme.
 
 | Name                                                        | Write instead                                               |
 | ----------------------------------------------------------- | ----------------------------------------------------------- |
-| `!important`                                                | Nothing: the [ladder](/docs/styling/precedence) replaces it |
-| `group-*`, `peer-*`                                         | A declared [relation](/docs/styling/relations)              |
+| `!important`                                                | Nothing: the [ladder](https://kirana.style/docs/styling/precedence.md) replaces it |
+| `group-*`, `peer-*`                                         | A declared [relation](https://kirana.style/docs/styling/relations.md)              |
 | An arbitrary property, such as `[mask-type:luminance]`      | An object entry                                             |
 | Gradients (`bg-linear-*`, `from-*`, `to-*`) and `container` | A value; they are not in the preset yet                     |

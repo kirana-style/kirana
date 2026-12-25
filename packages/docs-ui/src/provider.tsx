@@ -4,8 +4,8 @@
  * site's data. Keeps every docs-ui component free of app imports.
  */
 import { createContext, useContext } from "react"
-import type { SearchHit } from "@workspace/docs-core/search.ts"
-import type { NavGroup, PageMeta } from "@workspace/docs-core/types.ts"
+import type { SearchHit } from "@kirana-docs/core/search"
+import type { NavGroup, PageMeta } from "@kirana-docs/core/types"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
 
 import type { AccentName } from "./accent.ts"

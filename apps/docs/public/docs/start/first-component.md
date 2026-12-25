@@ -1,8 +1,6 @@
 # Your first component
 Source: https://kirana.style/docs/start/first-component
 
-# Your first component
-
 A button, with a hover state and a second variant. Everything below is one file,
 and the tabs show what the compiler made of it: the CSS and the class names on
 this page came out of the compiler, not out of prose.
@@ -31,15 +29,15 @@ and no second stylesheet. The browser picks the half that matches the page's
 merges them in order, and the merge happens **per entry**: the quiet style's base
 colour replaces the first one's base colour, and its hover colour replaces the
 hover colour. Everything it does not mention (the padding, the radius, the font)
-is still there. [Merging](/docs/styling/merging) has the rule, and how to drop an
+is still there. [Merging](https://kirana.style/docs/styling/merging.md) has the rule, and how to drop an
 entry you did not name.
 
 **One class per declaration.** Open the CSS tab: every rule is one class with a
-single declaration. [How it works](/docs/start/how-it-works#the-pipeline) explains
+single declaration. [How it works](https://kirana.style/docs/start/how-it-works.md#the-pipeline) explains
 why that keeps the stylesheet small.
 
 ## Next
 
-- [How it works](/docs/start/how-it-works): what happens between the file and
+- [How it works](https://kirana.style/docs/start/how-it-works.md): what happens between the file and
   the stylesheet.
-- [Mental model](/docs/start/mental-model): the five ideas the rest builds on.
+- [Mental model](https://kirana.style/docs/start/mental-model.md): the five ideas the rest builds on.

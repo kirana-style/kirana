@@ -1,8 +1,6 @@
 # Diagnostics reference
 Source: https://kirana.style/docs/tooling/diagnostics
 
-# Diagnostics reference
-
 Every diagnostic has a code and a kebab-case name. A name never changes meaning
 once released, so you can suppress or raise one by name and trust it to keep
 meaning the same thing; the configuration takes names, never codes. Codes can
@@ -12,8 +10,8 @@ one in its part, so a part's codes run without gaps. From 1.0 a code never moves
 A diagnostic about one property points at that property (`width: 5` in
 `css({ display: "grid", width: 5 })`), not at the whole `css()` call, even when
 the style object is declared in one place and passed to `css()` somewhere else in
-the same module. The [editor](/docs/tooling/editor) underlines exactly that
-property, and the [lint plugin](/docs/tooling/lint) reports it there.
+the same module. The [editor](https://kirana.style/docs/tooling/editor.md) underlines exactly that
+property, and the [lint plugin](https://kirana.style/docs/tooling/lint.md) reports it there.
 
 In an editor, a diagnostic's code links to its row in the table below. An entry
 that can never apply is also faded, and an obsolete property struck through,
@@ -21,7 +19,7 @@ unless what is underlined holds styles that do apply.
 
 Every other host has the same two facts. Each diagnostic the engine reports
 carries that row's address as `href`, and a `tag` where an editor would fade or
-strike through, in the [JSON report](/docs/tooling/cli) and in a bundler plugin
+strike through, in the [JSON report](https://kirana.style/docs/tooling/cli.md) and in a bundler plugin
 alike.
 
 The table below is generated from the compiler's own catalogue at build time, so
@@ -37,13 +35,13 @@ it cannot drift from what the compiler actually emits.
 - **info**: something worth knowing: a runtime bridge, a lowered target.
 
 Any non-error can be re-levelled, including to `"off"`, in
-[`diagnostics`](/docs/reference/config).
+[`diagnostics`](https://kirana.style/docs/reference/config.md).
 
 ## The ones you will actually meet
 
 **`sx-on-external-component`**: you gave `sx` to a component that does not read
 it. Spread compiled props instead:
-[styling other people's components](/docs/styling/external-components). A
+[styling other people's components](https://kirana.style/docs/styling/external-components.md). A
 library listed in `libraries` is compiled as your own, so its components are not
 reported.
 
@@ -52,7 +50,7 @@ they can style it and cannot.
 
 **`ambiguous-precedence`**: two values could both apply and the ladder cannot
 order them. Nest one condition inside the other, or declare the pair exclusive:
-[precedence](/docs/styling/precedence).
+[precedence](https://kirana.style/docs/styling/precedence.md).
 
 **`mixed-logical-physical`**: a box has both logical and physical longhands set,
 in a way whose outcome could mislead. Pick one axis family. It also covers:
@@ -87,7 +85,7 @@ names the nearest keyword, or what the property takes when none is near.
 - A property that also takes names of your own, such as `animationName`, accepts
   any word.
 - Vendor-prefixed values, a token's value when no keyword is near it, and the
-  values of [`firstThatWorks()`](/docs/styling/fallbacks) are left alone.
+  values of [`firstThatWorks()`](https://kirana.style/docs/styling/fallbacks.md) are left alone.
 - A keyword that a specification or a browser already has is known, even before
   MDN's grammar lists it, such as `appearance: "base-select"`.
 
@@ -125,10 +123,10 @@ a later style cannot remove just one of its longhands. It is reported once per
 property and value in a module, at the first declaration, with how many write it.
 
 **`dynamic-bridged`** (info): a value became a custom property because it is only
-known at runtime: [values known at runtime](/docs/styling/dynamic).
+known at runtime: [values known at runtime](https://kirana.style/docs/styling/dynamic.md).
 
 **`relation-without-anchor`**: a style reads a relation whose anchor is never
-applied, so it can never match: [relations](/docs/styling/relations). A build
+applied, so it can never match: [relations](https://kirana.style/docs/styling/relations.md). A build
 checks the relations whose module it compiled; `kirana-style check` checks them all.
 
 **`relation-read-on-anchor`**: an info. An element carries a relation's anchor
@@ -143,10 +141,10 @@ and **`invalid-counter-style`** report a value the browser would drop or misread
 
 | Diagnostic                | What it catches                                                                                                                                                                                                 |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `invalid-fallback`        | A [`firstThatWorks()`](/docs/styling/fallbacks) run whose values set different longhands, or a [`fallback()`](/docs/styling/fallbacks#a-token-else-another-fallback) chain past a token that always has a value |
-| `invalid-position-try`    | A property a [`positionTry()`](/docs/styling/anchor-positioning) block ignores                                                                                                                                  |
-| `invalid-view-transition` | A [`viewTransition()`](/docs/styling/view-transitions) part that is not one of the four                                                                                                                         |
-| `invalid-counter-style`   | A [`counterStyle()`](/docs/styling/at-rules#counter-styles) descriptor or system that draws nothing                                                                                                             |
+| `invalid-fallback`        | A [`firstThatWorks()`](https://kirana.style/docs/styling/fallbacks.md) run whose values set different longhands, or a [`fallback()`](https://kirana.style/docs/styling/fallbacks.md#a-token-else-another-fallback) chain past a token that always has a value |
+| `invalid-position-try`    | A property a [`positionTry()`](https://kirana.style/docs/styling/anchor-positioning.md) block ignores                                                                                                                                  |
+| `invalid-view-transition` | A [`viewTransition()`](https://kirana.style/docs/styling/view-transitions.md) part that is not one of the four                                                                                                                         |
+| `invalid-counter-style`   | A [`counterStyle()`](https://kirana.style/docs/styling/at-rules.md#counter-styles) descriptor or system that draws nothing                                                                                                             |
 
 **`unresolved-import`**: an import a style depends on could not be resolved, so
 its value compiles as a runtime value. Check the specifier and your tsconfig

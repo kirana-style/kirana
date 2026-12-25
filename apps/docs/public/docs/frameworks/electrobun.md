@@ -1,8 +1,6 @@
 # Electrobun
 Source: https://kirana.style/docs/frameworks/electrobun
 
-# Electrobun
-
 An Electrobun app runs its main process on Bun and shows its views in a webview.
 Its Vite templates build each view with Vite, and its config copies the output
 into the app, so Kirana's Vite plugin goes in that build. Tested by
@@ -77,12 +75,12 @@ the app.
 
 Electrobun uses the system's webview unless the app bundles Chromium (`bundleCEF`).
 With the system's, set
-[`targets.safari`](/docs/frameworks/desktop#set-targets-to-the-oldest-engine-you-support)
+[`targets.safari`](https://kirana.style/docs/frameworks/desktop.md#set-targets-to-the-oldest-engine-you-support)
 to the oldest WebKit the app supports on macOS and Linux.
 
 ## Next
 
-- [Desktop and mobile apps](/docs/frameworks/desktop), for the engines and their
+- [Desktop and mobile apps](https://kirana.style/docs/frameworks/desktop.md), for the engines and their
   targets.
-- [React](/docs/frameworks/react), for `sx` and `className` in components.
-- [The Vite plugin](/docs/integrations/vite).
+- [React](https://kirana.style/docs/frameworks/react.md), for `sx` and `className` in components.
+- [The Vite plugin](https://kirana.style/docs/integrations/vite.md).

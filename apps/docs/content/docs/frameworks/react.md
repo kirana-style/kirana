@@ -1,6 +1,6 @@
 ---
 title: React
-description: Install Kirana in a React app on Vite: the plugin, the stylesheet, sx types and a first component.
+description: "Install Kirana in a React app on Vite: the plugin, the stylesheet, sx types and a first component."
 section: frameworks
 order: 2
 keywords: [react, vite, install, setup, sx, className]

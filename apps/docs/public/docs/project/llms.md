@@ -1,8 +1,6 @@
 # For LLMs
 Source: https://kirana.style/docs/project/llms
 
-# For LLMs
-
 Every page of this site is also served as markdown, and the whole set is served
 as two plain-text files. They come from the same parse as the pages you are
 reading, in the same build, so they cannot drift.
@@ -44,14 +42,14 @@ window, or when you are building an index of your own.
 ## Giving an agent the rules
 
 The documentation explains Kirana; it does not, by itself, stop an agent
-reaching for habits from other systems. The [agent skills](/docs/project/agent-skills)
+reaching for habits from other systems. The [agent skills](https://kirana.style/docs/project/agent-skills.md)
 do that part: install them, and the agent loads the rules, the
 check-trace-report loop and the diagnostics reference by itself. The four rules worth stating outright in
 your own prompt or project instructions:
 
 - Styles are `css({ ... })` handles. There is no `cn` and no
   `class-variance-authority`, and no utility-class strings unless the project
-  turns on the [scales preset's utilities](/docs/styling/utilities).
+  turns on the [scales preset's utilities](https://kirana.style/docs/styling/utilities.md).
 - Conditions go **inside the value**: `color: { base: a, ":hover": b }`, not a
   `:hover` key at the top level.
 - Dark mode is a `light-dark()` pair on the token. There is no `dark:` variant
@@ -64,25 +62,25 @@ does not exist as diagnostics with a code. The lint plugin catches two more:
 `no-class-helpers` (in its strict config) reports `clsx` and the like joining
 class strings, and `no-dark-variant` reports dark mode written as a
 `prefers-color-scheme` query, which compiles. What the compiler checks, and what
-it leaves alone, is [on its own page](/docs/styling/styles#what-the-compiler-checks);
-the [diagnostics reference](/docs/tooling/diagnostics) lists every code, and it is
+it leaves alone, is [on its own page](https://kirana.style/docs/styling/styles.md#what-the-compiler-checks);
+the [diagnostics reference](https://kirana.style/docs/tooling/diagnostics.md) lists every code, and it is
 worth handing to an agent alongside the pages above.
 
 ## Machine-readable extras
 
 - The diagnostics are also available as data on the
-  [diagnostics page](/docs/tooling/diagnostics): code, message, and what to do
+  [diagnostics page](https://kirana.style/docs/tooling/diagnostics.md): code, message, and what to do
   about it.
-- [`kirana-style export`](/docs/tooling/cli#kirana-style-export) prints your project's own
+- [`kirana-style export`](https://kirana.style/docs/tooling/cli.md#kirana-style-export) prints your project's own
   design system (tokens, themes, recipes and relations, with where each is
   declared) as JSON, so an agent uses the names that exist.
-- The [API reference](/docs/reference/api) gives each function with its
+- The [API reference](https://kirana.style/docs/reference/api.md) gives each function with its
   signature, and every entry point of the package.
-- [`kirana-style check --format json`](/docs/tooling/cli#kirana-style-check)
+- [`kirana-style check --format json`](https://kirana.style/docs/tooling/cli.md#kirana-style-check)
   gives each diagnostic as data, and
-  [`kirana-style trace --format json`](/docs/tooling/cli#kirana-style-trace)
+  [`kirana-style trace --format json`](https://kirana.style/docs/tooling/cli.md#kirana-style-trace)
   says which entry wins for a property at a line, and why.
 - [Kirana Play](https://play.kirana.style) compiles a project in your browser with a
-  released engine, and [`/play`](/play) shows this site's curated examples with
+  released engine, and [`/play`](https://kirana.style/play) shows this site's curated examples with
   the CSS the compiler produced from them. To check an agent's change in its own
   project, run `kirana-style check` on it.

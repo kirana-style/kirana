@@ -1,11 +1,9 @@
 # VitePress
 Source: https://kirana.style/docs/frameworks/vitepress
 
-# VitePress
-
 VitePress builds with Vite, and takes Vite plugins under `vite` in
 `.vitepress/config`. Kirana compiles your theme's components and the components
-pages use, written with `:sx` as in any [Vue](/docs/frameworks/vue) component.
+pages use, written with `:sx` as in any [Vue](https://kirana.style/docs/frameworks/vue.md) component.
 One thing is particular to it: the default theme's CSS. Tested on every change
 by `examples/vitepress`, built and on its dev server, on VitePress 2.
 
@@ -54,7 +52,7 @@ Most of the default theme's CSS is unlayered, and its reset
 every style you write with `css()`, whatever its selector: an unlayered rule
 outranks all layered ones. `cssLayer` puts the theme's stylesheets in a
 `vitepress` layer as Vite loads them, and the configuration orders it before
-Kirana's ([layers](/docs/config/layers)).
+Kirana's ([layers](https://kirana.style/docs/config/layers.md)).
 
 ## 3. Order the layer
 
@@ -96,6 +94,6 @@ Register it in the theme's `enhanceApp`, and use `<Note>` in any page.
 
 ## Next
 
-- [Vue](/docs/frameworks/vue): `:sx` in single-file components.
-- [Layers](/docs/config/layers): where third-party CSS goes.
-- [The Vite plugin](/docs/integrations/vite), and `cssLayer`.
+- [Vue](https://kirana.style/docs/frameworks/vue.md): `:sx` in single-file components.
+- [Layers](https://kirana.style/docs/config/layers.md): where third-party CSS goes.
+- [The Vite plugin](https://kirana.style/docs/integrations/vite.md), and `cssLayer`.

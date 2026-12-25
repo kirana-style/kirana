@@ -1,8 +1,6 @@
 # Publishing a library
 Source: https://kirana.style/docs/building/libraries
 
-# Publishing a library
-
 A Kirana library publishes its styles **uncompiled**, and each app that uses it
 compiles them together with its own. That is what lets an app override a
 library's style property by property, keeps every declaration in the stylesheet

@@ -1,8 +1,6 @@
 # Docusaurus
 Source: https://kirana.style/docs/frameworks/docusaurus
 
-# Docusaurus
-
 Docusaurus builds with webpack, twice: the browser bundle, and the server render
 that writes each page's HTML. A plugin of a few lines adds Kirana's webpack
 plugin to both, and the two share one compiler session, so a class name is the
@@ -107,6 +105,6 @@ Style your own elements, or wrappers around Infima's, and it does not come up.
 
 ## Next
 
-- [React](/docs/frameworks/react): `sx` in React components.
-- [The webpack plugin](/docs/integrations/webpack).
-- [Layers](/docs/config/layers).
+- [React](https://kirana.style/docs/frameworks/react.md): `sx` in React components.
+- [The webpack plugin](https://kirana.style/docs/integrations/webpack.md).
+- [Layers](https://kirana.style/docs/config/layers.md).

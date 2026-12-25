@@ -1,8 +1,6 @@
 # Electron
 Source: https://kirana.style/docs/frameworks/electron
 
-# Electron
-
 An Electron app has a main process with no page and a renderer that shows one.
 electron-vite builds the renderer with Vite, so Kirana's Vite plugin goes in the
 renderer's config. Tested by `examples/electron`, whose renderer is built and
@@ -68,12 +66,12 @@ you save. `electron-vite build` writes the stylesheet into `out/renderer`, which
 the app loads from disk.
 
 Electron ships its own Chromium, far above Kirana's default floor, so there is no
-[target](/docs/frameworks/desktop#set-targets-to-the-oldest-engine-you-support) to
+[target](https://kirana.style/docs/frameworks/desktop.md#set-targets-to-the-oldest-engine-you-support) to
 set.
 
 ## Next
 
-- [Your first component](/docs/start/first-component): a button with a hover state
+- [Your first component](https://kirana.style/docs/start/first-component.md): a button with a hover state
   and a variant, and the CSS it compiles to.
-- [React](/docs/frameworks/react), for `sx` and `className` in components.
-- [The Vite plugin](/docs/integrations/vite).
+- [React](https://kirana.style/docs/frameworks/react.md), for `sx` and `className` in components.
+- [The Vite plugin](https://kirana.style/docs/integrations/vite.md).

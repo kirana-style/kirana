@@ -1,6 +1,6 @@
 ---
 title: Server templates
-description: How Kirana styles Blade, Twig, ERB, HEEx and Edge templates: styles in TypeScript modules, a class map the CLI writes, and a small helper per template language.
+description: "How Kirana styles Blade, Twig, ERB, HEEx and Edge templates: styles in TypeScript modules, a class map the CLI writes, and a small helper per template language."
 section: server
 order: 1
 keywords:

@@ -7,7 +7,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs",
     "page": "Introduction",
     "section": "start",
-    "text": "Kirana is a compile-time styling system: write typed styles next to your components, and ship small, predictable CSS. "
+    "text": "Kirana is a compile-time styling system: write typed styles next to your components, and ship small, predictable CSS. what is kirana overview compile-time css styling compiler "
   },
   {
     "id": "/docs#introduction",
@@ -31,7 +31,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Introduction",
     "section": "start",
     "heading": "A first look",
-    "text": "A card, as you would write it, and what the compiler in this repository made of it when this site was built. Nothing under CSS or Classes is written by hand: Each declaration became one class, and the prop became . Nothing of Kirana is left at runtime."
+    "text": "A card, as you would write it, and what the compiler in this repository made of it when this site was built. Nothing under CSS or Classes is written by hand: Each declaration became one class, and the sx prop became className. Nothing of Kirana is left at runtime."
   },
   {
     "id": "/docs#works-with-your-framework",
@@ -39,7 +39,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Introduction",
     "section": "start",
     "heading": "Works with your framework",
-    "text": "React, Next.js, vinext, React Router, TanStack Start, Gatsby, Remix, Waku, Vike, Docusaurus, Preact, Solid, SolidStart, Vue, Nuxt, VitePress, Svelte, SvelteKit, Astro, Qwik, Angular, Ember and Meteor; server templates in Laravel, Symfony, Rails, Phoenix and AdonisJS; desktop and mobile apps on Electron, Tauri, Electrobun and Capacitor; or no framework at all, on Vite, Rolldown, webpack, Rspack, Rsbuild, Parcel, Bun and esbuild, or Angular's CLI. Each has a complete install guide, and each is built and checked in a browser on every change: pick yours ."
+    "text": "React, Next.js, vinext, React Router, TanStack Start, Gatsby, Remix, Waku, Vike, Docusaurus, Preact, Solid, SolidStart, Vue, Nuxt, VitePress, Svelte, SvelteKit, Astro, Qwik, Angular, Ember and Meteor; server templates in Laravel, Symfony, Rails, Phoenix and AdonisJS; desktop and mobile apps on Electron, Tauri, Electrobun and Capacitor; or no framework at all, on Vite, Rolldown, webpack, Rspack, Rsbuild, Parcel, Bun and esbuild, or Angular's CLI. Each has a complete install guide, and each is built and checked in a browser on every change: pick yours."
   },
   {
     "id": "/docs#what-it-gives-you",
@@ -47,7 +47,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Introduction",
     "section": "start",
     "heading": "What it gives you",
-    "text": "Typed styles. Ordinary objects with camelCase CSS property names and real values, not a string vocabulary you have to learn. TypeScript checks the names; the compiler checks the values ( what it catches, and what it does not ). Conditions inside values. reads in the order it applies, instead of scattering prefixes across a class list. Predictable precedence. A stated ladder decides which value wins, and the diagnostic tells you when two values could both apply. Tokens and themes. Design tokens compile to constants or custom properties, and every colour can be a pair, so dark mode needs no variant. Real diagnostics. 55 checks with codes, severities and help text, from unknown properties to a component that forgets to pass on. Written well by agents. The agent skills teach a coding agent the rules. answers it with codes, says which value wins and why, and lists the tokens that exist."
+    "text": "Typed styles. Ordinary objects with camelCase CSS property names and real values, not a string vocabulary you have to learn. TypeScript checks the names; the compiler checks the values (what it catches, and what it does not). Conditions inside values. { base: x, \":hover\": y } reads in the order it applies, instead of scattering hover: prefixes across a class list. Predictable precedence. A stated ladder decides which value wins, and the ambiguous-precedence diagnostic tells you when two values could both apply. Tokens and themes. Design tokens compile to constants or custom properties, and every colour can be a light-dark() pair, so dark mode needs no variant. Real diagnostics. 55 checks with codes, severities and help text, from unknown properties to a component that forgets to pass sx on. Written well by agents. The agent skills teach a coding agent the rules. kirana-style check --format json answers it with codes, kirana-style trace says which value wins and why, and kirana-style export lists the tokens that exist."
   },
   {
     "id": "/docs#the-family",
@@ -55,7 +55,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Introduction",
     "section": "start",
     "heading": "The family",
-    "text": "Kirana UI is shadcn/ui's design system on your framework and your headless library, every style compiled by Kirana and installed with . Kirana Primitives are headless parts that are the same on every framework, checked state by state: a library of their own, not built on Kirana, which Kirana UI uses as one of its bases and whose states types."
+    "text": "Kirana UI is shadcn/ui's design system on your framework and your headless library, every style compiled by Kirana and installed with kirana-style ui. Kirana Primitives are headless parts that are the same on every framework, checked state by state: a library of their own, not built on Kirana, which Kirana UI uses as one of its bases and whose states @kirana-style/states types."
   },
   {
     "id": "/docs#what-it-is-not",
@@ -70,7 +70,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/start/why-kirana",
     "page": "Why Kirana",
     "section": "start",
-    "text": "Why CSS-in-JS got a bad name, what a compiler changes, and what Kirana answers that StyleX left open. "
+    "text": "Why CSS-in-JS got a bad name, what a compiler changes, and what Kirana answers that StyleX left open. why css-in-js runtime styled-components emotion stylex tailwind tailwind-merge cn comparison verbosity editor readability "
   },
   {
     "id": "/docs/start/why-kirana#why-kirana",
@@ -86,7 +86,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Why Kirana",
     "section": "start",
     "heading": "The CSS-in-JS people left",
-    "text": "The first generation (styled-components, Emotion and their relatives) kept styles in JavaScript and turned them into CSS in the browser, while rendering . Every component that rendered serialised its styles, hashed them and inserted a rule. That had costs that no amount of tuning removed: Work on every render. Styles were computed at runtime, so pages started slower and got slower as the number of components grew. A library in every bundle. The runtime that did that work shipped to every user. Server rendering got harder. Styles had to be collected during the render and serialised into the HTML. The browser recalculated styles more often. React's own documentation lists two problems with runtime injection: it \"forces the browser to recalculate the styles a lot more often\", and it \"can be very slow if it happens at the wrong time in the React lifecycle\". It recommends static extraction to CSS files, plus inline styles for dynamic values , and says the first of those two problems \"is not solvable\" for runtime injection. GitHub's Primer is the public example. Starting with Primer React v37 it moved its components from styled-components to CSS Modules, finished that by December 2024, a"
+    "text": "The first generation (styled-components, Emotion and their relatives) kept styles in JavaScript and turned them into CSS in the browser, while rendering. Every component that rendered serialised its styles, hashed them and inserted a <style> rule. That had costs that no amount of tuning removed: Work on every render. Styles were computed at runtime, so pages started slower and got slower as the number of components grew. A library in every bundle. The runtime that did that work shipped to every user. Server rendering got harder. Styles had to be collected during the render and serialised into the HTML. The browser recalculated styles more often. React's own documentation lists two problems with runtime <style> injection: it \"forces the browser to recalculate the styles a lot more often\", and it \"can be very slow if it happens at the wrong time in the React lifecycle\". It recommends static extraction to CSS files, plus inline styles for dynamic values, and says the first of those two problems \"is not solvable\" for runtime injection. GitHub's Primer is the public example. Starting with Primer React v37 it moved its components from styled-components to CSS Modules, finished that by De"
   },
   {
     "id": "/docs/start/why-kirana#what-a-compiler-changes",
@@ -94,7 +94,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Why Kirana",
     "section": "start",
     "heading": "What a compiler changes",
-    "text": "A compiled system reads the same style objects at build time and writes a plain stylesheet. Nothing about styling happens in the browser except applying class names. Kirana is this kind, and it is exactly what the React team recommends: static CSS files for static styles, and a custom property in for a value only known at runtime. What you keep from CSS-in-JS is the part people liked: styles are values, next to the component, typed, passed as props, and deleted with the component."
+    "text": "A compiled system reads the same style objects at build time and writes a plain stylesheet. Nothing about styling happens in the browser except applying class names. Kirana is this kind, and it is exactly what the React team recommends: static CSS files for static styles, and a custom property in style for a value only known at runtime. What you keep from CSS-in-JS is the part people liked: styles are values, next to the component, typed, passed as props, and deleted with the component."
   },
   {
     "id": "/docs/start/why-kirana#you-can-see-the-css-again",
@@ -102,7 +102,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Why Kirana",
     "section": "start",
     "heading": "You can see the CSS again",
-    "text": "Runtime cost was one reason teams left CSS-in-JS. The other was reading. A Tailwind class list is the CSS, written on the element: tells you what the gets without leaving the line. A style object moves that into a constant somewhere else, and reading a component turns into jumping to and back. Kirana's language server gives the class list back, without putting it in your markup: At the end of every element's line , what it ends up with, in a class list's words and coloured by kind: . Values under a guard lead with it ( ). On hover , a card: the box model drawn as DevTools draws it, every declaration with in pixels and the token it reads, and the compiled rule. On one property, every entry in precedence order and the step that decided. In VS Code , a Style Inspector that follows the cursor and turns or on to show what applies then, and Style Fold, which reads a long object as its summary until you edit it, like Tailwind Fold, for objects. It works in , , and files and Angular templates, in VS Code and the editors built on it, Zed, Neovim, Helix and any other editor that speaks LSP. It answers from the compiler session the build uses, so the editor and the stylesheet never disagree. "
+    "text": "Runtime cost was one reason teams left CSS-in-JS. The other was reading. A Tailwind class list is the CSS, written on the element: grid gap-4 p-4 md:p-6 tells you what the <article> gets without leaving the line. A style object moves that into a constant somewhere else, and reading a component turns into jumping to styles.card and back. Kirana's language server gives the class list back, without putting it in your markup: At the end of every element's line, what it ends up with, in a class list's words and coloured by kind: ▦ grid · gap 1rem · p 1rem · md: p 1.5rem. Values under a guard lead with it (featured: shadow lg). On hover, a card: the box model drawn as DevTools draws it, every declaration with rem in pixels and the token it reads, and the compiled rule. On one property, every entry in precedence order and the step that decided. In VS Code, a Style Inspector that follows the cursor and turns :hover or md on to show what applies then, and Style Fold, which reads a long object as its summary until you edit it, like Tailwind Fold, for objects. It works in .tsx, .vue, .svelte and .astro files and Angular templates, in VS Code and the editors built on it, Zed, Neovim, Helix and"
   },
   {
     "id": "/docs/start/why-kirana#what-stylex-got-right-and-what-kirana-adds",
@@ -110,15 +110,15 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Why Kirana",
     "section": "start",
     "heading": "What StyleX got right, and what Kirana adds",
-    "text": "StyleX, which Meta open-sourced at the end of 2023, showed that compiled, atomic CSS-in-JS works at scale. Kirana keeps its premise: atomic output, constants that cost nothing until used, styles as values passed through one prop, and colours. The same shadcn/ui app, ported from Tailwind to StyleX (0.19) for comparison, shows these problems, each measured and written down with evidence. Kirana answers them: Framework reach is the other half: works in React, Preact, Solid, Qwik, Vue, Svelte, Astro, Angular and Ember (Angular templates take it as a directive, Ember's as a helper), and Kirana has adapters for Vite, Rolldown, webpack, Rspack, Rsbuild, Parcel, Bun and esbuild, with Next.js on Turbopack or webpack. See frameworks . StyleX has things Kirana does not: it is used in production at Meta and elsewhere, and has a community. Migrating from StyleX is honest about that."
+    "text": "StyleX, which Meta open-sourced at the end of 2023, showed that compiled, atomic CSS-in-JS works at scale. Kirana keeps its premise: atomic output, constants that cost nothing until used, styles as values passed through one prop, and light-dark() colours. The same shadcn/ui app, ported from Tailwind to StyleX (0.19) for comparison, shows these problems, each measured and written down with evidence. Kirana answers them: Framework reach is the other half: sx works in React, Preact, Solid, Qwik, Vue, Svelte, Astro, Angular and Ember (Angular templates take it as a directive, Ember's as a helper), and Kirana has adapters for Vite, Rolldown, webpack, Rspack, Rsbuild, Parcel, Bun and esbuild, with Next.js on Turbopack or webpack. See frameworks. StyleX has things Kirana does not: it is used in production at Meta and elsewhere, and has a community. Migrating from StyleX is honest about that."
   },
   {
     "id": "/docs/start/why-kirana#why-not-tailwind-and-cn",
     "href": "/docs/start/why-kirana#why-not-tailwind-and-cn",
     "page": "Why Kirana",
     "section": "start",
-    "heading": "Why not Tailwind and  cn() ?",
-    "text": "Tailwind is excellent, and Kirana borrows its vocabulary on purpose. What Kirana replaces is the merging. A component library built on Tailwind lets callers override styles by appending classes, and resolves conflicts at runtime with tailwind-merge ( ), which parses class strings in the browser and keeps the last class of each conflict group. Measured with tailwind-merge 3.6.0: None of these is a bug in tailwind-merge; it works from class names, because class names are all it has. Kirana merges declarations , at build time, per longhand: and are separate entries, a custom token is a typed value, and there is nothing to configure or parse at runtime. And a misspelt utility ( ) is a compile error ( ), not a class that silently does nothing."
+    "heading": "Why not Tailwind and cn()?",
+    "text": "Tailwind is excellent, and Kirana borrows its vocabulary on purpose. What Kirana replaces is the merging. A component library built on Tailwind lets callers override styles by appending classes, and resolves conflicts at runtime with tailwind-merge (cn()), which parses class strings in the browser and keeps the last class of each conflict group. Measured with tailwind-merge 3.6.0: None of these is a bug in tailwind-merge; it works from class names, because class names are all it has. Kirana merges declarations, at build time, per longhand: fontSize and lineHeight are separate entries, a custom token is a typed value, and there is nothing to configure or parse at runtime. And a misspelt utility (text-smm) is a compile error (unknown-utility), not a class that silently does nothing."
   },
   {
     "id": "/docs/start/why-kirana#it-doubles-the-code",
@@ -126,7 +126,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Why Kirana",
     "section": "start",
     "heading": "\"It doubles the code\"",
-    "text": "It is the most common first reaction, and it is true in one sense: a style object takes more lines than a class string. It does not contain more meaning . Tailwind is horizontal ; Kirana is vertical . The vertical form earns its lines: Diffs and reviews show one change per line. Changing the padding changes one line, not a 120-character string where the reviewer hunts for . Conditions group by property. Everything that can happen to the background colour is in one place; in a class string, its utilities and their , and forms can sit anywhere in the line. Nothing is implicit. sets two properties; the object says so. The single most common drift in our port was a font size without its line height. Every key and value is typed. Autocompletion, go-to-definition on tokens, rename, and errors before the build. Styles have names. says what it is for; the markup stays readable because the styling is not inline in it. Comments fit. A line can say why a value is what it is. And you do not have to choose one form for a whole project. With the scales preset, is valid Kirana and compiles to the same atoms as the object. Use strings where a short line reads best and objects where a component has"
+    "text": "It is the most common first reaction, and it is true in one sense: a style object takes more lines than a class string. It does not contain more meaning. Tailwind is horizontal; Kirana is vertical. The vertical form earns its lines: Diffs and reviews show one change per line. Changing the padding changes one line, not a 120-character string where the reviewer hunts for px-4. Conditions group by property. Everything that can happen to the background colour is in one place; in a class string, its bg- utilities and their hover:, dark: and data-[state=open]: forms can sit anywhere in the line. Nothing is implicit. text-sm sets two properties; the object says so. The single most common drift in our port was a font size without its line height. Every key and value is typed. Autocompletion, go-to-definition on tokens, rename, and errors before the build. Styles have names. styles.header says what it is for; the markup stays readable because the styling is not inline in it. Comments fit. A line can say why a value is what it is. And you do not have to choose one form for a whole project. With the scales preset, sx=\"px-4 py-2 text-sm\" is valid Kirana and compiles to the same atoms as the ob"
   },
   {
     "id": "/docs/start/why-kirana#where-kirana-costs-you-something",
@@ -134,14 +134,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Why Kirana",
     "section": "start",
     "heading": "Where Kirana costs you something",
-    "text": "It is before 1.0. A minor version may still change the API, and its release notes say how to move; see what works today . It is a compiler. Styles must be statically known in shape: a computed key or a spread object the compiler cannot evaluate is an error, and a value the compiler cannot enumerate goes through a custom property. It is stricter than CSS. Contextual rules rank below the target's own styles, and two conditions that tie are reported instead of left to source order. That is what makes the result predictable, and it is why a migration from Tailwind needs a few hand fixes (the migration guide lists every one we met). The richest editor is VS Code. Every LSP editor gets the card, the hints and the fixes; the Style Inspector, Style Fold and coloured hints are VS Code's. The VS Code extension is on the Marketplace and Open VSX; Zed's installs as a dev extension until it is in Zed's registry."
+    "text": "It is before 1.0. A minor version may still change the API, and its release notes say how to move; see what works today. It is a compiler. Styles must be statically known in shape: a computed key or a spread object the compiler cannot evaluate is an error, and a value the compiler cannot enumerate goes through a custom property. It is stricter than CSS. Contextual rules rank below the target's own styles, and two conditions that tie are reported instead of left to source order. That is what makes the result predictable, and it is why a migration from Tailwind needs a few hand fixes (the migration guide lists every one we met). The richest editor is VS Code. Every LSP editor gets the card, the hints and the fixes; the Style Inspector, Style Fold and coloured hints are VS Code's. The VS Code extension is on the Marketplace and Open VSX; Zed's installs as a dev extension until it is in Zed's registry."
   },
   {
     "id": "/docs/start/quick-start",
     "href": "/docs/start/quick-start",
     "page": "Quick start",
     "section": "start",
-    "text": "Add Kirana to your project in three steps (install it, add the plugin, import the stylesheet), read from your framework's own guide. "
+    "text": "Add Kirana to your project in three steps (install it, add the plugin, import the stylesheet), read from your framework's own guide. quick start getting started setup install kirana-style init "
   },
   {
     "id": "/docs/start/quick-start#quick-start",
@@ -149,7 +149,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Quick start",
     "section": "start",
     "heading": "Quick start",
-    "text": "Pick your framework. The steps below are read from its guide, so they always match it. Or let the command line set it up. In your project's root: recognises the framework, the bundler and the package manager, and shows every change it would make as a diff; nothing is written until you say yes. then checks the engine, the installed versions and the wiring. Installation has the same first run for pnpm, Yarn and Bun."
+    "text": "Pick your framework. The steps below are read from its guide, so they always match it. Or let the command line set it up. In your project's root: kirana-style init recognises the framework, the bundler and the package manager, and shows every change it would make as a diff; nothing is written until you say yes. kirana-style doctor then checks the engine, the installed versions and the wiring. Installation has the same first run for pnpm, Yarn and Bun."
   },
   {
     "id": "/docs/start/quick-start#where-to-go-next",
@@ -157,14 +157,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Quick start",
     "section": "start",
     "heading": "Where to go next",
-    "text": "Your first component : a button, and the CSS it compiles to. Mental model : the five ideas that make the rest predictable. Every framework guide , with what compiles to in each."
+    "text": "Your first component: a button, and the CSS it compiles to. Mental model: the five ideas that make the rest predictable. Every framework guide, with what sx compiles to in each."
   },
   {
     "id": "/docs/start/installation",
     "href": "/docs/start/installation",
     "page": "Installation",
     "section": "start",
-    "text": "Set a project up with kirana-style init or your framework's guide, see what every setup has, and try unreleased changes from a checkout. "
+    "text": "Set a project up with kirana-style init or your framework's guide, see what every setup has, and try unreleased changes from a checkout. install setup frameworks react next.js vue svelte astro qwik angular preact solid tarballs yarn pnp kirana-style init kirana-style doctor "
   },
   {
     "id": "/docs/start/installation#installation",
@@ -179,8 +179,8 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/start/installation#let-kirana-style-init-do-it",
     "page": "Installation",
     "section": "start",
-    "heading": "Let  kirana-style init  do it",
-    "text": "In your project's root, through your package manager's runner. It fetches the command for this one run, the way does, and writes nothing until you say yes: It reads and your lockfile, recognises the framework, bundler and package manager, and shows every change it would make as a diff: the configuration file, the adapter in your bundler's configuration, the stylesheet and the types. Nothing is written until you say yes, and the install command is printed for you to run (or pass ). Then: checks the engine, the installed versions, the configuration and the wiring, and says what is missing. Both are described in the CLI . adds to your dev dependencies, so every later command runs the version your project pins: , and the rest. A shorter name is one script away."
+    "heading": "Let kirana-style init do it",
+    "text": "In your project's root, through your package manager's runner. It fetches the command for this one run, the way npx shadcn@latest does, and writes nothing until you say yes: It reads package.json and your lockfile, recognises the framework, bundler and package manager, and shows every change it would make as a diff: the configuration file, the adapter in your bundler's configuration, the stylesheet and the sx types. Nothing is written until you say yes, and the install command is printed for you to run (or pass --install). Then: checks the engine, the installed versions, the configuration and the wiring, and says what is missing. Both are described in the CLI. init adds kirana-style to your dev dependencies, so every later command runs the version your project pins: npx kirana-style check, npx kirana-style build and the rest. A shorter name is one script away."
   },
   {
     "id": "/docs/start/installation#pick-your-framework",
@@ -188,7 +188,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installation",
     "section": "start",
     "heading": "Pick your framework",
-    "text": "Each guide takes you from an empty project to a styled component, and names the example that CI builds and checks in a browser on every change. The overview of all of them, with what compiles to in each, is supported frameworks ."
+    "text": "Each guide takes you from an empty project to a styled component, and names the example that CI builds and checks in a browser on every change. The overview of all of them, with what sx compiles to in each, is supported frameworks."
   },
   {
     "id": "/docs/start/installation#install-by-hand",
@@ -204,7 +204,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installation",
     "section": "start",
     "heading": "Machines without a native build",
-    "text": "The engine is native code for eight platforms. Anywhere else (a WebContainer, an unusual CPU), install its WebAssembly build as well; Kirana uses it when no native engine loads, and it writes exactly the same CSS, about twice as slowly: the shadcn/ui port's 106 files compile in 63 ms native and 136 ms in WebAssembly, on one machine ( the measurement ): uses it even where the native engine works."
+    "text": "The engine is native code for eight platforms. Anywhere else (a WebContainer, an unusual CPU), install its WebAssembly build as well; Kirana uses it when no native engine loads, and it writes exactly the same CSS, about twice as slowly: the shadcn/ui port's 106 files compile in 63 ms native and 136 ms in WebAssembly, on one machine (the measurement): KIRANA_FORCE_WASI=1 uses it even where the native engine works."
   },
   {
     "id": "/docs/start/installation#two-versions-in-one-process",
@@ -212,7 +212,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installation",
     "section": "start",
     "heading": "Two versions in one process",
-    "text": "On Linux with glibc, the engines of 0.4.0 and 0.4.1 cannot load beside another Kirana engine in the same process: a monorepo whose packages resolve two versions into one Vite, Vitest or editor process, say. Whichever loads second fails with . Engines released after 0.4.1 load side by side. Until every package is on one of them, give the workspace one version, or raise glibc's reserve for the run:"
+    "text": "On Linux with glibc, the engines of 0.4.0 and 0.4.1 cannot load beside another Kirana engine in the same process: a monorepo whose packages resolve two versions into one Vite, Vitest or editor process, say. Whichever loads second fails with cannot allocate memory in static TLS block. Engines released after 0.4.1 load side by side. Until every package is on one of them, give the workspace one version, or raise glibc's reserve for the run:"
   },
   {
     "id": "/docs/start/installation#yarn-plug-n-play",
@@ -220,7 +220,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installation",
     "section": "start",
     "heading": "Yarn Plug'n'Play",
-    "text": "Yarn's default linker writes no . A beside maps every import to the zip archive Yarn keeps the package in, and the compiler reads that map and those archives itself: the tokens and conditions a package such as exports fold as they do from npm's layout. Run Kirana's commands and your bundler through Yarn, which loads its runtime into Node.js: that is how the configuration file and the bundler's adapter find their packages. Kirana 0.4.3 and earlier resolve no package under Plug'n'Play: a token imported from one is reported as , and a condition from one as . With those versions, set in and install again."
+    "text": "Yarn's default linker writes no node_modules. A .pnp.cjs beside package.json maps every import to the zip archive Yarn keeps the package in, and the compiler reads that map and those archives itself: the tokens and conditions a package such as @kirana-style/preset-scales exports fold as they do from npm's layout. Run Kirana's commands and your bundler through Yarn, which loads its runtime into Node.js: that is how the configuration file and the bundler's adapter find their packages. Kirana 0.4.3 and earlier resolve no package under Plug'n'Play: a token imported from one is reported as unresolved-import, and a condition from one as dynamic-key. With those versions, set nodeLinker: node-modules in .yarnrc.yml and install again."
   },
   {
     "id": "/docs/start/installation#what-every-setup-has",
@@ -244,7 +244,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installation",
     "section": "start",
     "heading": "2. The configuration file",
-    "text": "sits in the project root. It is optional, since every key has a default, but this is where layers, targets and diagnostic levels live. Every key is listed in the configuration reference ."
+    "text": "kirana.config.ts sits in the project root. It is optional, since every key has a default, but this is where layers, targets and diagnostic levels live. Every key is listed in the configuration reference."
   },
   {
     "id": "/docs/start/installation#3-the-stylesheet-entry",
@@ -252,15 +252,15 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installation",
     "section": "start",
     "heading": "3. The stylesheet entry",
-    "text": "Kirana writes one stylesheet. Import it once, in your entry, before your own global CSS, and the adapter fills it in: A framework that renders the whole document as a component, such as TanStack Start , links it from that component instead: Your framework's guide shows which of the two it uses. In development the adapter serves the live stylesheet and updates it over HMR. In a production build it replaces the placeholder rule and renames the file to a content hash."
+    "text": "Kirana writes one stylesheet. Import it once, in your entry, before your own global CSS, and the adapter fills it in: A framework that renders the whole document as a component, such as TanStack Start, links it from that component instead: Your framework's guide shows which of the two it uses. In development the adapter serves the live stylesheet and updates it over HMR. In a production build it replaces the placeholder rule and renames the file to a content hash."
   },
   {
     "id": "/docs/start/installation#4-the-sx-prop-s-types",
     "href": "/docs/start/installation#4-the-sx-prop-s-types",
     "page": "Installation",
     "section": "start",
-    "heading": "4. The  sx  prop's types",
-    "text": "is not an import: the compiler recognises it on any element in a module it compiles. TypeScript needs one reference to know about it: Put it in a file that your includes, and every host element accepts . The other frameworks have their own entry, such as , and each guide names the one to use. Angular needs none: the directive carries its type."
+    "heading": "4. The sx prop's types",
+    "text": "sx is not an import: the compiler recognises it on any element in a module it compiles. TypeScript needs one reference to know about it: Put it in a .d.ts file that your tsconfig.json includes, and every host element accepts sx. The other frameworks have their own entry, such as @kirana-style/core/vue, and each guide names the one to use. Angular needs none: the [sx] directive carries its type."
   },
   {
     "id": "/docs/start/installation#browsers",
@@ -268,7 +268,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installation",
     "section": "start",
     "heading": "Browsers",
-    "text": "The CSS Kirana writes runs in Chrome 123, Safari 17.5, Firefox 120 and later, the first versions with : every colour token is one value, so light and dark mode need no second stylesheet and no class to toggle. Every current browser qualifies. To reach older ones, set below that floor and the compiler lowers what it can."
+    "text": "The CSS Kirana writes runs in Chrome 123, Safari 17.5, Firefox 120 and later, the first versions with light-dark(): every colour token is one light-dark() value, so light and dark mode need no second stylesheet and no class to toggle. Every current browser qualifies. To reach older ones, set targets below that floor and the compiler lowers what it can."
   },
   {
     "id": "/docs/start/installation#check-it-worked",
@@ -276,7 +276,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installation",
     "section": "start",
     "heading": "Check it worked",
-    "text": "If a module that uses was never compiled, calling it throws at runtime with a message that says exactly that: the failure is loud, never a silently unstyled page."
+    "text": "If a module that uses css() was never compiled, calling it throws at runtime with a message that says exactly that: the failure is loud, never a silently unstyled page."
   },
   {
     "id": "/docs/start/installation#unreleased-changes",
@@ -284,7 +284,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installation",
     "section": "start",
     "heading": "Unreleased changes",
-    "text": "The published packages are the release. To try a change that is on but not released yet, use the packages from a checkout."
+    "text": "The published packages are the release. To try a change that is on main but not released yet, use the packages from a checkout."
   },
   {
     "id": "/docs/start/installation#from-tarballs",
@@ -292,7 +292,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installation",
     "section": "start",
     "heading": "From tarballs",
-    "text": "A checkout packs every package the way it would be published, as compiled JavaScript with declarations and the engine as its own per-platform package: Point your project at those tarballs, including the ones it does not name itself, through your package manager's overrides. With npm or Bun: pnpm reads the same map from in , and Yarn from . This is what CI does: it installs the tarballs, builds an example and checks its styles in a browser. Every change runs on Linux with npm, pnpm and Bun; every release also runs on macOS and Windows, and with Yarn's two linkers. On Alpine, the stylesheet is checked instead of a page. No package runs an install script, so there is nothing to allow-list."
+    "text": "A checkout packs every package the way it would be published, as compiled JavaScript with declarations and the engine as its own per-platform package: Point your project at those tarballs, including the ones it does not name itself, through your package manager's overrides. With npm or Bun: pnpm reads the same map from overrides in pnpm-workspace.yaml, and Yarn from resolutions. This is what CI does: it installs the tarballs, builds an example and checks its styles in a browser. Every change runs on Linux with npm, pnpm and Bun; every release also runs on macOS and Windows, and with Yarn's two linkers. On Alpine, the stylesheet is checked instead of a page. No package runs an install script, so there is nothing to allow-list."
   },
   {
     "id": "/docs/start/installation#from-a-checkout-of-the-repository",
@@ -300,14 +300,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installation",
     "section": "start",
     "heading": "From a checkout of the repository",
-    "text": "Kirana lives in a Bun workspace alongside the apps that use it. In that setup an app depends on the packages by workspace protocol: To use Kirana from a project outside the repository, link the packages from a checkout: The native engine comes from the checkout's build ( there, or )."
+    "text": "Kirana lives in a Bun workspace alongside the apps that use it. In that setup an app depends on the packages by workspace protocol: To use Kirana from a project outside the repository, link the packages from a checkout: The native engine comes from the checkout's build (vp run build there, or vp run engine)."
   },
   {
     "id": "/docs/start/first-component",
     "href": "/docs/start/first-component",
     "page": "Your first component",
     "section": "start",
-    "text": "Build a button with a hover state and a quiet variant, and read the CSS the compiler produced from it. "
+    "text": "Build a button with a hover state and a quiet variant, and read the CSS the compiler produced from it. tutorial first component button example "
   },
   {
     "id": "/docs/start/first-component#your-first-component",
@@ -323,7 +323,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Your first component",
     "section": "start",
     "heading": "What to notice",
-    "text": "The condition lives inside the value. is written once, with its resting value and its hover value together: You never look in two places to find out what colour a button is. Colours are pairs. There is no dark variant, no prefix and no second stylesheet. The browser picks the half that matches the page's , which the app sets once on . The second variant is a second handle. merges them in order, and the merge happens per entry : the quiet style's base colour replaces the first one's base colour, and its hover colour replaces the hover colour. Everything it does not mention (the padding, the radius, the font) is still there. Merging has the rule, and how to drop an entry you did not name. One class per declaration. Open the CSS tab: every rule is one class with a single declaration. How it works explains why that keeps the stylesheet small."
+    "text": "The condition lives inside the value. backgroundColor is written once, with its resting value and its hover value together: You never look in two places to find out what colour a button is. Colours are light-dark() pairs. There is no dark variant, no dark: prefix and no second stylesheet. The browser picks the half that matches the page's color-scheme, which the app sets once on <html>. The second variant is a second handle. sx={[styles.base, styles.quiet]} merges them in order, and the merge happens per entry: the quiet style's base colour replaces the first one's base colour, and its hover colour replaces the hover colour. Everything it does not mention (the padding, the radius, the font) is still there. Merging has the rule, and how to drop an entry you did not name. One class per declaration. Open the CSS tab: every rule is one class with a single declaration. How it works explains why that keeps the stylesheet small."
   },
   {
     "id": "/docs/start/first-component#next",
@@ -331,14 +331,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Your first component",
     "section": "start",
     "heading": "Next",
-    "text": "How it works : what happens between the file and the stylesheet. Mental model : the five ideas the rest builds on."
+    "text": "How it works: what happens between the file and the stylesheet. Mental model: the five ideas the rest builds on."
   },
   {
     "id": "/docs/start/mental-model",
     "href": "/docs/start/mental-model",
     "page": "Mental model",
     "section": "start",
-    "text": "Five ideas make Kirana predictable: properties instead of classes, entries instead of properties, a ladder instead of specificity, styling only what you render, and an editor that shows what each element gets. "
+    "text": "Five ideas make Kirana predictable: properties instead of classes, entries instead of properties, a ladder instead of specificity, styling only what you render, and an editor that shows what each element gets. mental model concepts merging precedence specificity editor inlay hints "
   },
   {
     "id": "/docs/start/mental-model#mental-model",
@@ -354,7 +354,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Mental model",
     "section": "start",
     "heading": "1 · You write properties, not classes",
-    "text": "A style is an object of CSS properties with real values. There is no vocabulary to memorise, no scale to look up before you can write a length, and no class-name grammar to decode when you read it back. Design tokens are ordinary imported values, so a token is just a constant your editor can show you; see tokens ."
+    "text": "A style is an object of CSS properties with real values. There is no vocabulary to memorise, no scale to look up before you can write a length, and no class-name grammar to decode when you read it back. Design tokens are ordinary imported values, so a token is just a constant your editor can show you; see tokens."
   },
   {
     "id": "/docs/start/mental-model#2-merging-replaces-entries-not-properties",
@@ -362,7 +362,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Mental model",
     "section": "start",
     "heading": "2 · Merging replaces entries, not properties",
-    "text": "This is the one that catches people, and it is worth ten minutes now rather than an afternoon later. A property can hold several entries : one per condition. When you merge two styles, the later one replaces the entries it names and leaves the rest alone. Merging shows how to remove the entries you did not name."
+    "text": "This is the one that catches people, and it is worth ten minutes now rather than an afternoon later. A property can hold several entries: one per condition. When you merge two styles, the later one replaces the entries it names and leaves the rest alone. Merging shows how to remove the entries you did not name."
   },
   {
     "id": "/docs/start/mental-model#3-a-ladder-decides-what-wins-not-specificity",
@@ -370,7 +370,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Mental model",
     "section": "start",
     "heading": "3 · A ladder decides what wins, not specificity",
-    "text": "Every rule Kirana writes is one class, so every rule has the same specificity. A stated ladder decides instead, and two of its steps cover most days: More conditions win. A value beats a base value. Then the narrower declaration. beats , in either order. When the ladder cannot separate two values, the compiler reports instead of picking. Precedence is the whole ladder."
+    "text": "Every rule Kirana writes is one class, so every rule has the same specificity. A stated ladder decides instead, and two of its steps cover most days: More conditions win. A :hover value beats a base value. Then the narrower declaration. paddingTop beats padding, in either order. When the ladder cannot separate two values, the compiler reports ambiguous-precedence instead of picking. Precedence is the whole ladder."
   },
   {
     "id": "/docs/start/mental-model#4-style-what-you-render",
@@ -378,7 +378,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Mental model",
     "section": "start",
     "heading": "4 · Style what you render",
-    "text": "The compiler styles elements it can see in your source. An element rendered inside a component from an installed package is not yours, so on that component does nothing unless the component reads it, and the compiler will tell you so ( ). Three ways out, in order of preference: Pass compiled props, , which works with any component that spreads props onto an element. Style it from an ancestor you do render, with . Read its state from a parent with a relation ."
+    "text": "The compiler styles elements it can see in your source. An element rendered inside a component from an installed package is not yours, so sx on that component does nothing unless the component reads it, and the compiler will tell you so (sx-on-external-component). Three ways out, in order of preference: Pass compiled props, {...props(styles.thing)}, which works with any component that spreads props onto an element. Style it from an ancestor you do render, with select. Read its state from a parent with a relation."
   },
   {
     "id": "/docs/start/mental-model#5-your-editor-shows-what-the-element-gets",
@@ -386,7 +386,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Mental model",
     "section": "start",
     "heading": "5 · Your editor shows what the element gets",
-    "text": "A class list puts the CSS on the element; a style object puts it behind a name. So the language server writes it back where you read: every element's line ends with what it gets, in a class list's words. Read it the way you read . Hover it for the box model, every declaration with in pixels and the token it reads, and the compiled rule; hover one property to see which entry wins and why. The answers come from the same compiler session as the build, so the editor never disagrees with the stylesheet: if it shows , the element gets . See editor support ."
+    "text": "A class list puts the CSS on the element; a style object puts it behind a name. So the language server writes it back where you read: every element's line ends with what it gets, in a class list's words. Read it the way you read grid gap-4 p-4. Hover it for the box model, every declaration with rem in pixels and the token it reads, and the compiled rule; hover one property to see which entry wins and why. The answers come from the same compiler session as the build, so the editor never disagrees with the stylesheet: if it shows p 1rem, the element gets padding: 1rem. See editor support."
   },
   {
     "id": "/docs/start/mental-model#coming-from-somewhere-else",
@@ -394,14 +394,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Mental model",
     "section": "start",
     "heading": "Coming from somewhere else",
-    "text": "From Tailwind: the vocabulary is the same ( carries Tailwind's scales), but conditions nest inside values instead of prefixing class names, and the merge story is different from . The class list you read is still there, at the end of the line in your editor (idea 5). Migration guide . From StyleX: the API will look familiar. The difference that bites is idea 2: StyleX's means \"no base value\", Kirana's removes an earlier one. Migration guide ."
+    "text": "From Tailwind: the vocabulary is the same (@kirana-style/preset-scales carries Tailwind's scales), but conditions nest inside values instead of prefixing class names, and the merge story is different from cn(). The class list you read is still there, at the end of the line in your editor (idea 5). Migration guide. From StyleX: the API will look familiar. The difference that bites is idea 2: StyleX's default: null means \"no base value\", Kirana's base: null removes an earlier one. Migration guide."
   },
   {
     "id": "/docs/start/how-it-works",
     "href": "/docs/start/how-it-works",
     "page": "How it works",
     "section": "start",
-    "text": "What happens between the file you write and the stylesheet the browser loads, and what is left at runtime. "
+    "text": "What happens between the file you write and the stylesheet the browser loads, and what is left at runtime. architecture compiler pipeline atoms layers runtime "
   },
   {
     "id": "/docs/start/how-it-works#how-it-works",
@@ -417,7 +417,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "How it works",
     "section": "start",
     "heading": "The pipeline",
-    "text": "1 · Prefilter. Most files in an application have nothing to do with styling. Before parsing anything, the adapter skips any module whose text contains neither , an attribute, a call of a relation's read such as , nor a relation's , so the compiler's work scales with the number of styled modules, not with the size of the dependency graph. 2 · Evaluate. The modules that survive are parsed, and the parts that feed a style are evaluated by a restricted evaluator: constants, imported token values, template literals, simple functions. It follows imports across files, so a token defined in one module and used in another is a build-time value. Anything it cannot evaluate statically is reported rather than guessed at. 3 · Normalise. Declarations are expanded to longhands and normalised, so and compare as the same kind of thing, written twice in two modules merges per side rather than per shorthand, and a zero length is the same declaration with its unit or without. 4 · Atomise. Each declaration becomes one atom (one CSS rule with one declaration), named by its property, its value and its conditions. Two modules that write get the same class. The stylesheet grows with distinct declarations, "
+    "text": "1 · Prefilter. Most files in an application have nothing to do with styling. Before parsing anything, the adapter skips any module whose text contains neither @kirana-style/, an sx attribute, a call of a relation's read such as .within(, nor a relation's .anchor, so the compiler's work scales with the number of styled modules, not with the size of the dependency graph. 2 · Evaluate. The modules that survive are parsed, and the parts that feed a style are evaluated by a restricted evaluator: constants, imported token values, template literals, simple functions. It follows imports across files, so a token defined in one module and used in another is a build-time value. Anything it cannot evaluate statically is reported rather than guessed at. 3 · Normalise. Declarations are expanded to longhands and normalised, so padding: \"1rem\" and paddingTop: \"1rem\" compare as the same kind of thing, margin written twice in two modules merges per side rather than per shorthand, and a zero length is the same declaration with its unit or without. 4 · Atomise. Each declaration becomes one atom (one CSS rule with one declaration), named by its property, its value and its conditions. Two modules that w"
   },
   {
     "id": "/docs/start/how-it-works#what-reaches-the-browser",
@@ -425,7 +425,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "How it works",
     "section": "start",
     "heading": "What reaches the browser",
-    "text": "One stylesheet , containing the atoms your application actually uses. Class strings in your JavaScript. No style engine. Nothing parses styles, computes classes, or injects CSS at runtime. The only runtime code is a private helper under 1.1 kB, and it is included only when a module needs it: when styles are merged at runtime, or a value is bridged through a custom property. It merges class strings; it never generates CSS."
+    "text": "One stylesheet, containing the atoms your application actually uses. Class strings in your JavaScript. No style engine. Nothing parses styles, computes classes, or injects CSS at runtime. The only runtime code is a private helper under 1.1 kB, and it is included only when a module needs it: when styles are merged at runtime, or a value is bridged through a custom property. It merges class strings; it never generates CSS."
   },
   {
     "id": "/docs/start/how-it-works#in-development",
@@ -449,14 +449,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "How it works",
     "section": "start",
     "heading": "What it deliberately does not do",
-    "text": "It does not generate CSS in the browser. It does not read class names to decide what wins; it has a stated ladder. It does not style markup it cannot see. If a component from a package renders the element, you style it from the outside, with a contextual selector or by passing compiled props. Next: the mental model , five ideas that follow from this design, and make everything else predictable."
+    "text": "It does not generate CSS in the browser. It does not read class names to decide what wins; it has a stated ladder. It does not style markup it cannot see. If a component from a package renders the element, you style it from the outside, with a contextual selector or by passing compiled props. Next: the mental model, five ideas that follow from this design, and make everything else predictable."
   },
   {
     "id": "/docs/styling/styles",
     "href": "/docs/styling/styles",
     "page": "Writing styles",
     "section": "writing",
-    "text": "How css() turns a style object into a handle, with property names, values, custom properties, and what the compiler refuses. "
+    "text": "How css() turns a style object into a handle, with property names, values, custom properties, and what the compiler refuses. css style object properties values units "
   },
   {
     "id": "/docs/styling/styles#writing-styles",
@@ -464,7 +464,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Writing styles",
     "section": "writing",
     "heading": "Writing styles",
-    "text": "takes style objects and returns a handle. A handle is an opaque value: you pass it to , merge it with others, or export it. It is not an object you can read at runtime: by then it is a class string."
+    "text": "css() takes style objects and returns a handle. A handle is an opaque value: you pass it to sx, merge it with others, or export it. It is not an object you can read at runtime: by then it is a class string."
   },
   {
     "id": "/docs/styling/styles#property-names",
@@ -472,7 +472,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Writing styles",
     "section": "writing",
     "heading": "Property names",
-    "text": "Properties are camelCase: , , . Anything CSS knows about is allowed; anything else is an error ( ), so a typo fails the build instead of disappearing. Kirana's list is MDN's, and after it every property a browser has already released that MDN's data does not name yet, with the grammar of its specification: the gap decorations ( , and their kin) are known this way. A property newer than that, one a browser has only behind a flag or in a beta, goes in . Custom properties are written as they are in CSS, in quotes:"
+    "text": "Properties are camelCase: backgroundColor, paddingInlineStart, gridTemplateColumns. Anything CSS knows about is allowed; anything else is an error (unknown-property), so a typo fails the build instead of disappearing. Kirana's list is MDN's, and after it every property a browser has already released that MDN's data does not name yet, with the grammar of its specification: the gap decorations (rowRule, ruleColor and their kin) are known this way. A property newer than that, one a browser has only behind a flag or in a beta, goes in extraProperties. Custom properties are written as they are in CSS, in quotes:"
   },
   {
     "id": "/docs/styling/styles#values",
@@ -480,7 +480,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Writing styles",
     "section": "writing",
     "heading": "Values",
-    "text": "Values are strings and numbers, exactly as CSS reads them. Kirana does not add units for you: The rule is the CSS rule: a property that takes a needs a unit. A property whose value is a plain number takes a plain number. Guessing is how a styling system ends up with values it cannot explain, so the compiler asks you instead. Zero is the one length CSS lets you write without a unit, so and are the same atom: wherever a property reads a bare zero as a length, the compiler writes a zero length as . Your unit stays where a bare zero would mean something else, or where the zero is not the whole value: on a property that takes a number: is a factor, a length; on , where is a grow and a basis; in a percentage, a time or an angle: , , ; inside a function, or a fallback, and in a custom property. Invalid values are errors too ( ), checked against the property's grammar as MDN writes it: A page that inlines the stylesheet in a element ends the element at the first , so no value may end it. Inside a quoted string or a , the stylesheet writes it , the same text to CSS; anywhere else it is an error where you wrote it: in a style's value, a token's or a theme's value, a keyframe, a condition key"
+    "text": "Values are strings and numbers, exactly as CSS reads them. Kirana does not add units for you: The rule is the CSS rule: a property that takes a <length> needs a unit. A property whose value is a plain number takes a plain number. Guessing px is how a styling system ends up with values it cannot explain, so the compiler asks you instead. Zero is the one length CSS lets you write without a unit, so padding: 0 and padding: \"0px\" are the same atom: wherever a property reads a bare zero as a length, the compiler writes a zero length as 0. Your unit stays where a bare zero would mean something else, or where the zero is not the whole value: on a property that takes a number: lineHeight: 0 is a factor, \"0px\" a length; on flex, where 0 is a grow and \"0px\" a basis; in a percentage, a time or an angle: 0%, 0s, 0deg; inside a function, calc() or a var() fallback, and in a custom property. Invalid values are errors too (invalid-value), checked against the property's grammar as MDN writes it: A page that inlines the stylesheet in a <style> element ends the element at the first </style, so no value may end it. Inside a quoted string or a url(), the stylesheet writes it <\\/style, the same text to"
   },
   {
     "id": "/docs/styling/styles#what-the-compiler-checks",
@@ -488,7 +488,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Writing styles",
     "section": "writing",
     "heading": "What the compiler checks",
-    "text": "TypeScript checks property names and token names in your editor. Values are typed from , which suggests each property's keywords but accepts any string, so a misspelt keyword is the compiler's to catch, not the editor's. Every code is in the diagnostics reference , with what to do about it."
+    "text": "TypeScript checks property names and token names in your editor. Values are typed from csstype, which suggests each property's keywords but accepts any string, so a misspelt keyword is the compiler's to catch, not the editor's. Every code is in the diagnostics reference, with what to do about it."
   },
   {
     "id": "/docs/styling/styles#several-objects-one-handle",
@@ -496,7 +496,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Writing styles",
     "section": "writing",
     "heading": "Several objects, one handle",
-    "text": "takes any number of arguments (objects, or handles you already made) and merges them left to right: Merging follows the merge rules : later entries replace matching entries and leave the rest alone."
+    "text": "css() takes any number of arguments (objects, or handles you already made) and merges them left to right: Merging follows the merge rules: later entries replace matching entries and leave the rest alone."
   },
   {
     "id": "/docs/styling/styles#shorthands",
@@ -504,7 +504,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Writing styles",
     "section": "writing",
     "heading": "Shorthands",
-    "text": "Shorthands are expanded to longhands, so two styles that touch the same box merge per side rather than wholesale: A shorthand whose value cannot be split exactly ( , where the value is one custom property) stays whole, and the compiler warns ( ) because removing one of its longhands later cannot be done precisely. Mixing logical and physical longhands of the same box ( and ) is allowed, but they are different declarations, and when the result could mislead the compiler says so ( ). and have no logical form. To centre an element, pair them with a physical inset ( , ): a logical inset changes side in right-to-left text while the translate keeps pulling the same way, and the compiler warns about that pair too."
+    "text": "Shorthands are expanded to longhands, so two styles that touch the same box merge per side rather than wholesale: A shorthand whose value cannot be split exactly (border: \"var(--line)\", where the value is one custom property) stays whole, and the compiler warns (unsplittable-shorthand) because removing one of its longhands later cannot be done precisely. Mixing logical and physical longhands of the same box (paddingLeft and paddingInlineStart) is allowed, but they are different declarations, and when the result could mislead the compiler says so (mixed-logical-physical). translate and transform have no logical form. To centre an element, pair them with a physical inset (left: \"50%\", translate: \"-50% 0\"): a logical inset changes side in right-to-left text while the translate keeps pulling the same way, and the compiler warns about that pair too."
   },
   {
     "id": "/docs/styling/styles#where-styles-live",
@@ -512,7 +512,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Writing styles",
     "section": "writing",
     "heading": "Where styles live",
-    "text": "A handle is usually a module-level constant, because it compiles to a constant: Writing inside a component body is fine too, since it still compiles, but there is no reason to unless the style depends on a value only known at render time, which is its own topic: dynamic values ."
+    "text": "A handle is usually a module-level constant, because it compiles to a constant: Writing css({ … }) inside a component body is fine too, since it still compiles, but there is no reason to unless the style depends on a value only known at render time, which is its own topic: dynamic values."
   },
   {
     "id": "/docs/styling/styles#next",
@@ -520,22 +520,22 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Writing styles",
     "section": "writing",
     "heading": "Next",
-    "text": "The prop : putting a handle on an element. Conditions : hover, breakpoints, attributes."
+    "text": "The sx prop: putting a handle on an element. Conditions: hover, breakpoints, attributes."
   },
   {
     "id": "/docs/styling/sx",
     "href": "/docs/styling/sx",
     "page": "The sx prop",
     "section": "writing",
-    "text": "How sx works on elements and on components, what it compiles to, and how className and style survive it. "
+    "text": "How sx works on elements and on components, what it compiles to, and how className and style survive it. sx className style props components "
   },
   {
     "id": "/docs/styling/sx#the-sx-prop",
     "href": "/docs/styling/sx#the-sx-prop",
     "page": "The sx prop",
     "section": "writing",
-    "heading": "The  sx  prop",
-    "text": "is not an import. The compiler recognises it on any element in a module it compiles, and turns it into : It takes a handle, or an array of handles, and skips , and : Order is merge order, so a component's own styles come first and the caller's last."
+    "heading": "The sx prop",
+    "text": "sx is not an import. The compiler recognises it on any element in a module it compiles, and turns it into className: It takes a handle, or an array of handles, and skips null, undefined and false: Order is merge order, so a component's own styles come first and the caller's sx last."
   },
   {
     "id": "/docs/styling/sx#on-your-own-components",
@@ -543,7 +543,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The sx prop",
     "section": "writing",
     "heading": "On your own components",
-    "text": "For a component you wrote, is an ordinary prop. Accept it, type it as , and apply it: Taking and never applying it is reported ( ), because from the outside the component looks styleable and silently is not."
+    "text": "For a component you wrote, sx is an ordinary prop. Accept it, type it as Sx, and apply it: Taking sx and never applying it is reported (unused-sx), because from the outside the component looks styleable and silently is not."
   },
   {
     "id": "/docs/styling/sx#on-components-you-did-not-write",
@@ -551,15 +551,15 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The sx prop",
     "section": "writing",
     "heading": "On components you did not write",
-    "text": "A component from an installed package does not read . Passing it one does nothing, and the compiler says so ( ), including the case where your own component forwards its rest props into one. Pass compiled props instead: Styling other people's components covers the cases."
+    "text": "A component from an installed package does not read sx. Passing it one does nothing, and the compiler says so (sx-on-external-component), including the case where your own component forwards its rest props into one. Pass compiled props instead: Styling other people's components covers the cases."
   },
   {
     "id": "/docs/styling/sx#classname-and-style-still-work",
     "href": "/docs/styling/sx#classname-and-style-still-work",
     "page": "The sx prop",
     "section": "writing",
-    "heading": "className  and  style  still work",
-    "text": "If an element has both and a , they are merged, not replaced, including a arriving through a spread: The class an element is given merges after its own , as a caller's would: where both set the same property, the given class wins. A headless library's render prop hands the outer part's classes this way, and they win over the rendered component's own, as they do in shadcn/ui's components. The same is true of . When a style needs a value known only at render time, the compiler bridges it through a custom property and puts that in , after anything you passed."
+    "heading": "className and style still work",
+    "text": "If an element has both sx and a className, they are merged, not replaced, including a className arriving through a spread: The class an element is given merges after its own sx, as a caller's sx would: where both set the same property, the given class wins. A headless library's render prop hands the outer part's classes this way, and they win over the rendered component's own, as they do in shadcn/ui's components. The same is true of style. When a style needs a value known only at render time, the compiler bridges it through a custom property and puts that in style, after anything you passed."
   },
   {
     "id": "/docs/styling/sx#typing",
@@ -567,7 +567,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The sx prop",
     "section": "writing",
     "heading": "Typing",
-    "text": "reaches React's element types through a reference, once per project: The type is what a component should accept: a handle, , , , or an array of those, nested."
+    "text": "sx reaches React's element types through a reference, once per project: The Sx type is what a component should accept: a handle, null, undefined, false, or an array of those, nested."
   },
   {
     "id": "/docs/styling/sx#what-it-is-not",
@@ -575,14 +575,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The sx prop",
     "section": "writing",
     "heading": "What it is not",
-    "text": "does not take a bare style object: A string is not a class list either. With a preset that declares a utility grammar, is a utility string that compiles to the same atoms as its object; without one it is the error."
+    "text": "sx does not take a bare style object: A string is not a class list either. With a preset that declares a utility grammar, sx=\"p-4\" is a utility string that compiles to the same atoms as its object; without one it is the utility-surface-disabled error."
   },
   {
     "id": "/docs/styling/conditions",
     "href": "/docs/styling/conditions",
     "page": "Conditions",
     "section": "writing",
-    "text": "Hover, focus, attributes, breakpoints and container queries, all written inside the value they change. "
+    "text": "Hover, focus, attributes, breakpoints and container queries, all written inside the value they change. conditions hover media query breakpoints attributes container query responsive "
   },
   {
     "id": "/docs/styling/conditions#conditions",
@@ -590,7 +590,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Conditions",
     "section": "writing",
     "heading": "Conditions",
-    "text": "A condition goes inside the value it changes, not around the object that holds it: is the unconditional value. Every other key is a condition. The property is written once, so the whole story of is in one place, and so is the reason the compiler can tell you when two of those values could both apply."
+    "text": "A condition goes inside the value it changes, not around the object that holds it: base is the unconditional value. Every other key is a condition. The property is written once, so the whole story of color is in one place, and so is the reason the compiler can tell you when two of those values could both apply."
   },
   {
     "id": "/docs/styling/conditions#what-a-key-may-be",
@@ -598,7 +598,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Conditions",
     "section": "writing",
     "heading": "What a key may be",
-    "text": "Condition values come from , and , and from presets:"
+    "text": "Condition values come from media(), container() and supports(), and from presets:"
   },
   {
     "id": "/docs/styling/conditions#nesting",
@@ -606,7 +606,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Conditions",
     "section": "writing",
     "heading": "Nesting",
-    "text": "Conditions nest, and nesting is how you say \"both\": Two conditions beat one, so the nested value wins wherever both hold. This is also the answer when the compiler reports : nest the one that should win inside the other."
+    "text": "Conditions nest, and nesting is how you say \"both\": Two conditions beat one, so the nested value wins wherever both hold. This is also the answer when the compiler reports ambiguous-precedence: nest the one that should win inside the other."
   },
   {
     "id": "/docs/styling/conditions#pseudo-elements-are-different",
@@ -614,7 +614,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Conditions",
     "section": "writing",
     "heading": "Pseudo-elements are different",
-    "text": "and are not conditions: they are other elements. They are top-level keys, holding a style object of their own: Only pseudo-elements and targets are top-level keys. Everything else nests inside a value."
+    "text": "::before and ::after are not conditions: they are other elements. They are top-level keys, holding a style object of their own: Only pseudo-elements and select.* targets are top-level keys. Everything else nests inside a value."
   },
   {
     "id": "/docs/styling/conditions#responsive-design",
@@ -622,7 +622,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Conditions",
     "section": "writing",
     "heading": "Responsive design",
-    "text": "Breakpoints are conditions like any other, which has three consequences worth knowing: A state beats a breakpoint. wins over at every width, because attributes and pseudo-classes rank above at-rules. That is what people usually mean, and what the Tailwind components this compiler was built against relied on. Ranges read as ranges. For a value that applies only between two widths, write the range: . One breakpoint is one condition, however it is spelt. is read as , the way writes it, so a style that widens a component at your own breakpoint replaces the component's value there instead of tying with it."
+    "text": "Breakpoints are conditions like any other, which has three consequences worth knowing: A state beats a breakpoint. :hover wins over md at every width, because attributes and pseudo-classes rank above at-rules. That is what people usually mean, and what the Tailwind components this compiler was built against relied on. Ranges read as ranges. For a value that applies only between two widths, write the range: \"@media (min-width: 40rem) and (max-width: 47.999rem)\". One breakpoint is one condition, however it is spelt. (min-width: 40rem) is read as (width >= 40rem), the way breakpoint.sm writes it, so a style that widens a component at your own breakpoint replaces the component's value there instead of tying with it."
   },
   {
     "id": "/docs/styling/conditions#container-queries",
@@ -630,7 +630,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Conditions",
     "section": "writing",
     "heading": "Container queries",
-    "text": "Containers work the same way, and need a container to query: As a key, the container's name is the first word, written as CSS writes it: . A query that opens with a function names no container, so is a style query on the nearest container. A function's spacing does not count: and are one condition, and the later replaces the earlier. The helper reads its query the same way, so is the condition above; name the container once, in the query or as the second argument, not both."
+    "text": "Containers work the same way, and need a container to query: As a key, the container's name is the first word, written as CSS writes it: \"@container card (width >= 24rem)\". A query that opens with a function names no container, so \"@container style(--compact: 1)\" is a style query on the nearest container. A function's spacing does not count: style(--compact:1) and style(--compact: 1) are one condition, and the later replaces the earlier. The helper reads its query the same way, so container(\"card (width >= 24rem)\") is the condition above; name the container once, in the query or as the second argument, not both."
   },
   {
     "id": "/docs/styling/conditions#what-the-compiler-checks",
@@ -638,14 +638,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Conditions",
     "section": "writing",
     "heading": "What the compiler checks",
-    "text": "An unrecognised condition is an error ( ), including the common mistake of writing a condition as a top-level key. A misspelt name inside an at-rule is a warning ( ), with the name it was most likely meant to be in its help. The browser reads the name as false, so the value never applies. A name nothing is near, which may be newer CSS, is left alone. Two values that could both apply, with nothing to separate them, get . Fix it by nesting, or by declaring that the two conditions never hold together; see . The misspelt names the warning reports: Next: precedence , the ladder that decides which condition wins."
+    "text": "An unrecognised condition is an error (unknown-condition), including the common mistake of writing a condition as a top-level key. A misspelt name inside an at-rule is a warning (unknown-media-feature), with the name it was most likely meant to be in its help. The browser reads the name as false, so the value never applies. A name nothing is near, which may be newer CSS, is left alone. Two values that could both apply, with nothing to separate them, get ambiguous-precedence. Fix it by nesting, or by declaring that the two conditions never hold together; see conditions.exclusive. The misspelt names the warning reports: Next: precedence, the ladder that decides which condition wins."
   },
   {
     "id": "/docs/styling/utilities",
     "href": "/docs/styling/utilities",
     "page": "Utility strings",
     "section": "writing",
-    "text": "Write sx as Tailwind-style utility strings; each one compiles to the same atoms as the style object it stands for. "
+    "text": "Write sx as Tailwind-style utility strings; each one compiles to the same atoms as the style object it stands for. utilities tailwind sx string preset grammar variants "
   },
   {
     "id": "/docs/styling/utilities#utility-strings",
@@ -653,7 +653,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Utility strings",
     "section": "writing",
     "heading": "Utility strings",
-    "text": "With a preset that declares a utility grammar, also takes a string: That string is not a class list. The compiler reads each utility, turns the whole string into the style object you would have written by hand, and compiles that object exactly as it compiles : There is one style path, so a utility and its object produce the same atoms , share tokens, merge the same way, and get every diagnostic the object form gets. The object form stays the reference; strings are a shorter way to write it."
+    "text": "With a preset that declares a utility grammar, sx also takes a string: That string is not a class list. The compiler reads each utility, turns the whole string into the style object you would have written by hand, and compiles that object exactly as it compiles css(): There is one style path, so a utility and its object produce the same atoms, share tokens, merge the same way, and get every diagnostic the object form gets. The object form stays the reference; strings are a shorter way to write it."
   },
   {
     "id": "/docs/styling/utilities#turning-it-on",
@@ -661,7 +661,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Utility strings",
     "section": "writing",
     "heading": "Turning it on",
-    "text": "Utility strings are off until a preset declares a grammar. ships Tailwind v4's names over its own scales: Import the preset from , not from the package root: a configuration file runs uncompiled, and the root exports tokens, which only exist inside the compiler. Without a grammar, a string is the error and the attribute is left as written. is a Vite app styled with utility strings alone, built from the packages and checked in a browser on every change."
+    "text": "Utility strings are off until a preset declares a grammar. @kirana-style/preset-scales ships Tailwind v4's names over its own scales: Import the preset from /preset, not from the package root: a configuration file runs uncompiled, and the root exports tokens, which only exist inside the compiler. Without a grammar, a string sx is the utility-surface-disabled error and the attribute is left as written. examples/vite-utilities is a Vite app styled with utility strings alone, built from the packages and checked in a browser on every change."
   },
   {
     "id": "/docs/styling/utilities#where-strings-go",
@@ -669,7 +669,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Utility strings",
     "section": "writing",
     "heading": "Where strings go",
-    "text": "Anywhere takes a style: on elements and on your components, alone, in an array, or in a condition: Later utilities override earlier ones property by property, as later entries in an array do. A template literal works only without substitutions: is the error; write , which Kirana bridges at runtime. strings are never read. Only is Kirana's."
+    "text": "Anywhere sx takes a style: on elements and on your components, alone, in an array, or in a condition: Later utilities override earlier ones property by property, as later entries in an array do. A template literal works only without substitutions: sx={`p-${n}`} is the utility-not-static error; write css({ padding: n }), which Kirana bridges at runtime. className strings are never read. Only sx is Kirana's."
   },
   {
     "id": "/docs/styling/utilities#what-a-utility-can-say",
@@ -677,7 +677,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Utility strings",
     "section": "writing",
     "heading": "What a utility can say",
-    "text": "Spaces inside brackets are fine ( is one utility), and Tailwind's for a space works too. Tailwind's inside brackets counts steps of the space scale, so is the scale's first step times . A root that sets more than one property reads the bracketed value's shape, as Tailwind infers its type: A value can name its type instead, in parentheses or brackets, as Tailwind 4 writes it: the rule whose properties take that type sets it. A type no rule of the root takes ( ) is . also sets its line height, and a replaces it wherever that applies: has one line height, and keeps the size's own at rest. Variants go before the utility and stack, in Tailwind's own forms. There is no : every colour token is already a pair. A pseudo-element variant becomes a block of its own, and and get , as Tailwind gives them."
+    "text": "Spaces inside brackets are fine (bg-[rgb(1, 2, 3)] is one utility), and Tailwind's _ for a space works too. Tailwind's --spacing(n) inside brackets counts steps of the space scale, so gap-[--spacing(var(--gap))] is the scale's first step times var(--gap). A root that sets more than one property reads the bracketed value's shape, as Tailwind infers its type: A value can name its type instead, in parentheses or brackets, as Tailwind 4 writes it: the rule whose properties take that type sets it. A type no rule of the root takes (w-(color:--x)) is unknown-utility. text-sm also sets its line height, and a leading-* replaces it wherever that applies: text-sm leading-relaxed has one line height, and text-sm hover:leading-relaxed keeps the size's own at rest. Variants go before the utility and stack, in Tailwind's own forms. There is no dark:: every colour token is already a light-dark() pair. A pseudo-element variant becomes a block of its own, and before: and after: get content: \"\", as Tailwind gives them."
   },
   {
     "id": "/docs/styling/utilities#composed-utilities",
@@ -685,7 +685,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Utility strings",
     "section": "writing",
     "heading": "Composed utilities",
-    "text": "Some utilities share one CSS property, and combine instead of the later one winning. As in Tailwind, each sets its own layer (a registered, non-inheriting custom property from the preset's tokens), and the shared property reads them all: Transitions and outlines work the same way, so the order of the utilities does not matter: reads the timing that and set; reads the style that set. Uniform box utilities such as , and set both logical axes (block and inline) rather than the shorthand. The value is the same on every side, and a later then replaces an earlier entry for entry, as did."
+    "text": "Some utilities share one CSS property, and combine instead of the later one winning. As in Tailwind, each sets its own layer (a registered, non-inheriting custom property from the preset's compose tokens), and the shared property reads them all: Transitions and outlines work the same way, so the order of the utilities does not matter: transition reads the timing that duration-* and ease-* set; outline-2 reads the style that outline-hidden set. Uniform box utilities such as p-4, m-4 and inset-0 set both logical axes (block and inline) rather than the shorthand. The value is the same on every side, and a later p-0 then replaces an earlier py-4 entry for entry, as cn() did."
   },
   {
     "id": "/docs/styling/utilities#animations",
@@ -693,7 +693,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Utility strings",
     "section": "writing",
     "heading": "Animations",
-    "text": "Tailwind's utilities (spin, ping, pulse and bounce) are here, and so is the vocabulary of , which shadcn/ui uses: and , which depend on the writing direction, are not utilities; write them with an condition."
+    "text": "Tailwind's animate-* utilities (spin, ping, pulse and bounce) are here, and so is the vocabulary of tw-animate-css, which shadcn/ui uses: slide-in-from-start and -end, which depend on the writing direction, are not utilities; write them with an rtl: condition."
   },
   {
     "id": "/docs/styling/utilities#what-it-will-not-do",
@@ -701,7 +701,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Utility strings",
     "section": "writing",
     "heading": "What it will not do",
-    "text": "These are errors that point to the Kirana way, never silently dropped classes: There is no scan of your files, no , no plugins, and no arbitrary properties ( )."
+    "text": "These are errors that point to the Kirana way, never silently dropped classes: There is no scan of your files, no @apply, no plugins, and no arbitrary properties ([mask-type:luminance])."
   },
   {
     "id": "/docs/styling/utilities#your-own-tokens",
@@ -709,14 +709,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Utility strings",
     "section": "writing",
     "heading": "Your own tokens",
-    "text": "A grammar reads its scales from modules, the way an would. Point a scale at your theme and reaches your semantic tokens: Your design system's own conditions and styles are names too: a variant may name the export that holds its condition, and names a style handle a utility applies before the string's own declarations: A handle applies whole, so is , as is a variant whose export is a relation's condition, which a string key cannot hold. Later presets and your own replace earlier ones scale by scale, root by root, variant by variant and handle by handle. The full shape is in the configuration reference ."
+    "text": "A grammar reads its scales from modules, the way an import would. Point a scale at your theme and bg-primary reaches your semantic tokens: Your design system's own conditions and styles are names too: a variant may name the export that holds its condition, and utilities.handles names a style handle a utility applies before the string's own declarations: A handle applies whole, so md:scroll-fade is utility-unsupported, as is a variant whose export is a relation's condition, which a string key cannot hold. Later presets and your own utilities replace earlier ones scale by scale, root by root, variant by variant and handle by handle. The full shape is in the configuration reference."
   },
   {
     "id": "/docs/styling/at-rules",
     "href": "/docs/styling/at-rules",
     "page": "At-rules",
     "section": "writing",
-    "text": "Where each CSS at-rule lives with Kirana. Counter styles with counterStyle(), the ones a helper or a condition writes, and the ones a plain stylesheet does better. "
+    "text": "Where each CSS at-rule lives with Kirana. Counter styles with counterStyle(), the ones a helper or a condition writes, and the ones a plain stylesheet does better. at-rules counterStyle counter-style @counter-style font-face @font-face @page custom-media @custom-media list-style-type counter print "
   },
   {
     "id": "/docs/styling/at-rules#at-rules",
@@ -732,7 +732,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "At-rules",
     "section": "writing",
     "heading": "Counter styles",
-    "text": "defines how a list or a counter writes its numbers: ticks, letters, roman numerals, any symbols you choose. The result is the rule's name, , for a list's marker or a counter. The rule ships once, in , and only if a style uses it: The keys are the CSS descriptors in camel case: Each value is CSS text, so a symbol keeps its quotes. One counter style can build on another, and the other ships with it:"
+    "text": "counterStyle() defines how a list or a counter writes its numbers: ticks, letters, roman numerals, any symbols you choose. The result is the rule's name, kc…, for a list's marker or a counter. The rule ships once, in kirana.tokens, and only if a style uses it: The keys are the CSS descriptors in camel case: Each value is CSS text, so a symbol keeps its quotes. One counter style can build on another, and the other ships with it:"
   },
   {
     "id": "/docs/styling/at-rules#why-not-a-stylesheet",
@@ -740,7 +740,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "At-rules",
     "section": "writing",
     "heading": "Why not a stylesheet",
-    "text": "A counter style in a global stylesheet has a global name that any other can collide with. It ships whether a page uses it or not. And a name misspelt in gives no error: the list quietly falls back to decimal numbers. With the name is a value your editor completes and the compiler checks."
+    "text": "A counter style in a global stylesheet has a global name that any other can collide with. It ships whether a page uses it or not. And a name misspelt in listStyleType gives no error: the list quietly falls back to decimal numbers. With counterStyle() the name is a value your editor completes and the compiler checks."
   },
   {
     "id": "/docs/styling/at-rules#what-the-compiler-checks",
@@ -748,7 +748,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "At-rules",
     "section": "writing",
     "heading": "What the compiler checks",
-    "text": "A browser drops a broken counter style without a word, so reports each way it breaks: a key that is not a descriptor ( ); a value that reads a custom property, which descriptors cannot (a variable token); a value that is empty, or not CSS, or only known at runtime; a system without what it draws with: most need , an additive one needs , and one that extends another style takes neither. An inlined token works as a value, since it is plain text by then. A system newer than the compiler is left to the browser."
+    "text": "A browser drops a broken counter style without a word, so invalid-counter-style reports each way it breaks: a key that is not a descriptor (color); a value that reads a custom property, which descriptors cannot (a variable token); a value that is empty, or not CSS, or only known at runtime; a system without what it draws with: most need symbols, an additive one needs additiveSymbols, and one that extends another style takes neither. An inlined token works as a value, since it is plain text by then. A system newer than the compiler is left to the browser."
   },
   {
     "id": "/docs/styling/at-rules#in-a-stylesheet",
@@ -756,7 +756,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "At-rules",
     "section": "writing",
     "heading": "In a stylesheet",
-    "text": "and belong to the page rather than to an element, so they stay in CSS, imported once from your entry point. Your bundler resolves the font's and fingerprints the file. That works in a stylesheet and cannot work from a value inside a module, which is why Kirana has no . A style then names the family like any other value, and a token can hold it: These rules are not inside a layer, and they need not be: neither styles an element, so they never compete with Kirana's atoms. Element styles of your own that must sit beside Kirana's go in a layer ."
+    "text": "@font-face and @page belong to the page rather than to an element, so they stay in CSS, imported once from your entry point. Your bundler resolves the font's url() and fingerprints the file. That works in a stylesheet and cannot work from a value inside a module, which is why Kirana has no fontFace(). A style then names the family like any other value, and a token can hold it: These rules are not inside a layer, and they need not be: neither styles an element, so they never compete with Kirana's atoms. Element styles of your own that must sit beside Kirana's go in a layer."
   },
   {
     "id": "/docs/styling/at-rules#a-named-media-query",
@@ -764,14 +764,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "At-rules",
     "section": "writing",
     "heading": "A named media query",
-    "text": "gives a media query a name, but no browser reads it yet. A condition in a constant does the same today: The compiler reads the constant across modules, so a query is written once and every style that names it is checked."
+    "text": "@custom-media gives a media query a name, but no browser reads it yet. A condition in a constant does the same today: The compiler reads the constant across modules, so a query is written once and every style that names it is checked."
   },
   {
     "id": "/docs/styling/merging",
     "href": "/docs/styling/merging",
     "page": "Merging and removal",
     "section": "cascade",
-    "text": "How styles combine per entry, and how to remove a value with null. "
+    "text": "How styles combine per entry, and how to remove a value with null. merge cx override null remove entries "
   },
   {
     "id": "/docs/styling/merging#merging-and-removal",
@@ -779,7 +779,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Merging and removal",
     "section": "cascade",
     "heading": "Merging and removal",
-    "text": "Styles combine in three places: , , and . All three merge the same way, in order, and the rule is the one from the mental model : A later style replaces the entries it names, and leaves the others alone."
+    "text": "Styles combine in three places: css(a, b), cx(a, b), and sx={[a, b]}. All three merge the same way, in order, and the rule is the one from the mental model: A later style replaces the entries it names, and leaves the others alone."
   },
   {
     "id": "/docs/styling/merging#entries-not-properties",
@@ -787,7 +787,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Merging and removal",
     "section": "cascade",
     "heading": "Entries, not properties",
-    "text": "A property holds one entry per condition set. with a base value and a value is two entries. The anchor is grey, still royal blue on hover, and still underlined. named the base entry of , so that is the entry it replaced. This is the single biggest difference from class-string systems, where a later removes the whole colour idea, hover included."
+    "text": "A property holds one entry per condition set. color with a base value and a :hover value is two entries. The anchor is grey, still royal blue on hover, and still underlined. quiet named the base entry of color, so that is the entry it replaced. This is the single biggest difference from class-string systems, where a later text-grey removes the whole colour idea, hover included."
   },
   {
     "id": "/docs/styling/merging#removing",
@@ -795,7 +795,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Merging and removal",
     "section": "cascade",
     "heading": "Removing",
-    "text": "removes. There are three forms, and they differ in reach: is the one to reach for when you want a component's conditional chrome gone and your own value in its place, such as an input inside a group that should lose the group's focus ring."
+    "text": "null removes. There are three forms, and they differ in reach: { \"*\": null, base: \"grey\" } is the one to reach for when you want a component's conditional chrome gone and your own value in its place, such as an input inside a group that should lose the group's focus ring."
   },
   {
     "id": "/docs/styling/merging#cx",
@@ -803,7 +803,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Merging and removal",
     "section": "cascade",
     "heading": "cx()",
-    "text": "merges handles and skips , and , which makes conditional composition read naturally: accepts the same shapes, including nested arrays, so you rarely need on an element: it is for building a handle to pass on."
+    "text": "cx() merges handles and skips null, undefined and false, which makes conditional composition read naturally: sx={[a, b]} accepts the same shapes, including nested arrays, so you rarely need cx() on an element: it is for building a handle to pass on."
   },
   {
     "id": "/docs/styling/merging#order-is-the-order-you-wrote",
@@ -811,7 +811,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Merging and removal",
     "section": "cascade",
     "heading": "Order is the order you wrote",
-    "text": "Merging is left to right, and the last writer of an entry wins that entry . What order does not decide is a conflict between two different conditions: that is the precedence ladder , and it applies after merging."
+    "text": "Merging is left to right, and the last writer of an entry wins that entry. What order does not decide is a conflict between two different conditions: that is the precedence ladder, and it applies after merging."
   },
   {
     "id": "/docs/styling/merging#class-strings-come-from-a-merge",
@@ -819,7 +819,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Merging and removal",
     "section": "cascade",
     "heading": "Class strings come from a merge",
-    "text": "A merge leaves an element one class per entry, and the stylesheet relies on it: two classes for the same entry never reach one element, so the compiler orders them however writes the smallest stylesheet. Joining two compiled class strings by hand skips the merge, and when both name the same entry, which one applies is not defined. Pass handles instead, and combine them with , or ."
+    "text": "A merge leaves an element one class per entry, and the stylesheet relies on it: two classes for the same entry never reach one element, so the compiler orders them however writes the smallest stylesheet. Joining two compiled class strings by hand skips the merge, and when both name the same entry, which one applies is not defined. Pass handles instead, and combine them with sx, cx() or props()."
   },
   {
     "id": "/docs/styling/merging#shorthands-merge-per-longhand",
@@ -827,22 +827,22 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Merging and removal",
     "section": "cascade",
     "heading": "Shorthands merge per longhand",
-    "text": "expands to four longhands, replaces one of them, and the other three keep . The same is true across modules and across components: merging is defined on longhands, so nothing depends on which shorthand each author happened to use. Removing a whole box removes it on both axes, since in any writing mode the four physical sides are the four logical ones: also removes a component's ; and both in one style also remove a component's , under every condition it set it; one side or one axis alone ( , ) removes only what it names, since which side it is depends on the text's direction."
+    "text": "padding expands to four longhands, paddingTop replaces one of them, and the other three keep 1rem. The same is true across modules and across components: merging is defined on longhands, so nothing depends on which shorthand each author happened to use. Removing a whole box removes it on both axes, since in any writing mode the four physical sides are the four logical ones: padding: { \"*\": null } also removes a component's paddingInline; paddingBlock and paddingInline both \"*\": null in one style also remove a component's padding, under every condition it set it; one side or one axis alone (paddingLeft, paddingBlock) removes only what it names, since which side it is depends on the text's direction."
   },
   {
     "id": "/docs/styling/merging#a-component-s-own-sx",
     "href": "/docs/styling/merging#a-component-s-own-sx",
     "page": "Merging and removal",
     "section": "cascade",
-    "heading": "A component's own  sx",
-    "text": "A component that takes should merge it last , so its caller can override: Declaring and never applying it is reported ( )."
+    "heading": "A component's own sx",
+    "text": "A component that takes sx should merge it last, so its caller can override: Declaring sx and never applying it is reported (unused-sx)."
   },
   {
     "id": "/docs/styling/precedence",
     "href": "/docs/styling/precedence",
     "page": "Precedence",
     "section": "cascade",
-    "text": "The ladder that decides which value wins, why specificity is not part of it, and what to do when the compiler says two values are ambiguous. "
+    "text": "The ladder that decides which value wins, why specificity is not part of it, and what to do when the compiler says two values are ambiguous. precedence cascade specificity ladder ambiguous trace layers "
   },
   {
     "id": "/docs/styling/precedence#precedence",
@@ -858,7 +858,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Precedence",
     "section": "cascade",
     "heading": "The two steps you will feel",
-    "text": "State beats breakpoint (step 3). A or value wins over a breakpoint value at every width. That is almost always what an author means, and it is what the Tailwind components this compiler was built against relied on. Narrow beats broad (step 5), regardless of who wrote first:"
+    "text": "State beats breakpoint (step 3). A :hover or [data-state=\"open\"] value wins over a breakpoint value at every width. That is almost always what an author means, and it is what the Tailwind components this compiler was built against relied on. Narrow beats broad (step 5), regardless of who wrote first:"
   },
   {
     "id": "/docs/styling/precedence#ambiguity-is-reported-not-guessed",
@@ -866,7 +866,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Precedence",
     "section": "cascade",
     "heading": "Ambiguity is reported, not guessed",
-    "text": "When two entries for the same property could both match, set different values, and the ladder cannot separate them, the compiler emits rather than picking one: Three ways to resolve it: Nest the winner inside the loser. Two conditions beat one, and the ambiguity is gone: Say they are exclusive. When a library guarantees two attributes never appear together ( and ), declare it once in . Use the same value , if that is the truth. Two entries with the same value are never ambiguous. The compiler already knows some pairs are exclusive on their own: two values of one attribute, a selector and its negation, two fixed positions counted from the same end, or a query and the same query after , such as a hover query and its negation. A negated width query ranks as the range it leaves, so ranks as a max-width query."
+    "text": "When two entries for the same property could both match, set different values, and the ladder cannot separate them, the compiler emits ambiguous-precedence rather than picking one: Three ways to resolve it: Nest the winner inside the loser. Two conditions beat one, and the ambiguity is gone: Say they are exclusive. When a library guarantees two attributes never appear together ([data-open] and [data-closed]), declare it once in conditions.exclusive. Use the same value, if that is the truth. Two entries with the same value are never ambiguous. The compiler already knows some pairs are exclusive on their own: two values of one attribute, a selector and its negation, two fixed positions counted from the same end, or a query and the same query after not, such as a hover query and its negation. A negated width query ranks as the range it leaves, so not all and (min-width: 40rem) ranks as a max-width query."
   },
   {
     "id": "/docs/styling/precedence#combinations-that-cannot-match",
@@ -874,7 +874,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Precedence",
     "section": "cascade",
     "heading": "Combinations that cannot match",
-    "text": "A key nested in another it can never meet, such as two values of one attribute or two libraries' states declared apart with , matches no element. Its entries are left out of the stylesheet. A style written once for several libraries can nest one state helper inside another without shipping rules nothing can match, and without a word from the compiler, since the configuration declared the libraries apart. Any other such key is a mistake, and the compiler says so with an info, . An attribute your component writes itself, whatever library it is built on, is yours even where a vocabulary names it: a sheet's , which Base UI also names for its popups. List it in , and its keys meet every library's states instead of being left out beside them. That list is the whole project's, so the popups would lose the vocabulary's meaning of too. Claim it for one component instead, with : The claim holds in that style and in every style built on its handle; the popups' styles keep it apart as before."
+    "text": "A key nested in another it can never meet, such as two values of one attribute or two libraries' states declared apart with conditions.exclusiveAcross, matches no element. Its entries are left out of the stylesheet. A style written once for several libraries can nest one state helper inside another without shipping rules nothing can match, and without a word from the compiler, since the configuration declared the libraries apart. Any other such key is a mistake, and the compiler says so with an info, unreachable-entry. An attribute your component writes itself, whatever library it is built on, is yours even where a vocabulary names it: a sheet's data-side, which Base UI also names for its popups. List it in conditions.ownAttributes, and its keys meet every library's states instead of being left out beside them. That list is the whole project's, so the popups would lose the vocabulary's meaning of data-side too. Claim it for one component instead, with own(): The claim holds in that style and in every style built on its handle; the popups' styles keep it apart as before."
   },
   {
     "id": "/docs/styling/precedence#layers",
@@ -882,7 +882,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Precedence",
     "section": "cascade",
     "heading": "Layers",
-    "text": "Everything Kirana emits is inside layers, in this order: Your own global CSS (a reset, base element styles) goes in layers you name in configuration : those in sit below every Kirana rule, and those in above. Nothing Kirana writes is unlayered, custom-property assignments included."
+    "text": "Everything Kirana emits is inside layers, in this order: Your own global CSS (a reset, base element styles) goes in layers you name in configuration: those in layers.before sit below every Kirana rule, and those in layers.after above. Nothing Kirana writes is unlayered, custom-property assignments included."
   },
   {
     "id": "/docs/styling/precedence#asking-why",
@@ -890,14 +890,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Precedence",
     "section": "cascade",
     "heading": "Asking why",
-    "text": "When a value does not win and you want the reason, ask: It prints one line per candidate declaration (value, conditions, layer), marks the winner, and names the step that decided it, for example ."
+    "text": "When a value does not win and you want the reason, ask: It prints one line per candidate declaration (value, conditions, layer), marks the winner, and names the step that decided it, for example step 5 (set 1 longhand < 4)."
   },
   {
     "id": "/docs/styling/external-components",
     "href": "/docs/styling/external-components",
     "page": "Styling other people's components",
     "section": "composition",
-    "text": "Style components that do not read sx with props(), and read what the sx-on-external-component diagnostic is telling you. "
+    "text": "Style components that do not read sx with props(), and read what the sx-on-external-component diagnostic is telling you. props styleProps external base ui third party className "
   },
   {
     "id": "/docs/styling/external-components#styling-other-people-s-components",
@@ -905,7 +905,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Styling other people's components",
     "section": "composition",
     "heading": "Styling other people's components",
-    "text": "works on elements your module renders. A component from an installed package renders its own elements, and unless it happens to read a prop called , giving it one does nothing. A Kirana library listed in is the exception: the app compiles it as its own, and its components read . The compiler catches this rather than letting you find it in the browser:"
+    "text": "sx works on elements your module renders. A component from an installed package renders its own elements, and unless it happens to read a prop called sx, giving it one does nothing. A Kirana library listed in libraries is the exception: the app compiles it as its own, and its components read sx. The compiler catches this rather than letting you find it in the browser:"
   },
   {
     "id": "/docs/styling/external-components#props",
@@ -913,7 +913,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Styling other people's components",
     "section": "composition",
     "heading": "props()",
-    "text": "compiles the same handles into , which every component that spreads its props onto an element will apply: The alias is a convention, not an API: is a common identifier, and the alias keeps the import from shadowing a parameter. To style a part's states (a switch that is checked, a popup that opened below its trigger), take the keys from component states instead of typing the attributes."
+    "text": "props() compiles the same handles into { className, style }, which every component that spreads its props onto an element will apply: The alias props as styleProps is a convention, not an API: props is a common identifier, and the alias keeps the import from shadowing a parameter. To style a part's states (a switch that is checked, a popup that opened below its trigger), take the keys from component states instead of typing the attributes."
   },
   {
     "id": "/docs/styling/external-components#the-case-one-module-away",
@@ -921,7 +921,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Styling other people's components",
     "section": "composition",
     "heading": "The case one module away",
-    "text": "The diagnostic also fires when the component that receives is yours, but it hands its rest props to an installed component without reading first: Take out of the rest props and apply it:"
+    "text": "The diagnostic also fires when the component that receives sx is yours, but it hands its rest props to an installed component without reading sx first: Take sx out of the rest props and apply it:"
   },
   {
     "id": "/docs/styling/external-components#components-that-render-something-else",
@@ -937,14 +937,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Styling other people's components",
     "section": "composition",
     "heading": "When you cannot pass props at all",
-    "text": "Two options, in order: Style it from an ancestor you do render with . Contextual styles sit in a lower layer, so the element's own styles still win. Global CSS , scoped by an attribute the library sets. This is the last resort: it is markup you do not own, and nothing checks it."
+    "text": "Two options, in order: Style it from an ancestor you do render with select.descendant. Contextual styles sit in a lower layer, so the element's own styles still win. Global CSS, scoped by an attribute the library sets. This is the last resort: it is markup you do not own, and nothing checks it."
   },
   {
     "id": "/docs/styling/states",
     "href": "/docs/styling/states",
     "page": "Component states",
     "section": "composition",
-    "text": "Style a headless component's states (checked, open, the side a popup opened on) with typed condition keys, from Base UI, Radix UI, Headless UI, React Aria, Ark UI and the other headless libraries, or any library that marks state with attributes. "
+    "text": "Style a headless component's states (checked, open, the side a popup opened on) with typed condition keys, from Base UI, Radix UI, Headless UI, React Aria, Ark UI and the other headless libraries, or any library that marks state with attributes. states data attributes base ui ark ui react aria zag headless checked open data-state condition keys @kirana-style/states "
   },
   {
     "id": "/docs/styling/states#component-states",
@@ -952,7 +952,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Component states",
     "section": "composition",
     "heading": "Component states",
-    "text": "A headless component library renders the behaviour and leaves the styling to you. It tells you each part's state through data attributes: a switch's root gets when it is on, a popup gets when it opened below its trigger. In Kirana those are condition keys , and lists them, so you pick a state instead of typing its attribute: A misspelt state is a type error. does not exist, and your editor completes the states a part has. Hover shows the library's own words. Each state carries its description, , as Base UI writes it. It is a condition like any other. A state nests inside another, sits beside , reads through a relation ( ) and goes in recipes . The compiler checks it as it checks every condition: above, and can hold together, so the nested value says which wins. Nothing ships. Each entry is a plain string, is ; the compiler reads it and it leaves nothing behind. The style is not tied to one part, so one handle can style several parts that share a state, or the same state of your own component."
+    "text": "A headless component library renders the behaviour and leaves the styling to you. It tells you each part's state through data attributes: a switch's root gets data-checked when it is on, a popup gets data-side=\"bottom\" when it opened below its trigger. In Kirana those are condition keys, and @kirana-style/states lists them, so you pick a state instead of typing its attribute: A misspelt state is a type error. Switch.Root.chekced does not exist, and your editor completes the states a part has. Hover shows the library's own words. Each state carries its description, Present when the switch is checked., as Base UI writes it. It is a condition like any other. A state nests inside another, sits beside media(), reads through a relation (field.within(Switch.Root.disabled)) and goes in recipes. The compiler checks it as it checks every condition: above, checked and disabled can hold together, so the nested value says which wins. Nothing ships. Each entry is a plain string, Switch.Root.checked is \"[data-checked]\"; the compiler reads it and it leaves nothing behind. The style is not tied to one part, so one handle can style several parts that share a state, or the same state of your own comp"
   },
   {
     "id": "/docs/styling/states#install",
@@ -960,7 +960,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Component states",
     "section": "composition",
     "heading": "Install",
-    "text": "Apply the handles to Base UI's parts with , since the parts do not read :"
+    "text": "Apply the handles to Base UI's parts with props(), since the parts do not read sx:"
   },
   {
     "id": "/docs/styling/states#the-vocabularies",
@@ -968,7 +968,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Component states",
     "section": "composition",
     "heading": "The vocabularies",
-    "text": "Each one is generated from what its library publishes about its parts, so the names are the library's own and a state the library does not document is not there. CI regenerates them and checks every name against the library's exports. They differ where the libraries do: Base UI and Ark UI have parts: , . Ark UI marks most states with one attribute's values ( ), so holds one key per value. Ark UI's orientation , which Zag describes only in prose, takes its values from Zag's own type, as Base UI's does: . Ark UI's parts also have what their prop getter in Zag's code sets where the reference leaves it out, as on Radio Group's items: . Segment Group runs Radio Group's machine and has the same parts. An Ark UI part built on another part's getter has that getter's states: takes the option item's, and the day cell's. A root provider has no entry: it renders the root's element, which 's keys style. React Aria names a component per part, with no namespace: , . A state a component inherits from another's render props is there too. ui-sdk writes the same attributes in every framework, since one core writes them, so one vocabulary serves every adapter, its web components included. A component "
+    "text": "Each one is generated from what its library publishes about its parts, so the names are the library's own and a state the library does not document is not there. CI regenerates them and checks every name against the library's exports. They differ where the libraries do: Base UI and Ark UI have parts: Select.Popup.side.bottom, Switch.Thumb.state.checked. Ark UI marks most states with one attribute's values (data-state=\"checked\"), so state holds one key per value. Ark UI's orientation, which Zag describes only in prose, takes its values from Zag's own type, as Base UI's does: Tabs.Root.orientation.vertical. Ark UI's parts also have what their prop getter in Zag's code sets where the reference leaves it out, as on Radio Group's items: RadioGroup.Item.state.checked. Segment Group runs Radio Group's machine and has the same parts. An Ark UI part built on another part's getter has that getter's states: Menu.CheckboxItem.state.checked takes the option item's, and DatePicker.TableCellTrigger.today the day cell's. A root provider has no entry: it renders the root's element, which Root's keys style. React Aria names a component per part, with no namespace: Button.focusVisible, ListBoxItem.se"
   },
   {
     "id": "/docs/styling/states#states-that-never-hold-together",
@@ -976,7 +976,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Component states",
     "section": "composition",
     "heading": "States that never hold together",
-    "text": "A part is checked or unchecked, open or closed, never both. Two values of one attribute say so on their own, but Base UI marks those with two attributes ( , ), and nothing in the selectors proves they exclude each other. So a property set under both is reported as , a warning that the order between them is left to chance. Each vocabulary exports the groups its library sets one at a time. Give them to in your configuration, and the compiler knows: The groups are what the library documents: a state and its opposite, both on one part. Ark UI and React Aria mark those with one attribute's values or not at all, so their lists are empty."
+    "text": "A part is checked or unchecked, open or closed, never both. Two values of one attribute say so on their own, but Base UI marks those with two attributes (data-checked, data-unchecked), and nothing in the selectors proves they exclude each other. So a property set under both is reported as ambiguous-precedence, a warning that the order between them is left to chance. Each vocabulary exports the groups its library sets one at a time. Give them to conditions.exclusive in your configuration, and the compiler knows: The groups are what the library documents: a state and its opposite, both on one part. Ark UI and React Aria mark those with one attribute's values or not at all, so their lists are empty."
   },
   {
     "id": "/docs/styling/states#one-look-for-several-libraries",
@@ -984,7 +984,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Component states",
     "section": "composition",
     "heading": "One look for several libraries",
-    "text": "A design system that writes each component once for several libraries spreads every library's key for a state: Base UI's and React Aria's for a popup's first frame. A component is built on one library, so those keys never meet on an element, but nothing in the selectors says so, and each pair is reported. gives the compiler each library's exclusive states and one vocabulary per library; two keys that no single library sets are then exclusive: It returns , every vocabulary's groups once, and , which from the same package also gives on its own. Keys that both libraries set, such as , still meet as they would on any element, so a vocabulary that shares another's attribute names, as Kirana Primitives shares Base UI's, can stand beside it. A library that publishes its states in this shape works as a vocabulary too: is one."
+    "text": "A design system that writes each component once for several libraries spreads every library's key for a state: Base UI's [data-starting-style] and React Aria's [data-entering] for a popup's first frame. A component is built on one library, so those keys never meet on an element, but nothing in the selectors says so, and each pair is reported. conditionsOf() gives the compiler each library's exclusive states and one vocabulary per library; two keys that no single library sets are then exclusive: It returns exclusive, every vocabulary's groups once, and exclusiveAcross, which exclusiveAcross() from the same package also gives on its own. Keys that both libraries set, such as [data-disabled], still meet as they would on any element, so a vocabulary that shares another's attribute names, as Kirana Primitives shares Base UI's, can stand beside it. A library that publishes its states in this shape works as a vocabulary too: @kirana-ui/vocabulary/keys is one."
   },
   {
     "id": "/docs/styling/states#other-libraries-and-your-own-components",
@@ -992,7 +992,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Component states",
     "section": "composition",
     "heading": "Other libraries, and your own components",
-    "text": "A vocabulary is a plain object of selectors, so writing one takes a few lines. Any library that marks state with attributes works, as do the components you write yourself ( ). Put it in a module of your project: is what makes a misspelt state an error. The compiler knows two values of one attribute never hold together, so and need no nesting."
+    "text": "A vocabulary is a plain object of selectors, so writing one takes a few lines. Any library that marks state with attributes works, as do the components you write yourself (data-state=\"open\"). Put it in a module of your project: as const is what makes a misspelt state an error. The compiler knows two values of one attribute never hold together, so open and closed need no nesting."
   },
   {
     "id": "/docs/styling/states#next",
@@ -1000,14 +1000,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Component states",
     "section": "composition",
     "heading": "Next",
-    "text": "Conditions : every key a condition can be. Relations : style an element from another element's state."
+    "text": "Conditions: every key a condition can be. Relations: style an element from another element's state."
   },
   {
     "id": "/docs/styling/relations",
     "href": "/docs/styling/relations",
     "page": "Relations",
     "section": "composition",
-    "text": "Style an element from another element's state, as group and peer variants do, with the anchor stated in the source. "
+    "text": "Style an element from another element's state, as group and peer variants do, with the anchor stated in the source. relation group peer anchor within parent after before nearest outside state "
   },
   {
     "id": "/docs/styling/relations#relations",
@@ -1015,7 +1015,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Relations",
     "section": "composition",
     "heading": "Relations",
-    "text": "Sometimes an element's style depends on another element's state: a label that dims when its field is disabled, an icon that rotates when its menu is open. A relation names that connection once, and both ends refer to it: marks the element whose state is read. reads it from a descendant."
+    "text": "Sometimes an element's style depends on another element's state: a label that dims when its field is disabled, an icon that rotates when its menu is open. A relation names that connection once, and both ends refer to it: field.anchor marks the element whose state is read. field.within(state) reads it from a descendant."
   },
   {
     "id": "/docs/styling/relations#the-four-reads",
@@ -1023,7 +1023,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Relations",
     "section": "composition",
     "heading": "The four reads",
-    "text": "The argument is any selector the anchor may match, such as , or . Omit it to mean \"the anchor exists\", which is how you style by structure rather than state."
+    "text": "The state argument is any selector the anchor may match, such as '[data-open]', \":hover\" or '[data-size=\"lg\"]'. Omit it to mean \"the anchor exists\", which is how you style by structure rather than state."
   },
   {
     "id": "/docs/styling/relations#the-nearest-anchor",
@@ -1031,7 +1031,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Relations",
     "section": "composition",
     "heading": "The nearest anchor",
-    "text": "reads any anchor above the element, and anchors nest. A dark surface inside a light one inside a dark one gives a paragraph in the innermost both the dark and the light value, and the stylesheet's order picks one. reads only the nearest anchor above the element: The one nearest anchor cannot be dark and light at once, so the two values need no order between them, and a key that asks for both is ."
+    "text": "within reads any anchor above the element, and anchors nest. A dark surface inside a light one inside a dark one gives a paragraph in the innermost both the dark and the light value, and the stylesheet's order picks one. nearest(state?) reads only the nearest anchor above the element: The one nearest anchor cannot be dark and light at once, so the two values need no order between them, and a key that asks for both is unreachable-entry."
   },
   {
     "id": "/docs/styling/relations#where-the-search-stops",
@@ -1039,7 +1039,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Relations",
     "section": "composition",
     "heading": "Where the search stops",
-    "text": "names relations whose anchors end the search, one or an array. A card pads its own parts but not the content slotted into it, until a card inside that content starts again: An element that anchors both is a card to what is inside it. With neither a state nor , the read is ."
+    "text": "outside names relations whose anchors end the search, one or an array. A card pads its own parts but not the content slotted into it, until a card inside that content starts again: An element that anchors both is a card to what is inside it. With neither a state nor outside, the read is within()."
   },
   {
     "id": "/docs/styling/relations#how-it-compiles",
@@ -1047,7 +1047,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Relations",
     "section": "composition",
     "heading": "How it compiles",
-    "text": "Each anchor publishes the read in a custom property, on the anchor and in the read's state, and an anchor sets it back to . A custom property inherits, so an element sees its nearest anchor's value, and the read is a container style query on it: The query reads the value the element's parent holds, so an anchor that reads its own relation reads the one above it, as does. Style queries on custom properties need Chrome 111, Safari 18 and Firefox 151; for older targets the stylesheet keeps them as written and the read never matches there. A container query is answered for the element a rule styles, which under a target is the target and under a pseudo-element is the pseudo-element. The element carrying the style is among its ancestors there, so an anchor would read itself: the read is refused in both places, as and ."
+    "text": "Each anchor publishes the read in a custom property, 0 on the anchor and 1 in the read's state, and an outside anchor sets it back to 0. A custom property inherits, so an element sees its nearest anchor's value, and the read is a container style query on it: The query reads the value the element's parent holds, so an anchor that reads its own relation reads the one above it, as within does. Style queries on custom properties need Chrome 111, Safari 18 and Firefox 151; for older targets the stylesheet keeps them as written and the read never matches there. A container query is answered for the element a rule styles, which under a select target is the target and under a pseudo-element is the pseudo-element. The element carrying the style is among its ancestors there, so an anchor would read itself: the read is refused in both places, as unsupported-contextual-target and unknown-condition."
   },
   {
     "id": "/docs/styling/relations#why-declare-it-at-all",
@@ -1055,7 +1055,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Relations",
     "section": "composition",
     "heading": "Why declare it at all",
-    "text": "Because the compiler checks it. Two errors you get for free: : a style reads a relation, but nothing applies its anchor. In a class-string system this is a that silently never fires. An application's build checks the relations whose module it compiled, so a shared component may read an ancestor that only some applications render; checks every relation in the project. : the anchor cannot be proven to be in the right position: used where the anchor is not an earlier sibling, for example. A relation that is anchored and never read is reported too ( ), so dead relations do not accumulate, unless it is optional (below). One that its module keeps to itself is checked in every build. One that is exported is checked where the whole project is compiled, by and in your editor: a bundler build compiles only the modules it reaches, so a shared component's reader may simply not be in this application. And because a relation is identified by its package and name, two modules of one package that both write would share one marker without meaning to: names both files. Export the relation from one module and import it where it is read. A module that holds only the reads, with no of its own, compiles"
+    "text": "Because the compiler checks it. Two errors you get for free: relation-without-anchor: a style reads a relation, but nothing applies its anchor. In a class-string system this is a group-hover: that silently never fires. An application's build checks the relations whose module it compiled, so a shared component may read an ancestor that only some applications render; kirana-style check checks every relation in the project. relation-placement: the anchor cannot be proven to be in the right position: after() used where the anchor is not an earlier sibling, for example. A relation that is anchored and never read is reported too (relation-unused), so dead relations do not accumulate, unless it is optional (below). One that its module keeps to itself is checked in every build. One that is exported is checked where the whole project is compiled, by kirana-style check and in your editor: a bundler build compiles only the modules it reaches, so a shared component's reader may simply not be in this application. And because a relation is identified by its package and name, two modules of one package that both write relation(\"card\") would share one marker without meaning to: relation-name-colli"
   },
   {
     "id": "/docs/styling/relations#nested-in-its-own-kind",
@@ -1063,7 +1063,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Relations",
     "section": "composition",
     "heading": "Nested in its own kind",
-    "text": "A component can read its own relation to know it sits inside another of its kind: shadcn/ui's FieldGroup tightens a group directly inside another group. The group anchors the relation and reads it from the parent: An element that carries an anchor and reads it can only mean an outer one, so the placement check accepts it, for both kinds of ancestor read. A parent read reaches the anchor's children only, where reaches any depth: a port of written with would also widen a grandchild inside a wrapper. A read with a state there, such as a form that reads , is reported as , an info: it never sees the form's own state, which a plain condition key reads. The same holds beside it. shadcn/ui's keeps its width when it follows another, and its caller is the one that repeats it, so the part anchors the relation and reads it : The placement check accepts an or read on an element that carries its own anchor: another instance beside it, which only the caller's tree holds."
+    "text": "A component can read its own relation to know it sits inside another of its kind: shadcn/ui's FieldGroup tightens a group directly inside another group. The group anchors the relation and reads it from the parent: An element that carries an anchor and reads it can only mean an outer one, so the placement check accepts it, for both kinds of ancestor read. A parent read reaches the anchor's children only, where within reaches any depth: a port of *:w-full written with within would also widen a grandchild inside a wrapper. A read with a state there, such as a form that reads form.within('[data-disabled=\"true\"]'), is reported as relation-read-on-anchor, an info: it never sees the form's own state, which a plain condition key reads. The same holds beside it. shadcn/ui's ItemContent keeps its width when it follows another, and its caller is the one that repeats it, so the part anchors the relation and reads it after(): The placement check accepts an after() or before() read on an element that carries its own anchor: another instance beside it, which only the caller's tree holds."
   },
   {
     "id": "/docs/styling/relations#anchors-are-placed-not-guessed",
@@ -1078,7 +1078,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/styling/relations#has-is-not-a-relation",
     "page": "Relations",
     "section": "composition",
-    "heading": ":has()  is not a relation",
+    "heading": ":has() is not a relation",
     "text": "Styling a parent by its children is a plain condition, because the selector does it on its own: Relations exist for the other direction (a descendant or sibling reading state that lives elsewhere), where CSS needs the two ends to agree on a class."
   },
   {
@@ -1087,14 +1087,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Relations",
     "section": "composition",
     "heading": "Precedence",
-    "text": "A relation read is its own condition class, ranked below attributes and pseudo-classes on the element itself, and above at-rules ( ladder , step 3). So an element's own beats a value that depends on an ancestor's , which is what an author usually means. A read ranks as does: the query that writes it is not an at-rule condition on the ladder. A parent read is the exception: it ranks as a pseudo-class, as the selector it replaces does. A group inside another group takes the nested gap over a style's wider one without restating it under every style."
+    "text": "A relation read is its own condition class, ranked below attributes and pseudo-classes on the element itself, and above at-rules (ladder, step 3). So an element's own :hover beats a value that depends on an ancestor's :hover, which is what an author usually means. A nearest() read ranks as within() does: the query that writes it is not an at-rule condition on the ladder. A parent read is the exception: it ranks as a pseudo-class, as the :where([data-slot] > *) selector it replaces does. A group inside another group takes the nested gap over a style's wider one without restating it under every style."
   },
   {
     "id": "/docs/styling/contextual",
     "href": "/docs/styling/contextual",
     "page": "Contextual styles",
     "section": "composition",
-    "text": "Style the elements below you with select.descendant and select.child, in a layer their own styles still beat. "
+    "text": "Style the elements below you with select.descendant and select.child, in a layer their own styles still beat. select descendant child contextual svg layer "
   },
   {
     "id": "/docs/styling/contextual#contextual-styles",
@@ -1102,7 +1102,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Contextual styles",
     "section": "composition",
     "heading": "Contextual styles",
-    "text": "styles elements below an element you render, by name, class or attribute: reaches any depth; only direct children. Both are top-level keys holding a style object, like a pseudo-element."
+    "text": "select styles elements below an element you render, by name, class or attribute: select.descendant(target) reaches any depth; select.child(target) only direct children. Both are top-level keys holding a style object, like a pseudo-element."
   },
   {
     "id": "/docs/styling/contextual#they-lose-to-the-element-s-own-styles",
@@ -1110,7 +1110,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Contextual styles",
     "section": "composition",
     "heading": "They lose to the element's own styles",
-    "text": "Contextual rules are written to a layer below element styles, so anything the target sets for itself wins, whatever conditions it carries. That is the point. In a class-based system a parent's competes with the icon's own size class and usually wins, which is why such rules grow guards like . Here the guard is unnecessary: give the icon a size and it keeps it."
+    "text": "Contextual rules are written to a layer below element styles, so anything the target sets for itself wins, whatever conditions it carries. That is the point. In a class-based system a parent's [&_svg]:size-4 competes with the icon's own size class and usually wins, which is why such rules grow guards like :not([class*='size-']). Here the guard is unnecessary: give the icon a size and it keeps it."
   },
   {
     "id": "/docs/styling/contextual#what-a-target-may-be",
@@ -1118,7 +1118,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Contextual styles",
     "section": "composition",
     "heading": "What a target may be",
-    "text": "One compound selector: an element name, classes, attribute selectors and pseudo-classes, alone or together: No combinators ( ), no IDs and no pseudo-elements: a target is the element itself. A pseudo-element is a key inside the target's style ( )."
+    "text": "One compound selector: an element name, classes, attribute selectors and pseudo-classes, alone or together: No combinators (a > b), no IDs and no pseudo-elements: a target is the element itself. A pseudo-element is a key inside the target's style ([select.child(\"li\")]: { \"::marker\": {…} })."
   },
   {
     "id": "/docs/styling/contextual#a-state-under-a-target-is-the-parent-s",
@@ -1126,7 +1126,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Contextual styles",
     "section": "composition",
     "heading": "A state under a target is the parent's",
-    "text": "A condition nested inside a target's style object reads the element that carries the style, as it does under a pseudo-element. The target's own state goes into the target: Tailwind's means the second. The first compiles, and the compiler adds an info ( ) suggesting the target form. When the parent's state is what you mean, write the key with before it, as nested CSS does, and the info goes away: Written with , a key compiles to what it does without, under the same precedence; it only says which element you meant. belongs to keys under a target, where there are two elements to tell apart. On the element itself a key is the selector alone, and before it is an error ( ). A class is for markup you do not write: a chart library's offers no other hook. Kirana's own class names are hashes that change with the style, so never target them: read the element through a relation, or give it a data attribute. Anything else is an error ( ), reported once."
+    "text": "A condition nested inside a target's style object reads the element that carries the style, as it does under a pseudo-element. The target's own state goes into the target: Tailwind's *:hover:text-red-500 means the second. The first compiles, and the compiler adds an info (select-state-on-parent) suggesting the target form. When the parent's state is what you mean, write the key with & before it, as nested CSS does, and the info goes away: Written with &, a key compiles to what it does without, under the same precedence; it only says which element you meant. & belongs to keys under a target, where there are two elements to tell apart. On the element itself a key is the selector alone, and & before it is an error (unknown-condition). A class is for markup you do not write: a chart library's <g class=\"ts-chart__grid\"> offers no other hook. Kirana's own class names are hashes that change with the style, so never target them: read the element through a relation, or give it a data attribute. Anything else is an error (unsupported-contextual-target), reported once."
   },
   {
     "id": "/docs/styling/contextual#when-to-reach-for-it",
@@ -1141,7 +1141,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/styling/recipes",
     "page": "Recipes",
     "section": "composition",
-    "text": "Variants, compound variants and slots with recipe(), resolved at build time when the options are known. "
+    "text": "Variants, compound variants and slots with recipe(), resolved at build time when the options are known. recipe variants cva slots compound variants defaults "
   },
   {
     "id": "/docs/styling/recipes#recipes",
@@ -1157,7 +1157,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Recipes",
     "section": "composition",
     "heading": "Static calls compile to a constant",
-    "text": "When the options are known at build time, the call disappears: the element gets a class string, and no recipe table ships. When an option is a runtime value, the recipe resolves through the small private runtime instead, and the compiler tells you it did ( , informational). Both work. The diagnostic exists so you can see which components carry a runtime cost. An option that is or is the group's default either way, so a component passes its own optional prop on as it is, with TypeScript's too."
+    "text": "When the options are known at build time, the call disappears: the element gets a class string, and no recipe table ships. When an option is a runtime value, the recipe resolves through the small private runtime instead, and the compiler tells you it did (dynamic-variant, informational). Both work. The diagnostic exists so you can see which components carry a runtime cost. An option that is undefined or null is the group's default either way, so a component passes its own optional prop on as it is, with TypeScript's exactOptionalPropertyTypes too."
   },
   {
     "id": "/docs/styling/recipes#slots",
@@ -1165,7 +1165,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Recipes",
     "section": "composition",
     "heading": "Slots",
-    "text": "A component with several parts gives them one recipe. Each variant lists the slots it changes, and calling the recipe returns a handle per slot: Boolean variants are written as the string keys and , and called with real booleans."
+    "text": "A component with several parts gives them one recipe. Each variant lists the slots it changes, and calling the recipe returns a handle per slot: Boolean variants are written as the string keys \"true\" and \"false\", and called with real booleans."
   },
   {
     "id": "/docs/styling/recipes#checks",
@@ -1173,7 +1173,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Recipes",
     "section": "composition",
     "heading": "Checks",
-    "text": "An option that names a group or value the recipe does not define is an error ( ). A style that names a slot the recipe does not declare is an error ( ). Both catch the rename that used to leave a component silently unstyled."
+    "text": "An option that names a group or value the recipe does not define is an error (unknown-variant). A style that names a slot the recipe does not declare is an error (unknown-slot). Both catch the rename that used to leave a component silently unstyled."
   },
   {
     "id": "/docs/styling/recipes#recipes-or-plain-handles",
@@ -1181,14 +1181,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Recipes",
     "section": "composition",
     "heading": "Recipes or plain handles?",
-    "text": "Use a recipe when a component has variants a caller chooses by name. Use plain handles when it does not: an object of handles is simpler to read, and merging already gives you composition:"
+    "text": "Use a recipe when a component has variants a caller chooses by name. Use plain handles when it does not: an object of css() handles is simpler to read, and merging already gives you composition:"
   },
   {
     "id": "/docs/styling/animation",
     "href": "/docs/styling/animation",
     "page": "Animation",
     "section": "dynamic",
-    "text": "Animate with keyframes() and transitions, including a custom property the browser can interpolate. "
+    "text": "Animate with keyframes() and transitions, including a custom property the browser can interpolate. keyframes animation transition motion property "
   },
   {
     "id": "/docs/styling/animation#keyframes",
@@ -1196,7 +1196,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Animation",
     "section": "dynamic",
     "heading": "Keyframes",
-    "text": "returns a name you can use as from any module: The name is hashed like a class, so two modules that define the same frames share one rule, and a set of frames nothing references emits nothing. That holds for a library too: a production build with the Vite or Rolldown plugin writes a library's animations only if the finished bundle still uses them, so importing a scale from a module that also declares keyframes ships none of them."
+    "text": "keyframes() returns a name you can use as animationName from any module: The name is hashed like a class, so two modules that define the same frames share one @keyframes rule, and a set of frames nothing references emits nothing. That holds for a library too: a production build with the Vite or Rolldown plugin writes a library's animations only if the finished bundle still uses them, so importing a scale from a module that also declares keyframes ships none of them."
   },
   {
     "id": "/docs/styling/animation#transitions",
@@ -1204,7 +1204,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Animation",
     "section": "dynamic",
     "heading": "Transitions",
-    "text": "Transitions are ordinary declarations, and the thing worth saying is about the property you name: Animate the property you actually set. , and are separate properties from , and a transition on it does not interpolate them. This is one of the most common reasons an animation silently does nothing."
+    "text": "Transitions are ordinary declarations, and the thing worth saying is about the property you name: Animate the property you actually set. translate, scale and rotate are separate properties from transform, and a transition on it does not interpolate them. This is one of the most common reasons an animation silently does nothing."
   },
   {
     "id": "/docs/styling/animation#animating-a-custom-property",
@@ -1212,7 +1212,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Animation",
     "section": "dynamic",
     "heading": "Animating a custom property",
-    "text": "A custom property does not interpolate unless the browser knows its type. Register it by giving the token a syntax, and it becomes animatable: That emits an rule, so a transition or keyframe on animates smoothly instead of jumping. A registered token may also be a keyframe key, and a frame takes a custom property by its name, as does:"
+    "text": "A custom property does not interpolate unless the browser knows its type. Register it by giving the token a syntax, and it becomes animatable: That emits an @property rule, so a transition or keyframe on --fade-stop animates smoothly instead of jumping. A registered token may also be a keyframe key, and a frame takes a custom property by its name, as css() does:"
   },
   {
     "id": "/docs/styling/animation#respecting-motion-preferences",
@@ -1220,7 +1220,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Animation",
     "section": "dynamic",
     "heading": "Respecting motion preferences",
-    "text": "is a condition like any other, and it ranks above width queries:"
+    "text": "prefers-reduced-motion is a condition like any other, and it ranks above width queries:"
   },
   {
     "id": "/docs/styling/animation#entry-and-exit-states",
@@ -1228,14 +1228,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Animation",
     "section": "dynamic",
     "heading": "Entry and exit states",
-    "text": "Libraries that animate elements in and out usually expose attributes for the two edges, such as and . Those are plain attribute conditions. Because they never appear at the same time but the selectors cannot prove it, declare them as exclusive once in , and the compiler stops asking which of the two wins."
+    "text": "Libraries that animate elements in and out usually expose attributes for the two edges, such as [data-starting-style] and [data-ending-style]. Those are plain attribute conditions. Because they never appear at the same time but the selectors cannot prove it, declare them as exclusive once in conditions.exclusive, and the compiler stops asking which of the two wins."
   },
   {
     "id": "/docs/styling/dynamic",
     "href": "/docs/styling/dynamic",
     "page": "Values known at runtime",
     "section": "dynamic",
-    "text": "What happens to a style that depends on props: class expressions, the custom-property bridge, and the runtime helper. "
+    "text": "What happens to a style that depends on props: class expressions, the custom-property bridge, and the runtime helper. dynamic runtime bridge custom property branch budget performance "
   },
   {
     "id": "/docs/styling/dynamic#values-known-at-runtime",
@@ -1251,7 +1251,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Values known at runtime",
     "section": "dynamic",
     "heading": "Three classes of value",
-    "text": "Static. Known at build time. Compiles to a class. Nothing else happens. Finite dynamic. A choice between a known set of static values: Both values are compiled to classes, and the element gets a class expression , a ternary between two class strings. Still no CSS at runtime. Open dynamic. A value the compiler cannot enumerate: The declaration becomes , and the element gets that custom property in its attribute. One rule, any value, and the browser does the rest. The compiler reports it as (informational), so you can see where runtime values enter your styles."
+    "text": "Static. Known at build time. Compiles to a class. Nothing else happens. Finite dynamic. A choice between a known set of static values: Both values are compiled to classes, and the element gets a class expression, a ternary between two class strings. Still no CSS at runtime. Open dynamic. A value the compiler cannot enumerate: The declaration becomes inline-size: var(--k…), and the element gets that custom property in its style attribute. One rule, any value, and the browser does the rest. The compiler reports it as dynamic-bridged (informational), so you can see where runtime values enter your styles."
   },
   {
     "id": "/docs/styling/dynamic#one-runtime-value-in-an-object",
@@ -1259,7 +1259,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Values known at runtime",
     "section": "dynamic",
     "heading": "One runtime value in an object",
-    "text": "A runtime value costs only the style that holds it. In an object of styles, each member is read on its own: is bridged, and the element that uses it merges at runtime. is still a class, and so is every other static member: nested ones, array items, a key that folds, a member you destructure, or one read from an object imported from another module. The object as a whole is a runtime value when the name is assigned again, or when it is spread into another object, which then holds a runtime value it cannot name. Never write to a member of an object of styles after it is declared: the compiler does not see the write."
+    "text": "A runtime value costs only the style that holds it. In an object of styles, each member is read on its own: styles.bar is bridged, and the element that uses it merges at runtime. styles.text is still a class, and so is every other static member: nested ones, array items, a key that folds, a member you destructure, or one read from an object imported from another module. The object as a whole is a runtime value when the name is assigned again, or when it is spread into another object, which then holds a runtime value it cannot name. Never write to a member of an object of styles after it is declared: the compiler does not see the write."
   },
   {
     "id": "/docs/styling/dynamic#the-branch-budget",
@@ -1267,7 +1267,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Values known at runtime",
     "section": "dynamic",
     "heading": "The branch budget",
-    "text": "A finite dynamic value with too many branches would multiply classes, so there is a budget: 16 branches by default, configurable as . Past it, the compiler stops and reports rather than emitting a combinatorial explosion. Usually that is a sign the value should be a bridge, or a recipe ."
+    "text": "A finite dynamic value with too many branches would multiply classes, so there is a budget: 16 branches by default, configurable as dynamic.branchBudget. Past it, the compiler stops and reports branch-budget-exceeded rather than emitting a combinatorial explosion. Usually that is a sign the value should be a bridge, or a recipe."
   },
   {
     "id": "/docs/styling/dynamic#what-ships",
@@ -1283,7 +1283,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Values known at runtime",
     "section": "dynamic",
     "heading": "What is not allowed",
-    "text": "Two things the compiler refuses, because they would mean generating styles at runtime: Naming the object first changes nothing. The error points at the key where it is written, and an object imported from another module is reported where the style uses it: A style built from data is refused too. Some calls only ever build a plain object, never a handle, and a merge cannot apply an object: , and ; and . Passing what one returns to , or is : So is a helper of your own whose every is an object, when the compiler cannot fold the call. The error says where it stopped: A says the same when what it spreads is such a call, or an object with one inside, in this module or another: A helper folds when its body is one of values built from its parameters, constants and operators. String and array methods other than do not run, and neither do statements before the . A helper may take a function or return one, and a function written inside it reads its parameters: Write the declarations out instead. A value the compiler cannot read in a handle position is otherwise taken as a handle known at runtime, which is what lets merge a caller's style. A style's shape is fixed at build time; its values may"
+    "text": "Two things the compiler refuses, because they would mean generating styles at runtime: Naming the object first changes nothing. The error points at the key where it is written, and an object imported from another module is reported where the style uses it: A style built from data is refused too. Some calls only ever build a plain object, never a handle, and a merge cannot apply an object: Object.fromEntries, Object.assign and Object.create; JSON.parse and structuredClone. Passing what one returns to css(), cx() or sx is not-evaluable: So is a helper of your own whose every return is an object, when the compiler cannot fold the call. The error says where it stopped: A dynamic-spread says the same when what it spreads is such a call, or an object with one inside, in this module or another: A helper folds when its body is one return of values built from its parameters, constants and operators. String and array methods other than .map() do not run, and neither do statements before the return. A helper may take a function or return one, and a function written inside it reads its parameters: Write the declarations out instead. A value the compiler cannot read in a handle position is othe"
   },
   {
     "id": "/docs/styling/dynamic#keeping-runtime-values-honest",
@@ -1291,14 +1291,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Values known at runtime",
     "section": "dynamic",
     "heading": "Keeping runtime values honest",
-    "text": "Prefer a finite set when there is one: a class expression costs nothing in the browser, a bridge costs a custom property. Bridge lengths, colours and numbers: values that vary continuously. If a page reports many values you did not expect, something that could be static is not: usually a token read through an intermediate variable the evaluator cannot follow. Calling or on a value known at build time gives what a template literal or a makes of it, in a helper too, so each pair here compiles to one class: A or you declare, take as a parameter or import is your own function. A helper that builds a value per key folds when its inputs do. Inside a helper, the functions over entries, keys and values, and with a callback written in place, run at build time:"
+    "text": "Prefer a finite set when there is one: a class expression costs nothing in the browser, a bridge costs a custom property. Bridge lengths, colours and numbers: values that vary continuously. If a page reports many dynamic-bridged values you did not expect, something that could be static is not: usually a token read through an intermediate variable the evaluator cannot follow. Calling String() or Number() on a value known at build time gives what a template literal or a + makes of it, in a helper too, so each pair here compiles to one class: A String or Number you declare, take as a parameter or import is your own function. A helper that builds a value per key folds when its inputs do. Inside a helper, the Object functions over entries, keys and values, and .map() with a callback written in place, run at build time:"
   },
   {
     "id": "/docs/styling/fallbacks",
     "href": "/docs/styling/fallbacks",
     "page": "Fallback values",
     "section": "dynamic",
-    "text": "Write one property several times with firstThatWorks(), so a browser that does not know the preferred value keeps the one before it, and read the first token an element sets with fallback(). "
+    "text": "Write one property several times with firstThatWorks(), so a browser that does not know the preferred value keeps the one before it, and read the first token an element sets with fallback(). firstThatWorks fallback var unset token dvh svh progressive enhancement supports "
   },
   {
     "id": "/docs/styling/fallbacks#fallback-values",
@@ -1306,7 +1306,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Fallback values",
     "section": "dynamic",
     "heading": "Fallback values",
-    "text": "A browser drops a declaration whose value it does not understand and keeps the one before it. uses that: you list the values a property should try, the preferred first, and Kirana writes the property once per value. The preferred value is written last because the last declaration a browser understands is the one it keeps. The arguments go in reading order (the value you want, then what to fall back to), the same order as StyleX's helper and as ."
+    "text": "A browser drops a declaration whose value it does not understand and keeps the one before it. firstThatWorks() uses that: you list the values a property should try, the preferred first, and Kirana writes the property once per value. The preferred value is written last because the last declaration a browser understands is the one it keeps. The arguments go in reading order (the value you want, then what to fall back to), the same order as StyleX's helper and as var(--x, fallback)."
   },
   {
     "id": "/docs/styling/fallbacks#where-it-works",
@@ -1314,7 +1314,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Fallback values",
     "section": "dynamic",
     "heading": "Where it works",
-    "text": "Anywhere a property takes a value: inside conditions, recipes, frames, blocks and parts. Every value goes through the same checks as a value written alone, so tokens resolve, units are checked and shorthands expand: The run is one atom. Its class name covers every value in order, so two styles with the same run share one class, and swapping the order is a different style. Hover, and show it as ."
+    "text": "Anywhere a property takes a value: inside conditions, recipes, keyframes() frames, positionTry() blocks and viewTransition() parts. Every value goes through the same checks as a value written alone, so tokens resolve, units are checked and shorthands expand: The run is one atom. Its class name covers every value in order, so two styles with the same run share one class, and swapping the order is a different style. Hover, kirana-style trace and kirana-style analyze show it as firstThatWorks(100dvh, 100vh)."
   },
   {
     "id": "/docs/styling/fallbacks#what-it-refuses",
@@ -1322,30 +1322,30 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Fallback values",
     "section": "dynamic",
     "heading": "What it refuses",
-    "text": "The longhand rule exists because a shorthand with a cannot be split at build time: one value would set four longhands and the other the shorthand, and a browser would keep a fallback for some sides and the preferred value for others. A custom property never falls back, because the browser accepts any text for it; put the fallback where the variable is read, . One value is that value: is , which keeps code migrated from StyleX working."
+    "text": "The longhand rule exists because a shorthand with a var() cannot be split at build time: one value would set four longhands and the other the shorthand, and a browser would keep a fallback for some sides and the preferred value for others. A custom property never falls back, because the browser accepts any text for it; put the fallback where the variable is read, var(--gap, 16px). One value is that value: firstThatWorks(\"grid\") is \"grid\", which keeps code migrated from StyleX working."
   },
   {
     "id": "/docs/styling/fallbacks#a-token-else-another-fallback",
     "href": "/docs/styling/fallbacks#a-token-else-another-fallback",
     "page": "Fallback values",
     "section": "dynamic",
-    "heading": "A token, else another:  fallback()",
-    "text": "picks by what the browser understands. picks by what the element sets: the first of its tokens that has a value, else the next, else the last value. It compiles to one chain, read where it is used: A region with gets 6rem at the top, one with both gets 0.5rem, and one with neither gets the default. Each knob is a token an element may leave unset: the universal syntax with no value . A token with a value is never unset, so nothing after it would ever be read. A token's default cannot do this. A variable token's default is resolved on , so a default that reads another token sees the root's value, never the element's. The result works wherever a token does: in property values, conditions, recipes, template literals, frames and a token's default. It is a value, not a variable, so it cannot be a key. Outside a style it is the chain's text, for an inline style or a chart's option. To animate the result, assign it to a registered token and animate that: The last value may be a plain value, a token or another chain, and it is checked against the property, so is ."
+    "heading": "A token, else another: fallback()",
+    "text": "firstThatWorks() picks by what the browser understands. fallback() picks by what the element sets: the first of its tokens that has a value, else the next, else the last value. It compiles to one var() chain, read where it is used: A region with deep gets 6rem at the top, one with both gets 0.5rem, and one with neither gets the default. Each knob is a token an element may leave unset: the universal syntax with no value. A token with a value is never unset, so nothing after it would ever be read. A token's default cannot do this. A variable token's default is resolved on :root, so a default that reads another token sees the root's value, never the element's. The result works wherever a token does: in property values, conditions, recipes, template literals, keyframes() frames and a token's default. It is a value, not a variable, so it cannot be a key. Outside a style it is the chain's text, for an inline style or a chart's option. To animate the result, assign it to a registered token and animate that: The last value may be a plain value, a token or another chain, and it is checked against the property, so padding: fallback(fade.top, \"red\") is invalid-value."
   },
   {
     "id": "/docs/styling/fallbacks#when-to-use-supports-instead",
     "href": "/docs/styling/fallbacks#when-to-use-supports-instead",
     "page": "Fallback values",
     "section": "dynamic",
-    "heading": "When to use  supports()  instead",
-    "text": "fits one property whose newer value a browser either parses or drops. When several properties have to change together, or the old browser parses the new value but renders it wrongly, use a condition instead."
+    "heading": "When to use supports() instead",
+    "text": "firstThatWorks() fits one property whose newer value a browser either parses or drops. When several properties have to change together, or the old browser parses the new value but renders it wrongly, use a supports() condition instead."
   },
   {
     "id": "/docs/styling/anchor-positioning",
     "href": "/docs/styling/anchor-positioning",
     "page": "Anchor positioning",
     "section": "dynamic",
-    "text": "Define fallback positions for an anchored element with positionTry(), each an @position-try rule checked at build time. "
+    "text": "Define fallback positions for an anchored element with positionTry(), each an @position-try rule checked at build time. positionTry position-try anchor positionAnchor positionArea positionTryFallbacks popover tooltip "
   },
   {
     "id": "/docs/styling/anchor-positioning#anchor-positioning",
@@ -1353,7 +1353,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Anchor positioning",
     "section": "dynamic",
     "heading": "Anchor positioning",
-    "text": "CSS anchor positioning places an element against another one, and lists where to put it when the first place overflows. The built-in fallbacks ( , ) mirror the position; defines your own. returns a dashed ident, , and emits an rule with that name: The name is hashed from the declarations, like a keyframes name, so the same block defined in two modules is one rule. The rule ships only when something refers to it: a value, a template string, or an export another module reads."
+    "text": "CSS anchor positioning places an element against another one, and position-try-fallbacks lists where to put it when the first place overflows. The built-in fallbacks (flip-block, flip-inline) mirror the position; positionTry() defines your own. positionTry() returns a dashed ident, --kp…, and emits an @position-try rule with that name: The name is hashed from the declarations, like a keyframes name, so the same block defined in two modules is one rule. The rule ships only when something refers to it: a positionTryFallbacks value, a template string, or an export another module reads."
   },
   {
     "id": "/docs/styling/anchor-positioning#what-a-fallback-may-set",
@@ -1361,7 +1361,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Anchor positioning",
     "section": "dynamic",
     "heading": "What a fallback may set",
-    "text": "An block accepts the properties that place and size the box: A browser ignores anything else without a word, so Kirana reports it instead: Values are plain: a fallback has no hover state or breakpoint of its own, so a conditional value is too. Tokens and work as they do in a style."
+    "text": "An @position-try block accepts the properties that place and size the box: A browser ignores anything else without a word, so Kirana reports it instead: Values are plain: a fallback has no hover state or breakpoint of its own, so a conditional value is invalid-position-try too. Tokens and firstThatWorks() work as they do in a style."
   },
   {
     "id": "/docs/styling/anchor-positioning#anchors",
@@ -1369,14 +1369,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Anchor positioning",
     "section": "dynamic",
     "heading": "Anchors",
-    "text": "Kirana does not manage for you. An anchor name must be unique on the page, the same as an , so name it where you know the element is unique: a style on that element, or an inline when the name depends on data."
+    "text": "Kirana does not manage anchor-name for you. An anchor name must be unique on the page, the same as an id, so name it where you know the element is unique: a css() style on that element, or an inline style when the name depends on data."
   },
   {
     "id": "/docs/styling/view-transitions",
     "href": "/docs/styling/view-transitions",
     "page": "View transitions",
     "section": "dynamic",
-    "text": "Style the pseudo-elements of a view transition with viewTransition(), which is at once a style for sx and the class name a framework's transition API takes. "
+    "text": "Style the pseudo-elements of a view transition with viewTransition(), which is at once a style for sx and the class name a framework's transition API takes. viewTransition view transition view-transition-class view-transition-name startViewTransition ViewTransition animation "
   },
   {
     "id": "/docs/styling/view-transitions#view-transitions",
@@ -1384,7 +1384,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "View transitions",
     "section": "dynamic",
     "heading": "View transitions",
-    "text": "During a view transition the browser draws an element's old and new states in four pseudo-elements, and styles them for every element of one transition class: The result is a class, , that names itself as the element's . The parts select every element of that class:"
+    "text": "During a view transition the browser draws an element's old and new states in four pseudo-elements, and viewTransition() styles them for every element of one transition class: ::view-transition-group ::view-transition-image-pair ::view-transition-old ::view-transition-new The result is a class, kw…, that names itself as the element's view-transition-class. The parts select every element of that class:"
   },
   {
     "id": "/docs/styling/view-transitions#using-it",
@@ -1392,7 +1392,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "View transitions",
     "section": "dynamic",
     "heading": "Using it",
-    "text": "The value is a style handle and a class name at the same time. Put it in next to the element's other styles: or pass it where a framework asks for a transition class, such as React's . Kirana does not set . The browser needs it to be unique among the elements taking part in one transition, so it usually comes from data (an id, a slug) and belongs where that data is."
+    "text": "The value is a style handle and a class name at the same time. Put it in sx next to the element's other styles: or pass it where a framework asks for a transition class, such as React's <ViewTransition share={slide}>. Kirana does not set view-transition-name. The browser needs it to be unique among the elements taking part in one transition, so it usually comes from data (an id, a slug) and belongs where that data is."
   },
   {
     "id": "/docs/styling/view-transitions#the-parts",
@@ -1400,14 +1400,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "View transitions",
     "section": "dynamic",
     "heading": "The parts",
-    "text": "Each part is a style object. A property may be conditional on or ; the pseudo-elements have no hover or attribute state, so other conditions are , as is a key other than these four. Values take tokens, keyframes and . Like keyframes, the class is hashed from its parts, so the same transition defined twice is one rule, and it ships only where something uses it."
+    "text": "Each part is a style object. A property may be conditional on media() or supports(); the pseudo-elements have no hover or attribute state, so other conditions are invalid-view-transition, as is a key other than these four. Values take tokens, keyframes and firstThatWorks(). Like keyframes, the class is hashed from its parts, so the same transition defined twice is one rule, and it ships only where something uses it."
   },
   {
     "id": "/docs/tokens/overview",
     "href": "/docs/tokens/overview",
     "page": "Tokens",
     "section": "tokens",
-    "text": "Declare tokens with defineTokens, choose between inlined values and custom properties, and keep each token a typed constant. "
+    "text": "Declare tokens with defineTokens, choose between inlined values and custom properties, and keep each token a typed constant. tokens defineTokens design tokens custom properties variables "
   },
   {
     "id": "/docs/tokens/overview#tokens",
@@ -1415,7 +1415,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Tokens",
     "section": "tokens",
     "heading": "Tokens",
-    "text": "A token is a named value your styles refer to. In Kirana it is an ordinary imported constant, so your editor shows the value, \"go to definition\" works, and nothing needs code generation. The first argument is the namespace . It has to be unique in a package: two groups claiming one namespace is an error ( ). A token's identity carries its package, so packages may each have a group and compile to different variables, which keeps libraries from overwriting each other's. Because they then read alike, the compiler points such a pair out with an info ( ), and names each token's package. The info counts only the groups your project uses: one declared in a module the build compiles, or one a compiled module imports. Importing a preset's leaves its out, so your own group beside it is not reported."
+    "text": "A token is a named value your styles refer to. In Kirana it is an ordinary imported constant, so your editor shows the value, \"go to definition\" works, and nothing needs code generation. The first argument is the namespace. It has to be unique in a package: two groups claiming one namespace is an error (token-namespace-collision). A token's identity carries its package, so packages may each have a theme group and compile to different variables, which keeps libraries from overwriting each other's. Because they then read alike, the compiler points such a pair out with an info (token-namespace-shared), and kirana-style export names each token's package. The info counts only the groups your project uses: one declared in a module the build compiles, or one a compiled module imports. Importing a preset's space leaves its radius out, so your own radius group beside it is not reported."
   },
   {
     "id": "/docs/tokens/overview#inlined-or-a-custom-property",
@@ -1423,7 +1423,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Tokens",
     "section": "tokens",
     "heading": "Inlined or a custom property",
-    "text": "By default a token is inlined : compiles to . The token costs nothing, and unreferenced tokens emit nothing at all. Ask for a custom property when the value must be overridable at runtime , for a theme, a mode, or a value a parent hands down: Now compiles to , the defaults are declared once in the layer, and anything below can override them."
+    "text": "By default a token is inlined: gap: space[2] compiles to gap: 0.5rem. The token costs nothing, and unreferenced tokens emit nothing at all. Ask for a custom property when the value must be overridable at runtime, for a theme, a mode, or a value a parent hands down: Now theme.surface compiles to var(--k…), the defaults are declared once in the kirana.tokens layer, and anything below can override them."
   },
   {
     "id": "/docs/tokens/overview#per-mode-values",
@@ -1431,7 +1431,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Tokens",
     "section": "tokens",
     "heading": "Per-mode values",
-    "text": "A token can carry a light and a dark value: Colours are usually better written as one value, which needs no variable at all and no mode plumbing. Use for values cannot express, such as a shadow's opacity, a blend mode or an image filter. Themes and modes covers the difference."
+    "text": "A token can carry a light and a dark value: Colours are usually better written as one light-dark() value, which needs no variable at all and no mode plumbing. Use { light, dark } for values light-dark() cannot express, such as a shadow's opacity, a blend mode or an image filter. Themes and modes covers the difference."
   },
   {
     "id": "/docs/tokens/overview#registered-tokens",
@@ -1439,7 +1439,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Tokens",
     "section": "tokens",
     "heading": "Registered tokens",
-    "text": "Give a token a syntax and it becomes a real registered property, which means the browser can animate it: This emits , and the token may then be used as a keyframe key. With the universal syntax a token may have no value at all. It starts unset, and every reference to it falls back to nothing ( ), so a chain of such tokens lists only the parts an element sets. That is how Tailwind composes : keeps a step from passing down to the element's children, and that is what its registers. A token left inheriting, with no value, gets no at all, since every custom property already starts unset, inherits and takes any value. To read the first of several such tokens an element sets, with a default when it sets none, chain them with ."
+    "text": "Give a token a syntax and it becomes a real registered property, which means the browser can animate it: This emits @property, and the token may then be used as a keyframe key. With the universal syntax a token may have no value at all. It starts unset, and every reference to it falls back to nothing (var(--k…,)), so a chain of such tokens lists only the parts an element sets. That is how Tailwind composes filter: inherits: false keeps a step from passing down to the element's children, and that is what its @property registers. A token left inheriting, with no value, gets no @property at all, since every custom property already starts unset, inherits and takes any value. To read the first of several such tokens an element sets, with a default when it sets none, chain them with fallback()."
   },
   {
     "id": "/docs/tokens/overview#tokens-nothing-uses",
@@ -1447,7 +1447,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Tokens",
     "section": "tokens",
     "heading": "Tokens nothing uses",
-    "text": "A production build with Vite or Rolldown writes a variable token's declaration only when something uses it. That means a rule that reads it, or the finished JavaScript still naming it, as does. A design system can define a hundred variable tokens, and a page that reads ten ships ten. The other hosts, the development server and write them all. A token read by code the compiler never sees needs saying so. Examples: a plain script, a server-only template, a third party. Declare it , for one token or the whole group, and it is always written: implies , and in a production build the token keeps its full name, which that code reads, where others get a short code . If code rendered after the stylesheet names a token it left out, as a server-only component can, the build stops and names the token, so a missing declaration never reaches a page. The dev server, and bundlers other than Vite and Rolldown write every variable token."
+    "text": "A production build with Vite or Rolldown writes a variable token's declaration only when something uses it. That means a rule that reads it, or the finished JavaScript still naming it, as el.style.color = theme.text does. A design system can define a hundred variable tokens, and a page that reads ten ships ten. The other hosts, the development server and kirana-style build write them all. A token read by code the compiler never sees needs saying so. Examples: a plain script, a server-only template, a third party. Declare it runtime: true, for one token or the whole group, and it is always written: runtime: true implies variable: true, and in a production build the token keeps its full name, which that code reads, where others get a short code. If code rendered after the stylesheet names a token it left out, as a server-only component can, the build stops and names the token, so a missing declaration never reaches a page. The dev server, kirana-style build and bundlers other than Vite and Rolldown write every variable token."
   },
   {
     "id": "/docs/tokens/overview#a-token-as-a-style-key",
@@ -1463,7 +1463,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Tokens",
     "section": "tokens",
     "heading": "What the compiler checks",
-    "text": "A token that does not exist: . A token reference computed at runtime: , since tokens are build-time values by design. on a token that is not a custom property: ."
+    "text": "A token that does not exist: unknown-token. A token reference computed at runtime: dynamic-token, since tokens are build-time values by design. defineTheme on a token that is not a custom property: token-not-variable."
   },
   {
     "id": "/docs/tokens/overview#next",
@@ -1471,14 +1471,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Tokens",
     "section": "tokens",
     "heading": "Next",
-    "text": "Using the scales preset : Tailwind's vocabulary, ready to import. Semantic tokens : building your own layer on top."
+    "text": "Using the scales preset: Tailwind's vocabulary, ready to import. Semantic tokens: building your own layer on top."
   },
   {
     "id": "/docs/tokens/preset-scales",
     "href": "/docs/tokens/preset-scales",
     "page": "Starting with no preset, then scales",
     "section": "tokens",
-    "text": "Kirana ships no design decisions. Start with plain CSS values, adopt @kirana-style/preset-scales when you want a vocabulary, and keep the parts you need. "
+    "text": "Kirana ships no design decisions. Start with plain CSS values, adopt @kirana-style/preset-scales when you want a vocabulary, and keep the parts you need. preset preset-scales tailwind scales colors spacing breakpoints "
   },
   {
     "id": "/docs/tokens/preset-scales#from-no-preset-to-scales",
@@ -1502,7 +1502,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Starting with no preset, then scales",
     "section": "tokens",
     "heading": "Level 2: the scales preset",
-    "text": "When repeating raw values gets old, gives you a vocabulary: the palette, spacing, type ramp, radii, shadows, blurs, durations, easings and breakpoints of Tailwind CSS v4, generated from its own theme, as typed tokens. There is no configuration step: you import what you use, and the bundler adapter compiles the preset from as it compiles your own modules. A token nothing references emits nothing, so importing the package costs nothing in the output."
+    "text": "When repeating raw values gets old, @kirana-style/preset-scales gives you a vocabulary: the palette, spacing, type ramp, radii, shadows, blurs, durations, easings and breakpoints of Tailwind CSS v4, generated from its own theme, as typed tokens. There is no configuration step: you import what you use, and the bundler adapter compiles the preset from node_modules as it compiles your own modules. A token nothing references emits nothing, so importing the package costs nothing in the output."
   },
   {
     "id": "/docs/tokens/preset-scales#what-is-in-it",
@@ -1510,7 +1510,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Starting with no preset, then scales",
     "section": "tokens",
     "heading": "What is in it",
-    "text": "names the steps Tailwind lists. For a step between them, as shadcn/ui writes , gives : a quarter of a rem per unit. The compiler folds the call into the value, so it costs nothing at runtime. and are separate because they share step names and mean different things: one queries the viewport, the other a container. The preset's breakpoint and container variants name these exports, so the Tailwind codemod writes as , imported."
+    "text": "space names the steps Tailwind lists. For a step between them, as shadcn/ui writes pl-9.5, spacing(9.5) gives 2.375rem: a quarter of a rem per unit. The compiler folds the call into the value, so it costs nothing at runtime. breakpoint.* and containerQuery.* are separate because they share step names and mean different things: one queries the viewport, the other a container. The preset's breakpoint and container variants name these exports, so the Tailwind codemod writes md: as [breakpoint.md], imported."
   },
   {
     "id": "/docs/tokens/preset-scales#level-3-your-own-semantic-layer",
@@ -1518,7 +1518,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Starting with no preset, then scales",
     "section": "tokens",
     "heading": "Level 3: your own semantic layer",
-    "text": "The next step is naming the decisions: what is, what a card's surface is, what a border looks like in dark mode. That is semantic tokens , and it is where a design system starts."
+    "text": "The next step is naming the decisions: what primary is, what a card's surface is, what a border looks like in dark mode. That is semantic tokens, and it is where a design system starts."
   },
   {
     "id": "/docs/tokens/preset-scales#level-4-packaging-a-preset-of-your-own",
@@ -1526,7 +1526,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Starting with no preset, then scales",
     "section": "tokens",
     "heading": "Level 4: packaging a preset of your own",
-    "text": "A preset is a module that exports token groups. To share yours, export them from a package and import them like any other module: No registration and no plugin. Inside a workspace the package is compiled with your own modules. Installed from npm, list it in , so its calls are compiled too; a token the app reads at runtime would otherwise throw in the browser."
+    "text": "A preset is a module that exports token groups. To share yours, export them from a package and import them like any other module: No registration and no plugin. Inside a workspace the package is compiled with your own modules. Installed from npm, list it in libraries, so its defineTokens() calls are compiled too; a token the app reads at runtime would otherwise throw in the browser."
   },
   {
     "id": "/docs/tokens/preset-scales#the-utility-grammar",
@@ -1534,7 +1534,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Starting with no preset, then scales",
     "section": "tokens",
     "heading": "The utility grammar",
-    "text": "declares Tailwind v4's utility names over these scales, so works once the preset is listed: The entry holds only data and imports no tokens, because a configuration file runs uncompiled. See utility strings . The grammar composes some utilities through , a group of registered, non-inheriting tokens mirroring Tailwind's properties, such as and . A style object can set them too, and then combines with those utilities on the same element: holds the keyframes the animation utilities play: A style reads them by name:"
+    "text": "@kirana-style/preset-scales/preset declares Tailwind v4's utility names over these scales, so sx=\"px-4 text-sm\" works once the preset is listed: The /preset entry holds only data and imports no tokens, because a configuration file runs uncompiled. See utility strings. The grammar composes some utilities through compose, a group of registered, non-inheriting tokens mirroring Tailwind's --tw-* properties, such as compose.shadow and compose[\"translate-x\"]. A style object can set them too, and then combines with those utilities on the same element: animation holds the keyframes the animation utilities play: A style reads them by name:"
   },
   {
     "id": "/docs/tokens/preset-scales#how-the-grammar-behaves",
@@ -1542,14 +1542,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Starting with no preset, then scales",
     "section": "tokens",
     "heading": "How the grammar behaves",
-    "text": "The grammar is data, but a few of its rules decide results you will notice. Each matches what Tailwind v4 renders, and a property test checks every utility it generates against the equivalent style object. A font size carries its line height. sets the font size and the line height paired with it. The pair is a default, not a declaration of its own: keeps , whichever comes first; replaces the pair with . The paired line heights are Tailwind's ratios written as numbers rounded up at five decimals ( is for ). A CSS minifier would round a down and cost 14px text a fraction of a pixel per line; rounded up, a line is never short. Uniform box utilities are logical axes. sets the block and the inline padding, so: a later replaces an earlier , as did; a later replaces only the inline axis. Composed utilities combine instead of replacing. Each pair below ends up in one property: Each utility sets a layer, a registered, non-inheriting custom property such as (as Tailwind's ones are), and the property reads all of them. So class order does not change the result. Transitions read their timing from layers too. sets the list of properties and reads the duration and easing utilities from their lay"
+    "text": "The grammar is data, but a few of its rules decide results you will notice. Each matches what Tailwind v4 renders, and a property test checks every utility it generates against the equivalent style object. A font size carries its line height. text-sm sets the font size and the line height paired with it. The pair is a default, not a declaration of its own: text-sm leading-6 keeps leading-6, whichever comes first; text-sm/relaxed replaces the pair with leading-relaxed. The paired line heights are Tailwind's ratios written as numbers rounded up at five decimals (lineHeight.sm is 1.42858 for 1.25 / 0.875). A CSS minifier would round a calc() down and cost 14px text a fraction of a pixel per line; rounded up, a line is never short. Uniform box utilities are logical axes. p-4 sets the block and the inline padding, so: a later p-0 replaces an earlier py-4, as cn() did; a later px-2 replaces only the inline axis. Composed utilities combine instead of replacing. Each pair below ends up in one property: Each utility sets a layer, a registered, non-inheriting custom property such as compose.translate-x (as Tailwind's --tw-* ones are), and the property reads all of them. So class order does n"
   },
   {
     "id": "/docs/tokens/semantic-tokens",
     "href": "/docs/tokens/semantic-tokens",
     "page": "Semantic tokens",
     "section": "tokens",
-    "text": "Name your design decisions in a variable layer of light-dark() pairs, so dark mode needs no variant. "
+    "text": "Name your design decisions in a variable layer of light-dark() pairs, so dark mode needs no variant. semantic tokens design system light-dark dark mode surface primary "
   },
   {
     "id": "/docs/tokens/semantic-tokens#semantic-tokens",
@@ -1557,15 +1557,15 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Semantic tokens",
     "section": "tokens",
     "heading": "Semantic tokens",
-    "text": "Scales tell you what values exist. Semantic tokens say what they mean : what a card's surface is, what \"primary\" is, what a border looks like. This is the layer that makes a component readable: says something does not. Two decisions in that snippet, and both matter."
+    "text": "Scales tell you what values exist. Semantic tokens say what they mean: what a card's surface is, what \"primary\" is, what a border looks like. This is the layer that makes a component readable: backgroundColor: theme.card says something color.zinc[50] does not. Two decisions in that snippet, and both matter."
   },
   {
     "id": "/docs/tokens/semantic-tokens#every-colour-is-one-light-dark-pair",
     "href": "/docs/tokens/semantic-tokens#every-colour-is-one-light-dark-pair",
     "page": "Semantic tokens",
     "section": "tokens",
-    "heading": "Every colour is one  light-dark()  pair",
-    "text": "resolves against the element's , so one declaration covers both schemes. There is no dark variant, no class, no duplicated block, and no way for the two halves to drift apart: they are written on the same line. The application sets once, at the root ( themes and modes )."
+    "heading": "Every colour is one light-dark() pair",
+    "text": "light-dark() resolves against the element's color-scheme, so one declaration covers both schemes. There is no dark variant, no .dark class, no duplicated block, and no way for the two halves to drift apart: they are written on the same line. The application sets color-scheme once, at the root (themes and modes)."
   },
   {
     "id": "/docs/tokens/semantic-tokens#semantic-tokens-are-variables",
@@ -1573,15 +1573,15 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Semantic tokens",
     "section": "tokens",
     "heading": "Semantic tokens are variables",
-    "text": ", because these are the values a theme overrides. Scales stay inlined: nobody re-themes ."
+    "text": "variable: true, because these are the values a theme overrides. Scales stay inlined: nobody re-themes space[4]."
   },
   {
     "id": "/docs/tokens/semantic-tokens#intent-tokens-for-the-things-light-dark-cannot-hold",
     "href": "/docs/tokens/semantic-tokens#intent-tokens-for-the-things-light-dark-cannot-hold",
     "page": "Semantic tokens",
     "section": "tokens",
-    "heading": "Intent tokens for the things  light-dark()  cannot hold",
-    "text": "Sometimes the two schemes differ in something that is not a colour: a shadow's strength, an image filter, a blend mode. Those get per-mode values: The same idea covers pairs where light and dark want different roles rather than different shades, such as a control that is a tint in light and a solid in dark. Naming that intent once ( ) beats repeating a conditional in every component that needs it."
+    "heading": "Intent tokens for the things light-dark() cannot hold",
+    "text": "Sometimes the two schemes differ in something that is not a colour: a shadow's strength, an image filter, a blend mode. Those get per-mode values: The same idea covers pairs where light and dark want different roles rather than different shades, such as a control that is a tint in light and a solid in dark. Naming that intent once (surface.control) beats repeating a conditional in every component that needs it."
   },
   {
     "id": "/docs/tokens/semantic-tokens#deriving-values",
@@ -1589,7 +1589,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Semantic tokens",
     "section": "tokens",
     "heading": "Deriving values",
-    "text": "Tokens are constants, so deriving one from another is just an expression: with a variable token keeps the relationship live: re-theme and every tint follows."
+    "text": "Tokens are constants, so deriving one from another is just an expression: color-mix with a variable token keeps the relationship live: re-theme theme.primary and every tint follows."
   },
   {
     "id": "/docs/tokens/semantic-tokens#where-to-put-it",
@@ -1597,14 +1597,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Semantic tokens",
     "section": "tokens",
     "heading": "Where to put it",
-    "text": "One module, exported, imported by every component. In this repository it is , and adding a colour is one line there rather than a decision in each component."
+    "text": "One module, exported, imported by every component. In this repository it is packages/ui/src/lib/kirana/tokens.ts, and adding a colour is one line there rather than a decision in each component."
   },
   {
     "id": "/docs/tokens/themes-and-modes",
     "href": "/docs/tokens/themes-and-modes",
     "page": "Themes and modes",
     "section": "tokens",
-    "text": "Set the colour mode on the root element with mode.system, mode.light or mode.dark, and override tokens for a subtree with defineTheme. "
+    "text": "Set the colour mode on the root element with mode.system, mode.light or mode.dark, and override tokens for a subtree with defineTheme. theme dark mode color-scheme defineTheme mode system "
   },
   {
     "id": "/docs/tokens/themes-and-modes#modes",
@@ -1612,7 +1612,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Themes and modes",
     "section": "tokens",
     "heading": "Modes",
-    "text": "gives you three handles that set : Put it on the root element , not the body: the root decides the page's canvas and scrollbars, and an iframe whose root scheme differs from its frame gets an opaque backdrop. With every colour written as a pair , that single declaration is the whole dark-mode implementation. needs no JavaScript at all. A three-way switch is then ordinary state: A design system installed with already sets the scheme: its styles ( ) read on the root, and its own colour-mode switch writes that attribute. In such a project, switch the attribute and leave out the handles; they are for a project that wrote its own design system."
+    "text": "mode gives you three handles that set color-scheme: Put it on the root element, not the body: the root decides the page's canvas and scrollbars, and an iframe whose root scheme differs from its frame gets an opaque backdrop. With every colour written as a light-dark() pair, that single declaration is the whole dark-mode implementation. system needs no JavaScript at all. A three-way switch is then ordinary state: A design system installed with kirana-style ui init already sets the scheme: its <html> styles (lib/kirana/document.ts) read data-mode on the root, and its own colour-mode switch writes that attribute. In such a project, switch the attribute and leave out the handles; they are for a project that wrote its own design system."
   },
   {
     "id": "/docs/tokens/themes-and-modes#themes",
@@ -1620,7 +1620,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Themes and modes",
     "section": "tokens",
     "heading": "Themes",
-    "text": "overrides variable tokens for a subtree: Everything inside the section reads the new value; everything outside is untouched. Themes nest, and a theme may override some tokens and leave the rest. Only variable tokens can be overridden: overriding an inlined one is an error ( ), because there is no variable to change. If a token needs a theme, declare its group with ."
+    "text": "defineTheme overrides variable tokens for a subtree: Everything inside the section reads the new value; everything outside is untouched. Themes nest, and a theme may override some tokens and leave the rest. Only variable tokens can be overridden: overriding an inlined one is an error (token-not-variable), because there is no variable to change. If a token needs a theme, declare its group with variable: true."
   },
   {
     "id": "/docs/tokens/themes-and-modes#per-mode-overrides",
@@ -1636,7 +1636,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Themes and modes",
     "section": "tokens",
     "heading": "Tokens built from the ones you override",
-    "text": "A token often reads another, as an alpha scale does: A custom property's is worked out on the element that declares it, and is declared on . Left there, a theme on would change every button's resting colour and leave its hover the page's. So a theme declares such tokens again on its own element, mixed from its own values, through any number of steps: reads , which reads : a theme on declares both again. A token assigned as a key, , declares what reads it again on its own element. A token the theme sets itself keeps the value you gave it, so beside a theme on still reads red. Only tokens the stylesheet writes are declared again, so a theme on a token nothing reads costs nothing more."
+    "text": "A token often reads another, as an alpha scale does: A custom property's var() is worked out on the element that declares it, and alpha.primary80 is declared on :root. Left there, a theme on primary would change every button's resting colour and leave its hover the page's. So a theme declares such tokens again on its own element, mixed from its own values, through any number of steps: surface.control reads alpha.input30, which reads theme.input: a theme on input declares both again. A token assigned as a key, css({ [theme.primary]: \"navy\" }), declares what reads it again on its own element. A token the theme sets itself keeps the value you gave it, so defineTheme(alpha, { primary80: \"red\" }) beside a theme on primary still reads red. Only tokens the stylesheet writes are declared again, so a theme on a token nothing reads costs nothing more."
   },
   {
     "id": "/docs/tokens/themes-and-modes#where-the-values-live",
@@ -1644,7 +1644,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Themes and modes",
     "section": "tokens",
     "heading": "Where the values live",
-    "text": "Token defaults go in the layer, on . Theme overrides go in , as a class, with the tokens built from them declared again just before. Both sit below your component styles, so a component that sets a colour directly always wins over a theme that suggests one."
+    "text": "Token defaults go in the kirana.tokens layer, on :root. Theme overrides go in kirana.themes, as a class, with the tokens built from them declared again just before. Both sit below your component styles, so a component that sets a colour directly always wins over a theme that suggests one."
   },
   {
     "id": "/docs/tokens/themes-and-modes#remembering-the-reader-s-choice",
@@ -1652,7 +1652,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Themes and modes",
     "section": "tokens",
     "heading": "Remembering the reader's choice",
-    "text": "A switch that only sets state forgets the choice on a reload, and another open tab keeps its own. Keeping it takes three things, whatever the framework: Store the choice in a cookie , not in . The server can read a cookie, so it renders the page in the saved mode and nothing flashes. Render the root in it on the server : read the cookie, and put the matching handle on . Tell the other tabs : write the cookie in the browser when the reader chooses, and post the new mode on a the other tabs listen to. needs none of this: it is , which follows the operating system without JavaScript. A reader who never chooses gets no cookie."
+    "text": "A switch that only sets state forgets the choice on a reload, and another open tab keeps its own. Keeping it takes three things, whatever the framework: Store the choice in a cookie, not in localStorage. The server can read a cookie, so it renders the page in the saved mode and nothing flashes. Render the root in it on the server: read the cookie, and put the matching handle on <html>. Tell the other tabs: write the cookie in the browser when the reader chooses, and post the new mode on a BroadcastChannel the other tabs listen to. system needs none of this: it is color-scheme: light dark, which follows the operating system without JavaScript. A reader who never chooses gets no cookie."
   },
   {
     "id": "/docs/tokens/themes-and-modes#in-tanstack-start",
@@ -1660,7 +1660,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Themes and modes",
     "section": "tokens",
     "heading": "In TanStack Start",
-    "text": "The code below is for TanStack Start with server rendering; it is what this site runs. Other frameworks follow the same three steps (see the table after it). The cookie, read on the server from the request and in the browser from , so a client-side navigation sends no request: A provider that writes the cookie and keeps the tabs in step: The root route reads the cookie before the document renders, and takes the handle: The switch is then any control that calls : Two more details: The back-forward cache. A page the browser restores from its cache missed the messages sent while it was away. Read the cookie again on when is true. No shortcut on Ctrl or Cmd+D. It is the browser's bookmark key."
+    "text": "The code below is for TanStack Start with server rendering; it is what this site runs. Other frameworks follow the same three steps (see the table after it). The cookie, read on the server from the request and in the browser from document.cookie, so a client-side navigation sends no request: A provider that writes the cookie and keeps the tabs in step: The root route reads the cookie before the document renders, and <html> takes the handle: The switch is then any control that calls setScheme: Two more details: The back-forward cache. A page the browser restores from its cache missed the messages sent while it was away. Read the cookie again on pageshow when event.persisted is true. No shortcut on Ctrl or Cmd+D. It is the browser's bookmark key."
   },
   {
     "id": "/docs/tokens/themes-and-modes#in-other-frameworks",
@@ -1668,7 +1668,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Themes and modes",
     "section": "tokens",
     "heading": "In other frameworks",
-    "text": "The provider and the switch stay the same; what changes is where the server reads the cookie and where the root element is rendered. A site with no server (a static build) cannot read a cookie before the page is sent. Keep the choice in instead, and apply it with a small inline script at the top of , which runs before the first paint: Every colour is a pair, so setting is enough to switch them all."
+    "text": "The provider and the switch stay the same; what changes is where the server reads the cookie and where the root element is rendered. A site with no server (a static build) cannot read a cookie before the page is sent. Keep the choice in localStorage instead, and apply it with a small inline script at the top of <head>, which runs before the first paint: Every colour is a light-dark() pair, so setting color-scheme is enough to switch them all."
   },
   {
     "id": "/docs/tokens/themes-and-modes#what-not-to-do",
@@ -1676,14 +1676,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Themes and modes",
     "section": "tokens",
     "heading": "What not to do",
-    "text": "Do not put the mode on . The canvas belongs to the root. Do not write a variant. There is no dark variant; the pair is in the token. Do not theme scales. Re-theming makes a layout unpredictable; theme the semantic layer instead."
+    "text": "Do not put the mode on <body>. The canvas belongs to the root. Do not write a dark: variant. There is no dark variant; the pair is in the token. Do not theme scales. Re-theming space[4] makes a layout unpredictable; theme the semantic layer instead."
   },
   {
     "id": "/docs/config/file",
     "href": "/docs/config/file",
     "page": "The configuration file",
     "section": "config",
-    "text": "Where kirana.config.ts lives, how it is found, and what overrides what. "
+    "text": "Where kirana.config.ts lives, how it is found, and what overrides what. kirana.config defineConfig configuration setup "
   },
   {
     "id": "/docs/config/file#the-configuration-file",
@@ -1691,7 +1691,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The configuration file",
     "section": "config",
     "heading": "The configuration file",
-    "text": "Configuration is optional. Every key has a default, and a project with no compiles. is an identity function: it exists for the types."
+    "text": "Configuration is optional. Every key has a default, and a project with no kirana.config.ts compiles. defineConfig is an identity function: it exists for the types."
   },
   {
     "id": "/docs/config/file#how-it-is-found",
@@ -1699,7 +1699,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The configuration file",
     "section": "config",
     "heading": "How it is found",
-    "text": "The compiler looks in the project root, in this order, and takes the first match: A build whose root is a folder of your package with no configuration of its own, as Vite's is, reads the one beside , where writes it. That folder is then the project root. TypeScript and JavaScript files are imported natively; the default export is the configuration. A TypeScript configuration written as an ES module loads as one even when your says , as writes, and so do the TypeScript files it imports. Node.js loads the file as it is, without a bundler, and so its imports: a relative import in the configuration, or in a module it imports, needs its extension ( , not ). When the file fails to load, the command says which file and which module it could not find, and exits with 2."
+    "text": "The compiler looks in the project root, in this order, and takes the first match: kirana.config.ts kirana.config.mts kirana.config.js kirana.config.mjs kirana.config.json A build whose root is a folder of your package with no configuration of its own, as Vite's root: \"viewer\" is, reads the one beside package.json, where kirana-style ui init writes it. That folder is then the project root. TypeScript and JavaScript files are imported natively; the default export is the configuration. A TypeScript configuration written as an ES module loads as one even when your package.json says \"type\": \"commonjs\", as npm init writes, and so do the TypeScript files it imports. Node.js loads the file as it is, without a bundler, and so its imports: a relative import in the configuration, or in a module it imports, needs its extension (./states.ts, not ./states). When the file fails to load, the command says which file and which module it could not find, and exits with 2."
   },
   {
     "id": "/docs/config/file#in-a-workspace",
@@ -1707,7 +1707,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The configuration file",
     "section": "config",
     "heading": "In a workspace",
-    "text": "The CLI's , and read, for each path you give them, the nearest configuration file above it, as TypeScript finds its own configuration. Run from the workspace root, they check each app with the app's own configuration. A path with no configuration above it reads the working directory's, and a option makes every path read one file. See the CLI ."
+    "text": "The CLI's check, trace and export read, for each path you give them, the nearest configuration file above it, as TypeScript finds its own configuration. Run from the workspace root, they check each app with the app's own configuration. A path with no configuration above it reads the working directory's, and a --config option makes every path read one file. See the CLI."
   },
   {
     "id": "/docs/config/file#what-overrides-what",
@@ -1715,7 +1715,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The configuration file",
     "section": "config",
     "heading": "What overrides what",
-    "text": "Options passed to the adapter override the file, key by key: The project root comes from the adapter (Vite's , or the package root above it that holds the configuration; for the CLI, the directory of the configuration a path reads, or the working directory) and cannot be set in the file."
+    "text": "Options passed to the adapter override the file, key by key: The project root comes from the adapter (Vite's root, or the package root above it that holds the configuration; for the CLI, the directory of the configuration a path reads, or the working directory) and cannot be set in the file."
   },
   {
     "id": "/docs/config/file#when-it-changes",
@@ -1731,7 +1731,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The configuration file",
     "section": "config",
     "heading": "Unknown keys are errors",
-    "text": "The validator rejects keys it does not know ( ), rather than ignoring them. A typo fails the build instead of silently doing nothing, and a key from a future version fails loudly rather than pretending to work."
+    "text": "The validator rejects keys it does not know (invalid-config), rather than ignoring them. A typo fails the build instead of silently doing nothing, and a key from a future version fails loudly rather than pretending to work."
   },
   {
     "id": "/docs/config/file#sharing-configuration",
@@ -1739,14 +1739,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The configuration file",
     "section": "config",
     "heading": "Sharing configuration",
-    "text": "A configuration is a plain object, so a shared one is a plain export: That is how a component library tells every app what its attributes guarantee; see ."
+    "text": "A configuration is a plain object, so a shared one is a plain export: That is how a component library tells every app what its attributes guarantee; see conditions.exclusive."
   },
   {
     "id": "/docs/config/layers",
     "href": "/docs/config/layers",
     "page": "Layers and global CSS",
     "section": "config",
-    "text": "Where a reset goes, why Kirana emits nothing unlayered, and how to keep third-party CSS below your styles. "
+    "text": "Where a reset goes, why Kirana emits nothing unlayered, and how to keep third-party CSS below your styles. layers cascade layers reset global css preflight "
   },
   {
     "id": "/docs/config/layers#layers-and-global-css",
@@ -1754,7 +1754,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Layers and global CSS",
     "section": "config",
     "heading": "Layers and global CSS",
-    "text": "Kirana writes every rule inside a layer, and declares the order in one statement at the top of the stylesheet: The first line is yours: the names from and . The second is Kirana's own, and its order is fixed. Nothing Kirana emits is unlayered, custom-property assignments included. That is what lets a reset stay a reset: it cannot accidentally outrank a component style, and a component style cannot accidentally outrank a theme."
+    "text": "Kirana writes every rule inside a layer, and declares the order in one statement at the top of the stylesheet: The first line is yours: the names from layers.before and layers.after. The second is Kirana's own, and its order is fixed. Nothing Kirana emits is unlayered, custom-property assignments included. That is what lets a reset stay a reset: it cannot accidentally outrank a component style, and a component style cannot accidentally outrank a theme."
   },
   {
     "id": "/docs/config/layers#tiers",
@@ -1762,7 +1762,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Layers and global CSS",
     "section": "config",
     "heading": "Tiers",
-    "text": "Within , a hover outranks the base by coming later in the file. makes each step of that order a layer of its own: Each tier then outranks the ones before it wherever its rules sit, which is what a stylesheet split into parts needs. The page renders the same. Rules that share a declaration merge only within a tier, so the stylesheet grows a little. It is off by default."
+    "text": "Within kirana.atoms, a hover outranks the base by coming later in the file. layers.tiers makes each step of that order a layer of its own: Each tier then outranks the ones before it wherever its rules sit, which is what a stylesheet split into parts needs. The page renders the same. Rules that share a declaration merge only within a tier, so the stylesheet grows a little. It is off by default."
   },
   {
     "id": "/docs/config/layers#your-own-layers",
@@ -1770,7 +1770,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Layers and global CSS",
     "section": "config",
     "heading": "Your own layers",
-    "text": "Then write your global CSS into those layers: Because and come before in the order statement, every Kirana rule wins over them, whatever their selectors look like."
+    "text": "Then write your global CSS into those layers: Because reset and base come before kirana in the order statement, every Kirana rule wins over them, whatever their selectors look like."
   },
   {
     "id": "/docs/config/layers#load-order-matters-once",
@@ -1778,7 +1778,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Layers and global CSS",
     "section": "config",
     "heading": "Load order matters once",
-    "text": "Import Kirana's stylesheet before your global CSS. Its statement is what fixes the order, and a layer first seen inside would otherwise be ordered by where it appeared."
+    "text": "Import Kirana's stylesheet before your global CSS. Its @layer statement is what fixes the order, and a layer first seen inside globals.css would otherwise be ordered by where it appeared."
   },
   {
     "id": "/docs/config/layers#third-party-css",
@@ -1786,7 +1786,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Layers and global CSS",
     "section": "config",
     "heading": "Third-party CSS",
-    "text": "A package's stylesheet you cannot edit (a date picker, a carousel) goes into a layer you name, so your styles beat it without : When the package imports its CSS from JavaScript, as a theme does, there is no line to give a layer: on Vite, from wraps those stylesheets in the layer as they load ( the Vite plugin )."
+    "text": "A package's stylesheet you cannot edit (a date picker, a carousel) goes into a layer you name, so your styles beat it without !important: When the package imports its CSS from JavaScript, as a theme does, there is no @import line to give a layer: on Vite, cssLayer(\"vendor\", \"some-package/dist/\") from @kirana-style/vite wraps those stylesheets in the layer as they load (the Vite plugin)."
   },
   {
     "id": "/docs/config/layers#when-to-write-global-css-at-all",
@@ -1794,14 +1794,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Layers and global CSS",
     "section": "config",
     "heading": "When to write global CSS at all",
-    "text": "Rarely. Two cases hold up: A reset , and base element styles that must apply to bare tags. Markup you do not render , where no component can carry a class, scoped by an attribute the library sets, as narrowly as you can manage. Everything else belongs in , where the compiler can see it, check it and tell you when two declarations fight."
+    "text": "Rarely. Two cases hold up: A reset, and base element styles that must apply to bare tags. Markup you do not render, where no component can carry a class, scoped by an attribute the library sets, as narrowly as you can manage. Everything else belongs in css(), where the compiler can see it, check it and tell you when two declarations fight."
   },
   {
     "id": "/docs/frameworks/overview",
     "href": "/docs/frameworks/overview",
     "page": "Choose a framework",
     "section": "frameworks",
-    "text": "Install Kirana with your framework, on your bundler, or from the command line for server templates, with a guide for each that is tested on every change. "
+    "text": "Install Kirana with your framework, on your bundler, or from the command line for server templates, with a guide for each that is tested on every change. get started installation frameworks bundlers support react next.js vue svelte angular laravel rails phoenix symfony vite cli "
   },
   {
     "id": "/docs/frameworks/overview#choose-a-framework",
@@ -1817,14 +1817,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Choose a framework",
     "section": "frameworks",
     "heading": "Every guide is a test",
-    "text": "Every example lives in . On every change, CI packs the packages, installs each example from the tarballs, builds it, and checks a styled element's computed style and hover in a browser. It also starts each dev server and checks that a style edit reaches the page in place, without a reload, where the framework updates components that way. A row in this table is a test that passes, not a claim. The bundlers have their own examples, listed on each page ."
+    "text": "Every example lives in packages/kirana/examples/. On every change, CI packs the packages, installs each example from the tarballs, builds it, and checks a styled element's computed style and hover in a browser. It also starts each dev server and checks that a style edit reaches the page in place, without a reload, where the framework updates components that way. A row in this table is a test that passes, not a claim. The bundlers have their own examples, listed on each page."
   },
   {
     "id": "/docs/frameworks/react",
     "href": "/docs/frameworks/react",
     "page": "React",
     "section": "frameworks",
-    "text": "Install Kirana in a React app on Vite: the plugin, the stylesheet, sx types and a first component. "
+    "text": "Install Kirana in a React app on Vite: the plugin, the stylesheet, sx types and a first component. react vite install setup sx className "
   },
   {
     "id": "/docs/frameworks/react#react",
@@ -1832,7 +1832,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "React",
     "section": "frameworks",
     "heading": "React",
-    "text": "compiles to (and for values known only at runtime). Tested by ."
+    "text": "sx compiles to className (and style for values known only at runtime). Tested by examples/vite-react."
   },
   {
     "id": "/docs/frameworks/react#2-add-the-plugin",
@@ -1856,7 +1856,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "React",
     "section": "frameworks",
     "heading": "5. Write a component",
-    "text": "Run : the page is styled, and editing a value updates it without a reload."
+    "text": "Run vite: the page is styled, and editing a value updates it without a reload."
   },
   {
     "id": "/docs/frameworks/react#next",
@@ -1864,14 +1864,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "React",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to. Styles and conditions : what goes inside . The Vite plugin : its options and what it does in development and in a build. Not on Vite? Other bundlers ."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to. Styles and conditions: what goes inside css(). The Vite plugin: its options and what it does in development and in a build. Not on Vite? Other bundlers."
   },
   {
     "id": "/docs/frameworks/nextjs",
     "href": "/docs/frameworks/nextjs",
     "page": "Next.js",
     "section": "frameworks",
-    "text": "Install Kirana in a Next.js app on Turbopack (the default) or webpack, with one withKirana, the stylesheet through PostCSS, and server components. "
+    "text": "Install Kirana in a Next.js app on Turbopack (the default) or webpack, with one withKirana, the stylesheet through PostCSS, and server components. next.js nextjs turbopack webpack postcss app router server components install kirana-style init "
   },
   {
     "id": "/docs/frameworks/nextjs#next-js",
@@ -1879,7 +1879,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Next.js",
     "section": "frameworks",
     "heading": "Next.js",
-    "text": "Kirana works with both of Next.js's bundlers: Turbopack , the default for development and production builds, and webpack ( ). Server components work unchanged. Tested on every change by and , in a production build and on the dev server."
+    "text": "Kirana works with both of Next.js's bundlers: Turbopack, the default for development and production builds, and webpack (--webpack). Server components work unchanged. Tested on every change by examples/next-turbopack and examples/next-webpack, in a production build and on the dev server."
   },
   {
     "id": "/docs/frameworks/nextjs#the-fast-way",
@@ -1887,7 +1887,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Next.js",
     "section": "frameworks",
     "heading": "The fast way",
-    "text": "In the project's root: It detects Next.js and its bundler, shows every change below as a diff, writes them once you say yes, and prints the install command ( runs it). Then checks the result. The steps it takes are the ones this page shows, so you can also do them by hand."
+    "text": "In the project's root: It detects Next.js and its bundler, shows every change below as a diff, writes them once you say yes, and prints the install command (--install runs it). Then npx kirana-style doctor checks the result. The steps it takes are the ones this page shows, so you can also do them by hand."
   },
   {
     "id": "/docs/frameworks/nextjs#2-wrap-the-configuration",
@@ -1895,7 +1895,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Next.js",
     "section": "frameworks",
     "heading": "2. Wrap the configuration",
-    "text": "configures both bundlers: a Turbopack rule that compiles your scripts, and the webpack plugin for . Rules you already have for the same files are kept. takes these options: Turbopack hands its loader options as JSON and runs the PostCSS plugin in another session, so both read the configuration from ."
+    "text": "withKirana configures both bundlers: a Turbopack rule that compiles your scripts, and the webpack plugin for next build --webpack. Rules you already have for the same files are kept. withKirana(nextConfig, options) takes these options: Turbopack hands its loader options as JSON and runs the PostCSS plugin in another session, so both read the configuration from kirana.config.*."
   },
   {
     "id": "/docs/frameworks/nextjs#4-put-the-stylesheet-in-your-global-css",
@@ -1903,7 +1903,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Next.js",
     "section": "frameworks",
     "heading": "4. Put the stylesheet in your global CSS",
-    "text": "The root layout already imports . The PostCSS plugin replaces with the whole stylesheet: one file, every atom once."
+    "text": "The root layout already imports globals.css. The PostCSS plugin replaces @kirana; with the whole stylesheet: one file, every atom once."
   },
   {
     "id": "/docs/frameworks/nextjs#6-write-a-component",
@@ -1911,7 +1911,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Next.js",
     "section": "frameworks",
     "heading": "6. Write a component",
-    "text": "That is a server component: compiles to a class string at build time, so nothing of Kirana runs at request time. In your editor, the line shows what the element gets; see editor support ."
+    "text": "That is a server component: sx compiles to a class string at build time, so nothing of Kirana runs at request time. In your editor, the line shows what the element gets; see editor support."
   },
   {
     "id": "/docs/frameworks/nextjs#how-the-stylesheet-gets-built",
@@ -1919,7 +1919,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Next.js",
     "section": "frameworks",
     "heading": "How the stylesheet gets built",
-    "text": "Turbopack runs loaders, not bundler plugins, so no single step sees every module. Kirana splits the work the way Tailwind CSS v4 does: the loader rewrites each module's styles into class names, and the PostCSS plugin compiles the project into the stylesheet. The two never talk: they agree because a class name is a hash of what it styles, never of the order modules were built in. In development the plugin tells Next.js which folders to watch, so an edit to a component reaches the page without a restart. The cost is measured in the design note : 53 ms to compile the 104 scripts of a documentation site the first time, 5 ms after an edit. One difference from the other adapters: the stylesheet holds the atoms of every script in the project, imported or not."
+    "text": "Turbopack runs loaders, not bundler plugins, so no single step sees every module. Kirana splits the work the way Tailwind CSS v4 does: the loader rewrites each module's styles into class names, and the PostCSS plugin compiles the project into the stylesheet. The two never talk: they agree because a class name is a hash of what it styles, never of the order modules were built in. In development the plugin tells Next.js which folders to watch, so an edit to a component reaches the page without a restart. The cost is measured in the design note packages/kirana/design-notes/turbopack.md: 53 ms to compile the 104 scripts of a documentation site the first time, 5 ms after an edit. One difference from the other adapters: the stylesheet holds the atoms of every script in the project, imported or not."
   },
   {
     "id": "/docs/frameworks/nextjs#with-webpack-only",
@@ -1927,7 +1927,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Next.js",
     "section": "frameworks",
     "heading": "With webpack only",
-    "text": "A project that always builds with can skip PostCSS and use the webpack adapter on its own: Next runs a server and a client compiler over the same app, and a server component is only seen by the server one. Every compiler of a project shares one compiler session, which is how those atoms reach the stylesheet the client writes. With webpack, updates the stylesheet as Turbopack does: the adapter rewrites a live stylesheet file on every edit, and Next rebuilds it and sends it as a CSS hot update ( development servers )."
+    "text": "A project that always builds with --webpack can skip PostCSS and use the webpack adapter on its own: Next runs a server and a client compiler over the same app, and a server component is only seen by the server one. Every compiler of a project shares one compiler session, which is how those atoms reach the stylesheet the client writes. With webpack, next dev --webpack updates the stylesheet as Turbopack does: the adapter rewrites a live stylesheet file on every edit, and Next rebuilds it and sends it as a CSS hot update (development servers)."
   },
   {
     "id": "/docs/frameworks/nextjs#next",
@@ -1935,14 +1935,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Next.js",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to."
   },
   {
     "id": "/docs/frameworks/vinext",
     "href": "/docs/frameworks/vinext",
     "page": "vinext",
     "section": "frameworks",
-    "text": "Install Kirana in a vinext app, a Next.js app built by Vite, where server and client components compile sx to className in the App Router and the Pages Router. "
+    "text": "Install Kirana in a vinext app, a Next.js app built by Vite, where server and client components compile sx to className in the App Router and the Pages Router. vinext next.js vite react server components rsc app router pages router install "
   },
   {
     "id": "/docs/frameworks/vinext#vinext",
@@ -1950,7 +1950,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "vinext",
     "section": "frameworks",
     "heading": "vinext",
-    "text": "vinext runs a Next.js app on Vite: the same routes, layouts and Next.js modules, built by Vite instead of Next.js's own build. Kirana's Vite plugin compiles every route before vinext's plugin does, so server components and client components carry the same class names, in the server render and in the browser. Tested on every change by : built, served by and on its dev server, with the Pages Router checked the same way."
+    "text": "vinext runs a Next.js app on Vite: the same routes, layouts and Next.js modules, built by Vite instead of Next.js's own build. Kirana's Vite plugin compiles every route before vinext's plugin does, so server components and client components carry the same class names, in the server render and in the browser. Tested on every change by examples/vinext: built, served by vinext start and on its dev server, with the Pages Router checked the same way."
   },
   {
     "id": "/docs/frameworks/vinext#the-fast-way",
@@ -1958,7 +1958,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "vinext",
     "section": "frameworks",
     "heading": "The fast way",
-    "text": "In the project's root: It detects vinext ahead of the package a migrated app still lists, shows every change below as a diff, writes them once you say yes, and prints the install command ( runs it). Then checks the result."
+    "text": "In the project's root: It detects vinext ahead of the next package a migrated app still lists, shows every change below as a diff, writes them once you say yes, and prints the install command (--install runs it). Then npx kirana-style doctor checks the result."
   },
   {
     "id": "/docs/frameworks/vinext#2-add-the-plugin",
@@ -1966,7 +1966,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "vinext",
     "section": "frameworks",
     "heading": "2. Add the plugin",
-    "text": "Kirana goes first, so and reach vinext with already compiled."
+    "text": "Kirana goes first, so app/ and pages/ reach vinext with sx already compiled."
   },
   {
     "id": "/docs/frameworks/vinext#3-import-the-stylesheet",
@@ -1974,7 +1974,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "vinext",
     "section": "frameworks",
     "heading": "3. Import the stylesheet",
-    "text": "In the root layout, which wraps every page: With the Pages Router, import it in instead."
+    "text": "In the root layout, which wraps every page: With the Pages Router, import it in pages/_app.tsx instead."
   },
   {
     "id": "/docs/frameworks/vinext#5-write-a-page",
@@ -1990,14 +1990,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "vinext",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Next.js : the same app built by Turbopack or webpack. React : in React components. The Vite plugin ."
+    "text": "Next.js: the same app built by Turbopack or webpack. React: sx in React components. The Vite plugin."
   },
   {
     "id": "/docs/frameworks/react-router",
     "href": "/docs/frameworks/react-router",
     "page": "React Router",
     "section": "frameworks",
-    "text": "Install Kirana in a React Router app in framework mode on Vite, where sx compiles to className for server rendering and single-page mode alike. "
+    "text": "Install Kirana in a React Router app in framework mode on Vite, where sx compiles to className for server rendering and single-page mode alike. react router remix framework mode vite ssr spa install "
   },
   {
     "id": "/docs/frameworks/react-router#react-router",
@@ -2005,7 +2005,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "React Router",
     "section": "frameworks",
     "heading": "React Router",
-    "text": "React Router's framework mode builds with Vite, so Kirana's Vite plugin is all it needs: compiles to , on the server render and in the browser alike. Tested on every change by , built and on its dev server. A Remix 2 app is a React Router app; Remix 3 has a guide of its own."
+    "text": "React Router's framework mode builds with Vite, so Kirana's Vite plugin is all it needs: sx compiles to className, on the server render and in the browser alike. Tested on every change by examples/react-router, built and on its dev server. A Remix 2 app is a React Router app; Remix 3 has a guide of its own."
   },
   {
     "id": "/docs/frameworks/react-router#the-fast-way",
@@ -2013,7 +2013,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "React Router",
     "section": "frameworks",
     "heading": "The fast way",
-    "text": "In the project's root: It detects the project, shows every change below as a diff, writes them once you say yes, and prints the install command ( runs it). Then checks the result."
+    "text": "In the project's root: It detects the project, shows every change below as a diff, writes them once you say yes, and prints the install command (--install runs it). Then npx kirana-style doctor checks the result."
   },
   {
     "id": "/docs/frameworks/react-router#2-add-the-plugin",
@@ -2037,14 +2037,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "React Router",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to. Styles and conditions . The Vite plugin ."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to. Styles and conditions. The Vite plugin."
   },
   {
     "id": "/docs/frameworks/tanstack-start",
     "href": "/docs/frameworks/tanstack-start",
     "page": "TanStack Start",
     "section": "frameworks",
-    "text": "Install Kirana in a TanStack Start app: the plugin, the root document, stylesheet order and server rendering. "
+    "text": "Install Kirana in a TanStack Start app: the plugin, the root document, stylesheet order and server rendering. react tanstack start ssr root stylesheet order server rendering "
   },
   {
     "id": "/docs/frameworks/tanstack-start#tanstack-start",
@@ -2052,7 +2052,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "TanStack Start",
     "section": "frameworks",
     "heading": "TanStack Start",
-    "text": "This site, and the three applications of our shadcn/ui port, are TanStack Start apps; this page is the setup they use. Tested on every change by , prerendered and on its dev server, and on Solid by ."
+    "text": "This site, and the three applications of our shadcn/ui port, are TanStack Start apps; this page is the setup they use. Tested on every change by examples/tanstack-start, prerendered and on its dev server, and on Solid by examples/tanstack-start-solid."
   },
   {
     "id": "/docs/frameworks/tanstack-start#install-and-add-the-plugin",
@@ -2060,7 +2060,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "TanStack Start",
     "section": "frameworks",
     "heading": "Install and add the plugin",
-    "text": "On Solid, the same setup takes and , and becomes , as in Solid :"
+    "text": "On Solid, the same setup takes @tanstack/solid-start and vite-plugin-solid, and sx becomes class, as in Solid:"
   },
   {
     "id": "/docs/frameworks/tanstack-start#the-root-document",
@@ -2068,15 +2068,15 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "TanStack Start",
     "section": "frameworks",
     "heading": "The root document",
-    "text": "Two things belong at the root: the stylesheets, in order, and the colour scheme. goes on , not : the root owns the page canvas and the scrollbars. follows the operating system. To let readers choose Light or Dark and keep the choice across reloads and tabs, see remembering the reader's choice ."
+    "text": "Two things belong at the root: the stylesheets, in order, and the colour scheme. color-scheme goes on <html>, not <body>: the root owns the page canvas and the scrollbars. mode.system follows the operating system. To let readers choose Light or Dark and keep the choice across reloads and tabs, see remembering the reader's choice."
   },
   {
     "id": "/docs/frameworks/tanstack-start#typing-sx",
     "href": "/docs/frameworks/tanstack-start#typing-sx",
     "page": "TanStack Start",
     "section": "frameworks",
-    "heading": "Typing  sx",
-    "text": "One reference, anywhere your includes:"
+    "heading": "Typing sx",
+    "text": "One reference, anywhere your tsconfig.json includes:"
   },
   {
     "id": "/docs/frameworks/tanstack-start#server-rendering",
@@ -2084,7 +2084,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "TanStack Start",
     "section": "frameworks",
     "heading": "Server rendering",
-    "text": "There is nothing to do. Styles are in a stylesheet the document links, and class names are in the markup, so server-rendered HTML is already styled, with no style collection step, no flash and no double render. Server components work the same way: the compiler runs at build time, so nothing of Kirana has to run on the server at request time. To render on Cloudflare Workers, add Cloudflare's Vite plugin before : Cloudflare Workers has the setup."
+    "text": "There is nothing to do. Styles are in a stylesheet the document links, and class names are in the markup, so server-rendered HTML is already styled, with no style collection step, no flash and no double render. Server components work the same way: the compiler runs at build time, so nothing of Kirana has to run on the server at request time. To render on Cloudflare Workers, add Cloudflare's Vite plugin before kirana(): Cloudflare Workers has the setup."
   },
   {
     "id": "/docs/frameworks/tanstack-start#other-setups",
@@ -2092,7 +2092,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "TanStack Start",
     "section": "frameworks",
     "heading": "Other setups",
-    "text": "Every other framework has its own guide in supported frameworks , and React on other bundlers is in other bundlers ."
+    "text": "Every other framework has its own guide in supported frameworks, and React on other bundlers is in other bundlers."
   },
   {
     "id": "/docs/frameworks/tanstack-start#next",
@@ -2100,14 +2100,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "TanStack Start",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to."
   },
   {
     "id": "/docs/frameworks/gatsby",
     "href": "/docs/frameworks/gatsby",
     "page": "Gatsby",
     "section": "frameworks",
-    "text": "Install Kirana in a Gatsby site, where one plugin adds Kirana to every webpack stage so the server render and the browser name the same classes. "
+    "text": "Install Kirana in a Gatsby site, where one plugin adds Kirana to every webpack stage so the server render and the browser name the same classes. gatsby webpack ssr static site plugin install "
   },
   {
     "id": "/docs/frameworks/gatsby#gatsby",
@@ -2115,7 +2115,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Gatsby",
     "section": "frameworks",
     "heading": "Gatsby",
-    "text": "Gatsby builds with webpack in stages: the browser bundle, and the server render that writes each page's HTML. adds Kirana's webpack plugin to every stage, and the stages share one compiler session, so the HTML and the browser agree on every class. Tested on every change by , built and on its dev server."
+    "text": "Gatsby builds with webpack in stages: the browser bundle, and the server render that writes each page's HTML. @kirana-style/gatsby adds Kirana's webpack plugin to every stage, and the stages share one compiler session, so the HTML and the browser agree on every class. Tested on every change by examples/gatsby, built and on its dev server."
   },
   {
     "id": "/docs/frameworks/gatsby#the-fast-way",
@@ -2123,7 +2123,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Gatsby",
     "section": "frameworks",
     "heading": "The fast way",
-    "text": "In the project's root: It detects the project, shows every change below as a diff, writes them once you say yes, and prints the install command ( runs it). Then checks the result."
+    "text": "In the project's root: It detects the project, shows every change below as a diff, writes them once you say yes, and prints the install command (--install runs it). Then npx kirana-style doctor checks the result."
   },
   {
     "id": "/docs/frameworks/gatsby#2-add-the-plugin",
@@ -2131,7 +2131,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Gatsby",
     "section": "frameworks",
     "heading": "2. Add the plugin",
-    "text": "is Gatsby's own option, and the one its starters use; without it every component needs ."
+    "text": "jsxRuntime: \"automatic\" is Gatsby's own option, and the one its starters use; without it every component needs import React."
   },
   {
     "id": "/docs/frameworks/gatsby#4-write-a-page",
@@ -2139,7 +2139,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Gatsby",
     "section": "frameworks",
     "heading": "4. Write a page",
-    "text": "Type with in ."
+    "text": "Type sx with \"types\": [\"@kirana-style/core/react\"] in tsconfig.json."
   },
   {
     "id": "/docs/frameworks/gatsby#next",
@@ -2147,14 +2147,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Gatsby",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to. The webpack plugin , which does the work. Styles ."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to. The webpack plugin, which does the work. Styles."
   },
   {
     "id": "/docs/frameworks/remix",
     "href": "/docs/frameworks/remix",
     "page": "Remix",
     "section": "frameworks",
-    "text": "Install Kirana in a Remix 3 app, where node-tsx and the asset server compile the JSX and Kirana compiles the styles after them, served as router middleware. "
+    "text": "Install Kirana in a Remix 3 app, where node-tsx and the asset server compile the JSX and Kirana compiles the styles after them, served as router middleware. remix remix 3 node-tsx asset server client entry middleware install "
   },
   {
     "id": "/docs/frameworks/remix#remix",
@@ -2162,7 +2162,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Remix",
     "section": "frameworks",
     "heading": "Remix",
-    "text": "Remix 3 has no bundler. compiles TypeScript and JSX as Node loads the server, and the asset server compiles client entries as the browser asks for them. Both hand on only the JavaScript that comes out, so Kirana compiles after them, on the compiled JSX calls: becomes in the server render and in the browser alike. The server's compiler session has seen every module, client entries included, and serves the stylesheet. Tested on every change by , on its server and its dev server. This page is about Remix 3. A Remix 2 app is a React Router app now; follow that guide."
+    "text": "Remix 3 has no bundler. node-tsx compiles TypeScript and JSX as Node loads the server, and the asset server compiles client entries as the browser asks for them. Both hand on only the JavaScript that comes out, so Kirana compiles after them, on the compiled JSX calls: sx becomes className in the server render and in the browser alike. The server's compiler session has seen every module, client entries included, and serves the stylesheet. Tested on every change by examples/remix, on its server and its dev server. This page is about Remix 3. A Remix 2 app is a React Router app now; follow that guide."
   },
   {
     "id": "/docs/frameworks/remix#the-fast-way",
@@ -2170,7 +2170,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Remix",
     "section": "frameworks",
     "heading": "The fast way",
-    "text": "In the project's root: It adds the hook to your scripts (step 2) and tells you the lines to add to the router and the asset server (steps 3 and 4). Then checks the result."
+    "text": "In the project's root: It adds the hook to your scripts (step 2) and tells you the lines to add to the router and the asset server (steps 3 and 4). Then npx kirana-style doctor checks the result."
   },
   {
     "id": "/docs/frameworks/remix#1-install",
@@ -2178,15 +2178,15 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Remix",
     "section": "frameworks",
     "heading": "1. Install",
-    "text": "is a dependency, not a dev dependency: the hook, the loader and the middleware run in your server."
+    "text": "@kirana-style/remix is a dependency, not a dev dependency: the hook, the loader and the middleware run in your server."
   },
   {
     "id": "/docs/frameworks/remix#2-load-kirana-after-node-tsx",
     "href": "/docs/frameworks/remix#2-load-kirana-after-node-tsx",
     "page": "Remix",
     "section": "frameworks",
-    "heading": "2. Load Kirana after  node-tsx",
-    "text": "In every script that starts the server, after : Node runs the hook registered last first, so Kirana's hook asks for the compiled module and compiles its styles."
+    "heading": "2. Load Kirana after node-tsx",
+    "text": "In every script that starts the server, after --import remix/node-tsx: Node runs the hook registered last first, so Kirana's hook asks node-tsx for the compiled module and compiles its styles."
   },
   {
     "id": "/docs/frameworks/remix#3-serve-the-stylesheet",
@@ -2194,7 +2194,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Remix",
     "section": "frameworks",
     "heading": "3. Serve the stylesheet",
-    "text": "answers from the server's compiler session: Link it from the document: It is minified when is ; changes either."
+    "text": "stylesheet() answers /kirana.css from the server's compiler session: Link it from the document: It is minified when NODE_ENV is production; stylesheet({ path, minify }) changes either."
   },
   {
     "id": "/docs/frameworks/remix#4-compile-client-entries",
@@ -2202,7 +2202,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Remix",
     "section": "frameworks",
     "heading": "4. Compile client entries",
-    "text": "Client entries reach the browser through the asset server. Add Kirana's loader to its scripts, and allow , whose runtime a compiled module may import:"
+    "text": "Client entries reach the browser through the asset server. Add Kirana's loader to its scripts, and allow @kirana-style/core, whose runtime a compiled module may import:"
   },
   {
     "id": "/docs/frameworks/remix#6-write-a-component",
@@ -2218,7 +2218,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Remix",
     "section": "frameworks",
     "heading": "Diagnostics",
-    "text": "The hook and the loader see compiled JavaScript, so a diagnostic they print points at the compiled module. reads your source and points at the line you wrote."
+    "text": "The hook and the loader see compiled JavaScript, so a diagnostic they print points at the compiled module. npx kirana-style check app reads your source and points at the line you wrote."
   },
   {
     "id": "/docs/frameworks/remix#next",
@@ -2226,14 +2226,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Remix",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to. Styles and conditions ."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to. Styles and conditions."
   },
   {
     "id": "/docs/frameworks/waku",
     "href": "/docs/frameworks/waku",
     "page": "Waku",
     "section": "frameworks",
-    "text": "Install Kirana in a Waku app, where server components and client components compile sx to className, and static pages carry the class names in their HTML. "
+    "text": "Install Kirana in a Waku app, where server components and client components compile sx to className, and static pages carry the class names in their HTML. waku react server components rsc vite ssg install "
   },
   {
     "id": "/docs/frameworks/waku#waku",
@@ -2241,7 +2241,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Waku",
     "section": "frameworks",
     "heading": "Waku",
-    "text": "Waku builds with Vite, and takes Vite plugins under in . Kirana compiles server components and client components alike, so a page rendered at build time ( ) has the class names in its HTML, and the browser has the same ones. Tested on every change by , built and on its dev server."
+    "text": "Waku builds with Vite, and takes Vite plugins under vite in waku.config.ts. Kirana compiles server components and client components alike, so a page rendered at build time (render: \"static\") has the class names in its HTML, and the browser has the same ones. Tested on every change by examples/waku, built and on its dev server."
   },
   {
     "id": "/docs/frameworks/waku#the-fast-way",
@@ -2249,7 +2249,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Waku",
     "section": "frameworks",
     "heading": "The fast way",
-    "text": "In the project's root: It detects the project, shows every change below as a diff, writes them once you say yes, and prints the install command ( runs it). Then checks the result."
+    "text": "In the project's root: It detects the project, shows every change below as a diff, writes them once you say yes, and prints the install command (--install runs it). Then npx kirana-style doctor checks the result."
   },
   {
     "id": "/docs/frameworks/waku#3-import-the-stylesheet",
@@ -2273,14 +2273,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Waku",
     "section": "frameworks",
     "heading": "Next",
-    "text": "React : in React components. Next.js and vinext , the other frameworks with server components that Kirana supports. The Vite plugin ."
+    "text": "React: sx in React components. Next.js and vinext, the other frameworks with server components that Kirana supports. The Vite plugin."
   },
   {
     "id": "/docs/frameworks/vike",
     "href": "/docs/frameworks/vike",
     "page": "Vike",
     "section": "frameworks",
-    "text": "Install Kirana in a Vike app on Vite, with vike-react, vike-vue or vike-solid, where sx compiles in pages, layouts and prerendered HTML. "
+    "text": "Install Kirana in a Vike app on Vite, with vike-react, vike-vue or vike-solid, where sx compiles in pages, layouts and prerendered HTML. vike vike-react vike-vue vike-solid vite ssr prerender install "
   },
   {
     "id": "/docs/frameworks/vike#vike",
@@ -2288,7 +2288,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vike",
     "section": "frameworks",
     "heading": "Vike",
-    "text": "Vike builds with Vite, so Kirana's Vite plugin compiles every page, layout and file before the renderer's plugin sees it, and prerendered HTML carries the class names. Tested on every change by , built and on its dev server. This page uses React. With Vue or Solid as the renderer, the steps are the same, with the types of Vue or Solid ."
+    "text": "Vike builds with Vite, so Kirana's Vite plugin compiles every page, layout and + file before the renderer's plugin sees it, and prerendered HTML carries the class names. Tested on every change by examples/vike, built and on its dev server. This page uses React. With Vue or Solid as the renderer, the steps are the same, with the sx types of Vue or Solid."
   },
   {
     "id": "/docs/frameworks/vike#the-fast-way",
@@ -2296,7 +2296,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vike",
     "section": "frameworks",
     "heading": "The fast way",
-    "text": "In the project's root: It detects the project, shows every change below as a diff, writes them once you say yes, and prints the install command ( runs it). Then checks the result."
+    "text": "In the project's root: It detects the project, shows every change below as a diff, writes them once you say yes, and prints the install command (--install runs it). Then npx kirana-style doctor checks the result."
   },
   {
     "id": "/docs/frameworks/vike#2-add-the-plugin",
@@ -2304,7 +2304,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vike",
     "section": "frameworks",
     "heading": "2. Add the plugin",
-    "text": "Kirana goes first, so pages reach the renderer's plugin and Vike's with already a class name:"
+    "text": "Kirana goes first, so pages reach the renderer's plugin and Vike's with sx already a class name:"
   },
   {
     "id": "/docs/frameworks/vike#3-import-the-stylesheet",
@@ -2312,7 +2312,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vike",
     "section": "frameworks",
     "heading": "3. Import the stylesheet",
-    "text": "In a file every page shares, or :"
+    "text": "In a file every page shares, +Layout or +Head:"
   },
   {
     "id": "/docs/frameworks/vike#next",
@@ -2320,14 +2320,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vike",
     "section": "frameworks",
     "heading": "Next",
-    "text": "React : in React components. Your first component . The Vite plugin ."
+    "text": "React: sx in React components. Your first component. The Vite plugin."
   },
   {
     "id": "/docs/frameworks/docusaurus",
     "href": "/docs/frameworks/docusaurus",
     "page": "Docusaurus",
     "section": "frameworks",
-    "text": "Install Kirana in a Docusaurus site through a local plugin that adds Kirana's webpack plugin, with Docusaurus's aliases declared and the stylesheet in the theme's Root. "
+    "text": "Install Kirana in a Docusaurus site through a local plugin that adds Kirana's webpack plugin, with Docusaurus's aliases declared and the stylesheet in the theme's Root. docusaurus react documentation webpack plugin theme install "
   },
   {
     "id": "/docs/frameworks/docusaurus#docusaurus",
@@ -2335,7 +2335,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Docusaurus",
     "section": "frameworks",
     "heading": "Docusaurus",
-    "text": "Docusaurus builds with webpack, twice: the browser bundle, and the server render that writes each page's HTML. A plugin of a few lines adds Kirana's webpack plugin to both, and the two share one compiler session, so a class name is the same in the HTML and in the browser. Tested on every change by , built and on its dev server."
+    "text": "Docusaurus builds with webpack, twice: the browser bundle, and the server render that writes each page's HTML. A plugin of a few lines adds Kirana's webpack plugin to both, and the two share one compiler session, so a class name is the same in the HTML and in the browser. Tested on every change by examples/docusaurus, built and on its dev server."
   },
   {
     "id": "/docs/frameworks/docusaurus#the-fast-way",
@@ -2343,7 +2343,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Docusaurus",
     "section": "frameworks",
     "heading": "The fast way",
-    "text": "In the project's root: It writes the configuration and the stylesheet's import, and tells you the plugin to add (step 2). Then checks the result."
+    "text": "In the project's root: It writes the configuration and the stylesheet's import, and tells you the plugin to add (step 2). Then npx kirana-style doctor checks the result."
   },
   {
     "id": "/docs/frameworks/docusaurus#2-add-the-plugin",
@@ -2351,7 +2351,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Docusaurus",
     "section": "frameworks",
     "heading": "2. Add the plugin",
-    "text": "Kirana's loader runs ahead of Docusaurus's own, so it reads before JSX is compiled away."
+    "text": "Kirana's loader runs ahead of Docusaurus's own, so it reads sx before JSX is compiled away."
   },
   {
     "id": "/docs/frameworks/docusaurus#3-declare-docusaurus-s-aliases",
@@ -2359,7 +2359,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Docusaurus",
     "section": "frameworks",
     "heading": "3. Declare Docusaurus's aliases",
-    "text": ", and the rest are webpack aliases that Node.js resolution cannot follow. Listed as externals, imports from them are runtime values, without an warning on every page:"
+    "text": "@theme/Layout, @docusaurus/Link and the rest are webpack aliases that Node.js resolution cannot follow. Listed as externals, imports from them are runtime values, without an unresolved-import warning on every page:"
   },
   {
     "id": "/docs/frameworks/docusaurus#4-import-the-stylesheet",
@@ -2367,7 +2367,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Docusaurus",
     "section": "frameworks",
     "heading": "4. Import the stylesheet",
-    "text": "In the theme's , which wraps every page (create it if the site has none):"
+    "text": "In the theme's Root, which wraps every page (create it if the site has none):"
   },
   {
     "id": "/docs/frameworks/docusaurus#5-write-a-page",
@@ -2383,14 +2383,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Docusaurus",
     "section": "frameworks",
     "heading": "Next",
-    "text": "React : in React components. The webpack plugin . Layers ."
+    "text": "React: sx in React components. The webpack plugin. Layers."
   },
   {
     "id": "/docs/frameworks/preact",
     "href": "/docs/frameworks/preact",
     "page": "Preact",
     "section": "frameworks",
-    "text": "Install Kirana in a Preact app on Vite, where sx compiles to class, detected from jsxImportSource. "
+    "text": "Install Kirana in a Preact app on Vite, where sx compiles to class, detected from jsxImportSource. preact vite install class jsxImportSource "
   },
   {
     "id": "/docs/frameworks/preact#preact",
@@ -2398,7 +2398,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Preact",
     "section": "frameworks",
     "heading": "Preact",
-    "text": "compiles to (and a style attribute for values known only at runtime). Kirana picks that up from the JSX import source in your , so there is nothing to configure. Tested by ."
+    "text": "sx compiles to class (and a style attribute for values known only at runtime). Kirana picks that up from the JSX import source in your tsconfig.json, so there is nothing to configure. Tested by examples/vite-preact."
   },
   {
     "id": "/docs/frameworks/preact#2-add-the-plugin",
@@ -2413,8 +2413,8 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/frameworks/preact#3-point-jsximportsource-at-preact-and-type-sx",
     "page": "Preact",
     "section": "frameworks",
-    "heading": "3. Point  jsxImportSource  at Preact, and type  sx",
-    "text": "Kirana reads it from this file and from what the file extends. Without a , set in instead."
+    "heading": "3. Point jsxImportSource at Preact, and type sx",
+    "text": "Kirana reads it from this file and from what the file extends. Without a tsconfig.json, set jsx: \"preact\" in kirana.config.ts instead."
   },
   {
     "id": "/docs/frameworks/preact#5-write-a-component",
@@ -2422,7 +2422,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Preact",
     "section": "frameworks",
     "heading": "5. Write a component",
-    "text": "A already on the element is merged with the styles into the one it ends up with, and so is a . follows the same rule: it returns , so its result spreads onto an element as it is, and the type entry types it that way. Read its , never its ."
+    "text": "A class already on the element is merged with the styles into the one class it ends up with, and so is a className. props() follows the same rule: it returns { class, style }, so its result spreads onto an element as it is, and the type entry types it that way. Read its class, never its className."
   },
   {
     "id": "/docs/frameworks/preact#next",
@@ -2430,14 +2430,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Preact",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to. Styles and conditions . The Vite plugin ."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to. Styles and conditions. The Vite plugin."
   },
   {
     "id": "/docs/frameworks/solid",
     "href": "/docs/frameworks/solid",
     "page": "Solid",
     "section": "frameworks",
-    "text": "Install Kirana in a Solid 1 or Solid 2 app on Vite, where sx compiles to class, detected from jsxImportSource. "
+    "text": "Install Kirana in a Solid 1 or Solid 2 app on Vite, where sx compiles to class, detected from jsxImportSource. solid solid-js solid 2 @solidjs/web vite install class jsxImportSource "
   },
   {
     "id": "/docs/frameworks/solid#solid",
@@ -2445,7 +2445,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Solid",
     "section": "frameworks",
     "heading": "Solid",
-    "text": "compiles to (and a style attribute for values known only at runtime). Kirana picks that up from the JSX import source in your tsconfig, so there is nothing to configure. Tested by , and by on Solid 2 ."
+    "text": "sx compiles to class (and a style attribute for values known only at runtime). Kirana picks that up from the JSX import source in your tsconfig, so there is nothing to configure. Tested by examples/vite-solid, and by examples/vite-solid2 on Solid 2."
   },
   {
     "id": "/docs/frameworks/solid#2-add-the-plugin",
@@ -2460,8 +2460,8 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/frameworks/solid#3-point-jsximportsource-at-solid-and-type-sx",
     "page": "Solid",
     "section": "frameworks",
-    "heading": "3. Point  jsxImportSource  at Solid, and type  sx",
-    "text": "Kirana reads the JSX import source from this file and from what it extends, as TypeScript does, but not from the files it references. Without one, or where Vite's starter keeps it in a referenced file, set in instead. Kirana's writes it for you there."
+    "heading": "3. Point jsxImportSource at Solid, and type sx",
+    "text": "Kirana reads the JSX import source from this file and from what it extends, as TypeScript does, but not from the files it references. Without one, or where Vite's starter keeps it in a referenced file, set jsx: \"solid\" in kirana.config.ts instead. Kirana's init writes it for you there."
   },
   {
     "id": "/docs/frameworks/solid#5-write-a-component",
@@ -2469,7 +2469,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Solid",
     "section": "frameworks",
     "heading": "5. Write a component",
-    "text": "A already on the element is merged with the styles into the one it ends up with, and so is a . follows the same rule: it returns , so its result spreads onto an element as it is, and the type entry types it that way. Read its , never its ."
+    "text": "A class already on the element is merged with the styles into the one class it ends up with, and so is a className. props() follows the same rule: it returns { class, style }, so its result spreads onto an element as it is, and the type entry types it that way. Read its class, never its className."
   },
   {
     "id": "/docs/frameworks/solid#solid-2",
@@ -2477,7 +2477,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Solid",
     "section": "frameworks",
     "heading": "Solid 2",
-    "text": "Solid 2 moved its JSX to its DOM runtime, , and its Vite plugin to . The setup is the one above with those names: selects , and the same type entry types on Solid 1's elements and Solid 2's. To start a Solid 2 app with the component registry, take the example:"
+    "text": "Solid 2 moved its JSX to its DOM runtime, @solidjs/web, and its Vite plugin to @solidjs/vite-plugin. The setup is the one above with those names: jsxImportSource: \"@solidjs/web\" selects jsx: \"solid\", and the same type entry types sx on Solid 1's elements and Solid 2's. To start a Solid 2 app with the component registry, take the example:"
   },
   {
     "id": "/docs/frameworks/solid#next",
@@ -2485,14 +2485,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Solid",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to. Styles and conditions . The Vite plugin ."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to. Styles and conditions. The Vite plugin."
   },
   {
     "id": "/docs/frameworks/solid-start",
     "href": "/docs/frameworks/solid-start",
     "page": "SolidStart",
     "section": "frameworks",
-    "text": "Install Kirana in a SolidStart 2 app on Vite, where sx compiles to class for the server render and after hydration alike. "
+    "text": "Install Kirana in a SolidStart 2 app on Vite, where sx compiles to class for the server render and after hydration alike. solid solidstart solid start ssr vite nitro install "
   },
   {
     "id": "/docs/frameworks/solid-start#solidstart",
@@ -2500,7 +2500,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "SolidStart",
     "section": "frameworks",
     "heading": "SolidStart",
-    "text": "SolidStart 2 builds with Vite, with its configuration in , so Kirana's Vite plugin is all it needs: compiles to , on the server render and after hydration alike. Tested on every change by , built and on its dev server."
+    "text": "SolidStart 2 builds with Vite, with its configuration in vite.config.ts, so Kirana's Vite plugin is all it needs: sx compiles to class, on the server render and after hydration alike. Tested on every change by examples/solid-start, built and on its dev server."
   },
   {
     "id": "/docs/frameworks/solid-start#the-fast-way",
@@ -2508,7 +2508,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "SolidStart",
     "section": "frameworks",
     "heading": "The fast way",
-    "text": "In the project's root: It detects the project, shows every change below as a diff, writes them once you say yes, and prints the install command ( runs it). Then checks the result."
+    "text": "In the project's root: It detects the project, shows every change below as a diff, writes them once you say yes, and prints the install command (--install runs it). Then npx kirana-style doctor checks the result."
   },
   {
     "id": "/docs/frameworks/solid-start#2-add-the-plugin",
@@ -2516,7 +2516,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "SolidStart",
     "section": "frameworks",
     "heading": "2. Add the plugin",
-    "text": "Kirana goes before SolidStart's plugin, so routes reach Solid's compiler with already a class:"
+    "text": "Kirana goes before SolidStart's plugin, so routes reach Solid's compiler with sx already a class:"
   },
   {
     "id": "/docs/frameworks/solid-start#3-import-the-stylesheet",
@@ -2531,8 +2531,8 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/frameworks/solid-start#styles-on-html",
     "page": "SolidStart",
     "section": "frameworks",
-    "heading": "Styles on  <html>",
-    "text": "SolidStart renders the document in , which only the server build compiles, and it builds the client first. A style used only there is compiled after the client's stylesheet is written, so the page links a stylesheet without it. Import the module the style comes from where the client builds it too: adds this import when it puts the design system's styles on , and the build warns, naming , when a style is missing this way."
+    "heading": "Styles on <html>",
+    "text": "SolidStart renders the document in src/entry-server.tsx, which only the server build compiles, and it builds the client first. A style used only there is compiled after the client's stylesheet is written, so the page links a stylesheet without it. Import the module the style comes from where the client builds it too: kirana-style ui init adds this import when it puts the design system's styles on <html>, and the build warns, naming src/entry-server.tsx, when a style is missing this way."
   },
   {
     "id": "/docs/frameworks/solid-start#next",
@@ -2540,14 +2540,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "SolidStart",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Solid : in Solid components, and what it compiles to. Your first component . The Vite plugin ."
+    "text": "Solid: sx in Solid components, and what it compiles to. Your first component. The Vite plugin."
   },
   {
     "id": "/docs/frameworks/vue",
     "href": "/docs/frameworks/vue",
     "page": "Vue",
     "section": "frameworks",
-    "text": "Install Kirana in a Vue app on Vite, with styles in the script and :sx in the template, compiled before Vue sees the component. "
+    "text": "Install Kirana in a Vue app on Vite, with styles in the script and :sx in the template, compiled before Vue sees the component. vue vite sfc script setup v-bind class install "
   },
   {
     "id": "/docs/frameworks/vue#vue",
@@ -2555,15 +2555,15 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vue",
     "section": "frameworks",
     "heading": "Vue",
-    "text": "Declare styles in and apply them with . Kirana compiles the component as it is read, before Vue does. Tested by ."
+    "text": "Declare styles in <script setup> and apply them with :sx. Kirana compiles the component as it is read, before Vue does. Tested by examples/vite-vue."
   },
   {
     "id": "/docs/frameworks/vue#4-type-sx",
     "href": "/docs/frameworks/vue#4-type-sx",
     "page": "Vue",
     "section": "frameworks",
-    "heading": "4. Type  :sx",
-    "text": "For and the Vue language tools:"
+    "heading": "4. Type :sx",
+    "text": "For vue-tsc and the Vue language tools:"
   },
   {
     "id": "/docs/frameworks/vue#5-write-a-component",
@@ -2571,15 +2571,15 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vue",
     "section": "frameworks",
     "heading": "5. Write a component",
-    "text": "takes what takes anywhere: a style, a list, conditionals. Vue merges the result with the element's own and ."
+    "text": ":sx takes what sx takes anywhere: a style, a list, conditionals. Vue merges the result with the element's own class and style."
   },
   {
     "id": "/docs/frameworks/vue#a-component-that-takes-sx",
     "href": "/docs/frameworks/vue#a-component-that-takes-sx",
     "page": "Vue",
     "section": "frameworks",
-    "heading": "A component that takes  :sx",
-    "text": "On a component, a caller's arrives as the Vue falls through to its root, where Vue adds it beside the root's own classes: two classes for one property, and the stylesheet's order picks one. To let the caller's styles win, property by property, turn the fallthrough off and put them last in the root's own , with : is the caller's classes, and every other attribute it passed: listeners, and its inline style, bound on the same element. Then gives the button one class per property, the caller's where both set one. A caller's removals come along too. With , drops the button's own hover and state entries for the background, not only its base value, as does in JSX. On a component that lets Vue fall the class through, the removals land on its root as classes no rule matches."
+    "heading": "A component that takes :sx",
+    "text": "On a component, a caller's :sx arrives as the class Vue falls through to its root, where Vue adds it beside the root's own classes: two classes for one property, and the stylesheet's order picks one. To let the caller's styles win, property by property, turn the fallthrough off and put them last in the root's own :sx, with useSx(): sx is the caller's classes, and attrs every other attribute it passed: listeners, aria-* and its inline style, bound on the same element. Then <Button :sx=\"tall\"> gives the button one class per property, the caller's where both set one. A caller's removals come along too. With plain = css({ backgroundColor: { \"*\": null, base: \"white\" } }), <Button :sx=\"plain\"> drops the button's own hover and state entries for the background, not only its base value, as sx does in JSX. On a component that lets Vue fall the class through, the removals land on its root as classes no rule matches."
   },
   {
     "id": "/docs/frameworks/vue#how-it-compiles",
@@ -2587,7 +2587,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vue",
     "section": "frameworks",
     "heading": "How it compiles",
-    "text": "The script compiles like any module: becomes class strings, and the stylesheet gets the atoms. Each becomes with a call to Kirana's small runtime, which merges the styles when the component renders. Keep calls in the script: one written inside the template is not compiled, and says so when it runs. and imported in the script can be called in the template: the build defines them there from the same runtime, so works. An element takes one object binding, so an element's own object is merged into the compiled one with Vue's . A relation's anchor written in the template, , counts as applied, as one in the script does, so the relation's reads are not reported unanchored: by the build, , the editor and the lint rules . A component imported from a workspace package, outside the app's root, compiles and hot-reloads like one inside it."
+    "text": "The script compiles like any module: css() becomes class strings, and the stylesheet gets the atoms. Each :sx becomes v-bind=\"…\" with a call to Kirana's small runtime, which merges the styles when the component renders. Keep css() calls in the script: one written inside the template is not compiled, and says so when it runs. props() and cx() imported in the script can be called in the template: the build defines them there from the same runtime, so :class=\"styleProps(booked).className\" works. An element takes one object binding, so an element's own v-bind object is merged into the compiled one with Vue's mergeProps. A relation's anchor written in the template, :sx=\"[toggle.anchor, root]\", counts as applied, as one in the script does, so the relation's reads are not reported unanchored: by the build, kirana-style check, the editor and the lint rules. A component imported from a workspace package, outside the app's root, compiles and hot-reloads like one inside it."
   },
   {
     "id": "/docs/frameworks/vue#nuxt",
@@ -2595,7 +2595,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vue",
     "section": "frameworks",
     "heading": "Nuxt",
-    "text": "On Nuxt, follow the Nuxt guide : the plugin goes in instead."
+    "text": "On Nuxt, follow the Nuxt guide: the plugin goes in nuxt.config.ts instead."
   },
   {
     "id": "/docs/frameworks/vue#next",
@@ -2603,14 +2603,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vue",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to."
   },
   {
     "id": "/docs/frameworks/nuxt",
     "href": "/docs/frameworks/nuxt",
     "page": "Nuxt",
     "section": "frameworks",
-    "text": "Install Kirana in a Nuxt app, with the Vite plugin in nuxt.config, the stylesheet in css, and :sx in components rendered on the server. "
+    "text": "Install Kirana in a Nuxt app, with the Vite plugin in nuxt.config, the stylesheet in css, and :sx in components rendered on the server. nuxt vue ssr nuxt.config generate install "
   },
   {
     "id": "/docs/frameworks/nuxt#nuxt",
@@ -2618,7 +2618,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Nuxt",
     "section": "frameworks",
     "heading": "Nuxt",
-    "text": "Nuxt compiles Vue components with Vite, so Kirana works as it does in Vue : styles in , in the template. Pages rendered on the server and hydrated in the browser are styled from the first byte. Tested by , built as a static site and run on the dev server."
+    "text": "Nuxt compiles Vue components with Vite, so Kirana works as it does in Vue: styles in <script setup>, :sx in the template. Pages rendered on the server and hydrated in the browser are styled from the first byte. Tested by examples/nuxt, built as a static site and run on the dev server."
   },
   {
     "id": "/docs/frameworks/nuxt#2-configure-nuxt",
@@ -2634,7 +2634,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Nuxt",
     "section": "frameworks",
     "heading": "4. Write a component",
-    "text": "In , editing a style updates the page in place, without a reload."
+    "text": "In nuxt dev, editing a style updates the page in place, without a reload."
   },
   {
     "id": "/docs/frameworks/nuxt#the-document",
@@ -2642,7 +2642,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Nuxt",
     "section": "frameworks",
     "heading": "The document",
-    "text": "Nuxt writes itself, from the a page, a layout or renders. It takes like any element, so a design system's styles and attributes go there: writes this: on the component that renders ; where none does, on a it adds first in 's template, beside the page, since renders nothing; the reset and the fonts in 's , after Kirana's stylesheet. In a workspace whose shared package holds the reset, the entry names it from the app's root ( ): Nuxt resolves its itself, without the package's alias, and a relative entry does not reach."
+    "text": "Nuxt writes <html> itself, from the <Html> a page, a layout or app.vue renders. It takes :sx like any element, so a design system's styles and attributes go there: kirana-style ui init writes this: on the component that renders <Html>; where none does, on a <Html /> it adds first in app.vue's template, beside the page, since <Html> renders nothing; the reset and the fonts in nuxt.config.ts's css, after Kirana's stylesheet. In a workspace whose shared package holds the reset, the entry names it from the app's root (~~/../../packages/ui/src/components/reset.css): Nuxt resolves its css itself, without the package's alias, and a relative entry does not reach."
   },
   {
     "id": "/docs/frameworks/nuxt#in-a-workspace",
@@ -2650,7 +2650,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Nuxt",
     "section": "frameworks",
     "heading": "In a workspace",
-    "text": "With the components in a package of the workspace ( ), the app imports them by the package's name. maps that name in : Nuxt writes every alias into the tsconfigs it generates in , and gives it to Vite. An entry written into those tsconfigs themselves would be gone the next time Nuxt prepares the project, so never edits a file there. An alias of the package's name already in the configuration is left as it is. The alias imports , whose types are Node's: checks the configuration with none loaded, and neither Nuxt nor its starter installs them. Where neither the app nor the workspace's root lists , installs it in the app for development, with Kirana's packages; where it cannot edit the configuration, the step it prints by hand names it too."
+    "text": "With the components in a package of the workspace (kirana-style ui init --workspace packages/ui), the app imports them by the package's name. init maps that name in nuxt.config.ts: Nuxt writes every alias into the tsconfigs it generates in .nuxt, and gives it to Vite. An entry written into those tsconfigs themselves would be gone the next time Nuxt prepares the project, so init never edits a file there. An alias of the package's name already in the configuration is left as it is. The alias imports node:url, whose types are Node's: nuxt typecheck checks the configuration with none loaded, and neither Nuxt nor its starter installs them. Where neither the app nor the workspace's root lists @types/node, init installs it in the app for development, with Kirana's packages; where it cannot edit the configuration, the step it prints by hand names it too."
   },
   {
     "id": "/docs/frameworks/nuxt#next",
@@ -2658,14 +2658,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Nuxt",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to. Vue : how compiles, and what to keep in the script. Styles and conditions ."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to. Vue: how :sx compiles, and what to keep in the script. Styles and conditions."
   },
   {
     "id": "/docs/frameworks/vitepress",
     "href": "/docs/frameworks/vitepress",
     "page": "VitePress",
     "section": "frameworks",
-    "text": "Install Kirana in a VitePress site, with the default theme's CSS in a layer below your styles, and sx in the theme's and the pages' Vue components. "
+    "text": "Install Kirana in a VitePress site, with the default theme's CSS in a layer below your styles, and sx in the theme's and the pages' Vue components. vitepress vue documentation static site layers theme install "
   },
   {
     "id": "/docs/frameworks/vitepress#vitepress",
@@ -2673,7 +2673,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "VitePress",
     "section": "frameworks",
     "heading": "VitePress",
-    "text": "VitePress builds with Vite, and takes Vite plugins under in . Kirana compiles your theme's components and the components pages use, written with as in any Vue component. One thing is particular to it: the default theme's CSS. Tested on every change by , built and on its dev server, on VitePress 2. VitePress 2 builds on Vite 8, which Kirana's plugin needs. VitePress 1 is on Vite 5 and is not supported."
+    "text": "VitePress builds with Vite, and takes Vite plugins under vite in .vitepress/config. Kirana compiles your theme's components and the components pages use, written with :sx as in any Vue component. One thing is particular to it: the default theme's CSS. Tested on every change by examples/vitepress, built and on its dev server, on VitePress 2. VitePress 2 builds on Vite 8, which Kirana's plugin needs. VitePress 1 is on Vite 5 and is not supported."
   },
   {
     "id": "/docs/frameworks/vitepress#the-fast-way",
@@ -2681,7 +2681,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "VitePress",
     "section": "frameworks",
     "heading": "The fast way",
-    "text": "In the project's root: It finds the source directory ( , or the root), shows every change below as a diff, and writes them once you say yes. Then checks the result."
+    "text": "In the project's root: It finds the source directory (docs/, or the root), shows every change below as a diff, and writes them once you say yes. Then npx kirana-style doctor checks the result."
   },
   {
     "id": "/docs/frameworks/vitepress#2-add-the-plugin-and-layer-the-theme",
@@ -2689,7 +2689,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "VitePress",
     "section": "frameworks",
     "heading": "2. Add the plugin, and layer the theme",
-    "text": "Most of the default theme's CSS is unlayered, and its reset ( ) sits in a layer declared after Kirana's. Either one beats every style you write with , whatever its selector: an unlayered rule outranks all layered ones. puts the theme's stylesheets in a layer as Vite loads them, and the configuration orders it before Kirana's ( layers )."
+    "text": "Most of the default theme's CSS is unlayered, and its reset (* { padding: 0 }) sits in a layer declared after Kirana's. Either one beats every style you write with css(), whatever its selector: an unlayered rule outranks all layered ones. cssLayer puts the theme's stylesheets in a vitepress layer as Vite loads them, and the configuration orders it before Kirana's (layers)."
   },
   {
     "id": "/docs/frameworks/vitepress#3-order-the-layer",
@@ -2697,7 +2697,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "VitePress",
     "section": "frameworks",
     "heading": "3. Order the layer",
-    "text": "Kirana reads its configuration from Vite's root, which VitePress makes its source directory, so the file goes beside :"
+    "text": "Kirana reads its configuration from Vite's root, which VitePress makes its source directory, so the file goes beside .vitepress:"
   },
   {
     "id": "/docs/frameworks/vitepress#4-import-the-stylesheet",
@@ -2713,7 +2713,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "VitePress",
     "section": "frameworks",
     "heading": "5. Write a component",
-    "text": "Register it in the theme's , and use in any page."
+    "text": "Register it in the theme's enhanceApp, and use <Note> in any page."
   },
   {
     "id": "/docs/frameworks/vitepress#next",
@@ -2721,14 +2721,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "VitePress",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Vue : in single-file components. Layers : where third-party CSS goes. The Vite plugin , and ."
+    "text": "Vue: :sx in single-file components. Layers: where third-party CSS goes. The Vite plugin, and cssLayer."
   },
   {
     "id": "/docs/frameworks/svelte",
     "href": "/docs/frameworks/svelte",
     "page": "Svelte",
     "section": "frameworks",
-    "text": "Install Kirana in a Svelte app on Vite, with styles in the script and sx on elements, compiled before Svelte sees the component. "
+    "text": "Install Kirana in a Svelte app on Vite, with styles in the script and sx on elements, compiled before Svelte sees the component. svelte svelte 5 vite runes class install "
   },
   {
     "id": "/docs/frameworks/svelte#svelte",
@@ -2736,7 +2736,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Svelte",
     "section": "frameworks",
     "heading": "Svelte",
-    "text": "Declare styles in the component's and apply them with . Kirana compiles the component as it is read, before Svelte does. Tested by ."
+    "text": "Declare styles in the component's <script> and apply them with sx. Kirana compiles the component as it is read, before Svelte does. Tested by examples/vite-svelte."
   },
   {
     "id": "/docs/frameworks/svelte#2-add-the-plugin",
@@ -2751,8 +2751,8 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/frameworks/svelte#4-type-sx",
     "page": "Svelte",
     "section": "frameworks",
-    "heading": "4. Type  sx",
-    "text": "For :"
+    "heading": "4. Type sx",
+    "text": "For svelte-check:"
   },
   {
     "id": "/docs/frameworks/svelte#5-write-a-component",
@@ -2760,15 +2760,15 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Svelte",
     "section": "frameworks",
     "heading": "5. Write a component",
-    "text": "What produces merges, in this order: the element's own styles, from ; the classes and styles it is given, in the order they are written: its own and attributes, and those of a spread written before it ( , as Ark UI's hands its child its props). A later one wins, as it would without Kirana. A spread after the is left alone and overrides it, as written. Directives ( , ) keep working beside it."
+    "text": "What sx produces merges, in this order: the element's own styles, from sx; the classes and styles it is given, in the order they are written: its own class and style attributes, and those of a spread written before it ({...props()}, as Ark UI's asChild hands its child its props). A later one wins, as it would without Kirana. A spread after the sx is left alone and overrides it, as written. Directives (class:, style:) keep working beside it."
   },
   {
     "id": "/docs/frameworks/svelte#a-component-that-takes-sx",
     "href": "/docs/frameworks/svelte#a-component-that-takes-sx",
     "page": "Svelte",
     "section": "frameworks",
-    "heading": "A component that takes  sx",
-    "text": "On a component, a caller's arrives as its and props. Pass the class to the root beside its own styles: they merge first and the caller's class last, so the caller's styles win, property by property: keeps Svelte's own type, so an array or an object of conditions works there too, and the caller's reaches the button through the spread. Svelte passes nothing through on its own, so there is no fallthrough to turn off. A caller's removals ( , ) arrive in the class too, and the root's merge applies them to the button's own entries. The root can be another component, such as a headless library's part, written the same way. A relation's anchor in its counts even when the script imports nothing from Kirana."
+    "heading": "A component that takes sx",
+    "text": "On a component, a caller's sx arrives as its class and style props. Pass the class to the root beside its own styles: they merge first and the caller's class last, so the caller's styles win, property by property: class keeps Svelte's own type, so an array or an object of conditions works there too, and the caller's style reaches the button through the spread. Svelte passes nothing through on its own, so there is no fallthrough to turn off. A caller's removals (\"*\": null, padding: null) arrive in the class too, and the root's merge applies them to the button's own entries. The root can be another component, such as a headless library's part, written the same way. A relation's anchor in its sx counts even when the script imports nothing from Kirana."
   },
   {
     "id": "/docs/frameworks/svelte#how-it-compiles",
@@ -2776,7 +2776,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Svelte",
     "section": "frameworks",
     "heading": "How it compiles",
-    "text": "The script compiles like any module: becomes class strings, and the stylesheet gets the atoms. Each becomes a spread of a call to Kirana's small runtime, which merges the styles as the component renders, so a condition like stays reactive. Keep calls in the script: one written inside the markup is not compiled, and says so when it runs. and imported in the script can be called in the markup: the build defines them there from the same runtime."
+    "text": "The script compiles like any module: css() becomes class strings, and the stylesheet gets the atoms. Each sx becomes a spread of a call to Kirana's small runtime, which merges the styles as the component renders, so a condition like wide && full stays reactive. Keep css() calls in the script: one written inside the markup is not compiled, and says so when it runs. props() and cx() imported in the script can be called in the markup: the build defines them there from the same runtime."
   },
   {
     "id": "/docs/frameworks/svelte#sveltekit",
@@ -2784,7 +2784,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Svelte",
     "section": "frameworks",
     "heading": "SvelteKit",
-    "text": "On SvelteKit, follow the SvelteKit guide : the plugin goes before , the stylesheet in the root layout, and the classes takes in a server hook, since is static."
+    "text": "On SvelteKit, follow the SvelteKit guide: the plugin goes before sveltekit(), the stylesheet in the root layout, and the classes <html> takes in a server hook, since src/app.html is static."
   },
   {
     "id": "/docs/frameworks/svelte#next",
@@ -2792,14 +2792,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Svelte",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to."
   },
   {
     "id": "/docs/frameworks/sveltekit",
     "href": "/docs/frameworks/sveltekit",
     "page": "SvelteKit",
     "section": "frameworks",
-    "text": "Install Kirana in a SvelteKit app, with the Vite plugin before sveltekit(), the stylesheet in the root layout, and sx in server-rendered components. "
+    "text": "Install Kirana in a SvelteKit app, with the Vite plugin before sveltekit(), the stylesheet in the root layout, and sx in server-rendered components. sveltekit svelte ssr prerender adapter install "
   },
   {
     "id": "/docs/frameworks/sveltekit#sveltekit",
@@ -2807,7 +2807,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "SvelteKit",
     "section": "frameworks",
     "heading": "SvelteKit",
-    "text": "SvelteKit compiles Svelte components with Vite, so Kirana works as it does in Svelte : styles in , on elements. Pages rendered on the server, or prerendered, are styled from the first byte. Tested by , built with the static adapter and run on the dev server."
+    "text": "SvelteKit compiles Svelte components with Vite, so Kirana works as it does in Svelte: styles in <script>, sx on elements. Pages rendered on the server, or prerendered, are styled from the first byte. Tested by examples/sveltekit, built with the static adapter and run on the dev server."
   },
   {
     "id": "/docs/frameworks/sveltekit#2-add-the-plugin",
@@ -2815,7 +2815,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "SvelteKit",
     "section": "frameworks",
     "heading": "2. Add the plugin",
-    "text": "Before SvelteKit's, so every component reaches Svelte compiled: SvelteKit 3 reads its options there too, such as , and no longer reads ."
+    "text": "Before SvelteKit's, so every component reaches Svelte compiled: SvelteKit 3 reads its options there too, such as sveltekit({ adapter: adapter() }), and no longer reads svelte.config.js."
   },
   {
     "id": "/docs/frameworks/sveltekit#3-import-the-stylesheet",
@@ -2831,7 +2831,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "SvelteKit",
     "section": "frameworks",
     "heading": "5. Write a component",
-    "text": "In , editing a style updates the page in place, without a reload."
+    "text": "In vite dev, editing a style updates the page in place, without a reload."
   },
   {
     "id": "/docs/frameworks/sveltekit#the-document",
@@ -2839,7 +2839,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "SvelteKit",
     "section": "frameworks",
     "heading": "The document",
-    "text": "is static, and Svelte has no element for , so its classes come from a server hook, which rewrites every page SvelteKit renders, prerendered ones included: writes this hook where the project has none, and tells you what to add to one it has. A design system's attributes go on in , and its reset and fonts are imported in the root layout's , after Kirana's stylesheet."
+    "text": "src/app.html is static, and Svelte has no element for <html>, so its classes come from a server hook, which rewrites every page SvelteKit renders, prerendered ones included: kirana-style ui init writes this hook where the project has none, and tells you what to add to one it has. A design system's attributes go on <html> in src/app.html, and its reset and fonts are imported in the root layout's <script>, after Kirana's stylesheet."
   },
   {
     "id": "/docs/frameworks/sveltekit#next",
@@ -2847,14 +2847,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "SvelteKit",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to. Svelte : how compiles, and what to keep in the script. Styles and conditions ."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to. Svelte: how sx compiles, and what to keep in the script. Styles and conditions."
   },
   {
     "id": "/docs/frameworks/astro",
     "href": "/docs/frameworks/astro",
     "page": "Astro",
     "section": "frameworks",
-    "text": "Install Kirana in an Astro site, with the integration, styles in the frontmatter, sx on elements, and the stylesheet Astro links or inlines. "
+    "text": "Install Kirana in an Astro site, with the integration, styles in the frontmatter, sx on elements, and the stylesheet Astro links or inlines. astro integration frontmatter islands class install "
   },
   {
     "id": "/docs/frameworks/astro#astro",
@@ -2862,7 +2862,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Astro",
     "section": "frameworks",
     "heading": "Astro",
-    "text": "Declare styles in the frontmatter and apply them with . Kirana compiles the component as it is read, before Astro does. Tested by , and with React islands by ."
+    "text": "Declare styles in the frontmatter and apply them with sx. Kirana compiles the component as it is read, before Astro does. Tested by examples/astro, and with React islands by examples/astro-react."
   },
   {
     "id": "/docs/frameworks/astro#2-add-the-integration",
@@ -2870,7 +2870,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Astro",
     "section": "frameworks",
     "heading": "2. Add the integration",
-    "text": "Use the integration rather than directly: Astro inlines small stylesheets into its pages and links larger ones by names it records early, and the integration is what renames the finished stylesheet by its content after Astro has written every page."
+    "text": "Use the integration rather than @kirana-style/vite directly: Astro inlines small stylesheets into its pages and links larger ones by names it records early, and the integration is what renames the finished stylesheet by its content after Astro has written every page."
   },
   {
     "id": "/docs/frameworks/astro#3-import-the-stylesheet",
@@ -2885,8 +2885,8 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/frameworks/astro#4-type-sx",
     "page": "Astro",
     "section": "frameworks",
-    "heading": "4. Type  sx",
-    "text": "For :"
+    "heading": "4. Type sx",
+    "text": "For astro check:"
   },
   {
     "id": "/docs/frameworks/astro#5-write-a-component",
@@ -2894,7 +2894,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Astro",
     "section": "frameworks",
     "heading": "5. Write a component",
-    "text": "What produces merges, in this order: the element's own styles, from ; the classes and styles it is given, in the order they are written: its own and attributes, and those of a spread written before it ( ), whose other attributes stay where it stands. A later one wins. A spread after the is left alone. A component that takes gets the caller's as its prop. Pass it to the root beside its own , and the caller's class merges last, so its styles win, property by property: Islands written in React, Preact, Solid, Vue or Svelte go through the same integration and follow their own guides for . Put before the framework's integration, so an island reaches it compiled: React islands are tested by , rendered on the server and hydrated with . sets up the layout that renders the page: the design system's styles and attributes on its root element, imported in its frontmatter."
+    "text": "What sx produces merges, in this order: the element's own styles, from sx; the classes and styles it is given, in the order they are written: its own class and style attributes, and those of a spread written before it ({...Astro.props}), whose other attributes stay where it stands. A later one wins. A spread after the sx is left alone. A component that takes sx gets the caller's as its class prop. Pass it to the root beside its own sx, and the caller's class merges last, so its styles win, property by property: Islands written in React, Preact, Solid, Vue or Svelte go through the same integration and follow their own guides for sx. Put kirana() before the framework's integration, so an island reaches it compiled: React islands are tested by examples/astro-react, rendered on the server and hydrated with client:load. kirana-style ui init sets up the layout that renders the page: the design system's styles and attributes on its root element, imported in its frontmatter."
   },
   {
     "id": "/docs/frameworks/astro#how-it-compiles",
@@ -2902,7 +2902,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Astro",
     "section": "frameworks",
     "heading": "How it compiles",
-    "text": "The frontmatter compiles like any module, and each becomes a spread of a call to Kirana's small runtime, evaluated when the page renders, which is at build time for a static page. Keep calls in the frontmatter: one written inside the markup is not compiled, and says so when it runs. and imported in the frontmatter can be called in the markup: the build defines them there from the same runtime."
+    "text": "The frontmatter compiles like any module, and each sx becomes a spread of a call to Kirana's small runtime, evaluated when the page renders, which is at build time for a static page. Keep css() calls in the frontmatter: one written inside the markup is not compiled, and says so when it runs. props() and cx() imported in the frontmatter can be called in the markup: the build defines them there from the same runtime."
   },
   {
     "id": "/docs/frameworks/astro#next",
@@ -2910,14 +2910,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Astro",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to."
   },
   {
     "id": "/docs/frameworks/qwik",
     "href": "/docs/frameworks/qwik",
     "page": "Qwik",
     "section": "frameworks",
-    "text": "Install Kirana in a Qwik 2 app on Vite, where sx compiles to class, detected from jsxImportSource, rendered on the server and resumed in the browser. "
+    "text": "Install Kirana in a Qwik 2 app on Vite, where sx compiles to class, detected from jsxImportSource, rendered on the server and resumed in the browser. qwik qwik router qwik city vite install class jsxImportSource resumability "
   },
   {
     "id": "/docs/frameworks/qwik#qwik",
@@ -2925,7 +2925,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Qwik",
     "section": "frameworks",
     "heading": "Qwik",
-    "text": "compiles to (and a style attribute for values known only at runtime). Kirana picks that up from the JSX import source in your , so there is nothing to configure. Kirana supports Qwik 2 ( ): Qwik 1 runs only on Vite 7 and older, and Kirana's Vite plugin needs Vite 8. Tested on every change by , a Qwik Router app, built and served."
+    "text": "sx compiles to class (and a style attribute for values known only at runtime). Kirana picks that up from the JSX import source in your tsconfig.json, so there is nothing to configure. Kirana supports Qwik 2 (@qwik.dev/core): Qwik 1 runs only on Vite 7 and older, and Kirana's Vite plugin needs Vite 8. Tested on every change by examples/qwik, a Qwik Router app, built and served."
   },
   {
     "id": "/docs/frameworks/qwik#the-fast-way",
@@ -2933,7 +2933,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Qwik",
     "section": "frameworks",
     "heading": "The fast way",
-    "text": "In the project's root: It detects Qwik, shows every change below as a diff, writes them once you say yes, and prints the install command ( runs it). Then checks the result."
+    "text": "In the project's root: It detects Qwik, shows every change below as a diff, writes them once you say yes, and prints the install command (--install runs it). Then npx kirana-style doctor checks the result."
   },
   {
     "id": "/docs/frameworks/qwik#2-add-the-plugin",
@@ -2948,8 +2948,8 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/frameworks/qwik#3-point-jsximportsource-at-qwik-and-type-sx",
     "page": "Qwik",
     "section": "frameworks",
-    "heading": "3. Point  jsxImportSource  at Qwik, and type  sx",
-    "text": "Kirana reads it from this file and from what the file extends. Without a , set in instead."
+    "heading": "3. Point jsxImportSource at Qwik, and type sx",
+    "text": "Kirana reads it from this file and from what the file extends. Without a tsconfig.json, set jsx: \"qwik\" in kirana.config.ts instead."
   },
   {
     "id": "/docs/frameworks/qwik#4-import-the-stylesheet",
@@ -2965,7 +2965,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Qwik",
     "section": "frameworks",
     "heading": "5. Write a component",
-    "text": "Keep the handles at module level, as here: the optimizer moves each function into a module of its own, which imports them. A already on the element is merged with the styles into the one it ends up with. follows the same rule: it returns , so its result spreads onto an element as it is, and the type entry types it that way. Read its , never its ."
+    "text": "Keep the handles at module level, as here: the optimizer moves each $ function into a module of its own, which imports them. A class already on the element is merged with the styles into the one class it ends up with. props() follows the same rule: it returns { class, style }, so its result spreads onto an element as it is, and the type entry types it that way. Read its class, never its className."
   },
   {
     "id": "/docs/frameworks/qwik#in-development",
@@ -2973,7 +2973,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Qwik",
     "section": "frameworks",
     "heading": "In development",
-    "text": "Qwik updates the page from the server render, so run the dev server in its SSR mode ( , which a Qwik Router app's script already does). A style edit then reaches the page like any other edit."
+    "text": "Qwik updates the page from the server render, so run the dev server in its SSR mode (vite --mode ssr, which a Qwik Router app's dev script already does). A style edit then reaches the page like any other edit."
   },
   {
     "id": "/docs/frameworks/qwik#next",
@@ -2981,14 +2981,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Qwik",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to. Styles and conditions . The Vite plugin ."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to. Styles and conditions. The Vite plugin."
   },
   {
     "id": "/docs/frameworks/angular",
     "href": "/docs/frameworks/angular",
     "page": "Angular",
     "section": "frameworks",
-    "text": "Install Kirana in an Angular app, through Kirana's builders for the Angular CLI or through Analog on Vite, and style templates with the [sx] directive. "
+    "text": "Install Kirana in an Angular app, through Kirana's builders for the Angular CLI or through Analog on Vite, and style templates with the [sx] directive. angular analog angular cli ng build ng serve directive sx templates install kirana-style init "
   },
   {
     "id": "/docs/frameworks/angular#angular",
@@ -2996,7 +2996,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Angular",
     "section": "frameworks",
     "heading": "Angular",
-    "text": "Kirana works with both ways of building Angular: the Angular CLI , through two builders that replace Angular's own for building and serving, and Analog on Vite, through a Vite plugin. Templates style elements with an directive. Tested on every change by and , in a production build and on the dev server."
+    "text": "Kirana works with both ways of building Angular: the Angular CLI, through two builders that replace Angular's own for building and serving, and Analog on Vite, through a Vite plugin. Templates style elements with an [sx] directive. Tested on every change by examples/angular-cli and examples/analog-angular, in a production build and on the dev server."
   },
   {
     "id": "/docs/frameworks/angular#how-angular-differs",
@@ -3004,7 +3004,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Angular",
     "section": "frameworks",
     "heading": "How Angular differs",
-    "text": "Everywhere else, is compiled away: the build writes the class names into the element. An Angular template reaches only its component's members, so there the build compiles your calls into class strings, and the directive merges them in the browser with Kirana's runtime, which is under 1.1 kB gzipped. The stylesheet is still built ahead of time, and the classes are the same ones a JSX app would get. What moves to the browser is only the merge: which entry wins when two handles set the same property."
+    "text": "Everywhere else, sx is compiled away: the build writes the class names into the element. An Angular template reaches only its component's members, so there the build compiles your css({...}) calls into class strings, and the [sx] directive merges them in the browser with Kirana's runtime, which is under 1.1 kB gzipped. The stylesheet is still built ahead of time, and the classes are the same ones a JSX app would get. What moves to the browser is only the merge: which entry wins when two handles set the same property."
   },
   {
     "id": "/docs/frameworks/angular#the-fast-way",
@@ -3012,7 +3012,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Angular",
     "section": "frameworks",
     "heading": "The fast way",
-    "text": "In the project's root: It detects Angular and whether it builds with the CLI or Analog, shows every change below as a diff, writes them once you say yes, and prints the install command ( runs it). Then checks the result."
+    "text": "In the project's root: It detects Angular and whether it builds with the CLI or Analog, shows every change below as a diff, writes them once you say yes, and prints the install command (--install runs it). Then npx kirana-style doctor checks the result."
   },
   {
     "id": "/docs/frameworks/angular#2-use-kirana-s-builders",
@@ -3020,7 +3020,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Angular",
     "section": "frameworks",
     "heading": "2. Use Kirana's builders",
-    "text": "In , swap the and builders. Every option stays as it is: Angular compiles TypeScript from disk and has no hook to change a file first. So the builders keep a compiled copy of in , and hand Angular: that copy, through ; the stylesheet, , in . The dev server and watch builds update the copy as you edit. Ignore the folder: There is no stylesheet import to add: the builders add it. An error diagnostic fails with every error listed, before Angular bundles anything; the dev server and watch builds print it and keep running. The builders compile every module but the entry, : call from a module it imports. follows both rules: a design system's stylesheets and its fonts go in , after , which the builders then leave where it is; 's classes are set in , which the entry imports before the app's modules, so that they load with styled."
+    "text": "In angular.json, swap the build and serve builders. Every option stays as it is: Angular compiles TypeScript from disk and has no hook to change a file first. So the builders keep a compiled copy of src/ in .kirana/, and hand Angular: that copy, through fileReplacements; the stylesheet, .kirana/kirana.css, in styles. The dev server and watch builds update the copy as you edit. Ignore the folder: There is no stylesheet import to add: the builders add it. An error diagnostic fails ng build with every error listed, before Angular bundles anything; the dev server and watch builds print it and keep running. The builders compile every module but the entry, src/main.ts: call props() from a module it imports. kirana-style ui init follows both rules: a design system's stylesheets and its fonts go in styles, after .kirana/kirana.css, which the builders then leave where it is; <html>'s classes are set in src/document.ts, which the entry imports before the app's modules, so that they load with <html> styled."
   },
   {
     "id": "/docs/frameworks/angular#2-add-the-plugin",
@@ -3028,7 +3028,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Angular",
     "section": "frameworks",
     "heading": "2. Add the plugin",
-    "text": "Kirana goes last, after Analog's own plugins. Angular compiles each file from disk, and Kirana compiles the JavaScript it emitted: That is Analog 3. In Analog 2, includes Angular's and Nitro's plugins, so the list is ."
+    "text": "Kirana goes last, after Analog's own plugins. Angular compiles each file from disk, and Kirana compiles the JavaScript it emitted: That is Analog 3. In Analog 2, analog() includes Angular's and Nitro's plugins, so the list is [analog(), kiranaAngular()]."
   },
   {
     "id": "/docs/frameworks/angular#write-a-component",
@@ -3036,15 +3036,15 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Angular",
     "section": "frameworks",
     "heading": "Write a component",
-    "text": "Import , and expose the handles as a member with the same name, so the template can reach them: takes what takes anywhere: one handle, or an array with falsy guards. Angular type-checks it against . The element's own class and style attributes stay; the directive adds and removes only what it set. Templates in a file work the same way. A component on the same element that rewrites the whole class attribute, as Lucide's Angular icons do, does not lose those classes: the directive adds them back once the view is checked. A relation's anchor written in a template, , counts as applied, as one in the component's code does: the build, , the editor and the lint rules read it there. They read the template's names in the component's module, so expose a relation under its own name, as the handles are. A value known only at runtime, such as , is bridged through a custom property, as in dynamic styles ."
+    "text": "Import SxDirective, and expose the handles as a member with the same name, so the template can reach them: [sx] takes what sx takes anywhere: one handle, or an array with falsy guards. Angular type-checks it against Sx. The element's own class and style attributes stay; the directive adds and removes only what it set. Templates in a templateUrl file work the same way. A component on the same element that rewrites the whole class attribute, as Lucide's Angular icons do, does not lose those classes: the directive adds them back once the view is checked. A relation's anchor written in a template, [sx]=\"[menu.anchor, styles.item]\", counts as applied, as one in the component's code does: the build, kirana-style check, the editor and the lint rules read it there. They read the template's names in the component's module, so expose a relation under its own name, as the handles are. A value known only at runtime, such as css({ marginLeft: offset }), is bridged through a custom property, as in dynamic styles."
   },
   {
     "id": "/docs/frameworks/angular#a-part-that-takes-sx",
     "href": "/docs/frameworks/angular#a-part-that-takes-sx",
     "page": "Angular",
     "section": "frameworks",
-    "heading": "A part that takes  sx",
-    "text": "A design system's parts are attribute directives, such as a button directive on a , and a part merges its own styles with its caller's, the caller's last, as a component does everywhere else. Three exports make that work: does the merge does, and returns the host's and ; types the part's input: an Angular CLI build type-checks the compiled copy, where handles are class strings; , in the part's , keeps off its element. A template that imports for its plain elements can then hold the part too: . Both read the one binding, and only the part applies it. Without , the directive would add the caller's classes as well, and they would be lost the next time the part's class binding changed. With another class-name prefix, pass it as the merge's third argument."
+    "heading": "A part that takes sx",
+    "text": "A design system's parts are attribute directives, such as a button directive on a <button>, and a part merges its own styles with its caller's, the caller's last, as a component does everywhere else. Three exports make that work: partSx(own, sx) does the merge [sx] does, and returns the host's class and style; SxInput types the part's input: an Angular CLI build type-checks the compiled copy, where handles are class strings; provideSxPart(), in the part's providers, keeps SxDirective off its element. A template that imports SxDirective for its plain elements can then hold the part too: <button uiButton [sx]=\"styles.wide\">. Both read the one [sx] binding, and only the part applies it. Without provideSxPart(), the directive would add the caller's classes as well, and they would be lost the next time the part's class binding changed. With another class-name prefix, pass it as the merge's third argument."
   },
   {
     "id": "/docs/frameworks/angular#another-class-name-prefix",
@@ -3052,7 +3052,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Angular",
     "section": "frameworks",
     "heading": "Another class-name prefix",
-    "text": "If sets , tell the directive:"
+    "text": "If kirana.config sets names.prefix, tell the directive:"
   },
   {
     "id": "/docs/frameworks/angular#in-the-editor",
@@ -3060,7 +3060,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Angular",
     "section": "frameworks",
     "heading": "In the editor",
-    "text": "The editor extensions read in inline templates and in files: colour hints, the style card on hover, go to definition and diagnostics, as in JSX."
+    "text": "The editor extensions read [sx] in inline templates and in templateUrl files: colour hints, the style card on hover, go to definition and diagnostics, as in JSX."
   },
   {
     "id": "/docs/frameworks/angular#next",
@@ -3068,14 +3068,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Angular",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to. Styles and merging . The Vite plugin , for Analog."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to. Styles and merging. The Vite plugin, for Analog."
   },
   {
     "id": "/docs/frameworks/ember",
     "href": "/docs/frameworks/ember",
     "page": "Ember.js",
     "section": "frameworks",
-    "text": "Install Kirana in an Ember app on Embroider and Vite, with css() in .gjs and .gts files and the sx helper in templates. "
+    "text": "Install Kirana in an Ember app on Embroider and Vite, with css() in .gjs and .gts files and the sx helper in templates. ember embroider vite gjs gts template tag glimmer helper "
   },
   {
     "id": "/docs/frameworks/ember#ember-js",
@@ -3083,7 +3083,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Ember.js",
     "section": "frameworks",
     "heading": "Ember.js",
-    "text": "Ember's template-tag components ( , ) hold a next to their JavaScript. Kirana's plugin runs after Embroider has turned them into JavaScript, so works in them as anywhere else, and templates reach the handles in scope. The helper merges them, later ones winning. Tested on every change by , built and on its dev server."
+    "text": "Ember's template-tag components (.gjs, .gts) hold a <template> next to their JavaScript. Kirana's plugin runs after Embroider has turned them into JavaScript, so css() works in them as anywhere else, and templates reach the handles in scope. The sx helper merges them, later ones winning. Tested on every change by examples/ember, built and on its dev server."
   },
   {
     "id": "/docs/frameworks/ember#the-fast-way",
@@ -3091,7 +3091,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Ember.js",
     "section": "frameworks",
     "heading": "The fast way",
-    "text": "In the project's root: It detects the project, shows every change below as a diff, writes them once you say yes, and prints the install command ( runs it). Then checks the result."
+    "text": "In the project's root: It detects the project, shows every change below as a diff, writes them once you say yes, and prints the install command (--install runs it). Then npx kirana-style doctor checks the result."
   },
   {
     "id": "/docs/frameworks/ember#2-add-the-plugin",
@@ -3099,7 +3099,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Ember.js",
     "section": "frameworks",
     "heading": "2. Add the plugin",
-    "text": "Kirana goes last, after Embroider's plugins: The Ember plugin also tells the compiler that , and are modules only Embroider resolves ( )."
+    "text": "Kirana goes last, after Embroider's plugins: The Ember plugin also tells the compiler that @ember/, @glimmer/ and @embroider/virtual/ are modules only Embroider resolves (externals)."
   },
   {
     "id": "/docs/frameworks/ember#4-write-a-component",
@@ -3107,7 +3107,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Ember.js",
     "section": "frameworks",
     "heading": "4. Write a component",
-    "text": "is a plain function, which Ember calls as a helper. It merges the handles with Kirana's runtime, the way an list does at build time elsewhere. A value known only at runtime carries custom properties a class cannot hold; set it from the component's code. A relation's anchor in a template, , counts as applied in the build, which reads the template tag of the module it compiles. and the editor do not read and files."
+    "text": "sx is a plain function, which Ember calls as a helper. It merges the handles with Kirana's runtime, the way an sx list does at build time elsewhere. A value known only at runtime carries custom properties a class cannot hold; set it from the component's code. A relation's anchor in a template, class={{sx folder.anchor}}, counts as applied in the build, which reads the template tag of the module it compiles. kirana-style check and the editor do not read .gjs and .gts files."
   },
   {
     "id": "/docs/frameworks/ember#next",
@@ -3115,14 +3115,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Ember.js",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to. Styles and merging . The Vite plugin ."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to. Styles and merging. The Vite plugin."
   },
   {
     "id": "/docs/frameworks/meteor",
     "href": "/docs/frameworks/meteor",
     "page": "Meteor",
     "section": "frameworks",
-    "text": "Install Kirana in a Meteor 3.4+ app, where Meteor bundles app code with Rspack and Kirana's Rspack plugin goes in its configuration. "
+    "text": "Install Kirana in a Meteor 3.4+ app, where Meteor bundles app code with Rspack and Kirana's Rspack plugin goes in its configuration. meteor rspack react install modern build stack "
   },
   {
     "id": "/docs/frameworks/meteor#meteor",
@@ -3130,7 +3130,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Meteor",
     "section": "frameworks",
     "heading": "Meteor",
-    "text": "Since Meteor 3.4 the package bundles app code with Rspack, so Kirana's Rspack plugin is Meteor's plugin too. Tested on every change by , built with and on ."
+    "text": "Since Meteor 3.4 the rspack package bundles app code with Rspack, so Kirana's Rspack plugin is Meteor's plugin too. Tested on every change by examples/meteor, built with meteor build and on meteor run."
   },
   {
     "id": "/docs/frameworks/meteor#the-fast-way",
@@ -3138,7 +3138,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Meteor",
     "section": "frameworks",
     "heading": "The fast way",
-    "text": "In the project's root: It detects the project, shows every change below as a diff, writes them once you say yes, and prints the install command ( runs it). Then checks the result."
+    "text": "In the project's root: It detects the project, shows every change below as a diff, writes them once you say yes, and prints the install command (--install runs it). Then npx kirana-style doctor checks the result."
   },
   {
     "id": "/docs/frameworks/meteor#3-tell-kirana-about-meteor-s-modules",
@@ -3146,7 +3146,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Meteor",
     "section": "frameworks",
     "heading": "3. Tell Kirana about Meteor's modules",
-    "text": "and the other modules exist only in Meteor's bundler:"
+    "text": "meteor/meteor and the other meteor/ modules exist only in Meteor's bundler:"
   },
   {
     "id": "/docs/frameworks/meteor#notes",
@@ -3154,7 +3154,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Meteor",
     "section": "frameworks",
     "heading": "Notes",
-    "text": "Meteor turns on Rspack's persistent cache, so a build can restore modules without running loaders. Kirana compiles those from disk before it writes the stylesheet, so a cached build is complete. Kirana resolves imports as Node.js does: Meteor's root-relative is a runtime value to it. Import styles relatively, or through in ."
+    "text": "Meteor turns on Rspack's persistent cache, so a build can restore modules without running loaders. Kirana compiles those from disk before it writes the stylesheet, so a cached build is complete. Kirana resolves imports as Node.js does: Meteor's root-relative /imports/ui/App is a runtime value to it. Import styles relatively, or through paths in tsconfig.json."
   },
   {
     "id": "/docs/frameworks/meteor#next",
@@ -3162,14 +3162,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Meteor",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to. Rspack and Rsbuild . Styles ."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to. Rspack and Rsbuild. Styles."
   },
   {
     "id": "/docs/frameworks/vanilla",
     "href": "/docs/frameworks/vanilla",
     "page": "No framework",
     "section": "frameworks",
-    "text": "Use Kirana without a framework: style handles are class strings, merged with cx, for plain TypeScript, web components and server templates. "
+    "text": "Use Kirana without a framework: style handles are class strings, merged with cx, for plain TypeScript, web components and server templates. vanilla no framework web components typescript cx className "
   },
   {
     "id": "/docs/frameworks/vanilla#no-framework",
@@ -3177,7 +3177,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "No framework",
     "section": "frameworks",
     "heading": "No framework",
-    "text": "A style handle is a class string, and merges handles the way does. That is all plain TypeScript, a web component or a server template needs. Tested by ."
+    "text": "A style handle is a class string, and cx merges handles the way sx does. That is all plain TypeScript, a web component or a server template needs. Tested by examples/vite-vanilla."
   },
   {
     "id": "/docs/frameworks/vanilla#4-style-elements",
@@ -3185,7 +3185,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "No framework",
     "section": "frameworks",
     "heading": "4. Style elements",
-    "text": "Later handles win, exactly as in an list, so is the merge you want and the reverse."
+    "text": "Later handles win, exactly as in an sx list, so cx(button, primary) is the merge you want and cx(primary, button) the reverse."
   },
   {
     "id": "/docs/frameworks/vanilla#without-a-bundler",
@@ -3193,7 +3193,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "No framework",
     "section": "frameworks",
     "heading": "Without a bundler",
-    "text": "writes the stylesheet from the command line; see the CLI ."
+    "text": "kirana-style build src --out styles.css writes the stylesheet from the command line; see the CLI."
   },
   {
     "id": "/docs/frameworks/vanilla#next",
@@ -3201,14 +3201,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "No framework",
     "section": "frameworks",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to."
   },
   {
     "id": "/docs/frameworks/server-templates",
     "href": "/docs/frameworks/server-templates",
     "page": "Server templates",
     "section": "server",
-    "text": "How Kirana styles Blade, Twig, ERB, HEEx and Edge templates: styles in TypeScript modules, a class map the CLI writes, and a small helper per template language. "
+    "text": "How Kirana styles Blade, Twig, ERB, HEEx and Edge templates: styles in TypeScript modules, a class map the CLI writes, and a small helper per template language. server templates class map blade twig erb heex edge laravel rails phoenix symfony adonisjs "
   },
   {
     "id": "/docs/frameworks/server-templates#server-templates",
@@ -3216,7 +3216,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Server templates",
     "section": "server",
     "heading": "Server templates",
-    "text": "A server-rendered template cannot call . So a server app keeps its styles in TypeScript modules, Kirana's CLI compiles them, and the templates name them."
+    "text": "A server-rendered template cannot call css(). So a server app keeps its styles in TypeScript modules, Kirana's CLI compiles them, and the templates name them."
   },
   {
     "id": "/docs/frameworks/server-templates#how-it-works",
@@ -3224,7 +3224,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Server templates",
     "section": "server",
     "heading": "How it works",
-    "text": "You write styles in modules listed under in . Each exported handle, and each handle inside an exported object, is a style a template can name: The CLI writes two files : the stylesheet, and a class map of every name with the classes it compiles to: rewrites both on every edit; with the same arguments and writes them once, for production. A template names styles through its language's helper, which reads the class map and merges the names, later ones winning, as an list does:"
+    "text": "You write styles in modules listed under classes.modules in kirana.config. Each exported handle, and each handle inside an exported object, is a style a template can name: The CLI writes two files: the stylesheet, and a class map of every name with the classes it compiles to: kirana-style dev rewrites both on every edit; kirana-style build with the same arguments and --minify writes them once, for production. A template names styles through its language's helper, which reads the class map and merges the names, later ones winning, as an sx list does:"
   },
   {
     "id": "/docs/frameworks/server-templates#merging-without-a-runtime",
@@ -3232,7 +3232,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Server templates",
     "section": "server",
     "heading": "Merging without a runtime",
-    "text": "Kirana's class names carry their own merge rules: everything before the final says which property, target and conditions a class sets, so the last class for a key wins. The helpers in PHP, Ruby and Elixir implement those rules in a few dozen lines, and each passes the same 400 merge cases as the JavaScript runtime, on every change. Nothing about a style is decided in the template."
+    "text": "Kirana's class names carry their own merge rules: everything before the final _ says which property, target and conditions a class sets, so the last class for a key wins. The helpers in PHP, Ruby and Elixir implement those rules in a few dozen lines, and each passes the same 400 merge cases as the JavaScript runtime, on every change. Nothing about a style is decided in the template."
   },
   {
     "id": "/docs/frameworks/server-templates#limits",
@@ -3240,14 +3240,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Server templates",
     "section": "server",
     "heading": "Limits",
-    "text": "Only styles known at build time. A recipe, an array, or a value from a variable has no class string a template can use; the build reports it as . Pick between variants in the template instead: . An unknown name fails loudly : at runtime in the helper, and in the editor, where the language server underlines it ( ), hovers a known one with its styles and goes from it to the handle it names. The stylesheet holds every style the modules export , used or not: no template is read at build time."
+    "text": "Only styles known at build time. A recipe, an array, or a value from a variable has no class string a template can use; the build reports it as classes-not-static. Pick between variants in the template instead: kirana('button.base', $primary ? 'button.primary' : null). An unknown name fails loudly: at runtime in the helper, and in the editor, where the language server underlines it (unknown-class-name), hovers a known one with its styles and goes from it to the handle it names. The stylesheet holds every style the modules export, used or not: no template is read at build time."
   },
   {
     "id": "/docs/frameworks/laravel",
     "href": "/docs/frameworks/laravel",
     "page": "Laravel",
     "section": "server",
-    "text": "Install Kirana in a Laravel app, with styles in TypeScript modules, the Kirana CLI beside artisan serve, and @kirana in Blade. "
+    "text": "Install Kirana in a Laravel app, with styles in TypeScript modules, the Kirana CLI beside artisan serve, and @kirana in Blade. laravel php blade composer class map install "
   },
   {
     "id": "/docs/frameworks/laravel#laravel",
@@ -3255,7 +3255,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Laravel",
     "section": "server",
     "heading": "Laravel",
-    "text": "Blade templates name styles with ; the Kirana CLI writes the stylesheet and the class map into . How it fits together: server templates . Tested on every change by , served by , with a style edit checked on reload. A React, Vue or Svelte front end (Inertia) uses the Vite plugin instead, ahead of Laravel's plugin and the framework's: tests Inertia's React pages, built into and served by ; sets up Laravel's starter kits: the plugin first in their Vite configuration, and the design system's attributes on in ; where the entry also runs on the server, the classes on are set in the browser only. In an app with Blade templates alone, stops and says so: its components are React, Vue or Svelte code."
+    "text": "Blade templates name styles with @kirana(…); the Kirana CLI writes the stylesheet and the class map into public/kirana. How it fits together: server templates. Tested on every change by examples/laravel, served by php artisan serve, with a style edit checked on reload. A React, Vue or Svelte front end (Inertia) uses the Vite plugin instead, ahead of Laravel's plugin and the framework's: examples/laravel-inertia tests Inertia's React pages, built into public/build and served by php artisan serve; kirana-style ui init sets up Laravel's starter kits: the plugin first in their Vite configuration, and the design system's attributes on <html> in resources/views/app.blade.php; where the entry also runs on the server, the classes on <html> are set in the browser only. In an app with Blade templates alone, ui init stops and says so: its components are React, Vue or Svelte code."
   },
   {
     "id": "/docs/frameworks/laravel#1-install",
@@ -3271,7 +3271,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Laravel",
     "section": "server",
     "heading": "4. Run the CLI beside the server",
-    "text": "For production, in your deploy step."
+    "text": "For production, npx kirana-style build resources/styles --out public/kirana/kirana.css --minify in your deploy step."
   },
   {
     "id": "/docs/frameworks/laravel#5-use-it-in-blade",
@@ -3279,7 +3279,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Laravel",
     "section": "server",
     "heading": "5. Use it in Blade",
-    "text": "The class map is read from ; set in your configuration to read it from elsewhere."
+    "text": "The class map is read from public/kirana/classes.json; set kirana.classes in your configuration to read it from elsewhere."
   },
   {
     "id": "/docs/frameworks/laravel#next",
@@ -3287,14 +3287,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Laravel",
     "section": "server",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to. Server templates : merging and the limits."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to. Server templates: merging and the limits."
   },
   {
     "id": "/docs/frameworks/symfony",
     "href": "/docs/frameworks/symfony",
     "page": "Symfony",
     "section": "server",
-    "text": "Install Kirana in a Symfony app, with styles in TypeScript modules, the Kirana CLI, and kirana() in Twig. "
+    "text": "Install Kirana in a Symfony app, with styles in TypeScript modules, the Kirana CLI, and kirana() in Twig. symfony php twig composer class map install "
   },
   {
     "id": "/docs/frameworks/symfony#symfony",
@@ -3302,7 +3302,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Symfony",
     "section": "server",
     "heading": "Symfony",
-    "text": "Twig templates name styles with ; the Kirana CLI writes the stylesheet and the class map into . How it fits together: server templates . Tested on every change by , with a style edit checked on reload."
+    "text": "Twig templates name styles with kirana(…); the Kirana CLI writes the stylesheet and the class map into public/kirana. How it fits together: server templates. Tested on every change by examples/symfony, with a style edit checked on reload."
   },
   {
     "id": "/docs/frameworks/symfony#2-register-the-twig-function",
@@ -3310,7 +3310,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Symfony",
     "section": "server",
     "heading": "2. Register the Twig function",
-    "text": "Autoconfiguration tags it as a Twig extension. It reads the class map on first use, so works before the first ."
+    "text": "Autoconfiguration tags it as a Twig extension. It reads the class map on first use, so cache:clear works before the first kirana-style build."
   },
   {
     "id": "/docs/frameworks/symfony#4-run-the-cli",
@@ -3318,7 +3318,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Symfony",
     "section": "server",
     "heading": "4. Run the CLI",
-    "text": "writes both files once, for production."
+    "text": "kirana-style build resources/styles --out public/kirana/kirana.css --minify writes both files once, for production."
   },
   {
     "id": "/docs/frameworks/symfony#next",
@@ -3326,14 +3326,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Symfony",
     "section": "server",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to. Server templates : merging and the limits."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to. Server templates: merging and the limits."
   },
   {
     "id": "/docs/frameworks/rails",
     "href": "/docs/frameworks/rails",
     "page": "Ruby on Rails",
     "section": "server",
-    "text": "Install Kirana in a Rails app, with styles in TypeScript modules, the Kirana CLI in bin/dev, and the kirana helper in ERB views. "
+    "text": "Install Kirana in a Rails app, with styles in TypeScript modules, the Kirana CLI in bin/dev, and the kirana helper in ERB views. rails ruby erb gem propshaft class map install "
   },
   {
     "id": "/docs/frameworks/rails#ruby-on-rails",
@@ -3341,7 +3341,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Ruby on Rails",
     "section": "server",
     "heading": "Ruby on Rails",
-    "text": "ERB views name styles with the helper, which the gem's Railtie puts in every view; the Kirana CLI writes the stylesheet and the class map. How it fits together: server templates . Tested on every change by , served by Puma, with a style edit checked on reload."
+    "text": "ERB views name styles with the kirana helper, which the gem's Railtie puts in every view; the Kirana CLI writes the stylesheet and the class map. How it fits together: server templates. Tested on every change by examples/rails, served by Puma, with a style edit checked on reload."
   },
   {
     "id": "/docs/frameworks/rails#3-run-the-cli-with-the-server",
@@ -3349,7 +3349,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Ruby on Rails",
     "section": "server",
     "heading": "3. Run the CLI with the server",
-    "text": "For production, run before ."
+    "text": "For production, run npx kirana-style build app/styles --out public/kirana/kirana.css --minify before assets:precompile."
   },
   {
     "id": "/docs/frameworks/rails#4-use-it-in-a-view",
@@ -3357,7 +3357,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Ruby on Rails",
     "section": "server",
     "heading": "4. Use it in a view",
-    "text": "The helper reads the class map again whenever rewrites it. Set to read it from somewhere other than ."
+    "text": "The helper reads the class map again whenever kirana-style dev rewrites it. Set config.kirana.classes to read it from somewhere other than public/kirana/classes.json."
   },
   {
     "id": "/docs/frameworks/rails#next",
@@ -3365,14 +3365,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Ruby on Rails",
     "section": "server",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to. Server templates : merging and the limits."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to. Server templates: merging and the limits."
   },
   {
     "id": "/docs/frameworks/phoenix",
     "href": "/docs/frameworks/phoenix",
     "page": "Phoenix",
     "section": "server",
-    "text": "Install Kirana in a Phoenix app, with styles in TypeScript modules, the Kirana CLI as a watcher, and kirana/1 in HEEx. "
+    "text": "Install Kirana in a Phoenix app, with styles in TypeScript modules, the Kirana CLI as a watcher, and kirana/1 in HEEx. phoenix elixir heex hex mix class map install "
   },
   {
     "id": "/docs/frameworks/phoenix#phoenix",
@@ -3380,7 +3380,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Phoenix",
     "section": "server",
     "heading": "Phoenix",
-    "text": "HEEx templates name styles with ; the Kirana CLI writes the stylesheet and the class map into . How it fits together: server templates . Tested on every change by , with a style edit checked on reload."
+    "text": "HEEx templates name styles with kirana/1; the Kirana CLI writes the stylesheet and the class map into priv/static/kirana. How it fits together: server templates. Tested on every change by examples/phoenix, with a style edit checked on reload."
   },
   {
     "id": "/docs/frameworks/phoenix#4-run-the-cli-as-a-watcher",
@@ -3388,7 +3388,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Phoenix",
     "section": "server",
     "heading": "4. Run the CLI as a watcher",
-    "text": "Add to the list of (in ). In your deploy, run before ."
+    "text": "Add kirana to the only: list of Plug.Static (in static_paths/0). In your deploy, run npx kirana-style build … --minify before mix phx.digest."
   },
   {
     "id": "/docs/frameworks/phoenix#next",
@@ -3396,14 +3396,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Phoenix",
     "section": "server",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to. Server templates : merging and the limits."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to. Server templates: merging and the limits."
   },
   {
     "id": "/docs/frameworks/adonisjs",
     "href": "/docs/frameworks/adonisjs",
     "page": "AdonisJS",
     "section": "server",
-    "text": "Install Kirana in an AdonisJS app, with styles in TypeScript modules, the Kirana CLI, and kirana() in Edge templates. "
+    "text": "Install Kirana in an AdonisJS app, with styles in TypeScript modules, the Kirana CLI, and kirana() in Edge templates. adonisjs adonis edge node.js class map install "
   },
   {
     "id": "/docs/frameworks/adonisjs#adonisjs",
@@ -3411,7 +3411,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "AdonisJS",
     "section": "server",
     "heading": "AdonisJS",
-    "text": "Edge templates name styles with , a global registers; the Kirana CLI writes the stylesheet and the class map into . How it fits together: server templates . Tested on every change by , with a style edit checked on reload. An Inertia front end uses the Vite plugin as usual."
+    "text": "Edge templates name styles with kirana(…), a global @kirana-style/adonis registers; the Kirana CLI writes the stylesheet and the class map into public/kirana. How it fits together: server templates. Tested on every change by examples/adonisjs, with a style edit checked on reload. An Inertia front end uses the Vite plugin as usual."
   },
   {
     "id": "/docs/frameworks/adonisjs#the-fast-way",
@@ -3427,7 +3427,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "AdonisJS",
     "section": "server",
     "heading": "5. Use it in Edge",
-    "text": "The global reads the class map again whenever rewrites it."
+    "text": "The global reads the class map again whenever kirana-style dev rewrites it."
   },
   {
     "id": "/docs/frameworks/adonisjs#next",
@@ -3435,14 +3435,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "AdonisJS",
     "section": "server",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to. Server templates : merging and the limits."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to. Server templates: merging and the limits."
   },
   {
     "id": "/docs/frameworks/desktop",
     "href": "/docs/frameworks/desktop",
     "page": "Desktop and mobile apps",
     "section": "desktop",
-    "text": "Style a desktop or mobile app whose pages run in a webview, on Electron, Tauri, Electrobun or Capacitor, with the same Kirana you use on the web. "
+    "text": "Style a desktop or mobile app whose pages run in a webview, on Electron, Tauri, Electrobun or Capacitor, with the same Kirana you use on the web. desktop mobile webview electron tauri electrobun capacitor ios android targets "
   },
   {
     "id": "/docs/frameworks/desktop#desktop-and-mobile-apps",
@@ -3457,8 +3457,8 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/frameworks/desktop#set-targets-to-the-oldest-engine-you-support",
     "page": "Desktop and mobile apps",
     "section": "desktop",
-    "heading": "Set  targets  to the oldest engine you support",
-    "text": "Kirana compiles for Chrome 123, Safari 17.5, Firefox 120 unless told otherwise. Electron ships its own Chromium, far above that floor, so it needs nothing. The system webviews update with the operating system: an app that supports older macOS, iOS or Linux releases runs on an older WebKit. Set to the oldest one, and Kirana lowers what that engine lacks: The build then reports , so you see what was lowered."
+    "heading": "Set targets to the oldest engine you support",
+    "text": "Kirana compiles for Chrome 123, Safari 17.5, Firefox 120 unless told otherwise. Electron ships its own Chromium, far above that floor, so it needs nothing. The system webviews update with the operating system: an app that supports older macOS, iOS or Linux releases runs on an older WebKit. Set targets to the oldest one, and Kirana lowers what that engine lacks: The build then reports target-lowering, so you see what was lowered."
   },
   {
     "id": "/docs/frameworks/desktop#what-stays-the-same",
@@ -3466,14 +3466,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Desktop and mobile apps",
     "section": "desktop",
     "heading": "What stays the same",
-    "text": "One stylesheet , imported once in the frontend's entry. There is no server, so nothing is rendered twice. Development runs the shell against the bundler's dev server: styles update as you save, as in the browser. The editor, the linter and work on the frontend's files as on any web project."
+    "text": "One stylesheet, imported once in the frontend's entry. There is no server, so nothing is rendered twice. Development runs the shell against the bundler's dev server: styles update as you save, as in the browser. The editor, the linter and kirana-style check work on the frontend's files as on any web project."
   },
   {
     "id": "/docs/frameworks/electron",
     "href": "/docs/frameworks/electron",
     "page": "Electron",
     "section": "desktop",
-    "text": "Install Kirana in an Electron app built by electron-vite, where only the renderer compiles styles. "
+    "text": "Install Kirana in an Electron app built by electron-vite, where only the renderer compiles styles. electron electron-vite desktop renderer chromium install "
   },
   {
     "id": "/docs/frameworks/electron#electron",
@@ -3481,7 +3481,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Electron",
     "section": "desktop",
     "heading": "Electron",
-    "text": "An Electron app has a main process with no page and a renderer that shows one. electron-vite builds the renderer with Vite, so Kirana's Vite plugin goes in the renderer's config. Tested by , whose renderer is built and checked in Chromium."
+    "text": "An Electron app has a main process with no page and a renderer that shows one. electron-vite builds the renderer with Vite, so Kirana's Vite plugin goes in the renderer's config. Tested by examples/electron, whose renderer is built and checked in Chromium."
   },
   {
     "id": "/docs/frameworks/electron#2-add-the-plugin-to-the-renderer",
@@ -3496,8 +3496,8 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/frameworks/electron#3-type-sx",
     "page": "Electron",
     "section": "desktop",
-    "heading": "3. Type  sx",
-    "text": "electron-vite's templates split the TypeScript config: the renderer's is ."
+    "heading": "3. Type sx",
+    "text": "electron-vite's templates split the TypeScript config: the renderer's is tsconfig.web.json."
   },
   {
     "id": "/docs/frameworks/electron#5-write-a-component",
@@ -3505,7 +3505,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Electron",
     "section": "desktop",
     "heading": "5. Write a component",
-    "text": "serves the renderer from Vite's dev server, so styles update as you save. writes the stylesheet into , which the app loads from disk. Electron ships its own Chromium, far above Kirana's default floor, so there is no target to set."
+    "text": "electron-vite dev serves the renderer from Vite's dev server, so styles update as you save. electron-vite build writes the stylesheet into out/renderer, which the app loads from disk. Electron ships its own Chromium, far above Kirana's default floor, so there is no target to set."
   },
   {
     "id": "/docs/frameworks/electron#next",
@@ -3513,14 +3513,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Electron",
     "section": "desktop",
     "heading": "Next",
-    "text": "Your first component : a button with a hover state and a variant, and the CSS it compiles to. React , for and in components. The Vite plugin ."
+    "text": "Your first component: a button with a hover state and a variant, and the CSS it compiles to. React, for sx and className in components. The Vite plugin."
   },
   {
     "id": "/docs/frameworks/tauri",
     "href": "/docs/frameworks/tauri",
     "page": "Tauri",
     "section": "desktop",
-    "text": "Install Kirana in a Tauri app, whose frontend Vite builds and the system's webview shows on desktop and mobile. "
+    "text": "Install Kirana in a Tauri app, whose frontend Vite builds and the system's webview shows on desktop and mobile. tauri rust desktop mobile webview vite install "
   },
   {
     "id": "/docs/frameworks/tauri#tauri",
@@ -3528,7 +3528,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Tauri",
     "section": "desktop",
     "heading": "Tauri",
-    "text": "A Tauri app is a Rust core and a web frontend. builds the frontend with Vite, so Kirana's Vite plugin goes there, and nothing changes in . Tested by , whose frontend is built and checked in Chromium."
+    "text": "A Tauri app is a Rust core and a web frontend. create-tauri-app builds the frontend with Vite, so Kirana's Vite plugin goes there, and nothing changes in src-tauri. Tested by examples/tauri, whose frontend is built and checked in Chromium."
   },
   {
     "id": "/docs/frameworks/tauri#2-add-the-plugin",
@@ -3536,7 +3536,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Tauri",
     "section": "desktop",
     "heading": "2. Add the plugin",
-    "text": "Kirana goes first in the plugins of the config wrote. Keep its options: Tauri waits for that port."
+    "text": "Kirana goes first in the plugins of the config create-tauri-app wrote. Keep its server options: Tauri waits for that port."
   },
   {
     "id": "/docs/frameworks/tauri#5-write-a-component",
@@ -3544,7 +3544,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Tauri",
     "section": "desktop",
     "heading": "5. Write a component",
-    "text": "runs Vite's dev server and opens the app on it, so styles update as you save. runs first and bundles , stylesheet included."
+    "text": "tauri dev runs Vite's dev server and opens the app on it, so styles update as you save. tauri build runs vite build first and bundles dist, stylesheet included."
   },
   {
     "id": "/docs/frameworks/tauri#set-the-oldest-webview",
@@ -3552,7 +3552,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Tauri",
     "section": "desktop",
     "heading": "Set the oldest webview",
-    "text": "Tauri shows your pages in the system's webview: WebView2 on Windows, WKWebView on macOS and iOS, WebKitGTK on Linux and Android's WebView. When the app supports older macOS, iOS or Linux releases, set to the oldest WebKit among them."
+    "text": "Tauri shows your pages in the system's webview: WebView2 on Windows, WKWebView on macOS and iOS, WebKitGTK on Linux and Android's WebView. When the app supports older macOS, iOS or Linux releases, set targets.safari to the oldest WebKit among them."
   },
   {
     "id": "/docs/frameworks/tauri#next",
@@ -3560,14 +3560,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Tauri",
     "section": "desktop",
     "heading": "Next",
-    "text": "Desktop and mobile apps , for the engines and their targets. React , or the guide for the frontend framework you picked in . The Vite plugin ."
+    "text": "Desktop and mobile apps, for the engines and their targets. React, or the guide for the frontend framework you picked in create-tauri-app. The Vite plugin."
   },
   {
     "id": "/docs/frameworks/electrobun",
     "href": "/docs/frameworks/electrobun",
     "page": "Electrobun",
     "section": "desktop",
-    "text": "Install Kirana in an Electrobun app, where Vite builds the view its Vite templates copy into the app. "
+    "text": "Install Kirana in an Electrobun app, where Vite builds the view its Vite templates copy into the app. electrobun bun desktop webview vite hutch install "
   },
   {
     "id": "/docs/frameworks/electrobun#electrobun",
@@ -3575,7 +3575,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Electrobun",
     "section": "desktop",
     "heading": "Electrobun",
-    "text": "An Electrobun app runs its main process on Bun and shows its views in a webview. Its Vite templates build each view with Vite, and its config copies the output into the app, so Kirana's Vite plugin goes in that build. Tested by , whose view is built and checked in Chromium."
+    "text": "An Electrobun app runs its main process on Bun and shows its views in a webview. Its Vite templates build each view with Vite, and its config copies the output into the app, so Kirana's Vite plugin goes in that build. Tested by examples/electrobun, whose view is built and checked in Chromium."
   },
   {
     "id": "/docs/frameworks/electrobun#2-add-the-plugin",
@@ -3583,7 +3583,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Electrobun",
     "section": "desktop",
     "heading": "2. Add the plugin",
-    "text": "Add Kirana first in the template's , and keep the rest of it: the view's root, the output Electrobun copies, the port its HMR mode loads and the alias to Electrobun's view API: The template also adds Tailwind's plugin; Kirana replaces it."
+    "text": "Add Kirana first in the template's vite.config.ts, and keep the rest of it: the view's root, the output Electrobun copies, the port its HMR mode loads and the alias to Electrobun's view API: The react-tailwind-vite template also adds Tailwind's plugin; Kirana replaces it."
   },
   {
     "id": "/docs/frameworks/electrobun#5-write-a-component",
@@ -3591,7 +3591,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Electrobun",
     "section": "desktop",
     "heading": "5. Write a component",
-    "text": "The template's runs Vite's dev server beside the app, so styles update as you save; runs before Electrobun bundles the app. Electrobun uses the system's webview unless the app bundles Chromium ( ). With the system's, set to the oldest WebKit the app supports on macOS and Linux."
+    "text": "The template's hutch run dev:hmr runs Vite's dev server beside the app, so styles update as you save; hutch run build runs vite build before Electrobun bundles the app. Electrobun uses the system's webview unless the app bundles Chromium (bundleCEF). With the system's, set targets.safari to the oldest WebKit the app supports on macOS and Linux."
   },
   {
     "id": "/docs/frameworks/electrobun#next",
@@ -3599,14 +3599,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Electrobun",
     "section": "desktop",
     "heading": "Next",
-    "text": "Desktop and mobile apps , for the engines and their targets. React , for and in components. The Vite plugin ."
+    "text": "Desktop and mobile apps, for the engines and their targets. React, for sx and className in components. The Vite plugin."
   },
   {
     "id": "/docs/frameworks/capacitor",
     "href": "/docs/frameworks/capacitor",
     "page": "Capacitor",
     "section": "desktop",
-    "text": "Install Kirana in a Capacitor app, whose Vite-built web app runs as a native iOS and Android app. "
+    "text": "Install Kirana in a Capacitor app, whose Vite-built web app runs as a native iOS and Android app. capacitor ionic ios android mobile webview vite install "
   },
   {
     "id": "/docs/frameworks/capacitor#capacitor",
@@ -3614,7 +3614,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Capacitor",
     "section": "desktop",
     "heading": "Capacitor",
-    "text": "Capacitor runs a web app as a native iOS and Android app: Vite builds it into , and copies that into the native projects. Kirana's Vite plugin goes in that build. Tested by , whose web app is built and checked in Chromium."
+    "text": "Capacitor runs a web app as a native iOS and Android app: Vite builds it into dist, and npx cap sync copies that into the native projects. Kirana's Vite plugin goes in that build. Tested by examples/capacitor, whose web app is built and checked in Chromium."
   },
   {
     "id": "/docs/frameworks/capacitor#2-add-the-plugin",
@@ -3622,7 +3622,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Capacitor",
     "section": "desktop",
     "heading": "2. Add the plugin",
-    "text": "points at the build's output:"
+    "text": "capacitor.config.ts points at the build's output:"
   },
   {
     "id": "/docs/frameworks/capacitor#5-write-a-component",
@@ -3630,7 +3630,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Capacitor",
     "section": "desktop",
     "heading": "5. Write a component",
-    "text": "Run , then , and open the native project. Develop in the browser with Vite's dev server, or point the app at it with in to see changes on a device."
+    "text": "Run vite build, then npx cap sync, and open the native project. Develop in the browser with Vite's dev server, or point the app at it with server.url in capacitor.config.ts to see changes on a device."
   },
   {
     "id": "/docs/frameworks/capacitor#set-the-oldest-webview",
@@ -3638,7 +3638,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Capacitor",
     "section": "desktop",
     "heading": "Set the oldest webview",
-    "text": "iOS shows the app in WKWebView, which updates with iOS. Set to the Safari of the oldest iOS the app supports. Android's WebView updates through the Play Store, so a Chrome target is rarely needed."
+    "text": "iOS shows the app in WKWebView, which updates with iOS. Set targets.safari to the Safari of the oldest iOS the app supports. Android's WebView updates through the Play Store, so a Chrome target is rarely needed."
   },
   {
     "id": "/docs/frameworks/capacitor#next",
@@ -3646,14 +3646,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Capacitor",
     "section": "desktop",
     "heading": "Next",
-    "text": "Desktop and mobile apps , for the engines and their targets. React , or the guide for the framework your web app uses. The Vite plugin ."
+    "text": "Desktop and mobile apps, for the engines and their targets. React, or the guide for the framework your web app uses. The Vite plugin."
   },
   {
     "id": "/docs/integrations/bundlers",
     "href": "/docs/integrations/bundlers",
     "page": "Choose a bundler",
     "section": "bundlers",
-    "text": "Kirana on every bundler (Vite, Rolldown, webpack, Rspack, Rsbuild, Parcel, Bun, esbuild, PostCSS and Jest), each with its own guide and tested example. "
+    "text": "Kirana on every bundler (Vite, Rolldown, webpack, Rspack, Rsbuild, Parcel, Bun, esbuild, PostCSS and Jest), each with its own guide and tested example. bundlers rolldown webpack rspack rsbuild parcel bun esbuild postcss jest plugin "
   },
   {
     "id": "/docs/integrations/bundlers#choose-a-bundler",
@@ -3684,7 +3684,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/integrations/vite",
     "page": "Vite",
     "section": "bundlers",
-    "text": "The @kirana-style/vite plugin: its options, the stylesheet entry, hot updates and the built asset. "
+    "text": "The @kirana-style/vite plugin: its options, the stylesheet entry, hot updates and the built asset. vite rolldown plugin hmr stylesheet build vitest browser mode "
   },
   {
     "id": "/docs/integrations/vite#vite",
@@ -3692,7 +3692,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vite",
     "section": "bundlers",
     "heading": "Vite",
-    "text": "is the adapter for Vite 8 and Rolldown. It owns a compiler session, compiles the modules that carry styles, serves the stylesheet in development and writes it in a build. Order matters. Kirana runs , before the framework plugin, so React (or anything else) only ever sees compiled JavaScript."
+    "text": "@kirana-style/vite is the adapter for Vite 8 and Rolldown. It owns a compiler session, compiles the modules that carry styles, serves the stylesheet in development and writes it in a build. Order matters. Kirana runs pre, before the framework plugin, so React (or anything else) only ever sees compiled JavaScript."
   },
   {
     "id": "/docs/integrations/vite#options",
@@ -3700,7 +3700,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vite",
     "section": "bundlers",
     "heading": "Options",
-    "text": "All are optional, and most projects pass nothing: the plugin finds in the Vite root on its own, or beside when the Vite root is a folder of the package without one."
+    "text": "All are optional, and most projects pass nothing: the plugin finds kirana.config.* in the Vite root on its own, or beside package.json when the Vite root is a folder of the package without one."
   },
   {
     "id": "/docs/integrations/vite#dense-names",
@@ -3708,7 +3708,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vite",
     "section": "bundlers",
     "heading": "Dense names",
-    "text": "A production build replaces the two hashes in every class name with codes of one or two characters, assigned from the whole build: becomes something like . This is , the default; keeps the structured names. The development server keeps the hashed names. So do the language server and . Only names the compiler wrote are renamed. A string that merely looks like a class name, such as an example on a documentation page, is left alone. A token or keyframes name with a code is renamed wherever the bundle names it, as its declaration is. The client and server bundles agree. Both are renamed from one map, and the stylesheet with them. Names can change between deploys in chunks whose source did not, so those chunks are downloaded again; avoids that. See dense names for what they save. A project with a class map , whose server-side helpers read hashed names, keeps hashed names on its own; asking for there is an error."
+    "text": "A production build replaces the two hashes in every class name with codes of one or two characters, assigned from the whole build: k50-KFHz_D9ur becomes something like k50-b_a. This is names: \"dense\", the default; names: \"hashed\" keeps the structured names. The development server keeps the hashed names. So do the language server and kirana-style trace. Only names the compiler wrote are renamed. A string that merely looks like a class name, such as an example on a documentation page, is left alone. A token or keyframes name with a code is renamed wherever the bundle names it, as its declaration is. The client and server bundles agree. Both are renamed from one map, and the stylesheet with them. Names can change between deploys in chunks whose source did not, so those chunks are downloaded again; names: \"hashed\" avoids that. See dense names for what they save. A project with a class map, whose server-side helpers read hashed names, keeps hashed names on its own; asking for names: \"dense\" there is an error."
   },
   {
     "id": "/docs/integrations/vite#which-modules-it-compiles",
@@ -3716,7 +3716,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vite",
     "section": "bundlers",
     "heading": "Which modules it compiles",
-    "text": "Script files only (TypeScript and JavaScript, with or without JSX, ES modules included) outside , and only when the text contains one of: ; an attribute; a call of a relation's read , to , which a module that imports a relation from another may hold alone; a relation's , which a component's script may hold alone when only its markup applies the anchor. That prefilter is why adding Kirana to a large application does not slow the build down in proportion to its size. Markdown, HTML and other assets are never compiled, so written there does nothing. Neither are the modules a plugin generates rather than reads from a file ( ids, and Rollup's null-prefixed ones), even when their id ends in a script extension: they hold that plugin's code, never your styles."
+    "text": "Script files only (TypeScript and JavaScript, with or without JSX, ES modules included) outside node_modules, and only when the text contains one of: @kirana-style/; an sx attribute; a call of a relation's read, .within( to .nearest(, which a module that imports a relation from another may hold alone; a relation's .anchor, which a component's script may hold alone when only its markup applies the anchor. That prefilter is why adding Kirana to a large application does not slow the build down in proportion to its size. Markdown, HTML and other assets are never compiled, so sx written there does nothing. Neither are the modules a plugin generates rather than reads from a file (virtual: ids, and Rollup's null-prefixed ones), even when their id ends in a script extension: they hold that plugin's code, never your styles."
   },
   {
     "id": "/docs/integrations/vite#a-dependency-s-css-in-a-layer",
@@ -3724,7 +3724,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vite",
     "section": "bundlers",
     "heading": "A dependency's CSS in a layer",
-    "text": "puts a dependency's stylesheets in a cascade layer as Vite loads them: every stylesheet whose path contains , or matches it when it is a regular expression. It is for a package that imports unlayered CSS from JavaScript, where there is no import line to give a layer. Unlayered, a theme's reset would beat every style you write. Then order the layer before Kirana's, ( layers ). and stay at the top of a wrapped file, and an import without a layer of its own takes the same one. VitePress uses it for its default theme."
+    "text": "cssLayer(name, include) puts a dependency's stylesheets in a cascade layer as Vite loads them: every stylesheet whose path contains include, or matches it when it is a regular expression. It is for a package that imports unlayered CSS from JavaScript, where there is no import line to give a layer. Unlayered, a theme's reset would beat every style you write. Then order the layer before Kirana's, layers: { before: [\"vendor\"] } (layers). @charset and @import stay at the top of a wrapped file, and an import without a layer of its own takes the same one. VitePress uses it for its default theme."
   },
   {
     "id": "/docs/integrations/vite#the-stylesheet",
@@ -3732,7 +3732,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vite",
     "section": "bundlers",
     "heading": "The stylesheet",
-    "text": "Import the entry once, in your entry; a framework that renders the document as a component imports it as a URL for its : In development the plugin serves the live stylesheet and pushes updates over Vite's hot channel, so a style change restyles the page without a reload. A page that is still loading its modules on a cold start cannot take an update yet; when the stylesheet runs, it tells the server which one it holds, and the server sends a newer one. With Vite delivers no update, so the server tells the page the stylesheet changed and the stylesheet fetches itself again ( Vitest below). Editing, creating or deleting restarts the dev server, which compiles every module with the new configuration ( when the configuration changes ). With CSS source maps on ( ), the stylesheet carries its map, and devtools name the property key behind each rule ( debugging ). In a build it replaces the placeholder rule with the real stylesheet and renames the asset to a content hash. The chunk that imports the stylesheet is named after it too, and so are the chunks that import that one: when only the stylesheet changes, say a token's value, every file that names it gets a new name, so files under can "
+    "text": "Import the entry once, in your entry; a framework that renders the document as a component imports it as a URL for its <link>: In development the plugin serves the live stylesheet and pushes updates over Vite's hot channel, so a style change restyles the page without a reload. A page that is still loading its modules on a cold start cannot take an update yet; when the stylesheet runs, it tells the server which one it holds, and the server sends a newer one. With server.hmr: false Vite delivers no update, so the server tells the page the stylesheet changed and the stylesheet fetches itself again (Vitest below). Editing, creating or deleting kirana.config.* restarts the dev server, which compiles every module with the new configuration (when the configuration changes). With CSS source maps on (dev: { sourcemap: { css: true } }), the stylesheet carries its map, and devtools name the property key behind each rule (debugging). In a build it replaces the placeholder rule with the real stylesheet and renames the asset to a content hash. The chunk that imports the stylesheet is named after it too, and so are the chunks that import that one: when only the stylesheet changes, say a token's v"
   },
   {
     "id": "/docs/integrations/vite#vitest",
@@ -3740,7 +3740,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vite",
     "section": "bundlers",
     "heading": "Vitest",
-    "text": "Vitest runs on Vite, so the plugin in your compiles the modules your tests import, to the class names the app ships. In browser mode, import the stylesheet in a setup file, as your app's entry does: Browser mode turns Vite's hot updates off, so a component a test imports compiles after the page loaded the stylesheet, and no hot update can bring its rules. The plugin tells the page the stylesheet changed, and the stylesheet fetches itself again, a moment after the component's module compiled. Read a style with an assertion that retries rather than right after mounting: The page's stylesheet is replaced only when its text changed, so an update that adds nothing does not restyle the page and cut a running transition short. In a run without a browser ( , , ) there is no page to restyle. A module that imports the stylesheet is compiled once and keeps that result while the stylesheet grows."
+    "text": "Vitest runs on Vite, so the plugin in your vite.config compiles the modules your tests import, to the class names the app ships. In browser mode, import the stylesheet in a setup file, as your app's entry does: Browser mode turns Vite's hot updates off, so a component a test imports compiles after the page loaded the stylesheet, and no hot update can bring its rules. The plugin tells the page the stylesheet changed, and the stylesheet fetches itself again, a moment after the component's module compiled. Read a style with an assertion that retries rather than right after mounting: The page's stylesheet is replaced only when its text changed, so an update that adds nothing does not restyle the page and cut a running transition short. In a run without a browser (jsdom, happy-dom, node) there is no page to restyle. A module that imports the stylesheet is compiled once and keeps that result while the stylesheet grows."
   },
   {
     "id": "/docs/integrations/vite#a-stylesheet-of-your-own",
@@ -3748,7 +3748,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vite",
     "section": "bundlers",
     "heading": "A stylesheet of your own",
-    "text": "Kirana's stylesheet keeps as written. A stylesheet you write goes through Vite's CSS minifier instead, and Vite's default predates that function, so the minifier rewrites it into switches on two custom properties that nothing sets: colours that work in development vanish in production. Set the target to Kirana's floor, Chrome 123, Safari 17.5, Firefox 120, the first browsers with it:"
+    "text": "Kirana's stylesheet keeps light-dark() as written. A stylesheet you write goes through Vite's CSS minifier instead, and Vite's default build.cssTarget predates that function, so the minifier rewrites it into switches on two custom properties that nothing sets: colours that work in development vanish in production. Set the target to Kirana's floor, Chrome 123, Safari 17.5, Firefox 120, the first browsers with it:"
   },
   {
     "id": "/docs/integrations/vite#diagnostics-in-the-terminal",
@@ -3756,7 +3756,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Vite",
     "section": "bundlers",
     "heading": "Diagnostics in the terminal",
-    "text": "Errors fail the build; warnings print with their file, line and help text. Info diagnostics are quiet unless you pass , which is useful when you want to see every runtime bridge in an application."
+    "text": "Errors fail the build; warnings print with their file, line and help text. Info diagnostics are quiet unless you pass reportInfo: true, which is useful when you want to see every runtime bridge in an application."
   },
   {
     "id": "/docs/integrations/vite#rolldown",
@@ -3771,7 +3771,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/integrations/rolldown",
     "page": "Rolldown",
     "section": "bundlers",
-    "text": "Kirana on Rolldown without Vite, where the plugin compiles styles and writes the stylesheet as its own asset. "
+    "text": "Kirana on Rolldown without Vite, where the plugin compiles styles and writes the stylesheet as its own asset. rolldown bundler plugin stylesheet asset "
   },
   {
     "id": "/docs/integrations/rolldown#rolldown",
@@ -3779,7 +3779,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Rolldown",
     "section": "bundlers",
     "heading": "Rolldown",
-    "text": "Rolldown on its own does not bundle CSS, so the adapter writes the stylesheet itself and your HTML links it. On Vite, which is Rolldown-backed and does bundle CSS, use the Vite plugin instead. Tested by ."
+    "text": "Rolldown on its own does not bundle CSS, so the adapter writes the stylesheet itself and your HTML links it. On Vite, which is Rolldown-backed and does bundle CSS, use the Vite plugin instead. Tested by examples/rolldown-react."
   },
   {
     "id": "/docs/integrations/rolldown#2-add-the-plugin",
@@ -3787,7 +3787,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Rolldown",
     "section": "bundlers",
     "heading": "2. Add the plugin",
-    "text": "With or , each rebuild compiles the modules that read a changed file's tokens or relations again. An edited or deleted , or one that failed to load, opens the compiler again at the next rebuild, which compiles every module. After creating a configuration where there was none, restart the watch ( when the configuration changes )."
+    "text": "With rolldown --watch or watch(), each rebuild compiles the modules that read a changed file's tokens or relations again. An edited or deleted kirana.config.*, or one that failed to load, opens the compiler again at the next rebuild, which compiles every module. After creating a configuration where there was none, restart the watch (when the configuration changes)."
   },
   {
     "id": "/docs/integrations/rolldown#3-link-the-stylesheet",
@@ -3795,7 +3795,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Rolldown",
     "section": "bundlers",
     "heading": "3. Link the stylesheet",
-    "text": "Importing from a module gives you the stylesheet's file name, by default ( changes it); the build writes it as . With on, the build writes the stylesheet's map beside it, as it writes the chunks' maps, and each rule maps to the key that wrote it ( debugging )."
+    "text": "Importing @kirana-style/core/stylesheet.css from a module gives you the stylesheet's file name, kirana.css by default (kirana({ fileName }) changes it); the build writes it as dist/kirana.css. With output.sourcemap on, the build writes the stylesheet's map beside it, as it writes the chunks' maps, and each rule maps to the key that wrote it (debugging)."
   },
   {
     "id": "/docs/integrations/rolldown#options",
@@ -3803,7 +3803,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Rolldown",
     "section": "bundlers",
     "heading": "Options",
-    "text": "All are optional. A build writes short class names, as the Vite plugin's production build does ( , the default unless the project has a class map); keeps the structured names."
+    "text": "All are optional. A build writes short class names, as the Vite plugin's production build does (names: \"dense\", the default unless the project has a class map); names: \"hashed\" keeps the structured names."
   },
   {
     "id": "/docs/integrations/rolldown#next",
@@ -3811,14 +3811,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Rolldown",
     "section": "bundlers",
     "heading": "Next",
-    "text": "Styles and conditions . Every bundler ."
+    "text": "Styles and conditions. Every bundler."
   },
   {
     "id": "/docs/integrations/webpack",
     "href": "/docs/integrations/webpack",
     "page": "webpack",
     "section": "bundlers",
-    "text": "Kirana on webpack 5, with a pre loader that reads sx before your JSX compiler and a plugin that writes the stylesheet before minification. "
+    "text": "Kirana on webpack 5, with a pre loader that reads sx before your JSX compiler and a plugin that writes the stylesheet before minification. webpack loader plugin css realContentHash mini-css-extract-plugin "
   },
   {
     "id": "/docs/integrations/webpack#webpack",
@@ -3826,7 +3826,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "webpack",
     "section": "bundlers",
     "heading": "webpack",
-    "text": "The plugin adds its loader in front of your own ( ), so it reads before your JSX compiler (swc or Babel) compiles it away, and writes the finished stylesheet once every module is built. Tested by . Next.js has its own guide , and Gatsby, which runs webpack, its own too ."
+    "text": "The plugin adds its loader in front of your own (enforce: \"pre\"), so it reads sx before your JSX compiler (swc or Babel) compiles it away, and writes the finished stylesheet once every module is built. Tested by examples/webpack-react. Next.js has its own guide, and Gatsby, which runs webpack, its own too."
   },
   {
     "id": "/docs/integrations/webpack#3-import-the-stylesheet",
@@ -3834,7 +3834,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "webpack",
     "section": "bundlers",
     "heading": "3. Import the stylesheet",
-    "text": "The stylesheet entry is ordinary CSS to webpack: it names, links and minifies it like any other. The plugin fills it in before the minifier runs and before names the file after its real content, which is on by default in production; turn it off and the file name stops tracking the styles. With a that writes source maps, the stylesheet carries its map and writes it as any CSS file's. The plugin then fills the stylesheet in after the minifier, which would keep a single place for all of Kirana's rules ( debugging ). Under a dev server or a watch build, an edited or deleted , or one that failed to load, opens the compiler again at the rebuild it starts, which compiles every module. After creating a configuration where there was none, restart it ( when the configuration changes )."
+    "text": "The stylesheet entry is ordinary CSS to webpack: it names, links and minifies it like any other. The plugin fills it in before the minifier runs and before realContentHash names the file after its real content, which is on by default in production; turn it off and the file name stops tracking the styles. With a devtool that writes source maps, the stylesheet carries its map and devtool writes it as any CSS file's. The plugin then fills the stylesheet in after the minifier, which would keep a single place for all of Kirana's rules (debugging). Under a dev server or a watch build, an edited or deleted kirana.config.*, or one that failed to load, opens the compiler again at the rebuild it starts, which compiles every module. After creating a configuration where there was none, restart it (when the configuration changes)."
   },
   {
     "id": "/docs/integrations/webpack#next",
@@ -3842,14 +3842,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "webpack",
     "section": "bundlers",
     "heading": "Next",
-    "text": "Styles and conditions . Every bundler ."
+    "text": "Styles and conditions. Every bundler."
   },
   {
     "id": "/docs/integrations/rspack",
     "href": "/docs/integrations/rspack",
     "page": "Rspack and Rsbuild",
     "section": "bundlers",
-    "text": "Kirana on Rspack and Rsbuild, through Rsbuild's pluginKirana or the webpack plugin, which Rspack runs unchanged. "
+    "text": "Kirana on Rspack and Rsbuild, through Rsbuild's pluginKirana or the webpack plugin, which Rspack runs unchanged. rspack rsbuild pluginKirana rust bundler webpack compatible "
   },
   {
     "id": "/docs/integrations/rspack#rspack-and-rsbuild",
@@ -3857,7 +3857,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Rspack and Rsbuild",
     "section": "bundlers",
     "heading": "Rspack and Rsbuild",
-    "text": "Rspack runs webpack's plugins unchanged, so Kirana's webpack plugin is its plugin too; Rsbuild gets a one-line . Tested by and ."
+    "text": "Rspack runs webpack's plugins unchanged, so Kirana's webpack plugin is its plugin too; Rsbuild gets a one-line pluginKirana. Tested by examples/rsbuild-react and examples/rspack-react."
   },
   {
     "id": "/docs/integrations/rspack#3-import-the-stylesheet",
@@ -3865,7 +3865,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Rspack and Rsbuild",
     "section": "bundlers",
     "heading": "3. Import the stylesheet",
-    "text": "With a that writes source maps, the stylesheet carries its map, which Rspack writes as any CSS file's ( debugging ). Under a dev server or a watch build, an edited or deleted , or one that failed to load, opens the compiler again at the rebuild it starts, which compiles every module. After creating a configuration where there was none, restart it ( when the configuration changes )."
+    "text": "With a devtool that writes source maps, the stylesheet carries its map, which Rspack writes as any CSS file's (debugging). Under a dev server or a watch build, an edited or deleted kirana.config.*, or one that failed to load, opens the compiler again at the rebuild it starts, which compiles every module. After creating a configuration where there was none, restart it (when the configuration changes)."
   },
   {
     "id": "/docs/integrations/rspack#next",
@@ -3873,14 +3873,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Rspack and Rsbuild",
     "section": "bundlers",
     "heading": "Next",
-    "text": "Styles and conditions . Every bundler ."
+    "text": "Styles and conditions. Every bundler."
   },
   {
     "id": "/docs/integrations/parcel",
     "href": "/docs/integrations/parcel",
     "page": "Parcel",
     "section": "bundlers",
-    "text": "Kirana on Parcel, where a transformer compiles styles in scripts and @kirana-style/postcss writes the stylesheet where @kirana; stands. "
+    "text": "Kirana on Parcel, where a transformer compiles styles in scripts and @kirana-style/postcss writes the stylesheet where @kirana; stands. parcel transformer postcss parcelrc zero configuration "
   },
   {
     "id": "/docs/integrations/parcel#parcel",
@@ -3888,7 +3888,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Parcel",
     "section": "bundlers",
     "heading": "Parcel",
-    "text": "Parcel runs transformers in worker processes, with no step that sees every module. So the work is split as for Next.js on Turbopack: a transformer rewrites the styles in each script into class names, and the PostCSS plugin compiles the whole project into the stylesheet. Tested on every change by , built and on ."
+    "text": "Parcel runs transformers in worker processes, with no step that sees every module. So the work is split as for Next.js on Turbopack: a transformer rewrites the styles in each script into class names, and the PostCSS plugin compiles the whole project into the stylesheet. Tested on every change by examples/parcel, built and on parcel serve."
   },
   {
     "id": "/docs/integrations/parcel#3-add-the-postcss-plugin-and-mark-the-stylesheet",
@@ -3904,14 +3904,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Parcel",
     "section": "bundlers",
     "heading": "Next",
-    "text": "PostCSS , and its options. Every bundler ."
+    "text": "PostCSS, and its options. Every bundler."
   },
   {
     "id": "/docs/integrations/bun",
     "href": "/docs/integrations/bun",
     "page": "Bun",
     "section": "bundlers",
-    "text": "Kirana with Bun's bundler and dev server, through one plugin for Bun.build and bunfig.toml. "
+    "text": "Kirana with Bun's bundler and dev server, through one plugin for Bun.build and bunfig.toml. bun bun build bunfig dev server plugin "
   },
   {
     "id": "/docs/integrations/bun#bun",
@@ -3919,7 +3919,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Bun",
     "section": "bundlers",
     "heading": "Bun",
-    "text": "Bun writes CSS imported from an entry next to it ( ), and the plugin finishes it once every module has loaded. Tested by ."
+    "text": "Bun writes CSS imported from an entry next to it (main.css), and the plugin finishes it once every module has loaded. Tested by examples/bun-react."
   },
   {
     "id": "/docs/integrations/bun#2-add-the-plugin",
@@ -3927,7 +3927,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Bun",
     "section": "bundlers",
     "heading": "2. Add the plugin",
-    "text": "For Bun's dev server ( ), register it in ; there the stylesheet follows every edit:"
+    "text": "For Bun's dev server (bun ./index.html), register it in bunfig.toml; there the stylesheet follows every edit:"
   },
   {
     "id": "/docs/integrations/bun#limits",
@@ -3935,7 +3935,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Bun",
     "section": "bundlers",
     "heading": "Limits",
-    "text": "A pattern that hashes CSS assets keeps the placeholder's hash, and a build with keeps the placeholder, because there is no file to finish. Bun writes no source map for CSS. With set, the plugin writes the stylesheet's as Bun writes a script's, a file or the map inline ( debugging ); the dev server serves the stylesheet without one. reads at every build, but the dev server reads it once: restart it after editing the file ( when the configuration changes )."
+    "text": "A naming pattern that hashes CSS assets keeps the placeholder's hash, and a build with write: false keeps the placeholder, because there is no file to finish. Bun writes no source map for CSS. With sourcemap set, the plugin writes the stylesheet's as Bun writes a script's, a .css.map file or the map inline (debugging); the dev server serves the stylesheet without one. Bun.build reads kirana.config.* at every build, but the dev server reads it once: restart it after editing the file (when the configuration changes)."
   },
   {
     "id": "/docs/integrations/bun#next",
@@ -3943,14 +3943,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Bun",
     "section": "bundlers",
     "heading": "Next",
-    "text": "Styles and conditions . Every bundler ."
+    "text": "Styles and conditions. Every bundler."
   },
   {
     "id": "/docs/integrations/esbuild",
     "href": "/docs/integrations/esbuild",
     "page": "esbuild",
     "section": "bundlers",
-    "text": "Kirana on esbuild, through a plugin that compiles styles and finishes the bundled CSS, on disk, in memory, in watch mode and when serving. "
+    "text": "Kirana on esbuild, through a plugin that compiles styles and finishes the bundled CSS, on disk, in memory, in watch mode and when serving. esbuild plugin watch serve outputFiles "
   },
   {
     "id": "/docs/integrations/esbuild#esbuild",
@@ -3958,7 +3958,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "esbuild",
     "section": "bundlers",
     "heading": "esbuild",
-    "text": "esbuild writes CSS imported from an entry beside it ( ), and the plugin finishes it once every module has loaded, on disk or in with . Tested by ."
+    "text": "esbuild writes CSS imported from an entry beside it (main.css), and the plugin finishes it once every module has loaded, on disk or in outputFiles with write: false. Tested by examples/esbuild-react."
   },
   {
     "id": "/docs/integrations/esbuild#2-add-the-plugin",
@@ -3966,7 +3966,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "esbuild",
     "section": "bundlers",
     "heading": "2. Add the plugin",
-    "text": "With and the stylesheet follows every edit, delivered by esbuild's live reload. Each rebuild hands the compiler the files changed since the last one, so a style reads a token's new value, and an edited takes effect at the next rebuild ( when the configuration changes )."
+    "text": "With context().watch() and serve() the stylesheet follows every edit, delivered by esbuild's live reload. Each rebuild hands the compiler the files changed since the last one, so a style reads a token's new value, and an edited kirana.config.* takes effect at the next rebuild (when the configuration changes)."
   },
   {
     "id": "/docs/integrations/esbuild#diagnostics",
@@ -3974,7 +3974,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "esbuild",
     "section": "bundlers",
     "heading": "Diagnostics",
-    "text": "Warnings and errors are esbuild's own messages, placed in the file and line they are about. esbuild prints them as its own, by its , and returns them in and , so tools built on esbuild show them too. An error fails the build."
+    "text": "Warnings and errors are esbuild's own messages, placed in the file and line they are about. esbuild prints them as its own, by its logLevel, and returns them in result.warnings and result.errors, so tools built on esbuild show them too. An error fails the build."
   },
   {
     "id": "/docs/integrations/esbuild#3-import-the-stylesheet",
@@ -3982,7 +3982,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "esbuild",
     "section": "bundlers",
     "heading": "3. Import the stylesheet",
-    "text": "With set, the stylesheet's map goes into the map esbuild writes for the CSS file, beside it or inline, and each rule maps to the key that wrote it ( debugging )."
+    "text": "With sourcemap set, the stylesheet's map goes into the map esbuild writes for the CSS file, beside it or inline, and each rule maps to the key that wrote it (debugging)."
   },
   {
     "id": "/docs/integrations/esbuild#next",
@@ -3990,14 +3990,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "esbuild",
     "section": "bundlers",
     "heading": "Next",
-    "text": "Styles and conditions . Every bundler ."
+    "text": "Styles and conditions. Every bundler."
   },
   {
     "id": "/docs/integrations/postcss",
     "href": "/docs/integrations/postcss",
     "page": "PostCSS",
     "section": "bundlers",
-    "text": "The @kirana-style/postcss plugin writes the whole project's stylesheet where @kirana; stands, for pipelines whose scripts another step compiles. "
+    "text": "The @kirana-style/postcss plugin writes the whole project's stylesheet where @kirana; stands, for pipelines whose scripts another step compiles. postcss plugin @kirana turbopack parcel stylesheet "
   },
   {
     "id": "/docs/integrations/postcss#postcss",
@@ -4005,7 +4005,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "PostCSS",
     "section": "bundlers",
     "heading": "PostCSS",
-    "text": "replaces (or the stylesheet entry's placeholder) with the project's stylesheet. It compiles every script of the project, incrementally by modification time, and reports project-wide diagnostics as PostCSS warnings. It writes the stylesheet only: the scripts still need Kirana's compiler to turn into class names. That is why it comes with a script step wherever it is used: the loader in Next.js on Turbopack , the transformer in Parcel ."
+    "text": "@kirana-style/postcss replaces @kirana; (or the stylesheet entry's placeholder) with the project's stylesheet. It compiles every script of the project, incrementally by modification time, and reports project-wide diagnostics as PostCSS warnings. It writes the stylesheet only: the scripts still need Kirana's compiler to turn css() into class names. That is why it comes with a script step wherever it is used: the loader in Next.js on Turbopack, the transformer in Parcel."
   },
   {
     "id": "/docs/integrations/postcss#3-mark-where-the-stylesheet-goes",
@@ -4013,7 +4013,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "PostCSS",
     "section": "bundlers",
     "heading": "3. Mark where the stylesheet goes",
-    "text": "When the host asks PostCSS for a source map, the stylesheet's own goes into it, and each rule maps to the key that wrote it ( debugging )."
+    "text": "When the host asks PostCSS for a source map, the stylesheet's own goes into it, and each rule maps to the key that wrote it (debugging)."
   },
   {
     "id": "/docs/integrations/postcss#next",
@@ -4021,14 +4021,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "PostCSS",
     "section": "bundlers",
     "heading": "Next",
-    "text": "Next.js , which uses it with Turbopack. Every bundler ."
+    "text": "Next.js, which uses it with Turbopack. Every bundler."
   },
   {
     "id": "/docs/integrations/jest",
     "href": "/docs/integrations/jest",
     "page": "Jest",
     "section": "testing",
-    "text": "Kirana under Jest, through a transformer that compiles styles, then hands the module to the transformer you already use. "
+    "text": "Kirana under Jest, through a transformer that compiles styles, then hands the module to the transformer you already use. jest transformer babel-jest testing class names "
   },
   {
     "id": "/docs/integrations/jest#jest",
@@ -4036,7 +4036,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Jest",
     "section": "testing",
     "heading": "Jest",
-    "text": "Jest runs no bundler, so Kirana is a transformer: it compiles a module's styles, then hands it to the transformer you already use. Tests see the class names your app ships; no stylesheet is written. Tested by . With Vitest, the Vite plugin does this already."
+    "text": "Jest runs no bundler, so Kirana is a transformer: it compiles a module's styles, then hands it to the transformer you already use. Tests see the class names your app ships; no stylesheet is written. Tested by examples/jest-react. With Vitest, the Vite plugin does this already."
   },
   {
     "id": "/docs/integrations/jest#caching",
@@ -4044,7 +4044,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Jest",
     "section": "testing",
     "heading": "Caching",
-    "text": "Jest caches a module by its own source. After changing tokens another module reads, run Jest once with ."
+    "text": "Jest caches a module by its own source. After changing tokens another module reads, run Jest once with --no-cache."
   },
   {
     "id": "/docs/integrations/jest#next",
@@ -4052,14 +4052,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Jest",
     "section": "testing",
     "heading": "Next",
-    "text": "Every bundler ."
+    "text": "Every bundler."
   },
   {
     "id": "/docs/integrations/storybook",
     "href": "/docs/integrations/storybook",
     "page": "Storybook",
     "section": "testing",
-    "text": "Use Kirana in Storybook with the Vite builder, which reads your project's vite.config, so stories compile and render as the app does. "
+    "text": "Use Kirana in Storybook with the Vite builder, which reads your project's vite.config, so stories compile and render as the app does. storybook stories components vite react-vite preview "
   },
   {
     "id": "/docs/integrations/storybook#storybook",
@@ -4067,15 +4067,15 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Storybook",
     "section": "testing",
     "heading": "Storybook",
-    "text": "Storybook's Vite builders ( , and the rest) read your project's , so a project already set up for Kirana needs no Storybook configuration of its own for the styles: stories compile with the same plugin, to the same class names. Tested on every change by , built and on its dev server."
+    "text": "Storybook's Vite builders (@storybook/react-vite, @storybook/vue3-vite and the rest) read your project's vite.config, so a project already set up for Kirana needs no Storybook configuration of its own for the styles: stories compile with the same plugin, to the same class names. Tested on every change by examples/storybook, built and on its dev server."
   },
   {
     "id": "/docs/integrations/storybook#1-kirana-in-vite-config",
     "href": "/docs/integrations/storybook#1-kirana-in-vite-config",
     "page": "Storybook",
     "section": "testing",
-    "heading": "1. Kirana in  vite.config",
-    "text": "As for the app ( the Vite plugin ):"
+    "heading": "1. Kirana in vite.config",
+    "text": "As for the app (the Vite plugin):"
   },
   {
     "id": "/docs/integrations/storybook#2-the-stylesheet-in-the-preview",
@@ -4099,14 +4099,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Storybook",
     "section": "testing",
     "heading": "Next",
-    "text": "Recipes : variants worth a story each. Themes and modes : a toolbar switch for and in the preview."
+    "text": "Recipes: variants worth a story each. Themes and modes: a toolbar switch for mode.light and mode.dark in the preview."
   },
   {
     "id": "/docs/migration/from-tailwind",
     "href": "/docs/migration/from-tailwind",
     "page": "Migrating from Tailwind",
     "section": "migration",
-    "text": "The mental shift, the utility mapping, and the pitfalls that actually cost time. "
+    "text": "The mental shift, the utility mapping, and the pitfalls that actually cost time. tailwind migration utilities cn cva group peer "
   },
   {
     "id": "/docs/migration/from-tailwind#migrating-from-tailwind",
@@ -4114,7 +4114,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from Tailwind",
     "section": "migration",
     "heading": "Migrating from Tailwind",
-    "text": "We have done this migration at full scale (every shadcn/ui component, three applications) twice: once by hand (by way of the StyleX port), and once with , until the result matched the Tailwind original with zero computed-style differences. So this page is what it costs, not what it should cost in theory."
+    "text": "We have done this migration at full scale (every shadcn/ui component, three applications) twice: once by hand (by way of the StyleX port), and once with kirana-style migrate tailwind, until the result matched the Tailwind original with zero computed-style differences. So this page is what it costs, not what it should cost in theory."
   },
   {
     "id": "/docs/migration/from-tailwind#the-shift-in-four-lines",
@@ -4122,7 +4122,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from Tailwind",
     "section": "migration",
     "heading": "The shift, in four lines",
-    "text": "A property, not a class. becomes . Conditions nest inside values. becomes . A ladder, not specificity. No , no arbitrary-variant ordering games. Precedence . Merging replaces entries. deleted a whole utility; Kirana replaces the entries you name. Merging ."
+    "text": "A property, not a class. px-4 becomes paddingInline: space[4]. Conditions nest inside values. hover:bg-black becomes backgroundColor: { \":hover\": … }. A ladder, not specificity. No !important, no arbitrary-variant ordering games. Precedence. Merging replaces entries. cn() deleted a whole utility; Kirana replaces the entries you name. Merging."
   },
   {
     "id": "/docs/migration/from-tailwind#the-mapping",
@@ -4130,7 +4130,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from Tailwind",
     "section": "migration",
     "heading": "The mapping",
-    "text": "The vocabulary itself carries over: is generated from Tailwind v4's own theme, so , and are the values you already know."
+    "text": "The vocabulary itself carries over: @kirana-style/preset-scales is generated from Tailwind v4's own theme, so space[4], color.zinc[500] and breakpoint.md are the values you already know."
   },
   {
     "id": "/docs/migration/from-tailwind#the-four-that-do-not-translate-directly",
@@ -4138,7 +4138,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from Tailwind",
     "section": "migration",
     "heading": "The four that do not translate directly",
-    "text": "sets two properties. Tailwind's type utilities set a size and a line height. Write both, every time: a size without its line height is the most common visual drift in a port. sets a colour. Tailwind's preflight gives every element a default border colour, so alone is visible. Kirana has no preflight: sets widths only, and you name the colour. conflict resolution is gone, and that is the point. kept the last. Kirana merges per entry, so the same intent is written once. But a conditional value you did not name survives. Read merging before porting a component with states. Arbitrary variants that read classes ( ) have no equivalent, because Kirana's class names are hashes. Use : contextual styles sit in a lower layer, so the child's own style wins without a guard."
+    "text": "text-sm sets two properties. Tailwind's type utilities set a size and a line height. Write both, every time: a size without its line height is the most common visual drift in a port. border sets a colour. Tailwind's preflight gives every element a default border colour, so border alone is visible. Kirana has no preflight: border sets widths only, and you name the colour. cn() conflict resolution is gone, and that is the point. cn(\"p-2\", \"p-4\") kept the last. Kirana merges per entry, so the same intent is padding: space[4] written once. But a conditional value you did not name survives. Read merging before porting a component with states. Arbitrary variants that read classes ([&:not([class*='size-'])]) have no equivalent, because Kirana's class names are hashes. Use select: contextual styles sit in a lower layer, so the child's own style wins without a guard."
   },
   {
     "id": "/docs/migration/from-tailwind#the-codemod",
@@ -4146,7 +4146,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from Tailwind",
     "section": "migration",
     "heading": "The codemod",
-    "text": "rewrites Tailwind's constructs into Kirana's: It uses the same utility grammar as utility strings, so the object it writes compiles to the atoms of the class string it replaces, except where it resolves a composed utility (below). First give the project the vocabulary, and point the colour scale at your theme: A design system with conditions and styles of its own names them, and the code the codemod writes imports them as a hand port would: What each one becomes: Then run it over your sources and your CSS. The CSS is read for and , so a custom variant nobody declared is reported instead of silently getting Tailwind's default meaning. The diff shows each change with three lines of context, and names files from the project's root: Each and in the CSS is reported too: Kirana compiles no utilities in a stylesheet and has no Tailwind theme to read, so those rules become styles or plain values by hand. Without a dark variant of your own, a colour's value becomes a pair. Any other property's becomes a token in a small group at the top of the file, which follows the colour scheme and Kirana's handles. So where your theme switch sets , set too. With a variant configured, every value, colour"
+    "text": "kirana-style migrate tailwind rewrites Tailwind's constructs into Kirana's: It uses the same utility grammar as utility strings, so the object it writes compiles to the atoms of the class string it replaces, except where it resolves a composed utility (below). First give the project the vocabulary, and point the colour scale at your theme: A design system with conditions and styles of its own names them, and the code the codemod writes imports them as a hand port would: What each one becomes: Then run it over your sources and your CSS. The CSS is read for @custom-variant and @utility, so a custom variant nobody declared is reported instead of silently getting Tailwind's default meaning. The diff shows each change with three lines of context, and names files from the project's root: Each @apply and theme() in the CSS is reported too: Kirana compiles no utilities in a stylesheet and has no Tailwind theme to read, so those rules become css() styles or plain values by hand. Without a dark variant of your own, a colour's dark: value becomes a light-dark() pair. Any other property's becomes a { light, dark } token in a small group at the top of the file, which follows the colour scheme a"
   },
   {
     "id": "/docs/migration/from-tailwind#measured-the-tailwind-original-of-our-shadcn-ui-port",
@@ -4154,7 +4154,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from Tailwind",
     "section": "migration",
     "heading": "Measured: the Tailwind original of our shadcn/ui port",
-    "text": "We ran the codemod over the whole Tailwind original ( , the shared shell, and the demo, blocks and examples applications) and compared the result with the original, element by element. \"Conformance\" is the computed style of every element, including and , diffed against the Tailwind build. What it does not prove: right-to-left layouts, focus rings and states outside the harness's list, and elements without a . Check those by reading or by hand. The 199 items, by reason: 39 under a variant, 35 class strings built at runtime (they stay classes), 33 contextual targets under a condition, 20 targets that are class names or siblings, 16 contextual rules the target outranks, 13 arbitrary selectors, 12 utilities the preset lacks (gradients, , and a few misspelt classes that render nothing in Tailwind either), 9 values on non-colours, and 22 informational. Most need no change; the 38 patches are the ones that did."
+    "text": "We ran the codemod over the whole Tailwind original (packages/ui, the shared shell, and the demo, blocks and examples applications) and compared the result with the original, element by element. \"Conformance\" is the computed style of every [data-slot] element, including ::before and ::after, diffed against the Tailwind build. What it does not prove: right-to-left layouts, focus rings and states outside the harness's list, and elements without a data-slot. Check those by reading or by hand. The 199 items, by reason: 39 !important under a variant, 35 class strings built at runtime (they stay classes), 33 contextual targets under a condition, 20 targets that are class names or siblings, 16 contextual rules the target outranks, 13 arbitrary selectors, 12 utilities the preset lacks (gradients, container, and a few misspelt classes that render nothing in Tailwind either), 9 dark: values on non-colours, and 22 informational. Most need no change; the 38 patches are the ones that did."
   },
   {
     "id": "/docs/migration/from-tailwind#pitfalls-we-hit",
@@ -4162,7 +4162,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from Tailwind",
     "section": "migration",
     "heading": "Pitfalls we hit",
-    "text": "Every one of these compiled cleanly and rendered differently. They are listed roughly by how often they cost us time. A parent's rule no longer beats the child's own. In Tailwind, on a field beat the label's own , because a variant's rule is printed after plain utilities, or is more specific. In Kirana a block ranks below the target's own styles. That is what lets an icon keep its own size without a guard. The codemod moves such rules onto the target when both ends carry a ; when it cannot, it reports \"sets itself, which outranks a contextual rule\". Fix it by letting the target read the parent, with a relation ( ) or a condition on its own position ( ). It was our most common hand fix. has no equivalent. Without a variant, becomes , which removes every other padding entry, as the important flag did. Under a variant ( ) it is reported: decide where the value belongs, usually as a condition on the element that must win. A class name passed to a migrated component replaces its styles. A migrated component reads ; a that still reaches it lands in the props spread, after the component's own class, and replaces it. Look for libraries that hand your components a class you never see: react"
+    "text": "Every one of these compiled cleanly and rendered differently. They are listed roughly by how often they cost us time. A parent's rule no longer beats the child's own. In Tailwind, *:data-[slot=label]:w-full on a field beat the label's own w-fit, because a variant's rule is printed after plain utilities, or is more specific. In Kirana a select block ranks below the target's own styles. That is what lets an icon keep its own size without a :not([class*='size-']) guard. The codemod moves such rules onto the target when both ends carry a data-slot; when it cannot, it reports \"sets width itself, which outranks a contextual rule\". Fix it by letting the target read the parent, with a relation (inGroup.within()) or a condition on its own position (':is([data-slot=\"field\"] > *)'). It was our most common hand fix. !important has no equivalent. Without a variant, p-0! becomes { \"*\": null, base: 0 }, which removes every other padding entry, as the important flag did. Under a variant (hover:size-3!) it is reported: decide where the value belongs, usually as a condition on the element that must win. A class name passed to a migrated component replaces its styles. A migrated component reads sx; a"
   },
   {
     "id": "/docs/migration/from-tailwind#utility-strings-or-objects",
@@ -4170,7 +4170,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from Tailwind",
     "section": "migration",
     "heading": "Utility strings or objects?",
-    "text": "The codemod writes objects, because an object is what the rest of these docs describe and what the language server explains. But with the scales preset, is valid Kirana too, and compiles to the same atoms. A reasonable split: strings for short layout lines, objects for anything with states or tokens of your own. See why vertical styles read well ."
+    "text": "The codemod writes objects, because an object is what the rest of these docs describe and what the language server explains. But with the scales preset, sx=\"flex items-center gap-2\" is valid Kirana too, and compiles to the same atoms. A reasonable split: strings for short layout lines, objects for anything with states or tokens of your own. See why vertical styles read well."
   },
   {
     "id": "/docs/migration/from-tailwind#migrating-by-hand",
@@ -4178,7 +4178,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from Tailwind",
     "section": "migration",
     "heading": "Migrating by hand",
-    "text": "Without the codemod (a handful of components, or a codebase whose class strings are mostly dynamic), work component by component with the mapping above, and: Give every component in place of , and replace with . Turn each into a ; carry over. Replace each / with a declared relation ; the compiler errors on a read nobody anchors. Replace and with , and delete the guards: the child's own size wins anyway. Delete every on a colour; write the colour as a token. Run and resolve every diagnostic before moving on."
+    "text": "Without the codemod (a handful of components, or a codebase whose class strings are mostly dynamic), work component by component with the mapping above, and: Give every component sx?: Sx in place of className, and replace cn(base, className) with sx={[styles.base, sx]}. Turn each cva into a recipe; defaultVariants carry over. Replace each group/peer with a declared relation; the compiler errors on a read nobody anchors. Replace [&_svg]: and *: with select, and delete the :not([class*='size-']) guards: the child's own size wins anyway. Delete every dark: on a colour; write the colour as a light-dark() token. Run kirana-style check and resolve every diagnostic before moving on."
   },
   {
     "id": "/docs/migration/from-tailwind#the-process-that-worked",
@@ -4186,7 +4186,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from Tailwind",
     "section": "migration",
     "heading": "The process that worked",
-    "text": "Port leaf components first. They have the fewest conditions and teach you the shape. Port structure verbatim. Keep the same elements and attributes; change only how the styles are expressed. Then a visual diff means something. Run after each component. and catch the two mistakes everyone makes with wrapper components. Compare computed styles, not screenshots. We kept the Tailwind build alongside the Kirana one and diffed the computed styles of every element in both schemes at three widths. Eyes miss a 1 px border; a diff does not. Check interactive states too. Open every overlay, highlight a menu row, hover a button and focus an input, then diff again. Some differences exist only in a state: a hovered, expanded ghost button in dark mode was one. Keep hand fixes as patches. We kept each fix as a patch applied over a fresh run of the codemod, so the codemod could improve and be re-run without losing work. A patch that stops applying is a sign the codemod now does that fix itself. Fix the original when it is the one that is wrong. Several \"differences\" we found this way were bugs in the Tailwind original."
+    "text": "Port leaf components first. They have the fewest conditions and teach you the shape. Port structure verbatim. Keep the same elements and attributes; change only how the styles are expressed. Then a visual diff means something. Run kirana-style check after each component. sx-on-external-component and unused-sx catch the two mistakes everyone makes with wrapper components. Compare computed styles, not screenshots. We kept the Tailwind build alongside the Kirana one and diffed the computed styles of every element in both schemes at three widths. Eyes miss a 1 px border; a diff does not. Check interactive states too. Open every overlay, highlight a menu row, hover a button and focus an input, then diff again. Some differences exist only in a state: a hovered, expanded ghost button in dark mode was one. Keep hand fixes as patches. We kept each fix as a patch applied over a fresh run of the codemod, so the codemod could improve and be re-run without losing work. A patch that stops applying is a sign the codemod now does that fix itself. Fix the original when it is the one that is wrong. Several \"differences\" we found this way were bugs in the Tailwind original."
   },
   {
     "id": "/docs/migration/from-tailwind#what-you-get-for-the-trouble",
@@ -4201,7 +4201,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/migration/from-stylex",
     "page": "Migrating from StyleX",
     "section": "migration",
-    "text": "The API maps almost directly; this page shows the mapping, and the one difference in how styles merge that will bite you. "
+    "text": "The API maps almost directly; this page shows the mapping, and the one difference in how styles merge that will bite you. stylex migration codemod defineVars create props "
   },
   {
     "id": "/docs/migration/from-stylex#migrating-from-stylex",
@@ -4225,7 +4225,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from StyleX",
     "section": "migration",
     "heading": "The difference that bites",
-    "text": "In StyleX, inside a variant means \"this variant sets nothing here\" . In Kirana, removes a base value an earlier style set. A codemod cannot tell which you meant, so it does not try. Port these by hand: if the intent was \"nothing here\", omit the key ."
+    "text": "In StyleX, default: null inside a variant means \"this variant sets nothing here\". In Kirana, base: null removes a base value an earlier style set. A codemod cannot tell which you meant, so it does not try. Port these by hand: if the intent was \"nothing here\", omit the key."
   },
   {
     "id": "/docs/migration/from-stylex#what-kirana-has-that-stylex-does-not",
@@ -4233,7 +4233,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from StyleX",
     "section": "migration",
     "heading": "What Kirana has that StyleX does not",
-    "text": "The mapping above is close to one-to-one because both systems share a premise. These are the things that have no StyleX counterpart, and between them they are most of the reason Kirana exists. A stated precedence ladder, and a tool that reads it back. StyleX offers two modes (later-wins and property-specificity), and neither reproduced what the Tailwind components needed. Kirana has one ladder, and prints every candidate declaration, the winner, and the step that decided it. Ambiguity is reported. When two values could both apply and nothing orders them, the compiler says so ( ) instead of silently picking. is how you tell it that a library never sets two attributes together. A diagnostics catalogue. 55 codes with stable names, severities and help text, and a configuration key to re-level the non-errors. StyleX reports compilation failures; it does not have a catalogue you can suppress, raise, or look up. Relations are declared and checked. gives you an anchor and five reads, and the compiler errors when a relation is read but never anchored ( ) or anchored in a position that cannot match ( ). StyleX's with marker classes compiles either way, and a mis-placed marker is a rule that "
+    "text": "The mapping above is close to one-to-one because both systems share a premise. These are the things that have no StyleX counterpart, and between them they are most of the reason Kirana exists. A stated precedence ladder, and a tool that reads it back. StyleX offers two modes (later-wins and property-specificity), and neither reproduced what the Tailwind components needed. Kirana has one ladder, and kirana-style trace file:line property prints every candidate declaration, the winner, and the step that decided it. Ambiguity is reported. When two values could both apply and nothing orders them, the compiler says so (ambiguous-precedence) instead of silently picking. conditions.exclusive is how you tell it that a library never sets two attributes together. A diagnostics catalogue. 55 codes with stable names, severities and help text, and a configuration key to re-level the non-errors. StyleX reports compilation failures; it does not have a catalogue you can suppress, raise, or look up. Relations are declared and checked. relation(\"field\") gives you an anchor and five reads, and the compiler errors when a relation is read but never anchored (relation-without-anchor) or anchored in a pos"
   },
   {
     "id": "/docs/migration/from-stylex#what-stylex-has-that-kirana-does-not",
@@ -4241,7 +4241,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from StyleX",
     "section": "migration",
     "heading": "What StyleX has that Kirana does not",
-    "text": "Fairness matters more than a feature list: It is published, versioned and used in production at Meta scale. Kirana is at a 0.x version. A larger ecosystem : community plugins, documentation, examples, articles and people who have already hit your problem. A few helpers have no direct equivalent, and among them; write a condition. names each one it meets in its report. If you need a styling compiler in production this quarter, StyleX is the defensible choice. Kirana is worth it when predictability and diagnostics are the thing you are missing."
+    "text": "Fairness matters more than a feature list: It is published, versioned and used in production at Meta scale. Kirana is at a 0.x version. A larger ecosystem: community plugins, documentation, examples, articles and people who have already hit your problem. A few helpers have no direct equivalent, stylex.when.descendant and stylex.when.anySibling among them; write a :has() condition. kirana-style migrate stylex names each one it meets in its report. If you need a styling compiler in production this quarter, StyleX is the defensible choice. Kirana is worth it when predictability and diagnostics are the thing you are missing."
   },
   {
     "id": "/docs/migration/from-stylex#what-else-is-different",
@@ -4249,7 +4249,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from StyleX",
     "section": "migration",
     "heading": "What else is different",
-    "text": "Precedence. StyleX has two modes (later-wins and property-specificity), and neither reproduced what the Tailwind components needed. Kirana has one ladder , and reports the cases it cannot order instead of picking silently. Relations are declared. StyleX's and marker classes become a with an , which the compiler then checks : a read with no anchor is an error rather than a rule that never matches. Contextual styles have a layer. lands below element styles, so a child that sets its own size keeps it, with no hand-down custom properties and no guards. Everything is layered. StyleX left custom-property assignments unlayered; Kirana emits nothing outside its layers."
+    "text": "Precedence. StyleX has two modes (later-wins and property-specificity), and neither reproduced what the Tailwind components needed. Kirana has one ladder, and reports the cases it cannot order instead of picking silently. Relations are declared. StyleX's when.* and marker classes become a relation() with an anchor, which the compiler then checks: a read with no anchor is an error rather than a rule that never matches. Contextual styles have a layer. select.descendant(\"svg\") lands below element styles, so a child that sets its own size keeps it, with no hand-down custom properties and no guards. Everything is layered. StyleX left custom-property assignments unlayered; Kirana emits nothing outside its layers."
   },
   {
     "id": "/docs/migration/from-stylex#the-codemod",
@@ -4257,7 +4257,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from StyleX",
     "section": "migration",
     "heading": "The codemod",
-    "text": "It makes the mechanical rewrites, renames files with the imports of them, and prints a report of everything it would not decide: Inside a style, it writes what StyleX read in the way StyleX read it, so the port renders the same: A bare number gets the unit StyleX gave it. becomes , and a duration's becomes . Zero, and a number its property takes, stay as they are , as in . StyleX's own property names become the standard ones. is and is . Its logical floats are standard too: is . A fallback array becomes . In the later value wins where it works, so it is . A theme value for dark mode becomes a mode object. is , and the file's reads of it follow. A condition block at the top of a style moves into each property it sets. joins as , the same CSS. A typed value of becomes a registered token. is . takes the form the element reads: on an element, or a component of your own, ; on a component from an installed package, which never reads , : Kirana's , imported under that name. The command reads your project to tell the two apart: a package is what an import resolves to under , and not one of the Kirana compiles with your code. A package's component re-exported through a file of your own coun"
+    "text": "It makes the mechanical rewrites, renames *.stylex.* files with the imports of them, and prints a report of everything it would not decide: Inside a style, it writes what StyleX read in the way StyleX read it, so the port renders the same: A bare number gets the unit StyleX gave it. borderWidth: 10 becomes \"10px\", and a duration's 150 becomes \"150ms\". Zero, and a number its property takes, stay as they are, as in lineHeight: 1.5. StyleX's own property names become the standard ones. marginHorizontal is marginInline and start is insetInlineStart. Its logical floats are standard too: float: \"start\" is \"inline-start\". A fallback array becomes firstThatWorks. In [\"100vh\", \"100dvh\"] the later value wins where it works, so it is firstThatWorks(\"100dvh\", \"100vh\"). A theme value for dark mode becomes a mode object. { default, \"@media (prefers-color-scheme: dark)\" } is { light, dark }, and the file's reads of it follow. A condition block at the top of a style moves into each property it sets. \":hover\": { color } joins color as color: { base, \":hover\" }, the same CSS. A typed value of defineVars becomes a registered token. stylex.types.length(\"4px\") is { value: \"4px\", syntax: \"<length>\" }. {"
   },
   {
     "id": "/docs/migration/from-stylex#after-the-codemod",
@@ -4265,14 +4265,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from StyleX",
     "section": "migration",
     "heading": "After the codemod",
-    "text": "Work through the report, then let the compiler finish the job: will find the relations without anchors, the components that swallow , and the ambiguous pairs. Fix those and the port is done."
+    "text": "Work through the report, then let the compiler finish the job: kirana-style check will find the relations without anchors, the components that swallow sx, and the ambiguous pairs. Fix those and the port is done."
   },
   {
     "id": "/docs/migration/from-styled-components",
     "href": "/docs/migration/from-styled-components",
     "page": "Migrating from styled-components",
     "section": "migration",
-    "text": "From styled-components or Emotion. A styled component becomes a handle and a component that takes sx; the codemod rewrites the rest and reports what it will not guess. "
+    "text": "From styled-components or Emotion. A styled component becomes a handle and a component that takes sx; the codemod rewrites the rest and reports what it will not guess. styled-components emotion css-in-js migration codemod styled css prop keyframes "
   },
   {
     "id": "/docs/migration/from-styled-components#migrating-from-styled-components",
@@ -4288,7 +4288,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from styled-components",
     "section": "migration",
     "heading": "The shift, in four lines",
-    "text": "A handle, not a component. made a component with styles inside it. In Kirana the styles are a handle, and the component applies it with . Conditions nest inside values. becomes . Props choose handles. becomes a second handle, listed in when is set. No theme at runtime. A theme becomes tokens , read where they are used."
+    "text": "A handle, not a component. styled.button made a component with styles inside it. In Kirana the styles are a css() handle, and the component applies it with sx. Conditions nest inside values. &:hover { color: red } becomes color: { \":hover\": \"red\" }. Props choose handles. ${(p) => p.$quiet && css`…`} becomes a second handle, listed in sx when $quiet is set. No theme at runtime. A ThemeProvider theme becomes tokens, read where they are used."
   },
   {
     "id": "/docs/migration/from-styled-components#what-a-styled-component-becomes",
@@ -4296,7 +4296,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from styled-components",
     "section": "migration",
     "heading": "What a styled component becomes",
-    "text": "This styled component: becomes a handle per style and a component of the shape every Kirana component has: it takes , passes its other props on, and applies the caller's last. Every place that renders keeps working, so you can migrate one file at a time. chooses between two classes the build already wrote; nothing is generated when it renders. A value only known at runtime ( ) goes through a custom property instead."
+    "text": "This styled component: becomes a handle per style and a component of the shape every Kirana component has: it takes sx, passes its other props on, and applies the caller's sx last. Every place that renders <Button $quiet> keeps working, so you can migrate one file at a time. $quiet && buttonQuiet chooses between two classes the build already wrote; nothing is generated when it renders. A value only known at runtime (width: ${(p) => p.$w}px) goes through a custom property instead."
   },
   {
     "id": "/docs/migration/from-styled-components#order",
@@ -4304,7 +4304,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from styled-components",
     "section": "migration",
     "heading": "Order",
-    "text": "is merged in order, the later entry winning. A mixin or a block chosen by props that you wrote before the declarations goes before the style, as it did. One written after declarations now comes after the style and wins over them; in your CSS the declarations below it won. The codemod reports each such case. is dropped and reported: Kirana's precedence ladder orders every rule, so it writes none. Check what it was overriding."
+    "text": "sx is merged in order, the later entry winning. A mixin or a block chosen by props that you wrote before the declarations goes before the style, as it did. One written after declarations now comes after the style and wins over them; in your CSS the declarations below it won. The codemod reports each such case. !important is dropped and reported: Kirana's precedence ladder orders every rule, so it writes none. Check what it was overriding."
   },
   {
     "id": "/docs/migration/from-styled-components#what-does-not-carry-over",
@@ -4312,7 +4312,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from styled-components",
     "section": "migration",
     "heading": "What does not carry over",
-    "text": "The theme. A function reading and the around your app have no runtime counterpart. Declare the values as tokens , and a dark or brand variant as a theme . Component selectors ( ), a class on the element itself ( : Kirana's class names are hashes, so use a data attribute or a prop), and sibling combinators ( ). Each stays beside the style as a comment. Global styles. and Emotion's go in a stylesheet. Kirana writes rules only for the elements that use a style. . The component always renders its own element. Give the other element a component of its own with the same handles. Refs. The component passes on with its props, which React 19 does. On React 18, wrap it in . Props reaching the element. props never do. A prop without that a style reads still does, as styled-components 6 passed it; Emotion dropped those that are not HTML attributes, so take any such prop out of ."
+    "text": "The theme. A function reading p.theme and the ThemeProvider around your app have no runtime counterpart. Declare the values as tokens, and a dark or brand variant as a theme. Component selectors (${Icon}:hover &), a class on the element itself (&.active: Kirana's class names are hashes, so use a data attribute or a prop), and sibling combinators (& + &). Each stays beside the style as a comment. Global styles. createGlobalStyle and Emotion's Global go in a stylesheet. Kirana writes rules only for the elements that use a style. as. The component always renders its own element. Give the other element a component of its own with the same handles. Refs. The component passes ref on with its props, which React 19 does. On React 18, wrap it in forwardRef. Props reaching the element. $ props never do. A prop without $ that a style reads still does, as styled-components 6 passed it; Emotion dropped those that are not HTML attributes, so take any such prop out of rest."
   },
   {
     "id": "/docs/migration/from-styled-components#the-codemod",
@@ -4320,14 +4320,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from styled-components",
     "section": "migration",
     "heading": "The codemod",
-    "text": "The command is also named . Both read every file that imports styled-components or one of Emotion's packages, and write nothing without . A file that gains a component is renamed , since the component is JSX. It leaves these alone, with a report, and keeps imported for them: and 's options; with a function; a style function with a body. The names Kirana has no counterpart for, such as and , stay imported too. Everything else it would have to guess is in the report, with the file and line, and in a comment beside the style it belongs to. Then build, and compare the result with the build you came from: verifying a migration compares computed styles, element by element."
+    "text": "The command is also named kirana-style migrate emotion. Both read every file that imports styled-components or one of Emotion's packages, and write nothing without --write. A .ts file that gains a component is renamed .tsx, since the component is JSX. It leaves these alone, with a report, and keeps styled imported for them: .withConfig() and styled()'s options; .attrs() with a function; a style function with a body. The names Kirana has no counterpart for, such as ThemeProvider and createGlobalStyle, stay imported too. Everything else it would have to guess is in the report, with the file and line, and in a comment beside the style it belongs to. Then build, and compare the result with the build you came from: verifying a migration compares computed styles, element by element."
   },
   {
     "id": "/docs/migration/from-css-modules",
     "href": "/docs/migration/from-css-modules",
     "page": "Migrating from CSS Modules",
     "section": "migration",
-    "text": "Each module becomes a module of handles beside it, and the scripts that import it read the handles; the codemod reports what CSS decided by file order. "
+    "text": "Each module becomes a module of handles beside it, and the scripts that import it read the handles; the codemod reports what CSS decided by file order. css modules module.css migration codemod composes clsx className "
   },
   {
     "id": "/docs/migration/from-css-modules#migrating-from-css-modules",
@@ -4343,7 +4343,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from CSS Modules",
     "section": "migration",
     "heading": "The shift, in four lines",
-    "text": "A class is a handle. becomes , and still names it. Rules nest inside values. becomes in . becomes . . The list decides, not the file. In CSS the later rule in the file won; in the later entry wins."
+    "text": "A class is a handle. .root { … } becomes export const root = css({ … }), and styles.root still names it. Rules nest inside values. .root:hover { color: red } becomes color: { \":hover\": \"red\" } in root. className becomes sx. sx={[styles.root, open && styles.open]}. The list decides, not the file. In CSS the later rule in the file won; in sx the later entry wins."
   },
   {
     "id": "/docs/migration/from-css-modules#what-a-module-becomes",
@@ -4351,7 +4351,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from CSS Modules",
     "section": "migration",
     "heading": "What a module becomes",
-    "text": "This module and the component that uses it: become a module of handles and the same component reading it: Three more things happen around it: A class name passed in from outside stays in : Kirana merges it with what compiles to. On a component rather than an element, the codemod writes compiled props ( ): it cannot know whether the component reads , and every component that took still does. Anywhere else a class was a string, it becomes the same string: ."
+    "text": "This module and the component that uses it: become a module of handles and the same component reading it: Three more things happen around it: A class name passed in from outside stays in className: Kirana merges it with what sx compiles to. On a component rather than an element, the codemod writes compiled props ({...styleProps(…)}): it cannot know whether the component reads sx, and every component that took className still does. Anywhere else a class was a string, it becomes the same string: styleProps(styles.root).className."
   },
   {
     "id": "/docs/migration/from-css-modules#order",
@@ -4359,7 +4359,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from CSS Modules",
     "section": "migration",
     "heading": "Order",
-    "text": "When an element has two classes that set the same property, CSS picked the rule later in the file. picks the entry later in the list. The codemod reports every pair listed the other way round: swap the two in if the old winner should still win."
+    "text": "When an element has two classes that set the same property, CSS picked the rule later in the file. sx picks the entry later in the list. The codemod reports every pair listed the other way round: swap the two in sx if the old winner should still win."
   },
   {
     "id": "/docs/migration/from-css-modules#what-does-not-carry-over",
@@ -4367,7 +4367,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from CSS Modules",
     "section": "migration",
     "heading": "What does not carry over",
-    "text": "Global rules. , element and id selectors, and belong in a stylesheet. Each stays as a comment at the end of the module of handles. Two classes in one selector ( ): give the combination a class of its own. A class inside another ( ): write the style on , reading through a relation . A descendant only in a state ( ): a target cannot wait for its parent's state; use a relation. is dropped, since Kirana's precedence ladder orders every rule. Relative s are kept and reported: the stylesheet Kirana writes is not beside your CSS file, so import the file and use its URL. Sass, Less and Stylus modules are not read. Compile them to CSS first."
+    "text": "Global rules. :global(…), element and id selectors, @font-face and @import belong in a stylesheet. Each stays as a comment at the end of the module of handles. Two classes in one selector (.button.primary): give the combination a class of its own. A class inside another (.card .title): write the style on title, reading card through a relation. A descendant only in a state (.card:hover svg): a select target cannot wait for its parent's state; use a relation. !important is dropped, since Kirana's precedence ladder orders every rule. Relative url()s are kept and reported: the stylesheet Kirana writes is not beside your CSS file, so import the file and use its URL. Sass, Less and Stylus modules are not read. Compile them to CSS first."
   },
   {
     "id": "/docs/migration/from-css-modules#the-codemod",
@@ -4375,14 +4375,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Migrating from CSS Modules",
     "section": "migration",
     "heading": "The codemod",
-    "text": "Pass the modules and the scripts that import them together: a module that is not among the paths is reported where it is imported, not guessed at. Each module is written as when a is above it, otherwise, and the CSS file is removed. Everything it would have to guess is in the report, with the file and line. Then build, and compare the result with the build you came from: verifying a migration compares computed styles, element by element."
+    "text": "Pass the modules and the scripts that import them together: a module that is not among the paths is reported where it is imported, not guessed at. Each module is written as .ts when a tsconfig.json is above it, .js otherwise, and the CSS file is removed. Everything it would have to guess is in the report, with the file and line. Then build, and compare the result with the build you came from: verifying a migration compares computed styles, element by element."
   },
   {
     "id": "/docs/migration/conformance",
     "href": "/docs/migration/conformance",
     "page": "Verifying a migration",
     "section": "migration",
-    "text": "How to check a rewrite against the build you came from, by comparing computed styles instead of pixels. "
+    "text": "How to check a rewrite against the build you came from, by comparing computed styles instead of pixels. conformance testing visual regression computed styles verification "
   },
   {
     "id": "/docs/migration/conformance#verifying-a-migration",
@@ -4390,7 +4390,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Verifying a migration",
     "section": "migration",
     "heading": "Verifying a migration",
-    "text": "When you rewrite an application's styling, the question is not \"does it look about right\" but \"is any computed value different, anywhere, in any state\". Screenshots answer that badly: they miss a 1 px border, and they fail loudly over a font that loaded a frame late. This project compares computed styles ."
+    "text": "When you rewrite an application's styling, the question is not \"does it look about right\" but \"is any computed value different, anywhere, in any state\". Screenshots answer that badly: they miss a 1 px border, and they fail loudly over a font that loaded a frame late. This project compares computed styles."
   },
   {
     "id": "/docs/migration/conformance#the-method",
@@ -4398,7 +4398,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Verifying a migration",
     "section": "migration",
     "heading": "The method",
-    "text": "Serve the same application twice: the build you came from and the new one. Open the same route in both, at several widths, in both colour schemes. Walk every element and read the same property list from , including the things that usually hide, like , and the geometry of pseudo-elements. Diff, per element and per property. Anything that differs is either a bug in the new build, a bug in the old one, or a difference you list explicitly with a reason. That last point is the discipline: an expected difference is written down, with why. A file of exceptions that nobody reads is the same as no test."
+    "text": "Serve the same application twice: the build you came from and the new one. Open the same route in both, at several widths, in both colour schemes. Walk every element and read the same property list from getComputedStyle, including the things that usually hide, like text-wrap, border-style and the geometry of pseudo-elements. Diff, per element and per property. Anything that differs is either a bug in the new build, a bug in the old one, or a difference you list explicitly with a reason. That last point is the discipline: an expected difference is written down, with why. A file of exceptions that nobody reads is the same as no test."
   },
   {
     "id": "/docs/migration/conformance#things-worth-knowing-if-you-build-one",
@@ -4406,7 +4406,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Verifying a migration",
     "section": "migration",
     "heading": "Things worth knowing if you build one",
-    "text": "Normalise colours. Read them through a probe element rather than comparing strings, or and values compare unequal for silly reasons. Wait for a stable DOM , not a fixed timeout, and stop animations before reading. Confirm a difference on a second read. A late render is not a regression. Check states too : open a menu, focus a field, hover a row, because that is where precedence bugs live."
+    "text": "Normalise colours. Read them through a probe element rather than comparing strings, or oklch() and color-mix() values compare unequal for silly reasons. Wait for a stable DOM, not a fixed timeout, and stop animations before reading. Confirm a difference on a second read. A late render is not a regression. Check states too: open a menu, focus a field, hover a row, because that is where precedence bugs live."
   },
   {
     "id": "/docs/migration/conformance#how-it-runs",
@@ -4421,7 +4421,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/building/tips",
     "page": "Habits for a new project",
     "section": "building",
-    "text": "The habits that would have saved us the most time on day one, learnt building and migrating three applications on Kirana. "
+    "text": "The habits that would have saved us the most time on day one, learnt building and migrating three applications on Kirana. tips best practices habits conventions from scratch pitfalls "
   },
   {
     "id": "/docs/building/tips#habits-for-a-new-project",
@@ -4436,32 +4436,32 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/building/tips#1-one-styles-object-per-module-named-by-part",
     "page": "Habits for a new project",
     "section": "building",
-    "heading": "1. One  styles  object per module, named by part",
-    "text": "Declare the styles after the imports, one per part. The element's is a good name: becomes , and a search for it finds both ends."
+    "heading": "1. One styles object per module, named by part",
+    "text": "Declare the styles after the imports, one per part. The element's data-slot is a good name: card-header becomes styles.cardHeader, and a search for it finds both ends."
   },
   {
     "id": "/docs/building/tips#2-components-take-sx-and-put-it-last",
     "href": "/docs/building/tips#2-components-take-sx-and-put-it-last",
     "page": "Habits for a new project",
     "section": "building",
-    "heading": "2. Components take  sx , and put it last",
-    "text": "An array is merge order, so the caller's styles go last and win. A prop for styles is never needed. Checked by , in the lint plugin ."
+    "heading": "2. Components take sx, and put it last",
+    "text": "An sx array is merge order, so the caller's styles go last and win. A className prop for styles is never needed. Checked by sx-last, in the lint plugin."
   },
   {
     "id": "/docs/building/tips#3-take-sx-out-of-the-rest-spread",
     "href": "/docs/building/tips#3-take-sx-out-of-the-rest-spread",
     "page": "Habits for a new project",
     "section": "building",
-    "heading": "3. Take  sx  out of the rest spread",
-    "text": "A wrapper that spreads its props carries inside the spread, where nothing compiles it. Checked by , which reports a wrapper that drops it."
+    "heading": "3. Take sx out of the rest spread",
+    "text": "A wrapper that spreads its props carries sx inside the spread, where nothing compiles it. Checked by unused-sx, which reports a wrapper that drops it."
   },
   {
     "id": "/docs/building/tips#4-installed-components-do-not-read-sx",
     "href": "/docs/building/tips#4-installed-components-do-not-read-sx",
     "page": "Habits for a new project",
     "section": "building",
-    "heading": "4. Installed components do not read  sx",
-    "text": "Base UI parts and anything else from take compiled props: from turns styles into them. Checked by ."
+    "heading": "4. Installed components do not read sx",
+    "text": "Base UI parts and anything else from node_modules take compiled props: props from @kirana-style/core turns styles into them. Checked by sx-on-external-component."
   },
   {
     "id": "/docs/building/tips#5-start-with-plain-values-adopt-scales-when-they-repeat",
@@ -4469,7 +4469,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Habits for a new project",
     "section": "building",
     "heading": "5. Start with plain values; adopt scales when they repeat",
-    "text": "You do not need a preset to begin. When you want a vocabulary, is Tailwind v4's, and a token nothing references emits nothing."
+    "text": "You do not need a preset to begin. When you want a vocabulary, @kirana-style/preset-scales is Tailwind v4's, and a token nothing references emits nothing."
   },
   {
     "id": "/docs/building/tips#6-put-product-decisions-in-your-own-tokens",
@@ -4477,7 +4477,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Habits for a new project",
     "section": "building",
     "heading": "6. Put product decisions in your own tokens",
-    "text": ", and are yours. Define each once as a semantic token , a pair. Set the theme's on : the root decides the scrollbars and an iframe's canvas."
+    "text": "primary, muted and border are yours. Define each once as a semantic token, a light-dark() pair. Set the theme's color-scheme on <html>: the root decides the scrollbars and an iframe's canvas."
   },
   {
     "id": "/docs/building/tips#7-a-font-size-comes-with-its-line-height",
@@ -4493,7 +4493,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Habits for a new project",
     "section": "building",
     "heading": "8. Name the longhands you set",
-    "text": "Logical properties make right-to-left work without a second style. To replace a longhand a component's base sets, name that longhand: a shorthand sits beside it instead. Checked by ."
+    "text": "Logical properties make right-to-left work without a second style. To replace a longhand a component's base sets, name that longhand: a shorthand sits beside it instead. Checked by mixed-logical-physical."
   },
   {
     "id": "/docs/building/tips#9-override-under-the-same-condition",
@@ -4501,7 +4501,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Habits for a new project",
     "section": "building",
     "heading": "9. Override under the same condition",
-    "text": "Styles merge per entry . A plain value replaces the base entry only, and the component's conditional entries still win under their conditions. Omitting a key keeps it; removes it. To clear every entry first: . Checked by , in the lint plugin."
+    "text": "Styles merge per entry. A plain value replaces the base entry only, and the component's conditional entries still win under their conditions. Omitting a key keeps it; null removes it. To clear every entry first: alignSelf: { \"*\": null, base: \"auto\" }. Checked by override-keeps-conditions, in the lint plugin."
   },
   {
     "id": "/docs/building/tips#10-nest-the-winner-inside-the-other-condition",
@@ -4509,7 +4509,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Habits for a new project",
     "section": "building",
     "heading": "10. Nest the winner inside the other condition",
-    "text": "When two conditions of the same kind can match together and set different values, the compiler reports them rather than letting source order decide. Twice, turning the report off hid a real bug. When a library never sets both, name the pair in instead. Checked by ."
+    "text": "When two conditions of the same kind can match together and set different values, the compiler reports them rather than letting source order decide. Twice, turning the report off hid a real bug. When a library never sets both, name the pair in conditions.exclusive instead. Checked by ambiguous-precedence."
   },
   {
     "id": "/docs/building/tips#11-put-the-relation-anchor-where-the-state-lives",
@@ -4517,7 +4517,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Habits for a new project",
     "section": "building",
     "heading": "11. Put the relation anchor where the state lives",
-    "text": "A relation reads the state of the element that carries its anchor, so the anchor goes on that element, not on the one being styled. Checked by ."
+    "text": "A relation reads the state of the element that carries its anchor, so the anchor goes on that element, not on the one being styled. Checked by relation-placement."
   },
   {
     "id": "/docs/building/tips#12-a-parent-s-rule-ranks-below-the-child-s-own",
@@ -4525,7 +4525,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Habits for a new project",
     "section": "building",
     "heading": "12. A parent's rule ranks below the child's own",
-    "text": "A block styles children from a parent, below their own styles, so an icon that sets its own size keeps it. When the parent must win, let the child read the parent."
+    "text": "A select block styles children from a parent, below their own styles, so an icon that sets its own size keeps it. When the parent must win, let the child read the parent."
   },
   {
     "id": "/docs/building/tips#13-animate-the-property-you-set",
@@ -4533,7 +4533,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Habits for a new project",
     "section": "building",
     "heading": "13. Animate the property you set",
-    "text": ", and are properties of their own, and a transition on does not cover them."
+    "text": "translate, scale and rotate are properties of their own, and a transition on transform does not cover them."
   },
   {
     "id": "/docs/building/tips#14-prefer-a-finite-set",
@@ -4541,7 +4541,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Habits for a new project",
     "section": "building",
     "heading": "14. Prefer a finite set",
-    "text": "A choice between known values compiles to a choice between classes and costs nothing. Bridge only what varies continuously, such as a width in percent; the report shows where runtime values enter. See values known at runtime . Checked by , in the lint plugin's config."
+    "text": "A choice between known values compiles to a choice between classes and costs nothing. Bridge only what varies continuously, such as a width in percent; the dynamic-bridged report shows where runtime values enter. See values known at runtime. Checked by finite-bridge, in the lint plugin's strict config."
   },
   {
     "id": "/docs/building/tips#15-let-the-tools-answer-why",
@@ -4549,14 +4549,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Habits for a new project",
     "section": "building",
     "heading": "15. Let the tools answer \"why\"",
-    "text": "reports every diagnostic with an exit code, for CI. answers when a value is not the one you expected: every entry, the winner, and the step of the ladder that decided it. To verify a port or a refactor, compare computed styles , not screenshots, in both colour schemes and at several widths. A 1 px border, an easing curve and a missing hover state were all invisible in screenshots and obvious in a diff. See conformance ."
+    "text": "kirana-style check reports every diagnostic with an exit code, for CI. kirana-style trace answers when a value is not the one you expected: every entry, the winner, and the step of the ladder that decided it. To verify a port or a refactor, compare computed styles, not screenshots, in both colour schemes and at several widths. A 1 px border, an easing curve and a missing hover state were all invisible in screenshots and obvious in a diff. See conformance."
   },
   {
     "id": "/docs/building/design-system",
     "href": "/docs/building/design-system",
     "page": "Building a design system",
     "section": "building",
-    "text": "How the layered system in this repository is put together, and why each layer exists. "
+    "text": "How the layered system in this repository is put together, and why each layer exists. design system layers tokens recipes primitives components shadcn "
   },
   {
     "id": "/docs/building/design-system#building-a-design-system",
@@ -4572,7 +4572,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Building a design system",
     "section": "building",
     "heading": "Six layers",
-    "text": "1 · Scales. Plain constants: the palette, spacing, type ramp, radii, durations. Inlined, so they cost nothing. gives you Tailwind's. 2 · Semantic tokens. What the scales mean , such as , and , as variable tokens, every colour a pair. This is the layer a theme overrides. Semantic tokens . 3 · Conditions. The relations components share (a menu item reading its menu's state), context tokens a parent hands down ( , ), and the keyframes. Declared once, in one module each. 4 · Recipes. Variant tables for the components that have variants, plus the shared chrome (a focus ring, an overlay surface, a menu surface), so twelve components do not each invent their own. 5 · Primitives. Thin elements such as , and that carry the system's defaults and nothing else. 6 · Components. The real thing. Each takes last, so callers can override without forking."
+    "text": "1 · Scales. Plain constants: the palette, spacing, type ramp, radii, durations. Inlined, so they cost nothing. @kirana-style/preset-scales gives you Tailwind's. 2 · Semantic tokens. What the scales mean, such as background, foreground and primary, as variable tokens, every colour a light-dark() pair. This is the layer a theme overrides. Semantic tokens. 3 · Conditions. The relations components share (a menu item reading its menu's state), context tokens a parent hands down (iconSize, sidebarWidth), and the keyframes. Declared once, in one module each. 4 · Recipes. Variant tables for the components that have variants, plus the shared chrome (a focus ring, an overlay surface, a menu surface), so twelve components do not each invent their own. 5 · Primitives. Thin elements such as Box, Stack and Text that carry the system's defaults and nothing else. 6 · Components. The real thing. Each takes sx last, so callers can override without forking."
   },
   {
     "id": "/docs/building/design-system#rules-that-keep-it-from-drifting",
@@ -4580,7 +4580,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Building a design system",
     "section": "building",
     "heading": "Rules that keep it from drifting",
-    "text": "A colour is one pair , written once. No dark variant anywhere. A parent hands values down through context tokens , never through class names it hopes a child reads. A component's variants live in its recipe , not scattered through the JSX. New things have one home : a scale value goes to the scales, a per-mode colour to the semantic layer, a parent-to-child value to the context tokens, a group or peer to the relations. Global CSS is the last resort , for markup you do not render."
+    "text": "A colour is one light-dark() pair, written once. No dark variant anywhere. A parent hands values down through context tokens, never through class names it hopes a child reads. A component's variants live in its recipe, not scattered through the JSX. New things have one home: a scale value goes to the scales, a per-mode colour to the semantic layer, a parent-to-child value to the context tokens, a group or peer to the relations. Global CSS is the last resort, for markup you do not render."
   },
   {
     "id": "/docs/building/design-system#what-the-compiler-gives-you-here",
@@ -4588,14 +4588,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Building a design system",
     "section": "building",
     "heading": "What the compiler gives you here",
-    "text": "A design system is mostly discipline, and the compiler enforces some of it for you: that goes nowhere is a warning, a relation without an anchor is an error, two conditions that could both apply are reported, and a mixed logical/physical box is flagged. Those are precisely the mistakes that make a system slowly stop being one."
+    "text": "A design system is mostly discipline, and the compiler enforces some of it for you: sx that goes nowhere is a warning, a relation without an anchor is an error, two conditions that could both apply are reported, and a mixed logical/physical box is flagged. Those are precisely the mistakes that make a system slowly stop being one."
   },
   {
     "id": "/docs/building/libraries",
     "href": "/docs/building/libraries",
     "page": "Publishing a library",
     "section": "building",
-    "text": "Ship a component library styled with Kirana: the package keeps its styles uncompiled, and each app that lists it in libraries compiles them. "
+    "text": "Ship a component library styled with Kirana: the package keeps its styles uncompiled, and each app that lists it in libraries compiles them. library design system publish npm libraries package props "
   },
   {
     "id": "/docs/building/libraries#publishing-a-library",
@@ -4603,7 +4603,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a library",
     "section": "building",
     "heading": "Publishing a library",
-    "text": "A Kirana library publishes its styles uncompiled , and each app that uses it compiles them together with its own. That is what lets an app override a library's style property by property, keeps every declaration in the stylesheet once, and applies the app's prefix, targets and layers to the library too. Tested by , which installs a packed library from a tarball."
+    "text": "A Kirana library publishes its styles uncompiled, and each app that uses it compiles them together with its own. That is what lets an app override a library's style property by property, keeps every declaration in the stylesheet once, and applies the app's prefix, targets and layers to the library too. Tested by examples/vite-library, which installs a packed library from a tarball."
   },
   {
     "id": "/docs/building/libraries#in-the-library",
@@ -4611,7 +4611,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a library",
     "section": "building",
     "heading": "In the library",
-    "text": "Build your package without Kirana's plugin (with , or any bundler), so the calls stay in the published JavaScript, and ship no CSS: Apply styles with (or into ): both compile in plain JavaScript. needs JSX, which a library's build usually compiles away; ship or if you want to keep it. Make a peer dependency, so the library and the app share one."
+    "text": "Build your package without Kirana's plugin (with tsc, tsdown or any bundler), so the css() calls stay in the published JavaScript, and ship no CSS: Apply styles with props() (or cx into className): both compile in plain JavaScript. sx needs JSX, which a library's build usually compiles away; ship .jsx or .tsx if you want to keep it. Make @kirana-style/core a peer dependency, so the library and the app share one."
   },
   {
     "id": "/docs/building/libraries#in-the-app",
@@ -4619,7 +4619,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a library",
     "section": "building",
     "heading": "In the app",
-    "text": "List the package: Its modules are now compiled from like your own, and its exported tokens work in your styles. With Vite nothing else is needed: the adapter keeps listed libraries out of dependency pre-bundling, in the browser and in a server environment that pre-bundles (a Cloudflare Worker's), and out of server externals. With Next.js, also add the package to . Its components take as yours do, so merges over the library's styles. The compiler, the lint rules and the Tailwind codemod treat them as your own components, not as installed ones that ignore ."
+    "text": "List the package: Its modules are now compiled from node_modules like your own, and its exported tokens work in your styles. With Vite nothing else is needed: the adapter keeps listed libraries out of dependency pre-bundling, in the browser and in a server environment that pre-bundles (a Cloudflare Worker's), and out of server externals. With Next.js, also add the package to transpilePackages. Its components take sx as yours do, so <Button sx={wide} /> merges wide over the library's styles. The compiler, the lint rules and the Tailwind codemod treat them as your own components, not as installed ones that ignore sx."
   },
   {
     "id": "/docs/building/libraries#why-not-ship-compiled-css",
@@ -4627,14 +4627,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a library",
     "section": "building",
     "heading": "Why not ship compiled CSS",
-    "text": "A library compiled on its own bakes its compiler version and configuration into its class names. With a different prefix, an app's override can no longer replace the library's value: both classes stay, and whichever rule comes later in the stylesheet wins. With an older compiler, the same declaration ships twice. The reasoning, with the measurements, is in the design note . The one cost: an app that does not use Kirana cannot use a Kirana library."
+    "text": "A library compiled on its own bakes its compiler version and configuration into its class names. With a different prefix, an app's override can no longer replace the library's value: both classes stay, and whichever rule comes later in the stylesheet wins. With an older compiler, the same declaration ships twice. The reasoning, with the measurements, is in the design note packages/kirana/design-notes/published-libraries.md. The one cost: an app that does not use Kirana cannot use a Kirana library."
   },
   {
     "id": "/docs/building/output",
     "href": "/docs/building/output",
     "page": "The output",
     "section": "building",
-    "text": "What the stylesheet looks like, how classes are named, and what determinism buys you. "
+    "text": "What the stylesheet looks like, how classes are named, and what determinism buys you. output css atoms class names hashing determinism minification "
   },
   {
     "id": "/docs/building/output#one-declaration-per-rule",
@@ -4642,7 +4642,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The output",
     "section": "building",
     "heading": "One declaration per rule",
-    "text": "Every rule is one class with one declaration, at specificity (0,1,0), shared by every module that writes that declaration ( why ). One declaration can still reach several rules (the same colour under , under an attribute and at rest), and there the writer gives one rule all three selectors: It does that only when no rule in between decides the same property, because inside the layer the order of the rules is the precedence ladder . A merge that could move a rule past a competing declaration is not taken. Within one property and condition set, an element only ever gets one value, so the order of those rules is free. Apart from the two that share a rule with a neighbour, they go by value, which puts next to and compresses better than the order of their hashes."
+    "text": "Every rule is one class with one declaration, at specificity (0,1,0), shared by every module that writes that declaration (why). One declaration can still reach several rules (the same colour under :hover, under an attribute and at rest), and there the writer gives one rule all three selectors: It does that only when no rule in between decides the same property, because inside the layer the order of the rules is the precedence ladder. A merge that could move a rule past a competing declaration is not taken. Within one property and condition set, an element only ever gets one value, so the order of those rules is free. Apart from the two that share a rule with a neighbour, they go by value, which puts padding: 1rem next to padding: 1.5rem and compresses better than the order of their hashes."
   },
   {
     "id": "/docs/building/output#class-names",
@@ -4650,7 +4650,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The output",
     "section": "building",
     "heading": "Class names",
-    "text": "A name is . The prefix is configurable and defaults to ; the property code is an index into the property table; then come optional 3- and 4-character hashes for a pseudo-element or contextual target and for the condition set; and after the , four characters of the value's hash. Names are content-derived, so they are stable across builds and machines, and two applications with different prefixes can share a page. The widths are fixed and never grow. A name that depended on what else the project contained would change as the project grew, which would break incremental builds; so if two values on one property ever took the same name, the build stops with instead of guessing. Four characters make that about one build in two thousand for an application the size of the ones this compiler is tested on."
+    "text": "A name is {prefix}{property code}[-{target}][-{conditions}]_{value}. The prefix is configurable and defaults to k; the property code is an index into the property table; then come optional 3- and 4-character hashes for a pseudo-element or contextual target and for the condition set; and after the _, four characters of the value's hash. Names are content-derived, so they are stable across builds and machines, and two applications with different prefixes can share a page. The widths are fixed and never grow. A name that depended on what else the project contained would change as the project grew, which would break incremental builds; so if two values on one property ever took the same name, the build stops with class-name-collision instead of guessing. Four characters make that about one build in two thousand for an application the size of the ones this compiler is tested on."
   },
   {
     "id": "/docs/building/output#dense-names",
@@ -4658,7 +4658,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The output",
     "section": "building",
     "heading": "Dense names",
-    "text": "A production build with Vite or Rolldown, and so with every framework that builds with Vite, goes further, unless told not to ( ); the other hosts and keep the names above. After every module has compiled, the compiler knows every condition set and every value in the application, so it can number them instead of hashing them: Each condition hash becomes a code of one or two characters , never three, so it is never mistaken for a target. Each value hash becomes a code of one or two characters from one numbering per property family: a shorthand and the longhands it can unfold into. A runtime merge that unfolds a shorthand builds a longhand's name from the shorthand's value, so a value has to mean the same thing under both keys; a property no shorthand reaches numbers its own values, so most codes are one character. The property code and the target stay. They are what the runtime reads to merge, so merging works exactly as before and no lookup table ships. A custom property's code, five characters of hash, is the exception: it becomes a code of three characters, which is never mistaken for a known property's code of one or two. The most used segments get the shortest codes, and segmen"
+    "text": "A production build with Vite or Rolldown, and so with every framework that builds with Vite, goes further, unless told not to (names: \"hashed\"); the other hosts and kirana-style build keep the names above. After every module has compiled, the compiler knows every condition set and every value in the application, so it can number them instead of hashing them: Each condition hash becomes a code of one or two characters, never three, so it is never mistaken for a target. Each value hash becomes a code of one or two characters from one numbering per property family: a shorthand and the longhands it can unfold into. A runtime merge that unfolds a shorthand builds a longhand's name from the shorthand's value, so a value has to mean the same thing under both keys; a property no shorthand reaches numbers its own values, so most codes are one character. The property code and the target stay. They are what the runtime reads to merge, so merging works exactly as before and no lookup table ships. A custom property's code, five characters of hash, is the exception: it becomes a code of three characters, which is never mistaken for a known property's code of one or two. The most used segments ge"
   },
   {
     "id": "/docs/building/output#conditions-in-the-selector",
@@ -4666,7 +4666,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The output",
     "section": "building",
     "heading": "Conditions in the selector",
-    "text": "Conditions compile into the selector or the at-rule, and order inside the layer carries the ladder , with no , no specificity tricks and no sublayers per bucket."
+    "text": "Conditions compile into the selector or the at-rule, and order inside the layer carries the ladder, with no !important, no specificity tricks and no sublayers per bucket."
   },
   {
     "id": "/docs/building/output#determinism",
@@ -4682,7 +4682,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The output",
     "section": "building",
     "heading": "Minification and targets",
-    "text": "The compiler's own writer minifies, so your values reach the browser as you wrote them: a colour is never re-serialized into another colour space. The one arithmetic it does is the one every browser does anyway: a that holds only numbers of one unit, such as , is written as the number it equals, . It stays as written wherever the two could differ: inside another function, or in a custom property; when the arithmetic would not be exact; when the result is negative on a property other than a margin, an inset or , the ones that take any length. Elsewhere a negative is clamped to zero, where the bare number would be invalid. Lightning CSS runs only when your configured are below the default floor, and then only to lower what those browsers need. Lowering is reported as so you know a modern feature was rewritten."
+    "text": "The compiler's own writer minifies, so your values reach the browser as you wrote them: a colour is never re-serialized into another colour space. The one arithmetic it does is the one every browser does anyway: a calc() that holds only numbers of one unit, such as calc(0.5rem * -1), is written as the number it equals, -.5rem. It stays as written wherever the two could differ: inside another function, or in a custom property; when the arithmetic would not be exact; when the result is negative on a property other than a margin, an inset or translate, the ones that take any length. Elsewhere a negative calc() is clamped to zero, where the bare number would be invalid. Lightning CSS runs only when your configured targets are below the default floor, and then only to lower what those browsers need. Lowering is reported as target-lowering so you know a modern feature was rewritten."
   },
   {
     "id": "/docs/building/output#dead-styles",
@@ -4698,14 +4698,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The output",
     "section": "building",
     "heading": "What ships to the browser",
-    "text": "The stylesheet. Class strings in your JavaScript. The private runtime (under 1.1 kB, gzipped) only in modules that merge at runtime or bridge a value. Every such module of a build shares one copy of it, with one cache, and so do Angular's directive and Ember's helper; the part that resolves a recipe's options at runtime comes in only with a module that does that. There is no style engine, no CSS-in-JS injection, and no rule generation at runtime. A module your styles read only at build time is not imported by the compiled code. When every value a component imports from a module was folded into class strings, that module does nothing but declare values (tokens, objects, functions, types), and compiling it adds nothing to the build, the import goes, so the bundler never resolves or loads it. A module that acts when it loads (a top-level call, a class) keeps its import, as do one that declares variables, rules or relations, one with a diagnostic, and one whose value is still read at runtime. A call marked does not count as acting, as a bundler reads the mark, when what it is given runs nothing either. A module that declares a token, or loads one that does, keeps only its loading ( ): "
+    "text": "The stylesheet. Class strings in your JavaScript. The private runtime (under 1.1 kB, gzipped) only in modules that merge at runtime or bridge a value. Every such module of a build shares one copy of it, with one cache, and so do Angular's [sx] directive and Ember's sx helper; the part that resolves a recipe's options at runtime comes in only with a module that does that. There is no style engine, no CSS-in-JS injection, and no rule generation at runtime. A module your styles read only at build time is not imported by the compiled code. When every value a component imports from a module was folded into class strings, that module does nothing but declare values (tokens, objects, functions, types), and compiling it adds nothing to the build, the import goes, so the bundler never resolves or loads it. A module that acts when it loads (a top-level call, a class) keeps its import, as do one that declares variables, rules or relations, one with a diagnostic, and one whose value is still read at runtime. A call marked /* @__PURE__ */ does not count as acting, as a bundler reads the mark, when what it is given runs nothing either. A module that declares a runtime: true token, or loads one t"
   },
   {
     "id": "/docs/building/cloudflare-workers",
     "href": "/docs/building/cloudflare-workers",
     "page": "Cloudflare Workers",
     "section": "building",
-    "text": "Run a Kirana app on Cloudflare Workers with Cloudflare's Vite plugin, in development inside workerd and in production. "
+    "text": "Run a Kirana app on Cloudflare Workers with Cloudflare's Vite plugin, in development inside workerd and in production. cloudflare workers workerd wrangler @cloudflare/vite-plugin cloudflare.config.ts tanstack start ssr "
   },
   {
     "id": "/docs/building/cloudflare-workers#cloudflare-workers",
@@ -4713,7 +4713,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Cloudflare Workers",
     "section": "building",
     "heading": "Cloudflare Workers",
-    "text": "Cloudflare's Vite plugin runs an app's server half inside workerd, the runtime Workers use, during and alike, so a Node-only API fails on your machine rather than after deploying. Kirana's is checked on every change this way: built, then served from a cold cache with its first request rendered in workerd."
+    "text": "Cloudflare's Vite plugin runs an app's server half inside workerd, the runtime Workers use, during vite dev and vite build alike, so a Node-only API fails on your machine rather than after deploying. Kirana's examples/tanstack-start-cloudflare is checked on every change this way: built, then served from a cold cache with its first request rendered in workerd."
   },
   {
     "id": "/docs/building/cloudflare-workers#the-plugins-in-order",
@@ -4721,7 +4721,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Cloudflare Workers",
     "section": "building",
     "heading": "The plugins, in order",
-    "text": "Cloudflare's plugin comes first, so it owns the server environment before the framework configures it. Kirana comes before the framework plugins, as with any Vite app, so modules reach them compiled. The Worker's entry is the framework's server entry, in : comes from Cloudflare's command line, , installed beside the plugin. Version 2 of the plugin reads this file and no Wrangler file; a project that has one converts it with :"
+    "text": "Cloudflare's plugin comes first, so it owns the server environment before the framework configures it. Kirana comes before the framework plugins, as with any Vite app, so modules reach them compiled. The Worker's entry is the framework's server entry, in cloudflare.config.ts: defineConfig comes from Cloudflare's command line, cf, installed beside the plugin. Version 2 of the plugin reads this file and no Wrangler file; a project that has one converts it with cf migrate:"
   },
   {
     "id": "/docs/building/cloudflare-workers#development-and-preview",
@@ -4729,7 +4729,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Cloudflare Workers",
     "section": "building",
     "heading": "Development and preview",
-    "text": "renders each request in workerd. A build writes the Worker and its static files to , a preview serves that build in workerd too, the way Cloudflare will, and ships it:"
+    "text": "vite dev renders each request in workerd. A build writes the Worker and its static files to .cloudflare/output, a preview serves that build in workerd too, the way Cloudflare will, and cf deploy ships it:"
   },
   {
     "id": "/docs/building/cloudflare-workers#workers-and-pre-bundling",
@@ -4745,14 +4745,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Cloudflare Workers",
     "section": "building",
     "heading": "A stylesheet of your own",
-    "text": "A stylesheet you write goes through Vite's CSS minifier, which lowers unless is set to Kirana's floor: the Vite guide has the setting."
+    "text": "A stylesheet you write goes through Vite's CSS minifier, which lowers light-dark() unless build.cssTarget is set to Kirana's floor: the Vite guide has the setting."
   },
   {
     "id": "/docs/reference/api",
     "href": "/docs/reference/api",
     "page": "API reference",
     "section": "reference",
-    "text": "Every export of @kirana-style/core, with its signature and what it returns. "
+    "text": "Every export of @kirana-style/core, with its signature and what it returns. api reference css cx own props recipe relation select keyframes defineTokens defineTheme mode firstThatWorks fallback positionTry viewTransition counterStyle media container supports "
   },
   {
     "id": "/docs/reference/api#api-reference",
@@ -4760,7 +4760,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "API reference",
     "section": "reference",
     "heading": "API reference",
-    "text": "Everything below is exported from , and every one of them is compiled away. Calling one in a module the compiler never saw throws an error that says exactly that."
+    "text": "Everything below is exported from @kirana-style/core, and every one of them is compiled away. Calling one in a module the compiler never saw throws an error that says exactly that."
   },
   {
     "id": "/docs/reference/api#css-styles",
@@ -4768,7 +4768,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "API reference",
     "section": "reference",
     "heading": "css(...styles)",
-    "text": "Compiles style objects, and handles you already have, into one handle. Arguments merge left to right. Writing styles ."
+    "text": "Compiles style objects, and handles you already have, into one handle. Arguments merge left to right. Writing styles."
   },
   {
     "id": "/docs/reference/api#cx-handles",
@@ -4776,7 +4776,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "API reference",
     "section": "reference",
     "heading": "cx(...handles)",
-    "text": "Merges handles, skipping , and . Merging ."
+    "text": "Merges handles, skipping null, undefined and false. Merging."
   },
   {
     "id": "/docs/reference/api#own-attributes",
@@ -4784,7 +4784,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "API reference",
     "section": "reference",
     "heading": "own(...attributes)",
-    "text": "A handle with no styles that claims attributes your component writes itself, by name: . In that style, and in every style built on it, a key on the attribute is the component's, though a library's vocabulary names it too. Combinations that cannot match ."
+    "text": "A handle with no styles that claims attributes your component writes itself, by name: css(own(\"data-side\"), {...}). In that style, and in every style built on it, a key on the attribute is the component's, though a library's vocabulary names it too. Combinations that cannot match."
   },
   {
     "id": "/docs/reference/api#props-handles",
@@ -4792,7 +4792,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "API reference",
     "section": "reference",
     "heading": "props(...handles)",
-    "text": "The compiled props for a component that does not read . Conventionally imported as . In Solid, Preact and Qwik it returns , the attribute their JSX takes, and that framework's type entry types it so. Styling other people's components ."
+    "text": "The compiled props for a component that does not read sx. Conventionally imported as props as styleProps. In Solid, Preact and Qwik it returns { class, style }, the attribute their JSX takes, and that framework's type entry types it so. Styling other people's components."
   },
   {
     "id": "/docs/reference/api#recipe-config",
@@ -4800,7 +4800,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "API reference",
     "section": "reference",
     "heading": "recipe(config)",
-    "text": "Variants and slots. A call with static options compiles to a constant; with a runtime option it resolves through the runtime and reports . Recipes ."
+    "text": "Variants and slots. A call with static options compiles to a constant; with a runtime option it resolves through the runtime and reports dynamic-variant. Recipes."
   },
   {
     "id": "/docs/reference/api#relation-name",
@@ -4808,15 +4808,15 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "API reference",
     "section": "reference",
     "heading": "relation(name)",
-    "text": "Styling by another element's state. reads only the innermost anchor above the reader, and names relations whose anchors end the search. lets a reader be installed without the component that applies the anchor, where the read never matches, instead of failing . Relations ."
+    "text": "Styling by another element's state. nearest reads only the innermost anchor above the reader, and outside names relations whose anchors end the search. optional: true lets a reader be installed without the component that applies the anchor, where the read never matches, instead of failing relation-without-anchor. Relations."
   },
   {
     "id": "/docs/reference/api#select-descendant-target-select-child-target",
     "href": "/docs/reference/api#select-descendant-target-select-child-target",
     "page": "API reference",
     "section": "reference",
-    "heading": "select.descendant(target)  ·  select.child(target)",
-    "text": "Top-level keys that style elements below this one, in a layer their own styles beat. A target is one compound selector: an element name, classes, attribute selectors and pseudo-classes. A condition key inside a target's style is the state of the element carrying it; write it with before it ( ) to say so. Contextual styles ."
+    "heading": "select.descendant(target) · select.child(target)",
+    "text": "Top-level keys that style elements below this one, in a layer their own styles beat. A target is one compound selector: an element name, classes, attribute selectors and pseudo-classes. A condition key inside a target's style is the state of the element carrying it; write it with & before it (\"&:hover\") to say so. Contextual styles."
   },
   {
     "id": "/docs/reference/api#keyframes-frames",
@@ -4824,7 +4824,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "API reference",
     "section": "reference",
     "heading": "keyframes(frames)",
-    "text": "A name usable as from any module. Animation ."
+    "text": "A name usable as animationName from any module. Animation."
   },
   {
     "id": "/docs/reference/api#firstthatworks-preferred-fallbacks",
@@ -4832,7 +4832,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "API reference",
     "section": "reference",
     "heading": "firstThatWorks(preferred, ...fallbacks)",
-    "text": "A property value written once per value, the preferred last, so a browser that does not understand it keeps the one before. Values must be known at build time and expand to the same longhands. Fallback values ."
+    "text": "A property value written once per value, the preferred last, so a browser that does not understand it keeps the one before. Values must be known at build time and expand to the same longhands. Fallback values."
   },
   {
     "id": "/docs/reference/api#fallback-token-rest",
@@ -4840,7 +4840,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "API reference",
     "section": "reference",
     "heading": "fallback(token, ...rest)",
-    "text": "The first token an element sets, else the next, else the last value, as one chain read where it is used. Every token but the last must be one an element may leave unset ( with no value). The result is a value wherever a token is, and cannot be assigned. Fallback values ."
+    "text": "The first token an element sets, else the next, else the last value, as one var() chain read where it is used. Every token but the last must be one an element may leave unset ({ syntax: \"*\" } with no value). The result is a value wherever a token is, and cannot be assigned. Fallback values."
   },
   {
     "id": "/docs/reference/api#positiontry-block",
@@ -4848,7 +4848,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "API reference",
     "section": "reference",
     "heading": "positionTry(block)",
-    "text": "An rule and its dashed ident, for . The block takes inset, margin, size, self-alignment, and ; anything else is reported. Anchor positioning ."
+    "text": "An @position-try rule and its dashed ident, for positionTryFallbacks. The block takes inset, margin, size, self-alignment, positionAnchor and positionArea; anything else is reported. Anchor positioning."
   },
   {
     "id": "/docs/reference/api#viewtransition-parts",
@@ -4856,7 +4856,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "API reference",
     "section": "reference",
     "heading": "viewTransition(parts)",
-    "text": "Styles for a view transition's pseudo-elements. The result is a style handle for and, at once, the name a framework's transition API takes. View transitions ."
+    "text": "Styles for a view transition's pseudo-elements. The result is a style handle for sx and, at once, the view-transition-class name a framework's transition API takes. View transitions."
   },
   {
     "id": "/docs/reference/api#counterstyle-descriptors",
@@ -4864,7 +4864,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "API reference",
     "section": "reference",
     "heading": "counterStyle(descriptors)",
-    "text": "An rule and its name, for a list's marker or a counter. The keys are the CSS descriptors, written as CSS text. An unknown descriptor, a custom property or a system without the symbols it needs is reported. At-rules ."
+    "text": "An @counter-style rule and its name, for a list's marker or a counter. The keys are the CSS descriptors, written as CSS text. An unknown descriptor, a custom property or a system without the symbols it needs is reported. At-rules."
   },
   {
     "id": "/docs/reference/api#definetokens-namespace-values-options",
@@ -4872,7 +4872,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "API reference",
     "section": "reference",
     "heading": "defineTokens(namespace, values, options?)",
-    "text": "A token group. Values may be a plain value, , , or to register an animatable custom property. Any of them, or the whole group, may say : its custom property is then always written, for code the compiler never sees. Tokens ."
+    "text": "A token group. Values may be a plain value, { light, dark }, { value, variable }, or { value, syntax, inherits? } to register an animatable custom property. Any of them, or the whole group, may say runtime: true: its custom property is then always written, for code the compiler never sees. Tokens."
   },
   {
     "id": "/docs/reference/api#definetheme-tokens-overrides",
@@ -4880,30 +4880,30 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "API reference",
     "section": "reference",
     "heading": "defineTheme(tokens, overrides)",
-    "text": "A handle that overrides variable tokens for a subtree. Themes and modes ."
+    "text": "A handle that overrides variable tokens for a subtree. Themes and modes."
   },
   {
     "id": "/docs/reference/api#mode-system-mode-light-mode-dark",
     "href": "/docs/reference/api#mode-system-mode-light-mode-dark",
     "page": "API reference",
     "section": "reference",
-    "heading": "mode.system  ·  mode.light  ·  mode.dark",
-    "text": "Handles that set . Apply to the root element."
+    "heading": "mode.system · mode.light · mode.dark",
+    "text": "Handles that set color-scheme. Apply to the root element."
   },
   {
     "id": "/docs/reference/api#media-query-container-query-name-supports-condition",
     "href": "/docs/reference/api#media-query-container-query-name-supports-condition",
     "page": "API reference",
     "section": "reference",
-    "heading": "media(query)  ·  container(query, name?)  ·  supports(condition)",
-    "text": "Condition values for computed keys. Conditions ."
+    "heading": "media(query) · container(query, name?) · supports(condition)",
+    "text": "Condition values for computed keys. Conditions."
   },
   {
     "id": "/docs/reference/config",
     "href": "/docs/reference/config",
     "page": "Configuration reference",
     "section": "reference",
-    "text": "Every key that exists today, with its type, default and what it changes. "
+    "text": "Every key that exists today, with its type, default and what it changes. configuration reference targets layers prefix branchBudget diagnostics exclusive classes externals extraProperties "
   },
   {
     "id": "/docs/reference/config#configuration-reference",
@@ -4911,7 +4911,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Configuration reference",
     "section": "reference",
     "heading": "Configuration reference",
-    "text": "Every key there is, and what each one changes. A configuration Kirana cannot read is , and exits with 2. The message names the key by its path ( ) and the file it came from, and a misspelt key or value gets the one it most likely meant:"
+    "text": "Every key there is, and what each one changes. A configuration Kirana cannot read is invalid-config, and kirana-style check exits with 2. The message names the key by its path (classes.out is required) and the file it came from, and a misspelt key or value gets the one it most likely meant:"
   },
   {
     "id": "/docs/reference/config#layers",
@@ -4919,7 +4919,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Configuration reference",
     "section": "reference",
     "heading": "layers",
-    "text": "Layer names placed around Kirana's own layer, for your global CSS. Each must be a valid CSS identifier, and none may be . puts each step of the precedence ladder in a sub-layer of . See layers ."
+    "text": "Layer names placed around Kirana's own layer, for your global CSS. Each must be a valid CSS identifier, and none may be kirana. tiers puts each step of the precedence ladder in a sub-layer of kirana.atoms. See layers."
   },
   {
     "id": "/docs/reference/config#targets",
@@ -4927,7 +4927,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Configuration reference",
     "section": "reference",
     "heading": "targets",
-    "text": "Browser versions to compile for, as a major number ( ) or ( ). The default floor is Chrome 123, Safari 17.5, Firefox 120 . Setting a target below the floor makes Lightning CSS lower the output where it can, and emits (informational) so you know it happened. A minor above 255, or a value that is not a number, is ."
+    "text": "Browser versions to compile for, as a major number (123) or \"major.minor\" (\"17.5\"). The default floor is Chrome 123, Safari 17.5, Firefox 120. Setting a target below the floor makes Lightning CSS lower the output where it can, and emits target-lowering (informational) so you know it happened. A minor above 255, or a value that is not a number, is invalid-config."
   },
   {
     "id": "/docs/reference/config#names-prefix",
@@ -4943,7 +4943,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Configuration reference",
     "section": "reference",
     "heading": "dynamic.branchBudget",
-    "text": "How many branches a class expression may have before the compiler stops and reports . Must be at least 1. See values known at runtime ."
+    "text": "How many branches a class expression may have before the compiler stops and reports branch-budget-exceeded. Must be at least 1. See values known at runtime."
   },
   {
     "id": "/docs/reference/config#jsx",
@@ -4951,7 +4951,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Configuration reference",
     "section": "reference",
     "heading": "jsx",
-    "text": "Which attribute compiles to. Leave it out and the compiler reads from the project's , following its as TypeScript does (a path, a package, or an array of them), so most projects never set it: See supported frameworks ."
+    "text": "Which attribute sx compiles to. Leave it out and the compiler reads compilerOptions.jsxImportSource from the project's tsconfig.json, following its extends as TypeScript does (a path, a package, or an array of them), so most projects never set it: See supported frameworks."
   },
   {
     "id": "/docs/reference/config#libraries",
@@ -4959,7 +4959,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Configuration reference",
     "section": "reference",
     "heading": "libraries",
-    "text": "Installed packages whose styles this app compiles as it compiles its own. A published Kirana library ships its calls uncompiled; listing it here puts its styles in your stylesheet, deduplicated with yours and under your prefix, targets and layers. Leave a library out and its first throws with a message naming this key. Kirana's own scales preset is compiled without being listed. See publishing a library ."
+    "text": "Installed packages whose styles this app compiles as it compiles its own. A published Kirana library ships its css() calls uncompiled; listing it here puts its styles in your stylesheet, deduplicated with yours and under your prefix, targets and layers. Leave a library out and its first css() throws with a message naming this key. Kirana's own scales preset is compiled without being listed. See publishing a library."
   },
   {
     "id": "/docs/reference/config#presets",
@@ -4967,7 +4967,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Configuration reference",
     "section": "reference",
     "heading": "presets",
-    "text": "Presets contribute data to the configuration: today, a utility grammar that turns on utility strings . A preset is ; later presets replace earlier ones scale by scale, root by root, variant by variant and handle by handle."
+    "text": "Presets contribute data to the configuration: today, a utility grammar that turns on utility strings. A preset is { name: string, utilities?: UtilityGrammar }; later presets replace earlier ones scale by scale, root by root, variant by variant and handle by handle."
   },
   {
     "id": "/docs/reference/config#utilities",
@@ -4975,7 +4975,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Configuration reference",
     "section": "reference",
     "heading": "utilities",
-    "text": "The application's own grammar, merged after every preset. It has four parts: An export is , read as an would read and then each key of . A variant written as one is the design system's own condition: writes it as a computed key, imported: , ; a utility string uses the condition it holds; the scales preset declares its breakpoints and container queries this way, and a project with its own breakpoints names its own export under the same variant; the export may be a condition, a key string, or a relation's condition, which only the codemod can write: a string key cannot hold a relation. A handle is a utility the design system already has as a handle: the codemod imports it and puts it first in the element's array: ; a utility string applies it before its own declarations; it applies whole, so under a variant, negated or with it is reported; a utility that only sets declarations needs no handle: it is a rule. A rule is one of three kinds, told apart by its keys: , else , else a scale or a number. A key the kind does not take is : A scale rule takes these options: In any text of a rule, is that token, and a property written sets the token's custom property. That is how a ring and a shad"
+    "text": "The application's own grammar, merged after every preset. It has four parts: An export is { module, export, path? }, read as an import would read export and then each key of path. A variant written as one is the design system's own condition: kirana-style migrate tailwind writes it as a computed key, imported: [breakpoint.md], [DARK]; a utility string uses the condition it holds; the scales preset declares its breakpoints and container queries this way, and a project with its own breakpoints names its own export under the same variant; the export may be a condition, a key string, or a relation's condition, which only the codemod can write: a string key cannot hold a relation. A handle is a utility the design system already has as a css() handle: the codemod imports it and puts it first in the element's sx array: sx={[scrollFade, styles.list]}; a utility string applies it before its own declarations; it applies whole, so under a variant, negated or with ! it is reported; a utility that only sets declarations needs no handle: it is a static rule. A rule is one of three kinds, told apart by its keys: static, else values, else a scale or a number. A key the kind does not take is invali"
   },
   {
     "id": "/docs/reference/config#diagnostics",
@@ -4983,7 +4983,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Configuration reference",
     "section": "reference",
     "heading": "diagnostics",
-    "text": "Re-level a diagnostic by its kebab-case name: Errors cannot be re-levelled. An error means the output would be wrong, so turning it into a warning would only hide a broken build. Trying is , as is naming a diagnostic that does not exist. The diagnostics reference lists which ones can move."
+    "text": "Re-level a diagnostic by its kebab-case name: Errors cannot be re-levelled. An error means the output would be wrong, so turning it into a warning would only hide a broken build. Trying is invalid-config, as is naming a diagnostic that does not exist. The diagnostics reference lists which ones can move."
   },
   {
     "id": "/docs/reference/config#conditions-exclusive",
@@ -4991,7 +4991,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Configuration reference",
     "section": "reference",
     "heading": "conditions.exclusive",
-    "text": "Groups of conditions that a library guarantees never hold together on one element. Each group needs at least two entries, and each entry must be exactly one attribute or pseudo-class selector. This is how you silence for pairs the selectors cannot prove are exclusive. The compiler already knows about two values of one attribute, a selector and its negation, and fixed positions counted from the same end; you only need to declare what a library promises."
+    "text": "Groups of conditions that a library guarantees never hold together on one element. Each group needs at least two entries, and each entry must be exactly one attribute or pseudo-class selector. This is how you silence ambiguous-precedence for pairs the selectors cannot prove are exclusive. The compiler already knows about two values of one attribute, a selector and its negation, and fixed positions counted from the same end; you only need to declare what a library promises."
   },
   {
     "id": "/docs/reference/config#conditions-exclusiveacross",
@@ -4999,7 +4999,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Configuration reference",
     "section": "reference",
     "heading": "conditions.exclusiveAcross",
-    "text": "One vocabulary per library a design system writes its components for: two conditions that no vocabulary holds together are exclusive, since a component is built on one library. At least two vocabularies, each entry exactly one attribute or pseudo-class selector. from builds them from the library vocabularies; see one look for several libraries ."
+    "text": "One vocabulary per library a design system writes its components for: two conditions that no vocabulary holds together are exclusive, since a component is built on one library. At least two vocabularies, each entry exactly one attribute or pseudo-class selector. exclusiveAcross() from @kirana-style/states builds them from the library vocabularies; see one look for several libraries."
   },
   {
     "id": "/docs/reference/config#conditions-ownattributes",
@@ -5007,7 +5007,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Configuration reference",
     "section": "reference",
     "heading": "conditions.ownAttributes",
-    "text": "Attributes your own components write, by name ( ), whatever library they are built on. A vocabulary may name one too, as Base UI does for its popups' side, but on your component the attribute is yours: keeps nothing apart by it, so a sheet's side nested in React Aria's entering state is emitted rather than left out. Two values of the attribute still never meet. To claim one for a single component, leaving it to the vocabulary elsewhere, use in that component's style."
+    "text": "Attributes your own components write, by name (\"data-side\"), whatever library they are built on. A vocabulary may name one too, as Base UI does for its popups' side, but on your component the attribute is yours: exclusiveAcross keeps nothing apart by it, so a sheet's side nested in React Aria's entering state is emitted rather than left out. Two values of the attribute still never meet. To claim one for a single component, leaving it to the vocabulary elsewhere, use own() in that component's style."
   },
   {
     "id": "/docs/reference/config#classes",
@@ -5015,7 +5015,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Configuration reference",
     "section": "reference",
     "heading": "classes",
-    "text": "The class map for server templates. are files or folders, relative to the root, whose exported handles Blade, Twig, ERB, HEEx and Edge templates name. The build and dev commands write their class strings to , and compile the modules whatever paths they were given. A recipe or a runtime value among the exports is . See server templates ."
+    "text": "The class map for server templates. modules are files or folders, relative to the root, whose exported handles Blade, Twig, ERB, HEEx and Edge templates name. The build and dev commands write their class strings to out, and compile the modules whatever paths they were given. A recipe or a runtime value among the exports is classes-not-static. See server templates."
   },
   {
     "id": "/docs/reference/config#externals",
@@ -5023,7 +5023,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Configuration reference",
     "section": "reference",
     "heading": "externals",
-    "text": "Specifier prefixes the bundler provides and Node.js resolution cannot find. An import from one is a runtime value, as an installed package's is, instead of an warning. Who sets them: the Ember adapter adds Ember's own: , , ; Meteor sets ; Docusaurus sets its webpack aliases, such as and ."
+    "text": "Specifier prefixes the bundler provides and Node.js resolution cannot find. An import from one is a runtime value, as an installed package's is, instead of an unresolved-import warning. Who sets them: the Ember adapter adds Ember's own: @ember/, @glimmer/, @embroider/virtual/; Meteor sets meteor/; Docusaurus sets its webpack aliases, such as @theme/ and @docusaurus/."
   },
   {
     "id": "/docs/reference/config#extraproperties",
@@ -5031,7 +5031,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Configuration reference",
     "section": "reference",
     "heading": "extraProperties",
-    "text": "CSS properties Kirana's property data does not know yet, in kebab case: one a browser has only behind a flag or in a beta, one a specification has and no browser yet, or one a polyfill reads. A property a browser has released is known without the list, even before MDN's data names it. Without the list, is , an error, and its help names this setting when no property Kirana knows is near the name. With it: the property is written as any other, or , with conditions, and compiles to its own atom; its value is not checked against a grammar, since the data has none for it. A broken value, such as an unclosed bracket, is still , and a bare number other than zero is : write it as a string; it is a longhand that no shorthand covers. A shorthand that sets it in the browser ( resets ) neither removes it in a merge nor comes before it in the stylesheet, so set one or the other on an element; the codemods of convert a declaration of it as they do any other property's, instead of leaving it for you to port by hand; its class names hash its name, as a vendor-prefixed property's do. They change once the data knows it. A name that is not kebab case, a custom property, a vendor-prefixed one (those a"
+    "text": "CSS properties Kirana's property data does not know yet, in kebab case: one a browser has only behind a flag or in a beta, one a specification has and no browser yet, or one a polyfill reads. A property a browser has released is known without the list, even before MDN's data names it. Without the list, css({ boxShadowOffset: \"2px 4px\" }) is unknown-property, an error, and its help names this setting when no property Kirana knows is near the name. With it: the property is written as any other, boxShadowOffset or \"box-shadow-offset\", with conditions, and compiles to its own atom; its value is not checked against a grammar, since the data has none for it. A broken value, such as an unclosed bracket, is still invalid-value, and a bare number other than zero is unitless-length: write it as a string; it is a longhand that no shorthand covers. A shorthand that sets it in the browser (boxShadow resets box-shadow-offset) neither removes it in a merge nor comes before it in the stylesheet, so set one or the other on an element; the codemods of kirana-style migrate convert a declaration of it as they do any other property's, instead of leaving it for you to port by hand; its class names hash "
   },
   {
     "id": "/docs/reference/config#ui",
@@ -5039,7 +5039,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Configuration reference",
     "section": "reference",
     "heading": "ui",
-    "text": "The component registry's settings, read by ( ) and never by the compiler, which accepts the key and leaves it out of every compile. names registries by namespace: each is a template holding : a URL, a path from the configuration's folder, or a URL; a header may read an environment variable as . One that is not set stops the command, and a header's value is never printed; , Kirana UI's registry, is known without being named, and can be renamed to point elsewhere. What installs, and where: The aliases default to shadcn/ui's: A file is written in the directory your 's paths map its alias to: with , the ui files go to . In a monorepo, an app's can name the package the components live in, from the configuration's folder. Every command run in the app then reads that package's own , whose aliases default to its package name: See Installing components . The settings are checked before anything is fetched."
+    "text": "The component registry's settings, read by kirana-style ui (@kirana-style/registry) and never by the compiler, which accepts the key and leaves it out of every compile. registries names registries by namespace: each is a template holding {name}: a URL, a path from the configuration's folder, or a file: URL; a header may read an environment variable as ${NAME}. One that is not set stops the command, and a header's value is never printed; @kirana, Kirana UI's registry, is known without being named, and can be renamed to point elsewhere. What kirana-style ui add installs, and where: The aliases default to shadcn/ui's: A file is written in the directory your tsconfig.json's paths map its alias to: with \"@/*\": [\"./src/*\"], the ui files go to src/components/ui. In a monorepo, an app's ui can name the package the components live in, from the configuration's folder. Every kirana-style ui command run in the app then reads that package's own ui, whose aliases default to its package name: See Installing components. The settings are checked before anything is fetched."
   },
   {
     "id": "/docs/reference/config#root",
@@ -5054,7 +5054,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "href": "/docs/tooling/cli",
     "page": "The CLI",
     "section": "tooling",
-    "text": "What each kirana command does and what it prints, for init, doctor, dev, build, check, analyze, export, trace, migrate, lsp and ui. "
+    "text": "What each kirana command does and what it prints, for init, doctor, dev, build, check, analyze, export, trace, migrate, lsp and ui. cli init doctor dev analyze export design system github actions max-warnings build check trace migrate codemod command line ui registry "
   },
   {
     "id": "/docs/tooling/cli#the-cli",
@@ -5062,7 +5062,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "The CLI",
-    "text": "The command, by what it does: In a project without Kirana, run it without installing anything: your package manager's runner fetches it for one run, as does. Once it is installed, the package manager runs the project's own copy: adds to the project's dev dependencies, so every later run uses the version the project pins, and the editor's language server comes from the same install."
+    "text": "The kirana-style command, by what it does: In a project without Kirana, run it without installing anything: your package manager's runner fetches it for one run, as npx shadcn@latest does. Once it is installed, the package manager runs the project's own copy: init adds kirana-style to the project's dev dependencies, so every later run uses the version the project pins, and the editor's language server comes from the same install."
   },
   {
     "id": "/docs/tooling/cli#a-shorter-name",
@@ -5070,7 +5070,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "A shorter name",
-    "text": "The command is everywhere: npm does not give out the plain name , so a bare cannot run Kirana. For a shorter name in your own project, add a script: Then ; pnpm, Yarn and Bun run scripts the same way. In your shell, does the same for every project. In this repository the binary runs through its entry script:"
+    "text": "The command is kirana-style everywhere: npm does not give out the plain name kirana, so a bare npx kirana cannot run Kirana. For a shorter name in your own project, add a script: Then npm run kirana -- check src; pnpm, Yarn and Bun run scripts the same way. In your shell, alias kirana=\"npx kirana-style\" does the same for every project. In this repository the binary runs through its entry script:"
   },
   {
     "id": "/docs/tooling/cli#what-it-keeps-between-runs",
@@ -5078,7 +5078,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "What it keeps between runs",
-    "text": "Under Node.js the command turns on Node's compile cache: the code Node compiled for the command, and for a , is kept in under the system's temporary folder, and the next run reads it instead of compiling again. It holds compiled JavaScript only, never your styles or anything a build wrote. moves it, and turns it off. and read no configuration, so they answer beside one that does not load."
+    "text": "Under Node.js the command turns on Node's compile cache: the code Node compiled for the command, and for a kirana.config.ts, is kept in node-compile-cache under the system's temporary folder, and the next run reads it instead of compiling again. It holds compiled JavaScript only, never your styles or anything a build wrote. NODE_COMPILE_CACHE=<folder> moves it, and NODE_DISABLE_COMPILE_CACHE=1 turns it off. --version and --help read no configuration, so they answer beside one that does not load."
   },
   {
     "id": "/docs/tooling/cli#kirana-style-init",
@@ -5086,7 +5086,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "kirana-style init",
-    "text": "Set a project up: the configuration file, the adapter in your bundler's configuration, the stylesheet, and the types for . It reads and the lockfile to find the framework, the bundler and the package manager (npm, pnpm, Yarn, Bun, or Deno from a ), then prints every change as a diff before it writes anything: It knows Next.js (Turbopack and webpack), vinext, Nuxt, SvelteKit, Astro, TanStack Start, Qwik, Angular (the CLI, whose builders it swaps, and Analog), React Router, Gatsby, Ember, Meteor and Parcel; React, Preact, Solid, Vue, Svelte or plain DOM on Vite, Rsbuild, Rspack, webpack and Rolldown; and the server frameworks Laravel, Symfony, Rails, Phoenix and AdonisJS, which get a class map and a starter style module. A server framework whose pages Inertia renders is set up as its front end on Vite, and TanStack Start on Solid as on React. How it edits a file: an edit follows the file's own quotes and semicolons; a plugin goes first in the list your configuration has, written out or returned by the function Vite+'s takes; a key the configuration has already is never written a second time: for a shape it cannot edit safely (a plugin list built elsewhere, two configurations to choos"
+    "text": "Set a project up: the configuration file, the adapter in your bundler's configuration, the stylesheet, and the types for sx. It reads package.json and the lockfile to find the framework, the bundler and the package manager (npm, pnpm, Yarn, Bun, or Deno from a deno.lock), then prints every change as a diff before it writes anything: It knows Next.js (Turbopack and webpack), vinext, Nuxt, SvelteKit, Astro, TanStack Start, Qwik, Angular (the CLI, whose angular.json builders it swaps, and Analog), React Router, Gatsby, Ember, Meteor and Parcel; React, Preact, Solid, Vue, Svelte or plain DOM on Vite, Rsbuild, Rspack, webpack and Rolldown; and the server frameworks Laravel, Symfony, Rails, Phoenix and AdonisJS, which get a class map and a starter style module. A server framework whose pages Inertia renders is set up as its front end on Vite, and TanStack Start on Solid as on React. How it edits a file: an edit follows the file's own quotes and semicolons; a plugin goes first in the list your configuration has, written out or returned by the function Vite+'s lazyPlugins takes; a key the configuration has already is never written a second time: for a shape it cannot edit safely (a plugin "
   },
   {
     "id": "/docs/tooling/cli#kirana-style-doctor",
@@ -5094,7 +5094,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "kirana-style doctor",
-    "text": "Check a project's setup, and say what is missing. It reports the engine in use (native, or the WebAssembly fallback), every installed version and whether they match, whether the configuration loads, and whether the adapter, stylesheet and types are in place, which it learns by running 's plan without writing. An adapter your configuration imports but never runs fails too: nothing calls it, or a second key replaces the one it is in, which no bundler reports. The exit code is 1 when something fails. There is no cache to clear: Kirana keeps nothing on disk between builds. In a monorepo, run it in the app. A setup the app takes from the workspace counts: the adapter, from a shared config package its own config imports ( ); the types for , from a shared UI package that imports them; and the adapter's package, listed at the workspace's root or in that shared package."
+    "text": "Check a project's setup, and say what is missing. It reports the engine in use (native, or the WebAssembly fallback), every installed @kirana-style/* version and whether they match, whether the configuration loads, and whether the adapter, stylesheet and types are in place, which it learns by running kirana-style init's plan without writing. An adapter your configuration imports but never runs fails too: nothing calls it, or a second plugins key replaces the one it is in, which no bundler reports. The exit code is 1 when something fails. There is no cache to clear: Kirana keeps nothing on disk between builds. In a monorepo, run it in the app. A setup the app takes from the workspace counts: the adapter, from a shared config package its own config imports (vite.config.ts, through @workspace/vite-config); the types for sx, from a shared UI package that imports them; kirana-style and the adapter's package, listed at the workspace's root or in that shared package."
   },
   {
     "id": "/docs/tooling/cli#a-bug-report",
@@ -5102,7 +5102,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "A bug report",
-    "text": "writes (or the file after the flag): an issue body with a place at the top for what happened and the smallest reproduction, then what Kirana collected: the engine version, Node.js and OS, the framework and the bundler; every version, and the doctor's checks; each diagnostic code, how often it occurred and where first; the stylesheet's size and the resolved configuration. adds output, and prints the same data instead of writing the file. The report is safe to paste. It contains no source code, the project directory reads , the home directory and your user name , configuration values under keys that name a secret are masked, and no environment variable is read. Read it before you post it anyway."
+    "text": "--report writes kirana-report.md (or the file after the flag): an issue body with a place at the top for what happened and the smallest reproduction, then what Kirana collected: the engine version, Node.js and OS, the framework and the bundler; every @kirana-style/* version, and the doctor's checks; each diagnostic code, how often it occurred and where first; the stylesheet's size and the resolved configuration. --trace <file>:<line> <property> adds kirana-style trace output, and --json prints the same data instead of writing the file. The report is safe to paste. It contains no source code, the project directory reads <project>, the home directory ~ and your user name <user>, configuration values under keys that name a secret are masked, and no environment variable is read. Read it before you post it anyway."
   },
   {
     "id": "/docs/tooling/cli#kirana-style-dev",
@@ -5110,7 +5110,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "kirana-style dev",
-    "text": "Watch mode for projects without a bundler: plain HTML, web components, server templates. It compiles every script under the paths ( , or the project when there is none), writes the stylesheet ( unless says otherwise), and on each change recompiles that file and the modules that read a value from it. The stylesheet is rewritten only when it changed, and diagnostics print as they appear:"
+    "text": "Watch mode for projects without a bundler: plain HTML, web components, server templates. It compiles every script under the paths (src, or the project when there is none), writes the stylesheet (kirana.css unless --out says otherwise), and on each change recompiles that file and the modules that read a value from it. The stylesheet is rewritten only when it changed, and diagnostics print as they appear:"
   },
   {
     "id": "/docs/tooling/cli#kirana-style-check",
@@ -5118,7 +5118,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "kirana-style check",
-    "text": "Report diagnostics without writing anything. It walks the paths you give it, skipping , , dotfiles and files. With none, it walks the project: the folder runs in, with the configuration there or the nearest one above it; at a workspace's root, which has no configuration of its own, each package that has one ( , ), each read with its own. A check that finds no script or component to compile says so above its count, so a check of nothing never reads as a clean project. A path that does not exist fails with exit code 2 and its name, so a misspelt never passes CI. It compiles: each script as a module; each Vue, Svelte and Astro component as the build does: every script block, the one the template sees with the template's ; each Angular component's script with its template's , written inline or in its own file. A component's diagnostics are reported in it, at their line, and a relation anchored or read only in a component counts. Human output is the report Oxlint prints: the code and the message, the lines around the mistake with it underlined, and the help line. In a terminal it is in colour; turns colour off, and turns it on where the output is not a terminal. The last line counts the"
+    "text": "Report diagnostics without writing anything. It walks the paths you give it, skipping node_modules, dist, dotfiles and .d.ts files. With none, it walks the project: the folder kirana-style check runs in, with the configuration there or the nearest one above it; at a workspace's root, which has no configuration of its own, each package that has one (apps/web, packages/ui), each read with its own. A check that finds no script or component to compile says so above its count, so a check of nothing never reads as a clean project. A path that does not exist fails with exit code 2 and its name, so a misspelt scr never passes CI. It compiles: each script as a module; each Vue, Svelte and Astro component as the build does: every script block, the one the template sees with the template's sx; each Angular component's script with its template's [sx], written inline or in its own file. A component's diagnostics are reported in it, at their line, and a relation anchored or read only in a component counts. Human output is the report Oxlint prints: the code and the message, the lines around the mistake with it underlined, and the help line. In a terminal it is in colour; NO_COLOR turns colour off"
   },
   {
     "id": "/docs/tooling/cli#which-configuration",
@@ -5126,7 +5126,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "Which configuration",
-    "text": "Each path reads the nearest above it, so at a workspace root checks each app with its own configuration, as its build and the editor do. Paths that share a configuration are checked together. When a group reads a configuration other than the working directory's, or there are several, the human output names which file each group read, and ends with the total: A path that starts with is typed as , or after ( ). Either way it reads its own configuration. Beside that: files are named from the working directory, in every format, so the of one package and of another stay apart, and a GitHub annotation finds its file; counts the warnings of every group together; makes every path read that file instead; stays one array however many configurations are read; groups its locations the same way; reads one configuration, and asks for when its paths would read several."
+    "text": "Each path reads the nearest kirana.config.* above it, so check at a workspace root checks each app with its own configuration, as its build and the editor do. Paths that share a configuration are checked together. When a group reads a configuration other than the working directory's, or there are several, the human output names which file each group read, and ends with the total: A path that starts with - is typed as ./-components/card.tsx, or after -- (kirana-style check -- -components/card.tsx). Either way it reads its own configuration. Beside that: files are named from the working directory, in every format, so the src/card.tsx of one package and of another stay apart, and a GitHub annotation finds its file; --max-warnings counts the warnings of every group together; --config <file> makes every path read that file instead; --format json stays one array however many configurations are read; trace groups its locations the same way; export reads one configuration, and asks for --config when its paths would read several."
   },
   {
     "id": "/docs/tooling/cli#kirana-style-build",
@@ -5134,7 +5134,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "kirana-style build",
-    "text": "Compile files and write the stylesheet. With no paths it compiles the project root, as does; a path that does not exist fails with exit code 2. Useful when a bundler is not in the picture: a library build, a check in CI, or looking at the CSS for yourself. Applications normally let the Vite plugin do this. also writes and ends the stylesheet with the comment that names it, so the browser's devtools show the property key behind each rule ( debugging ). takes the flag too. Without it nothing else is written, and the stylesheet is the same."
+    "text": "Compile files and write the stylesheet. With no paths it compiles the project root, as check does; a path that does not exist fails with exit code 2. Useful when a bundler is not in the picture: a library build, a check in CI, or looking at the CSS for yourself. Applications normally let the Vite plugin do this. --source-map also writes dist/kirana.css.map and ends the stylesheet with the comment that names it, so the browser's devtools show the property key behind each rule (debugging). kirana-style dev takes the flag too. Without it nothing else is written, and the stylesheet is the same."
   },
   {
     "id": "/docs/tooling/cli#kirana-style-analyze",
@@ -5142,7 +5142,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "kirana-style analyze",
-    "text": "What the stylesheet holds, and why. That is this documentation site. The report goes on with the largest modules (the bytes of their rules, and of the rules only they use, which is what deleting them would save), then values bridged to runtime, recipes resolved at runtime, themes and the tokens they override, relation reads no anchor proves, and tokens your project declares that nothing reads. prints all of it; writes one self-contained page, readable in light and dark. With no paths it reads the project root, and a path that does not exist fails, as with . The exit code is the same as 's."
+    "text": "What the stylesheet holds, and why. That is this documentation site. The report goes on with the largest modules (the bytes of their rules, and of the rules only they use, which is what deleting them would save), then values bridged to runtime, recipes resolved at runtime, themes and the tokens they override, relation reads no anchor proves, and tokens your project declares that nothing reads. --json prints all of it; --html writes one self-contained page, readable in light and dark. With no paths it reads the project root, and a path that does not exist fails, as with check. The exit code is the same as check's."
   },
   {
     "id": "/docs/tooling/cli#kirana-style-export",
@@ -5150,7 +5150,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "kirana-style export",
-    "text": "The design system, as JSON: every token with its value (and both halves of a pair), each theme and the tokens it overrides, each recipe with its variant groups, options and defaults, every relation and where it is anchored and read, and the keyframes, , and names. Each comes with the file and line that declares it. It is what a coding agent should read before writing a style (the tokens and recipes that exist, by their real names), and what a design tool or a review needs to see what a change did to the system. Names, values and project-relative locations only, never source text; everything is sorted, so the file diffs cleanly when it is committed. changes only when a field does. The exit code is 1 when the project has errors, as for , and 2 for a path that does not exist. A token's identity is what code writes ( ), and names the package that declares it, left out for a file outside any package. Packages may each declare a group of one name: their tokens compile apart, and tells them apart here. The compiler points such a pair out with an info, ."
+    "text": "The design system, as JSON: every token with its value (and both halves of a light-dark() pair), each theme and the tokens it overrides, each recipe with its variant groups, options and defaults, every relation and where it is anchored and read, and the keyframes, positionTry, viewTransition and counterStyle names. Each comes with the file and line that declares it. It is what a coding agent should read before writing a style (the tokens and recipes that exist, by their real names), and what a design tool or a review needs to see what a change did to the system. Names, values and project-relative locations only, never source text; everything is sorted, so the file diffs cleanly when it is committed. schema changes only when a field does. The exit code is 1 when the project has errors, as for check, and 2 for a path that does not exist. A token's identity is what code writes (color.brand), and package names the package that declares it, left out for a file outside any package. Packages may each declare a group of one name: their tokens compile apart, and package tells them apart here. The compiler points such a pair out with an info, token-namespace-shared."
   },
   {
     "id": "/docs/tooling/cli#definitions",
@@ -5158,7 +5158,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "Definitions",
-    "text": "adds what each exported style and recipe evaluates to, for a tool that would otherwise run a second evaluator of its own: lists every exported handle, and each one inside an exported object (as ); each recipe gets its : the base first, then each variant option and compound variant, slot by slot. Each entry carries: its property and value; its conditions, each with its kind, and a relation by its name and where the reader sits; its target or pseudo-element; the tokens it reads, constant ones included, and the token it assigns, by identity; the keyframes it names and the class it compiles to; its key path and its value as written. The key path ( ) lists the object keys from the top of the style down to the value, in the order you wrote them, so a tool can write the style back as source. The value as written ( ) is the value before it is compiled. A that removes a property when styles merge is an entry whose value is , with no conditions when it removes the property under every condition. A removal under every condition has no key path, and no removal has a value as written. A template literal names its tokens when it is written in the module that exports the style; one imported from "
+    "text": "--definitions adds what each exported style and recipe evaluates to, for a tool that would otherwise run a second evaluator of its own: styles lists every exported css() handle, and each one inside an exported object (as styles.root); each recipe gets its parts: the base first, then each variant option and compound variant, slot by slot. Each entry carries: its property and value; its conditions, each with its kind, and a relation by its name and where the reader sits; its select target or pseudo-element; the tokens it reads, constant ones included, and the token it assigns, by identity; the keyframes it names and the class it compiles to; its key path and its value as written. The key path (path) lists the object keys from the top of the style down to the value, in the order you wrote them, so a tool can write the style back as source. The value as written (written) is the value before it is compiled. A null that removes a property when styles merge is an entry whose value is null, with no conditions when it removes the property under every condition. A removal under every condition has no key path, and no removal has a value as written. A template literal names its tokens when it"
   },
   {
     "id": "/docs/tooling/cli#kirana-style-trace",
@@ -5166,7 +5166,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "kirana-style trace",
-    "text": "Explain which declaration wins for a property, and why. It prints one line per candidate: a marker for the winner, the value, the conditions, the layer, and the ladder step that decided it. The property may be written the way you wrote it ( ) or the way CSS does ( ). Give it the line the style is on. This is the tool for \"why is this not applying\". It answers from the compiled result, not from reading the source. On the line of a , each candidate says in brackets which part of the recipe it comes from: , a variant option ( ), or a compound variant, after its slot when the recipe has slots. Where two parts of one slot set the same entry, the recipe's merge decides rather than the cascade: the later part replaces the earlier one."
+    "text": "Explain which declaration wins for a property, and why. It prints one line per candidate: a marker for the winner, the value, the conditions, the layer, and the ladder step that decided it. The property may be written the way you wrote it (paddingTop) or the way CSS does (padding-top). Give it the line the style is on. This is the tool for \"why is this not applying\". It answers from the compiled result, not from reading the source. On the line of a recipe(), each candidate says in brackets which part of the recipe it comes from: base, a variant option (size: sm), or a compound variant, after its slot when the recipe has slots. Where two parts of one slot set the same entry, the recipe's merge decides rather than the cascade: the later part replaces the earlier one."
   },
   {
     "id": "/docs/tooling/cli#for-a-tool",
@@ -5174,7 +5174,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "For a tool",
-    "text": "prints an answer per question, and several pairs are answered in one run, each file compiled once: Nothing has to be parsed out of a line of text: each condition comes with its kind: a pseudo-class, an attribute, a media, container or supports query, or a relation; a pseudo-element or target is under ; is the ladder step that ranks an entry above the next one, or 0 where a recipe's merge decides."
+    "text": "--format json prints an answer per question, and several file:line property pairs are answered in one run, each file compiled once: Nothing has to be parsed out of a line of text: each condition comes with its kind: a pseudo-class, an attribute, a media, container or supports query, or a relation; a pseudo-element or select target is under target; step is the ladder step that ranks an entry above the next one, or 0 where a recipe's merge decides."
   },
   {
     "id": "/docs/tooling/cli#exit-codes",
@@ -5182,7 +5182,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "Exit codes",
-    "text": "exits with its package's code, or 1 when the project does not have that package."
+    "text": "kirana-style ui exits with its package's code, or 1 when the project does not have that package."
   },
   {
     "id": "/docs/tooling/cli#kirana-style-migrate",
@@ -5190,7 +5190,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "kirana-style migrate",
-    "text": "Rewrite another styling system's sources into Kirana, and report what it will not decide for you. Nothing is written without . The diff is a unified diff, each change with three lines of context, so an import added at the top leaves the rest of the file unchanged in it. A renamed file's diff goes from the old name to the new. The report is printed either way: each line is a file position and something a person has to do, and the utility it is about is also left in a comment beside the style it belongs to. Files are named from the project's root, in the diff, the report and the file, as diagnostics are. A run with report items left still exits with 0: the report is work for a person, not a failure. needs a utility grammar (the preset and your theme's scales), and reads and from any CSS file among its paths. See migrating from Tailwind . In those CSS files it reports each and , which have no Kirana counterpart. reads every file that imports styled-components or Emotion, and renames a file that gains a component to . See migrating from styled-components . converts every among its paths into a module of handles beside it, then rewrites the scripts that import one. Pass both together. S"
+    "text": "Rewrite another styling system's sources into Kirana, and report what it will not decide for you. Nothing is written without --write. The diff is a unified diff, each change with three lines of context, so an import added at the top leaves the rest of the file unchanged in it. A renamed file's diff goes from the old name to the new. The report is printed either way: each line is a file position and something a person has to do, and the utility it is about is also left in a comment beside the style it belongs to. Files are named from the project's root, in the diff, the report and the --report file, as diagnostics are. A run with report items left still exits with 0: the report is work for a person, not a failure. migrate tailwind needs a utility grammar (the preset and your theme's scales), and reads @custom-variant and @utility from any CSS file among its paths. See migrating from Tailwind. In those CSS files it reports each @apply and theme(), which have no Kirana counterpart. migrate styled-components reads every file that imports styled-components or Emotion, and renames a .ts file that gains a component to .tsx. See migrating from styled-components. migrate css-modules convert"
   },
   {
     "id": "/docs/tooling/cli#the-same-answers-from-code",
@@ -5198,7 +5198,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "The same answers from code",
-    "text": ", and the Tailwind lowering are calls on the compiler's too, from , for a tool that asks many times and should compile once: returns what prints, and what the command prints. The Tailwind call lowers one class string the way lowers a class attribute in that file, and throws without a utility grammar. It returns: , the call; , a file holding it with the imports, relations and per-mode tokens it needs; , the relations the element anchors; , each utility it left out, with the reason."
+    "text": "trace, export and the Tailwind lowering are calls on the compiler's Driver too, from @kirana-style/compiler, for a tool that asks many times and should compile once: trace returns what --format json prints, and export what the command prints. The Tailwind call lowers one class string the way migrate tailwind lowers a class attribute in that file, and throws without a utility grammar. It returns: style, the css() call; module, a file holding it with the imports, relations and per-mode tokens it needs; anchors, the relations the element anchors; left, each utility it left out, with the reason."
   },
   {
     "id": "/docs/tooling/cli#kirana-style-lsp",
@@ -5206,7 +5206,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "kirana-style lsp",
-    "text": "Start the language server on stdin and stdout. Editors run it for you (see editor support ), but any LSP client can: It loads like every other command, indexes the project, and then answers hover, colour, completion, inlay-hint, code-lens, definition, reference and code-action requests from the same compiler session the build uses."
+    "text": "Start the language server on stdin and stdout. Editors run it for you (see editor support), but any LSP client can: It loads kirana.config.* like every other command, indexes the project, and then answers hover, colour, completion, inlay-hint, code-lens, definition, reference and code-action requests from the same compiler session the build uses."
   },
   {
     "id": "/docs/tooling/cli#kirana-style-ui",
@@ -5214,14 +5214,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "The CLI",
     "section": "tooling",
     "heading": "kirana-style ui",
-    "text": "The component registry's commands. They live in their own package, , so the compiler every project installs carries no registry client: runs the project's copy of that package with the arguments after . Without it, the command says so and exits 1: Where no project exists yet, run the package itself: takes the same commands as . A registry is static JSON: one document per item at a URL template holding , and an index, the item named . An item carries its style modules as written, one source for every framework, and its markup per framework and base, and every file carries a SHA-256 hash of its content. What a project installed is recorded in . The schemas are exported by , and served at their ids for editors and other tools; a document names its schema with : an item an index the lockfile a registry's templates the settings Your registries are named in under , which the compiler accepts and never reads. An item of one is named with its namespace, and a name alone is Kirana UI's: Each document is fetched afresh, over (or from your own machine), or read from disk for a path; a request gives up after 30 seconds. starts a project. In a fresh Vite app: The design system says what a proje"
+    "text": "The component registry's commands. They live in their own package, @kirana-style/registry, so the compiler every project installs carries no registry client: kirana-style ui … runs the project's copy of that package with the arguments after ui. Without it, the command says so and exits 1: Where no project exists yet, run the package itself: npx @kirana-style/registry takes the same commands as kirana-style ui. A registry is static JSON: one document per item at a URL template holding {name}, and an index, the item named index. An item carries its style modules as written, one source for every framework, and its markup per framework and base, and every file carries a SHA-256 hash of its content. What a project installed is recorded in kirana-style.lock.json. The schemas are exported by @kirana-style/registry/schema, and served at their ids for editors and other tools; a document names its schema with $schema: an item an index the lockfile a registry's templates the ui settings Your registries are named in kirana.config.* under ui, which the compiler accepts and never reads. An item of one is named with its namespace, and a name alone is Kirana UI's: Each document is fetched afresh, "
   },
   {
     "id": "/docs/tooling/editor",
     "href": "/docs/tooling/editor",
     "page": "Editor support",
     "section": "tooling",
-    "text": "The Kirana language server shows each element's compiled CSS, which entry wins and why, colour swatches and the compiler's diagnostics as you type, in VS Code, Cursor, Windsurf, Antigravity, Zed, Neovim and Helix. "
+    "text": "The Kirana language server shows each element's compiled CSS, which entry wins and why, colour swatches and the compiler's diagnostics as you type, in VS Code, Cursor, Windsurf, Antigravity, Zed, Neovim and Helix. editor language server lsp vscode cursor windsurf antigravity zed neovim helix hover intellisense autocomplete "
   },
   {
     "id": "/docs/tooling/editor#editor-support",
@@ -5229,7 +5229,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Editor support",
-    "text": "Object styles move the CSS out of the markup: you read , not a class list. The Kirana language server brings it back where you are reading, and answers questions a class list never could: which value wins, and why . It is , a command of the compiler you already installed. It runs on the same compiler session as your build, so what the editor tells you is what the build does, never an approximation of it."
+    "text": "Object styles move the CSS out of the markup: you read sx={styles.card}, not a class list. The Kirana language server brings it back where you are reading, and answers questions a class list never could: which value wins, and why. It is kirana-style lsp, a command of the compiler you already installed. It runs on the same compiler session as your build, so what the editor tells you is what the build does, never an approximation of it."
   },
   {
     "id": "/docs/tooling/editor#light-through-every-line-of-your-styles",
@@ -5245,7 +5245,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Pick your editor",
-    "text": "Every editor runs your project's own , from the package. Upgrading Kirana upgrades the editor with it; there is no extension version to keep in step. A project still on 0.1.0 has there instead, and the extensions find that too."
+    "text": "Every editor runs your project's own node_modules/.bin/kirana-style lsp, from the kirana-style package. Upgrading Kirana upgrades the editor with it; there is no extension version to keep in step. A project still on 0.1.0 has kirana there instead, and the extensions find that too."
   },
   {
     "id": "/docs/tooling/editor#vs-code-and-its-forks",
@@ -5253,7 +5253,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "VS Code and its forks",
-    "text": "VS Code, Cursor, Windsurf and Antigravity take the same extension. It finds the server in your project, walking up to a monorepo's root, and starts it for TypeScript, JavaScript, Vue, Svelte, Astro and HTML files (HTML for Angular templates). Install Kirana from the VS Code Marketplace in VS Code, or from Open VSX in Cursor, Windsurf, Antigravity and VSCodium: search \"Kirana\" in the Extensions view. In a remote workspace (WSL, SSH, a container), install it on the remote side, where your project and Node.js live. If your project has no (a checkout of Kirana itself, say), point the extension at a binary or script: A relative path is resolved against the workspace folder; a or path runs with (22.18 or later)."
+    "text": "VS Code, Cursor, Windsurf and Antigravity take the same extension. It finds the server in your project, walking up to a monorepo's root, and starts it for TypeScript, JavaScript, Vue, Svelte, Astro and HTML files (HTML for Angular templates). Install Kirana from the VS Code Marketplace in VS Code, or from Open VSX in Cursor, Windsurf, Antigravity and VSCodium: search \"Kirana\" in the Extensions view. In a remote workspace (WSL, SSH, a container), install it on the remote side, where your project and Node.js live. If your project has no node_modules/.bin/kirana-style (a checkout of Kirana itself, say), point the extension at a binary or script: A relative path is resolved against the workspace folder; a .js or .ts path runs with node (22.18 or later)."
   },
   {
     "id": "/docs/tooling/editor#zed",
@@ -5261,7 +5261,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Zed",
-    "text": "The Kirana extension registers the server for TypeScript, TSX and JavaScript, for Vue, Svelte and Astro components once Zed's extensions for them are installed, and for HTML in Angular templates. Until it is published, add it with zed: install dev extension from . It finds the server in this order: the binary named in Zed's settings, below; the project's own, when the of the folder Zed opened lists ; a on . Zed does not let an extension look inside , so in a monorepo whose root does not list the package, name the binary in the settings:"
+    "text": "The Kirana extension registers the server for TypeScript, TSX and JavaScript, for Vue, Svelte and Astro components once Zed's extensions for them are installed, and for HTML in Angular templates. Until it is published, add it with zed: install dev extension from packages/kirana/editors/zed. It finds the server in this order: the binary named in Zed's settings, below; the project's own, when the package.json of the folder Zed opened lists kirana-style; a kirana-style on PATH. Zed does not let an extension look inside node_modules, so in a monorepo whose root does not list the package, name the binary in the settings:"
   },
   {
     "id": "/docs/tooling/editor#neovim",
@@ -5277,7 +5277,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Helix",
-    "text": "In :"
+    "text": "In languages.toml:"
   },
   {
     "id": "/docs/tooling/editor#any-other-editor",
@@ -5285,7 +5285,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Any other editor",
-    "text": "Run in the project, at its root or in any folder under it, and connect over stdio. It runs beside the TypeScript server and answers styling questions only: property names, and a token group's keys once you have typed its name, are TypeScript's, through 's types."
+    "text": "Run kirana-style lsp in the project, at its root or in any folder under it, and connect over stdio. It runs beside the TypeScript server and answers styling questions only: property names, and a token group's keys once you have typed its name, are TypeScript's, through @kirana-style/core's types."
   },
   {
     "id": "/docs/tooling/editor#what-each-feature-needs",
@@ -5293,7 +5293,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "What each feature needs",
-    "text": "With in the project and the server running, hovers, diagnostics, quick fixes, colours and navigation work with no setting. The rest needs one thing more: VS Code shows inlay hints and lenses by default, and cuts a hint at 43 characters. These settings show the whole summary, in a fork that hides hints too: Zed, Neovim and Helix start with inlay hints off. In Zed's , which turns the lenses on as well: In Neovim, beside the configuration above: In Helix's :"
+    "text": "With kirana-style in the project and the server running, hovers, diagnostics, quick fixes, colours and navigation work with no setting. The rest needs one thing more: VS Code shows inlay hints and lenses by default, and cuts a hint at 43 characters. These settings show the whole summary, in a fork that hides hints too: Zed, Neovim and Helix start with inlay hints off. In Zed's settings.json, which turns the lenses on as well: In Neovim, beside the configuration above: In Helix's config.toml:"
   },
   {
     "id": "/docs/tooling/editor#an-editor-in-a-web-page",
@@ -5301,7 +5301,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "An editor in a web page",
-    "text": "A playground or a web IDE runs the same server in the page, on the in-memory project the browser engine compiles. takes the requests an editor sends over LSP, as objects, and hands back what the server answers: The answer holds the hints in , as an editor asks for the lines it shows; a request without one gets the whole file's. The server starts on the first request, and every file the project writes reaches it as an editor's change would. A playground that shows what a site ships asks for : the project's files compiled as a production build compiles them, in a session of their own, with dense names , the stylesheet minified and the tokens nothing names left out. and keep the readable names, so the page can show both."
+    "text": "A playground or a web IDE runs the same server in the page, on the in-memory project the browser engine compiles. project.language takes the requests an editor sends over LSP, as objects, and hands back what the server answers: The answer holds the hints in range, as an editor asks for the lines it shows; a request without one gets the whole file's. The server starts on the first request, and every file the project writes reaches it as an editor's change would. A playground that shows what a site ships asks for production(): the project's files compiled as a production build compiles them, in a session of their own, with dense names, the stylesheet minified and the tokens nothing names left out. transform and stylesheet keep the readable names, so the page can show both."
   },
   {
     "id": "/docs/tooling/editor#the-style-card",
@@ -5309,7 +5309,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "The style card",
-    "text": "Hover an element's , a call or a recipe and you get its card, laid out the way you read a style: What it is : the expression ( ) and the handles it merges, each a link to where it is defined, as in . The box model , drawn as DevTools draws it: margin, border, padding and content nested, each side's value on its side, the content's size and layout in the middle, the corners rounded by the border radius. Resolved : every property that applies, in source order within layout, box, size, colour, type, border, effects and motion, with in pixels, the token a value reads, and a swatch for each colour, split light and dark for a pair. A shorthand that sets longhands it does not write reads as the shorthand: is one row, not the nine longhands it compiles to. When : the values that depend on a breakpoint ( ), a state ( ), a pseudo-element, or a guard in the , shown as . Compiled CSS : the rules the stylesheet carries, with their size. A large recipe can run to hundreds of conditional values and rules: the card shows the first 32 of each and counts the rest, with a link to the Style Inspector, which lists them all. Hover a property or its value instead and you get its rules, cut at 32 as in th"
+    "text": "Hover an element's sx, a css() call or a recipe and you get its card, laid out the way you read a style: What it is: the expression (styles.card) and the handles it merges, each a link to where it is defined, as in Merges 2 handles: base + wide if on. The box model, drawn as DevTools draws it: margin, border, padding and content nested, each side's value on its side, the content's size and layout in the middle, the corners rounded by the border radius. Resolved: every property that applies, in source order within layout, box, size, colour, type, border, effects and motion, with rem in pixels, the token a value reads, and a swatch for each colour, split light and dark for a pair. A shorthand that sets longhands it does not write reads as the shorthand: background: red is one row, not the nine longhands it compiles to. When: the values that depend on a breakpoint (md), a state (:hover), a pseudo-element, or a guard in the sx, shown as if on. Compiled CSS: the rules the stylesheet carries, with their size. A large recipe can run to hundreds of conditional values and rules: the card shows the first 32 of each and counts the rest, with a link to the Style Inspector, which lists them all"
   },
   {
     "id": "/docs/tooling/editor#inline-summary",
@@ -5317,7 +5317,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Inline summary",
-    "text": "At the end of every element's line, a muted hint says what it ends up with, in the vocabulary of a class list: . Hover the hint for the card. The mark is the layout: for grid, for flex. Margin and padding read as their shorthand, and so does a shorthand that sets longhands it does not write: , not nine longhands. A value under a guard leads with it: . A spread is summarised too, from the handles it names. In VS Code each part is coloured by its group, as the card colours properties: layout blue, box green, size cyan, colour orange, type yellow, border purple. There is no red, which reads as an error, and the colours are your theme's own. Kirana's icon leads the hint; and tune it. Other editors show it in the hint colour. Above each and , a code lens counts declarations, conditional entries and bridged values, and used by N elements counts the elements whose names it, in its own file and in every file that imports it. In VS Code, clicking the counts opens the compiled CSS beside the file, read-only, in one reused tab, and clicking used by lists the elements. Other editors show the lenses as titles. An element counts however much of the style a later one in its replaces, and a compon"
+    "text": "At the end of every element's line, a muted hint says what it ends up with, in the vocabulary of a class list: ▦ grid · gap 1rem · p 1rem · m 0.5rem 1rem · +4. Hover the hint for the card. The mark is the layout: ▦ for grid, ⇶ for flex. Margin and padding read as their shorthand, and so does a shorthand that sets longhands it does not write: background red, not nine longhands. A value under a guard leads with it: on: p 2rem. A {...props(a, b)} spread is summarised too, from the handles it names. In VS Code each part is coloured by its group, as the card colours properties: layout blue, box green, size cyan, colour orange, type yellow, border purple. There is no red, which reads as an error, and the colours are your theme's own. Kirana's icon leads the hint; kirana.inlayHints.icon and kirana.inlayHints.opacity tune it. Other editors show it in the hint colour. Above each css() and recipe(), a code lens counts declarations, conditional entries and bridged values, and used by N elements counts the elements whose sx names it, in its own file and in every file that imports it. In VS Code, clicking the counts opens the compiled CSS beside the file, read-only, in one reused tab, and click"
   },
   {
     "id": "/docs/tooling/editor#style-inspector-vs-code",
@@ -5325,7 +5325,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Style Inspector (VS Code)",
-    "text": "Kirana: Open Style Inspector opens a panel in the Explorer that follows the cursor. It draws the box model, the layout, the colours with a light and dark switch, and every declaration with its source. Its chips turn conditions and guards on and off ( , , ), and the values that apply then are the compiler's answer, not a guess: the server simulates the cascade for exactly that set."
+    "text": "Kirana: Open Style Inspector opens a panel in the Explorer that follows the cursor. It draws the box model, the layout, the colours with a light and dark switch, and every declaration with its source. Its chips turn conditions and guards on and off (:hover, md, on), and the values that apply then are the compiler's answer, not a guess: the server simulates the cascade for exactly that set."
   },
   {
     "id": "/docs/tooling/editor#style-fold-vs-code",
@@ -5333,7 +5333,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Style Fold (VS Code)",
-    "text": "With (or Kirana: Toggle Style Fold ), a long one-line reads as its summary, after Kirana's icon, until the cursor is on its line: Tailwind Fold, for object styles. In mode the text stays and its opacity drops instead, and a minimum length keeps short objects as written; the settings are below . Kirana: Fold Styles folds every multi-line style object with the editor's own folding."
+    "text": "With kirana.fold.enabled (or Kirana: Toggle Style Fold), a long one-line css({ … }) reads as its summary, after Kirana's icon, until the cursor is on its line: Tailwind Fold, for object styles. In dim mode the text stays and its opacity drops instead, and a minimum length keeps short objects as written; the settings are below. Kirana: Fold Styles folds every multi-line style object with the editor's own folding."
   },
   {
     "id": "/docs/tooling/editor#colours",
@@ -5341,7 +5341,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Colours",
-    "text": "Colour literals and colour tokens get a swatch. A pair gets one per mode, and the picker edits that mode alone. The picker writes the format the colour is written in, so an stays ; click the colour at the top of the picker to switch to hex or . It edits literals only, never a token reference, so a theme stays the source of a token's colour. A token's swatch shows its light value, and hover shows both."
+    "text": "Colour literals and colour tokens get a swatch. A light-dark(…, …) pair gets one per mode, and the picker edits that mode alone. The picker writes the format the colour is written in, so an oklch() stays oklch(); click the colour at the top of the picker to switch to hex or rgb(). It edits literals only, never a token reference, so a theme stays the source of a token's colour. A token's swatch shows its light value, and hover shows both."
   },
   {
     "id": "/docs/tooling/editor#completion",
@@ -5349,7 +5349,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Completion",
-    "text": "Where TypeScript cannot help: Condition keys inside a property's value (pseudo-classes, attributes, , , and ), listed weakest to strongest, the order the precedence ladder applies them. That is the one place a condition compiles: at the top of a style, in a pseudo-element's object or in a recipe's parts, a string key is offered only as a pseudo-element. offers and . Keyword values for the property you are writing ( → ), from the CSS specification's own grammar. Tokens as a property's value, before you type a group's name: those of every group the file imports, written as the file reads them ( , ), each with its value, and a swatch for a colour. Only the tokens the property can take are listed, so lists no colour. A token made from others shows their values. Utility strings in : your grammar's variants, roots and scale keys, each with its value. A token of a group the file does not import yet is not offered. A value the property's grammar cannot judge, such as one that reads a of your own, is offered wherever more than a colour is accepted. Keys and values are offered only inside a style, in the arguments of , or another call that takes style objects, even while the file does not co"
+    "text": "Where TypeScript cannot help: Condition keys inside a property's value (pseudo-classes, attributes, @media, @container, @supports and base), listed weakest to strongest, the order the precedence ladder applies them. That is the one place a condition compiles: at the top of a style, in a pseudo-element's object or in a recipe's parts, a string key is offered only as a pseudo-element. select. offers descendant and child. Keyword values for the property you are writing (alignItems: \"cen → center), from the CSS specification's own grammar. Tokens as a property's value, before you type a group's name: those of every group the file imports, written as the file reads them (spacing[4], color.ink), each with its value, and a swatch for a colour. Only the tokens the property can take are listed, so padding lists no colour. A token made from others shows their values. Utility strings in sx=\"…\": your grammar's variants, roots and scale keys, each with its value. A token of a group the file does not import yet is not offered. A value the property's grammar cannot judge, such as one that reads a var() of your own, is offered wherever more than a colour is accepted. Keys and values are offered on"
   },
   {
     "id": "/docs/tooling/editor#diagnostics-fixes-and-refactorings",
@@ -5357,7 +5357,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Diagnostics, fixes and refactorings",
-    "text": "Every compiler diagnostic appears as you type, at the property it is about. A diagnostic that names its fix offers it as a quick fix: a unit for a length without one, and the name for every misspelling whose help reads \"did you mean ?\". The fix replaces the misspelt word and nothing else, and is offered only where that word is written once in what the diagnostic underlines. Where the help names several, each gets its own fix. A condition written as a style's key, where it does not compile, gets Move :hover into its properties . Each declaration under it moves into the value of the property it sets, beside the value the style already gives that property: The key stays as you wrote it, or included. The fix is not offered where moving could change the style: a spread or a comment inside the condition, a spread beside it, a property written twice, or a key the text does not name. Code actions also offer: Extract to on an inline in an element's : a named handle above the component. Inline a handle used once. Vary at md and Vary on :hover on a plain value: it becomes , ready to change. Where the file already imports the breakpoint, it writes that name instead, or . A declaration with an "
+    "text": "Every compiler diagnostic appears as you type, at the property it is about. A diagnostic that names its fix offers it as a quick fix: a unit for a length without one, and the name for every misspelling whose help reads \"did you mean name?\". The fix replaces the misspelt word and nothing else, and is offered only where that word is written once in what the diagnostic underlines. Where the help names several, each gets its own fix. A condition written as a style's key, where it does not compile, gets Move :hover into its properties. Each declaration under it moves into the value of the property it sets, beside the value the style already gives that property: The key stays as you wrote it, [md] or [breakpoint.md] included. The fix is not offered where moving could change the style: a spread or a comment inside the condition, a spread beside it, a property written twice, or a key the text does not name. Code actions also offer: Extract to css() on an inline css({…}) in an element's sx: a named handle above the component. Inline a handle used once. Vary at md and Vary on :hover on a plain value: it becomes { base: …, \"@media (width >= 48rem)\": … }, ready to change. Where the file alread"
   },
   {
     "id": "/docs/tooling/editor#structure-and-navigation",
@@ -5365,7 +5365,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Structure and navigation",
-    "text": "The outline lists a file's styles, recipes, tokens and relations. With the cursor on a key, every element in the file that receives it is highlighted, and on an element, the keys it receives. Go to definition on a token opens its entry in ; on a relation read ( , ) it goes to where the anchor is applied. On an element's , or a name in a server template, it goes to the handles the element merges, the links the card's header holds; on one handle's name, to that handle; on a key, to where its value comes from. Find references lists a token's or relation's uses, and workspace symbols search every token and relation in the project. A token's references are the places that name it, read as the compiler reads them: through an import that binds its group under any name, or through a module that re-exports it. A string, a comment, a local of the same name and a generated file ( , , , ) are not references. Every source file of the project is searched, with the files open in the editor and the packages whose compile read the token's file; the declaration is listed with them when the editor asks for it. Rename changes a token's last key: put the cursor on the of , or on the key in , and give i"
+    "text": "The outline lists a file's styles, recipes, tokens and relations. With the cursor on a key, every element in the file that receives it is highlighted, and on an element, the keys it receives. Go to definition on a token opens its entry in defineTokens; on a relation read (card.within(…), card.nearest(…)) it goes to where the anchor is applied. On an element's sx, or a name in a server template, it goes to the handles the element merges, the links the card's header holds; on one handle's name, to that handle; on a key, to where its value comes from. Find references lists a token's or relation's uses, and workspace symbols search every token and relation in the project. A token's references are the places that name it, read as the compiler reads them: through an import that binds its group under any name, or through a module that re-exports it. A string, a comment, a local of the same name and a generated file (*.gen.ts, src/generated/, dist/, node_modules) are not references. Every source file of the project is searched, with the files open in the editor and the packages whose compile read the token's file; the declaration is listed with them when the editor asks for it. Rename chan"
   },
   {
     "id": "/docs/tooling/editor#vue-svelte-and-astro",
@@ -5381,7 +5381,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Server templates",
-    "text": "In Blade, Twig, ERB, HEEx and Edge files, each name passed to gets the same hover, colours and summary as an , from the class map's modules (the setting of your configuration). A name no module exports is underlined as , before the helper would fail on it at runtime. The editors send these files to the server as:"
+    "text": "In Blade, Twig, ERB, HEEx and Edge files, each name passed to kirana(…) gets the same hover, colours and summary as an sx, from the class map's modules (the classes setting of your configuration). A name no module exports is underlined as unknown-class-name, before the helper would fail on it at runtime. The editors send these files to the server as:"
   },
   {
     "id": "/docs/tooling/editor#angular",
@@ -5389,7 +5389,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Angular",
-    "text": "bindings get the same hint, card and colours, in a component's inline and in the file its names. A template reaches the handles through a member of the same name, which the server reads as the module's own handles: An HTML file that no component names as its template is left alone."
+    "text": "[sx]=\"…\" bindings get the same hint, card and colours, in a component's inline template and in the .html file its templateUrl names. A template reaches the handles through a member of the same name, which the server reads as the module's own handles: An HTML file that no component names as its template is left alone."
   },
   {
     "id": "/docs/tooling/editor#status-bar-and-commands-vs-code",
@@ -5397,7 +5397,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Status bar and commands (VS Code)",
-    "text": "The status bar shows Kirana while the server runs and, after you save a file, the size of the stylesheet the project compiles to: its rule count and kilobytes. Clicking it restarts the server. A warning sign there means no server was found, an error sign that it stopped ( troubleshooting ). The command palette lists the extension's commands under Kirana . Three are also in the editor's right-click menu, where they act on the place you clicked: All but the restart show only while the server runs, so a project without Kirana does not see them. The menu and the commands that read the open file also need that file to be in a language the server answers for. The extension binds no key, so it takes none of your editor's own, in VS Code or a fork. To give a command one, such as Toggle Style Fold or Open Style Inspector , search for \"Kirana\" in Preferences: Open Keyboard Shortcuts ."
+    "text": "The status bar shows Kirana while the server runs and, after you save a file, the size of the stylesheet the project compiles to: its rule count and kilobytes. Clicking it restarts the server. A warning sign there means no server was found, an error sign that it stopped (troubleshooting). The command palette lists the extension's commands under Kirana. Three are also in the editor's right-click menu, where they act on the place you clicked: All but the restart show only while the server runs, so a project without Kirana does not see them. The menu and the commands that read the open file also need that file to be in a language the server answers for. The extension binds no key, so it takes none of your editor's own, in VS Code or a fork. To give a command one, such as Toggle Style Fold or Open Style Inspector, search for \"Kirana\" in Preferences: Open Keyboard Shortcuts."
   },
   {
     "id": "/docs/tooling/editor#settings",
@@ -5405,7 +5405,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Settings",
-    "text": "A change to a setting applies at once, without restarting the server; only starts another one. Other editors pass the same switches as : A notification takes the same keys while the server runs, and the server then asks the editor for its hints and lenses again; VS Code sends it when a setting changes. takes when the editor's theme changes."
+    "text": "A change to a setting applies at once, without restarting the server; only kirana.server.path starts another one. Other editors pass the same switches as initializationOptions: A kirana/options notification takes the same keys while the server runs, and the server then asks the editor for its hints and lenses again; VS Code sends it when a setting changes. kirana/theme takes { \"theme\": … } when the editor's theme changes."
   },
   {
     "id": "/docs/tooling/editor#files-changed-outside-the-editor",
@@ -5413,7 +5413,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Files changed outside the editor",
-    "text": "The server asks the editor to watch the files it reads: scripts and components, the HTML of Angular templates, , every and every . A git checkout or a script that rewrites then reaches every open file's hovers, colours and diagnostics. VS Code, Zed and Helix watch them; Neovim does on macOS and Windows, and on Linux offers language servers no file watching, so there a change made outside Neovim is read when you open the file or restart the server. A change to needs a new server, since the configuration is evaluated in JavaScript when it starts. VS Code restarts it; other editors show a message saying so, and you restart it there (in Zed, editor: restart language server ; in Neovim with nvim-lspconfig, )."
+    "text": "The server asks the editor to watch the files it reads: scripts and components, the HTML of Angular templates, kirana.config.*, every package.json and every tsconfig*.json. A git checkout or a script that rewrites tokens.ts then reaches every open file's hovers, colours and diagnostics. VS Code, Zed and Helix watch them; Neovim does on macOS and Windows, and on Linux offers language servers no file watching, so there a change made outside Neovim is read when you open the file or restart the server. A change to kirana.config.* needs a new server, since the configuration is evaluated in JavaScript when it starts. VS Code restarts it; other editors show a message saying so, and you restart it there (in Zed, editor: restart language server; in Neovim with nvim-lspconfig, :LspRestart)."
   },
   {
     "id": "/docs/tooling/editor#how-fast",
@@ -5421,7 +5421,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "How fast",
-    "text": "On our shadcn/ui port ( and three applications, indexed in 166 ms, with 61 component files open), a hover answers in 1.2 ms at the 95th percentile, diagnostics refresh 7.1 ms after an edit, and the server holds 65 MB . The budgets are 50 ms, 200 ms and 300 MB."
+    "text": "On our shadcn/ui port (packages/ui and three applications, indexed in 166 ms, with 61 component files open), a hover answers in 1.2 ms at the 95th percentile, diagnostics refresh 7.1 ms after an edit, and the server holds 65 MB. The budgets are 50 ms, 200 ms and 300 MB."
   },
   {
     "id": "/docs/tooling/editor#limits",
@@ -5429,7 +5429,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Limits",
-    "text": "Components are read by a scanner. The build parses Vue, Svelte and Astro with their own compilers (and Angular's templates are its own, merged at runtime); the server, which cannot load them, scans the same blocks and bindings, and a test over every example holds the scan to the frameworks' parsers. A template binding that reads only a Svelte handle gets no hint. The summary shows what the compiler knows at build time. A value returned by a function it cannot see into ( , a hand-written variant helper) has nothing to summarise, where the same values as an array, , do. A recipe called with a variant known only at run time ( ) is not summarised yet, and passed to one of your components is summarised inside it, on the element that receives it. One project per server. The root is your workspace folder or 's directory, and a multi-root workspace compiles every folder under the first one's configuration; editing needs a new server (see above ). A relation's references are found in what the server compiled. Its anchors and reads are matched by their written names in the files the compiler records for it. A token's references are searched in every source file."
+    "text": "Components are read by a scanner. The build parses Vue, Svelte and Astro with their own compilers (and Angular's templates are its own, merged at runtime); the server, which cannot load them, scans the same blocks and bindings, and a test over every example holds the scan to the frameworks' parsers. A template binding that reads only a Svelte <script module> handle gets no hint. The summary shows what the compiler knows at build time. A value returned by a function it cannot see into (sx={mergeSx(a, b)}, a hand-written variant helper) has nothing to summarise, where the same values as an array, sx={[a, b]}, do. A recipe called with a variant known only at run time (button({ variant })) is not summarised yet, and sx passed to one of your components is summarised inside it, on the element that receives it. One project per server. The root is your workspace folder or kirana.config.*'s directory, and a multi-root workspace compiles every folder under the first one's configuration; editing kirana.config.* needs a new server (see above). A relation's references are found in what the server compiled. Its anchors and reads are matched by their written names in the files the compiler record"
   },
   {
     "id": "/docs/tooling/editor#troubleshooting",
@@ -5437,14 +5437,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Editor support",
     "section": "tooling",
     "heading": "Troubleshooting",
-    "text": "The status bar shows Kirana with a warning sign. No binary was found: install in the project, or set . The sign shows only in a project that uses Kirana: one with a configuration file, or whose lists a Kirana package. The server stops as soon as it starts. failed to load. The server writes the file and what failed in it to standard error, never into the protocol, and exits with code 2. VS Code shows it in the Kirana output channel, with Kirana and an error sign in the status bar, and starts the server again when you save the file. Zed shows it in the language server's log, and Neovim warns that the client quit and names its log; once the file loads, restart the server there (in Zed, editor: restart language server ). The server reads no configuration. It reads the nearest at or above the folder your editor starts it in, as does, and indexes the project from that file's folder. Started above it, at a monorepo's root when only has one, it reads none: open the app's folder, or start the server there (Neovim's ). Answers look stale after changing the configuration. Run Kirana: Restart Language Server . No hint after . Check that your editor shows inlay hints at all ( what each feature "
+    "text": "The status bar shows Kirana with a warning sign. No binary was found: install kirana-style in the project, or set kirana.server.path. The sign shows only in a project that uses Kirana: one with a configuration file, or whose package.json lists a Kirana package. The server stops as soon as it starts. kirana.config.* failed to load. The server writes the file and what failed in it to standard error, never into the protocol, and exits with code 2. VS Code shows it in the Kirana output channel, with Kirana and an error sign in the status bar, and starts the server again when you save the file. Zed shows it in the language server's log, and Neovim warns that the client quit and names its log; once the file loads, restart the server there (in Zed, editor: restart language server). The server reads no configuration. It reads the nearest kirana.config.* at or above the folder your editor starts it in, as kirana-style check does, and indexes the project from that file's folder. Started above it, at a monorepo's root when only apps/web has one, it reads none: open the app's folder, or start the server there (Neovim's cmd_cwd). Answers look stale after changing the configuration. Run Kirana: "
   },
   {
     "id": "/docs/tooling/lint",
     "href": "/docs/tooling/lint",
     "page": "Lint",
     "section": "tooling",
-    "text": "Kirana's rules under Oxlint, ESLint and Biome: the compiler's diagnostics, and the overrides and forwarding mistakes that lose styles silently. "
+    "text": "Kirana's rules under Oxlint, ESLint and Biome: the compiler's diagnostics, and the overrides and forwarding mistakes that lose styles silently. lint eslint oxlint biome gritql plugin rules sort tokens unused ci "
   },
   {
     "id": "/docs/tooling/lint#lint",
@@ -5452,7 +5452,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Lint",
     "section": "tooling",
     "heading": "Lint",
-    "text": "reports what the compiler knows, where the code is written, in the linter you already run. Other styling lint plugins re-implement CSS validation in JavaScript, and drift from the compiler they check. Kirana's rules read the compiler itself (the diagnostics, the atoms each style compiles to, every token, how imports resolve), so lint and build never disagree, and the plugin is mostly about the mistakes no compiler can see: an override that silently loses, a forwarded in the wrong place, a class that never reaches the DOM."
+    "text": "@kirana-style/eslint-plugin reports what the compiler knows, where the code is written, in the linter you already run. Other styling lint plugins re-implement CSS validation in JavaScript, and drift from the compiler they check. Kirana's rules read the compiler itself (the diagnostics, the atoms each style compiles to, every token, how imports resolve), so lint and build never disagree, and the plugin is mostly about the mistakes no compiler can see: an override that silently loses, a forwarded sx in the wrong place, a class that never reaches the DOM."
   },
   {
     "id": "/docs/tooling/lint#pick-your-linter",
@@ -5484,7 +5484,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Lint",
     "section": "tooling",
     "heading": "Biome",
-    "text": "carries the rules that need no compiler, as GritQL plugins : , in neither preset Its presets turn them on: A test runs each of them through Biome and through its ESLint original, and the reports (line, column and message) must match. Each message starts with the rule's name, since Biome files every plugin diagnostic under . The presets name the rules as , because Biome resolves a plugin path from the project; in a workspace member whose sits higher up, list the files from there in . A Biome plugin matches syntax: it cannot ask the compiler or read another file. What the other rules would report reaches a Biome project two other ways: in CI, as pull-request annotations, and the language server in the editor: and stay ESLint and Oxlint only: counting member reads and ordering keys against the property table are beyond what GritQL can express."
+    "text": "@kirana-style/biome-plugin carries the rules that need no compiler, as GritQL plugins: sx-last no-conflicting-props no-dark-variant no-class-helpers use-logical-properties, in neither preset Its presets turn them on: A test runs each of them through Biome and through its ESLint original, and the reports (line, column and message) must match. Each message starts with the rule's name, since Biome files every plugin diagnostic under plugin. The presets name the rules as ./node_modules/@kirana-style/biome-plugin/rules/*.grit, because Biome resolves a plugin path from the project; in a workspace member whose node_modules sits higher up, list the files from there in plugins. A Biome plugin matches syntax: it cannot ask the compiler or read another file. What the other rules would report reaches a Biome project two other ways: kirana-style check in CI, as pull-request annotations, and the language server in the editor: no-unused and sort-properties stay ESLint and Oxlint only: counting member reads and ordering keys against the property table are beyond what GritQL can express."
   },
   {
     "id": "/docs/tooling/lint#the-project-root",
@@ -5492,7 +5492,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Lint",
     "section": "tooling",
     "heading": "The project root",
-    "text": "The project root is the nearest above the file being linted. In a monorepo whose packages share a configuration, give the package its own that exports it, or set . The project is compiled once per lint run and each file once, however many rules ask; the native engine must be installed, as for a build."
+    "text": "The project root is the nearest kirana.config.* above the file being linted. In a monorepo whose packages share a configuration, give the package its own kirana.config.ts that exports it, or set settings.kirana.root. The project is compiled once per lint run and each file once, however many rules ask; the native engine must be installed, as for a build."
   },
   {
     "id": "/docs/tooling/lint#configs",
@@ -5508,7 +5508,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Lint",
     "section": "tooling",
     "heading": "diagnostics",
-    "text": "Every compiler diagnostic , at the property it is about, so a CI that only lints still fails on what the build would report. A Vue, Svelte, Astro or Angular component's script is compiled as the build compiles it, so a relation's anchor applied only in its template counts. Warnings and errors by default; adds the informational ones and drops names. Oxlint hands the rule a component's script blocks one at a time, and the frameworks' ESLint parsers ( and its Svelte and Astro counterparts) hand it the whole file. Either way each script block is compiled as its own module, and a diagnostic is reported at its line in the file."
+    "text": "Every compiler diagnostic, at the property it is about, so a CI that only lints still fails on what the build would report. A Vue, Svelte, Astro or Angular component's script is compiled as the build compiles it, so a relation's anchor applied only in its template counts. Warnings and errors by default; { \"minimum\": \"info\" } adds the informational ones and { \"ignore\": [\"unresolved-import\"] } drops names. Oxlint hands the rule a component's script blocks one at a time, and the frameworks' ESLint parsers (vue-eslint-parser and its Svelte and Astro counterparts) hand it the whole file. Either way each script block is compiled as its own module, and a diagnostic is reported at its line in the file."
   },
   {
     "id": "/docs/tooling/lint#sx-last",
@@ -5516,7 +5516,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Lint",
     "section": "tooling",
     "heading": "sx-last",
-    "text": "A component that forwards its caller's must put it last, or the styles after it override the caller's, and the caller cannot tell why their style does not apply. Autofix. A handed down by a parent's may follow it."
+    "text": "A component that forwards its caller's sx must put it last, or the styles after it override the caller's, and the caller cannot tell why their style does not apply. Autofix. A className handed down by a parent's render may follow it."
   },
   {
     "id": "/docs/tooling/lint#no-conflicting-props",
@@ -5524,7 +5524,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Lint",
     "section": "tooling",
     "heading": "no-conflicting-props",
-    "text": "or written next to on one element: JSX keeps the last one, so either the compiled styles or the attribute never reach the DOM. Move those styles into a handle and pass it to the same call."
+    "text": "className or style written next to {...styleProps(…)} on one element: JSX keeps the last one, so either the compiled styles or the attribute never reach the DOM. Move those styles into a css() handle and pass it to the same call."
   },
   {
     "id": "/docs/tooling/lint#override-keeps-conditions",
@@ -5532,7 +5532,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Lint",
     "section": "tooling",
     "heading": "override-keeps-conditions",
-    "text": "The pitfall of coming from StyleX: StyleX replaced a whole property, Kirana merges per condition . A plain value passed to a component that sets the same property under an attribute condition keeps losing there: Two suggestions: set the value under the component's conditions too, or to drop the component's entries. Interaction states ( ) are not reported: keeping a component's hover over your plain value is usually what you want."
+    "text": "The pitfall of coming from StyleX: StyleX replaced a whole property, Kirana merges per condition. A plain value passed to a component that sets the same property under an attribute condition keeps losing there: Two suggestions: set the value under the component's conditions too, or { \"*\": null, base: \"auto\" } to drop the component's entries. Interaction states (:hover) are not reported: keeping a component's hover over your plain value is usually what you want."
   },
   {
     "id": "/docs/tooling/lint#no-classname-on-sx",
@@ -5540,7 +5540,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Lint",
     "section": "tooling",
     "heading": "no-classname-on-sx",
-    "text": "given to one of your components that takes and not : the class never reaches the DOM. A component that spreads the rest of its props may pass it on, so it is not reported."
+    "text": "className given to one of your components that takes sx and not className: the class never reaches the DOM. A component that spreads the rest of its props may pass it on, so it is not reported."
   },
   {
     "id": "/docs/tooling/lint#no-unused",
@@ -5548,7 +5548,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Lint",
     "section": "tooling",
     "heading": "no-unused",
-    "text": "A style nothing applies: a key of a module-local styles object that no reads, or a recipe option no call selects and no default names. Exported objects and ones used whole are left alone, and so are Vue, Svelte and Astro files, whose templates the linter does not see. Suggestion: remove it."
+    "text": "A style nothing applies: a key of a module-local styles object that no styles.<key> reads, or a recipe option no call selects and no default names. Exported objects and ones used whole are left alone, and so are Vue, Svelte and Astro files, whose templates the linter does not see. Suggestion: remove it."
   },
   {
     "id": "/docs/tooling/lint#no-dark-variant",
@@ -5556,7 +5556,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Lint",
     "section": "tooling",
     "heading": "no-dark-variant",
-    "text": "Dark mode written the way other systems write it, which compiles without complaint and which the page then ignores: A condition in a style (a key of a style object, or a query) follows the operating system, not the mode the page chose, so a theme toggle that sets never reaches it. A Tailwind class left in a , or string names a class no stylesheet defines. Put both values in a token , which follows . A call outside a style is left alone. Also under Biome."
+    "text": "Dark mode written the way other systems write it, which compiles without complaint and which the page then ignores: A prefers-color-scheme condition in a style (a key of a style object, or a media() query) follows the operating system, not the mode the page chose, so a theme toggle that sets color-scheme never reaches it. A Tailwind dark: class left in a className, class or sx string names a class no stylesheet defines. Put both values in a light-dark() token, which follows color-scheme. A matchMedia() call outside a style is left alone. Also under Biome."
   },
   {
     "id": "/docs/tooling/lint#sort-properties",
@@ -5564,7 +5564,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Lint",
     "section": "tooling",
     "heading": "sort-properties",
-    "text": "In . One order in every style object: layout, box, typography, visual, the rest, custom properties, then nested blocks. A conditional value goes , then at-rules, relations, pseudo-classes and attributes: weakest to strongest, the order the ladder applies them, so the source reads in cascade order. Order never changes what Kirana compiles, so the fix is always safe; an object with a spread is left alone. Autofix."
+    "text": "In strict. One order in every style object: layout, box, typography, visual, the rest, custom properties, then nested blocks. A conditional value goes base, then at-rules, relations, pseudo-classes and attributes: weakest to strongest, the order the ladder applies them, so the source reads in cascade order. Order never changes what Kirana compiles, so the fix is always safe; an object with a spread is left alone. Autofix."
   },
   {
     "id": "/docs/tooling/lint#prefer-token",
@@ -5572,7 +5572,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Lint",
     "section": "tooling",
     "heading": "prefer-token",
-    "text": "In . A literal equal to a token's value ( where is ) suggests the token, with its import, so a theme or a design change reaches it."
+    "text": "In strict. A literal equal to a token's value (color: \"#0af\" where color.brand is #0af) suggests the token, with its import, so a theme or a design change reaches it."
   },
   {
     "id": "/docs/tooling/lint#finite-bridge",
@@ -5580,7 +5580,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Lint",
     "section": "tooling",
     "heading": "finite-bridge",
-    "text": "In . A style factory whose value is bridged at runtime, such as , but only ever called with a few literals is a variant in disguise. A recipe variant compiles to static classes; the bridge costs a custom property and a attribute on every element."
+    "text": "In strict. A style factory whose value is bridged at runtime, such as (size) => css({ width: size }), but only ever called with a few literals is a variant in disguise. A recipe variant compiles to static classes; the bridge costs a custom property and a style attribute on every element."
   },
   {
     "id": "/docs/tooling/lint#no-class-helpers",
@@ -5588,7 +5588,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Lint",
     "section": "tooling",
     "heading": "no-class-helpers",
-    "text": "In . An import of a class-string helper: and , which join strings; , which settles conflicts between them; , which picks variants at runtime. Joined class strings do not merge: two atoms for one property both apply, and which wins depends on the stylesheet, not on the order written. and merge per property , and compiles the variants would pick at runtime. Also under Biome."
+    "text": "In strict. An import of a class-string helper: clsx and classnames, which join strings; tailwind-merge, which settles conflicts between them; class-variance-authority, which picks variants at runtime. Joined class strings do not merge: two atoms for one property both apply, and which wins depends on the stylesheet, not on the order written. cx and sx={[a, b]} merge per property, and recipe() compiles the variants cva would pick at runtime. Also under Biome."
   },
   {
     "id": "/docs/tooling/lint#restricted-properties",
@@ -5596,7 +5596,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Lint",
     "section": "tooling",
     "heading": "restricted-properties",
-    "text": "In neither preset: the list is the project's own. A property the options rule out, or a literal value outside the ones it allows: A then reports , and a reports A property is matched as written, so ruling out leaves alone; list both to rule out a family. Every literal of a conditional value is checked, in and in a recipe's base and variants. A token or an expression passes: it is the design system's own. ESLint and Oxlint only, since a Biome plugin takes no options."
+    "text": "In neither preset: the list is the project's own. A property the options rule out, or a literal value outside the ones it allows: A float then reports float is ruled out in this project. Use flex or grid., and a display: \"table\" reports display takes flex, grid, none in this project, not \"table\". A property is matched as written, so ruling out margin leaves marginTop alone; list both to rule out a family. Every literal of a conditional value is checked, in css() and in a recipe's base and variants. A token or an expression passes: it is the design system's own. ESLint and Oxlint only, since a Biome plugin takes no options."
   },
   {
     "id": "/docs/tooling/lint#use-logical-properties",
@@ -5604,7 +5604,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Lint",
     "section": "tooling",
     "heading": "use-logical-properties",
-    "text": "In neither preset. A side or a corner of the inline axis written physically: On a page that is also read right to left, moves to the right with the text, and does not. The rule covers margins, paddings, and , the side borders, the corner radii, and scroll margins and paddings. Top, bottom and sizes are left alone: they change only in vertical writing. The rename is offered as a suggestion, never applied by : the two properties agree only in left-to-right text, so the change is yours to make. A page that is only ever left to right loses nothing to physical sides, which is why the rule is off until you turn it on. The compiler's own warning stays on either way: it reports a style that writes both kinds for one side. Also under Biome."
+    "text": "In neither preset. A side or a corner of the inline axis written physically: On a page that is also read right to left, marginInlineStart moves to the right with the text, and marginLeft does not. The rule covers margins, paddings, left and right, the side borders, the corner radii, and scroll margins and paddings. Top, bottom and sizes are left alone: they change only in vertical writing. The rename is offered as a suggestion, never applied by --fix: the two properties agree only in left-to-right text, so the change is yours to make. A page that is only ever left to right loses nothing to physical sides, which is why the rule is off until you turn it on. The compiler's own mixed-logical-physical warning stays on either way: it reports a style that writes both kinds for one side. Also under Biome."
   },
   {
     "id": "/docs/tooling/lint#this-repository",
@@ -5612,14 +5612,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Lint",
     "section": "tooling",
     "heading": "This repository",
-    "text": "The docs and demo apps lint themselves with . Its first run found 19 ties the UI configuration had already declared impossible but that a tool run inside could not see, three real precedence ties, a shorthand that could not be split, and 21 unused styles."
+    "text": "The docs and demo apps lint themselves with recommended. Its first run found 19 ties the UI configuration had already declared impossible but that a tool run inside packages/ui could not see, three real precedence ties, a shorthand that could not be split, and 21 unused styles."
   },
   {
     "id": "/docs/tooling/diagnostics",
     "href": "/docs/tooling/diagnostics",
     "page": "Diagnostics reference",
     "section": "tooling",
-    "text": "Every code the compiler can emit, its default severity, and which ones you can re-level. "
+    "text": "Every code the compiler can emit, its default severity, and which ones you can re-level. diagnostics errors warnings codes KRN "
   },
   {
     "id": "/docs/tooling/diagnostics#diagnostics-reference",
@@ -5627,7 +5627,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Diagnostics reference",
     "section": "tooling",
     "heading": "Diagnostics reference",
-    "text": "Every diagnostic has a code and a kebab-case name. A name never changes meaning once released, so you can suppress or raise one by name and trust it to keep meaning the same thing; the configuration takes names, never codes. Codes can move before 1.0: a code taken out of the catalogue gives its number to the next one in its part, so a part's codes run without gaps. From 1.0 a code never moves. A diagnostic about one property points at that property ( in ), not at the whole call, even when the style object is declared in one place and passed to somewhere else in the same module. The editor underlines exactly that property, and the lint plugin reports it there. In an editor, a diagnostic's code links to its row in the table below. An entry that can never apply is also faded, and an obsolete property struck through, unless what is underlined holds styles that do apply. Every other host has the same two facts. Each diagnostic the engine reports carries that row's address as , and a where an editor would fade or strike through, in the JSON report and in a bundler plugin alike. The table below is generated from the compiler's own catalogue at build time, so it cannot drift from what the "
+    "text": "Every diagnostic has a code and a kebab-case name. A name never changes meaning once released, so you can suppress or raise one by name and trust it to keep meaning the same thing; the configuration takes names, never codes. Codes can move before 1.0: a code taken out of the catalogue gives its number to the next one in its part, so a part's codes run without gaps. From 1.0 a code never moves. A diagnostic about one property points at that property (width: 5 in css({ display: \"grid\", width: 5 })), not at the whole css() call, even when the style object is declared in one place and passed to css() somewhere else in the same module. The editor underlines exactly that property, and the lint plugin reports it there. In an editor, a diagnostic's code links to its row in the table below. An entry that can never apply is also faded, and an obsolete property struck through, unless what is underlined holds styles that do apply. Every other host has the same two facts. Each diagnostic the engine reports carries that row's address as href, and a tag where an editor would fade or strike through, in the JSON report and in a bundler plugin alike. The table below is generated from the compiler's "
   },
   {
     "id": "/docs/tooling/diagnostics#severities",
@@ -5635,7 +5635,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Diagnostics reference",
     "section": "tooling",
     "heading": "Severities",
-    "text": "error : the output would be wrong. The build fails, and the level cannot be changed. warning : the output is valid but probably not what you meant. info : something worth knowing: a runtime bridge, a lowered target. Any non-error can be re-levelled, including to , in ."
+    "text": "error: the output would be wrong. The build fails, and the level cannot be changed. warning: the output is valid but probably not what you meant. info: something worth knowing: a runtime bridge, a lowered target. Any non-error can be re-levelled, including to \"off\", in diagnostics."
   },
   {
     "id": "/docs/tooling/diagnostics#the-ones-you-will-actually-meet",
@@ -5643,7 +5643,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Diagnostics reference",
     "section": "tooling",
     "heading": "The ones you will actually meet",
-    "text": ": you gave to a component that does not read it. Spread compiled props instead: styling other people's components . A library listed in is compiled as your own, so its components are not reported. : a component takes and never applies it, so callers think they can style it and cannot. : two values could both apply and the ladder cannot order them. Nest one condition inside the other, or declare the pair exclusive: precedence . : a box has both logical and physical longhands set, in a way whose outcome could mislead. Pick one axis family. It also covers: an inline logical inset beside a translate that moves along x: translates have no logical form, so the element is off centre in right-to-left text. Use a physical inset with the translate; a component's own physical side that wins over the logical one you pass it in . On a Card whose styles set , a you pass keeps Card's top padding, since one logical axis never replaces a physical side. Set the physical sides there, as Card does. : an info. A condition key nested in another that it can never meet, such as , or a width of 800px and up nested in a width below 400px. Nothing under it can apply, so it is left out of the stylesheet. Two "
+    "text": "sx-on-external-component: you gave sx to a component that does not read it. Spread compiled props instead: styling other people's components. A library listed in libraries is compiled as your own, so its components are not reported. unused-sx: a component takes sx and never applies it, so callers think they can style it and cannot. ambiguous-precedence: two values could both apply and the ladder cannot order them. Nest one condition inside the other, or declare the pair exclusive: precedence. mixed-logical-physical: a box has both logical and physical longhands set, in a way whose outcome could mislead. Pick one axis family. It also covers: an inline logical inset beside a translate that moves along x: translates have no logical form, so the element is off centre in right-to-left text. Use a physical inset with the translate; a component's own physical side that wins over the logical one you pass it in sx. On a Card whose styles set paddingTop, a paddingBlock you pass keeps Card's top padding, since one logical axis never replaces a physical side. Set the physical sides there, as Card does. unreachable-entry: an info. A condition key nested in another that it can never meet, such a"
   },
   {
     "id": "/docs/tooling/diagnostics#reading-one",
@@ -5651,14 +5651,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Diagnostics reference",
     "section": "tooling",
     "heading": "Reading one",
-    "text": "A report has three parts: a mark for the severity ( an error, a warning, an info), then the code, the name and the message; a frame with the lines around the mistake and the mistake underlined, headed . The file is relative to the project root, and a file outside it, in another package of a workspace, reads , so a CI log or a bug report never shows the folders above your project; a help line that says what to do, where the compiler knows: the unit to add, the nearest property, condition or keyword to a misspelt one. A code without a certain fix has none, and the table above says what to do about it. It is the report Oxlint prints, and the build prints the same one, so a bundler's overlay shows it as it is. gives the same fields as data."
+    "text": "A report has three parts: a mark for the severity (× an error, ⚠ a warning, ☞ an info), then the code, the name and the message; a frame with the lines around the mistake and the mistake underlined, headed file:line:column. The file is relative to the project root, and a file outside it, in another package of a workspace, reads ../../packages/ui/src/card.tsx, so a CI log or a bug report never shows the folders above your project; a help line that says what to do, where the compiler knows: the unit to add, the nearest property, condition or keyword to a misspelt one. A code without a certain fix has none, and the table above says what to do about it. It is the report Oxlint prints, and the build prints the same one, so a bundler's overlay shows it as it is. kirana-style check --format json gives the same fields as data."
   },
   {
     "id": "/docs/tooling/debugging",
     "href": "/docs/tooling/debugging",
     "page": "Debugging styles",
     "section": "tooling",
-    "text": "Why doesn't my style apply? A short list, in the order worth checking. "
+    "text": "Why doesn't my style apply? A short list, in the order worth checking. debugging troubleshooting trace not applying devtools "
   },
   {
     "id": "/docs/tooling/debugging#debugging-styles",
@@ -5674,7 +5674,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Debugging styles",
     "section": "tooling",
     "heading": "1 · Is the module compiled?",
-    "text": "If runs in a module the compiler never saw, it throws with a message that says exactly that. If you see the error, the fix is the adapter: must be in the bundler's plugin list, and before the framework plugin."
+    "text": "If css() runs in a module the compiler never saw, it throws with a message that says exactly that. If you see the error, the fix is the adapter: kirana() must be in the bundler's plugin list, and before the framework plugin."
   },
   {
     "id": "/docs/tooling/debugging#2-is-the-element-yours",
@@ -5682,7 +5682,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Debugging styles",
     "section": "tooling",
     "heading": "2 · Is the element yours?",
-    "text": "on a component from a package does nothing. The compiler warns ( ), so check the terminal, and see styling other people's components ."
+    "text": "sx on a component from a package does nothing. The compiler warns (sx-on-external-component), so check the terminal, and see styling other people's components."
   },
   {
     "id": "/docs/tooling/debugging#3-did-a-merge-keep-an-entry-you-meant-to-replace",
@@ -5690,7 +5690,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Debugging styles",
     "section": "tooling",
     "heading": "3 · Did a merge keep an entry you meant to replace?",
-    "text": "The most common surprise: a later replaces only the base entry, so an earlier colour still applies. Write when you mean \"and nothing else\"; Merging has the rule."
+    "text": "The most common surprise: a later color: \"grey\" replaces only the base entry, so an earlier :hover colour still applies. Write { \"*\": null, base: \"grey\" } when you mean \"and nothing else\"; Merging has the rule."
   },
   {
     "id": "/docs/tooling/debugging#4-ask-the-compiler",
@@ -5714,7 +5714,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Debugging styles",
     "section": "tooling",
     "heading": "6 · Look at the CSS",
-    "text": "The stylesheet is plain CSS with one declaration per rule, so devtools tell you the truth quickly: inspect the element, read the class list, and look for the declaration. A class that is present but crossed out is a precedence question (step 4, ask ). A declaration that is missing entirely is a compile question (check the terminal)."
+    "text": "The stylesheet is plain CSS with one declaration per rule, so devtools tell you the truth quickly: inspect the element, read the class list, and look for the declaration. A class that is present but crossed out is a precedence question (step 4, ask trace). A declaration that is missing entirely is a compile question (check the terminal)."
   },
   {
     "id": "/docs/tooling/debugging#which-key-wrote-this-rule",
@@ -5722,7 +5722,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Debugging styles",
     "section": "tooling",
     "heading": "Which key wrote this rule?",
-    "text": "A class name carries no path, so on its own a rule in devtools says nothing about where it came from. Turn on the stylesheet's source map and the Styles pane names the file and line of the property key that wrote every rule ( in , not the that applies it), and opens it on a click. Nothing is added to your markup, and it works in every browser's devtools. The map follows your bundler's own source map setting, in development and in a build alike, and is off until you turn that on: A map holds the text of every file it names, as a script's map does: publish it only where you would publish your scripts' maps. Bun's dev server, Remix's and the Angular builders serve the stylesheet without one. Each rule maps to its own key: a rule to its key, a recipe's option to its key in the option. A class that several keys write maps to the first of them by file path. A key built by code has no place of its own, and its rule maps to the call that produces it instead. A token's declaration maps to its entry in ; themes, keyframes and the other definitions map nowhere."
+    "text": "A class name carries no path, so on its own a rule in devtools says nothing about where it came from. Turn on the stylesheet's source map and the Styles pane names the file and line of the property key that wrote every rule (color in button.styles.ts, not the sx that applies it), and opens it on a click. Nothing is added to your markup, and it works in every browser's devtools. The map follows your bundler's own source map setting, in development and in a build alike, and is off until you turn that on: A map holds the text of every file it names, as a script's map does: publish it only where you would publish your scripts' maps. Bun's dev server, Remix's stylesheet() and the Angular builders serve the stylesheet without one. Each rule maps to its own key: a :hover rule to its \":hover\" key, a recipe's option to its key in the option. A class that several keys write maps to the first of them by file path. A key built by code has no place of its own, and its rule maps to the call that produces it instead. A token's declaration maps to its entry in defineTokens; themes, keyframes and the other definitions map nowhere."
   },
   {
     "id": "/docs/tooling/debugging#7-animations-that-do-nothing",
@@ -5730,14 +5730,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Debugging styles",
     "section": "tooling",
     "heading": "7 · Animations that do nothing",
-    "text": "Transition the property you actually set: , and are not . See animation ."
+    "text": "Transition the property you actually set: translate, scale and rotate are not transform. See animation."
   },
   {
     "id": "/docs/tooling/components",
     "href": "/docs/tooling/components",
     "page": "Installing components",
     "section": "tooling",
-    "text": "Set a project up for a component registry, add components, and keep them up to date with kirana-style ui. "
+    "text": "Set a project up for a component registry, add components, and keep them up to date with kirana-style ui. components registry install add init update lockfile shadcn coverage lint exclude "
   },
   {
     "id": "/docs/tooling/components#installing-components",
@@ -5745,7 +5745,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installing components",
     "section": "tooling",
     "heading": "Installing components",
-    "text": "copies components from a registry into your project, as shadcn/ui's CLI does: the files become yours. It installs one source for every framework, rewrites its imports to your aliases, adds the packages it needs, and records what it wrote so it can update it later without losing your edits. The commands live in their own package: In a folder with nothing installed yet, the package runs on its own, as , the same commands under another name."
+    "text": "kirana-style ui copies components from a registry into your project, as shadcn/ui's CLI does: the files become yours. It installs one source for every framework, rewrites its imports to your aliases, adds the packages it needs, and records what it wrote so it can update it later without losing your edits. The commands live in their own package: In a folder with nothing installed yet, the package runs on its own, as npx @kirana-style/registry <command>, the same commands under another name."
   },
   {
     "id": "/docs/tooling/components#setting-a-project-up",
@@ -5753,7 +5753,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installing components",
     "section": "tooling",
     "heading": "Setting a project up",
-    "text": "works on a new app or one you already have: it sets Kirana up where the project lacks it, as does; it maps the alias in when the project has none, inside what that tsconfig compiles, and tells Vite to read it; it installs the registry's design system and wires it in: its configuration in , its reset beside Kirana's stylesheet, its styles on . Where the alias points, and what writes for it, follows the framework: Around the alias, also: adds to the tsconfig's the folders it leaves out, and Vue or Svelte files where its patterns take scripts only: Vite resolves no alias in a file its tsconfig does not compile; runs Nuxt's or SvelteKit's script once the packages are in, since each writes the tsconfig the project's extends on its first run; every later command that installs packages runs it again, since an install can remove what it wrote; lists the reset beside Kirana's stylesheet in the of , where Nuxt has it, and imports it in the of SvelteKit's , where SvelteKit imports Kirana's stylesheet; a font a design names goes in the same place; in an Inertia app, sets the design system's classes on only where there is a document, since the same entry runs on the server, and keeps the classe"
+    "text": "init works on a new app or one you already have: it sets Kirana up where the project lacks it, as kirana-style init does; it maps the @/* alias in tsconfig.json when the project has none, inside what that tsconfig compiles, and tells Vite to read it; it installs the registry's design system and wires it in: its configuration in kirana.config.ts, its reset beside Kirana's stylesheet, its styles on <html>. Where the alias points, and what init writes for it, follows the framework: Around the alias, init also: adds to the tsconfig's include the folders it leaves out, and Vue or Svelte files where its patterns take scripts only: Vite resolves no alias in a file its tsconfig does not compile; runs Nuxt's or SvelteKit's script once the packages are in, since each writes the tsconfig the project's extends on its first run; every later ui command that installs packages runs it again, since an install can remove what it wrote; lists the reset beside Kirana's stylesheet in the css of nuxt.config.ts, where Nuxt has it, and imports it in the <script> of SvelteKit's src/routes/+layout.svelte, where SvelteKit imports Kirana's stylesheet; a font a design names goes in the same place; in an Inerti"
   },
   {
     "id": "/docs/tooling/components#adding-components",
@@ -5761,7 +5761,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installing components",
     "section": "tooling",
     "heading": "Adding components",
-    "text": "Each component comes with the components it needs, in order. Its files land under your alias for their type, for components by default, and its icons are drawn with your icon library. The packages it needs are installed with your package manager, and Kirana checks what was written before your next build. It installs on React, Vue, Svelte, Solid and Angular, each component's markup for your framework and base: , else the component's only base, else the registry's default for your framework. An icon is your library's own component where the library has a package for your framework: A Hugeicons icon is imported from its own file ( ), so a bundler puts it in the chunk of the page that draws it. Imported by name from the package's root, every icon an app draws loads with its first page since Hugeicons 4.5.1. A project that lists is on Solid 2: Lucide comes from , its package for Solid 2, and Tabler, whose Solid package needs Solid 1, is drawn inline. A base its registry says needs the other Solid is refused before anything is written, with the bases that fit: Elsewhere it is written into the file as an inline , read at install from the library's own published data at the version your Ki"
+    "text": "Each component comes with the components it needs, in order. Its files land under your alias for their type, @/components/ui for components by default, and its icons are drawn with your icon library. The packages it needs are installed with your package manager, and Kirana checks what was written before your next build. It installs on React, Vue, Svelte, Solid and Angular, each component's markup for your framework and base: ui.base, else the component's only base, else the registry's default for your framework. An icon is your library's own component where the library has a package for your framework: A Hugeicons icon is imported from its own file (import Search02Icon from \"@hugeicons/core-free-icons/Search02Icon\"), so a bundler puts it in the chunk of the page that draws it. Imported by name from the package's root, every icon an app draws loads with its first page since Hugeicons 4.5.1. A project that lists @solidjs/web is on Solid 2: Lucide comes from @lucide/solid, its package for Solid 2, and Tabler, whose Solid package needs Solid 1, is drawn inline. A base its registry says needs the other Solid is refused before anything is written, with the bases that fit: Elsewhere it is"
   },
   {
     "id": "/docs/tooling/components#your-formatter-s-changes",
@@ -5769,7 +5769,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installing components",
     "section": "tooling",
     "heading": "Your formatter's changes",
-    "text": "Once Prettier, Biome, Oxfmt or has reformatted an installed file, it is no longer byte for byte what was installed, but its code is. Kirana compares the code with the formatting set aside: quotes, semicolons, trailing commas, indentation and line breaks, the parentheses a formatter adds or drops, comments, JSX text as React reads it, the order of imports and of export lists, and Svelte's shorthand ( for ). A file that differs only there is marked , kept as you have it, and recorded as installed: Every command that writes components also formats what it wrote, once the packages are in, so the project passes its own format check and the files still read as installed. A preset's settings and document are formatted too: with the formatter your project lists (Vite+, Biome, Oxfmt or Prettier), on those files alone; else with your script; looked for in the project, then in the app it installs from, then at your workspace's root, where a monorepo usually lists it, and run from there; a formatter you list but have not installed is named for you to run instead, and when none of them lists one, it says so; skips the step. A file whose code you changed is marked and stops the command, as befor"
+    "text": "Once Prettier, Biome, Oxfmt or vp fmt has reformatted an installed file, it is no longer byte for byte what was installed, but its code is. Kirana compares the code with the formatting set aside: quotes, semicolons, trailing commas, indentation and line breaks, the parentheses a formatter adds or drops, comments, JSX text as React reads it, the order of imports and of export lists, and Svelte's shorthand (bind:value for bind:value={value}). A file that differs only there is marked ~, kept as you have it, and recorded as installed: Every command that writes components also formats what it wrote, once the packages are in, so the project passes its own format check and the files still read as installed. A preset's settings and document are formatted too: with the formatter your project lists (Vite+, Biome, Oxfmt or Prettier), on those files alone; else with your format script; looked for in the project, then in the app it installs from, then at your workspace's root, where a monorepo usually lists it, and run from there; a formatter you list but have not installed is named for you to run instead, and when none of them lists one, it says so; --no-format skips the step. A file whose cod"
   },
   {
     "id": "/docs/tooling/components#in-a-monorepo",
@@ -5777,7 +5777,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installing components",
     "section": "tooling",
     "heading": "In a monorepo",
-    "text": "In a Turborepo or any other workspace, the components can live in a package that every app imports, as shadcn/ui's monorepo template has them. Run in the app, with the package's folder from the workspace's root: The package needs a with its name. Its aliases start with that name, so the app imports . makes the package a Kirana project and wires the app to it: A tsconfig a framework generates is never edited: a Nuxt app gets the package as an alias in its Nuxt configuration instead, which Nuxt writes into the tsconfigs it generates and gives Vite ( Nuxt ). Every later command run in the app reads and works on the package: the button lands in , and its packages are installed in the package; the package's lockfile records it, and the package's configuration checks it; a font, and the attributes sets, still go into the app, which loads the stylesheets and renders . The app's holds alone. The other settings are the package's, a registry given as a path among them. The app's build compiles the package's files with the app's configuration, which is why both spread the design system's. Run from the workspace's root, reads each folder's own, as the lint plugin does when is left unset."
+    "text": "In a Turborepo or any other workspace, the components can live in a package that every app imports, as shadcn/ui's monorepo template has them. Run init in the app, with the package's folder from the workspace's root: The package needs a package.json with its name. Its aliases start with that name, so the app imports @workspace/ui/components/button. init makes the package a Kirana project and wires the app to it: A tsconfig a framework generates is never edited: a Nuxt app gets the package as an alias in its Nuxt configuration instead, which Nuxt writes into the tsconfigs it generates and gives Vite (Nuxt). Every later command run in the app reads ui.workspace and works on the package: the button lands in packages/ui/src/components, and its packages are installed in the package; the package's lockfile records it, and the package's configuration checks it; a font, and the attributes preset sets, still go into the app, which loads the stylesheets and renders <html>. The app's ui holds workspace alone. The other settings are the package's, a registry given as a path among them. The app's build compiles the package's files with the app's configuration, which is why both spread the desig"
   },
   {
     "id": "/docs/tooling/components#the-lockfile",
@@ -5785,7 +5785,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installing components",
     "section": "tooling",
     "heading": "The lockfile",
-    "text": "records each installed component: the registry it came from, its version, the framework and base, and for each file its hashes. One is of the registry's content, one of what was written, and one of its code with the formatting set aside ( ). Commit it. The hashes are how the later commands tell the registry's change from yours, and a file you only reformatted from one you changed: A component is one document for every framework and base, with one version. So its version also moves when only another framework's files changed. counts such components in one line and does not call them behind, and records their new version without writing a file."
+    "text": "kirana-style.lock.json records each installed component: the registry it came from, its version, the framework and base, and for each file its hashes. One is of the registry's content, one of what was written, and one of its code with the formatting set aside (code). Commit it. The hashes are how the later commands tell the registry's change from yours, and a file you only reformatted from one you changed: A component is one document for every framework and base, with one version. So its version also moves when only another framework's files changed. outdated counts such components in one line and does not call them behind, and update records their new version without writing a file."
   },
   {
     "id": "/docs/tooling/components#coverage-and-lint",
@@ -5793,7 +5793,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installing components",
     "section": "tooling",
     "heading": "Coverage and lint",
-    "text": "writes two kinds of file. The components and their style modules go under your alias for components. The design system goes under : tokens, scales, themes and the types. Both are yours to edit, and the registry has tested and linted them already. Leave both folders out of your coverage. Part of the design system never runs in a test: the compiler reads it, from and from each style, and writes class names and custom properties in its place. A threshold that counts those files measures the registry's code, not yours. Jest takes regular expressions, and its own default goes when you set the list: For lint, leave the folders out too, or turn a rule off for them. Editing an installed file to please a rule makes it your change: then keeps your side, and stops where the registry changed the same file. The paths above are the defaults. Yours follow your aliases, and lists every installed file under its component. still reads all of them, since they compile with the rest."
+    "text": "ui add writes two kinds of file. The components and their style modules go under your alias for components. The design system goes under lib/kirana/: tokens, scales, themes and the sx types. Both are yours to edit, and the registry has tested and linted them already. Leave both folders out of your coverage. Part of the design system never runs in a test: the compiler reads it, from kirana.config.ts and from each style, and writes class names and custom properties in its place. A threshold that counts those files measures the registry's code, not yours. Jest takes regular expressions, and its own default goes when you set the list: For lint, leave the folders out too, or turn a rule off for them. Editing an installed file to please a rule makes it your change: ui update then keeps your side, and stops where the registry changed the same file. The paths above are the defaults. Yours follow your aliases, and kirana-style.lock.json lists every installed file under its component. kirana-style check still reads all of them, since they compile with the rest."
   },
   {
     "id": "/docs/tooling/components#changing-the-design",
@@ -5801,7 +5801,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installing components",
     "section": "tooling",
     "heading": "Changing the design",
-    "text": "A design system says which axes it has (a style, a base colour, a radius …) and how a preset code holds them. Give a code to , or change it later: writes the design to and sets its attributes on , where your design system's styles are. Then it places every installed component again: a registry that flattened its style modules for the new design gives you that build, with only the new style's values in it. So do its colours, fonts and radius, where the registry built them for each value. A file you changed stops it until you look, or pass . To move to another base, such as from Base UI to Kirana's own primitives, run again with it: In a project set up already, that switches the base: is set, every installed component is placed again on the new base, its packages are installed, and the packages only the old base needed are named for you to remove. A file you changed stops it, as does. To keep every design installed instead, for a theme switcher of your own, start with : It sets , and every later , and installs the files as written, with every design in them. Icons stay your one library. When a code picks a font the project does not have, it is installed, as installs the fonts its cod"
+    "text": "A design system says which axes it has (a style, a base colour, a radius …) and how a preset code holds them. Give a code to init, or change it later: preset writes the design to ui.design and sets its attributes on <html>, where your design system's styles are. Then it places every installed component again: a registry that flattened its style modules for the new design gives you that build, with only the new style's values in it. So do its colours, fonts and radius, where the registry built them for each value. A file you changed stops it until you look, or pass --overwrite. To move to another base, such as from Base UI to Kirana's own primitives, run init again with it: In a project set up already, that switches the base: ui.base is set, every installed component is placed again on the new base, its packages are installed, and the packages only the old base needed are named for you to remove. A file you changed stops it, as preset does. To keep every design installed instead, for a theme switcher of your own, start with --all-designs: It sets ui.allDesigns, and every later add, update and preset installs the files as written, with every design in them. Icons stay your one librar"
   },
   {
     "id": "/docs/tooling/components#updating-and-removing",
@@ -5809,7 +5809,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installing components",
     "section": "tooling",
     "heading": "Updating and removing",
-    "text": "writes what the registry changed and keeps what you changed. Where both of you changed the same file, it stops before writing anything: shows the two sides, and takes the registry's. A file you only reformatted is not a change: the registry's new one is written over it, for your formatter to format again. A lockfile written before Kirana recorded hashes tells a reformatted file only while the registry's file is the one installed. A registry that changes a component's files without a new version is refused. deletes the files you left as they were installed, or only reformatted, and keeps the ones you changed. It refuses a component another installed one still needs."
+    "text": "update writes what the registry changed and keeps what you changed. Where both of you changed the same file, it stops before writing anything: ui diff shows the two sides, and --overwrite takes the registry's. A file you only reformatted is not a change: the registry's new one is written over it, for your formatter to format again. A lockfile written before Kirana recorded code hashes tells a reformatted file only while the registry's file is the one installed. A registry that changes a component's files without a new version is refused. remove deletes the files you left as they were installed, or only reformatted, and keeps the ones you changed. It refuses a component another installed one still needs."
   },
   {
     "id": "/docs/tooling/components#your-registries",
@@ -5817,14 +5817,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installing components",
     "section": "tooling",
     "heading": "Your registries",
-    "text": "Kirana UI's registry is known as . Name others in , under , and install from them by namespace: Publishing a registry describes the format, for your own, and , which writes it from your sources. An AI assistant can search and install from your registries through ."
+    "text": "Kirana UI's registry is known as @kirana. Name others in kirana.config.ts, under ui.registries, and install from them by namespace: Publishing a registry describes the format, for your own, and ui build, which writes it from your sources. An AI assistant can search and install from your registries through kirana-style ui mcp."
   },
   {
     "id": "/docs/tooling/registries",
     "href": "/docs/tooling/registries",
     "page": "Publishing a registry",
     "section": "tooling",
-    "text": "The component registry format kirana-style ui reads, and how to host, check and wire a design system for it. "
+    "text": "The component registry format kirana-style ui reads, and how to host, check and wire a design system for it. registry publish format schema items design system hash "
   },
   {
     "id": "/docs/tooling/registries#publishing-a-registry",
@@ -5832,7 +5832,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a registry",
     "section": "tooling",
     "heading": "Publishing a registry",
-    "text": "A registry is static JSON anyone can host: one document per item at a URL that holds the item's name, and an index. A project names it in , and reads it as it reads Kirana UI's."
+    "text": "A registry is static JSON anyone can host: one document per item at a URL that holds the item's name, and an index. A project names it in ui.registries, and kirana-style ui reads it as it reads Kirana UI's."
   },
   {
     "id": "/docs/tooling/registries#an-item",
@@ -5840,7 +5840,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a registry",
     "section": "tooling",
     "heading": "An item",
-    "text": "An item is one document, valid against its schema . Its style modules are written once, for every framework, and its markup is given per framework and base: List every framework and base the item supports, and only those. A base names the packages and items only it needs beside its files. , , and hand an item's packages to the project's package manager and its files to the project's formatter, so these fields are held to what those commands take: An item that breaks one is refused by name, with the field and the character or the rule: . Neither the package manager nor the formatter runs through a shell, except cmd.exe on Windows, where each argument is quoted and escaped. A path that starts with reaches the formatter and as , never as an option."
+    "text": "An item is one document, valid against its schema. Its style modules are written once, for every framework, and its markup is given per framework and base: List every framework and base the item supports, and only those. A base names the packages and items only it needs beside its files. kirana-style ui add, update, preset and init hand an item's packages to the project's package manager and its files to the project's formatter, so these fields are held to what those commands take: An item that breaks one is refused by name, with the field and the character or the rule: /dependencies/left-pad must not hold \";\". Neither the package manager nor the formatter runs through a shell, except cmd.exe on Windows, where each argument is quoted and escaped. A path that starts with - reaches the formatter and kirana-style check as ./-components/…, never as an option."
   },
   {
     "id": "/docs/tooling/registries#files-and-imports",
@@ -5848,7 +5848,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a registry",
     "section": "tooling",
     "heading": "Files and imports",
-    "text": "A file's says where it installs: Every file carries , the base64 SHA-256 of its content after . A file names another installed file by the type and path the item lists it with: Installation rewrites that to the project's alias, such as . A component that draws an icon names it once for every library, as shadcn/ui's do: On Angular the placeholder is a directive on the itself, . A part that is the icon itself, drawn on its host , names the placeholder in its : Installation makes it a whose template is the icon's shapes, with the icon's attributes added to where it sets none of its own. A directive has no template, which is why it changes; a part written as a stays one, and must have no template of its own. Each placeholder names every library as written text. reports, by file and line, a placeholder the installer cannot draw: one missing a library's name; a spread or a object; a bound name, such as or ; the placeholder used as a value, as in . An item that keeps the placeholder to draw such icons at run time says so by listing , the item holding the placeholder, in its . The placeholder's own import makes no item depend on it, since installation drops that import."
+    "text": "A file's type says where it installs: Every file carries hash, the base64 SHA-256 of its content after sha256-. A file names another installed file by the type and path the item lists it with: Installation rewrites that to the project's alias, such as @/lib/kit/axes. A component that draws an icon names it once for every library, as shadcn/ui's do: On Angular the placeholder is a directive on the <svg> itself, <svg iconPlaceholder lucide=\"ChevronDownIcon\" …></svg>. A part that is the icon itself, drawn on its host <svg>, names the placeholder in its host: Installation makes it a @Component whose template is the icon's shapes, with the icon's <svg> attributes added to host where it sets none of its own. A directive has no template, which is why it changes; a part written as a @Component stays one, and must have no template of its own. Each placeholder names every library as written text. ui build reports, by file and line, a placeholder the installer cannot draw: one missing a library's name; a spread or a v-bind object; a bound name, such as :lucide or [lucide]; the placeholder used as a value, as in h(IconPlaceholder, …). An item that keeps the placeholder to draw such icons at ru"
   },
   {
     "id": "/docs/tooling/registries#a-design-system",
@@ -5856,7 +5856,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a registry",
     "section": "tooling",
     "heading": "A design system",
-    "text": "An item of type carries its wiring in , which follows: What each entry is for:"
+    "text": "An item of type design-system carries its wiring in setup, which kirana-style ui init follows: What each entry is for:"
   },
   {
     "id": "/docs/tooling/registries#its-design-and-flattened-builds",
@@ -5864,7 +5864,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a registry",
     "section": "tooling",
     "heading": "Its design, and flattened builds",
-    "text": "A design system also says, in , what reads: each axis as the attribute it sets on , with its values (the first the default); the axis your registry flattens for; and the layouts of its preset codes. A code is the layout's letter and a base-62 number holding one index per field, from bit 0. Fields may also set , and . When is given a flag that names another framework or base than its code carries, it stops before it writes anything: pass a code for that framework and base, or drop the flag. An axis can name the item each of its values installs, in . A font axis names a font item per family, and a value with nothing to install, such as a heading that inherits the body's font, names none: installs the items its values name, and installs the ones a new code names. An item no value names any more stays installed, and says it can go with ."
+    "text": "A design system also says, in design, what kirana-style ui preset reads: each axis as the attribute it sets on <html>, with its values (the first the default); the axis your registry flattens for; and the layouts of its preset codes. A code is the layout's letter and a base-62 number holding one index per field, from bit 0. Fields may also set framework, base and iconLibrary. When ui init --preset is given a flag that names another framework or base than its code carries, it stops before it writes anything: pass a code for that framework and base, or drop the flag. An axis can name the item each of its values installs, in items. A font axis names a font item per family, and a value with nothing to install, such as a heading that inherits the body's font, names none: ui init --preset installs the items its values name, and ui preset installs the ones a new code names. An item no value names any more stays installed, and preset says it can go with ui remove."
   },
   {
     "id": "/docs/tooling/registries#fonts",
@@ -5872,7 +5872,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a registry",
     "section": "tooling",
     "heading": "Fonts",
-    "text": "An item of type names its family, the stack your tokens write, and the stylesheet that loads it, from a package it lists in : installs the package and imports the stylesheet once, where the project imports Kirana's stylesheet, after it. A project that loads Kirana's stylesheet through PostCSS (Next.js's ) is told to add the import by hand. The checks refuse a font item without its , a on any other item, and an from a package the item's dependencies do not list. An item can carry its style modules flattened for each value of that axis and each base, beside the modules as written. Installation takes the build for the project's design, and the modules as written for a design you did not build: Build them with the checks that prove a flattened module renders what the module as written does for that design: the installer takes them as they are. The other axes are flattened per file. A file that reads one axis alone, such as a palette of base colours, can carry a build for each value of that axis under , and installation replaces the file with the build for the project's value. sits beside and , which always come together, or alone in an item with no style modules, such as a design syste"
+    "text": "An item of type font names its family, the stack your tokens write, and the stylesheet that loads it, from a package it lists in dependencies: ui add font-lora installs the package and imports the stylesheet once, where the project imports Kirana's stylesheet, after it. A project that loads Kirana's stylesheet through PostCSS (Next.js's @kirana;) is told to add the import by hand. The checks refuse a font item without its font, a font on any other item, and an import from a package the item's dependencies do not list. An item can carry its style modules flattened for each value of that axis and each base, beside the modules as written. Installation takes the build for the project's design, and the modules as written for a design you did not build: Build them with the checks that prove a flattened module renders what the module as written does for that design: the installer takes them as they are. The other axes are flattened per file. A file that reads one axis alone, such as a palette of base colours, can carry a build for each value of that axis under axes, and installation replaces the file with the build for the project's value. axes sits beside axis and builds, which always co"
   },
   {
     "id": "/docs/tooling/registries#the-index",
@@ -5880,7 +5880,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a registry",
     "section": "tooling",
     "heading": "The index",
-    "text": "The index is the item named , valid against its schema : your registry's name and each item's name, type, version and bases. reads it. When your items have several bases for a framework, the index can name the one a project gets when it sets no , per framework: installs that base from an item that has several. An item with one base for the framework installs it, and one whose bases do not include the default still asks for a base. A project's own always wins. writes the default into the new project's , so the project keeps its base when you change the default later. Changing it is an edit to the index, and only projects set up after it get the new one. Each default must be a base an item lists for that framework, which checks."
+    "text": "The index is the item named index, valid against its schema: your registry's name and each item's name, type, version and bases. kirana-style ui search reads it. When your items have several bases for a framework, the index can name the one a project gets when it sets no ui.base, per framework: kirana-style ui add installs that base from an item that has several. An item with one base for the framework installs it, and one whose bases do not include the default still asks for a base. A project's own ui.base always wins. kirana-style ui init writes the default into the new project's ui.base, so the project keeps its base when you change the default later. Changing it is an edit to the index, and only projects set up after it get the new one. Each default must be a base an item lists for that framework, which kirana-style ui validate checks."
   },
   {
     "id": "/docs/tooling/registries#bases-on-another-runtime",
@@ -5888,7 +5888,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a registry",
     "section": "tooling",
     "heading": "Bases on another runtime",
-    "text": "Some bases run on one major of their framework only: a Solid base on ui-sdk needs Solid 2, where Ark UI's is on Solid 1. The index says so in , per framework, then per base, by a name you give the runtime: A base of that framework the field leaves out needs the framework's default runtime: here is on Solid 1. A framework the field does not name is never checked, so an index without it installs as before. refuses a template on another runtime than the base the project gets, before it writes anything, and names one of your templates that fits. and refuse a project on another runtime, and name the bases that fit it. Kirana tells Solid's two runtimes apart in a project: where it lists , or a from 2 on, else , Solid's default. A project on other packages, or whose Solid range has no number, is not checked. Each base must be one an item lists for that framework, which checks."
+    "text": "Some bases run on one major of their framework only: a Solid base on ui-sdk needs Solid 2, where Ark UI's is on Solid 1. The index says so in requires, per framework, then per base, by a name you give the runtime: A base of that framework the field leaves out needs the framework's default runtime: here ark is on Solid 1. A framework the field does not name is never checked, so an index without it installs as before. kirana-style ui init --template refuses a template on another runtime than the base the project gets, before it writes anything, and names one of your templates that fits. kirana-style ui add and kirana-style ui init refuse a project on another runtime, and name the bases that fit it. Kirana tells Solid's two runtimes apart in a project: solid2 where it lists @solidjs/web, or a solid-js from 2 on, else solid1, Solid's default. A project on other packages, or whose Solid range has no number, is not checked. Each base must be one an item lists for that framework, which kirana-style ui validate checks."
   },
   {
     "id": "/docs/tooling/registries#templates",
@@ -5896,7 +5896,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a registry",
     "section": "tooling",
     "heading": "Templates",
-    "text": "A registry can offer whole projects to start from: an app in the layout you support, its tooling, a workspace around it. List them in , beside the index (the document your URL template gives for ), valid against its schema : An entry can name the framework its app is on, and the runtime when it is not the framework's default, as the index's names it: A template's framework and runtime are its entry's, else what the packages its app lists say. A needs its . Before it writes anything, refuses: a template on another runtime than the base needs, naming your template of the same framework on that runtime whose name is closest: for ; a template of another framework than the preset gives, else , naming your template of that framework the same way: a Vue app with React's components is never what was asked for. Each archive: is a gzipped tar with the project's files under one top folder, as and read one, at a path relative to ; can be one per package manager: in place of , keyed by the package manager's name, and takes the one it runs under (Deno's too); is enough alone when its root asks for the package manager with , which fills with the one running it, at its version (a Turborepo needs t"
+    "text": "A registry can offer whole projects to start from: an app in the layout you support, its tooling, a workspace around it. List them in templates/index.json, beside the index (the document your URL template gives for templates/index), valid against its schema: An entry can name the framework its app is on, and the runtime when it is not the framework's default, as the index's requires names it: A template's framework and runtime are its entry's, else what the packages its app lists say. A runtime needs its framework. Before it writes anything, init refuses: a template on another runtime than the base needs, naming your template of the same framework on that runtime whose name is closest: vite-solid2--turbo for vite-solid--turbo; a template of another framework than the preset gives, else --framework, naming your template of that framework the same way: a Vue app with React's components is never what was asked for. Each archive: is a gzipped tar with the project's files under one top folder, as giget and npm pack read one, at a path relative to templates/index.json; can be one per package manager: files in place of file, keyed by the package manager's name, and init takes the one it r"
   },
   {
     "id": "/docs/tooling/registries#options",
@@ -5904,7 +5904,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a registry",
     "section": "tooling",
     "heading": "Options",
-    "text": "A file only some projects want, such as a CI workflow or an editor's settings, is an option of the template rather than another archive. The archive holds the file, and its root declares the option: writes an option's files only when names the option, and leaves no trace of one it was not asked for: Several options are , or given twice. A file two options list is written when either is asked for. An option's files take the same placeholders as the README, so a workflow can run in the reader's package manager. An option the archive does not declare stops before anything is written, naming the options it has. So a picker can offer the options without reading the archive, the index entry lists them too, with their title and description: . The archive's declaration is the one follows. An archive's URL works the same without an index: . writes no template: pack each with your own build, beside what writes. The archive's README can tell the reader how to run the project with their own package manager. fills these placeholders in the root , or in the files lists ( ), with the package manager that installs the template: in the same files is the project's name, the one its gets from the fol"
+    "text": "A file only some projects want, such as a CI workflow or an editor's settings, is an option of the template rather than another archive. The archive holds the file, and its root package.json declares the option: init writes an option's files only when --with names the option, and leaves no trace of one it was not asked for: Several options are --with ci,zed, or --with given twice. A file two options list is written when either is asked for. An option's files take the same placeholders as the README, so a workflow can run {run} check in the reader's package manager. An option the archive does not declare stops init before anything is written, naming the options it has. So a picker can offer the options without reading the archive, the index entry lists them too, with their title and description: \"options\": { \"ci\": { \"title\": \"CI\", \"description\": \"…\" } }. The archive's declaration is the one init follows. An archive's URL works the same without an index: --template https://acme.dev/r/templates/vite-react.tgz. kirana-style ui build writes no template: pack each with your own build, beside what build writes. The archive's README can tell the reader how to run the project with their own"
   },
   {
     "id": "/docs/tooling/registries#building-it",
@@ -5912,7 +5912,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a registry",
     "section": "tooling",
     "heading": "Building it",
-    "text": "Write your registry's source as items whose files name where they are read from, in a , and writes the documents: A file's type comes from the deepest folder in its source's path that names one, and its path in the project from what follows that folder: Where the folders do not say, give the file as an object: . Each file is read and hashed, and its imports are written for an installed project: an import of another of the registry's files ( ) becomes , or beside it, and the item holding that file becomes a registry dependency, unless it is the icon placeholder's own import from , which installation drops; a package it imports becomes a dependency, at the range your gives it (a workspace's and named included), unless the item names one. The framework's own packages and Kirana's are left out: every project has them. , , and go into the index as they are. Every item, then the index, is checked as checks it, and nothing is written when a problem is found: an import of no file of the registry, a package with no range, a file that is not there, a default base or a runtime for a base no item has, or an icon placeholder the installer cannot draw, reported by file and line:"
+    "text": "Write your registry's source as items whose files name where they are read from, in a registry.json, and kirana-style ui build writes the documents: A file's type comes from the deepest folder in its source's path that names one, and its path in the project from what follows that folder: Where the folders do not say, give the file as an object: { \"source\": …, \"type\": …, \"path\": …, \"target\": … }. Each file is read and hashed, and its imports are written for an installed project: an import of another of the registry's files (../lib/utils) becomes @/registry/lib/utils, or ./name beside it, and the item holding that file becomes a registry dependency, unless it is the icon placeholder's own import from icon-placeholder, which installation drops; a package it imports becomes a dependency, at the range your package.json gives it (a workspace's catalog: and named catalog:<name> included), unless the item names one. The framework's own packages and Kirana's are left out: every project has them. name, homepage, defaultBase and requires go into the index as they are. Every item, then the index, is checked as validate checks it, and nothing is written when a problem is found: an import of no "
   },
   {
     "id": "/docs/tooling/registries#as-installed",
@@ -5920,7 +5920,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a registry",
     "section": "tooling",
     "heading": "As installed",
-    "text": "A flattened build of a style module keeps only its base's entry of an object that holds one per base. Markup copied from another base that reads that base's entry ( in a file) compiles from the module as written, and stops on the base whose build lacks it. With , the build compiles each item as it installs, so such a key is your build's error, not your reader's: For each framework and base an item lists (an item that lists none: each one your registry has), the check plans the files would write, with the items it needs and your design system, as plans them. It compiles them with in a project of their own, in each design a project can have: with no , and with : the files as written; each value of each axis that the item, or an item it needs, is flattened for ( ); each value of each axis the item builds files for itself ( ). Projects whose files are the same are compiled once. An error stops the build, and nothing is written: Each finding is said once, with the item whose file it is in (and the item being installed, when that is another), the file as the project has it, and every framework, base and design it was found in; one found in every design checked names none. Errors stop the"
+    "text": "A flattened build of a style module keeps only its base's entry of an object that holds one per base. Markup copied from another base that reads that base's entry (OPEN.base in a uisdk file) compiles from the module as written, and stops ui add on the base whose build lacks it. With --installed, the build compiles each item as it installs, so such a key is your build's error, not your reader's: For each framework and base an item lists (an item that lists none: each one your registry has), the check plans the files ui add would write, with the items it needs and your design system, as ui add plans them. It compiles them with kirana-style check in a project of their own, in each design a project can have: with no ui.design, and with ui.allDesigns: the files as written; each value of each axis that the item, or an item it needs, is flattened for (style=nova); each value of each axis the item builds files for itself (flattened.axes). Projects whose files are the same are compiled once. An error stops the build, and nothing is written: Each finding is said once, with the item whose file it is in (and the item being installed, when that is another), the file as the project has it, and e"
   },
   {
     "id": "/docs/tooling/registries#two-bases-on-two-majors",
@@ -5928,7 +5928,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a registry",
     "section": "tooling",
     "heading": "Two bases on two majors",
-    "text": "Two bases of one framework can need two majors of one package: a Solid base on Solid 1 takes 0.3 where a base on Solid 2 takes 1.0. Give such a base its own at , beside . A package it names takes that range in that base's files; a package it does not name takes your registry's. A package an item's shared files import goes into the item's when every base takes the same range, and into each base's when the ranges differ. installs the item's packages and those of the project's base, the base's range first, so a Solid 2 project gets 1.0 and a Solid 1 project 0.3. Items built before install as they did. A builder of your own reads the same ranges through : returns a function that takes a package's name and, for a base's files, the framework and base, . asks yours the same way, and one that reads the name alone still works."
+    "text": "Two bases of one framework can need two majors of one package: a Solid base on Solid 1 takes solid-sonner 0.3 where a base on Solid 2 takes 1.0. Give such a base its own package.json at bases/<framework>-<base>/package.json, beside registry.json. A package it names takes that range in that base's files; a package it does not name takes your registry's. A package an item's shared files import goes into the item's dependencies when every base takes the same range, and into each base's dependencies when the ranges differ. kirana-style ui add installs the item's packages and those of the project's base, the base's range first, so a Solid 2 project gets solid-sonner 1.0 and a Solid 1 project 0.3. Items built before install as they did. A builder of your own reads the same ranges through @kirana-style/registry: versionsFrom(root) returns a function that takes a package's name and, for a base's files, the framework and base, versions(\"solid-sonner\", { framework: \"solid\", base: \"uisdk\" }). buildRegistry(source, root, versions) asks yours the same way, and one that reads the name alone still works."
   },
   {
     "id": "/docs/tooling/registries#checking",
@@ -5936,14 +5936,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a registry",
     "section": "tooling",
     "heading": "Checking",
-    "text": "checks each document against its schema and each file's hash, and an item's icon placeholders as does, by file content and line. Run it in your registry's CI before you publish, on what wrote or on documents you write yourself. With , and the options 's takes, it then compiles the valid items as they install, from the folder it runs in, with the of an index among them:"
+    "text": "validate checks each document against its schema and each file's hash, and an item's icon placeholders as build does, by file content and line. Run it in your registry's CI before you publish, on what build wrote or on documents you write yourself. With --installed, and the options build's takes, it then compiles the valid items as they install, from the folder it runs in, with the requires of an index among them:"
   },
   {
     "id": "/docs/tooling/mcp",
     "href": "/docs/tooling/mcp",
     "page": "Registries for AI assistants",
     "section": "tooling",
-    "text": "kirana-style ui mcp serves your project's component registries to an AI assistant over the Model Context Protocol, to search, view and install components. "
+    "text": "kirana-style ui mcp serves your project's component registries to an AI assistant over the Model Context Protocol, to search, view and install components. mcp model context protocol ai assistant agent registry claude code cursor "
   },
   {
     "id": "/docs/tooling/mcp#registries-for-ai-assistants",
@@ -5951,7 +5951,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Registries for AI assistants",
     "section": "tooling",
     "heading": "Registries for AI assistants",
-    "text": "is a Model Context Protocol server for your project. An assistant that speaks the protocol can search your registries, read what an item is and what its files hold, and get the command that installs it, without you pasting any of it in. It runs over stdio from your project's directory, with the package your project already has for . Tell your assistant the command: Clients that read a JSON file of servers, such as or Cursor's , take the same command:"
+    "text": "kirana-style ui mcp is a Model Context Protocol server for your project. An assistant that speaks the protocol can search your registries, read what an item is and what its files hold, and get the command that installs it, without you pasting any of it in. It runs over stdio from your project's directory, with the @kirana-style/registry package your project already has for kirana-style ui. Tell your assistant the command: Clients that read a JSON file of servers, such as .mcp.json or Cursor's .cursor/mcp.json, take the same command:"
   },
   {
     "id": "/docs/tooling/mcp#its-tools",
@@ -5959,14 +5959,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Registries for AI assistants",
     "section": "tooling",
     "heading": "Its tools",
-    "text": "The server reads; it never writes to your project. To install, the assistant runs the command gives, which writes files as always does: your aliases, your icon library, the lockfile and the check after. Your is read again for every call, so a registry you add is seen at once. It needs no package beyond , and speaks the protocol's revisions from 2024-11-05 on."
+    "text": "The server reads; it never writes to your project. To install, the assistant runs the command get_add_command gives, which writes files as ui add always does: your aliases, your icon library, the lockfile and the check after. Your kirana.config is read again for every call, so a registry you add is seen at once. It needs no package beyond @kirana-style/registry, and speaks the protocol's revisions from 2024-11-05 on."
   },
   {
     "id": "/docs/project/status",
     "href": "/docs/project/status",
     "page": "What works today",
     "section": "project",
-    "text": "What is built, what is partial and what is planned. "
+    "text": "What is built, what is partial and what is planned. status support what works version limitations "
   },
   {
     "id": "/docs/project/status#what-works-today",
@@ -5982,7 +5982,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "What works today",
     "section": "project",
     "heading": "Built",
-    "text": ", , , , , , , , , , , , , , , , , and The prop in React, Preact, Solid, Qwik, Vue, Svelte, Astro, Angular and Ember (as in Angular templates and the helper in Ember's); see supported frameworks Conditions: pseudo-classes, attributes, compounds, at-rules, nesting The precedence ladder, layers, and the ambiguity diagnostic Tokens: inlined, variable, per-mode, registered ( ) Themes and colour modes Dynamic values: class expressions, the custom-property bridge, the runtime of under 1.1 kB 55 diagnostics, each with a code and a stable name for Vite 8, with hot updates A source map for the stylesheet, from each rule to the line that wrote it; see debugging An adapter package for every other bundler, and one for Jest; see bundlers and : Next.js on Turbopack and on webpack; see Next.js : the directive, builders for the Angular CLI, and a Vite plugin for Analog; see Angular React Router, Gatsby ( ), Ember ( ), Meteor and Parcel ( ), each with a tested example Server templates: the class map and write, and helpers for Laravel and Symfony (PHP), Rails (Ruby), Phoenix (Elixir) and AdonisJS; see server templates Desktop and mobile apps on Electron, Tauri, Electrobun and Capacitor: their fronten"
+    "text": "css, own, cx, props, recipe, relation, select, keyframes, defineTokens, defineTheme, mode, firstThatWorks, fallback, positionTry, counterStyle, viewTransition, media, container and supports The sx prop in React, Preact, Solid, Qwik, Vue, Svelte, Astro, Angular and Ember (as [sx] in Angular templates and the sx helper in Ember's); see supported frameworks Conditions: pseudo-classes, attributes, compounds, at-rules, nesting The precedence ladder, layers, and the ambiguity diagnostic Tokens: inlined, variable, per-mode, registered (@property) Themes and colour modes Dynamic values: class expressions, the custom-property bridge, the runtime of under 1.1 kB 55 diagnostics, each with a code and a stable name @kirana-style/vite for Vite 8, with hot updates A source map for the stylesheet, from each rule to the line that wrote it; see debugging An adapter package for every other bundler, and one for Jest; see bundlers @kirana-style/next and @kirana-style/postcss: Next.js on Turbopack and on webpack; see Next.js @kirana-style/angular: the [sx] directive, builders for the Angular CLI, and a Vite plugin for Analog; see Angular React Router, Gatsby (@kirana-style/gatsby), Ember (@kirana-style/"
   },
   {
     "id": "/docs/project/status#partial",
@@ -5990,7 +5990,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "What works today",
     "section": "project",
     "heading": "Partial",
-    "text": "(KRN1504) is in the catalogue and never emitted: it is reserved for importing design tokens in the DTCG format, which Kirana does not do yet. Benchmarks are advisory: hosted CI numbers, not dedicated hardware. The Zed extension works, but is not in Zed's registry yet: install it as a dev extension; see editor support ."
+    "text": "unsupported-dtcg-type (KRN1504) is in the catalogue and never emitted: it is reserved for importing design tokens in the DTCG format, which Kirana does not do yet. Benchmarks are advisory: hosted CI numbers, not dedicated hardware. The Zed extension works, but is not in Zed's registry yet: install it as a dev extension; see editor support."
   },
   {
     "id": "/docs/project/status#not-built",
@@ -5998,7 +5998,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "What works today",
     "section": "project",
     "heading": "Not built",
-    "text": "The and animations, and gradients ( and its stops), in the scales preset A persistent cache on disk: deliberately not built. On Vite and Rolldown a build already compiles each module once and a dev server reuses an unchanged one from memory, and every key a cache on disk has to get right is a way to serve stale CSS"
+    "text": "The slide-in-from-start and -end animations, and gradients (bg-linear-* and its stops), in the scales preset A persistent cache on disk: deliberately not built. On Vite and Rolldown a build already compiles each module once and a dev server reuses an unchanged one from memory, and every key a cache on disk has to get right is a way to serve stale CSS"
   },
   {
     "id": "/docs/project/status#known-rough-edges",
@@ -6006,14 +6006,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "What works today",
     "section": "project",
     "heading": "Known rough edges",
-    "text": "A shorthand whose value is a single custom property cannot be split, so a later style cannot remove one of its longhands precisely. The compiler warns ( ). Diagnostics point at the module that uses a value, which is usually where the fix belongs, but sometimes the definition is elsewhere."
+    "text": "A shorthand whose value is a single custom property cannot be split, so a later style cannot remove one of its longhands precisely. The compiler warns (unsplittable-shorthand). Diagnostics point at the module that uses a value, which is usually where the fix belongs, but sometimes the definition is elsewhere."
   },
   {
     "id": "/docs/project/roadmap",
     "href": "/docs/project/roadmap",
     "page": "Roadmap",
     "section": "project",
-    "text": "The milestones, what each one delivered, and what comes before 1.0. "
+    "text": "The milestones, what each one delivered, and what comes before 1.0. roadmap milestones plan future wasm language server 1.0 "
   },
   {
     "id": "/docs/project/roadmap#roadmap",
@@ -6021,7 +6021,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Roadmap",
     "section": "project",
     "heading": "Roadmap",
-    "text": "The roadmap has seven milestones and two decision gates; six of them are done and on npm, and the last is 1.0. Dates are deliberately absent: this is built by one person with AI assistance, and a date would be fiction. Until 1.0, releases come from the work below as it lands, each listed in the changelog ."
+    "text": "The roadmap has seven milestones and two decision gates; six of them are done and on npm, and the last is 1.0. Dates are deliberately absent: this is built by one person with AI assistance, and a date would be fiction. Until 1.0, releases come from the work below as it lands, each listed in the changelog."
   },
   {
     "id": "/docs/project/roadmap#m0-foundations",
@@ -6029,7 +6029,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Roadmap",
     "section": "project",
     "heading": "M0: Foundations",
-    "text": "Done. The core every later milestone builds on: the workspace, the IR, longhand expansion and normalisation; the precedence ladder and the layer plan; the CSS writer and its golden fixtures; ."
+    "text": "Done. The core every later milestone builds on: the workspace, the IR, longhand expansion and normalisation; the precedence ladder and the layer plan; the CSS writer and its golden fixtures; kirana-style build."
   },
   {
     "id": "/docs/project/roadmap#m1-feasibility-slice",
@@ -6037,7 +6037,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Roadmap",
     "section": "project",
     "heading": "M1: Feasibility slice",
-    "text": "Done. Enough of Kirana to style a real application: the Vite adapter and cross-file resolution; for React, relations and ; keyframes, modes and themes, and the scales preset; the first conformance runs against the StyleX and Tailwind originals."
+    "text": "Done. Enough of Kirana to style a real application: the Vite adapter and cross-file resolution; sx for React, relations and select; keyframes, modes and themes, and the scales preset; the first conformance runs against the StyleX and Tailwind originals."
   },
   {
     "id": "/docs/project/roadmap#m2-recipes-and-dynamic-styles",
@@ -6045,7 +6045,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Roadmap",
     "section": "project",
     "heading": "M2: Recipes and dynamic styles",
-    "text": "Done. Styles that depend on props and state: with slots, and finite and open dynamic values; the private runtime, incremental rebuilds and hot updates; ; the full component set of our shadcn/ui port built on it, which is what found most of the compiler's bugs. One thing in this milestone's scope is deliberately not built: a persistent cache on disk. On Vite and Rolldown a build already compiles each module once and a dev server reuses an unchanged one from memory, and every key a cache on disk has to get right is a way to serve stale CSS."
+    "text": "Done. Styles that depend on props and state: recipe() with slots, and finite and open dynamic values; the private runtime, incremental rebuilds and hot updates; kirana-style migrate stylex; the full component set of our shadcn/ui port built on it, which is what found most of the compiler's bugs. One thing in this milestone's scope is deliberately not built: a persistent cache on disk. On Vite and Rolldown a build already compiles each module once and a dev server reuses an unchanged one from memory, and every key a cache on disk has to get right is a way to serve stale CSS."
   },
   {
     "id": "/docs/project/roadmap#m3-developer-experience",
@@ -6053,7 +6053,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Roadmap",
     "section": "project",
     "heading": "M3: Developer experience",
-    "text": "Done, and published. Editor and lint support, read from the compiler rather than re-implemented, so they never disagree with the build. The language server , : diagnostics at the property, with a quick fix wherever one names its fix; hover with the compiled CSS and the ladder step that won, and on a property its pixels, its tokens and its page on MDN; tokens in both modes, colour swatches, a summary after every , completion, and navigation: to a token's definition, to a relation's anchor, and from an element's or a server template to the handles it merges. It asks the editor to watch the files it reads, so a git checkout reaches the open files, and takes a changed setting without restarting. Hover answers in 1.2 ms at the 95th percentile on our shadcn/ui port. Editors: the extension on the VS Code Marketplace and Open VSX, and the same server in Vue, Svelte and Astro files; Zed through a dev extension, and Neovim and Helix through their own LSP configuration. Lint: under Oxlint and ESLint, and with the five rules Biome can run. The command line: setting a project up and checking it, with a redacted bug report; compiling without a bundler; sizing the stylesheet; the design system as"
+    "text": "Done, and published. Editor and lint support, read from the compiler rather than re-implemented, so they never disagree with the build. The language server, kirana-style lsp: diagnostics at the property, with a quick fix wherever one names its fix; hover with the compiled CSS and the ladder step that won, and on a property its pixels, its tokens and its page on MDN; tokens in both modes, colour swatches, a summary after every sx, completion, and navigation: to a token's definition, to a relation's anchor, and from an element's sx or a server template to the handles it merges. It asks the editor to watch the files it reads, so a git checkout reaches the open files, and takes a changed setting without restarting. Hover answers in 1.2 ms at the 95th percentile on our shadcn/ui port. Editors: the extension on the VS Code Marketplace and Open VSX, and the same server in Vue, Svelte and Astro files; Zed through a dev extension, and Neovim and Helix through their own LSP configuration. Lint: @kirana-style/eslint-plugin under Oxlint and ESLint, and @kirana-style/biome-plugin with the five rules Biome can run. The command line: setting a project up and checking it, with a redacted bug repor"
   },
   {
     "id": "/docs/project/roadmap#m4-ecosystem",
@@ -6061,7 +6061,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Roadmap",
     "section": "project",
     "heading": "M4: Ecosystem",
-    "text": "Done, and published. Kirana installed outside this repository, and proven so on every change. Every package on npm , released together from CI with provenance, and the native engine for eight platforms plus a WASI build that writes the same bytes. Installation tested: CI installs the packed tarballs on Linux on every change, and on macOS, Windows and Alpine too before every release, with npm, pnpm, Yarn and Bun. It builds an example and checks its styles. Installing from the registry with Yarn and Deno, which CI cannot test against tarballs, was checked by hand with 0.2.0. Bundlers: Vite, Rolldown, webpack, Rspack and Rsbuild, Parcel, Bun, esbuild, PostCSS and Jest, each with an example, and a check that every one compiles the same source to the same atoms as Vite. Frameworks: a guide and a tested example for each, from React, Vue, Svelte, Solid, Qwik, Angular and Ember to Next.js, Nuxt, SvelteKit, Astro and Analog. Server templates: Laravel, Symfony, Rails, Phoenix and AdonisJS, through a class map and a helper per template language, published to Packagist, RubyGems, Hex and npm."
+    "text": "Done, and published. Kirana installed outside this repository, and proven so on every change. Every package on npm, released together from CI with provenance, and the native engine for eight platforms plus a WASI build that writes the same bytes. Installation tested: CI installs the packed tarballs on Linux on every change, and on macOS, Windows and Alpine too before every release, with npm, pnpm, Yarn and Bun. It builds an example and checks its styles. Installing from the registry with Yarn and Deno, which CI cannot test against tarballs, was checked by hand with 0.2.0. Bundlers: Vite, Rolldown, webpack, Rspack and Rsbuild, Parcel, Bun, esbuild, PostCSS and Jest, each with an example, and a check that every one compiles the same source to the same atoms as Vite. Frameworks: a guide and a tested example for each, from React, Vue, Svelte, Solid, Qwik, Angular and Ember to Next.js, Nuxt, SvelteKit, Astro and Analog. Server templates: Laravel, Symfony, Rails, Phoenix and AdonisJS, through a class map and a helper per template language, published to Packagist, RubyGems, Hex and npm."
   },
   {
     "id": "/docs/project/roadmap#m5-utility-surface",
@@ -6069,7 +6069,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Roadmap",
     "section": "project",
     "heading": "M5: Utility surface",
-    "text": "Done. Utility strings in , from a grammar a preset declares as data. ships Tailwind v4's names, including composed utilities (rings, shadows, translations, filters) and pseudo-elements. A property test compiles every utility the grammar generates and checks that each gives the same atoms as its object. is built on the same lowering. Run over the Tailwind original of our shadcn/ui port, then 38 hand fixes, conformance finds zero computed-style differences on all 189 routes of the three applications, at three widths, in both colour schemes, at rest and with overlays and menus open. The migration guide has the numbers and every pitfall the hand fixes resolved."
+    "text": "Done. Utility strings in sx, from a grammar a preset declares as data. @kirana-style/preset-scales ships Tailwind v4's names, including composed utilities (rings, shadows, translations, filters) and pseudo-elements. A property test compiles every utility the grammar generates and checks that each gives the same atoms as its object. kirana-style migrate tailwind is built on the same lowering. Run over the Tailwind original of our shadcn/ui port, then 38 hand fixes, conformance finds zero computed-style differences on all 189 routes of the three applications, at three widths, in both colour schemes, at rest and with overlays and menus open. The migration guide has the numbers and every pitfall the hand fixes resolved."
   },
   {
     "id": "/docs/project/roadmap#m6-1-0",
@@ -6077,7 +6077,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Roadmap",
     "section": "project",
     "heading": "M6: 1.0",
-    "text": "Next. What 1.0 promises, and what it takes to promise it: an API freeze, after which a breaking change waits for 2.0; the full conformance suite; a public benchmark report under the claims policy; trademark clearance for the name; a security review of the evaluator. Before it, one change outside these milestones: restricted overrides, where a component declares which properties its accepts ( ), checked by TypeScript at the call site. Outside the milestones, moves a project off styled-components or Emotion, and off CSS Modules; see the guides ."
+    "text": "Next. What 1.0 promises, and what it takes to promise it: an API freeze, after which a breaking change waits for 2.0; the full conformance suite; a public benchmark report under the claims policy; trademark clearance for the name; a security review of the evaluator. Before it, one change outside these milestones: restricted overrides, where a component declares which properties its sx accepts (Sx<\"color\" | \"margin\">), checked by TypeScript at the call site. Outside the milestones, kirana-style migrate styled-components moves a project off styled-components or Emotion, and kirana-style migrate css-modules off CSS Modules; see the guides."
   },
   {
     "id": "/docs/project/roadmap#beyond-the-compiler",
@@ -6093,14 +6093,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Roadmap",
     "section": "project",
     "heading": "The gates",
-    "text": "Two points where the project checked itself rather than continuing by momentum: Gate 1 , after M1: does the output hold up against the originals, and is the authoring API worth the trouble? Gate 2 , after M2: do recipes and dynamic styles carry a real application? Both are passed. The status page lists what that means concretely."
+    "text": "Two points where the project checked itself rather than continuing by momentum: Gate 1, after M1: does the output hold up against the originals, and is the authoring API worth the trouble? Gate 2, after M2: do recipes and dynamic styles carry a real application? Both are passed. The status page lists what that means concretely."
   },
   {
     "id": "/docs/project/releases",
     "href": "/docs/project/releases",
     "page": "Releases and upgrading",
     "section": "project",
-    "text": "How versions work, what before 1.0 means, and how a breaking change is announced. "
+    "text": "How versions work, what before 1.0 means, and how a breaking change is announced. releases versioning upgrade changelog breaking changes semver "
   },
   {
     "id": "/docs/project/releases#today",
@@ -6108,7 +6108,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Releases and upgrading",
     "section": "project",
     "heading": "Today",
-    "text": "Every package is at 0.4.10 on npm, released together. Every release and what came with it is on the changelog , read from in the repository. and carry a copy of that file; the other packages leave it out, since every project installs those two. To hear of each release, give your feed reader the address of the changelog : it finds the RSS feed there. The blog has one too."
+    "text": "Every package is at 0.4.10 on npm, released together. Every release and what came with it is on the changelog, read from CHANGELOG.md in the repository. @kirana-style/core and @kirana-style/compiler carry a copy of that file; the other packages leave it out, since every project installs those two. To hear of each release, give your feed reader the address of the changelog: it finds the RSS feed there. The blog has one too."
   },
   {
     "id": "/docs/project/releases#how-versions-work",
@@ -6116,7 +6116,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Releases and upgrading",
     "section": "project",
     "heading": "How versions work",
-    "text": "One version for everything. The compiler, the adapters, the CLI, the language server and the packages release together at the same number. A diagnostic touches the engine, the lint rules, the editor and the documentation at once, so a version where those disagree would be a version that lies. Before 1.0, the API can move. A minor version may change behaviour; a patch only fixes. Every such change gets an entry in the release notes saying what moved and what to do. After 1.0 , semantic versioning: a breaking change means a major."
+    "text": "One version for everything. The compiler, the adapters, the CLI, the language server and the packages release together at the same number. A diagnostic touches the engine, the lint rules, the editor and the documentation at once, so a version where those disagree would be a version that lies. Before 1.0, the API can move. A minor version may change behaviour; a patch only fixes. Every such change gets an entry in the release notes saying what moved and what to do. After 1.0, semantic versioning: a breaking change means a major."
   },
   {
     "id": "/docs/project/releases#what-counts-as-breaking",
@@ -6132,14 +6132,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Releases and upgrading",
     "section": "project",
     "heading": "When you upgrade",
-    "text": "Read the release note for behaviour changes. : new diagnostics surface here first, and a new warning is usually a real problem that was invisible before. Build, and diff the stylesheet. Output is deterministic, so a diff is meaningful: it shows exactly which declarations changed. If the project has a visual baseline, compare computed styles rather than screenshots. Conformance explains the method."
+    "text": "Read the release note for behaviour changes. kirana-style check: new diagnostics surface here first, and a new warning is usually a real problem that was invisible before. Build, and diff the stylesheet. Output is deterministic, so a diff is meaningful: it shows exactly which declarations changed. If the project has a visual baseline, compare computed styles rather than screenshots. Conformance explains the method."
   },
   {
     "id": "/docs/project/benchmarks",
     "href": "/docs/project/benchmarks",
     "page": "Benchmarks",
     "section": "project",
-    "text": "Kirana measured against StyleX, compiled by Babel and by SWC, and Tailwind on the same applications, on every release, with every number's confidence interval. "
+    "text": "Kirana measured against StyleX, compiled by Babel and by SWC, and Tailwind on the same applications, on every release, with every number's confidence interval. benchmarks performance build time css size bundle size stylex swc tailwind confidence interval kirana-lab "
   },
   {
     "id": "/docs/project/benchmarks#benchmarks",
@@ -6147,7 +6147,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Benchmarks",
     "section": "project",
     "heading": "Benchmarks",
-    "text": "Every number the site quotes comes from kirana-lab , a public repository that builds the same three applications three ways: with the published Kirana release, with a StyleX port and with the Tailwind original. The StyleX port is built twice, by StyleX's Babel plugin and by its Rust compiler on SWC, so a comparison with StyleX holds whichever one you use. It measures on every Kirana release and once a week, so an update to StyleX or Tailwind shows up too, and the site takes the newest run through a pull request. The figures below are Kirana 0.4.10."
+    "text": "Every number the site quotes comes from kirana-lab, a public repository that builds the same three applications three ways: with the published Kirana release, with a StyleX port and with the Tailwind original. The StyleX port is built twice, by StyleX's Babel plugin and by its Rust compiler on SWC, so a comparison with StyleX holds whichever one you use. It measures on every Kirana release and once a week, so an update to StyleX or Tailwind shows up too, and the site takes the newest run through a pull request. The figures below are Kirana 0.4.10."
   },
   {
     "id": "/docs/project/benchmarks#what-the-numbers-include",
@@ -6163,7 +6163,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Benchmarks",
     "section": "project",
     "heading": "How to read it",
-    "text": "Each cell is the median of every round. Kirana ÷ StyleX is Kirana's median over StyleX's, so below 1 is lower for Kirana, and lower is better for every measure. Beside each ratio is its 95 % confidence interval, from resampling the rounds, and a difference is called one only when that interval excludes 1. A ratio whose interval includes 1 is \"no clear difference\", and the site words it as \"level\". StyleX is the port built by StyleX's Babel plugin, and StyleX (SWC) the same port built by . Where the site makes one claim about StyleX, it compares Kirana with whichever of the two Kirana does less well against on that measure, and names it. Before anything is timed, the builds of each app are crawled and compared property by property, at three widths in both colour schemes; the SWC build is compared with the Babel one. A run whose builds do not render alike publishes its numbers as a pre-release, and the site does not take them."
+    "text": "Each cell is the median of every round. Kirana ÷ StyleX is Kirana's median over StyleX's, so below 1 is lower for Kirana, and lower is better for every measure. Beside each ratio is its 95 % confidence interval, from resampling the rounds, and a difference is called one only when that interval excludes 1. A ratio whose interval includes 1 is \"no clear difference\", and the site words it as \"level\". StyleX is the port built by StyleX's Babel plugin, and StyleX (SWC) the same port built by @stylexswc/unplugin. Where the site makes one claim about StyleX, it compares Kirana with whichever of the two Kirana does less well against on that measure, and names it. Before anything is timed, the builds of each app are crawled and compared property by property, at three widths in both colour schemes; the SWC build is compared with the Babel one. A run whose builds do not render alike publishes its numbers as a pre-release, and the site does not take them."
   },
   {
     "id": "/docs/project/benchmarks#where-kirana-is-behind",
@@ -6179,7 +6179,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Benchmarks",
     "section": "project",
     "heading": "Build and output",
-    "text": "Builds are each app's own , cold (its output and Vite's cache removed first), and interleaved, so a round builds Kirana, StyleX, StyleX (SWC) and Tailwind in turn and a machine that slows down slows them all. Sizes are every client asset of the type, each compressed on its own as a browser receives it: gzip at level 9, brotli at quality 11."
+    "text": "Builds are each app's own vite build, cold (its output and Vite's cache removed first), and interleaved, so a round builds Kirana, StyleX, StyleX (SWC) and Tailwind in turn and a machine that slows down slows them all. Sizes are every client asset of the type, each compressed on its own as a browser receives it: gzip at level 9, brotli at quality 11."
   },
   {
     "id": "/docs/project/benchmarks#all-three-apps",
@@ -6195,7 +6195,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Benchmarks",
     "section": "project",
     "heading": "In the browser",
-    "text": "The app is grown to the same number of elements in each build, the CPU is throttled, and Chrome's own counters are read through the DevTools protocol: the style recalculation when the colour scheme switches, a hover, layout, and the 95th percentile of frame times."
+    "text": "The web app is grown to the same number of elements in each build, the CPU is throttled, and Chrome's own counters are read through the DevTools protocol: the style recalculation when the colour scheme switches, a hover, layout, and the 95th percentile of frame times."
   },
   {
     "id": "/docs/project/benchmarks#a-large-page",
@@ -6203,7 +6203,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Benchmarks",
     "section": "project",
     "heading": "A large page",
-    "text": "The demos above are small pages. The large-dom corpus is an order table of thousands of rows, as an admin screen has, written in each implementation with its own components: a status badge, a select, an icon button, and an Approve button on pending orders. Every build renders the same rows, from one seeded generator. Each round filters the table to the overdue orders and back to all of them, each timed from the click to the next frame, scrolls through it, moves the pointer across rows, and reads the JavaScript heap after a garbage collection. The page's HTML and attributes are its size."
+    "text": "The demos above are small pages. The large-dom corpus is an order table of thousands of rows, as an admin screen has, written in each implementation with its own components: a status badge, a select, an icon button, and an Approve button on pending orders. Every build renders the same rows, from one seeded generator. Each round filters the table to the overdue orders and back to all of them, each timed from the click to the next frame, scrolls through it, moves the pointer across rows, and reads the JavaScript heap after a garbage collection. The page's HTML and class attributes are its size."
   },
   {
     "id": "/docs/project/benchmarks#the-same-components-more-of-them",
@@ -6219,14 +6219,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Benchmarks",
     "section": "project",
     "heading": "What it does not say",
-    "text": "The machine is a shared CI runner. Absolute times move from run to run, and GitHub does not promise the same processor twice: the run above names the one it had. Compare ratios within one run, never times from two runs. The applications are one shadcn/ui port. Many small components, shared tokens, and one large table. A codebase with other habits may measure otherwise, and the lab's corpus will grow. The editor is not measured here yet. The language server's latency and the time from saving a file to the updated stylesheet are from one developer machine, in the benchmark notes . The rules a quoted number has to meet, the fairness checks and the statistics are in the lab's METHODOLOGY.md ."
+    "text": "The machine is a shared CI runner. Absolute times move from run to run, and GitHub does not promise the same processor twice: the run above names the one it had. Compare ratios within one run, never times from two runs. The applications are one shadcn/ui port. Many small components, shared tokens, and one large table. A codebase with other habits may measure otherwise, and the lab's corpus will grow. The editor is not measured here yet. The language server's latency and the time from saving a file to the updated stylesheet are from one developer machine, in the benchmark notes. The rules a quoted number has to meet, the fairness checks and the statistics are in the lab's METHODOLOGY.md."
   },
   {
     "id": "/docs/project/ecosystem",
     "href": "/docs/project/ecosystem",
     "page": "Ecosystem and status",
     "section": "project",
-    "text": "What exists today, by package, bundler, framework, tool and runtime, and the page that tells you more about each. "
+    "text": "What exists today, by package, bundler, framework, tool and runtime, and the page that tells you more about each. ecosystem status support bundlers frameworks editors roadmap "
   },
   {
     "id": "/docs/project/ecosystem#ecosystem-and-status",
@@ -6234,7 +6234,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Ecosystem and status",
     "section": "project",
     "heading": "Ecosystem and status",
-    "text": "What exists, and where to read about it. Every package below is on npm; anything planned is on the roadmap , not here."
+    "text": "What exists, and where to read about it. Every package below is on npm; anything planned is on the roadmap, not here."
   },
   {
     "id": "/docs/project/ecosystem#bundlers",
@@ -6258,14 +6258,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Ecosystem and status",
     "section": "project",
     "heading": "Configuration keys in the specification but not the build",
-    "text": "carries a utility grammar, which turns on utility strings , and nothing else yet: a preset's tokens and conditions are not composed into the project's. Import a preset's tokens from its module instead, as the scales preset's are. ( works: see publishing a library .)"
+    "text": "presets carries a utility grammar, which turns on utility strings, and nothing else yet: a preset's tokens and conditions are not composed into the project's. Import a preset's tokens from its module instead, as the scales preset's are. (libraries works: see publishing a library.)"
   },
   {
     "id": "/docs/project/contributing",
     "href": "/docs/project/contributing",
     "page": "Contributing",
     "section": "project",
-    "text": "How to report a bug, fix the docs, get a pull request merged, and support Kirana. "
+    "text": "How to report a bug, fix the docs, get a pull request merged, and support Kirana. contributing bug report pull request dco sign-off sponsor help "
   },
   {
     "id": "/docs/project/contributing#contributing-to-kirana",
@@ -6273,7 +6273,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Contributing",
     "section": "project",
     "heading": "Contributing to Kirana",
-    "text": "Thank you for wanting to help. Kirana is small and independent, so every good bug report, docs fix and pull request moves it noticeably. This page says what helps most and how to get a change merged without a round of back-and-forth. The same guide is in the repository, and the ways to support the project with money are on the sponsors page ."
+    "text": "Thank you for wanting to help. Kirana is small and independent, so every good bug report, docs fix and pull request moves it noticeably. This page says what helps most and how to get a change merged without a round of back-and-forth. The same guide is CONTRIBUTING.md in the repository, and the ways to support the project with money are on the sponsors page."
   },
   {
     "id": "/docs/project/contributing#report-a-bug",
@@ -6281,7 +6281,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Contributing",
     "section": "project",
     "heading": "Report a bug",
-    "text": "The most valuable contribution at this stage. A good report has: What you ran : the Kirana version, your framework and bundler, and the smallest source that shows the problem. What you expected and what happened : the computed style you expected, and the one you got. prints every entry for a style and the one that won; paste its output. The diagnostic , if there was one, with its code ( ). A style that compiles and renders wrong is a bug even when no diagnostic fired; report it. So is a diagnostic whose help text did not tell you what to do."
+    "text": "The most valuable contribution at this stage. A good report has: What you ran: the Kirana version, your framework and bundler, and the smallest source that shows the problem. What you expected and what happened: the computed style you expected, and the one you got. kirana-style trace <file>:<line> <property> prints every entry for a style and the one that won; paste its output. The diagnostic, if there was one, with its code (KRN…). A style that compiles and renders wrong is a bug even when no diagnostic fired; report it. So is a diagnostic whose help text did not tell you what to do."
   },
   {
     "id": "/docs/project/contributing#improve-the-docs",
@@ -6289,7 +6289,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Contributing",
     "section": "project",
     "heading": "Improve the docs",
-    "text": "If a page made you guess, it is wrong. Open an issue naming the page and the sentence, or send the fix. Docs live in ; run in after editing, so the generated pages and the search index follow. Every statement in the docs should be true of the code today. A claim about performance, size or another project needs a source or a measurement beside it."
+    "text": "If a page made you guess, it is wrong. Open an issue naming the page and the sentence, or send the fix. Docs live in apps/docs/content/docs/; run bun run generate in apps/docs after editing, so the generated pages and the search index follow. Every statement in the docs should be true of the code today. A claim about performance, size or another project needs a source or a measurement beside it."
   },
   {
     "id": "/docs/project/contributing#before-you-start",
@@ -6305,7 +6305,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Contributing",
     "section": "project",
     "heading": "Set up",
-    "text": "Vite+ ( ) and Rust (through rustup) are the two installs. The README's Scripts table lists what each command needs. The pre-push hook ( ) runs the checks, the Rust lints, the tests with 100 % coverage, the Zed extension's own Rust checks and the budgets, each from the cache when nothing it reads changed."
+    "text": "Vite+ (vp) and Rust (through rustup) are the two installs. The README's Scripts table lists what each command needs. The pre-push hook (vp run prepush) runs the checks, the Rust lints, the tests with 100 % coverage, the Zed extension's own Rust checks and the budgets, each from the cache when nothing it reads changed."
   },
   {
     "id": "/docs/project/contributing#try-it-on-this-repository",
@@ -6313,7 +6313,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Contributing",
     "section": "project",
     "heading": "Try it on this repository",
-    "text": "Every component in is written with Kirana. Open one, say : style handles at the top, an prop on the elements below. Then start this site and change a value in any call: The page on <http://localhost:3000> updates without a reload: the compiler rebuilds the stylesheet and sends it through Vite's hot update channel. To ask the compiler what it found, and which declaration wins a property and why: prints one line per candidate declaration, marks the winner, and names the step of the precedence ladder that decided it."
+    "text": "Every component in packages/ui is written with Kirana. Open one, say packages/ui/src/components/badge.tsx: style handles at the top, an sx prop on the elements below. Then start this site and change a value in any css({ … }) call: The page on <http://localhost:3000> updates without a reload: the compiler rebuilds the stylesheet and sends it through Vite's hot update channel. To ask the compiler what it found, and which declaration wins a property and why: trace prints one line per candidate declaration, marks the winner, and names the step of the precedence ladder that decided it."
   },
   {
     "id": "/docs/project/contributing#what-a-pull-request-needs",
@@ -6321,7 +6321,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Contributing",
     "section": "project",
     "heading": "What a pull request needs",
-    "text": "Tests, and 100 % coverage. Kirana's packages keep 100 % coverage of Rust lines, functions and regions, and of TypeScript statements, branches, functions and lines. checks it. A change that lowers it fails CI. The budgets record, when the output or the types change. It records: what the compiler's output weighs: each golden fixture, and (also as a production build ships them, in dense names) and the runtime, raw, gzip and brotli; how many types and instantiations checking the API costs. A change to either fails until in rewrites the record. Commit it with the change, so the diff shows what moved; CI prints the difference as a table in the job summary. An eye on the instructions, when the engine changes. A check on the pull request counts the instructions the engine runs for six works (a session's start, a library's first build, one edit, …) before and with the change, and prints both in its summary. It fails when one grew by more than 1 %. It does not stop a merge: find what the change added, or say why it is worth it. in runs it on Linux, with Valgrind. The specification, in the same change. A change to the compiler's behaviour updates the matching document in , and a design choice"
+    "text": "Tests, and 100 % coverage. Kirana's packages keep 100 % coverage of Rust lines, functions and regions, and of TypeScript statements, branches, functions and lines. vp run coverage checks it. A change that lowers it fails CI. The budgets record, when the output or the types change. It records: what the compiler's output weighs: each golden fixture, packages/ui and packages/docs-ui (also as a production build ships them, in dense names) and the runtime, raw, gzip and brotli; how many types and instantiations checking the API costs. A change to either fails vp run budgets until bun run budgets --update in packages/kirana rewrites the record. Commit it with the change, so the diff shows what moved; CI prints the difference as a table in the job summary. An eye on the instructions, when the engine changes. A check on the pull request counts the instructions the engine runs for six works (a session's start, a library's first build, one edit, …) before and with the change, and prints both in its summary. It fails when one grew by more than 1 %. It does not stop a merge: find what the change added, or say why it is worth it. bun run instructions in packages/kirana runs it on Linux, with Va"
   },
   {
     "id": "/docs/project/contributing#security",
@@ -6329,7 +6329,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Contributing",
     "section": "project",
     "heading": "Security",
-    "text": "Do not change files under in the same pull request as other work; a workflow change is reviewed on its own. Report a vulnerability privately, never in a public issue: see . CI actions and runner images are pinned to an exact version, never written from memory: check the action's latest release and that it runs on a supported runtime."
+    "text": "Do not change files under .github/workflows/ in the same pull request as other work; a workflow change is reviewed on its own. Report a vulnerability privately, never in a public issue: see SECURITY.md. CI actions and runner images are pinned to an exact version, never written from memory: check the action's latest release and that it runs on a supported runtime."
   },
   {
     "id": "/docs/project/contributing#support-the-project",
@@ -6345,14 +6345,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Contributing",
     "section": "project",
     "heading": "Conduct",
-    "text": "Be kind, be specific, and assume good intent. Critique code and ideas, never people. The full code of conduct is the Contributor Covenant, in ."
+    "text": "Be kind, be specific, and assume good intent. Critique code and ideas, never people. The full code of conduct is the Contributor Covenant, in CODE_OF_CONDUCT.md."
   },
   {
     "id": "/docs/project/llms",
     "href": "/docs/project/llms",
     "page": "For LLMs",
     "section": "project",
-    "text": "Plain-text endpoints of this documentation, written for coding agents: llms.txt, the full text, and a markdown twin of every page. "
+    "text": "Plain-text endpoints of this documentation, written for coding agents: llms.txt, the full text, and a markdown twin of every page. llms.txt ai agents markdown plain text context "
   },
   {
     "id": "/docs/project/llms#for-llms",
@@ -6368,7 +6368,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "For LLMs",
     "section": "project",
     "heading": "The endpoints",
-    "text": "is the introduction. The markdown twin of a page carries its title and canonical URL in a two-line header, then the page body exactly as it was written."
+    "text": "/docs/index.md is the introduction. The markdown twin of a page carries its title and canonical URL in a two-line header, then the page body exactly as it was written."
   },
   {
     "id": "/docs/project/llms#which-one-to-use",
@@ -6376,7 +6376,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "For LLMs",
     "section": "project",
     "heading": "Which one to use",
-    "text": "first. It is small, and it lets an agent choose the pages it actually needs rather than spending its context on all of them. A single page when you know the topic. Merging, precedence, conditions and the API reference answer most questions on their own. when you want the whole documentation in one context window, or when you are building an index of your own."
+    "text": "/llms.txt first. It is small, and it lets an agent choose the pages it actually needs rather than spending its context on all of them. A single page when you know the topic. Merging, precedence, conditions and the API reference answer most questions on their own. /llms-full.txt when you want the whole documentation in one context window, or when you are building an index of your own."
   },
   {
     "id": "/docs/project/llms#giving-an-agent-the-rules",
@@ -6384,7 +6384,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "For LLMs",
     "section": "project",
     "heading": "Giving an agent the rules",
-    "text": "The documentation explains Kirana; it does not, by itself, stop an agent reaching for habits from other systems. The agent skills do that part: install them, and the agent loads the rules, the check-trace-report loop and the diagnostics reference by itself. The four rules worth stating outright in your own prompt or project instructions: Styles are handles. There is no and no , and no utility-class strings unless the project turns on the scales preset's utilities . Conditions go inside the value : , not a key at the top level. Dark mode is a pair on the token. There is no variant and no second stylesheet. A later style replaces the entries it names and keeps the rest. To drop a property's other entries, write . The compiler catches a condition written outside the value and a property that does not exist as diagnostics with a code. The lint plugin catches two more: (in its strict config) reports and the like joining class strings, and reports dark mode written as a query, which compiles. What the compiler checks, and what it leaves alone, is on its own page ; the diagnostics reference lists every code, and it is worth handing to an agent alongside the pages above."
+    "text": "The documentation explains Kirana; it does not, by itself, stop an agent reaching for habits from other systems. The agent skills do that part: install them, and the agent loads the rules, the check-trace-report loop and the diagnostics reference by itself. The four rules worth stating outright in your own prompt or project instructions: Styles are css({ ... }) handles. There is no cn and no class-variance-authority, and no utility-class strings unless the project turns on the scales preset's utilities. Conditions go inside the value: color: { base: a, \":hover\": b }, not a :hover key at the top level. Dark mode is a light-dark() pair on the token. There is no dark: variant and no second stylesheet. A later style replaces the entries it names and keeps the rest. To drop a property's other entries, write { \"*\": null, base: ... }. The compiler catches a condition written outside the value and a property that does not exist as diagnostics with a code. The lint plugin catches two more: no-class-helpers (in its strict config) reports clsx and the like joining class strings, and no-dark-variant reports dark mode written as a prefers-color-scheme query, which compiles. What the compiler ch"
   },
   {
     "id": "/docs/project/llms#machine-readable-extras",
@@ -6392,14 +6392,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "For LLMs",
     "section": "project",
     "heading": "Machine-readable extras",
-    "text": "The diagnostics are also available as data on the diagnostics page : code, message, and what to do about it. prints your project's own design system (tokens, themes, recipes and relations, with where each is declared) as JSON, so an agent uses the names that exist. The API reference gives each function with its signature, and every entry point of the package. gives each diagnostic as data, and says which entry wins for a property at a line, and why. Kirana Play compiles a project in your browser with a released engine, and shows this site's curated examples with the CSS the compiler produced from them. To check an agent's change in its own project, run on it."
+    "text": "The diagnostics are also available as data on the diagnostics page: code, message, and what to do about it. kirana-style export prints your project's own design system (tokens, themes, recipes and relations, with where each is declared) as JSON, so an agent uses the names that exist. The API reference gives each function with its signature, and every entry point of the package. kirana-style check --format json gives each diagnostic as data, and kirana-style trace --format json says which entry wins for a property at a line, and why. Kirana Play compiles a project in your browser with a released engine, and /play shows this site's curated examples with the CSS the compiler produced from them. To check an agent's change in its own project, run kirana-style check on it."
   },
   {
     "id": "/docs/project/agent-skills",
     "href": "/docs/project/agent-skills",
     "page": "Agent skills",
     "section": "project",
-    "text": "Installable skills teach a coding agent to write Kirana, to build and publish a design system on it, and to migrate to it, with the rules that cause real bugs, the check, trace and report loop, and every diagnostic and lint rule. "
+    "text": "Installable skills teach a coding agent to write Kirana, to build and publish a design system on it, and to migrate to it, with the rules that cause real bugs, the check, trace and report loop, and every diagnostic and lint rule. agent skills skills.sh ai agents claude code cursor codex coding agent kirana-style export "
   },
   {
     "id": "/docs/project/agent-skills#agent-skills",
@@ -6407,7 +6407,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Agent skills",
     "section": "project",
     "heading": "Agent skills",
-    "text": "A model's training data does not contain Kirana, so a coding agent left to itself writes Tailwind or StyleX and calls it Kirana. The plain-text docs explain the system; the skills in Kirana's repository, , and , tell an agent how to work in it: what to check first, which mistakes compile and still render wrong, and what to run when something does. The command installs them for the agent you use (Claude Code, Cursor, Codex, OpenCode and the others it supports), in your project or globally with , and keeps them current. They live in the repository's folder; to try a change to them before it is merged, point the command at a checkout ( )."
+    "text": "A model's training data does not contain Kirana, so a coding agent left to itself writes Tailwind or StyleX and calls it Kirana. The plain-text docs explain the system; the skills in Kirana's repository, kirana, kirana-migrate and kirana-system, tell an agent how to work in it: what to check first, which mistakes compile and still render wrong, and what to run when something does. The skills command installs them for the agent you use (Claude Code, Cursor, Codex, OpenCode and the others it supports), in your project or globally with -g, and npx skills update keeps them current. They live in the repository's skills/ folder; to try a change to them before it is merged, point the command at a checkout (npx skills add ./kirana)."
   },
   {
     "id": "/docs/project/agent-skills#what-each-one-teaches",
@@ -6415,7 +6415,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Agent skills",
     "section": "project",
     "heading": "What each one teaches",
-    "text": "Each skill is short (the rules and the workflow), and keeps the detail in reference files the agent reads only when it needs them: the API, how is spelled in each framework, the token kinds, the registry's documents and commands, the Tailwind, StyleX, styled-components and CSS Modules mappings, and two files generated from the compiler's source on every build: every diagnostic with what to do about it, and every lint rule with the linters that run it. A diagnostic added to the compiler without a line saying what to do about it fails the build."
+    "text": "Each skill is short (the rules and the workflow), and keeps the detail in reference files the agent reads only when it needs them: the API, how sx is spelled in each framework, the token kinds, the registry's documents and commands, the Tailwind, StyleX, styled-components and CSS Modules mappings, and two files generated from the compiler's source on every build: every diagnostic with what to do about it, and every lint rule with the linters that run it. A diagnostic added to the compiler without a line saying what to do about it fails the build."
   },
   {
     "id": "/docs/project/agent-skills#the-loop-it-follows",
@@ -6423,7 +6423,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Agent skills",
     "section": "project",
     "heading": "The loop it follows",
-    "text": "Learn the project. Run for the tokens, themes, recipes and relations that exist, by their real names, then . Write the style , with the rules: conditions inside the value, entries merge per condition, forwarded last, for installed components, a headless part's state by its typed key, colours as pairs. , and fix every error by its code: each entry carries the code, the file with its line and column, and a that, for a misspelt name, is the fix (the nearest property, condition, token, variant or keyword). Lint , with whichever of Oxlint, ESLint or Biome the project runs. when it compiles and looks wrong, and the browser after it: passing means every name exists and every value fits its property, not that the style is the one meant. when it looks like a Kirana bug, and ask before filing it. Every step answers from the compiler, so an agent that follows it checks its own work instead of guessing whether a class string it remembered still exists."
+    "text": "Learn the project. Run kirana-style export for the tokens, themes, recipes and relations that exist, by their real names, then kirana-style doctor. Write the style, with the rules: conditions inside the value, entries merge per condition, sx forwarded last, props() for installed components, a headless part's state by its typed key, colours as light-dark() pairs. kirana-style check --format json, and fix every error by its code: each entry carries the code, the file with its line and column, and a help that, for a misspelt name, is the fix (the nearest property, condition, token, variant or keyword). Lint, with whichever of Oxlint, ESLint or Biome the project runs. kirana-style trace file:line property when it compiles and looks wrong, and the browser after it: check passing means every name exists and every value fits its property, not that the style is the one meant. kirana-style doctor --report when it looks like a Kirana bug, and ask before filing it. Every step answers from the compiler, so an agent that follows it checks its own work instead of guessing whether a class string it remembered still exists."
   },
   {
     "id": "/docs/project/agent-skills#the-family-s-skills",
@@ -6431,7 +6431,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Agent skills",
     "section": "project",
     "heading": "The family's skills",
-    "text": "Kirana UI, Kirana Primitives and the agent bridge have skills of their own, installed from their repository: . The skill names them, and when a project needs each."
+    "text": "Kirana UI, Kirana Primitives and the agent bridge have skills of their own, installed from their repository: npx skills add kirana-style/kirana-ui. The kirana skill names them, and when a project needs each."
   },
   {
     "id": "/docs/project/agent-skills#with-llms-txt",
@@ -6439,6 +6439,6 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Agent skills",
     "section": "project",
     "heading": "With llms.txt",
-    "text": "The skills and the plain-text docs do different jobs. A skill is instructions an agent loads by itself when the task matches; is reference it reads when it needs to know more. The skills link to the markdown pages instead of copying them, so the two never disagree."
+    "text": "The skills and the plain-text docs do different jobs. A skill is instructions an agent loads by itself when the task matches; llms.txt is reference it reads when it needs to know more. The skills link to the markdown pages instead of copying them, so the two never disagree."
   }
 ]

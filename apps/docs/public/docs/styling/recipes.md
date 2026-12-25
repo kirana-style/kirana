@@ -1,8 +1,6 @@
 # Recipes
 Source: https://kirana.style/docs/styling/recipes
 
-# Recipes
-
 A recipe is a component's variants in one place: a base style, named groups of
 options, and the combinations that need a value of their own.
 

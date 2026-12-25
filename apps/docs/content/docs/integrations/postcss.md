@@ -3,7 +3,7 @@ title: PostCSS
 description: The @kirana-style/postcss plugin writes the whole project's stylesheet where @kirana; stands, for pipelines whose scripts another step compiles.
 section: bundlers
 order: 9
-keywords: [postcss, plugin, @kirana, turbopack, parcel, stylesheet]
+keywords: [postcss, plugin, "@kirana", turbopack, parcel, stylesheet]
 ---
 
 # PostCSS

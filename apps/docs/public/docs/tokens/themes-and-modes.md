@@ -1,8 +1,6 @@
 # Themes and modes
 Source: https://kirana.style/docs/tokens/themes-and-modes
 
-# Themes and modes
-
 ## Modes
 
 `mode` gives you three handles that set `color-scheme`:
@@ -19,7 +17,7 @@ Put it on the **root element**, not the body: the root decides the page's canvas
 and scrollbars, and an iframe whose root scheme differs from its frame gets an
 opaque backdrop.
 
-With every colour written as a [`light-dark()` pair](/docs/tokens/semantic-tokens),
+With every colour written as a [`light-dark()` pair](https://kirana.style/docs/tokens/semantic-tokens.md),
 that single declaration is the whole dark-mode implementation. `system` needs no
 JavaScript at all.
 

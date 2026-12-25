@@ -1,8 +1,8 @@
-import { search as searchRecords } from "@workspace/docs-core/search.ts"
+import { search as searchRecords } from "@kirana-docs/core/search"
 
 import type { SearchRecord } from "@/lib/content"
 
-export type { SearchHit } from "@workspace/docs-core/search.ts"
+export type { SearchHit } from "@kirana-docs/core/search"
 
 let records: readonly SearchRecord[] = []
 let loading: Promise<void> | undefined

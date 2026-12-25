@@ -20,10 +20,7 @@ import { tmpdir } from "node:os"
 import { basename, dirname, join, relative } from "node:path"
 import { Driver, formatDiagnostics, main } from "@kirana-style/compiler"
 
-import {
-  highlightSource,
-  highlightTerminal,
-} from "@workspace/docs-core/highlight.ts"
+import { highlightSource, highlightTerminal } from "@kirana-docs/core/highlight"
 
 const root = new URL("..", import.meta.url).pathname
 const examplesDir = join(root, "src/examples")

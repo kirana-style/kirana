@@ -1,8 +1,6 @@
 # Gatsby
 Source: https://kirana.style/docs/frameworks/gatsby
 
-# Gatsby
-
 Gatsby builds with webpack in stages: the browser bundle, and the server render
 that writes each page's HTML. `@kirana-style/gatsby` adds Kirana's webpack plugin to
 every stage, and the stages share one compiler session, so the HTML and the
@@ -64,7 +62,7 @@ Type `sx` with `"types": ["@kirana-style/core/react"]` in `tsconfig.json`.
 
 ## Next
 
-- [Your first component](/docs/start/first-component): a button with a hover state
+- [Your first component](https://kirana.style/docs/start/first-component.md): a button with a hover state
   and a variant, and the CSS it compiles to.
-- [The webpack plugin](/docs/integrations/webpack), which does the work.
-- [Styles](/docs/styling/styles).
+- [The webpack plugin](https://kirana.style/docs/integrations/webpack.md), which does the work.
+- [Styles](https://kirana.style/docs/styling/styles.md).

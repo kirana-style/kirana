@@ -116,7 +116,7 @@ export function ComponentCode({
       .then((value) => live && setItem(value))
       .catch(() => live && setFailed(true))
     // The highlighter is the build's, loaded only where a panel is shown.
-    void import("@workspace/docs-core/highlight.ts").then(
+    void import("@kirana-docs/core/highlight").then(
       ({ highlightSource }) =>
         live &&
         setHighlight(

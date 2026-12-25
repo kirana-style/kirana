@@ -1,8 +1,6 @@
 # Writing styles
 Source: https://kirana.style/docs/styling/styles
 
-# Writing styles
-
 `css()` takes style objects and returns a handle. A handle is an opaque value:
 you pass it to `sx`, merge it with others, or export it. It is not an object you
 can read at runtime: by then it is a class string.
@@ -27,7 +25,7 @@ Kirana's list is MDN's, and after it every property a browser has already releas
 that MDN's data does not name yet, with the grammar of its specification: the gap
 decorations (`rowRule`, `ruleColor` and their kin) are known this way. A property
 newer than that, one a browser has only behind a flag or in a beta, goes in
-[`extraProperties`](/docs/reference/config#extraproperties).
+[`extraProperties`](https://kirana.style/docs/reference/config.md#extraproperties).
 
 Custom properties are written as they are in CSS, in quotes:
 
@@ -99,7 +97,7 @@ string, so a misspelt keyword is the compiler's to catch, not the editor's.
 | Mistake                                                | Example                                | What happens                                                                                     |
 | ------------------------------------------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | A property that does not exist                         | `colr: "red"`                          | `unknown-property`, with the nearest property in its help                                        |
-| A property newer than Kirana's data                    | `wrapBefore: "avoid"`                  | `unknown-property`, with [`extraProperties`](/docs/reference/config#extraproperties) in its help |
+| A property newer than Kirana's data                    | `wrapBefore: "avoid"`                  | `unknown-property`, with [`extraProperties`](https://kirana.style/docs/reference/config.md#extraproperties) in its help |
 | A condition that does not exist                        | `":hovr"`, `"md"`                      | `unknown-condition`, with the nearest one in its help                                            |
 | A length without its unit                              | `width: 5`                             | `unitless-length`, with a unit in its help                                                       |
 | A value the property never takes                       | `display: "center"`, `padding: "-4px"` | `invalid-value`                                                                                  |
@@ -115,9 +113,9 @@ string, so a misspelt keyword is the compiler's to catch, not the editor's.
 | A function newer than the data, or a `var()`           |                                        | accepted                                                                                         |
 | Dark mode as a nested `prefers-color-scheme` query     |                                        | compiles; the lint rule `no-dark-variant` reports it                                             |
 | A class helper joining class strings                   | `clsx(…)`                              | compiles; the strict lint rule `no-class-helpers` reports it                                     |
-| A valid style on the wrong element                     |                                        | compiles; [`kirana-style trace`](/docs/tooling/debugging) shows what wins                        |
+| A valid style on the wrong element                     |                                        | compiles; [`kirana-style trace`](https://kirana.style/docs/tooling/debugging.md) shows what wins                        |
 
-Every code is in the [diagnostics reference](/docs/tooling/diagnostics), with
+Every code is in the [diagnostics reference](https://kirana.style/docs/tooling/diagnostics.md), with
 what to do about it.
 
 ## Several objects, one handle
@@ -130,7 +128,7 @@ const base = css({ padding: "0.5rem" })
 const wide = css(base, { paddingInline: "1.5rem" })
 ```
 
-Merging follows the [merge rules](/docs/styling/merging): later entries replace
+Merging follows the [merge rules](https://kirana.style/docs/styling/merging.md): later entries replace
 matching entries and leave the rest alone.
 
 ## Shorthands
@@ -173,9 +171,9 @@ const styles = {
 Writing `css({ … })` inside a component body is fine too, since it still
 compiles, but there is no reason to unless the style depends on a value only
 known at render time, which is its own topic:
-[dynamic values](/docs/styling/dynamic).
+[dynamic values](https://kirana.style/docs/styling/dynamic.md).
 
 ## Next
 
-- [The `sx` prop](/docs/styling/sx): putting a handle on an element.
-- [Conditions](/docs/styling/conditions): hover, breakpoints, attributes.
+- [The `sx` prop](https://kirana.style/docs/styling/sx.md): putting a handle on an element.
+- [Conditions](https://kirana.style/docs/styling/conditions.md): hover, breakpoints, attributes.

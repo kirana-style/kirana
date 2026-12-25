@@ -1,14 +1,15 @@
 import type { MarkdownDocument } from "@tanstack/markdown"
-import { createPages } from "@workspace/docs-core/pages.ts"
+import { createDocuments, createPages } from "@kirana-docs/core/pages"
 
 import { PAGES } from "@/generated/content.gen"
+
+export const { findPage, pageHref, neighbours } = createPages({ pages: PAGES })
 
 /**
  * Parsed documents, one module per page, loaded on demand. Never eager: an
  * eager glob would pull every page of the site into the first chunk.
  */
-export const { findPage, pageHref, loadDocument, neighbours } = createPages({
-  pages: PAGES,
+export const loadDocument = createDocuments({
   documents: import.meta.glob<{ default: MarkdownDocument }>(
     "../generated/pages/**/*.json"
   ),

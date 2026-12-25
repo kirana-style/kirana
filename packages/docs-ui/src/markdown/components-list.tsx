@@ -5,8 +5,8 @@
  * with `new: true` in its front matter carries the dot in the full list and appears in the new one.
  */
 import { css } from "@kirana-style/core"
-import { isBranch } from "@workspace/docs-core/types.ts"
-import type { NavItem } from "@workspace/docs-core/types.ts"
+import { isBranch } from "@kirana-docs/core/types"
+import type { NavItem } from "@kirana-docs/core/types"
 import { NewDot } from "../new-dot"
 import { useDocs } from "../provider"
 import { breakpoint, spacing } from "../kit/tokens"

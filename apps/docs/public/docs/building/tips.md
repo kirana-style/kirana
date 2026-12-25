@@ -1,8 +1,6 @@
 # Habits for a new project
 Source: https://kirana.style/docs/building/tips
 
-# Habits for a new project
-
 Fifteen habits from building every shadcn/ui component on Kirana and migrating
 the same three applications from StyleX and from Tailwind. Each one is here
 because skipping it cost us a bug.
@@ -37,7 +35,7 @@ An `sx` array is merge order, so the caller's styles go last and win. A
 <div sx={[sx, styles.card]} />
 ```
 
-**Checked by** `sx-last`, in the [lint plugin](/docs/tooling/lint).
+**Checked by** `sx-last`, in the [lint plugin](https://kirana.style/docs/tooling/lint.md).
 
 ### 3. Take `sx` out of the rest spread
 
@@ -78,13 +76,13 @@ Base UI parts and anything else from `node_modules` take compiled props:
 ### 5. Start with plain values; adopt scales when they repeat
 
 You do not need a preset to begin. When you want a vocabulary,
-[`@kirana-style/preset-scales`](/docs/tokens/preset-scales) is Tailwind v4's, and a
+[`@kirana-style/preset-scales`](https://kirana.style/docs/tokens/preset-scales.md) is Tailwind v4's, and a
 token nothing references emits nothing.
 
 ### 6. Put product decisions in your own tokens
 
 `primary`, `muted` and `border` are yours. Define each once as a
-[semantic token](/docs/tokens/semantic-tokens), a `light-dark()` pair.
+[semantic token](https://kirana.style/docs/tokens/semantic-tokens.md), a `light-dark()` pair.
 
 Set the theme's `color-scheme` on `<html>`: the root decides the scrollbars and an
 iframe's canvas.
@@ -136,7 +134,7 @@ css({ padding: 0 })
 
 ### 9. Override under the same condition
 
-Styles [merge per entry](/docs/styling/merging). A plain value replaces the base
+Styles [merge per entry](https://kirana.style/docs/styling/merging.md). A plain value replaces the base
 entry only, and the component's conditional entries still win under their
 conditions. Omitting a key keeps it; `null` removes it.
 
@@ -177,13 +175,13 @@ diagnostics: {
 ```
 
 When a library never sets both, name the pair in
-[`conditions.exclusive`](/docs/reference/config) instead.
+[`conditions.exclusive`](https://kirana.style/docs/reference/config.md) instead.
 
 **Checked by** `ambiguous-precedence`.
 
 ### 11. Put the relation anchor where the state lives
 
-A [relation](/docs/styling/relations) reads the state of the element that carries
+A [relation](https://kirana.style/docs/styling/relations.md) reads the state of the element that carries
 its anchor, so the anchor goes on that element, not on the one being styled.
 
 ```tsx do
@@ -202,7 +200,7 @@ its anchor, so the anchor goes on that element, not on the one being styled.
 
 ### 12. A parent's rule ranks below the child's own
 
-A [`select`](/docs/styling/contextual) block styles children from a parent, below
+A [`select`](https://kirana.style/docs/styling/contextual.md) block styles children from a parent, below
 their own styles, so an icon that sets its own size keeps it. When the parent must
 win, let the child read the parent.
 
@@ -247,7 +245,7 @@ css({
 A choice between known values compiles to a choice between classes and costs
 nothing. Bridge only what varies continuously, such as a width in percent; the
 `dynamic-bridged` report shows where runtime values enter. See
-[values known at runtime](/docs/styling/dynamic).
+[values known at runtime](https://kirana.style/docs/styling/dynamic.md).
 
 ```tsx do
 <div
@@ -280,4 +278,4 @@ $ kirana-style trace src/card.tsx:12 minHeight
 To verify a port or a refactor, compare **computed styles**, not screenshots, in
 both colour schemes and at several widths. A 1 px border, an easing curve and a
 missing hover state were all invisible in screenshots and obvious in a diff. See
-[conformance](/docs/migration/conformance).
+[conformance](https://kirana.style/docs/migration/conformance.md).

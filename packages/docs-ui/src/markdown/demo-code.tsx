@@ -131,7 +131,7 @@ export function DemoCode({
       .then((value) => live && setSources(withShared(value ?? {})))
       .catch(() => live && setSources({}))
     // The highlighter is the build's, loaded only where a panel is shown.
-    void import("@workspace/docs-core/highlight.ts").then(
+    void import("@kirana-docs/core/highlight").then(
       ({ highlightSource }) =>
         live &&
         setHighlight(

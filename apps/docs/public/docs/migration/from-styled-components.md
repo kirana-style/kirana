@@ -1,8 +1,6 @@
 # Migrating from styled-components
 Source: https://kirana.style/docs/migration/from-styled-components
 
-# Migrating from styled-components
-
 styled-components and Emotion (this page covers both) build your CSS while the page renders: each style
 is serialised, hashed and injected on the server, then again in the browser, and
 the work grows with every component on the page. Kirana does that work in the
@@ -19,7 +17,7 @@ typed, with conditions inside them.
 3. **Props choose handles.** ``${(p) => p.$quiet && css`…`}`` becomes a second
    handle, listed in `sx` when `$quiet` is set.
 4. **No theme at runtime.** A `ThemeProvider` theme becomes
-   [tokens](/docs/tokens/overview), read where they are used.
+   [tokens](https://kirana.style/docs/tokens/overview.md), read where they are used.
 
 ## The mapping
 
@@ -28,10 +26,10 @@ typed, with conditions inside them.
 | `` styled.button`…` ``                   | `const buttonStyle = css({ … })` and a component that takes `sx`              |
 | `` styled(Link)`…` ``                    | the same, rendering `<Link sx={…}>`                                           |
 | `` css`…` ``, `css({ … })`               | `css({ … })`                                                                  |
-| `` keyframes`…` ``                       | [`keyframes({ … })`](/docs/styling/animation)                                 |
-| `&:hover`, `&[aria-current]`, `@media …` | [conditions](/docs/styling/conditions) inside each property                   |
+| `` keyframes`…` ``                       | [`keyframes({ … })`](https://kirana.style/docs/styling/animation.md)                                 |
+| `&:hover`, `&[aria-current]`, `@media …` | [conditions](https://kirana.style/docs/styling/conditions.md) inside each property                   |
 | `&::before`                              | a `"::before"` block                                                          |
-| `& > svg`, `& svg`                       | [`select.child("svg")`, `select.descendant("svg")`](/docs/styling/contextual) |
+| `& > svg`, `& svg`                       | [`select.child("svg")`, `select.descendant("svg")`](https://kirana.style/docs/styling/contextual.md) |
 | `${mixin}`                               | an entry of `sx`: `sx={[mixin, style, sx]}`                                   |
 | `width: ${(p) => p.$w}px`                | ``css({ width: `${$w}px` })`` in the component's `sx`                         |
 | `.attrs({ rel: "noreferrer" })`          | `rel="noreferrer"` on the element                                             |
@@ -83,7 +81,7 @@ Every place that renders `<Button $quiet>` keeps working, so you can migrate one
 file at a time. `$quiet && buttonQuiet` chooses between two classes the build
 already wrote; nothing is generated when it renders. A value only known at
 runtime (`width: ${(p) => p.$w}px`) goes through a
-[custom property](/docs/styling/dynamic) instead.
+[custom property](https://kirana.style/docs/styling/dynamic.md) instead.
 
 ## Order
 
@@ -94,15 +92,15 @@ them; in your CSS the declarations below it won. The codemod reports each such
 case.
 
 `!important` is dropped and reported: Kirana's
-[precedence ladder](/docs/styling/precedence) orders every rule, so it writes
+[precedence ladder](https://kirana.style/docs/styling/precedence.md) orders every rule, so it writes
 none. Check what it was overriding.
 
 ## What does not carry over
 
 - **The theme.** A function reading `p.theme` and the `ThemeProvider` around
   your app have no runtime counterpart. Declare the values as
-  [tokens](/docs/tokens/overview), and a dark or brand variant as a
-  [theme](/docs/tokens/themes-and-modes).
+  [tokens](https://kirana.style/docs/tokens/overview.md), and a dark or brand variant as a
+  [theme](https://kirana.style/docs/tokens/themes-and-modes.md).
 - **Component selectors** (`${Icon}:hover &`), **a class on the element itself**
   (`&.active`: Kirana's class names are hashes, so use a data attribute or a prop),
   and **sibling combinators** (`& + &`). Each stays beside the style as a
@@ -120,7 +118,7 @@ none. Check what it was overriding.
 ## The codemod
 
 > [!TIP] Porting with a coding agent
-> The [`kirana-migrate` skill](/docs/project/agent-skills) gives an agent this
+> The [`kirana-migrate` skill](https://kirana.style/docs/project/agent-skills.md) gives an agent this
 > page's process: the codemod and its report, the traps, and how to prove the
 > port renders the same.
 
@@ -146,5 +144,5 @@ is in the report, with the file and line, and in a comment beside the style it
 belongs to.
 
 Then build, and compare the result with the build you came from:
-[verifying a migration](/docs/migration/conformance) compares computed styles,
+[verifying a migration](https://kirana.style/docs/migration/conformance.md) compares computed styles,
 element by element.

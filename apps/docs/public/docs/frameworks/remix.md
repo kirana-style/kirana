@@ -1,8 +1,6 @@
 # Remix
 Source: https://kirana.style/docs/frameworks/remix
 
-# Remix
-
 Remix 3 has no bundler. `node-tsx` compiles TypeScript and JSX as Node loads the
 server, and the asset server compiles client entries as the browser asks for
 them. Both hand on only the JavaScript that comes out, so Kirana compiles after
@@ -11,7 +9,7 @@ in the browser alike. The server's compiler session has seen every module, clien
 entries included, and serves the stylesheet. Tested on every change by
 `examples/remix`, on its server and its dev server.
 
-This page is about Remix 3. A Remix 2 app is a [React Router](/docs/frameworks/react-router)
+This page is about Remix 3. A Remix 2 app is a [React Router](https://kirana.style/docs/frameworks/react-router.md)
 app now; follow that guide.
 
 
@@ -125,6 +123,6 @@ at the line you wrote.
 
 ## Next
 
-- [Your first component](/docs/start/first-component): a button with a hover state
+- [Your first component](https://kirana.style/docs/start/first-component.md): a button with a hover state
   and a variant, and the CSS it compiles to.
-- [Styles](/docs/styling/styles) and [conditions](/docs/styling/conditions).
+- [Styles](https://kirana.style/docs/styling/styles.md) and [conditions](https://kirana.style/docs/styling/conditions.md).

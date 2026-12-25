@@ -1,8 +1,6 @@
 # Mental model
 Source: https://kirana.style/docs/start/mental-model
 
-# Mental model
-
 Five ideas. Everything else in these docs is a consequence of one of them.
 
 <!-- ::figure-mental-model -->
@@ -22,7 +20,7 @@ const card = css({
 ```
 
 Design tokens are ordinary imported values, so a token is just a constant your
-editor can show you; see [tokens](/docs/tokens/overview).
+editor can show you; see [tokens](https://kirana.style/docs/tokens/overview.md).
 
 ## 2 · Merging replaces entries, not properties
 
@@ -43,7 +41,7 @@ const override = css({ color: "grey" })
 <a sx={[base, override]} /> // grey, and blue on hover
 ```
 
-[Merging](/docs/styling/merging) shows how to remove the entries you did not name.
+[Merging](https://kirana.style/docs/styling/merging.md) shows how to remove the entries you did not name.
 
 ## 3 · A ladder decides what wins, not specificity
 
@@ -54,7 +52,7 @@ stated ladder decides instead, and two of its steps cover most days:
 - **Then the narrower declaration.** `paddingTop` beats `padding`, in either order.
 
 When the ladder cannot separate two values, the compiler reports
-`ambiguous-precedence` instead of picking. [Precedence](/docs/styling/precedence)
+`ambiguous-precedence` instead of picking. [Precedence](https://kirana.style/docs/styling/precedence.md)
 is the whole ladder.
 
 ## 4 · Style what you render
@@ -69,8 +67,8 @@ Three ways out, in order of preference:
 1. Pass compiled props, `{...props(styles.thing)}`, which works with any component
    that spreads props onto an element.
 2. Style it from an ancestor you do render, with
-   [`select`](/docs/styling/contextual).
-3. Read its state from a parent with a [relation](/docs/styling/relations).
+   [`select`](https://kirana.style/docs/styling/contextual.md).
+3. Read its state from a parent with a [relation](https://kirana.style/docs/styling/relations.md).
 
 ## 5 · Your editor shows what the element gets
 
@@ -93,7 +91,7 @@ declaration with `rem` in pixels and the token it reads, and the compiled rule;
 hover one property to see which entry wins and why. The answers come from the same
 compiler session as the build, so the editor never disagrees with the stylesheet:
 if it shows `p 1rem`, the element gets `padding: 1rem`. See
-[editor support](/docs/tooling/editor).
+[editor support](https://kirana.style/docs/tooling/editor.md).
 
 ## Coming from somewhere else
 
@@ -101,7 +99,7 @@ if it shows `p 1rem`, the element gets `padding: 1rem`. See
   Tailwind's scales), but conditions nest inside values instead of prefixing class
   names, and the merge story is different from `cn()`. The class list you read is
   still there, at the end of the line in your editor (idea 5).
-  [Migration guide](/docs/migration/from-tailwind).
+  [Migration guide](https://kirana.style/docs/migration/from-tailwind.md).
 - **From StyleX:** the API will look familiar. The difference that bites is idea
   2: StyleX's `default: null` means "no base value", Kirana's `base: null`
-  _removes_ an earlier one. [Migration guide](/docs/migration/from-stylex).
+  _removes_ an earlier one. [Migration guide](https://kirana.style/docs/migration/from-stylex.md).

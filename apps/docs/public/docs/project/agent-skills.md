@@ -1,10 +1,8 @@
 # Agent skills
 Source: https://kirana.style/docs/project/agent-skills
 
-# Agent skills
-
 A model's training data does not contain Kirana, so a coding agent left to itself
-writes Tailwind or StyleX and calls it Kirana. The [plain-text docs](/docs/project/llms)
+writes Tailwind or StyleX and calls it Kirana. The [plain-text docs](https://kirana.style/docs/project/llms.md)
 explain the system; the skills in Kirana's repository, `kirana`, `kirana-migrate` and `kirana-system`, tell an
 agent how to work in it: what to check first, which mistakes compile and still
 render wrong, and what to run when something does.
@@ -34,13 +32,13 @@ Each skill is short (the rules and the workflow), and keeps the detail in
 reference files the agent reads only when it needs them: the API, how `sx` is
 spelled in each framework, the token kinds, the registry's documents and commands, the Tailwind, StyleX, styled-components and CSS Modules mappings, and two files
 generated from the compiler's source on every build: every
-[diagnostic](/docs/tooling/diagnostics) with what to do about it, and every
-[lint rule](/docs/tooling/lint) with the linters that run it. A diagnostic added
+[diagnostic](https://kirana.style/docs/tooling/diagnostics.md) with what to do about it, and every
+[lint rule](https://kirana.style/docs/tooling/lint.md) with the linters that run it. A diagnostic added
 to the compiler without a line saying what to do about it fails the build.
 
 ## The loop it follows
 
-1. **Learn the project.** Run [`kirana-style export`](/docs/tooling/cli#kirana-style-export)
+1. **Learn the project.** Run [`kirana-style export`](https://kirana.style/docs/tooling/cli.md#kirana-style-export)
    for the tokens, themes, recipes and relations that exist, by their real names,
    then `kirana-style doctor`.
 2. **Write the style**, with the rules: conditions inside the value, entries
@@ -69,7 +67,7 @@ installed from their repository: `npx skills add kirana-style/kirana-ui`. The
 
 ## With llms.txt
 
-The skills and the [plain-text docs](/docs/project/llms) do different jobs. A
+The skills and the [plain-text docs](https://kirana.style/docs/project/llms.md) do different jobs. A
 skill is instructions an agent loads by itself when the task matches; `llms.txt`
 is reference it reads when it needs to know more. The skills link to the
 markdown pages instead of copying them, so the two never disagree.

@@ -1,16 +1,14 @@
 # Server templates
 Source: https://kirana.style/docs/frameworks/server-templates
 
-# Server templates
-
 A server-rendered template cannot call `css()`. So a server app keeps its styles
 in TypeScript modules, Kirana's CLI compiles them, and the templates name them.
 
-- [Laravel](/docs/frameworks/laravel): The PHP framework for web artisans: @kirana in Blade.
-- [Symfony](/docs/frameworks/symfony): The PHP framework for websites and apps: kirana() in Twig.
-- [Ruby on Rails](/docs/frameworks/rails): The full-stack Ruby framework: a kirana helper in ERB views.
-- [Phoenix](/docs/frameworks/phoenix): Rich, interactive Elixir apps: kirana/1 in HEEx templates.
-- [AdonisJS](/docs/frameworks/adonisjs): The fully featured Node.js framework: kirana() in Edge.
+- [Laravel](https://kirana.style/docs/frameworks/laravel.md): The PHP framework for web artisans: @kirana in Blade.
+- [Symfony](https://kirana.style/docs/frameworks/symfony.md): The PHP framework for websites and apps: kirana() in Twig.
+- [Ruby on Rails](https://kirana.style/docs/frameworks/rails.md): The full-stack Ruby framework: a kirana helper in ERB views.
+- [Phoenix](https://kirana.style/docs/frameworks/phoenix.md): Rich, interactive Elixir apps: kirana/1 in HEEx templates.
+- [AdonisJS](https://kirana.style/docs/frameworks/adonisjs.md): The fully featured Node.js framework: kirana() in Edge.
 
 ## How it works
 
@@ -71,7 +69,7 @@ change. Nothing about a style is decided in the template.
   `classes-not-static`. Pick between variants in the template instead:
   `kirana('button.base', $primary ? 'button.primary' : null)`.
 - **An unknown name fails loudly**: at runtime in the helper, and in the editor,
-  where the [language server](/docs/tooling/editor) underlines it
+  where the [language server](https://kirana.style/docs/tooling/editor.md) underlines it
   (`unknown-class-name`), hovers a known one with its styles and goes from it
   to the handle it names.
 - **The stylesheet holds every style the modules export**, used or not: no

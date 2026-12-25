@@ -1,8 +1,6 @@
 # Capacitor
 Source: https://kirana.style/docs/frameworks/capacitor
 
-# Capacitor
-
 Capacitor runs a web app as a native iOS and Android app: Vite builds it into
 `dist`, and `npx cap sync` copies that into the native projects. Kirana's Vite
 plugin goes in that build. Tested by `examples/capacitor`, whose web app is built
@@ -74,13 +72,13 @@ browser with Vite's dev server, or point the app at it with `server.url` in
 ## Set the oldest webview
 
 iOS shows the app in WKWebView, which updates with iOS. Set
-[`targets.safari`](/docs/frameworks/desktop#set-targets-to-the-oldest-engine-you-support)
+[`targets.safari`](https://kirana.style/docs/frameworks/desktop.md#set-targets-to-the-oldest-engine-you-support)
 to the Safari of the oldest iOS the app supports. Android's WebView updates
 through the Play Store, so a Chrome target is rarely needed.
 
 ## Next
 
-- [Desktop and mobile apps](/docs/frameworks/desktop), for the engines and their
+- [Desktop and mobile apps](https://kirana.style/docs/frameworks/desktop.md), for the engines and their
   targets.
-- [React](/docs/frameworks/react), or the guide for the framework your web app uses.
-- [The Vite plugin](/docs/integrations/vite).
+- [React](https://kirana.style/docs/frameworks/react.md), or the guide for the framework your web app uses.
+- [The Vite plugin](https://kirana.style/docs/integrations/vite.md).

@@ -1,8 +1,6 @@
 # Migrating from StyleX
 Source: https://kirana.style/docs/migration/from-stylex
 
-# Migrating from StyleX
-
 If you write StyleX today, most of your styles are already Kirana styles: both
 systems put typed style objects next to components and conditions inside values,
 so the mapping below is close to mechanical. The differences that matter are in
@@ -22,10 +20,10 @@ Four names carry most of a StyleX codebase; the table after them has the rest.
 | `stylex.defineConsts({ … })`         | `defineTokens(namespace, { … })`                          |
 | `stylex.createTheme(vars, { … })`    | `defineTheme(tokens, { … })`                              |
 | `stylex.keyframes({ … })`            | `keyframes({ … })`                                        |
-| `stylex.firstThatWorks(a, b)`        | [`firstThatWorks(a, b)`](/docs/styling/fallbacks)         |
-| `stylex.positionTry({ … })`          | [`positionTry({ … })`](/docs/styling/anchor-positioning)  |
-| `stylex.viewTransitionClass({ … })`  | [`viewTransition({ … })`](/docs/styling/view-transitions) |
-| `stylex.when.hover` and markers      | [`relation()`](/docs/styling/relations)                   |
+| `stylex.firstThatWorks(a, b)`        | [`firstThatWorks(a, b)`](https://kirana.style/docs/styling/fallbacks.md)         |
+| `stylex.positionTry({ … })`          | [`positionTry({ … })`](https://kirana.style/docs/styling/anchor-positioning.md)  |
+| `stylex.viewTransitionClass({ … })`  | [`viewTransition({ … })`](https://kirana.style/docs/styling/view-transitions.md) |
+| `stylex.when.hover` and markers      | [`relation()`](https://kirana.style/docs/styling/relations.md)                   |
 | `default:` inside a value            | `base:`                                                   |
 | `@media (…)` as a key inside a value | the same, or `[media("…")]`                               |
 
@@ -98,18 +96,18 @@ custom-property assignments, which StyleX leaves outside any layer.
 to a class expression, an open value to a custom-property bridge, and exceeding
 the budget is an error rather than a combinatorial explosion.
 
-**Tailwind's vocabulary, if you want it.** [`@kirana-style/preset-scales`](/docs/tokens/preset-scales)
-is Tailwind v4's scales as tokens, and [utility strings](/docs/styling/utilities)
+**Tailwind's vocabulary, if you want it.** [`@kirana-style/preset-scales`](https://kirana.style/docs/tokens/preset-scales.md)
+is Tailwind v4's scales as tokens, and [utility strings](https://kirana.style/docs/styling/utilities.md)
 (`sx="px-4 text-sm"`) compile to the same atoms as the object form. StyleX
 leaves the vocabulary to you.
 
 **Hosts and frameworks.** Adapters for Vite, Rolldown, webpack, Rspack, Rsbuild, Parcel, Bun and esbuild; `sx` in
 React, Preact, Solid, Qwik, Vue, Svelte, Astro, Angular and Ember and every framework built on them (React, Next.js, vinext, React Router, TanStack Start, Gatsby, Remix, Waku, Vike, Docusaurus, Preact, Solid, SolidStart, Vue, Nuxt, VitePress, Svelte, SvelteKit, Astro, Qwik, Angular, Ember and Meteor); and
 templates in Laravel, Symfony, Rails, Phoenix and AdonisJS, each with an example CI builds and checks. See
-[frameworks](/docs/frameworks/overview).
+[frameworks](https://kirana.style/docs/frameworks/overview.md).
 
 The longer argument, with the StyleX port's problems and what answers each, is
-[Why Kirana](/docs/start/why-kirana#what-stylex-got-right-and-what-kirana-adds).
+[Why Kirana](https://kirana.style/docs/start/why-kirana.md#what-stylex-got-right-and-what-kirana-adds).
 
 ## What StyleX has that Kirana does not
 
@@ -131,7 +129,7 @@ thing you are missing.
 
 **Precedence.** StyleX has two modes (later-wins and property-specificity), and
 neither reproduced what the Tailwind components needed. Kirana has one
-[ladder](/docs/styling/precedence), and reports the cases it cannot order instead
+[ladder](https://kirana.style/docs/styling/precedence.md), and reports the cases it cannot order instead
 of picking silently.
 
 **Relations are declared.** StyleX's `when.*` and marker classes become a
@@ -148,7 +146,7 @@ Kirana emits nothing outside its layers.
 ## The codemod
 
 > [!TIP] Porting with a coding agent
-> The [`kirana-migrate` skill](/docs/project/agent-skills) gives an agent this
+> The [`kirana-migrate` skill](https://kirana.style/docs/project/agent-skills.md) gives an agent this
 > page's process: the codemod and its report, the traps, and how to prove the
 > port renders the same.
 
@@ -203,7 +201,7 @@ counts as yours, so give it the spread by hand.
 It reports these and leaves them as written:
 
 - **`!important`**, which Kirana never writes: its
-  [ladder](/docs/styling/precedence) orders every rule. Removing it changes what
+  [ladder](https://kirana.style/docs/styling/precedence.md) orders every rule. Removing it changes what
   the rule beats, so check what it was overriding.
 - **A selector Kirana takes no condition for**, such as `":autofill + label"`.
 - **A Flow file**, which it cannot read. Strip its types first with

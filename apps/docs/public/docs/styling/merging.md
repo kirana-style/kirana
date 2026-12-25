@@ -1,11 +1,9 @@
 # Merging and removal
 Source: https://kirana.style/docs/styling/merging
 
-# Merging and removal
-
 Styles combine in three places: `css(a, b)`, `cx(a, b)`, and `sx={[a, b]}`. All
 three merge the same way, in order, and the rule is the one from the
-[mental model](/docs/start/mental-model):
+[mental model](https://kirana.style/docs/start/mental-model.md):
 
 > A later style replaces the entries it names, and leaves the others alone.
 
@@ -56,7 +54,7 @@ group that should lose the group's focus ring.
 > In StyleX, `default: null` means "this variant sets nothing here". In Kirana,
 > `base: null` **removes** a base value an earlier style set. If you are porting,
 > this is the line to re-read; see
-> [migrating from StyleX](/docs/migration/from-stylex).
+> [migrating from StyleX](https://kirana.style/docs/migration/from-stylex.md).
 
 ## `cx()`
 
@@ -76,7 +74,7 @@ const handle = cx(styles.root, isOpen && styles.open, props.sx)
 
 Merging is left to right, and the last writer of an entry wins **that entry**.
 What order does _not_ decide is a conflict between two different conditions: that
-is the [precedence ladder](/docs/styling/precedence), and it applies after
+is the [precedence ladder](https://kirana.style/docs/styling/precedence.md), and it applies after
 merging.
 
 ```tsx

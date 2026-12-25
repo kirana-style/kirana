@@ -1,6 +1,6 @@
 ---
 title: TanStack Start
-description: Install Kirana in a TanStack Start app: the plugin, the root document, stylesheet order and server rendering.
+description: "Install Kirana in a TanStack Start app: the plugin, the root document, stylesheet order and server rendering."
 section: frameworks
 order: 4
 keywords: [react, tanstack start, ssr, root, stylesheet order, server rendering]

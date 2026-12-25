@@ -1,8 +1,6 @@
 # Conditions
 Source: https://kirana.style/docs/styling/conditions
 
-# Conditions
-
 A condition goes **inside** the value it changes, not around the object that
 holds it:
 
@@ -31,8 +29,8 @@ the compiler can tell you when two of those values could both apply.
 | A compound of both      | `'[aria-haspopup]:active'`                                                                                            |
 | An at-rule, as a string | `"@media (min-width: 40rem)"`, `"@supports (height: 100dvh)"`                                                         |
 | A condition value       | `[breakpoint.md]`, `[container("(width >= 20rem)")]`, `[media("print")]`                                              |
-| A relation read         | `[group.within('[data-disabled]')]`, `[tone.nearest('[data-tone="dark"]')]`; see [relations](/docs/styling/relations) |
-| A component state       | `[Switch.Root.checked]`; see [component states](/docs/styling/states)                                                 |
+| A relation read         | `[group.within('[data-disabled]')]`, `[tone.nearest('[data-tone="dark"]')]`; see [relations](https://kirana.style/docs/styling/relations.md) |
+| A component state       | `[Switch.Root.checked]`; see [component states](https://kirana.style/docs/styling/states.md)                                                 |
 
 Condition values come from `media()`, `container()` and `supports()`, and from
 presets:
@@ -86,7 +84,7 @@ css({
 })
 ```
 
-Only pseudo-elements and [`select.*`](/docs/styling/contextual) targets are
+Only pseudo-elements and [`select.*`](https://kirana.style/docs/styling/contextual.md) targets are
 top-level keys. Everything else nests inside a value.
 
 ## Responsive design
@@ -154,7 +152,7 @@ argument, not both.
 - Two values that could both apply, with nothing to separate them, get
   `ambiguous-precedence`. Fix it by nesting, or by declaring that the two
   conditions never hold together; see
-  [`conditions.exclusive`](/docs/reference/config).
+  [`conditions.exclusive`](https://kirana.style/docs/reference/config.md).
 
 The misspelt names the warning reports:
 
@@ -165,5 +163,5 @@ The misspelt names the warning reports:
 | A keyword of that property's value    | `"@supports (display: gird)"`    |
 | A function in a `@supports` condition | `"@supports selctor(:has(img))"` |
 
-Next: [precedence](/docs/styling/precedence), the ladder that decides which
+Next: [precedence](https://kirana.style/docs/styling/precedence.md), the ladder that decides which
 condition wins.

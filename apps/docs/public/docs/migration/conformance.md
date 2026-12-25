@@ -1,8 +1,6 @@
 # Verifying a migration
 Source: https://kirana.style/docs/migration/conformance
 
-# Verifying a migration
-
 When you rewrite an application's styling, the question is not "does it look
 about right" but "is any computed value different, anywhere, in any state".
 Screenshots answer that badly: they miss a 1 px border, and they fail loudly over

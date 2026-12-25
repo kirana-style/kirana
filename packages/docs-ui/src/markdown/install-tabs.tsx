@@ -2,7 +2,7 @@
  * `<!-- ::install packages="@kirana-style/core" dev="@kirana-style/vite" -->`: the install command
  * for each package manager, as pills (their logos alone on a phone). `run`, `exec`, `create` and
  * `script` show how each one runs a package; the commands are in
- * `@workspace/docs-core/package-managers.ts`, which the markdown twin reads too. The chosen manager
+ * `@kirana-docs/core/package-managers`, which the markdown twin reads too. The chosen manager
  * is remembered, and every block and dialog (`PackageManagerTabs`, `usePackageManager`) follows it.
  */
 import { useSyncExternalStore } from "react"
@@ -11,8 +11,8 @@ import { css } from "@kirana-style/core"
 import {
   PACKAGE_MANAGERS,
   installLines,
-} from "@workspace/docs-core/package-managers.ts"
-import type { PackageManager as Manager } from "@workspace/docs-core/package-managers.ts"
+} from "@kirana-docs/core/package-managers"
+import type { PackageManager as Manager } from "@kirana-docs/core/package-managers"
 import { Tabs } from "@workspace/ui/components/tabs"
 import { SwitchList, SwitchTab } from "../kit/switch.tsx"
 import { theme } from "../kit/theme"

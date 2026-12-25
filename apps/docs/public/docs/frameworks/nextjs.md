@@ -1,8 +1,6 @@
 # Next.js
 Source: https://kirana.style/docs/frameworks/nextjs
 
-# Next.js
-
 Kirana works with both of Next.js's bundlers: **Turbopack**, the default for
 development and production builds, and webpack (`--webpack`). Server components work
 unchanged. Tested on every change by `examples/next-turbopack` and
@@ -101,7 +99,7 @@ export default function Page() {
 
 That is a server component: `sx` compiles to a class string at build time, so
 nothing of Kirana runs at request time. In your editor, the line shows what the
-element gets; see [editor support](/docs/tooling/editor).
+element gets; see [editor support](https://kirana.style/docs/tooling/editor.md).
 
 ## How the stylesheet gets built
 
@@ -144,9 +142,9 @@ compiler session, which is how those atoms reach the stylesheet the client write
 
 With webpack, `next dev --webpack` updates the stylesheet as Turbopack does: the
 adapter rewrites a live stylesheet file on every edit, and Next rebuilds it and
-sends it as a CSS hot update ([development servers](/docs/integrations/bundlers#development-servers)).
+sends it as a CSS hot update ([development servers](https://kirana.style/docs/integrations/bundlers.md#development-servers)).
 
 ## Next
 
-- [Your first component](/docs/start/first-component): a button with a hover state
+- [Your first component](https://kirana.style/docs/start/first-component.md): a button with a hover state
   and a variant, and the CSS it compiles to.

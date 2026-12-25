@@ -1,6 +1,6 @@
 /**
  * One-line code in running text or a table cell, coloured like the site's code
- * blocks. Full files are highlighted at build time by docs-core; these are
+ * blocks. Full files are highlighted at build time by the docs engine; these are
  * short fragments written in a page's data, so a small tokenizer is enough. It
  * emits the same `th-*` classes, so the colours come from the same theme.
  */

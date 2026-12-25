@@ -71,7 +71,7 @@ export function DemoSource({
       )
       .catch(() => live && setSources({}))
     // The highlighter is the build's, loaded only where the code is shown.
-    void import("@workspace/docs-core/highlight.ts").then(
+    void import("@kirana-docs/core/highlight").then(
       ({ highlightSource }) =>
         live &&
         setHighlight(

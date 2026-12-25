@@ -1,8 +1,6 @@
 # No framework
 Source: https://kirana.style/docs/frameworks/vanilla
 
-# No framework
-
 A style handle is a class string, and `cx` merges handles the way `sx` does. That
 is all plain TypeScript, a web component or a server template needs. Tested by
 `examples/vite-vanilla`.
@@ -49,9 +47,9 @@ merge you want and `cx(primary, button)` the reverse.
 ## Without a bundler
 
 `kirana-style build src --out styles.css` writes the stylesheet from the command line;
-see the [CLI](/docs/tooling/cli).
+see the [CLI](https://kirana.style/docs/tooling/cli.md).
 
 ## Next
 
-- [Your first component](/docs/start/first-component): a button with a hover state
+- [Your first component](https://kirana.style/docs/start/first-component.md): a button with a hover state
   and a variant, and the CSS it compiles to.

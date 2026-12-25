@@ -1,8 +1,6 @@
 # Angular
 Source: https://kirana.style/docs/frameworks/angular
 
-# Angular
-
 Kirana works with both ways of building Angular: the **Angular CLI**, through two
 builders that replace Angular's own for building and serving, and **Analog** on
 Vite, through a Vite plugin. Templates style elements with an `[sx]` directive.
@@ -82,7 +80,7 @@ An error diagnostic fails `ng build` with every error listed, before Angular
 bundles anything; the dev server and watch builds print it and keep running.
 
 The builders compile every module but the entry, `src/main.ts`: call `props()`
-from a module it imports. [`kirana-style ui init`](/docs/tooling/components)
+from a module it imports. [`kirana-style ui init`](https://kirana.style/docs/tooling/components.md)
 follows both rules:
 
 - a design system's stylesheets and its fonts go in `styles`, after
@@ -165,12 +163,12 @@ back once the view is checked.
 
 A relation's anchor written in a template, `[sx]="[menu.anchor, styles.item]"`,
 counts as applied, as one in the component's code does: the build, `kirana-style
-check`, the editor and the [lint rules](/docs/tooling/lint) read it there. They
+check`, the editor and the [lint rules](https://kirana.style/docs/tooling/lint.md) read it there. They
 read the template's names in the component's module, so expose a relation under
 its own name, as the handles are.
 
 A value known only at runtime, such as `css({ marginLeft: offset })`, is bridged
-through a custom property, as in [dynamic styles](/docs/styling/dynamic).
+through a custom property, as in [dynamic styles](https://kirana.style/docs/styling/dynamic.md).
 
 ## A part that takes `sx`
 
@@ -214,7 +212,7 @@ another class-name prefix, pass it as the merge's third argument.
 
 ### Another class-name prefix
 
-If `kirana.config` sets [`names.prefix`](/docs/reference/config), tell the
+If `kirana.config` sets [`names.prefix`](https://kirana.style/docs/reference/config.md), tell the
 directive:
 
 ```ts file="src/main.ts"
@@ -225,13 +223,13 @@ bootstrapApplication(App, { providers: [provideKirana({ prefix: "app" })] })
 
 ## In the editor
 
-The [editor extensions](/docs/tooling/editor) read `[sx]` in inline templates and
+The [editor extensions](https://kirana.style/docs/tooling/editor.md) read `[sx]` in inline templates and
 in `templateUrl` files: colour hints, the style card on hover, go to definition
 and diagnostics, as in JSX.
 
 ## Next
 
-- [Your first component](/docs/start/first-component): a button with a hover state
+- [Your first component](https://kirana.style/docs/start/first-component.md): a button with a hover state
   and a variant, and the CSS it compiles to.
-- [Styles](/docs/styling/styles) and [merging](/docs/styling/merging).
-- [The Vite plugin](/docs/integrations/vite), for Analog.
+- [Styles](https://kirana.style/docs/styling/styles.md) and [merging](https://kirana.style/docs/styling/merging.md).
+- [The Vite plugin](https://kirana.style/docs/integrations/vite.md), for Analog.

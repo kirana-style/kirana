@@ -1,8 +1,6 @@
 # Building a design system
 Source: https://kirana.style/docs/building/design-system
 
-# Building a design system
-
 Kirana is a compiler, not a design system. This repository builds one on top of
 it (the shadcn/ui component set, rebuilt), and its shape is worth copying.
 
@@ -12,12 +10,12 @@ it (the shadcn/ui component set, rebuilt), and its shape is worth copying.
 
 **1 · Scales.** Plain constants: the palette, spacing, type ramp, radii,
 durations. Inlined, so they cost nothing.
-[`@kirana-style/preset-scales`](/docs/tokens/preset-scales) gives you Tailwind's.
+[`@kirana-style/preset-scales`](https://kirana.style/docs/tokens/preset-scales.md) gives you Tailwind's.
 
 **2 · Semantic tokens.** What the scales _mean_, such as `background`,
 `foreground` and `primary`, as variable tokens, every colour a `light-dark()`
 pair. This is the layer a theme overrides.
-[Semantic tokens](/docs/tokens/semantic-tokens).
+[Semantic tokens](https://kirana.style/docs/tokens/semantic-tokens.md).
 
 **3 · Conditions.** The relations components share (a menu item reading its
 menu's state), context tokens a parent hands down (`iconSize`, `sidebarWidth`),

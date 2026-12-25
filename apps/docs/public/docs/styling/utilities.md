@@ -1,8 +1,6 @@
 # Utility strings
 Source: https://kirana.style/docs/styling/utilities
 
-# Utility strings
-
 With a preset that declares a utility grammar, `sx` also takes a string:
 
 ```tsx
@@ -185,9 +183,9 @@ These are errors that point to the Kirana way, never silently dropped classes:
 | --------------------------------- | ------------------------- | ---------------------------------------------------------- |
 | `p-huge`, `bg-blu-600`            | `unknown-utility`         | the message lists the nearest names                        |
 | `hovr:underline`                  | `unknown-utility-variant` | the message lists the nearest variants                     |
-| `!p-4`                            | `utility-unsupported`     | [precedence](/docs/styling/precedence) has no `!important` |
-| `group-hover:…`, `peer-checked:…` | `utility-unsupported`     | [relations](/docs/styling/relations)                       |
-| `[&_svg]:size-4`                  | `utility-unsupported`     | [select](/docs/styling/contextual)                         |
+| `!p-4`                            | `utility-unsupported`     | [precedence](https://kirana.style/docs/styling/precedence.md) has no `!important` |
+| `group-hover:…`, `peer-checked:…` | `utility-unsupported`     | [relations](https://kirana.style/docs/styling/relations.md)                       |
+| `[&_svg]:size-4`                  | `utility-unsupported`     | [select](https://kirana.style/docs/styling/contextual.md)                         |
 | `[mask-type:luminance]`           | `unknown-utility`         | write the property in `css()`                              |
 
 There is no scan of your files, no `@apply`, no plugins, and no arbitrary
@@ -228,4 +226,4 @@ variant whose export is a relation's condition, which a string key cannot hold.
 
 Later presets and your own `utilities` replace earlier ones scale by scale, root
 by root, variant by variant and handle by handle. The full shape is in the
-[configuration reference](/docs/reference/config#utilities).
+[configuration reference](https://kirana.style/docs/reference/config.md#utilities).

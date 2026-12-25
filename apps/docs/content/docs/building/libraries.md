@@ -1,6 +1,6 @@
 ---
 title: Publishing a library
-description: Ship a component library styled with Kirana: the package keeps its styles uncompiled, and each app that lists it in libraries compiles them.
+description: "Ship a component library styled with Kirana: the package keeps its styles uncompiled, and each app that lists it in libraries compiles them."
 section: building
 order: 3
 keywords: [library, design system, publish, npm, libraries, package, props]

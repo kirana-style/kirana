@@ -1,8 +1,6 @@
 # vinext
 Source: https://kirana.style/docs/frameworks/vinext
 
-# vinext
-
 vinext runs a Next.js app on Vite: the same routes, layouts and Next.js modules,
 built by Vite instead of Next.js's own build. Kirana's Vite plugin compiles every
 route before vinext's plugin does, so server components and client components
@@ -80,7 +78,7 @@ export default function Home() {
 
 ## Next
 
-- [Next.js](/docs/frameworks/nextjs): the same app built by Turbopack or
+- [Next.js](https://kirana.style/docs/frameworks/nextjs.md): the same app built by Turbopack or
   webpack.
-- [React](/docs/frameworks/react): `sx` in React components.
-- [The Vite plugin](/docs/integrations/vite).
+- [React](https://kirana.style/docs/frameworks/react.md): `sx` in React components.
+- [The Vite plugin](https://kirana.style/docs/integrations/vite.md).

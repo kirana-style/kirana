@@ -7,7 +7,7 @@ import { useEffect, useState } from "react"
 import { css, props as styleProps } from "@kirana-style/core"
 import { motion, useReducedMotion } from "motion/react"
 
-import type { PageHeading } from "@workspace/docs-core/types.ts"
+import type { PageHeading } from "@kirana-docs/core/types"
 import { field } from "./kit/bloom.ts"
 import type { Colourway } from "./kit/bloom.ts"
 import { theme } from "./kit/theme"

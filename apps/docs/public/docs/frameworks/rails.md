@@ -1,11 +1,9 @@
 # Ruby on Rails
 Source: https://kirana.style/docs/frameworks/rails
 
-# Ruby on Rails
-
 ERB views name styles with the `kirana` helper, which the gem's Railtie puts in
 every view; the Kirana CLI writes the stylesheet and the class map. How it fits
-together: [server templates](/docs/frameworks/server-templates). Tested on every
+together: [server templates](https://kirana.style/docs/frameworks/server-templates.md). Tested on every
 change by `examples/rails`, served by Puma, with a style edit checked on reload.
 
 
@@ -59,6 +57,6 @@ The helper reads the class map again whenever `kirana-style dev` rewrites it. Se
 
 ## Next
 
-- [Your first component](/docs/start/first-component): a button with a hover state
+- [Your first component](https://kirana.style/docs/start/first-component.md): a button with a hover state
   and a variant, and the CSS it compiles to.
-- [Server templates](/docs/frameworks/server-templates): merging and the limits.
+- [Server templates](https://kirana.style/docs/frameworks/server-templates.md): merging and the limits.

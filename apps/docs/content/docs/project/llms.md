@@ -1,6 +1,6 @@
 ---
 title: For LLMs
-description: Plain-text endpoints of this documentation, written for coding agents: llms.txt, the full text, and a markdown twin of every page.
+description: "Plain-text endpoints of this documentation, written for coding agents: llms.txt, the full text, and a markdown twin of every page."
 section: project
 order: 6
 keywords: [llms.txt, ai, agents, markdown, plain text, context]

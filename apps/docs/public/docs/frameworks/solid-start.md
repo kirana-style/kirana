@@ -1,8 +1,6 @@
 # SolidStart
 Source: https://kirana.style/docs/frameworks/solid-start
 
-# SolidStart
-
 SolidStart 2 builds with Vite, with its configuration in `vite.config.ts`, so
 Kirana's Vite plugin is all it needs: `sx` compiles to `class`, on the server
 render and after hydration alike. Tested on every change by
@@ -92,7 +90,7 @@ missing this way.
 
 ## Next
 
-- [Solid](/docs/frameworks/solid): `sx` in Solid components, and what it
+- [Solid](https://kirana.style/docs/frameworks/solid.md): `sx` in Solid components, and what it
   compiles to.
-- [Your first component](/docs/start/first-component).
-- [The Vite plugin](/docs/integrations/vite).
+- [Your first component](https://kirana.style/docs/start/first-component.md).
+- [The Vite plugin](https://kirana.style/docs/integrations/vite.md).

@@ -1,8 +1,6 @@
 # The output
 Source: https://kirana.style/docs/building/output
 
-# The output
-
 ## One declaration per rule
 
 ```css
@@ -20,7 +18,7 @@ Source: https://kirana.style/docs/building/output
 ```
 
 Every rule is one class with one declaration, at specificity (0,1,0), shared by
-every module that writes that declaration ([why](/docs/start/how-it-works#the-pipeline)).
+every module that writes that declaration ([why](https://kirana.style/docs/start/how-it-works.md#the-pipeline)).
 
 One declaration can still reach several rules (the same colour under `:hover`,
 under an attribute and at rest), and there the writer gives one rule all three
@@ -36,7 +34,7 @@ selectors:
 
 It does that only when no rule in between decides the same property, because
 inside the layer the order of the rules **is** the
-[precedence ladder](/docs/styling/precedence). A merge that could move a rule past
+[precedence ladder](https://kirana.style/docs/styling/precedence.md). A merge that could move a rule past
 a competing declaration is not taken.
 
 Within one property and condition set, an element only ever gets one value, so
@@ -49,7 +47,7 @@ and compresses better than the order of their hashes.
 <!-- ::figure-class-name -->
 
 A name is `{prefix}{property code}[-{target}][-{conditions}]_{value}`. The prefix is
-[configurable](/docs/reference/config) and defaults to `k`; the property code is
+[configurable](https://kirana.style/docs/reference/config.md) and defaults to `k`; the property code is
 an index into the property table; then come optional 3- and 4-character hashes for
 a pseudo-element or contextual target and for the condition set; and after the `_`,
 four characters of the value's hash.
@@ -68,7 +66,7 @@ tested on.
 
 A production build with Vite or Rolldown, and so with every framework that builds
 with Vite, goes further, unless told not to
-([`names: "hashed"`](/docs/integrations/vite#dense-names)); the other hosts and
+([`names: "hashed"`](https://kirana.style/docs/integrations/vite.md#dense-names)); the other hosts and
 `kirana-style build` keep the names above. After every module has compiled, the
 compiler knows every condition set and every value in the application, so it can
 number them instead of hashing them:
@@ -107,7 +105,7 @@ markers and theme classes are numbered the same way:
   JavaScript that names them agree, such as a theme object read at runtime.
   Another stylesheet in the bundle that names one by its full name is renamed
   with it.
-- **A token declared [`runtime: true`](/docs/tokens/overview#tokens-nothing-uses)
+- **A token declared [`runtime: true`](https://kirana.style/docs/tokens/overview.md#tokens-nothing-uses)
   keeps its name**, since code the compiler never sees reads it.
 - **Any other file the bundle names by its content hash, not a stylesheet, that
   names one by its full name stops the build**, since its name could not follow
@@ -118,10 +116,10 @@ markers and theme classes are numbered the same way:
 The engine in a web page writes the same names, for a playground that shows
 what a site ships: a project's `production()` gives its modules and stylesheet
 as this build writes them
-([an editor in a web page](/docs/tooling/editor#an-editor-in-a-web-page)).
+([an editor in a web page](https://kirana.style/docs/tooling/editor.md#an-editor-in-a-web-page)).
 
 Measured on the three applications of
-[the benchmarks](/docs/project/benchmarks), Kirana 0.4.10 with
+[the benchmarks](https://kirana.style/docs/project/benchmarks.md), Kirana 0.4.10 with
 dense names against hashed names: the CSS in gzip, 20 % smaller; the
 CSS and JavaScript a page downloads, 3 % smaller; cold builds,
 level. On this site, the stylesheet is 12.7 % smaller in
@@ -136,7 +134,7 @@ sets `names: "hashed"`.
 ## Conditions in the selector
 
 Conditions compile into the selector or the at-rule, and order inside the layer
-carries the [ladder](/docs/styling/precedence), with no `!important`, no
+carries the [ladder](https://kirana.style/docs/styling/precedence.md), with no `!important`, no
 specificity tricks and no sublayers per bucket.
 
 ## Determinism
@@ -162,7 +160,7 @@ It stays as written wherever the two could differ:
   `translate`, the ones that take any length. Elsewhere a negative `calc()` is
   clamped to zero, where the bare number would be invalid.
 
-Lightning CSS runs only when your configured [`targets`](/docs/reference/config)
+Lightning CSS runs only when your configured [`targets`](https://kirana.style/docs/reference/config.md)
 are below the default floor, and then only to lower what those browsers need.
 Lowering is reported as `target-lowering` so you know a modern feature was
 rewritten.
@@ -194,7 +192,7 @@ top-level call, a class) keeps its import, as do one that declares variables,
 rules or relations, one with a diagnostic, and one whose value is still read at
 runtime. A call marked `/* @__PURE__ */` does not count as acting, as a bundler
 reads the mark, when what it is given runs nothing either. A module that declares a
-[`runtime: true`](/docs/tokens/overview#tokens-nothing-uses) token, or loads one
+[`runtime: true`](https://kirana.style/docs/tokens/overview.md#tokens-nothing-uses) token, or loads one
 that does, keeps only its loading (`import "./tokens"`): the token is written only
 when its module is compiled, and TypeScript without `verbatimModuleSyntax` drops an
 import none of whose bindings is read. Any other import that stays is kept as
