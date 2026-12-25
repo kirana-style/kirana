@@ -70,6 +70,9 @@ package or needed item of the project, `ui outdated` counts it in one line witho
 need as it is while its version is the registry's, so a project's edits to your design system do not
 stop its next component. Once you publish a new version of it, `add` stops on a file the project
 changed until it passes `--keep` (the project's file stays, the rest is written) or `--overwrite`.
+A file your item marks `"owner": "project"` (a brand, a theme) is written once and is the project's
+after: no command reads, replaces or records it, so keep what your other files read from it the
+same across versions.
 
 ## What the checks do not catch
 

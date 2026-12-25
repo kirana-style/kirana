@@ -55,3 +55,7 @@ viewing items, their files, the `add` command), for an agent that takes tools ra
 The pointer cursor on buttons and right to left are attributes on `<html>`, `data-pointer` and
 `dir="rtl"`, which `ui init --pointer --rtl` (or `ui preset <code> --pointer`) writes: never a
 `cursor: "pointer"` in a component's styles, and never a physical property for right to left.
+The components read their direction from a provider, not from `dir`: `--rtl` also installs the
+registry's `direction` item and puts its provider around the app where the root document is
+hydrated (Next.js, TanStack Start, React Router, Remix). Elsewhere it prints the step to do by hand,
+with the file and the element to write: do it, or menus and sliders stay left to right.
