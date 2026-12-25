@@ -1689,6 +1689,72 @@ export const b = css({ "--pad": firstThatWorks("1dvw", "1vw") })
     )
   })
 
+  it("counts a relation that another configuration of the check reads", async () => {
+    // A workspace's packages export and anchor relations their own modules never read: the app
+    // reads `ui` and `kit`, and nothing reads `spare`.
+    const root = project({
+      "package.json": '{"name":"workspace"}',
+      "apps/web/kirana.config.json": "{}",
+      "apps/web/src/home.ts": `import { css } from "@kirana-style/core"
+import { kit } from "../../../packages/kit/src/kit"
+import { axes } from "../../../packages/ui/src/axes"
+export const title = css({
+  color: { base: "black", [axes.dark]: "white" },
+  gap: { base: 0, [kit.within(":hover")]: "1px" },
+})
+`,
+      "apps/plain/kirana.config.json": "{}",
+      "apps/plain/src/a.ts": "export const x = 1\n",
+      "packages/kit/kirana.config.json": "{}",
+      "packages/kit/src/kit.tsx": `import { relation } from "@kirana-style/core"
+export const kit = relation("kit")
+export const Kit = () => <div sx={kit.anchor} />
+`,
+      "packages/ui/kirana.config.json": "{}",
+      "packages/ui/src/axes.ts": `import { relation } from "@kirana-style/core"
+const ui = relation("ui")
+export const axes = { anchor: ui.anchor, dark: ui.within("[data-mode]") }
+export const spare = relation("spare")
+`,
+      "packages/ui/src/root.tsx": `import { axes, spare } from "./axes"
+export const Root = () => <div sx={[axes.anchor, spare.anchor]} />
+`,
+    })
+    let output = ""
+    const write = (text: string) => (output += text)
+    const run = async (...argv: string[]) => {
+      output = ""
+      return main(argv, root, write)
+    }
+    const unused = (name: string) =>
+      `relation "${name}" is anchored but never read`
+    // The whole workspace: only the relation no configuration reads is unused.
+    expect(await run("check")).toBe(0)
+    expect(output).not.toContain(unused("ui"))
+    expect(output).not.toContain(unused("kit"))
+    expect(output).toContain(unused("spare"))
+    expect(output).not.toContain("kirana-style relations")
+    expect(output).toMatch(
+      /\n1 diagnostic\(s\), 0 error\(s\), 1 warning\(s\) in 4 configurations\n$/
+    )
+    expect(await run("check", "--format", "json")).toBe(0)
+    expect(
+      (JSON.parse(output) as { message: string }[]).map((d) => d.message)
+    ).toEqual([unused("spare")])
+    // A package whose every relation the app reads reports nothing, and is checked once.
+    expect(await run("check", "apps/web/src", "packages/kit/src")).toBe(0)
+    expect(output).toMatch(
+      /\n0 diagnostic\(s\), 0 error\(s\) in 2 configurations\n$/
+    )
+    // Without the app, nothing reads them: each is unused, as in the package checked alone.
+    await run("check", "packages/ui/src", "apps/plain/src")
+    expect(output).toContain(unused("ui"))
+    expect(output).toContain(unused("spare"))
+    await run("check", "packages/ui/src")
+    expect(output).toContain(unused("ui"))
+    expect(output).toContain(unused("spare"))
+  })
+
   it("reads the package root's configuration from a folder of the package that has none", async () => {
     // Vite's `root: "viewer"`, and the configuration `ui init` wrote beside `package.json`.
     const root = project({

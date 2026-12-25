@@ -1429,6 +1429,13 @@ Decisions adopted while building M0 and M1.
   kept to its module is read in that module or nowhere, which every build sees.
 - **Trade-off:** an exported relation that nothing reads is no longer reported by a bundler build;
   `kirana-style check` and the editor still report it.
+- **Amended (2026-12-25):** configurations checked together are one project. A `kirana-style check`
+  that runs several (at a workspace's root, or over paths under more than one `kirana.config.*`)
+  reports an exported relation only when no configuration of the run reads it: a workspace's package
+  exports and anchors a relation that only its app reads, and the package's own check reported it.
+  Each configuration names the relations it reads and those it left; a relation left that no other
+  reads is reported by its own configuration, checked again. A configuration checked alone, and the
+  one the editor reads, is still the whole project.
 - **Elaborated in:** [08-conditions-and-cascade](./08-conditions-and-cascade.md).
 
 ### D-091 — `counterStyle()` is a definition; `@font-face`, `@page` and `@custom-media` stay CSS

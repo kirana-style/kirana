@@ -396,18 +396,48 @@ async function runGroups(
   // Each group of a check names its files from here and counts what it found, for the total.
   const counting = command === "check"
   const grouped = counting ? ["--grouped-from", path.resolve(cwd)] : []
-  const total = [0, 0, 0]
-  const answers: unknown[] = []
-  let code = 0
+  // Configurations checked together are one project: a relation one of them exports and anchors
+  // may be read by another, as a workspace's app reads its package's (D-090). Each group says which
+  // relations it reads and which it left unreported for that reason.
+  const together = counting && groups.size > 1 ? ["--other-configurations"] : []
+  const results: (Printed & {
+    file: string | undefined
+    indices: number[]
+    again: (options: readonly string[]) => Promise<Printed>
+  })[] = []
   for (const [file, indices] of groups) {
     const config = file === undefined ? own : await resolveConfigFile(file)
     // The engine's own options go first: after a `--`, it reads every argument as a path.
-    const [status, printed] = await run(
-      config,
-      [...grouped, ...withPaths(args, paths, indices, cwd)],
-      indices
+    const check = async (options: readonly string[]) =>
+      printedBy(
+        await run(
+          config,
+          [...grouped, ...options, ...withPaths(args, paths, indices, cwd)],
+          indices
+        )
+      )
+    results.push({ file, indices, again: check, ...(await check(together)) })
+  }
+  // A relation a group left that no other group reads is unused: the group runs again, told which
+  // of them the others read, and reports the rest.
+  for (const result of results) {
+    const read = new Set(
+      results.flatMap((other) => (other === result ? [] : other.read))
     )
-    const { output, counts } = countsOf(printed)
+    if (result.left.some((marker) => !read.has(marker)))
+      Object.assign(
+        result,
+        await result.again(
+          result.left
+            .filter((marker) => read.has(marker))
+            .map((marker) => `--read-elsewhere=${marker}`)
+        )
+      )
+  }
+  const total = [0, 0, 0]
+  const answers: unknown[] = []
+  let code = 0
+  for (const { file, indices, status, output, counts } of results) {
     for (const [index, count] of counts.entries()) total[index]! += count
     code = Math.max(code, status)
     const shown = indices.map((index) => paths[index]!.file).join(", ")
@@ -487,15 +517,37 @@ function isWithin(directory: string, file: string): boolean {
 const COUNTS = /kirana-style counts: (\d+) (\d+) (\d+)\n$/
 
 /**
- * What a group of a check printed, without the counts it ends with, and those counts; none when it
- * stopped before checking (a path that does not exist).
+ * The line before the counts of a group checked with other configurations: the markers of the
+ * relations it reads, then of those it exports and anchors but left unreported.
  */
-function countsOf(printed: string): { output: string; counts: number[] } {
-  const found = COUNTS.exec(printed)
-  if (found === null) return { output: printed, counts: [] }
+const RELATIONS = /kirana-style relations: ([^;\n]*);([^\n]*)\n$/
+
+/** What a group printed and how it ended, apart from the lines the engine ends a group with. */
+type Printed = {
+  status: number
+  output: string
+  /** Its diagnostics, errors and warnings; none when it stopped before checking. */
+  counts: number[]
+  read: string[]
+  left: string[]
+}
+
+/**
+ * A group's run, without the lines it ends with and with what they say: its counts, and among
+ * other configurations its relations. Neither when it stopped before checking (a path that does
+ * not exist).
+ */
+function printedBy([status, printed]: [number, string]): Printed {
+  const counts = COUNTS.exec(printed)
+  const body = counts === null ? printed : printed.slice(0, counts.index)
+  const relations = RELATIONS.exec(body)
+  const markers = (text = "") => text.split(",").filter(Boolean)
   return {
-    output: printed.slice(0, found.index),
-    counts: found.slice(1).map(Number),
+    status,
+    output: relations === null ? body : body.slice(0, relations.index),
+    counts: counts === null ? [] : counts.slice(1).map(Number),
+    read: markers(relations?.[1]),
+    left: markers(relations?.[2]),
   }
 }
 
