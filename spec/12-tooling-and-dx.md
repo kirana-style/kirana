@@ -773,11 +773,13 @@ relations it anchors.
 **KRN-DX-018** — The repository MUST ship agent skills in `skills/` at its root, in the format the
 `skills` CLI installs (`npx skills add`): `kirana` (writing and fixing styles), `kirana-system`
 (building and publishing a design system: libraries and registries) and `kirana-migrate` (from Tailwind,
-StyleX, styled-components, Emotion or CSS Modules) (D-078). Each `SKILL.md` keeps the rules and the workflow — `kirana-style export`,
-`check`, lint, `trace`, `doctor --report` — and puts detail in `references/`. The diagnostics and lint
+StyleX, styled-components, Emotion or CSS Modules) (D-078). Each `SKILL.md` keeps the rules, the commands that check the work — `kirana-style export`,
+`check`, lint, `trace` — and an index of its `references/`, where the detail goes: an agent reads a
+`SKILL.md` whole before it writes anything. The diagnostics and lint
 references are generated from the compiler's source by `apps/docs/scripts/generate-skills.ts`, which
-fails on a diagnostic without a stated fix and on a broken reference or docs link; CI runs it with
-`--check`.
+fails on a diagnostic without a stated fix, on a broken reference or docs link, on a "rule N" that
+names no rule of its skill, and on a `SKILL.md` over 12 000 bytes that the script does not list as
+still to be split; CI runs it with `--check`.
 
 ## Formatter
 

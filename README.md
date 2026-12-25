@@ -265,7 +265,10 @@ here, and CI builds every one of them. How another project sets the plugin up un
 Their `references/diagnostics.md` and `references/lint.md` are
 generated from the compiler (`bun run --cwd apps/docs generate:skills`); a new
 diagnostic needs a line in `apps/docs/scripts/generate-skills.ts` saying what to
-do about it, or `verify:generated` fails.
+do about it, or `verify:generated` fails. An agent reads a `SKILL.md` whole
+before it writes anything, so it holds the rules and an index of its
+`references/`, where the detail goes: the same script fails one that grows past
+`SKILL_LIMIT`, unless its `OVER_LIMIT` names the skill as not split yet.
 
 #### The language server in VS Code, Cursor, Windsurf or Antigravity
 

@@ -6,7 +6,10 @@
  *   skills/kirana/references/lint.md         every lint rule, its configs and the linters that run it
  *
  * It also checks every skill: its `name` matches its folder, its `description` is at most 1024
- * characters (what `npx skills` reads), and every `references/` file and docs page it names exists.
+ * characters (what `npx skills` reads), its `SKILL.md` is at most `SKILL_LIMIT` bytes unless
+ * `OVER_LIMIT` names the skill (an agent reads it whole before it writes anything: the rules and
+ * an index, the detail in `references/`), every `references/` file and docs page it names exists,
+ * and every "rule N" in it names that rule of its `SKILL.md`.
  * A catalogue code with no line in `FIXES` fails the script, and so does a line for a code that is
  * gone. `--check` fails when the committed output is stale.
  */
@@ -295,14 +298,27 @@ export default [kirana.configs.recommended] // or kirana.configs.strict
 \`\`\`
 `
 
+/** The most a `SKILL.md` weighs, in bytes: an agent reads all of it before it writes a style. */
+const SKILL_LIMIT = 12_000
+
+/** The skills over `SKILL_LIMIT`, each with what is left to move into its references. */
+const OVER_LIMIT: Record<string, string> = {
+  "kirana-system": "its three loops and the layers of a system",
+}
+
 /**
- * A "rule N" in a skill names one of its numbered rules (the list under "## The rules"), and
- * says which in brackets, "rule 7 (prefer a finite set)": the words open that rule's bold title,
- * so a renumbered list fails here instead of pointing at its neighbour.
+ * A "rule N" in a skill's file names one of the numbered rules of its `SKILL.md` (the list under
+ * "## The rules"), and says which in brackets, "rule 7 (prefer a finite set)": the words open that
+ * rule's bold title, so a renumbered list fails here instead of pointing at its neighbour.
  */
-function ruleReferences(name: string, text: string): string[] {
+function ruleReferences(
+  name: string,
+  file: string,
+  body: string,
+  skill: string
+): string[] {
   const list =
-    /^## The rules\b[^\n]*\n([\s\S]*?)(?=^## )/m.exec(text)?.[1] ?? ""
+    /^## The rules\b[^\n]*\n([\s\S]*?)(?=^## )/m.exec(skill)?.[1] ?? ""
   const titles = new Map(
     [...list.matchAll(/^(\d+)\. \*\*(.+?)\*\*/gm)].map(([, number, title]) => [
       number!,
@@ -310,15 +326,15 @@ function ruleReferences(name: string, text: string): string[] {
     ])
   )
   const problems: string[] = []
-  for (const [reference, number, words] of text.matchAll(
+  for (const [reference, number, words] of body.matchAll(
     /\brule (\d+)(?: \(([^)]+)\))?/gi
   )) {
     const title = titles.get(number!)
     if (title === undefined)
-      problems.push(`skills/${name}/SKILL.md: "${reference}" names no rule`)
+      problems.push(`skills/${name}/${file}: "${reference}" names no rule`)
     else if (!words || !title.startsWith(words.toLowerCase()))
       problems.push(
-        `skills/${name}/SKILL.md: "${reference}" must name rule ${number} in brackets, from the start of "${title}"`
+        `skills/${name}/${file}: "${reference}" must name rule ${number} in brackets, from the start of "${title}"`
       )
   }
   return problems
@@ -338,7 +354,16 @@ async function validate(): Promise<string[]> {
     const description = /^description: (.*)$/m.exec(front)?.[1] ?? ""
     if (!description || description.length > 1024)
       problems.push(`skills/${name}: description must be 1-1024 characters`)
-    problems.push(...ruleReferences(name, text))
+    const size = Buffer.byteLength(text)
+    const excused = name in OVER_LIMIT
+    if (size > SKILL_LIMIT && !excused)
+      problems.push(
+        `skills/${name}/SKILL.md is ${size} bytes, over ${SKILL_LIMIT}: keep the rules and an index, and move the detail into references/`
+      )
+    if (size <= SKILL_LIMIT && excused)
+      problems.push(
+        `skills/${name}/SKILL.md is ${size} bytes, within ${SKILL_LIMIT}: take ${name} out of OVER_LIMIT`
+      )
     const files = [
       "SKILL.md",
       ...(await readdir(join(directory, "references")).catch(() => [])).map(
@@ -347,6 +372,7 @@ async function validate(): Promise<string[]> {
     ]
     for (const file of files) {
       const body = await readFile(join(directory, file), "utf8")
+      problems.push(...ruleReferences(name, file, body, text))
       for (const [, reference] of body.matchAll(/`(references\/[\w.-]+)`/g))
         if (!files.includes(reference!))
           problems.push(`skills/${name}/${file}: ${reference} does not exist`)

@@ -15759,10 +15759,14 @@ is merged, point the command at a checkout (`npx skills add ./kirana`).
 | `kirana-system`  | asked to build, restructure or publish a design system or component library on Kirana, or to write registry items                         | the layers of a system, the rules that cause real bugs when others consume it, the loops for building one, publishing an npm library and publishing a registry, and keeping installed copies current                                   |
 | `kirana-migrate` | asked to port components or an app from Tailwind, shadcn/ui, StyleX, styled-components, Emotion or CSS Modules                            | the codemods and their reports, the traps in both directions, and how to prove the port renders the same                                                                                                                               |
 
-Each skill is short (the rules and the workflow), and keeps the detail in
-reference files the agent reads only when it needs them: the API, how `sx` is
-spelled in each framework, the token kinds, the registry's documents and commands, the Tailwind, StyleX, styled-components and CSS Modules mappings, and two files
-generated from the compiler's source on every build: every
+Each skill is short (the rules and the workflow), and ends with an index that
+says which reference to read for which task. The detail is in those reference
+files, which the agent reads only when it needs them: the API, which API each
+need takes and what replaces a habit from another system, the commands in full,
+installing components from a registry, how `sx` is spelled in each framework,
+the token kinds, the registry's documents and commands, the Tailwind, StyleX,
+styled-components and CSS Modules mappings, and two files generated from the
+compiler's source on every build: every
 [diagnostic](https://kirana.style/docs/tooling/diagnostics.md) with what to do about it, and every
 [lint rule](https://kirana.style/docs/tooling/lint.md) with the linters that run it. A diagnostic added
 to the compiler without a line saying what to do about it fails the build.
