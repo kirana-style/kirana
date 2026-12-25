@@ -1205,6 +1205,63 @@ fn a_group_name_two_packages_share_is_pointed_out() {
     fs::remove_dir_all(root).unwrap();
 }
 
+/// A token's values under a condition on the root (`when`, KRN-TOK-013) are listed with it in the
+/// export, in the order written: the condition as CSS reads it, the value, and its halves when it
+/// has them. A token no condition names has none.
+#[test]
+fn the_export_lists_a_tokens_values_under_a_condition() {
+    let (root, project) = temp_project(&[
+        ("package.json", "{\"name\":\"app\"}"),
+        (
+            "tokens.ts",
+            r#"import { defineTokens } from "@kirana-style/core"
+export const theme = defineTokens(
+  "theme",
+  { primary: "navy", gap: "1rem", plain: "red" },
+  {
+    variable: true,
+    when: {
+      '[data-theme="blue"]': { primary: "light-dark(blue, lightblue)", gap: { light: "2rem", dark: "3rem" } },
+      "@media (min-width: 48rem)": { gap: "4rem" },
+    },
+  }
+)
+"#,
+        ),
+    ]);
+    project.compile_paths(std::slice::from_ref(&root));
+    let design = project.design_system(std::slice::from_ref(&root));
+    let when = |identity: &str| {
+        let token = design.tokens.iter().find(|token| token.identity == identity).unwrap();
+        token
+            .when
+            .iter()
+            .map(|when| (when.condition.clone(), when.value.clone(), when.light.clone(), when.dark.clone()))
+            .collect::<Vec<_>>()
+    };
+    let blue = r#"[data-theme="blue"]"#.to_owned();
+    assert_eq!(
+        when("theme.primary"),
+        [(
+            blue.clone(),
+            "light-dark(blue, lightblue)".to_owned(),
+            Some("blue".to_owned()),
+            Some("lightblue".to_owned())
+        )]
+    );
+    assert_eq!(
+        when("theme.gap"),
+        [
+            (blue, "2rem 3rem".to_owned(), Some("2rem".to_owned()), Some("3rem".to_owned())),
+            ("@media (width >= 48rem)".to_owned(), "4rem".to_owned(), None, None),
+        ]
+    );
+    assert!(when("theme.plain").is_empty());
+    let (json, _) = project.export(std::slice::from_ref(&root), false);
+    assert_eq!(json.to_string().matches("\"when\"").count(), 2, "{json}");
+    fs::remove_dir_all(root).unwrap();
+}
+
 /// A preset's module declares every scale; a project that imports its `space`, through a barrel and
 /// a module of its own that re-exports it, reads its own `radius`, never the preset's. Only groups in
 /// use count: the info comes back once a module reads the preset's `radius` too, by name,

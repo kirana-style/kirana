@@ -1,0 +1,73 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.tokens {
+  :root {
+    --kvCSRc: 0.5rem;
+    --kveJ1B: 1rem;
+    --kvO224: light-dark(navy, skyblue);
+    --kvDJy5: white;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --kveJ1B: 2rem;
+    }
+  }
+  .km-light {
+    --kveJ1B: 1rem;
+  }
+  .km-dark {
+    --kveJ1B: 2rem;
+  }
+  :root:where([data-theme="blue"]) {
+    --kvDJy5: aliceblue;
+    --kvO224: blue;
+  }
+  :root:where([data-theme="rose"]) {
+    --kveJ1B: 3rem;
+    --kvO224: light-dark(crimson, pink);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where([data-theme="rose"]) {
+      --kveJ1B: 4rem;
+    }
+  }
+  .km-light:where([data-theme="rose"]) {
+    --kveJ1B: 3rem;
+  }
+  .km-dark:where([data-theme="rose"]) {
+    --kveJ1B: 4rem;
+  }
+  @media (width >= 48rem) {
+    :root {
+      --kvCSRc: 1rem;
+    }
+  }
+  @supports (color: oklch(0 0 0)) {
+    :root {
+      --kvO224: oklch(50% 0.2 250);
+    }
+  }
+  :root:where(:lang(ar)[data-density="compact"]) {
+    --kvCSRc: 0.25rem;
+    --kveJ1B: 0.5rem;
+  }
+}
+@layer kirana.themes {
+  .ktZZVq {
+    --kvO224: orange;
+  }
+}
+@layer kirana.atoms {
+  .k0_4AsU {
+    padding: var(--kveJ1B);
+  }
+  .ka_Spw4 {
+    border-radius: var(--kvCSRc);
+  }
+  .k44_AB4j {
+    background-color: var(--kvDJy5);
+  }
+  .k50_B6vV {
+    color: var(--kvO224);
+  }
+}

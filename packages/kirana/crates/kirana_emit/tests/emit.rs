@@ -26,6 +26,7 @@ fn sample() -> (Vec<Atom>, Vec<Dep>) {
         deps: vec![],
         registration: None,
         runtime: false,
+        when: Vec::new(),
     });
     let blend = Arc::new(TokenDef {
         variable: "--kvBlend".into(),
@@ -34,6 +35,7 @@ fn sample() -> (Vec<Atom>, Vec<Dep>) {
         deps: vec![Dep::Token(ring.clone())],
         registration: None,
         runtime: false,
+        when: Vec::new(),
     });
     let spin = Arc::new(KeyframesDef {
         name: "kfSpin".into(),
@@ -161,6 +163,7 @@ fn only_keyframes_or_only_tokens() {
         deps: vec![],
         registration: None,
         runtime: false,
+        when: Vec::new(),
     });
     let with_token = vec![atom(Target::Element, "opacity", vec![], "var(--kvA)", vec![Dep::Token(token)])];
     let css = emit(&with_token, &[], &EmitOptions { minify: true, ..EmitOptions::default() }).css;
@@ -176,6 +179,7 @@ fn registered_tokens_are_properties_not_root_declarations() {
         deps: vec![],
         registration: Some(Registration { syntax: "<length-percentage>".into(), inherits: false }),
         runtime: false,
+        when: Vec::new(),
     });
     let atoms = vec![atom(Target::Element, "width", vec![], "var(--kvA)", vec![Dep::Token(token)])];
     let css = emit(&atoms, &[], &EmitOptions { minify: true, ..EmitOptions::default() }).css;
@@ -196,6 +200,7 @@ fn a_registration_that_changes_nothing_is_left_out() {
             deps: vec![],
             registration: Some(Registration { syntax: syntax.into(), inherits }),
             runtime: false,
+            when: Vec::new(),
         }))
     };
     let deps = vec![
@@ -223,6 +228,7 @@ fn last_atom_inside_an_at_rule_and_nested_keyframe_deps() {
         deps: vec![],
         registration: None,
         runtime: false,
+        when: Vec::new(),
     });
     let frames = Arc::new(KeyframesDef {
         name: "kfA".into(),
@@ -419,6 +425,7 @@ fn position_try_and_view_transition_definitions() {
         deps: vec![],
         registration: None,
         runtime: false,
+        when: Vec::new(),
     });
     let below = Arc::new(PositionTryDef {
         name: "--kpBelo".into(),
@@ -497,6 +504,7 @@ fn a_token_only_code_names_needs_the_bundle_to_name_it() {
             deps,
             registration: None,
             runtime,
+            when: Vec::new(),
         })
     };
     let read = token("--kvRead", "1px", false, vec![]);
@@ -609,6 +617,7 @@ fn a_theme_or_a_keyed_token_declares_its_readers_again() {
             deps,
             registration: None,
             runtime: false,
+            when: Vec::new(),
         })
     };
     let base = token("--kvBase", TokenValue::Plain("black".into()), vec![]);
@@ -703,6 +712,7 @@ fn plain_token(variable: &str, value: TokenValue, deps: Vec<Dep>) -> Arc<TokenDe
         deps,
         registration: None,
         runtime: false,
+        when: Vec::new(),
     })
 }
 
@@ -803,6 +813,7 @@ fn a_style_end_tag_is_written_escaped_wherever_it_stands() {
         deps: vec![],
         registration: None,
         runtime: false,
+        when: Vec::new(),
     });
     let mark = Arc::new(TokenDef {
         variable: "--kvMark".into(),
@@ -811,6 +822,7 @@ fn a_style_end_tag_is_written_escaped_wherever_it_stands() {
         deps: vec![],
         registration: Some(Registration { syntax: "*".into(), inherits: false }),
         runtime: false,
+        when: Vec::new(),
     });
     let frames = Arc::new(KeyframesDef {
         name: "kfTell".into(),

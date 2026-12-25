@@ -1597,6 +1597,30 @@
           "brotli": 240
         }
       },
+      "tokens-when": {
+        "css": {
+          "raw": 1363,
+          "gzip": 500,
+          "brotli": 439
+        },
+        "js": {
+          "raw": 298,
+          "gzip": 212,
+          "brotli": 174
+        }
+      },
+      "tokens-when-errors": {
+        "css": {
+          "raw": 563,
+          "gzip": 279,
+          "brotli": 231
+        },
+        "js": {
+          "raw": 808,
+          "gzip": 429,
+          "brotli": 377
+        }
+      },
       "transform-edges": {
         "css": {
           "raw": 203,
@@ -1836,7 +1860,7 @@
       "instantiations": 229
     },
     "tokens": {
-      "types": 1835,
+      "types": 1837,
       "instantiations": 581
     }
   }

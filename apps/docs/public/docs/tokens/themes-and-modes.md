@@ -97,9 +97,48 @@ A token the theme sets itself keeps the value you gave it, so
 reads red. Only tokens the stylesheet writes are declared again, so a theme on a
 token nothing reads costs nothing more.
 
+## Values that follow an attribute
+
+A design system often lets a page choose among a few looks with an attribute on
+`<html>`, such as `data-theme="blue"`. A theme is a class you apply in markup;
+this choice is a condition the root element meets. `when` gives tokens their
+values under one:
+
+```ts
+export const theme = defineTokens(
+  "theme",
+  { primary: "light-dark(navy, skyblue)", radius: "0.5rem" },
+  {
+    variable: true,
+    when: {
+      '[data-theme="blue"]': { primary: "light-dark(blue, lightblue)" },
+      '[data-radius="large"]': { radius: "1rem" },
+    },
+  }
+)
+```
+
+Each key is a condition the root can meet, written as in a style: an attribute,
+a pseudo-class, `@media` or `@supports`. A `media()` constant works as a
+computed key. Each value names the tokens that change, a nested group as the
+group nests it, and may be a light and dark pair. When two conditions hold
+together and set the same token, the one written later wins.
+
+These values are declared with the tokens' defaults, below every theme. So a
+theme wins over them on `<html>` too: a project can put its own `defineTheme` on
+the root of a design system that makes its choices this way. Written as a style
+on `<html>` instead, with the token as a key, the same values are component
+styles, which no theme overrides. `kirana-style export` lists them with each
+token.
+
+Only variable tokens take a value this way (`token-not-variable`), and a key the
+root cannot meet, such as a relation or a container query, is
+`unknown-condition`.
+
 ## Where the values live
 
-- Token defaults go in the `kirana.tokens` layer, on `:root`.
+- Token defaults go in the `kirana.tokens` layer, on `:root`, and a token's
+  values under a condition of `when` after them, on `:root` under the condition.
 - Theme overrides go in `kirana.themes`, as a class, with the tokens built from
   them declared again just before.
 

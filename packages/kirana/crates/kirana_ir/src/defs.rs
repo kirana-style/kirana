@@ -26,6 +26,19 @@ pub struct TokenDef {
     /// Declared `runtime: true` (D-086): code the compiler never sees reads it, so its custom
     /// property is written even where no rule and no part of the finished bundle names it.
     pub runtime: bool,
+    /// The values it takes while a condition holds on the root element (`when`, KRN-TOK-013).
+    pub when: Vec<TokenWhen>,
+}
+
+/// A value a token takes while a condition holds on the root element (KRN-TOK-013): declared on
+/// `:root` under the condition, in `kirana.tokens`, so any theme still wins over it.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct TokenWhen {
+    /// Where the condition stands among those of its `defineTokens` call. The rules are written in
+    /// this order and weigh the same, so of two conditions that hold together the later wins.
+    pub order: u32,
+    pub conditions: crate::ConditionSet,
+    pub value: TokenValue,
 }
 
 /// An `@property` registration: the value's syntax and whether it inherits. The token's value is the

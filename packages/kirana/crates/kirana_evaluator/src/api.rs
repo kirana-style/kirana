@@ -16,6 +16,15 @@ use crate::eval::{Evaluator, sp};
 use crate::ops;
 use crate::style::{Parts, Strings};
 
+/// Whose values a walk of token overrides reads, for the words of what it reports.
+#[derive(Clone, Copy)]
+enum Overrides {
+    /// `defineTheme`'s second argument.
+    Theme,
+    /// A condition's values in `defineTokens`' `when`.
+    When,
+}
+
 impl<'a> Evaluator<'_, 'a, '_> {
     pub(crate) fn api_call(&self, api: Api, call: &CallExpression<'a>) -> Value {
         let span = sp(call.span);
@@ -413,7 +422,100 @@ impl<'a> Evaluator<'_, 'a, '_> {
         let option = |name: &str| matches!(arguments.get(2), Some((options, _)) if matches!(options.get(name), Some(Value::Bool(true))));
         // A runtime token is read through its custom property, so it is a variable too (D-086).
         let runtime = option("runtime");
-        self.token_group(namespace, &[], values, span, option("variable") || runtime, runtime)
+        let first = {
+            let definitions = self.definitions.borrow();
+            (definitions.tokens.len(), definitions.catalogue.len())
+        };
+        let group = self.token_group(namespace, &[], values, span, option("variable") || runtime, runtime);
+        if let Some(when) = arguments.get(2).and_then(|(options, _)| options.get("when")) {
+            self.token_conditions(&group, when, span, first);
+        }
+        group
+    }
+
+    /// `when` (KRN-TOK-013): the values the group's tokens take while a condition holds on the root
+    /// element, each key a condition and its value what a theme's overrides are. They are kept with
+    /// the tokens this call defined, which the stylesheet declares them with, and with their entries
+    /// in the catalogue: `first` is where each list stood before the call.
+    fn token_conditions(&self, group: &Value, when: &Value, span: (u32, u32), first: (usize, usize)) {
+        let Value::Object(entries) = when else {
+            return self.report(
+                Code::InvalidValue,
+                span,
+                "`when` takes an object: each key a condition on the root element, each value the tokens' values under it",
+                None,
+            );
+        };
+        for (order, (key, values)) in entries.iter().enumerate() {
+            let at = self.entry_span(key, span);
+            let conditions = match key {
+                Key::Str(text) => kirana_ir::parse_condition_key(text).ok(),
+                Key::Conditions(conditions) => Some(conditions.to_vec()),
+                _ => None,
+            };
+            // The root has no ancestor, sibling or container to read.
+            let Some(conditions) = conditions.filter(|conditions| {
+                conditions.iter().all(|condition| {
+                    matches!(
+                        condition,
+                        Condition::Pseudo(_) | Condition::Attribute(_) | Condition::Media(_) | Condition::Supports(_)
+                    )
+                })
+            }) else {
+                self.report(
+                    Code::UnknownCondition,
+                    at,
+                    "a key of `when` is a condition on the root element: an attribute, a pseudo-class, `@media` or `@supports`",
+                    Some("for example '[data-theme=\"blue\"]', or a `media()` constant as a computed key"),
+                );
+                continue;
+            };
+            let Value::Object(values) = values else {
+                self.report(
+                    Code::InvalidValue,
+                    at,
+                    "a condition of `when` takes the tokens' values under it, as an object",
+                    None,
+                );
+                continue;
+            };
+            let mut declarations = Vec::new();
+            self.overrides(group, values, span, Overrides::When, &mut declarations);
+            let conditions = ConditionSet::new(conditions);
+            // What each value reads is found before the definitions are borrowed to be changed.
+            let declared: Vec<_> = declarations
+                .into_iter()
+                .map(|(variable, value)| {
+                    let text = match &value {
+                        TokenValue::Plain(css) => css.clone(),
+                        TokenValue::Modes { light, dark } => [light.as_str(), " ", dark.as_str()].concat(),
+                    };
+                    (variable, self.deps_in(&text), value)
+                })
+                .collect();
+            let text = conditions.canonical();
+            let mut definitions = self.definitions.borrow_mut();
+            let definitions = &mut *definitions;
+            for (variable, deps, value) in declared {
+                // Every token a value names is one of this group, which this call defined.
+                let token = definitions.tokens[first.0..]
+                    .iter_mut()
+                    .find(|token| token.variable == variable)
+                    .expect("a token of the group");
+                let token = Arc::make_mut(token);
+                token.deps.extend(deps);
+                let entry = definitions.catalogue[first.1..]
+                    .iter_mut()
+                    .find(|entry| entry.identity == token.identity)
+                    .expect("its entry in the catalogue");
+                entry.when.push((text.clone(), value.clone()));
+                token.when.push(kirana_ir::TokenWhen {
+                    order: u32::try_from(order).unwrap_or(u32::MAX),
+                    conditions: conditions.clone(),
+                    value,
+                });
+            }
+        }
     }
 
     fn token_group(
@@ -569,6 +671,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
             value: value.clone(),
             variable: variable || matches!(value, TokenValue::Modes { .. }),
             span: at,
+            when: Vec::new(),
         });
         // A value that would end the `<style>` element is refused where it is written (KRN-OUT-011).
         // The token stays, so a use of it is not a second error, but nothing writes the value: a use
@@ -603,6 +706,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
             deps: self.deps_in(&text),
             registration,
             runtime,
+            when: Vec::new(),
         });
         let unset = matches!(&definition.value, TokenValue::Plain(css) if css.is_empty());
         if !refused {
@@ -621,7 +725,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
             return self.not_evaluable(span, "defineTheme(tokens, overrides) takes a token group and an object");
         };
         let mut declarations = Vec::new();
-        self.theme_overrides(group, overrides, span, &mut declarations);
+        self.overrides(group, overrides, span, Overrides::Theme, &mut declarations);
         let canonical = canonical::text(&declarations);
         let class = self.ctx.names.named('t', &[self.ctx.package, &canonical]);
         let deps = self.deps_in(&canonical);
@@ -633,13 +737,20 @@ impl<'a> Evaluator<'_, 'a, '_> {
         }))
     }
 
-    fn theme_overrides(
+    /// The custom properties `overrides` sets, each with its value, for the tokens of `group` it
+    /// names: what a theme declares on its element, and what `when` declares on the root.
+    fn overrides(
         &self,
         group: &Value,
         overrides: &[(Key, Value)],
         span: (u32, u32),
+        by: Overrides,
         out: &mut Vec<(String, TokenValue)>,
     ) {
+        let (cannot, value_of) = match by {
+            Overrides::Theme => ("a theme cannot override it", "theme value"),
+            Overrides::When => ("`when` cannot give it another value", "`when` value"),
+        };
         for (key, value) in overrides {
             let Key::Str(name) = key else { continue };
             match group.get(name) {
@@ -648,7 +759,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                         self.report(
                             Code::TokenNotVariable,
                             span,
-                            format!("{} is not a variable token, so a theme cannot override it", token.identity),
+                            format!("{} is not a variable token, so {cannot}", token.identity),
                             Some("declare the token with `variable: true`"),
                         );
                         continue;
@@ -667,7 +778,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                             self.report(
                                 Code::InvalidValue,
                                 span,
-                                format!("theme value for {} is not a CSS value", token.identity),
+                                format!("{value_of} for {} is not a CSS value", token.identity),
                                 None,
                             );
                             continue;
@@ -678,7 +789,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                         self.report(
                             Code::InvalidValue,
                             self.entry_span(key, span),
-                            format!("theme value for {}: {}", token.identity, kirana_ir::STYLE_END_REASON),
+                            format!("{value_of} for {}: {}", token.identity, kirana_ir::STYLE_END_REASON),
                             Some(kirana_ir::STYLE_END_HELP),
                         );
                         continue;
@@ -686,7 +797,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                     out.push((variable.clone(), token_value));
                 }
                 Some(inner @ Value::Object(_)) => match value {
-                    Value::Object(nested) => self.theme_overrides(inner, nested, span, out),
+                    Value::Object(nested) => self.overrides(inner, nested, span, by, out),
                     _ => self.report(
                         Code::InvalidValue,
                         span,
