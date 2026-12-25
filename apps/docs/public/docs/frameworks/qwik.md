@@ -46,8 +46,14 @@ export default defineConfig({
 })
 ```
 
-One Kirana session serves the server render and the client build, so both name
-the same classes.
+In development one Kirana session serves the server render and the client, so
+both name the same classes. A production build runs the client's build and then
+the server's, each started on its own with a session of its own. They still name
+the same classes, since a name comes from the style itself. But a style that only
+the server build compiles, one used in `src/entry.ssr.tsx` alone, is not in the
+stylesheet the client build wrote, and the later build cannot know what the
+earlier one wrote, so nothing warns. Import the module such a style comes from
+in one the client builds too, such as `src/root.tsx`.
 
 ## 3. Point `jsxImportSource` at Qwik, and type `sx`
 

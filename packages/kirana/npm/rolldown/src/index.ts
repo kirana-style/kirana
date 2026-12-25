@@ -22,6 +22,7 @@ import {
   linkMap,
   renameAsset,
   sameFile,
+  slashed,
   stylesheetPath,
   definitionNames,
 } from "@kirana-style/compiler/host"
@@ -230,17 +231,37 @@ export function createKirana(
   /** The session that rendered the chunks about to be named: `augmentChunkHash` cannot wait for it. */
   let rendering: Driver | undefined
   /**
-   * The stylesheet a one-off build wrote and the environment that wrote it, and the modules a later
-   * environment compiled styles in. SolidStart builds the client first and renders `<html>` in its
-   * server entry, which only the server build compiles: styles first compiled there are in no
-   * stylesheet a page links.
+   * The stylesheet a one-off build wrote, the environment that wrote it and the modules that import
+   * it there; the modules compiled before it was written and the files they read (`early`), whose
+   * styles it holds; and the modules a later environment compiled styles in, each with the files
+   * it read them from. A module read only for its styles is never the bundler's to load.
+   * SolidStart builds the client first and renders `<html>` in its server entry, which only the
+   * server build compiles: styles first compiled there are in no stylesheet a page links.
    */
-  let written: { environment: string; css: string } | undefined
-  const lateModules = new Set<string>()
-  /** Notes a module that changed the stylesheet after another environment wrote it. */
-  const compiledLate = (context: unknown, file: string) => {
-    if (written !== undefined && written.environment !== environmentOf(context))
-      lateModules.add(file)
+  let written:
+    | { environment: string; css: string; importers: string[] }
+    | undefined
+  const early = new Set<string>()
+  const lateModules = new Map<string, readonly string[]>()
+  /**
+   * Notes a module a one-off build compiled: before its stylesheet is written, or one that changed
+   * the stylesheet after another environment wrote it.
+   */
+  const compiled = (
+    context: { meta?: { watchMode?: boolean } },
+    file: string,
+    result: { cssChanged: boolean; dependencies: readonly string[] }
+  ) => {
+    if (written === undefined) {
+      if (!watching(context)) {
+        early.add(slashed(file))
+        for (const read of result.dependencies) early.add(slashed(read))
+      }
+    } else if (
+      result.cssChanged &&
+      written.environment !== environmentOf(context)
+    )
+      lateModules.set(file, result.dependencies)
   }
 
   const session = () => {
@@ -371,10 +392,8 @@ export function createKirana(
             for (const dependency of result.dependencies)
               this.addWatchFile(dependency)
           reporter.module(this, id, source, result.diagnostics)
-          if (result.cssChanged) {
-            host.cssChanged?.()
-            compiledLate(this, id)
-          }
+          if (result.cssChanged) host.cssChanged?.()
+          compiled(this, id, result)
           return result.code === undefined
             ? null
             : { code: result.code, map: result.map }
@@ -430,10 +449,8 @@ export function createKirana(
           for (const dependency of result.dependencies)
             this.addWatchFile(dependency)
         reporter.module(this, file, code, result.diagnostics)
-        if (result.cssChanged) {
-          host.cssChanged?.()
-          compiledLate(this, file)
-        }
+        if (result.cssChanged) host.cssChanged?.()
+        compiled(this, file, result)
         return result.code === undefined
           ? null
           : { code: result.code, map: result.map }
@@ -506,18 +523,56 @@ export function createKirana(
     return result.css
   }
 
+  /** A file as a message names it: from the project's root, with forward slashes. */
+  const fromRoot = (file: string) =>
+    path.relative(state.root, file).split(path.sep).join("/")
+
+  /** How many of the files a late module read styles from a warning names. */
+  const SOURCES = 3
+
   /**
    * What a build warns when it compiled styles that `wrote`'s stylesheet, written before, lacks.
    * It names every module that first compiled styles after it, the stylesheet holding some of them,
-   * perhaps all of one's. A module that uses another's style in `sx` (SolidStart's
-   * server entry, `<html sx={htmlStyles}>`) holds its classes and drops the import, so the reader is
-   * told to import the module the styles come from.
+   * perhaps all of one's. A module that uses another's style in `sx` (SolidStart's server entry,
+   * `<body sx={brand}>`) holds its classes, and its own import of that style is dropped with the
+   * read, so it is named with the files it read that `wrote`'s build did not compile: those are
+   * the modules to import, in the module that imports the stylesheet there, named when known.
    */
-  const lateStyles = (wrote: string) => {
+  const lateStyles = (wrote: NonNullable<typeof written>) => {
     const modules = [...lateModules]
-      .map((file) => path.relative(state.root, file).split(path.sep).join("/"))
+      .map(([file, read]) => {
+        const sources = read
+          .filter((source) => !early.has(slashed(source)))
+          .map(fromRoot)
+          .sort()
+        if (sources.length === 0) return fromRoot(file)
+        const more = sources.length - SOURCES
+        return `${fromRoot(file)} (styles from ${sources.slice(0, SOURCES).join(", ")}${more > 0 ? ` and ${more} more` : ""})`
+      })
       .sort()
-    return `kirana: the ${wrote} build wrote its stylesheet before these modules compiled, and it lacks some of the styles they use, so pages render those classes without rules: ${modules.join(", ")}. Import the modules those styles come from in one the ${wrote} build compiles too, such as the one that imports Kirana's stylesheet.`
+    const { environment, importers } = wrote
+    const where =
+      importers.length === 0
+        ? "the one that imports Kirana's stylesheet"
+        : `${importers.join(", ")}, which ${importers.length === 1 ? "imports" : "import"} Kirana's stylesheet`
+    return `kirana: the ${environment} build wrote its stylesheet before these modules compiled, and it lacks some of the styles they use, so pages render those classes without rules: ${modules.join(", ")}. Import the modules those styles come from in one the ${environment} build compiles too, such as ${where}.`
+  }
+
+  /**
+   * The modules that import Kirana's stylesheet in the build `context` is of, by name: where a
+   * reader adds an import. Not a plugin's own module (`\0…`), which is not theirs to edit, nor
+   * the stylesheet under another query (`?url` loads the file itself).
+   */
+  const stylesheetImporters = (context: AssetContext) => {
+    const file = stylesheetFile()
+    const own = (id: string) => sameFile(cleanId(id), file)
+    const importers = new Set<string>()
+    for (const id of context.getModuleIds())
+      if (own(id))
+        for (const importer of context.getModuleInfo(id)!.importers)
+          if (!importer.includes("\0") && !own(importer))
+            importers.add(fromRoot(cleanId(importer)))
+    return [...importers].sort()
   }
 
   /**
@@ -538,11 +593,12 @@ export function createKirana(
       written.environment !== environment &&
       lateModules.size > 0
     ) {
-      if (css !== written.css) context.warn(lateStyles(written.environment))
+      if (css !== written.css) context.warn(lateStyles(written))
       lateModules.clear()
     }
     const wrote = await write(bundle, context, css, output)
-    if (wrote && !watching(context)) written ??= { environment, css }
+    if (wrote && !watching(context))
+      written ??= { environment, css, importers: stylesheetImporters(context) }
   }
 
   /**
@@ -682,6 +738,9 @@ type AssetContext = {
   warn: (message: string) => void
   error: (message: string) => never
   meta?: { watchMode?: boolean }
+  /** The build's module graph, which says what imports the stylesheet. */
+  getModuleIds: () => Iterable<string>
+  getModuleInfo: (id: string) => { importers: readonly string[] } | null
 }
 
 export default function kirana(options: KiranaRolldownOptions = {}): Plugin {
