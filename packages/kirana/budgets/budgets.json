@@ -313,6 +313,18 @@
           "brotli": 813
         }
       },
+      "evaluator-type-wrappers": {
+        "css": {
+          "raw": 538,
+          "gzip": 291,
+          "brotli": 237
+        },
+        "js": {
+          "raw": 859,
+          "gzip": 522,
+          "brotli": 430
+        }
+      },
       "external-namespaced-component": {
         "css": {
           "raw": 147,

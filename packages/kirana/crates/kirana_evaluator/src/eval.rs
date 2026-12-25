@@ -2055,8 +2055,11 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                 argument: lower(&unary.argument)?,
             },
             Expression::ParenthesizedExpression(inner) => self.lower(&inner.expression, params)?,
+            // What only TypeScript reads is read through, as `read` does for a value.
             Expression::TSAsExpression(inner) => self.lower(&inner.expression, params)?,
             Expression::TSSatisfiesExpression(inner) => self.lower(&inner.expression, params)?,
+            Expression::TSNonNullExpression(inner) => self.lower(&inner.expression, params)?,
+            Expression::TSTypeAssertion(inner) => self.lower(&inner.expression, params)?,
             Expression::ArrayExpression(array) => Expr::Array(
                 array
                     .elements
@@ -2406,6 +2409,8 @@ fn object_expression<'a, 'b>(expression: &'b Expression<'a>) -> Option<&'b Objec
         Expression::ParenthesizedExpression(inner) => object_expression(&inner.expression),
         Expression::TSAsExpression(inner) => object_expression(&inner.expression),
         Expression::TSSatisfiesExpression(inner) => object_expression(&inner.expression),
+        Expression::TSNonNullExpression(inner) => object_expression(&inner.expression),
+        Expression::TSTypeAssertion(inner) => object_expression(&inner.expression),
         _ => None,
     }
 }
