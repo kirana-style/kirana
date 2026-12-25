@@ -738,6 +738,57 @@ describe("KRN-DX-022 an index", () => {
     ])
   })
 
+  it("takes a list of default bases for a framework, each one an item lists for it", () => {
+    const items: Index["items"] = [
+      {
+        name: "button",
+        type: "component",
+        version: "0.1.0",
+        frameworks: { react: ["base", "kirana"], angular: ["kirana"] },
+      },
+    ]
+    expect(
+      check({
+        defaultBase: { react: ["kirana", "base"], angular: "kirana" },
+        items,
+      })
+    ).toEqual({ kind: "index", problems: [] })
+    // Each name at its place in the list.
+    expect(
+      check({ defaultBase: { react: ["kirana", "aria", "ark"] }, items })
+        .problems
+    ).toEqual([
+      {
+        pointer: "/defaultBase/react/1",
+        message: "names aria, which no item has for react",
+      },
+      {
+        pointer: "/defaultBase/react/2",
+        message: "names ark, which no item has for react",
+      },
+    ])
+    // The schema first: a list has a name at least, each once, and each a name.
+    expect(
+      check({
+        defaultBase: {
+          react: [],
+          angular: ["kirana", "kirana"],
+          vue: ["Reka"],
+          solid: 2,
+        },
+        items,
+      }).problems
+    ).toEqual([
+      { pointer: "/defaultBase/react", message: "must have at least 1 item" },
+      { pointer: "/defaultBase/angular/1", message: 'repeats "kirana"' },
+      expect.objectContaining({ pointer: "/defaultBase/vue/0" }),
+      {
+        pointer: "/defaultBase/solid",
+        message: "must be a string or an array",
+      },
+    ])
+  })
+
   it("names the runtime bases need per framework, for bases an item lists", () => {
     const items: Index["items"] = [
       {

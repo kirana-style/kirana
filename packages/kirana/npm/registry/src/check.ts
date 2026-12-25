@@ -140,8 +140,8 @@ function itemProblems(item: Item): Problem[] {
 }
 
 /**
- * What the index schema cannot check: each default base and each base a runtime is required
- * for is one an entry lists.
+ * What the index schema cannot check: each default base, alone or in a list, and each base a
+ * runtime is required for is one an entry lists.
  */
 function indexProblems(index: Index): Problem[] {
   const problems: Problem[] = []
@@ -149,12 +149,16 @@ function indexProblems(index: Index): Problem[] {
     index.items.some((entry) =>
       entry.frameworks?.[framework as Framework]?.includes(base)
     )
-  for (const [framework, base] of Object.entries(index.defaultBase ?? {}))
-    if (!listed(framework, base))
-      problems.push({
-        pointer: `/defaultBase/${framework}`,
-        message: `names ${base}, which no item has for ${framework}`,
-      })
+  for (const [framework, named] of Object.entries(index.defaultBase ?? {})) {
+    // A name, or a list of them, each at its place in it.
+    const single = typeof named === "string"
+    for (const [at, base] of (single ? [named] : named).entries())
+      if (!listed(framework, base))
+        problems.push({
+          pointer: `/defaultBase/${framework}${single ? "" : `/${at}`}`,
+          message: `names ${base}, which no item has for ${framework}`,
+        })
+  }
   for (const [framework, bases] of Object.entries(index.requires ?? {}))
     for (const base of Object.keys(bases))
       if (!listed(framework, base))

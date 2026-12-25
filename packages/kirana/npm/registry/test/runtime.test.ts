@@ -2,6 +2,8 @@ import { describe, expect, it } from "vite-plus/test"
 
 import {
   baseRefusal,
+  defaultBaseOn,
+  defaultBases,
   fittingTemplate,
   runtimeOf,
   templateRuntime,
@@ -56,6 +58,58 @@ describe("runtimes", () => {
     )
     expect(fittingTemplate("x", templates, "vue", "vue4")).toBe("nuxt--turbo")
     expect(fittingTemplate("x", templates, "solid", "solid2")).toBeUndefined()
+  })
+
+  it("takes the first of an index's default bases that runs on the project's runtime", () => {
+    const index: Index = {
+      defaultBase: { solid: ["kirana", "uisdk", "ark"], react: "aria" },
+      requires: { solid: { kirana: "solid2", uisdk: "solid2" } },
+      items: [],
+    }
+    expect(defaultBases(index, "solid")).toEqual(["kirana", "uisdk", "ark"])
+    expect(defaultBases(index, "react")).toEqual(["aria"])
+    expect(defaultBases(index, "vue")).toEqual([])
+    // A base the index names no runtime for needs the framework's default: Solid 1.
+    expect(defaultBaseOn(index, "solid", "solid2")).toEqual({
+      base: "kirana",
+      others: [],
+    })
+    expect(defaultBaseOn(index, "solid", "solid1")).toEqual({
+      base: "ark",
+      others: [],
+    })
+    // Where the packages do not say which runtime, nothing is refused: the first.
+    expect(defaultBaseOn(index, "solid", undefined)).toEqual({
+      base: "kirana",
+      others: [],
+    })
+    // A framework the index names no runtime for: the first, whatever the project's is.
+    expect(defaultBaseOn(index, "react", "react19")).toEqual({
+      base: "aria",
+      others: [],
+    })
+    expect(defaultBaseOn(index, "vue", undefined)).toBeUndefined()
+    // None runs: the first, to be refused as a named base is, with the others it passed over.
+    const solid2 = { ...index, defaultBase: { solid: ["kirana", "uisdk"] } }
+    expect(defaultBaseOn(solid2, "solid", "solid1")).toEqual({
+      base: "kirana",
+      others: ["uisdk"],
+    })
+    expect(
+      baseRefusal(
+        solid2,
+        "@acme",
+        "solid",
+        "kirana",
+        "solid1",
+        ["kirana", "uisdk", "ark"],
+        ["uisdk"]
+      )
+    ).toEqual({
+      message:
+        "@acme's solid/kirana base needs solid2, and the project is on solid1 (no other default of @acme's runs on solid1: uisdk)",
+      fits: ["ark"],
+    })
   })
 
   it("says why a base does not fit the project, on any framework the index names", () => {

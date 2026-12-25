@@ -1825,7 +1825,7 @@ Decisions adopted while building M0 and M1.
 ### D-107 — Registry items in Kirana's own format, with a lockfile
 
 - **Status:** Accepted (2026-10-25). For kirana-ui's installer; the format third-party registries
-  use too. Amended 2026-10-29 and 2026-11-15.
+  use too. Amended 2026-10-29, 2026-11-15 and 2026-12-25.
 - **Decision:** a registry item is one JSON document of Kirana's own (KRN-DX-021): its style modules
   as written, one source for every framework, and its markup per framework and base, which
   installation flattens for the project's design. Registries are URL templates by namespace, with
@@ -1858,6 +1858,19 @@ Decisions adopted while building M0 and M1.
   that sets no `ui.base` and was not set up by `init` follows the registry's default as it changes,
   for the items it adds next; the lockfile keeps each installed item's base, which `update` and
   `ui preset` keep. A style module without markup still takes its build for `ui.base` alone.
+- **Amended (2026-12-25):** a framework's `defaultBase` is a name, as before, or a list of names in
+  order of preference: `{ "solid": ["kirana", "ark"] }`. A project that names no base takes the
+  first that runs on its runtime (D-111), wherever the default is read: `ui init` in a project,
+  `ui init --template` (the template's runtime) and `ui add` without `ui.base`. Where the runtime
+  is not known, or the index names none for the framework, nothing is refused and it is the first.
+  Where none runs, the first is refused as a named base is, and the refusal names the others. One
+  default per framework could not serve a framework with two runtimes: a registry whose preferred
+  Solid base needs Solid 2 would have had every Solid 1 project that names no base refused, so it
+  named the older base and Solid 2 projects got that one too. A list, not a base per runtime's
+  name: the index already says which runtime each base needs (`requires`), so the order is the only
+  new fact, and a registry adds a runtime without rewriting its defaults. Trade-off: a
+  `@kirana-style/registry` from before reads an index that holds a list as invalid, so a registry
+  writes one only once the projects it serves are on a release that reads it.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md).
 
 ### D-108 — Installed files name each other through the project's aliases

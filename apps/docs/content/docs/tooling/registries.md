@@ -374,6 +374,29 @@ per framework, then per base, by a name you give the runtime:
 - Each base must be one an item lists for that framework, which
   `kirana-style ui validate` checks.
 
+One default cannot serve a framework with two runtimes: whichever base you
+name, the projects on the other runtime are refused. Give that framework a list
+instead, in your order of preference:
+
+```json
+{
+  "defaultBase": { "solid": ["uisdk", "ark"] },
+  "requires": { "solid": { "uisdk": "solid2" } }
+}
+```
+
+- A project that names no base gets the first of the list that runs on its
+  runtime: `uisdk` on Solid 2 here, `ark` on Solid 1. A project started from
+  one of your templates gets the first that runs on the template's.
+- Where the project's packages do not say which runtime it is on, it gets the
+  first.
+- Where no base of the list runs on the project, the first is refused as a
+  named base is, and the message names the others.
+- A list has one name at least, each written once. A name alone still means
+  what it meant.
+- A `kirana-style` from before lists reads an index that holds one as invalid,
+  so write a list once the projects you serve are on a release that reads it.
+
 ## Templates
 
 A registry can offer whole projects to start from: an app in the layout you

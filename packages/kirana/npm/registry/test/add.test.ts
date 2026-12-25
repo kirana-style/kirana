@@ -2211,6 +2211,50 @@ describe("ui add checks the runtime a base needs", () => {
     )
   })
 
+  it("takes the first of its registry's default bases that runs on the project's runtime", async () => {
+    /** A Solid project on these packages that names no base, adding the dialog from `@acme`. */
+    const defaulting = async (
+      defaultBase: string | string[],
+      dependencies: Record<string, string>,
+      requires: Record<string, unknown> | null = { solid: { uisdk: "solid2" } }
+    ) => {
+      const cwd = project({}, [DIALOG], {
+        "package.json": JSON.stringify({ dependencies }),
+        "acme/index.json": JSON.stringify({
+          ...JSON.parse(index(requires)),
+          defaultBase: { solid: defaultBase },
+        }),
+      })
+      return (await add(cwd, "@acme/dialog", "--no-check")).text
+    }
+    const list = ["uisdk", "ark"]
+    expect(await defaulting(list, SOLID2)).toContain(
+      "@acme/dialog 1.0.0 · solid/uisdk\n"
+    )
+    expect(await defaulting(list, SOLID1)).toContain(
+      "@acme/dialog 1.0.0 · solid/ark\n"
+    )
+    // Nothing is refused where the packages or the index do not say: the first.
+    expect(await defaulting(list, { "solid-js": "catalog:" })).toContain(
+      "@acme/dialog 1.0.0 · solid/uisdk\n"
+    )
+    expect(await defaulting(list, SOLID1, null)).toContain(
+      "@acme/dialog 1.0.0 · solid/uisdk\n"
+    )
+    // One name is one choice, refused as a named base is.
+    expect(await defaulting("uisdk", SOLID1)).toBe(
+      "@acme/dialog: @acme's solid/uisdk base needs solid2, and the project is on solid1: set ui.base to a base on solid1 (ark, kirana)\n"
+    )
+    // No base of the list runs: the first is refused, and the others named.
+    expect(
+      await defaulting(["uisdk", "kirana"], SOLID1, {
+        solid: { uisdk: "solid2", kirana: "solid2" },
+      })
+    ).toBe(
+      "@acme/dialog: @acme's solid/uisdk base needs solid2, and the project is on solid1 (no other default of @acme's runs on solid1: kirana): set ui.base to a base on solid1 (ark)\n"
+    )
+  })
+
   it("installs a base on the project's runtime, and checks nothing the index or the project does not say", async () => {
     const passes = async (...args: Parameters<typeof adding>) => {
       const { code, text } = await adding(...args)

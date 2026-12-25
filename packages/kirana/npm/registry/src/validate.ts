@@ -1,8 +1,8 @@
 /**
  * Checks a document against one of `schema.ts`'s schemas, in the subset of JSON Schema they use:
  * `type`, `properties`, `patternProperties`, `propertyNames`, `additionalProperties`, `required`,
- * `dependentRequired`, `minProperties`, `items`, `minItems`, `enum`, `const`, `pattern`, `minLength`,
- * `anyOf`, and `$ref` into the root's `$defs`.
+ * `dependentRequired`, `minProperties`, `items`, `minItems`, `uniqueItems`, `enum`, `const`,
+ * `pattern`, `minLength`, `anyOf`, and `$ref` into the root's `$defs`.
  * A keyword outside it throws, so a schema cannot say more than this checks.
  */
 import { CHARACTERS, REASONS } from "./schema.ts"
@@ -29,6 +29,7 @@ const KEYWORDS = new Set([
   "minProperties",
   "items",
   "minItems",
+  "uniqueItems",
   "enum",
   "const",
   "pattern",
@@ -128,6 +129,11 @@ export function validate(document: unknown, root: Schema): Problem[] {
     } else if (Array.isArray(value)) {
       if (schema.minItems !== undefined && value.length < schema.minItems)
         report(pointer, `must have at least ${plural(schema.minItems, "item")}`)
+      // Strings and numbers, which are all a list of this subset holds, are the same when equal.
+      if (schema.uniqueItems)
+        for (const [index, item] of value.entries())
+          if (value.indexOf(item) < index)
+            report(`${pointer}/${index}`, `repeats ${JSON.stringify(item)}`)
       if (schema.items !== undefined)
         for (const [index, item] of value.entries())
           visit(item, schema.items, `${pointer}/${index}`)

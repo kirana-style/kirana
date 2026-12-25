@@ -47,7 +47,7 @@ import {
 } from "./project.ts"
 import type { Project, ReadFile } from "./project.ts"
 import { parseReference, read, RegistryError, registryOf } from "./read.ts"
-import { baseRefusal, runtimeOf } from "./runtime.ts"
+import { baseRefusal, defaultBaseOn, runtimeOf } from "./runtime.ts"
 import { REFERENCE_PATTERN } from "./schema.ts"
 import { loadSettings } from "./settings.ts"
 import type { AliasedType, Settings } from "./settings.ts"
@@ -218,16 +218,18 @@ export function indexReader(
 }
 
 /**
- * A registry's default base for a framework, from its index: none when the index names none
- * or cannot be read, which leaves the choice to `ui.base`.
+ * A registry's default base for a framework, from its index: the first of its defaults that runs on
+ * the project's `runtime`, where its packages say which (`defaultBaseOn`). None when the index names
+ * none or cannot be read, which leaves the choice to `ui.base`.
  */
 export const defaultBase = (
   indexOf: (namespace: string) => Promise<Index>,
   namespace: string,
-  framework: Framework
-): Promise<string | undefined> =>
+  framework: Framework,
+  runtime?: string
+): Promise<{ base: string; others: string[] } | undefined> =>
   indexOf(namespace).then(
-    (index) => index.defaultBase?.[framework],
+    (index) => defaultBaseOn(index, framework, runtime),
     () => undefined
   )
 
@@ -386,14 +388,26 @@ export async function planFrom(
     if (visited.has(key)) return
     visited.add(key)
     const item = await readItem(key)
-    // The registry's default, read only to choose among several bases.
+    // The registry's default, read only to choose among several bases: of a list, the first that
+    // runs on the project's runtime.
     const fallback =
       settings.base === undefined &&
       framework !== undefined &&
       Object.keys(item.frameworks?.[framework] ?? {}).length > 1
-        ? await defaultBase(indexOf, namespace, framework)
+        ? await defaultBase(
+            indexOf,
+            namespace,
+            framework,
+            runtimeOf(project.listed, framework)
+          )
         : undefined
-    const chosen = chooseBase(key, item, framework, settings.base, fallback)
+    const chosen = chooseBase(
+      key,
+      item,
+      framework,
+      settings.base,
+      fallback?.base
+    )
     const entry =
       chosen.framework === undefined
         ? undefined
@@ -413,7 +427,9 @@ export async function planFrom(
             chosen.framework!,
             chosen.base!,
             runtime,
-            Object.keys(item.frameworks![chosen.framework!]!)
+            Object.keys(item.frameworks![chosen.framework!]!),
+            // The base is the registry's first default where one was read, and none of them runs.
+            fallback?.others
           ),
         () => undefined
       )

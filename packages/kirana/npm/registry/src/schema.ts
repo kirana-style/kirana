@@ -24,6 +24,8 @@ export type Schema = {
   minProperties?: number
   items?: Schema
   minItems?: number
+  /** No item of the array is written twice. */
+  uniqueItems?: true
   enum?: readonly string[]
   const?: string | number
   pattern?: string
@@ -483,9 +485,22 @@ export const INDEX_SCHEMA: Schema = {
     defaultBase: {
       type: "object",
       description:
-        "The base each framework takes, by framework: `ui add` installs it from an item with several bases when the project sets no `ui.base`, and `ui init` writes it to `ui.base`. Each is a base an item lists for that framework.",
+        'The base each framework takes, by framework: `ui add` installs it from an item with several bases when the project sets no `ui.base`, and `ui init` writes it to `ui.base`. A name, or a list in order of preference (`{ "solid": ["kirana", "ark"] }`), of which a project takes the first that runs on its runtime (`requires`). Each is a base an item lists for that framework.',
       properties: Object.fromEntries(
-        FRAMEWORKS.map((framework) => [framework, { $ref: "#/$defs/name" }])
+        FRAMEWORKS.map((framework) => [
+          framework,
+          {
+            anyOf: [
+              { $ref: "#/$defs/name" },
+              {
+                type: "array",
+                minItems: 1,
+                uniqueItems: true,
+                items: { $ref: "#/$defs/name" },
+              },
+            ],
+          },
+        ])
       ),
       additionalProperties: false,
     },
