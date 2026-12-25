@@ -130,8 +130,9 @@ import kiranaCss from "@kirana-style/core/stylesheet.css?url"
   the stylesheet holds what has compiled when its build writes it. A framework
   that builds the client before the server (SolidStart) writes it before the
   modules only the server compiles: when the server build then needs styles the
-  stylesheet lacks, the plugin warns and names those modules. Import the modules
-  their styles come from where the client builds them too. With
+  stylesheet lacks, the plugin warns. It names those modules, the files their
+  styles come from that the client did not compile, and the module that imports
+  the stylesheet: import those files there. With
   `build.sourcemap` on, the stylesheet gets its map as the chunks do: a
   `.css.map` file beside it, linked or (`"hidden"`) not, or inline
   ([debugging](https://kirana.style/docs/tooling/debugging.md#which-key-wrote-this-rule)).

@@ -5970,9 +5970,10 @@ export default function Home() {
 ## Styles on `<html>`
 
 SolidStart renders the document in `src/entry-server.tsx`, which only the server
-build compiles, and it builds the client first. A style used only there is
-compiled after the client's stylesheet is written, so the page links a stylesheet
-without it. Import the module the style comes from where the client builds it
+build compiles, and it builds the client first. A style used only there, on
+`<html>` or on `<body>`, is compiled after the client's stylesheet is written, so
+the page links a stylesheet without it: the element has its class, and no rule
+answers it. Import the module the style comes from where the client builds it
 too:
 
 ```tsx file="src/app.tsx"
@@ -5981,8 +5982,10 @@ import "~/lib/kirana/document"
 ```
 
 `kirana-style ui init` adds this import when it puts the design system's styles
-on `<html>`, and the build warns, naming `src/entry-server.tsx`, when a style is
-missing this way.
+on `<html>`. For a style of your own, a theme on `<body>` say, the build warns
+when it is missing this way, and the warning says what to write: beside the
+server entry it names the file the style comes from, and it names the module
+that imports the stylesheet, where the import goes.
 
 ## Next
 
@@ -6760,8 +6763,14 @@ export default defineConfig({
 })
 ```
 
-One Kirana session serves the server render and the client build, so both name
-the same classes.
+In development one Kirana session serves the server render and the client, so
+both name the same classes. A production build runs the client's build and then
+the server's, each started on its own with a session of its own. They still name
+the same classes, since a name comes from the style itself. But a style that only
+the server build compiles, one used in `src/entry.ssr.tsx` alone, is not in the
+stylesheet the client build wrote, and the later build cannot know what the
+earlier one wrote, so nothing warns. Import the module such a style comes from
+in one the client builds too, such as `src/root.tsx`.
 
 ## 3. Point `jsxImportSource` at Qwik, and type `sx`
 
@@ -8281,8 +8290,9 @@ import kiranaCss from "@kirana-style/core/stylesheet.css?url"
   the stylesheet holds what has compiled when its build writes it. A framework
   that builds the client before the server (SolidStart) writes it before the
   modules only the server compiles: when the server build then needs styles the
-  stylesheet lacks, the plugin warns and names those modules. Import the modules
-  their styles come from where the client builds them too. With
+  stylesheet lacks, the plugin warns. It names those modules, the files their
+  styles come from that the client did not compile, and the module that imports
+  the stylesheet: import those files there. With
   `build.sourcemap` on, the stylesheet gets its map as the chunks do: a
   `.css.map` file beside it, linked or (`"hidden"`) not, or inline
   ([debugging](https://kirana.style/docs/tooling/debugging.md#which-key-wrote-this-rule)).

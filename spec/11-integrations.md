@@ -175,7 +175,10 @@ filter anchored on the extension alone hands the browser the uncompiled source o
 builds and library mode. One plugin serves every environment of a build, and a stylesheet holds what
 had compiled when its environment wrote it. When a later environment of a one-off build ends needing
 styles that a stylesheet written before it lacks, as SolidStart's server build does after the
-client's, the plugin MUST warn, naming the modules that compiled styles after it was written.
+client's, the plugin MUST warn, naming the modules that compiled styles after it was written, each
+with the files it read them from that the stylesheet's own build neither compiled nor read (three
+named, the rest counted), and the modules that import the stylesheet in that build, where the reader
+adds the import.
 
 **KRN-INT-003** — Other hosts follow this matrix:
 

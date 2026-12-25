@@ -11,6 +11,7 @@ import {
 } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
+import { stripVTControlCharacters } from "node:util"
 import {
   afterAll,
   describe,
@@ -863,8 +864,111 @@ export const show = () => {
     )
     expect(more).toEqual([])
     expect(warning).toContain(
-      "kirana: the client build wrote its stylesheet before these modules compiled, and it lacks some of the styles they use, so pages render those classes without rules: src/document.ts, src/same.ts. Import the modules those styles come from in one the client build compiles too, such as the one that imports Kirana's stylesheet."
+      "kirana: the client build wrote its stylesheet before these modules compiled, and it lacks some of the styles they use, so pages render those classes without rules: src/document.ts, src/same.ts. Import the modules those styles come from in one the client build compiles too, such as src/main.ts, which imports Kirana's stylesheet."
     )
+  })
+
+  it("names the files a late module's styles come from, and where the stylesheet is imported", async () => {
+    const root = app()
+    const write = (name: string, text: string) =>
+      writeFileSync(path.join(root, name), text)
+    write(
+      "src/tokens.ts",
+      'import { defineTokens } from "@kirana-style/core"\nexport const theme = defineTokens("theme", { ink: "black" }, { variable: true })\n'
+    )
+    // Themes only the server applies, as SolidStart's server entry puts one on `<body>`: a theme's
+    // rule is written where it is applied, so the module that applies it is the late one.
+    for (const [name, ink] of [
+      ["brand", "navy"],
+      ["one", "red"],
+      ["two", "green"],
+      ["three", "teal"],
+    ])
+      write(
+        `src/${name}.ts`,
+        `import { defineTheme } from "@kirana-style/core"\nimport { theme } from "./tokens"\nexport const ${name} = defineTheme(theme, { ink: "${ink}" })\n`
+      )
+    const styled =
+      'import { css } from "@kirana-style/core"\nimport { theme } from "./tokens"\nexport const text = css({ color: theme.ink })\n'
+    const applies = (...themes: string[]) =>
+      `import { props } from "@kirana-style/core"\n${themes.map((name) => `import { ${name} } from "./${name}"\n`).join("")}export const render = () => props(${themes.join(", ")})\n`
+    const builds = async (
+      main: string,
+      server: string,
+      plugins = [kirana()] as NonNullable<
+        Parameters<typeof build>[0]
+      >["plugins"],
+      client: { assetsInlineLimit?: number } = {}
+    ) => {
+      const warnings: string[] = []
+      const options = {
+        root,
+        logLevel: "warn" as const,
+        configFile: false as const,
+        customLogger: {
+          info() {},
+          warn: (message: string) => void warnings.push(message),
+          warnOnce() {},
+          error() {},
+          clearScreen() {},
+          hasErrorLogged: () => false,
+          hasWarned: false,
+        },
+        plugins,
+      }
+      write("src/main.ts", main)
+      write("src/server.ts", server)
+      await build({ ...options, build: { write: false, ...client } })
+      await build({ ...options, build: { write: false, ssr: "src/server.ts" } })
+      // Vite colours a warning where the run has colour: the words are what is checked.
+      return warnings
+        .map(stripVTControlCharacters)
+        .filter((warning) => warning.includes("kirana:"))
+        .map((warning) => warning.slice(warning.indexOf("without rules: ")))
+    }
+    const sheet = 'import "@kirana-style/core/stylesheet.css"\n'
+    // The tokens' module the client compiled, so the stylesheet holds what comes from it: the
+    // theme's is the one to import, in the module that imports the stylesheet.
+    expect(await builds(`${sheet}${styled}`, applies("brand"))).toEqual([
+      "without rules: src/server.ts (styles from src/brand.ts). Import the modules those styles come from in one the client build compiles too, such as src/main.ts, which imports Kirana's stylesheet.",
+    ])
+    // Three files are named and the rest counted; two modules import the stylesheet.
+    write("src/other.ts", sheet)
+    expect(
+      await builds(
+        `${sheet}import "./other"\n${styled}`,
+        applies("brand", "one", "two", "three")
+      )
+    ).toEqual([
+      "without rules: src/server.ts (styles from src/brand.ts, src/one.ts, src/three.ts and 1 more). Import the modules those styles come from in one the client build compiles too, such as src/main.ts, src/other.ts, which import Kirana's stylesheet.",
+    ])
+    // Linked by its address (`?url`, as TanStack Start's root route does, and a file where it is
+    // not inlined): the module that asks for the address is named, not the stylesheet's own
+    // request for itself.
+    expect(
+      await builds(
+        `import href from "@kirana-style/core/stylesheet.css?url"\ndocument.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href }))\n${styled}`,
+        applies("brand"),
+        [kirana()],
+        { assetsInlineLimit: 0 }
+      )
+    ).toEqual([
+      "without rules: src/server.ts (styles from src/brand.ts). Import the modules those styles come from in one the client build compiles too, such as src/main.ts, which imports Kirana's stylesheet.",
+    ])
+    // Imported by a plugin's own module only, there is no module of the project to name.
+    expect(
+      await builds(`import "virtual:styles"\n${styled}`, applies("brand"), [
+        kirana(),
+        {
+          name: "virtual-styles",
+          resolveId: (id: string) =>
+            id === "virtual:styles" ? "\0virtual:styles" : null,
+          load: (id: string) => (id === "\0virtual:styles" ? sheet : null),
+        },
+      ])
+    ).toEqual([
+      "without rules: src/server.ts (styles from src/brand.ts). Import the modules those styles come from in one the client build compiles too, such as the one that imports Kirana's stylesheet.",
+    ])
   })
 
   it("fails the build on error diagnostics and warns on warnings", async () => {

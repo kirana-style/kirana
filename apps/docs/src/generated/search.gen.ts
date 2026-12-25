@@ -2532,7 +2532,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "SolidStart",
     "section": "frameworks",
     "heading": "Styles on <html>",
-    "text": "SolidStart renders the document in src/entry-server.tsx, which only the server build compiles, and it builds the client first. A style used only there is compiled after the client's stylesheet is written, so the page links a stylesheet without it. Import the module the style comes from where the client builds it too: kirana-style ui init adds this import when it puts the design system's styles on <html>, and the build warns, naming src/entry-server.tsx, when a style is missing this way."
+    "text": "SolidStart renders the document in src/entry-server.tsx, which only the server build compiles, and it builds the client first. A style used only there, on <html> or on <body>, is compiled after the client's stylesheet is written, so the page links a stylesheet without it: the element has its class, and no rule answers it. Import the module the style comes from where the client builds it too: kirana-style ui init adds this import when it puts the design system's styles on <html>. For a style of your own, a theme on <body> say, the build warns when it is missing this way, and the warning says what to write: beside the server entry it names the file the style comes from, and it names the module that imports the stylesheet, where the import goes."
   },
   {
     "id": "/docs/frameworks/solid-start#next",
@@ -2941,7 +2941,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Qwik",
     "section": "frameworks",
     "heading": "2. Add the plugin",
-    "text": "Kirana goes first, so Qwik's optimizer splits components that are already compiled: One Kirana session serves the server render and the client build, so both name the same classes."
+    "text": "Kirana goes first, so Qwik's optimizer splits components that are already compiled: In development one Kirana session serves the server render and the client, so both name the same classes. A production build runs the client's build and then the server's, each started on its own with a session of its own. They still name the same classes, since a name comes from the style itself. But a style that only the server build compiles, one used in src/entry.ssr.tsx alone, is not in the stylesheet the client build wrote, and the later build cannot know what the earlier one wrote, so nothing warns. Import the module such a style comes from in one the client builds too, such as src/root.tsx."
   },
   {
     "id": "/docs/frameworks/qwik#3-point-jsximportsource-at-qwik-and-type-sx",
