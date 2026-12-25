@@ -396,7 +396,14 @@ before the script has run follow the reader's scheme. In a
 Nuxt app they go on Nuxt's `<Html>` as `:sx`, and where no Vue component renders one a
 self-closing `<Html />` goes first in `app.vue`'s template; in a SvelteKit app, whose
 `app.html` is static, a `src/hooks.server.ts` it writes sets them in `handle`'s
-`transformPageChunk`, and a server hook the project has already is a step by hand. In a
+`transformPageChunk`. A server hook the project has MUST be added to and its `handle` kept: one
+declared and exported in one statement (`export const handle`, `export function handle`, `async`
+or not) becomes a local binding, unchanged otherwise, and the file ends with a handle that sets the
+classes and `export const handle`, SvelteKit's `sequence()` of that one and the project's, with the
+imports the file lacks; a hook with no `handle` gets the one a new hook has. It MUST stay a step by
+hand where `handle` is exported another way (a list, a re-export, `let`, a statement that declares
+more), where the hook names `handle` anywhere else, and where a name the edit needs means something
+else in it. In a
 SolidStart app, whose `<html>` is in `src/entry-server.*`, which only the server build compiles and
 after the client's, the stylesheet's entry also imports the `<html>` styles' module, so the client's
 stylesheet holds them. In an

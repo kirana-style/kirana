@@ -183,7 +183,9 @@ The design system's styles for `<html>` go:
   take `sx`;
 - on SvelteKit, whose `src/app.html` is static, from the server hook `init`
   writes, `src/hooks.server.ts`, which adds the classes to every page it renders.
-  A project with a hook of its own is told what to add to it;
+  A project with a hook of its own keeps it: its own handle runs after the one
+  added, and only a handle exported another way is left as a step by hand
+  ([SvelteKit](https://kirana.style/docs/frameworks/sveltekit.md));
 - on the Angular CLI, from `src/document.ts`, a module the entry imports: the
   builders compile every module but the entry, and `src/index.html` is static.
 

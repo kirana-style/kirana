@@ -91,10 +91,40 @@ export const handle: Handle = ({ event, resolve }) =>
   })
 ```
 
-`kirana-style ui init` writes this hook where the project has none, and tells you
-what to add to one it has. A design system's attributes go on `<html>` in
-`src/app.html`, and its reset and fonts are imported in the root layout's
-`<script>`, after Kirana's stylesheet.
+`kirana-style ui init` writes this hook where the project has none. A hook the
+project has is added to: its own `handle` stays as it is written, under a local
+name, and runs after the one that sets the classes, through SvelteKit's
+`sequence()`:
+
+```ts file="src/hooks.server.ts"
+import type { Handle } from "@sveltejs/kit/hooks"
+import { sequence } from "@sveltejs/kit/hooks"
+import { props } from "@kirana-style/core"
+import { htmlStyles } from "@/lib/kirana/document"
+
+const appHandle: Handle = ({ event, resolve }) => resolve(event)
+
+const documentHandle: Handle = ({ event, resolve }) =>
+  resolve(event, {
+    transformPageChunk: ({ html }) =>
+      html.replace(
+        "<html",
+        `<html class="${props(htmlStyles).className ?? ""}"`
+      ),
+  })
+
+export const handle = sequence(documentHandle, appHandle)
+```
+
+`init` moves a `handle` that is declared and exported in one statement, as a
+constant or a function. A hook with no `handle` gets the one at the top of this
+section.
+
+A `handle` exported another way, in a list, from another module or with `let`,
+is left as it is: `init` then says what to add by hand.
+
+A design system's attributes go on `<html>` in `src/app.html`, and its reset and
+fonts are imported in the root layout's `<script>`, after Kirana's stylesheet.
 
 ## Next
 
