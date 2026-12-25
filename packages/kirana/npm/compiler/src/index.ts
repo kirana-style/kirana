@@ -58,7 +58,7 @@ export {
   isMusl,
   type NativeBinding,
 } from "./native.ts"
-export { colourOf, main } from "./cli.ts"
+export { colourOf, configuredBelow, main } from "./cli.ts"
 export { REGISTRY } from "./ui.ts"
 export {
   utf16Offset,

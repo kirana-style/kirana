@@ -5,20 +5,34 @@
  * `tools/call`, with no dependency: the tools list the project's registries, search them, view an
  * item, read its files and give the `ui add` command that installs items. It reads; it installs
  * nothing. Settings are read again for every call, so a changed `kirana.config` is seen.
+ *
+ * An assistant starts it where its own configuration is, which in a workspace is the root: with no
+ * `kirana.config` at or above that folder, the project is the one configured below it. The answers
+ * are for that project: its framework and base unless a call asks for others, and the add command
+ * as the folder the server started in runs it.
  */
-import { runCommand } from "@kirana-style/compiler"
+import path from "node:path"
+
+import {
+  configuredBelow,
+  findConfigAbove,
+  runCommand,
+} from "@kirana-style/compiler"
 
 import { failureLine, parseArgs } from "./command.ts"
 import type { Options } from "./command.ts"
-import { frameworkOf, readProject } from "./project.ts"
+import { frameworkOf, onVitePlus, readProject } from "./project.ts"
 import { RegistryError, registryOf } from "./read.ts"
 import { REFERENCE_PATTERN } from "./schema.ts"
 import { searchRegistries } from "./search.ts"
-import { loadSettings } from "./settings.ts"
+import type { Result } from "./search.ts"
+import { loadSettings, SettingsError } from "./settings.ts"
 import type { Settings } from "./settings.ts"
 import type { Framework, RegistryFile } from "./types.ts"
 import { version } from "./version.ts"
-import { describe, readItem } from "./view.ts"
+import { describe, fits, readItem } from "./view.ts"
+import type { Scope } from "./view.ts"
+import { workspaceRootOf } from "./workspace.ts"
 
 /** The protocol's revisions this server speaks, newest first. */
 export const PROTOCOL_VERSIONS = [
@@ -44,19 +58,37 @@ type Tool = {
 
 const STRINGS = { type: "array", items: { type: "string" } } as const
 
+/** What a call writes for a framework or a base to have every one. */
+const ALL = "all"
+
+/** The framework and base an answer is for, as every tool that names markup takes them. */
+const SCOPE = {
+  framework: {
+    type: "string",
+    description: `react, vue, svelte, solid or angular, or ${ALL} for every framework; the project's when left out.`,
+  },
+  base: {
+    type: "string",
+    description: `A base of that framework (base, aria, ark, ng), or ${ALL} for every base; the project's when left out and the framework is the project's.`,
+  },
+} as const
+
+/** How many results `search_items` gives when the call names no `limit`. */
+const PAGE = 50
+
 export const TOOLS: Tool[] = [
   {
     name: "list_registries",
     title: "List registries",
     description:
-      "The registries this project installs from (each namespace and its URL template), and the project's framework, base and icon library.",
+      "The registries this project installs from (each namespace and its URL template), and the project's folder, framework, base and icon library. Started at a workspace's root, the server reads the workspace's app.",
     inputSchema: { type: "object", properties: {} },
   },
   {
     name: "search_items",
     title: "Search items",
     description:
-      "Items whose name, title or description holds every word of the query, from every registry or those named; an empty query lists every item.",
+      "Items whose name, title or description holds every word of the query, from every registry or those named; an empty query lists every item. Only items the project's framework and base have, unless the call asks for others. A page of results from offset, with the total and, when more remain, the next offset.",
     inputSchema: {
       type: "object",
       properties: {
@@ -66,6 +98,18 @@ export const TOOLS: Tool[] = [
           description:
             "Namespaces to search (@kirana, @acme); every registry when left out.",
         },
+        ...SCOPE,
+        limit: {
+          type: "integer",
+          minimum: 1,
+          description: `How many results to give; ${PAGE} when left out.`,
+        },
+        offset: {
+          type: "integer",
+          minimum: 0,
+          description:
+            "How many results to pass over first: the next an answer gave.",
+        },
       },
     },
   },
@@ -73,7 +117,7 @@ export const TOOLS: Tool[] = [
     name: "view_items",
     title: "View items",
     description:
-      "What each item is and what installing it brings: its version, the items and packages it needs, and where each file installs, per framework and base.",
+      "What each item is and what installing it brings: its version, the items and packages it needs, and where each file installs, for the project's framework and base unless the call asks for others.",
     inputSchema: {
       type: "object",
       properties: {
@@ -81,6 +125,7 @@ export const TOOLS: Tool[] = [
           ...STRINGS,
           description: "References: @namespace/name, or a name for @kirana's.",
         },
+        ...SCOPE,
       },
       required: ["items"],
     },
@@ -89,7 +134,7 @@ export const TOOLS: Tool[] = [
     name: "get_item_files",
     title: "Get an item's files",
     description:
-      "An item's files with their content, as its registry publishes them: its styles and shared files, and those of the framework and base asked for (by default the project's framework, every base). Installing writes them with the project's aliases and icon library.",
+      "An item's files with their content, as its registry publishes them: its styles and shared files, and those of the project's framework and base unless the call asks for others. Installing writes them with the project's aliases and icon library.",
     inputSchema: {
       type: "object",
       properties: {
@@ -97,14 +142,7 @@ export const TOOLS: Tool[] = [
           type: "string",
           description: "A reference: @namespace/name, or a name for @kirana's.",
         },
-        framework: {
-          type: "string",
-          description: "react, vue, svelte, solid or angular.",
-        },
-        base: {
-          type: "string",
-          description: "A base of that framework: base, aria, ark, ng.",
-        },
+        ...SCOPE,
       },
       required: ["item"],
     },
@@ -113,7 +151,7 @@ export const TOOLS: Tool[] = [
     name: "get_add_command",
     title: "Get the add command",
     description:
-      "The command that installs items into this project with its package manager; run it to install them.",
+      "The command that installs items into this project, written for the folder this server was started in: the package manager's, or Vite+'s where the project lists it. Run it there to install them.",
     inputSchema: {
       type: "object",
       properties: {
@@ -125,7 +163,7 @@ export const TOOLS: Tool[] = [
 ]
 
 const INSTRUCTIONS =
-  "Kirana UI's registries for this project. Search for items, view them and read their files; to install, run the command get_add_command gives in the project's directory."
+  "Kirana UI's registries for this project. Search for items, view them and read their files; to install, run the command get_add_command gives from the folder this server was started in."
 
 /** A tool's answer: its text, and whether it is an error the assistant should see. */
 type Answer = { text: string; isError?: true }
@@ -164,6 +202,20 @@ function stringsArgument(
   return value as string[]
 }
 
+/** A whole number of at least `least`, or `fallback` when it is left out. */
+function wholeArgument(
+  values: Record<string, unknown>,
+  name: string,
+  fallback: number,
+  least: number
+): number {
+  const value = values[name]
+  if (value === undefined) return fallback
+  if (!Number.isInteger(value) || (value as number) < least)
+    throw new ArgumentError(`${name} is a whole number, ${least} or more`)
+  return value as number
+}
+
 const json = (value: unknown) => JSON.stringify(value, null, 2)
 
 /** Where an item's file installs, as `view` names it. */
@@ -174,6 +226,66 @@ const placeOf = (file: RegistryFile) =>
 const projectFramework = (settings: Settings): Framework | undefined =>
   settings.framework ?? frameworkOf(readProject(settings.root))
 
+/** `to` from `from` as a command or an answer writes a folder: forward slashes, `.` for itself. */
+const relative = (from: string, to: string) =>
+  path.relative(from, to).split(path.sep).join("/") || "."
+
+/**
+ * The project the server answers for, and the folder its commands run in: where the server started
+ * when a configuration is at or above it, as every command reads one. With none there and
+ * configured folders below (a workspace's root), the app whose `ui.workspace` names a package,
+ * else the only configured folder; several stop the call, which cannot choose between them.
+ */
+async function projectOf(
+  cwd: string,
+  options: Options
+): Promise<{ settings: Settings; directory: string }> {
+  const below = findConfigAbove(cwd) === undefined ? configuredBelow(cwd) : []
+  if (below.length === 0)
+    return { settings: await loadSettings(cwd, options.load), directory: cwd }
+  const found = await Promise.all(
+    below.map(async (folder) => {
+      const directory = path.join(cwd, folder)
+      return {
+        settings: await loadSettings(directory, options.load),
+        directory,
+      }
+    })
+  )
+  const apps = found.filter(({ settings }) => settings.app !== undefined)
+  const projects = apps.length > 0 ? apps : found
+  if (projects.length > 1)
+    throw new SettingsError(
+      `kirana-style ui mcp: ${projects.length} projects are under this folder (${projects
+        .map(({ directory }) => relative(cwd, directory))
+        .join(", ")}): start the server in one of them`
+    )
+  return projects[0]!
+}
+
+/**
+ * The framework and base a call's answer is for: those it names (`all` is every one), else the
+ * project's. The project's base is a base of its own framework, so another framework has every
+ * base unless the call names one.
+ */
+function scopeOf(values: Record<string, unknown>, settings: Settings): Scope {
+  const own = projectFramework(settings)
+  const asked = stringArgument(values, "framework", false)
+  const base = stringArgument(values, "base", false)
+  const framework = asked === ALL ? undefined : (asked ?? own)
+  const ownBase =
+    asked === undefined || asked === own ? settings.base : undefined
+  const chosen = base === ALL ? undefined : (base ?? ownBase)
+  return {
+    ...(framework === undefined ? {} : { framework }),
+    ...(chosen === undefined ? {} : { base: chosen }),
+  }
+}
+
+/** A folder as a shell reads one word: quoted where it holds more than a path's plain characters. */
+const word = (folder: string) =>
+  /^[\w./@+-]+$/.test(folder) ? folder : JSON.stringify(folder)
+
 /** A tool's work: the answer, or the error that stops it. */
 export async function callTool(
   name: string,
@@ -181,11 +293,12 @@ export async function callTool(
   cwd: string,
   options: Options
 ): Promise<Answer> {
-  const settings = await loadSettings(cwd, options.load)
+  const { settings, directory } = await projectOf(cwd, options)
   switch (name) {
     case "list_registries":
       return {
         text: json({
+          project: relative(cwd, directory),
           root: settings.root,
           framework: projectFramework(settings) ?? null,
           base: settings.base ?? null,
@@ -198,10 +311,16 @@ export async function callTool(
         }),
       }
     case "search_items": {
-      const query = stringArgument(values, "query", false) ?? ""
+      // Empty is every item, as the tool says.
+      const query = values.query ?? ""
+      if (typeof query !== "string")
+        throw new ArgumentError("query is a string")
       const namespaces = stringsArgument(values, "registries", false) ?? [
         ...settings.registries.keys(),
       ]
+      const scope = scopeOf(values, settings)
+      const limit = wholeArgument(values, "limit", PAGE, 1)
+      const offset = wholeArgument(values, "offset", 0, 0)
       for (const namespace of namespaces) registryOf(namespace, settings)
       const words = query.toLowerCase().split(/\s+/).filter(Boolean)
       const { results, failures } = await searchRegistries(
@@ -210,18 +329,41 @@ export async function callTool(
         settings,
         options
       )
+      // An item with markup is one the scope's framework and base have; one without is anyone's.
+      const kept = results.flatMap((result): Result[] => {
+        const markup = Object.entries(result.frameworks ?? {})
+        if (markup.length === 0) return [result]
+        const frameworks = markup
+          .map(
+            ([framework, bases]) =>
+              [
+                framework,
+                bases.filter((base) => fits(scope, framework, base)),
+              ] as const
+          )
+          .filter(([, bases]) => bases.length > 0)
+        return frameworks.length === 0
+          ? []
+          : [{ ...result, frameworks: Object.fromEntries(frameworks) }]
+      })
+      const page = kept.slice(offset, offset + limit)
+      const next = offset + page.length
       return {
         text: json({
-          results,
+          framework: scope.framework ?? null,
+          base: scope.base ?? null,
+          total: kept.length,
+          offset,
+          results: page,
+          ...(next < kept.length ? { next } : {}),
           failures,
         }),
-        ...(results.length === 0 && failures.length > 0
-          ? { isError: true }
-          : {}),
+        ...(kept.length === 0 && failures.length > 0 ? { isError: true } : {}),
       }
     }
     case "view_items": {
       const references = stringsArgument(values, "items", true)!
+      const scope = scopeOf(values, settings)
       const outcomes = await Promise.allSettled(
         references.map((reference) => readItem(reference, settings, options))
       )
@@ -230,7 +372,9 @@ export async function callTool(
       outcomes.forEach((outcome, index) => {
         const reference = references[index]!
         if (outcome.status === "fulfilled")
-          texts.push(describe(reference, outcome.value.url, outcome.value.item))
+          texts.push(
+            describe(reference, outcome.value.url, outcome.value.item, scope)
+          )
         else
           failures.push(
             failureLine({
@@ -246,32 +390,34 @@ export async function callTool(
     }
     case "get_item_files": {
       const reference = stringArgument(values, "item", true)!
-      const asked = stringArgument(values, "framework", false)
-      const base = stringArgument(values, "base", false)
+      const scope = scopeOf(values, settings)
       const { item } = await readItem(reference, settings, options)
-      const framework = (asked ?? projectFramework(settings)) as
-        | Framework
-        | undefined
+      const markup = Object.entries(item.frameworks ?? {})
+      const named = markup.find(([framework]) => framework === scope.framework)
+      if (scope.framework !== undefined && markup.length > 0 && !named)
+        throw new RegistryError(
+          `${reference} has no ${scope.framework} markup: it has ${markup.map(([framework]) => framework).join(", ")}`
+        )
+      const kept = markup.flatMap(([framework, bases]) =>
+        Object.entries(bases)
+          .filter(([base]) => fits(scope, framework, base))
+          .map(([base, entry]): [string, RegistryFile[]] => [
+            `${framework}/${base}`,
+            entry.files,
+          ])
+      )
+      // Only a base can leave markup out now: its framework is there, or every one is asked for.
+      if (markup.length > 0 && kept.length === 0)
+        throw new RegistryError(
+          named
+            ? `${reference} has no ${scope.framework} base ${scope.base}: it has ${Object.keys(named[1]).join(", ")}`
+            : `${reference} has no base ${scope.base}: it has ${markup.map(([framework, bases]) => `${framework} ${Object.keys(bases).join(", ")}`).join(" · ")}`
+        )
       const groups: [string, RegistryFile[]][] = [
         ["styles", item.styles ?? []],
         ["files", item.files ?? []],
+        ...kept,
       ]
-      const frameworks = Object.entries(item.frameworks ?? {}).filter(
-        ([key]) => framework === undefined || key === framework
-      )
-      if (framework !== undefined && frameworks.length === 0 && item.frameworks)
-        throw new RegistryError(
-          `${reference} has no ${framework} markup: it has ${Object.keys(item.frameworks).join(", ")}`
-        )
-      for (const [key, bases] of frameworks) {
-        if (base !== undefined && !(base in bases))
-          throw new RegistryError(
-            `${reference} has no ${key} base ${base}: it has ${Object.keys(bases).join(", ")}`
-          )
-        for (const [own, entry] of Object.entries(bases))
-          if (base === undefined || own === base)
-            groups.push([`${key}/${own}`, entry.files])
-      }
       return {
         text: json({
           name: item.name,
@@ -295,11 +441,26 @@ export async function callTool(
         throw new ArgumentError(
           `${wrong.join(", ")}: not an item (@namespace/name, or a name for @kirana's)`
         )
+      const command = `kirana-style ui add ${references.join(" ")}`
+      // `ui add` runs in the app, which in a workspace is not the package it installs into.
+      const project = readProject(settings.root)
+      const app =
+        settings.app === undefined ? project : readProject(settings.app.root)
+      const top = workspaceRootOf(app.root)
+      const folder = relative(cwd, directory)
+      // Vite+ runs what a project installed whichever package manager it has, from any folder.
+      if (
+        onVitePlus([
+          project,
+          app,
+          ...(top === undefined ? [] : [readProject(top)]),
+        ])
+      )
+        return {
+          text: `vp ${folder === "." ? "" : `-C ${word(folder)} `}exec ${command}`,
+        }
       return {
-        text: runCommand(
-          readProject(settings.root).manager,
-          `kirana-style ui add ${references.join(" ")}`
-        ),
+        text: `${folder === "." ? "" : `cd ${word(folder)} && `}${runCommand(app.manager, command)}`,
       }
     }
   }

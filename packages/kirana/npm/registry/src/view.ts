@@ -18,8 +18,31 @@ const placeOf = (file: RegistryFile) =>
 const packagesOf = (packages: Packages = {}) =>
   Object.entries(packages).map(([name, range]) => `${name} ${range}`)
 
-/** An item as `view` prints it: a heading, then one labelled line per field it has. */
-export function describe(reference: string, url: URL, item: Item): string {
+/** The framework and base an answer is for; one left out is every one. */
+export type Scope = { framework?: string; base?: string }
+
+/** Whether a scope takes this framework's base. */
+export const fits = (scope: Scope, framework: string, base: string): boolean =>
+  (scope.framework === undefined || scope.framework === framework) &&
+  (scope.base === undefined || scope.base === base)
+
+/** A scope as a line names it: `react/aria`, `react`, `base aria`. */
+const scopeName = ({ framework, base }: Scope) =>
+  framework === undefined
+    ? `base ${base}`
+    : [framework, base].filter(Boolean).join("/")
+
+/**
+ * An item as `view` prints it: a heading, then one labelled line per field it has. With a `scope`,
+ * only that framework's and base's markup, and a line that says what the item has when it has none
+ * of it.
+ */
+export function describe(
+  reference: string,
+  url: URL,
+  item: Item,
+  scope: Scope = {}
+): string {
   const lines = [`${reference} ${item.version} · ${item.type}`]
   const summary = [item.title, item.description].filter(Boolean).join(": ")
   if (summary) lines.push(summary)
@@ -31,8 +54,11 @@ export function describe(reference: string, url: URL, item: Item): string {
     ["axes", item.axes ?? []],
     ["styles", (item.styles ?? []).map(placeOf)],
   ]
-  for (const [framework, bases] of Object.entries(item.frameworks ?? {}))
+  const markup = Object.entries(item.frameworks ?? {})
+  const shownBefore = rows.length
+  for (const [framework, bases] of markup)
     for (const [base, entry] of Object.entries(bases)) {
+      if (!fits(scope, framework, base)) continue
       // Its files, then what only it needs: packages, then items.
       const needs = [
         packagesOf(entry.dependencies),
@@ -48,6 +74,18 @@ export function describe(reference: string, url: URL, item: Item): string {
         ],
       ])
     }
+  if (markup.length > 0 && rows.length === shownBefore)
+    rows.push([
+      "markup",
+      [
+        `none for ${scopeName(scope)}: it has ${markup
+          .map(
+            ([framework, bases]) =>
+              `${framework} ${Object.keys(bases).join(", ")}`
+          )
+          .join(" · ")}`,
+      ],
+    ])
   rows.push(["files", (item.files ?? []).map(placeOf)])
   const shown = rows.filter(([, values]) => values.length > 0)
   const width = Math.max(...shown.map(([label]) => label.length))
