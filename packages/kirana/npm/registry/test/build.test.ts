@@ -273,6 +273,19 @@ describe("KRN-DX-034 buildRegistry", () => {
     ).toEqual([
       "index: /defaultBase/react names kirana, which no item has for react",
     ])
+    // A list in order of preference is written as it is, each name checked at its place.
+    expect(
+      buildRegistry({ ...ACME_SOURCE, defaultBase: { react: ["base"] } }, at)
+        .index
+    ).toMatchObject({ defaultBase: { react: ["base"] } })
+    expect(
+      buildRegistry(
+        { ...ACME_SOURCE, defaultBase: { react: ["base", "kirana"] } },
+        at
+      ).problems
+    ).toEqual([
+      "index: /defaultBase/react/1 names kirana, which no item has for react",
+    ])
     expect(
       buildRegistry(
         { ...ACME_SOURCE, defaultBase: { qwik: "base" } as never },

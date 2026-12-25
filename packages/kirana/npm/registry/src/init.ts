@@ -100,8 +100,10 @@ import {
 } from "./preset.ts"
 import {
   baseRefusal,
+  defaultBaseOn,
   fittingTemplate,
   neededRuntime,
+  otherDefaults,
   runtimeKey,
   runtimeLabel,
   runtimeOf,
@@ -371,7 +373,8 @@ const basesOf = (index: Index, framework: Framework): string[] =>
  * `--framework` or `--base` the preset disagrees with, a framework that is not the template's, or
  * a base on another runtime than the template's. The design system and its
  * registry's index are read as `init` goes on to read them; the framework and base are the preset's,
- * else the flags', else the template's framework and the index's default base. A template whose
+ * else the flags', else the template's framework and the index's default base, of a list the first
+ * that runs on the template's runtime. A template whose
  * framework or runtime nothing says, or a design system, an index or a preset that cannot be read,
  * leaves that check to what follows.
  */
@@ -438,7 +441,17 @@ async function vetTemplate(
   if (own === undefined)
     return items(given.framework ?? chosen.framework, given.base ?? chosen.base)
   const framework = given.framework ?? chosen.framework ?? own
-  const base = given.base ?? chosen.base ?? index?.defaultBase?.[framework]
+  // The template's runtime is its own framework's: only there can it choose among the defaults.
+  const runsOn =
+    framework === own
+      ? templateRuntime(unpacked.listed, unpacked.entry)?.runtime
+      : undefined
+  const named = given.base ?? chosen.base
+  const fallback =
+    named === undefined && index !== undefined
+      ? defaultBaseOn(index, framework, runsOn)
+      : undefined
+  const base = named ?? fallback?.base
   const needed =
     index && base !== undefined
       ? neededRuntime(index, framework, base)
@@ -463,13 +476,13 @@ async function vetTemplate(
       }, or ${fromPreset ? `pass a preset for ${own}` : "drop --framework"}`
     )
   }
-  const runtime = templateRuntime(unpacked.listed, unpacked.entry)?.runtime
-  if (needed === undefined || runtime === undefined || needed === runtime)
+  if (needed === undefined || runsOn === undefined || needed === runsOn)
     return items(framework, base)
   const fitting = fittingOn(needed)
   const label = runtimeLabel(framework, needed)
+  const on = runtimeLabel(framework, runsOn)
   throw new RegistryError(
-    `${unpacked.template} is on ${runtimeLabel(framework, runtime)}, and ${home}'s ${framework}/${base} base needs ${label}: nothing written; ${
+    `${unpacked.template} is on ${on}, and ${home}'s ${framework}/${base} base needs ${label}${otherDefaults(home!, fallback?.others ?? [], on)}: nothing written; ${
       fitting !== undefined
         ? `start from ${unpacked.index!.namespace}/${fitting}, on ${label}`
         : unpacked.index
@@ -1619,12 +1632,21 @@ export async function runInit(
       throw new Disagreement(
         `kirana-style ui init: ${requested.by} gives ${requested.framework}, and this project's packages are ${packaged}: nothing written; ${preset === undefined ? `pass --framework ${packaged}, or drop it` : `pass a preset for ${packaged}`}`
       )
-    // Without a base, the design system's registry's default for the framework, written to ui.base
-    // so that the project keeps it when the registry changes its default.
+    // Without a base, the design system's registry's default for the framework, of a list the
+    // first that runs on the project's runtime, written to ui.base so that the project keeps it
+    // when the registry changes its default.
+    let restOfDefaults: string[] = []
     if (settings.base === undefined && settings.framework !== undefined) {
       const home = parseReference(design).namespace
-      const base = await defaultBase(indexOf, home, settings.framework)
-      if (base !== undefined) {
+      const found = await defaultBase(
+        indexOf,
+        home,
+        settings.framework,
+        runtimeOf(project.listed, settings.framework)
+      )
+      if (found !== undefined) {
+        const { base } = found
+        restOfDefaults = found.others
         chosen.base = base
         settings = { ...settings, base }
         report.push(
@@ -1648,7 +1670,8 @@ export async function runInit(
             framework,
             settings.base!,
             runtime,
-            basesOf(index, framework)
+            basesOf(index, framework),
+            restOfDefaults
           ),
         () => undefined
       )

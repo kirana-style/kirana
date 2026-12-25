@@ -226,8 +226,12 @@ argument quoted and escaped), and a path that starts with `-` as `./-…`.
 **KRN-DX-022** — A registry MUST be addressable as a URL template holding `{name}`, and its index
 is the item named `index`: `{ name, homepage, defaultBase, requires, items }`, each entry with the
 item's `name`, `type`, `title`, `description`, `version` and its frameworks' bases. `defaultBase`
-names, per framework, the base a project without `ui.base` gets from an item with several;
-each MUST be a base an entry lists for that framework, which `validate` checks. `requires` names,
+names, per framework, the base a project without `ui.base` gets from an item with several: a name,
+or a list of one name at least, each once, in order of preference (D-107). Of a list the project
+MUST get the first base that runs on its runtime, as `requires` says below: the first of all where
+its runtime is not known or `requires` does not name the framework, and where none runs the first,
+refused as a named base is, with the others named. Each MUST be a base an entry lists for that
+framework, which `validate` checks. `requires` names,
 per framework and then per base, the runtime the base needs (`{ "solid": { "uisdk": "solid2" } }`):
 a major of the framework only some templates and bases run on, by a name the registry gives it
 (D-111). A base of a framework `requires` names, and that it does not list, needs the
@@ -381,7 +385,7 @@ when an item cannot be read or installed, 2 without an item or with settings it 
 is missing (what `kirana-style init` does), the `ui` settings in `kirana.config.*` (`--framework`,
 `--base`, and `--registry @namespace=<template>` for each registry to name; without a base, the
 design system's registry index's `defaultBase` for the framework, when it names one, is written as
-`ui.base` and said), and the registry's
+`ui.base` and said, of a list the first that runs on the project's runtime), and the registry's
 design-system item (`--design <item>`, else the index's first item of that type) installed as `add`
 installs it. Its `setup` is then wired in (D-109): the configuration spread first into
 `defineConfig`, imported by relative path with its extension (a tsconfig that type-checks the
@@ -457,8 +461,8 @@ place with the one asked, then the longest start of it (else saying none is list
 or an archive's URL, that a template on that runtime is needed). The template's runtime is its
 entry's `runtime`, else what its app's packages say as `add` reads them, else, for an entry that
 names its `framework`, the framework's default; the base is the preset's, else `--base`, else the
-design system's registry index's `defaultBase` for the framework, read as `init` goes on to read
-them. A template whose runtime nothing says, no base yet, or a document that cannot be read leaves
+design system's registry index's `defaultBase` for the framework (of a list, the first that runs on
+the template's runtime), read as `init` goes on to read them. A template whose runtime nothing says, no base yet, or a document that cannot be read leaves
 it to what follows. A template of another framework than the preset gives, else `--framework`, MUST
 stop it the same way (exit 2), naming the template's framework and the one asked for and, from a
 registry's template, the entry of that framework that fits as above; its framework is its

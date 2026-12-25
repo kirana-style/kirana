@@ -28,6 +28,7 @@ import { ALIASED_TYPES } from "./schema.ts"
 import { loadSettings } from "./settings.ts"
 import type { Settings } from "./settings.ts"
 import type {
+  DefaultBases,
   FileType,
   Framework,
   Item,
@@ -64,8 +65,8 @@ export type SourceRegistry = {
   $schema?: string
   name?: string
   homepage?: string
-  /** The base each framework takes without `ui.base`, written to the index. */
-  defaultBase?: Partial<Record<Framework, string>>
+  /** The base each framework takes without `ui.base`, or its list of them, written to the index. */
+  defaultBase?: DefaultBases
   /** The runtime each base needs, per framework, written to the index. */
   requires?: Requires
   items: SourceItem[]
@@ -232,7 +233,7 @@ export type Built = {
     $schema: string
     name?: string
     homepage?: string
-    defaultBase?: Partial<Record<Framework, string>>
+    defaultBase?: DefaultBases
     requires?: Requires
     items: {
       name: string

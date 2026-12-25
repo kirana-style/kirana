@@ -728,13 +728,14 @@ const vueApp = {
 /**
  * A registry whose Solid on ui-sdk base needs Solid 2: a design system whose preset `p0`
  * gives solid/ark and `p2` solid/uisdk, and `k0` react/base and `k3` vue/reka, an index
- * naming ark the default and, unless `requires` is false, what uisdk needs, and templates on both
- * Solids, React and Vue. `templates` replaces the templates' entries.
+ * naming ark the default (or `defaultBase`, none for false) and, unless `requires` is false, what
+ * uisdk needs (or `requires`), and templates on both Solids, React and Vue. `templates` replaces the
+ * templates' entries.
  */
 function runtimeRegistry(
   options: {
-    requires?: false
-    defaultBase?: false
+    requires?: false | Record<string, Record<string, string>>
+    defaultBase?: false | string | string[]
     templates?: Record<string, unknown>[]
   } = {}
 ): string {
@@ -769,10 +770,10 @@ function runtimeRegistry(
     JSON.stringify({
       ...(options.defaultBase === false
         ? {}
-        : { defaultBase: { solid: "ark" } }),
+        : { defaultBase: { solid: options.defaultBase ?? "ark" } }),
       ...(options.requires === false
         ? {}
-        : { requires: { solid: { uisdk: "solid2" } } }),
+        : { requires: options.requires ?? { solid: { uisdk: "solid2" } } }),
       items: [
         { name: "kit", type: "design-system", version: "1.0.0" },
         {
@@ -1157,6 +1158,30 @@ describe("ui init --template checks the runtime the base needs", () => {
     )
     return { ...result, written: readdirSync(result.cwd) }
   }
+  /** `init` from the registry in a Solid app already there, on Solid 1 or 2, and what it wrote. */
+  const initInApp =
+    (registry: string) =>
+    async (solid2: boolean, ...argv: string[]) => {
+      const cwd = mkdtempSync(path.join(root, "solid-app-"))
+      for (const [name, text] of Object.entries(solidApp(solid2))) {
+        mkdirSync(path.dirname(path.join(cwd, name)), { recursive: true })
+        writeFileSync(path.join(cwd, name), text)
+      }
+      let text = ""
+      const code = await main(
+        [
+          "init",
+          ...argv,
+          "--registry",
+          `@acme=${registry}/{name}.json`,
+          "--no-check",
+        ],
+        cwd,
+        (chunk) => void (text += chunk),
+        { env: {}, load: (url) => import(url), run: () => 0 }
+      )
+      return { code, text, written: readdirSync(cwd).sort() }
+    }
 
   it("refuses a template on another runtime than the base needs, naming the one that fits, before writing", async () => {
     const registry = runtimeRegistry()
@@ -1199,6 +1224,35 @@ describe("ui init --template checks the runtime the base needs", () => {
     ).toBe(
       "@acme/vite-solid--none is on solid1, and @acme's solid/uisdk base needs solid2: nothing written; start from @acme/vite-solid2--none, on solid2\n"
     )
+  })
+
+  it("takes the first of the registry's default bases that runs on the template's runtime", async () => {
+    const registry = runtimeRegistry({ defaultBase: ["uisdk", "ark"] })
+    for (const [template, base] of [
+      ["@acme/vite-solid2--none", "uisdk"],
+      ["@acme/vite-solid--none", "ark"],
+    ] as const) {
+      const { code, text } = await fromTemplate(
+        registry,
+        "--template",
+        template,
+        "app"
+      )
+      expect([template, code]).toEqual([template, 0])
+      expect(text).toContain(`ui.base ${base}, @acme's default for solid\n`)
+    }
+    // No base of the list runs on the template: the first is refused, and the others named.
+    const solid2 = runtimeRegistry({
+      defaultBase: ["uisdk", "ark"],
+      requires: { solid: { uisdk: "solid2", ark: "solid2" } },
+    })
+    expect(
+      await fromTemplate(solid2, "--template", "@acme/vite-solid--none")
+    ).toMatchObject({
+      code: 1,
+      text: "@acme/vite-solid--none is on solid1, and @acme's solid/uisdk base needs solid2 (no other default of @acme's runs on solid1: ark): nothing written; start from @acme/vite-solid2--none, on solid2\n",
+      written: [],
+    })
   })
 
   it("refuses a --framework or --base the preset disagrees with, before writing", async () => {
@@ -1324,28 +1378,7 @@ describe("ui init --template checks the runtime the base needs", () => {
 
   it("refuses, in a project of its own, a base on another runtime than the project's", async () => {
     const registry = runtimeRegistry()
-    /** `init` in a Solid app already there, on Solid 1 or 2, and what it wrote. */
-    const inApp = async (solid2: boolean, ...argv: string[]) => {
-      const cwd = mkdtempSync(path.join(root, "solid-app-"))
-      for (const [name, text] of Object.entries(solidApp(solid2))) {
-        mkdirSync(path.dirname(path.join(cwd, name)), { recursive: true })
-        writeFileSync(path.join(cwd, name), text)
-      }
-      let text = ""
-      const code = await main(
-        [
-          "init",
-          ...argv,
-          "--registry",
-          `@acme=${registry}/{name}.json`,
-          "--no-check",
-        ],
-        cwd,
-        (chunk) => void (text += chunk),
-        { env: {}, load: (url) => import(url), run: () => 0 }
-      )
-      return { code, text, written: readdirSync(cwd).sort() }
-    }
+    const inApp = initInApp(registry)
     expect(await inApp(false, "--preset", "p2")).toEqual({
       code: 1,
       text: "@acme's solid/uisdk base needs solid2, and the project is on solid1: nothing written; take a base on solid1 (ark)\n",
@@ -1391,6 +1424,30 @@ describe("ui init --template checks the runtime the base needs", () => {
     expect((await inApp(false, "--base", "ark")).text).toBe(
       "@acme's solid/ark base needs solid2, and the project is on solid1: nothing written; @acme has no solid base on solid1\n"
     )
+  })
+
+  it("takes, in a project of its own, the first of the registry's default bases that runs on it", async () => {
+    const inApp = initInApp(runtimeRegistry({ defaultBase: ["uisdk", "ark"] }))
+    const solid1 = await inApp(false)
+    expect(solid1.code).toBe(0)
+    expect(solid1.text).toContain(
+      "setup: ui.base ark, @acme's default for solid\n"
+    )
+    expect((await inApp(true)).text).toContain(
+      "setup: ui.base uisdk, @acme's default for solid\n"
+    )
+    // No base of the list runs on the project: the first is refused, and the others named.
+    const none = initInApp(
+      runtimeRegistry({
+        defaultBase: ["uisdk", "ark"],
+        requires: { solid: { uisdk: "solid2", ark: "solid2" } },
+      })
+    )
+    expect(await none(false)).toEqual({
+      code: 1,
+      text: "@acme's solid/uisdk base needs solid2, and the project is on solid1 (no other default of @acme's runs on solid1: ark): nothing written; @acme has no solid base on solid1\n",
+      written: ["package.json", "src", "tsconfig.json"],
+    })
   })
 
   it("reads an example's packages before writing it, none where it has no package.json", async () => {

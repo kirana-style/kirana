@@ -1013,6 +1013,17 @@ void createInertiaApp({});
     )
     expect(given.text).toContain("@acme/kit 1.0.0 · react/base\n")
     expect(given.text).not.toContain("default for")
+    // A list of defaults: the first, on a framework whose runtimes nothing tells apart.
+    const listed = vite(
+      {
+        "acme/index.json": index.replace('"aria"', '["base", "aria"]'),
+      },
+      design
+    )
+    expect((await init(listed, "--registry", ACME)).text).toContain(
+      "setup: ui.base base, @acme's default for react\n"
+    )
+    expect(read(listed, "kirana.config.ts")).toContain('"base": "base",')
     // An index that names no default for the framework leaves ui.base unset.
     const none = await init(vite(), "--registry", ACME, "--dry-run")
     expect(none.text).toContain('ui {"framework":"react","registries"')

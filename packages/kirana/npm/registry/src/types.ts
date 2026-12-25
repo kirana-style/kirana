@@ -112,13 +112,19 @@ export type IndexEntry = Pick<
   "name" | "type" | "title" | "description" | "version"
 > & { frameworks?: Partial<Record<Framework, string[]>> }
 
+/**
+ * A registry's default base by framework: a base's name, or a list in order of preference, of
+ * which a project takes the first that runs on its runtime (`requires`).
+ */
+export type DefaultBases = Partial<Record<Framework, string | string[]>>
+
 /** A registry's index (KRN-DX-022). */
 export type Index = {
   $schema?: string
   name?: string
   homepage?: string
   /** The base each framework takes when the project sets no `ui.base`. */
-  defaultBase?: Partial<Record<Framework, string>>
+  defaultBase?: DefaultBases
   /**
    * The runtime each base needs, per framework: `{ solid: { uisdk: "solid2" } }`. A base a
    * named framework leaves out needs the framework's default runtime.

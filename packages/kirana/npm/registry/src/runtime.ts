@@ -4,7 +4,8 @@
  * index, and the runtime each base needs in its index's `requires`, per framework. A template or a
  * base that names none is on the framework's default. `ui init --template` refuses a template on
  * another runtime than the base it would get needs, and `ui add` and `ui init` a project on another,
- * each only where both are known: an index without `requires` installs with no runtime check.
+ * each only where both are known: an index without `requires` installs with no runtime check. A
+ * project that names no base takes the first of the index's defaults that runs on its runtime.
  */
 import { frameworkOf } from "./project.ts"
 import type { Framework, Index, TemplateEntry } from "./types.ts"
@@ -50,6 +51,35 @@ export function neededRuntime(
 ): string | undefined {
   const bases = index.requires?.[framework]
   return bases === undefined ? undefined : runtimeKey(framework, bases[base])
+}
+
+/** A registry's default bases for a framework, in its order of preference: its index's name, or list. */
+export function defaultBases(index: Index, framework: Framework): string[] {
+  const named = index.defaultBase?.[framework] ?? []
+  return typeof named === "string" ? [named] : [...named]
+}
+
+/**
+ * The default base a project takes from an index: the first of its defaults for the framework that
+ * runs on the project's `runtime`, by the rule that refuses a named base (`neededRuntime`). Where
+ * the runtime is not known, or the index names none for the framework, nothing is refused and it
+ * is the first. Where none runs it is the first too, with the `others`, for the refusal that
+ * follows to name. Undefined when the index names no default for the framework.
+ */
+export function defaultBaseOn(
+  index: Index,
+  framework: Framework,
+  runtime: string | undefined
+): { base: string; others: string[] } | undefined {
+  const [first, ...rest] = defaultBases(index, framework)
+  if (first === undefined) return undefined
+  const base = [first, ...rest].find((name) => {
+    const needed = neededRuntime(index, framework, name)
+    return runtime === undefined || needed === undefined || needed === runtime
+  })
+  return base === undefined
+    ? { base: first, others: rest }
+    : { base, others: [] }
 }
 
 /** A template's framework: its entry's, else what its app's packages say; undefined when nothing says. */
@@ -107,11 +137,22 @@ export function fittingTemplate(
   return best?.name
 }
 
+/** What a refusal adds for a registry's other defaults, none of which runs on the runtime either. */
+export const otherDefaults = (
+  home: string,
+  others: readonly string[],
+  runtime: string
+): string =>
+  others.length === 0
+    ? ""
+    : ` (no other default of ${home}'s runs on ${runtime}: ${others.join(", ")})`
+
 /**
  * Why the project cannot take the base, when its runtime is not the one the index says the base
  * needs: `@acme's solid/uisdk base needs solid2, and the project is on solid1`, with the bases of
  * `bases` on the project's runtime. Undefined when it fits, or the index names no runtime for the
- * framework.
+ * framework. `others` are the registry's other defaults, when the base is its first and none of
+ * them runs either (`defaultBaseOn`).
  */
 export function baseRefusal(
   index: Index,
@@ -119,12 +160,14 @@ export function baseRefusal(
   framework: Framework,
   base: string,
   runtime: string,
-  bases: readonly string[]
+  bases: readonly string[],
+  others: readonly string[] = []
 ): { message: string; fits: string[] } | undefined {
   const needed = neededRuntime(index, framework, base)
   if (needed === undefined || needed === runtime) return undefined
+  const on = runtimeLabel(framework, runtime)
   return {
-    message: `${home}'s ${framework}/${base} base needs ${runtimeLabel(framework, needed)}, and the project is on ${runtimeLabel(framework, runtime)}`,
+    message: `${home}'s ${framework}/${base} base needs ${runtimeLabel(framework, needed)}, and the project is on ${on}${otherDefaults(home, others, on)}`,
     fits: [...new Set(bases)].filter(
       (other) => neededRuntime(index, framework, other) === runtime
     ),

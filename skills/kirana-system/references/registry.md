@@ -219,7 +219,11 @@ framework's markup on the base; a project on that framework takes it before the 
 ```
 
 - `defaultBase`: the base a project gets when it sets no `ui.base`. `ui init` writes it into the
-  project's `ui.base`, so changing it later affects only projects set up after.
+  project's `ui.base`, so changing it later affects only projects set up after. A framework whose
+  bases need different runtimes takes a list in order of preference (`"solid": ["uisdk", "ark"]`):
+  a project gets the first that runs on its runtime, the first of all where its packages do not say
+  which, and where none runs the first is refused with the others named. An older `kirana-style`
+  reads an index with a list as invalid.
 - `requires`: the runtime a base needs, by a name you give it. A base the field leaves out needs the
   framework's default; a framework it does not name is never checked. Kirana tells Solid's apart:
   `solid2` where a project lists `@solidjs/web` or a `solid-js` from 2 on, else `solid1`.

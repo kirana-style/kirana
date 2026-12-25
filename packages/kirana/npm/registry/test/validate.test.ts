@@ -75,6 +75,15 @@ describe("validate: the JSON Schema subset the registry's schemas use", () => {
     expect(validate([1], {})).toEqual([])
   })
 
+  it("names each item an array of unique items repeats, where it comes again", () => {
+    expect(validate(["a", "b", "a", "a"], { uniqueItems: true })).toEqual([
+      { pointer: "/2", message: 'repeats "a"' },
+      { pointer: "/3", message: 'repeats "a"' },
+    ])
+    expect(validate(["a", "b"], { uniqueItems: true })).toEqual([])
+    expect(validate(["a", "a"], {})).toEqual([])
+  })
+
   it("checks an object's required keys, size, properties, patterns and the rest", () => {
     const schema: Schema = {
       required: ["name"],

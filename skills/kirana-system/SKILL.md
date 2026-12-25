@@ -185,6 +185,7 @@ changed until it passes `--keep` (the project's file stays, the rest is written)
 | A design choice (style, radius, base colour) | an axis in the design system's `design.axes`, an attribute on `<html>`, and a preset layout                                    |
 | Markup for another framework or library      | another base under `frameworks.<framework>`, and its default in the index's `defaultBase`                                      |
 | A base on another major of its framework     | the index's `requires` (`{ "solid": { "uisdk": "solid2", "kirana": "solid2" } }`), and `bases/<framework>-<base>/package.json` |
+| A default base for each of those majors      | a list in `defaultBase` (`{ "solid": ["kirana", "ark"] }`): a project gets the first that runs on its runtime                  |
 
 ## What not to write
 
