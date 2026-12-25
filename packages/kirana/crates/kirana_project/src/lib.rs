@@ -38,7 +38,7 @@ pub use export::{
 };
 pub use files::{SCRIPT_EXTENSIONS, Tree, absolute, collect_sources, plain_path};
 pub use inspect::{Origin, RelationInfo, Site, SiteAtom, TokenInfo, split_light_dark};
-pub use registry::ModuleRecord;
+pub use registry::{Elsewhere, ModuleRecord, RelationReads};
 pub use source_map::MapOptions;
 pub use trace::{RecipePart, TraceAnswer, TraceLine, TraceQuery};
 
@@ -94,6 +94,8 @@ pub struct Project {
     /// language server do. A bundler build compiles only what it reaches, so it cannot tell that an
     /// exported relation has no reader (D-090).
     pub(crate) walked: std::sync::atomic::AtomicBool,
+    /// What the other configurations checked with this one read ([`Project::read_elsewhere`]).
+    pub(crate) elsewhere: RwLock<Elsewhere>,
     /// Whether `build` compiles one file after another on the calling thread (`Project::compile_serially`).
     pub(crate) serial: std::sync::atomic::AtomicBool,
     /// Whether every entry records how it was written: on for `export --definitions`, which
@@ -379,6 +381,7 @@ impl Project {
             dense: std::sync::atomic::AtomicBool::new(false),
             reuse: std::sync::atomic::AtomicBool::new(false),
             walked: std::sync::atomic::AtomicBool::new(false),
+            elsewhere: RwLock::default(),
             serial: std::sync::atomic::AtomicBool::new(false),
             record_written: std::sync::atomic::AtomicBool::new(false),
             root,

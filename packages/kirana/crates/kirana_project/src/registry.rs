@@ -386,6 +386,33 @@ pub(crate) struct Cached {
     /// asks for them to assign its codes, then the finished stylesheet heads them (`named`).
     body: Option<(u64, bool, Body)>,
     diagnostics: Option<(u64, Vec<Diagnostic>)>,
+    /// The relations those diagnostics left to another configuration ([`RelationReads::left`]).
+    left: Vec<String>,
+}
+
+/// What a check knows of the other configurations of its run, a workspace's packages with a
+/// `kirana.config` each, which may read a relation this one exports (D-090).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub enum Elsewhere {
+    /// There are none: the project was compiled whole.
+    #[default]
+    Nothing,
+    /// What they read is not known yet: an exported relation with no reader here is not reported
+    /// but named ([`RelationReads::left`]).
+    Unknown,
+    /// The relations they read, by marker.
+    Reads(BTreeSet<String>),
+}
+
+/// The relations of a check that another configuration's check asks about ([`Elsewhere`]), each by
+/// its marker, in order.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct RelationReads {
+    /// Those a module of this configuration reads.
+    pub read: Vec<String>,
+    /// Those exported and anchored with no reader here, left to the run that knows what the other
+    /// configurations read ([`Elsewhere::Unknown`]).
+    pub left: Vec<String>,
 }
 
 /// The relations an exported value lets another module read: the relation itself, or a read of it (a
@@ -730,12 +757,53 @@ impl Project {
             }
             state.revision
         };
-        let diagnostics = self.check_project();
-        self.state.write().expect("not poisoned").cached.diagnostics = Some((revision, diagnostics.clone()));
+        if *self.elsewhere.read().expect("not poisoned") == Elsewhere::Unknown {
+            self.evaluate_relation_modules();
+        }
+        let (diagnostics, left) = self.check_project();
+        let mut state = self.state.write().expect("not poisoned");
+        state.cached.diagnostics = Some((revision, diagnostics.clone()));
+        state.cached.left = left;
         diagnostics
     }
 
-    fn check_project(&self) -> Vec<Diagnostic> {
+    /// Says what the other configurations checked in the same run read, before the project is
+    /// compiled: a workspace's app reads the relations its package exports, which the package's own
+    /// check cannot see (D-090).
+    pub fn read_elsewhere(&self, elsewhere: Elsewhere) {
+        *self.elsewhere.write().expect("not poisoned") = elsewhere;
+        self.state.write().expect("not poisoned").cached.diagnostics = None;
+    }
+
+    /// The relations this configuration reads, and those its diagnostics left to another
+    /// configuration ([`Project::read_elsewhere`]).
+    pub fn relation_reads(&self) -> RelationReads {
+        self.diagnostics();
+        let state = self.state.read().expect("not poisoned");
+        let read: BTreeSet<&str> =
+            state.modules.values().flat_map(|record| record.reads.iter().map(|(marker, _)| marker.as_str())).collect();
+        RelationReads { read: read.into_iter().map(str::to_owned).collect(), left: state.cached.left.clone() }
+    }
+
+    /// Evaluates the exports of each compiled module that declares a relation. Whether a relation is
+    /// exported is otherwise known only where another module imported its module, and a module that
+    /// only another configuration imports can declare a relation and anchor it too.
+    fn evaluate_relation_modules(&self) {
+        let declaring: Vec<std::path::PathBuf> = {
+            let state = self.state.read().expect("not poisoned");
+            state
+                .modules
+                .iter()
+                .filter(|(_, record)| !record.relations.is_empty())
+                .map(|(path, _)| path.as_path().to_path_buf())
+                .collect()
+        };
+        for path in &declaring {
+            let _ = crate::resolve::ModuleHost::new(self, Vec::new()).exports_of(path);
+        }
+    }
+
+    fn check_project(&self) -> (Vec<Diagnostic>, Vec<String>) {
         let state = self.state.read().expect("not poisoned");
         let mut out = Vec::new();
         // In path order, each module named once: every table below borrows the name.
@@ -874,10 +942,13 @@ impl Project {
         }
         // An exported relation may be read by a module this build never reached; only a project
         // compiled whole can say that none does (D-090). A relation its module keeps to itself is
-        // read there or nowhere, so every build reports it.
+        // read there or nowhere, so every build reports it. One configuration of several checked
+        // together is not whole either: another may read what this one exports.
         let walked = self.walked.load(std::sync::atomic::Ordering::Relaxed);
+        let elsewhere = self.elsewhere.read().expect("not poisoned");
         let mut exported = BTreeSet::new();
-        if !walked {
+        let mut left = Vec::new();
+        if !walked || *elsewhere == Elsewhere::Unknown {
             for entry in state.exports.values() {
                 for value in entry.exports.values.values() {
                     relation_markers(value, &mut exported);
@@ -885,10 +956,16 @@ impl Project {
             }
         }
         for marker in &anchors {
-            if !reads.contains_key(marker)
-                && !optional_relations.contains(*marker)
-                && (walked || !exported.contains(*marker))
-            {
+            if reads.contains_key(marker) || optional_relations.contains(*marker) {
+                continue;
+            }
+            if exported.contains(*marker) {
+                if walked {
+                    left.push((*marker).to_owned());
+                }
+                continue;
+            }
+            if !matches!(&*elsewhere, Elsewhere::Reads(read) if read.contains(*marker)) {
                 // The declaring module may only have been evaluated, not compiled: its name is then
                 // in the session's table of declarations.
                 let name = relation_names
@@ -919,9 +996,11 @@ impl Project {
                 "the stylesheet is lowered for targets below the default floor",
             ));
         }
-        out.into_iter()
+        let diagnostics = out
+            .into_iter()
             .filter_map(|diagnostic| apply_level(diagnostic.clone(), self.config.level(diagnostic.code)))
-            .collect()
+            .collect();
+        (diagnostics, left)
     }
 }
 

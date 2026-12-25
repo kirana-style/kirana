@@ -2065,6 +2065,82 @@ export const item = css({ padding: { base: "1rem", [menu.within("[data-slot]")]:
     assert_eq!(unused(&project), 1);
 }
 
+/// One configuration of several checked together is not the whole project (D-090): a relation it
+/// exports and anchors with no reader of its own is left to the run, which then says what the other
+/// configurations read. A relation a module keeps to itself is reported as ever.
+#[test]
+fn an_exported_relation_waits_for_what_the_other_configurations_read() {
+    use kirana_project::Elsewhere;
+    let unused = |project: &Project| {
+        project
+            .diagnostics()
+            .iter()
+            .filter(|diagnostic| diagnostic.code == kirana_diagnostics::Code::RelationUnused)
+            .map(|diagnostic| diagnostic.message.clone())
+            .collect::<std::collections::BTreeSet<_>>()
+    };
+    let named = |names: &[&str]| {
+        names
+            .iter()
+            .map(|name| format!("relation {name:?} is anchored but never read"))
+            .collect::<std::collections::BTreeSet<_>>()
+    };
+    let (root, project) = temp_project(&[
+        (
+            "markers.ts",
+            r#"import { relation } from "@kirana-style/core"
+export const menu = relation("menu")
+export const list = relation("list")
+"#,
+        ),
+        (
+            "menu.tsx",
+            r#"import { list, menu } from "./markers"
+export const Menu = () => <div sx={[menu.anchor, list.anchor]} />
+"#,
+        ),
+        (
+            "item.ts",
+            r#"import { css } from "@kirana-style/core"
+import { list } from "./markers"
+export const item = css({ padding: { base: "1rem", [list.within("[data-slot]")]: 0 } })
+"#,
+        ),
+        // Exported and anchored by a module nothing here imports, as one only an app imports.
+        (
+            "tabs.tsx",
+            r#"import { relation } from "@kirana-style/core"
+export const tabs = relation("tabs")
+export const Tabs = () => <div sx={tabs.anchor} />
+"#,
+        ),
+        (
+            "local.tsx",
+            r#"import { relation } from "@kirana-style/core"
+const card = relation("card")
+export const Card = () => <div sx={card.anchor} />
+"#,
+        ),
+    ]);
+    // What the others read is not known yet: the exported ones are left, and named with those read.
+    project.read_elsewhere(Elsewhere::Unknown);
+    project.compile_paths(std::slice::from_ref(&root));
+    assert_eq!(unused(&project), named(&["card"]));
+    let relations = project.relation_reads();
+    assert_eq!((relations.read.len(), relations.left.len()), (1, 2), "{relations:?}");
+    assert!(!relations.left.contains(&relations.read[0]), "{relations:?}");
+    // Another configuration reads them.
+    project.read_elsewhere(Elsewhere::Reads(relations.left.iter().cloned().collect()));
+    assert_eq!(unused(&project), named(&["card"]));
+    assert!(project.relation_reads().left.is_empty());
+    // None does: they are unused, as in a project compiled whole.
+    project.read_elsewhere(Elsewhere::Reads(relations.read.iter().cloned().collect()));
+    assert_eq!(unused(&project), named(&["card", "menu", "tabs"]));
+    project.read_elsewhere(Elsewhere::Nothing);
+    assert_eq!(unused(&project), named(&["card", "menu", "tabs"]));
+    fs::remove_dir_all(root).unwrap();
+}
+
 /// A check compiles components as the build and the editor do: a relation anchored only in a
 /// template is applied, in a Vue, Svelte or Astro template and in an Angular one, inline or
 /// in its `.html` file; a block's diagnostics, its own and project-wide ones, are reported in the

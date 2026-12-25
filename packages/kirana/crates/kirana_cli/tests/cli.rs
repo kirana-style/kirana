@@ -1077,6 +1077,54 @@ fn a_group_of_a_workspace_check_names_files_from_where_it_ran_and_counts() {
     fs::remove_dir_all(root).unwrap();
 }
 
+/// A group checked with other configurations (`--other-configurations`) leaves a relation it exports
+/// and anchors but never reads, and names it on the line before the counts, after the relations it
+/// reads; run again with what the others read (`--read-elsewhere`), it reports the rest (D-090).
+#[test]
+fn a_group_among_other_configurations_leaves_an_exported_relation_to_the_run() {
+    let root = temp(&[
+        (
+            "packages/ui/src/axes.ts",
+            br#"import { relation } from "@kirana-style/core"
+const ui = relation("ui")
+export const axes = { anchor: ui.anchor, dark: ui.within("[data-mode]") }
+export const list = relation("list")
+"#,
+        ),
+        (
+            "packages/ui/src/root.tsx",
+            br#"import { css } from "@kirana-style/core"
+import { axes, list } from "./axes"
+const item = css({ gap: { base: 0, [list.within(":hover")]: "1px" } })
+export const Root = () => <div sx={[axes.anchor, list.anchor]}><i sx={item} /></div>
+"#,
+        ),
+    ]);
+    let config = format!(r#"{{"root":{:?}}}"#, root.join("packages/ui").to_string_lossy());
+    let src = root.join("packages/ui/src").to_string_lossy().into_owned();
+    let base = root.to_string_lossy().into_owned();
+    let group = ["--config-json", &config, "check", &src, "--grouped-from", &base];
+    // Alone, the configuration is the whole project.
+    let (_, output) = run(&group);
+    assert!(output.contains(r#"relation "ui" is anchored but never read"#), "{output}");
+    assert!(output.ends_with("\nkirana-style counts: 1 0 1\n"), "{output}");
+    assert!(!output.contains("kirana-style relations"), "{output}");
+    // Among others, it is left and named.
+    let (_, output) = run(&[&group[..], &["--other-configurations"]].concat());
+    assert!(!output.contains("never read"), "{output}");
+    let lines: Vec<&str> = output.trim_end().lines().collect();
+    assert_eq!(lines[lines.len() - 1], "kirana-style counts: 0 0 0");
+    let (read, left) =
+        lines[lines.len() - 2].strip_prefix("kirana-style relations: ").unwrap().split_once(';').unwrap();
+    assert!(!read.is_empty() && !left.is_empty() && !read.contains(',') && read != left, "{output}");
+    // Told that another configuration reads it, it reports nothing; told of another relation, it does.
+    let (_, output) = run(&[&group[..], &[format!("--read-elsewhere={left}").as_str()]].concat());
+    assert!(output.ends_with("\nkirana-style counts: 0 0 0\n"), "{output}");
+    let (_, output) = run(&[&group[..], &[format!("--read-elsewhere={read}").as_str()]].concat());
+    assert!(output.ends_with("\nkirana-style counts: 1 0 1\n"), "{output}");
+    fs::remove_dir_all(root).unwrap();
+}
+
 const DESIGN_TOKENS: &[u8] = br##"import { defineTokens } from "@kirana-style/core"
 export const color = defineTokens("color", { brand: "light-dark(#000, #fff)", muted: "#888" }, { variable: true })
 export const space = defineTokens("space", { x: "1rem" })

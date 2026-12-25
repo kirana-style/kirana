@@ -14,8 +14,8 @@ use std::sync::Arc;
 
 use clap::{Parser, Subcommand, ValueEnum};
 use kirana_diagnostics::{Diagnostic, LineIndex, Severity, render_github, render_human, render_json_located};
-use kirana_project::Project;
 pub use kirana_project::plain_path;
+use kirana_project::{Elsewhere, Project};
 use kirana_shared::OsFs;
 
 #[derive(Parser, Debug)]
@@ -81,6 +81,15 @@ enum Command {
         /// package, which totals the groups, and the output ends with the counts it adds up.
         #[arg(long, value_name = "DIR", hide = true)]
         grouped_from: Option<PathBuf>,
+        /// A group checked with other configurations: a relation this one exports and anchors but
+        /// never reads may be read by another, so it is not reported, and a line before the counts
+        /// names the relations this configuration reads, then those it left.
+        #[arg(long, hide = true)]
+        other_configurations: bool,
+        /// A relation, by its marker, that another configuration of the run reads: the package names
+        /// them when it runs a group again, to report the relations no configuration reads.
+        #[arg(long, value_name = "MARKER", hide = true)]
+        read_elsewhere: Vec<String>,
     },
     /// Compile files and directories and write the stylesheet.
     Build {
@@ -346,9 +355,25 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
             }
             exit_code(&diagnostics)
         }
-        Command::Check { mut paths, format, max_warnings, stats, all_infos, mut installed, grouped_from, .. } => {
+        Command::Check {
+            mut paths,
+            format,
+            max_warnings,
+            stats,
+            all_infos,
+            mut installed,
+            grouped_from,
+            other_configurations,
+            read_elsewhere,
+            ..
+        } => {
             if all_infos {
                 installed.clear();
+            }
+            if other_configurations {
+                project.read_elsewhere(Elsewhere::Unknown);
+            } else if !read_elsewhere.is_empty() {
+                project.read_elsewhere(Elsewhere::Reads(read_elsewhere.into_iter().collect()));
             }
             // No path checks the project, as `report` does: checking nothing would print what a clean
             // project prints.
@@ -402,6 +427,11 @@ pub fn run_coloured(args: &[String], out: &mut dyn Write, colour: bool) -> i32 {
                 } else {
                     let _ = writeln!(out, "{line}");
                 }
+            }
+            if other_configurations {
+                let relations = project.relation_reads();
+                let _ =
+                    writeln!(out, "kirana-style relations: {};{}", relations.read.join(","), relations.left.join(","));
             }
             if grouped_from.is_some() {
                 let _ = writeln!(out, "{}", counts(&diagnostics));
