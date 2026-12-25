@@ -51,7 +51,8 @@ says which reference to read for which task. The detail is in those reference
 files, which the agent reads only when it needs them: the API, which API each
 need takes and what replaces a habit from another system, the commands in full,
 installing components from a registry, how `sx` is spelled in each framework,
-the token kinds, the registry's documents and commands, the Tailwind, StyleX,
+the token kinds, the layers of a design system, the loops for building and
+publishing one, the registry's documents and commands, the Tailwind, StyleX,
 styled-components and CSS Modules mappings, and two files generated from the
 compiler's source on every build: every
 [diagnostic](/docs/tooling/diagnostics) with what to do about it, and every

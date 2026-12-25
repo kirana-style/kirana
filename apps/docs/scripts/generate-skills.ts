@@ -304,9 +304,7 @@ export default [kirana.configs.recommended] // or kirana.configs.strict
 const SKILL_LIMIT = 12_000
 
 /** The skills over `SKILL_LIMIT`, each with what is left to move into its references. */
-const OVER_LIMIT: Record<string, string> = {
-  "kirana-system": "its three loops and the layers of a system",
-}
+const OVER_LIMIT: Record<string, string> = {}
 
 /**
  * A "rule N" in a skill's file names one of the numbered rules of its `SKILL.md` (the list under

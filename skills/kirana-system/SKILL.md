@@ -19,22 +19,10 @@ There are two ways to ship one, and they differ in what the consumer owns:
 | Frameworks   | what your package is written for               | style modules once, markup per framework and base, in one item           |
 | Updates      | a new package version                          | a version per item: `ui outdated`, `ui diff`, `ui update`                |
 
-## What a design system is made of
-
-The docs name six layers. Give each its own modules, so a new value has one home:
-
-| Layer          | Holds                                                                        | Written with                                                               |
-| -------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| 1 · Scales     | palette, spacing, type ramp, radii, durations; inlined, free when unread     | `defineTokens("space", {...})`, or `@kirana-style/preset-scales`           |
-| 2 · Semantic   | what the scales mean (`background`, `primary`, `border`); themes override it | `defineTokens("theme", {...}, { variable: true })`, colours `light-dark()` |
-| 3 · Conditions | shared relations, context tokens a parent hands down, keyframes              | `relation()`, a variable token used as a key, `keyframes()`                |
-| 4 · Recipes    | each component's variants, and shared chrome (focus ring, overlay surface)   | `recipe({ base, variants, compoundVariants, defaultVariants, slots })`     |
-| 5 · Primitives | thin elements (`Box`, `Stack`, `Text`) carrying the system's defaults        | components taking `sx`                                                     |
-| 6 · Components | the real parts, each taking `sx` last                                        | `sx={[styles.root, sx]}`                                                   |
-
-Themes are `defineTheme(tokens, overrides)` handles on a subtree; the mode is `mode.system`,
-`mode.light` or `mode.dark` on `<html>`. Every token kind, with an example each, is in
-`references/tokens.md`.
+A system has six layers, each with modules of its own: scales, semantic tokens, conditions,
+recipes, primitives and components (`references/layers.md`). This file holds the rules and the
+commands that check your work. The references at the end hold the rest: read one when its topic
+comes up.
 
 ## The rules that cause real bugs
 
@@ -87,119 +75,46 @@ Themes are `defineTheme(tokens, overrides)` handles on a subtree; the mode is `m
 11. **Let `ui build` write the documents.** It writes each file's content and hash; a hand-edited
     file whose hash no longer matches fails `ui validate`, and so fails every install.
 
-## What the checks do not catch
-
-`ui build` and `ui validate` prove each document's shape, its hashes, a font item's package, an
-axis's items, and that every `defaultBase` and `requires` names a base an item has. They do not
-prove that a flattened build renders what the module as written does for that value: `ui build`
-copies `flattened` as you wrote it and reads no source for it, so compare computed styles in the
-browser before you publish one. `ui validate` reads items, indexes and lockfiles; it reads
-`templates/index.json` as an item and fails, so give that file its `$schema` for your editor and try
-each template with `init --template`. And `kirana-style check` passing says a token exists, not that
-both its halves are the colours meant: read them in `kirana-style export`.
-
-## The loops
+## Check your work
 
 Run the CLI through the project's package manager (`npx kirana-style …`). The registry commands
 come from `@kirana-style/registry`, a development dependency; `npx @kirana-style/registry <command>`
 runs the same commands where no project has it yet.
 
-**Build or change the system**
+1. **Learn the system first.** `kirana-style export` lists every token with both halves of a pair,
+   each theme and what it overrides, recipes with their variants, and relations with where they are
+   anchored and read. Extend what exists instead of adding a near duplicate.
+2. **Check it.** `kirana-style check src --format json` until it is clean; the `kirana` skill's
+   diagnostics reference explains each code. `kirana-style analyze src` reports variable tokens
+   nothing reads and values bridged to runtime.
+3. **A library:** install the packed tarball (`npm pack`) in a test app that lists the package in
+   `libraries`, and run `kirana-style check` and the app's build.
+4. **A registry:** `npx kirana-style ui build`, then `ui validate` on what it wrote, then install it
+   as a consumer would before you host it: `ui init --registry @acme=<template> --dry-run` and
+   `ui add @acme/button --dry-run`, then both without `--dry-run`, and build the app.
+5. **Look at it.** Compare computed styles in the browser, in both schemes and under each theme.
 
-1. `kirana-style export` lists every token with both halves of a pair, each theme and what it
-   overrides, recipes with their variants, relations with where they are anchored and read, each
-   with its file and line (`--definitions` adds what each exported style evaluates to). Extend what
-   exists instead of adding a near duplicate.
-2. Write it layer by layer, scales up to components.
-3. `kirana-style check src --format json` until it is clean; the `kirana` skill's diagnostics
-   reference explains each code.
-4. `kirana-style analyze src` reports variable tokens nothing reads, each theme with the tokens it
-   overrides, values bridged to runtime, recipes resolved at runtime and relation reads no anchor
-   proves. Delete the dead, and turn a bridged value with known options into a variant.
-5. Compare computed styles in the browser, in both schemes and under each theme.
-6. `kirana-style export src --out design-system.json`, committed: it is sorted, so a review sees
-   what a change did to the system.
+Checks that pass do not prove that a flattened build renders what its module does, that a template
+installs, or that a token's two halves are the colours meant: `references/loops.md` has each loop
+step by step, and what the checks do not catch.
 
-**Publish a library**
+## The references
 
-1. Build the package with `tsc`, `tsdown` or any bundler, without Kirana's plugin, and ship no CSS.
-   Apply styles with `props(styles.root, sx)`, which compiles in plain JavaScript; `sx` on elements
-   needs JSX, so ship `.tsx` or `.jsx` to keep it.
-2. `@kirana-style/core` in `peerDependencies`; export the tokens apps may use, and the
-   configuration of rule 6 (ship the configuration your styles need).
-3. In a test app, install the packed tarball (`npm pack`), add `libraries: ["@acme/ui"]` to its
-   `kirana.config.ts` (with Next.js, the package in `transpilePackages` too), and run
-   `kirana-style check` and the app's build. Vite needs nothing more.
+Read one when its topic comes up:
 
-**Publish a registry** (shapes and every command in `references/registry.md`)
-
-1. Write `registry.json`: each item with its `styles`, its shared `files`, and its markup under
-   `frameworks.<framework>.<base>.files`, each file by the path it is read from. Name a design
-   system item (`type: "design-system"`) with its `setup` and `design`; `ui init` installs the first
-   one in the index.
-2. `npx kirana-style ui build` (or `ui build registry.json --out dist/r`) writes one document per
-   item and `index.json`, or prints every problem and writes nothing (exit 1).
-3. `npx kirana-style ui validate public/r/button.json public/r/index.json`, in your registry's CI too.
-4. Install it as a consumer would before you host it. In a test app:
-   `npx kirana-style ui init --registry @acme=../acme/public/r/{name}.json --dry-run` (add
-   `--preset <code>` to check a layout), then `npx kirana-style ui add @acme/button --dry-run`, then
-   both without `--dry-run`, and build the app. `ui search` and `ui view @acme/button` show what
-   your index and items say.
-5. Host the folder as static files; a project names it in `ui.registries` with a `{name}` template.
-6. Templates: pack each archive with your own build (`ui build` writes none), list them in
-   `templates/index.json` beside the index, and try each with
-   `npx @kirana-style/registry init --template @acme/<name> my-app --registry @acme=<template>`
-   (`--dry-run` cannot start from a template).
-
-**Keep installed copies current**
-
-Change a file, bump the item's `version`, `ui build`, `ui validate`, publish. In each consuming
-project: `npx kirana-style ui outdated` lists items whose registry has a new version or changed
-files (exit 1 when one does), `ui diff [item]` shows the lines between the project's file and what
-installing it now would write, and `ui update [item] --dry-run`, then without it, writes the
-registry's changes and keeps the project's. A file both sides changed stops `update` until someone
-reads `ui diff`; `--overwrite` takes the registry's. A file a formatter only reformatted is not a
-change. An item has one version for every framework and base: where a new version changes no file,
-package or needed item of the project, `ui outdated` counts it in one line without listing it, and
-`ui update` records the version and writes nothing. `ui add` leaves an installed item the new ones
-need as it is while its version is the registry's, so a project's edits to your design system do not
-stop its next component. Once you publish a new version of it, `add` stops on a file the project
-changed until it passes `--keep` (the project's file stays, the rest is written) or `--overwrite`.
-
-## Where things go
-
-| You need                                     | Write                                                                                                                          |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| A scale value                                | the scales module, inlined                                                                                                     |
-| A colour that changes with the scheme        | the semantic group, `{ variable: true }`, as a `light-dark()` pair                                                             |
-| A non-colour value per mode                  | `{ light, dark }` in a variable group                                                                                          |
-| A brand or a section's look                  | `defineTheme(theme, overrides)`, applied as `sx` on the subtree                                                                |
-| The page's mode                              | `mode.system` on `<html>`; in a registry, the design system's `setup.document` export                                          |
-| A value a parent hands to its children       | a variable token in the conditions layer, set as a key, read as a value                                                        |
-| A group or peer state components share       | `relation(name)` in one module; `{ optional: true }` when the anchor's component may not be installed                          |
-| A component's variants                       | `recipe()` in the component's style module                                                                                     |
-| A headless library's state                   | its typed key from `@kirana-style/states/<library>`, one module for every base, `conditionsOf` in config                       |
-| What every consumer's config needs           | an exported object: the design system's `setup.config`, or spread by the library's users                                       |
-| A reset or `@font-face`                      | a stylesheet in a layer before Kirana's, named in `setup.stylesheets`                                                          |
-| A font a design picks                        | a `font` item per family, named by its axis's `items`                                                                          |
-| A design choice (style, radius, base colour) | an axis in the design system's `design.axes`, an attribute on `<html>`, and a preset layout                                    |
-| Markup for another framework or library      | another base under `frameworks.<framework>`, and its default in the index's `defaultBase`                                      |
-| A base on another major of its framework     | the index's `requires` (`{ "solid": { "uisdk": "solid2", "kirana": "solid2" } }`), and `bases/<framework>-<base>/package.json` |
-| A default base for each of those majors      | a list in `defaultBase` (`{ "solid": ["kirana", "ark"] }`): a project gets the first that runs on its runtime                  |
-
-## What not to write
-
-| Habit from elsewhere                                    | On Kirana                                                             |
-| ------------------------------------------------------- | --------------------------------------------------------------------- |
-| a compiled `dist/styles.css` in the library's package   | the `css()` calls left in the JavaScript; apps list it in `libraries` |
-| a `.dark` block repeating every colour                  | one `light-dark()` pair per semantic token                            |
-| a theme that overrides `space[4]`                       | a theme over the semantic layer                                       |
-| one style module per headless library for one part      | one module, each library's key side by side, `conditionsOf` in config |
-| a new preset value inserted mid-list                    | appended at the end of the field's `values`                           |
-| changed files republished under the same item version   | a new `version` on the item                                           |
-| `content` and `hash` edited by hand in a published item | `ui build` from the sources                                           |
-| an icon imported from one icon library in a component   | `<IconPlaceholder>` naming all five                                   |
-| `diagnostics: { "ambiguous-precedence": "off" }`        | `conditions: conditionsOf(...)`, or nest the winning condition        |
+- `references/layers.md`: before adding a value, a recipe or a component: the six layers of a
+  system and what each holds, where each need goes (a scale value, a colour per scheme, a brand's
+  look, a value a parent hands down, a shared state, variants, a headless library's state, what
+  every consumer's config needs, a reset, a font, a design choice, another framework or base, a
+  base on another major), and what replaces a habit from elsewhere.
+- `references/tokens.md`: when declaring tokens, themes or modes: every token kind, one example of
+  each layer, where themes and modes go, and what the compiler checks.
+- `references/loops.md`: when building or changing the system, publishing a library, publishing a
+  registry, or keeping installed copies current (`ui outdated`, `ui diff`, `ui update`, `--keep`):
+  each loop step by step, and what the checks do not catch.
+- `references/registry.md`: when writing `registry.json`, an item, a design system item (`setup`,
+  axes, presets, flattened builds), the index (`defaultBase`, `requires`) or templates, reading the
+  lockfile, looking up a `ui` command and its flags, or the consumer's settings.
 
 ## More
 
