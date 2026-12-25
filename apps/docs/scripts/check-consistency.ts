@@ -1408,6 +1408,22 @@ for (const entry of await readdir(examplesFolder, { withFileTypes: true })) {
   }
 }
 
+// The search dialog's foot says the arrows move through the hits and Enter opens one. Those keys go
+// through the command's own input part: a plain `<input>` inside `<Command>` types and no more.
+for (const path of await files(
+  join(repository, "packages/docs-ui/src"),
+  /\.tsx$/
+)) {
+  const text = await readFile(path, "utf8")
+  const plain = text.search(/<input\b/)
+  if (plain >= 0 && /<Command\b/.test(text))
+    report(
+      relativePath(path),
+      lineOf(text, plain),
+      "a plain <input> inside <Command>: the arrow keys and Enter go through the command's own input part"
+    )
+}
+
 if (problems.length) {
   console.error(problems.join("\n"))
   console.error(
