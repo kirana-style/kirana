@@ -1,11 +1,13 @@
 /**
- * The search dialog: cmdk's command menu over the generated index, the hits grouped by section, in
- * a module of its own so cmdk loads when the reader first opens search (`search.tsx` holds the
- * triggers). The input is a plain one inside cmdk's root, which handles the arrow keys and Enter;
- * filtering is ours (`search` from the docs config).
+ * The search dialog: a command menu over the generated index, the hits grouped by section, in a
+ * module of its own so the menu loads when the reader first opens search (`search.tsx` holds the
+ * triggers). The input is the command's own input part, in this dialog's head: it is what moves
+ * the highlight with the arrow keys, opens a hit with Enter and names the highlighted hit to a
+ * screen reader. Filtering is ours (`search` from the docs config).
  */
-import { useEffect, useRef, useState } from "react"
-import { css } from "@kirana-style/core"
+import { useEffect, useState } from "react"
+import { css, props as styleProps } from "@kirana-style/core"
+import { Command as CommandPrimitive } from "@kirana-ui/react/command"
 import File02Icon from "@hugeicons/core-free-icons/File02Icon"
 import GridIcon from "@hugeicons/core-free-icons/GridIcon"
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon"
@@ -201,7 +203,6 @@ export default function SearchDialog({
   const [query, setQuery] = useState("")
   const [selected, setSelected] = useState("")
   const [, setLoaded] = useState(false)
-  const input = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (!open || !loadSearch) return
@@ -257,20 +258,19 @@ export default function SearchDialog({
     >
       <Command
         shouldFilter={false}
+        inputValue={query}
+        onInputValueChange={(value) => setQuery(value)}
         highlightedValue={current}
         onHighlightedValueChange={(value) => setSelected(value ?? "")}
         sx={styles.command}
       >
         <label sx={styles.head}>
           <Icon icon={Search01Icon} size="1.125rem" />
-          <input
-            ref={input}
+          <CommandPrimitive.Input
             autoFocus
-            sx={styles.input}
             placeholder="Search documentation…"
             aria-label="Search documentation"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            {...styleProps(styles.input)}
           />
           <Kbd>Esc</Kbd>
         </label>

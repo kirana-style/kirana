@@ -119,6 +119,8 @@ on:
 - **a file in `public/assets`**: `public/_headers` lets a browser keep `/assets/*` for a year,
   which is right for what the build writes there, named after its content, and wrong for a file
   copied as it is, whose name outlives a change.
+- **a plain `<input>` inside `<Command>`** in the docs frame: the search dialog's foot names the
+  arrow keys and Enter, and those go through the command's own input part.
 
 A list that is deliberately partial (the frameworks with single-file components, the hosts with hot
 updates) is marked on the line before it: `<!-- consistency: subset -->` in markdown,
@@ -341,3 +343,14 @@ public and the launch had passed.
 
 The causes: copy written for the launch and not read after it (105, 106), a feature added to its own page
 and not to the lists that name its kind (102, 104), and CI split into tiers without its summaries (103).
+
+## What was found, 2026-12-25: the search dialog's keys
+
+Found while the changed pages were pressed through with the keyboard.
+
+| #   | Where                    | What it said                 | What was true                                                                                                                  |
+| --- | ------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 111 | The search dialog's foot | "↑ ↓ to navigate, ↵ to open" | the keys did nothing: the input was a plain one, and on Kirana Primitives the command's own input part is what moves and opens |
+
+The cause: the dialog was written when the command's root took the keys, and kept its plain input
+when the components moved to Kirana Primitives, whose command listens on its input part.
