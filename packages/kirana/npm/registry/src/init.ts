@@ -83,6 +83,7 @@ import {
 } from "./schema.ts"
 import { loadSettings } from "./settings.ts"
 import type { Settings } from "./settings.ts"
+import { HOOKS, hookOf, withDocument } from "./svelte-kit.ts"
 import {
   attributeList,
   attributesOf,
@@ -944,28 +945,6 @@ function schemeMeta(files: Files, report: string[], manual: string[]): void {
   )
 }
 
-/** SvelteKit's server hooks, where a project has them: the one `init` writes first. */
-const HOOKS = ["src/hooks.server.ts", "src/hooks.server.js"] as const
-
-/**
- * SvelteKit's server hook giving `<html>` the design system's classes: `handle` rewrites
- * `<html` in every page it renders, prerendered ones included. `Handle` is `@sveltejs/kit/hooks`'
- * from SvelteKit 3, `@sveltejs/kit`'s before.
- */
-const hookOf = (name: string, specifier: string, major: number) =>
-  `import { props } from "@kirana-style/core"
-import type { Handle } from "${major < 3 ? "@sveltejs/kit" : "@sveltejs/kit/hooks"}"
-
-import { ${name} } from "${specifier}"
-
-/** \`<html>\`'s classes from the design system's styles: \`src/app.html\` is static. */
-export const handle: Handle = ({ event, resolve }) =>
-  resolve(event, {
-    transformPageChunk: ({ html }) =>
-      html.replace("<html", \`<html class="\${props(${name}).className ?? ""}"\`),
-  })
-`
-
 /** A JavaScript literal for the `ui` settings, indented as a property of the configuration. */
 const literal = (value: unknown, indent = "") =>
   JSON.stringify(value, null, 2).replaceAll("\n", `\n${indent}`)
@@ -1220,13 +1199,30 @@ function wire(
       )
       report.push(`${html}: ${tag} ${sx}>`)
     } else if (html === undefined && documents.length === 0 && kit) {
+      const major = svelteKitMajor(kit)
       if (hook === undefined) {
-        files.write(HOOKS[0], hookOf(name, specifier, svelteKitMajor(kit)))
+        files.write(HOOKS[0], hookOf(name, specifier, major))
         report.push(`${HOOKS[0]}: sets <html>'s classes from ${name}`)
-      } else if (!files.read(hook)!.includes(`props(${name})`))
-        manual.push(
-          `${hook}: give <html> the design system's styles in handle's transformPageChunk: html.replace("<html", \`<html class="\${props(${name}).className ?? ""}"\`), with import { props } from "@kirana-style/core" and import { ${name} } from "${specifier}"`
+      } else if (!files.read(hook)!.includes(`props(${name})`)) {
+        // The project's own hook keeps its `handle`, which runs after the one that sets the classes.
+        const hooked = withDocument(
+          files.read(hook)!,
+          hook.endsWith(".ts"),
+          name,
+          specifier,
+          major
         )
+        if (hooked === undefined)
+          manual.push(
+            `${hook}: give <html> the design system's styles in handle's transformPageChunk: html.replace("<html", \`<html class="\${props(${name}).className ?? ""}"\`), with import { props } from "@kirana-style/core" and import { ${name} } from "${specifier}"`
+          )
+        else {
+          files.write(hook, hooked.text)
+          report.push(
+            `${hook}: sets <html>'s classes from ${name}${hooked.sequenced ? ", in a handle that runs before the project's own (sequence)" : ""}`
+          )
+        }
+      }
     } else if (
       html === undefined &&
       documents.length === 0 &&

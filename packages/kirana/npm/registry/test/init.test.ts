@@ -1836,9 +1836,85 @@ describe("ui init sets the document up on Nuxt and SvelteKit", () => {
     expect(again.text).toContain("setup: src/app.html: <html data-pointer>")
   })
 
-  it("leaves a SvelteKit hook of the project's own to edit by hand, and imports SvelteKit 2's Handle from the kit", async () => {
+  it("adds to a SvelteKit hook the project has: its handle runs after the one that sets <html>'s classes", async () => {
     const own =
-      'export const handle = ({ event, resolve }) =>\n  resolve(event, { transformPageChunk: ({ html }) => html.replace("<html", `<html data-own="${1}"`) })\n'
+      'import type { Handle } from "@sveltejs/kit/hooks"\n\nexport const handle: Handle = ({ event, resolve }) => resolve(event)\n'
+    const line =
+      "setup: src/hooks.server.ts: sets <html>'s classes from htmlStyles, in a handle that runs before the project's own (sequence)\n"
+    const cwd = svelteKit({
+      "src/app.html": APP_HTML,
+      "src/hooks.server.ts": own,
+    })
+    // A dry run says it and writes nothing.
+    const dry = await init(cwd, "--registry", ACME, "--dry-run")
+    expect(dry.text).toContain(line)
+    expect(read(cwd, "src/hooks.server.ts")).toBe(own)
+    const { code, text } = await init(cwd, "--registry", ACME)
+    expect(code).toBe(0)
+    expect(text).toContain(line)
+    expect(text).not.toContain("by hand")
+    const written = [
+      'import type { Handle } from "@sveltejs/kit/hooks"',
+      'import { sequence } from "@sveltejs/kit/hooks"',
+      'import { props } from "@kirana-style/core"',
+      'import { htmlStyles } from "@/lib/kit/document"',
+      "",
+      "const appHandle: Handle = ({ event, resolve }) => resolve(event)",
+      "",
+      "/** `<html>`'s classes from the design system's styles: `src/app.html` is static. */",
+      "const documentHandle: Handle = ({ event, resolve }) =>",
+      "  resolve(event, {",
+      "    transformPageChunk: ({ html }) =>",
+      '      html.replace("<html", `<html class="${props(htmlStyles).className ?? ""}"`),',
+      "  })",
+      "",
+      "export const handle = sequence(documentHandle, appHandle)",
+      "",
+    ].join("\n")
+    expect(read(cwd, "src/hooks.server.ts")).toBe(written)
+    // The hook as written is set up: `init` leaves it as it is.
+    const done = svelteKit({
+      "src/app.html": APP_HTML,
+      "src/hooks.server.ts": written,
+    })
+    const again = await init(done, "--registry", ACME)
+    expect(again.code).toBe(0)
+    expect(again.text).not.toContain("hooks.server.ts")
+    expect(read(done, "src/hooks.server.ts")).toBe(written)
+    // A hook with no handle of its own gets the one a new hook has, a JavaScript one typed by a tag.
+    const bare = svelteKit({
+      "src/app.html": APP_HTML,
+      "src/hooks.server.js": "export const init = async () => {}\n",
+    })
+    const added = await init(bare, "--registry", ACME)
+    expect(added.text).toContain(
+      "setup: src/hooks.server.js: sets <html>'s classes from htmlStyles\n"
+    )
+    expect(added.text).not.toContain("by hand")
+    expect(read(bare, "src/hooks.server.js")).toBe(
+      [
+        'import { props } from "@kirana-style/core"',
+        'import { htmlStyles } from "@/lib/kit/document"',
+        "",
+        "export const init = async () => {}",
+        "",
+        "/**",
+        " * `<html>`'s classes from the design system's styles: `src/app.html` is static.",
+        ' * @type {import("@sveltejs/kit/hooks").Handle}',
+        " */",
+        "export const handle = ({ event, resolve }) =>",
+        "  resolve(event, {",
+        "    transformPageChunk: ({ html }) =>",
+        '      html.replace("<html", `<html class="${props(htmlStyles).className ?? ""}"`),',
+        "  })",
+        "",
+      ].join("\n")
+    )
+  })
+
+  it("leaves a SvelteKit hook that exports its handle another way to edit by hand, and imports SvelteKit 2's Handle from the kit", async () => {
+    const own =
+      'const handle = ({ event, resolve }) =>\n  resolve(event, { transformPageChunk: ({ html }) => html.replace("<html", `<html data-own="${1}"`) })\n\nexport { handle }\n'
     const cwd = svelteKit({
       "src/app.html": APP_HTML,
       "src/hooks.server.js": own,
