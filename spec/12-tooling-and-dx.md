@@ -631,6 +631,22 @@ draw for some library, reported at its source's file and line): exit 1. Exit 2 f
 malformed command. `validate` MUST report an item's icon placeholders the same way, at each file's
 content and line.
 
+Where the source's folder holds a lockfile (KRN-DX-025) that records installed items, `ui build`
+MUST build on them (D-141). It reads the folder's settings as KRN-DX-026 reads a project's, and
+places each recorded file by the aliases: under the deepest folder an alias of `ui.aliases` stands
+for (shadcn/ui's by default, each resolved through `tsconfig.json`), its type that alias's and its
+path what follows the folder; two types that share a folder give the first of `ui`, `lib`,
+`component`, `hook`, `page`, and a file under no alias has no place. An import of a placed file
+MUST be written as an import of the registry's own file is, whether the source names it by a
+relative path, by the project's alias for its type (`@/components/ui/kbd`) or as
+`@/registry/<type>/<path>`, and the item the lockfile records the file under MUST be added to the
+importing item's (or base's) `registryDependencies` by its full name (`@kirana/kbd`), which
+KRN-DX-028 installs from that namespace's registry. An alias import of a file nothing installed is
+left as written, as before. A lockfile or settings that cannot be read MUST stop the build before
+anything is written: exit 1. A source built through `buildRegistry` takes what is installed as an
+argument (`installedFrom`). The `--installed` check still skips an item that needs another
+registry's.
+
 With `--installed`, or `--item <name>` or `--on <framework>[/<base>]` (each repeatable or a comma
 list, limiting it), `ui build` MUST also check each built item as `ui add` installs it (D-110),
 before anything is written: for each framework and base the item lists (each one the registry has,

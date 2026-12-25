@@ -3114,6 +3114,41 @@ Decisions adopted while building M0 and M1.
   wait for the bundle's assets.
 - **Elaborated in:** [11-integrations](./11-integrations.md#stylesheet-entry).
 
+### D-141 — A registry is built on another registry's items through its own lockfile
+
+- **Status:** Accepted (2026-12-25).
+- **Decision:** `kirana-style ui build` reads the lockfile of the folder that holds
+  `registry.json`. A file that lockfile records as installed belongs to another registry's item. An
+  import of it, by a relative path, by the project's alias or as `@/registry/<type>/<path>`, is
+  written as `@/registry/<type>/<path>`, the place read back from the folder's aliases, and the
+  item is added to `registryDependencies` by its full name (`@kirana/kbd`). Nothing is fetched.
+  `buildRegistry` takes what is installed as a fourth argument, from `installedFrom`.
+- **Rationale:** installation already crosses registries: `ui add @acme/pager` installs an item
+  named in full from its own registry, on the project's framework and base, rewrites
+  `@/registry/ui/kbd` to the project's alias, records both items in the lockfile, and `ui remove`
+  refuses the one the other needs. Only the builder stopped there. It refused
+  `@/registry/ui/kbd` as an import no item provides, and left the project's alias
+  (`@/components/ui/kbd`) in the built file as written, with no dependency, which is right only in
+  a project that keeps shadcn/ui's aliases. A registry of components drawn with another's (a docs
+  layout on Kirana UI's tabs, buttons and menus) could not be built without a builder of its own.
+  The lockfile is where a project already records which item installed which file, so the builder
+  needs no list kept by hand that could name the wrong item, and no network to ask the other
+  registry. The author imports the other registry's components as every installed file does, and
+  type-checks and runs the sources in place.
+- **Measured:** a one-item registry whose file imports Kirana UI's `kbd`, `button` and
+  `scope-styles`, one each way, in a project set up from Kirana UI's `vite-react` template on
+  Kirana Primitives. The published builder: two problems, nothing written. Now: the three imports
+  written as `@/registry/ui/…` and the three items named in full. Added to a second new project
+  from that output, `ui add` installs `@kirana/kbd` before the item, keeps the two already there,
+  and `kirana-style check` reports no error.
+- **Trade-off:** the lockfile records a file's path, not its type, so the place is read back from
+  the aliases: where two types share a folder (a workspace package's `ui` and `component`, D-129)
+  the first type is taken, and the author names the type by writing `@/registry/<type>/<path>`. A
+  file installed under no alias cannot be imported. The check of items as installed (D-110) reads
+  only the registry's own items, so it still skips an item that needs another registry's, and
+  says so: such items are checked in a project that installs them.
+- **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md) (KRN-DX-034).
+
 ## Index by document
 
 | Document                                                      | Decisions                                                                                                                                                                                                               |
@@ -3125,7 +3160,7 @@ Decisions adopted while building M0 and M1.
 | [09-dynamic-styles](./09-dynamic-styles.md)                   | D-017, D-018, D-037, D-043, D-083, D-084, D-095                                                                                                                                                                         |
 | [10-compiler-architecture](./10-compiler-architecture.md)     | D-006, D-021, D-022, D-023, D-024, D-025, D-037, D-039, D-041, D-044, D-045, D-084, D-085, D-113, D-116, D-118, D-123, D-131, D-132, D-137, D-139                                                                       |
 | [11-integrations](./11-integrations.md)                       | D-027, D-028, D-029, D-050, D-052, D-053, D-054, D-055, D-065, D-067, D-068, D-069, D-070, D-071, D-072, D-073, D-099, D-100, D-102, D-113, D-130, D-135, D-137, D-140                                                  |
-| [12-tooling-and-dx](./12-tooling-and-dx.md)                   | D-003, D-030, D-031, D-063, D-064, D-066, D-077, D-078, D-079, D-080, D-081, D-082, D-093, D-096, D-097, D-103, D-106, D-107, D-108, D-109, D-110, D-111, D-116, D-120, D-124, D-125, D-126, D-127, D-128, D-129        |
+| [12-tooling-and-dx](./12-tooling-and-dx.md)                   | D-003, D-030, D-031, D-063, D-064, D-066, D-077, D-078, D-079, D-080, D-081, D-082, D-093, D-096, D-097, D-103, D-106, D-107, D-108, D-109, D-110, D-111, D-116, D-120, D-124, D-125, D-126, D-127, D-128, D-129, D-141 |
 | [13-output-and-performance](./13-output-and-performance.md)   | D-020, D-026, D-027, D-036, D-037, D-039, D-044, D-048, D-083, D-087, D-114, D-123, D-134                                                                                                                               |
 | [14-benchmark-methodology](./14-benchmark-methodology.md)     | D-032                                                                                                                                                                                                                   |
 | [15-testing-and-conformance](./15-testing-and-conformance.md) | D-032, D-046                                                                                                                                                                                                            |

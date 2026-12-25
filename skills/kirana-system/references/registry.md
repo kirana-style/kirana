@@ -86,6 +86,12 @@ What `ui build` does with each file:
 - an import of another of the registry's files (`../lib/utils`) becomes `@/registry/lib/utils`, or
   `./name` beside it, and the item holding that file becomes a registry dependency (of the base, for
   a base's file);
+- an import of a file another registry installed in the folder that holds `registry.json` (Kirana
+  UI's `button`, added there with `ui add`) is written the same way, whether the source names it by
+  the project's alias (`@/components/ui/button`), a relative path or `@/registry/ui/button`, and
+  that item becomes a registry dependency by its full name, `@kirana/button`. The folder's
+  `kirana-style.lock.json` says which item installed each file; `ui add` of the built item then
+  installs the other registry's item first, from its own registry;
 - a package it imports becomes a dependency at the range the registry's `package.json` gives
   (`catalog:` and `catalog:<name>` resolved), unless the item names one; a base's own
   `bases/<framework>-<base>/package.json` comes first, so two bases can take two majors of one
@@ -109,6 +115,7 @@ import type { SourceRegistry } from "@kirana-style/registry"
 const source = JSON.parse(
   readFileSync("registry.json", "utf8")
 ) as SourceRegistry
+// A fourth argument, `installedFrom(".", aliases)`, builds on another registry's installed items.
 const built = buildRegistry(source, ".", versionsFrom("."))
 if (built.problems.length > 0) throw new Error(built.problems.join("\n"))
 // built.items, built.index: write each as <name>.json, and index.json

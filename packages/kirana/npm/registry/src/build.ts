@@ -20,7 +20,13 @@ import {
   keepsPlaceholder,
 } from "./icons.ts"
 import { INSTALLED_FLAGS, INSTALLED_VALUES, runInstalled } from "./installed.ts"
+import { LOCKFILE, readLockfile } from "./lockfile.ts"
+import { aliasDirectory } from "./project.ts"
+import type { ReadFile } from "./project.ts"
 import { RegistryError } from "./read.ts"
+import { ALIASED_TYPES } from "./schema.ts"
+import { loadSettings } from "./settings.ts"
+import type { Settings } from "./settings.ts"
 import type {
   FileType,
   Framework,
@@ -241,14 +247,65 @@ export type Built = {
 }
 
 /**
+ * Another registry's items installed where this one is written (D-141), as the folder's lockfile
+ * records them: the item each installed file belongs to, by the file's path from the root, and the
+ * folder each type's alias stands for, the deepest first.
+ */
+export type Installed = {
+  items: ReadonlyMap<string, string>
+  folders: readonly { type: FileType; alias: string; prefix: string }[]
+}
+
+/**
+ * What `root`'s lockfile says is installed there, placed by the project's aliases (`ui.aliases`,
+ * else shadcn/ui's); nothing where no item is installed. An alias no `tsconfig.json` path maps to
+ * a folder places no file.
+ */
+export function installedFrom(
+  root: string,
+  aliases: Settings["aliases"],
+  read?: ReadFile
+): Installed | undefined {
+  const locked = Object.entries(readLockfile(root).items)
+  if (locked.length === 0) return undefined
+  const folders = ALIASED_TYPES.flatMap((type) => {
+    const alias = aliases[type]
+    if (alias === undefined) return []
+    try {
+      const directory = path
+        .relative(root, aliasDirectory(root, alias, read))
+        .split(path.sep)
+        .join("/")
+      return [{ type, alias, prefix: directory === "" ? "" : `${directory}/` }]
+    } catch {
+      return []
+    }
+  })
+  // Stable, so two types that share a folder keep the order the types are listed in.
+  folders.sort((one, other) => other.prefix.length - one.prefix.length)
+  return {
+    items: new Map(
+      locked.flatMap(([item, { files }]) =>
+        Object.keys(files).map((file) => [file, item] as const)
+      )
+    ),
+    folders,
+  }
+}
+
+/**
  * The registry's items and index, from its source. `root` is where the sources are read from;
  * `versions` gives a package's range, asked with the framework and base for the packages a base
- * needs: the registry's `package.json` and its bases' by default, `versionsFrom`.
+ * needs: the registry's `package.json` and its bases' by default, `versionsFrom`. `installed` is
+ * what another registry installed there (`installedFrom`): an import of one of its files is
+ * written as an import of the registry's own, and its item becomes a registry dependency by its
+ * full name (`@kirana/button`).
  */
 export function buildRegistry(
   source: SourceRegistry,
   root: string,
-  versions: Versions = versionsFrom(root)
+  versions: Versions = versionsFrom(root),
+  installed?: Installed
 ): Built {
   const problems: string[] = []
   // Every source file's item and place, the item's own first.
@@ -296,6 +353,32 @@ export function buildRegistry(
     return RESOLVE.map((extension) => `${base}${extension}`).find((candidate) =>
       located.has(candidate)
     )
+  }
+  /** The file another registry installed at a path from the root, named with or without its extension. */
+  const installedFile = (base: string) =>
+    RESOLVE.map((extension) => `${base}${extension}`).find((candidate) =>
+      installed?.items.has(candidate)
+    )
+  /** That file's item and its place in a project, where an alias reaches it. */
+  const foreign = (base: string): Located | undefined => {
+    const file = installedFile(base)
+    const folder = installed?.folders.find(
+      ({ prefix }) => file?.startsWith(prefix) === true
+    )
+    return folder === undefined
+      ? undefined
+      : {
+          item: installed!.items.get(file!)!,
+          type: folder.type,
+          path: file!.slice(folder.prefix.length),
+        }
+  }
+  /** The item of another registry that installed a place (`ui/kbd`), if one did. */
+  const foreignItem = (place: string) => {
+    const [type, ...rest] = place.split("/")
+    const folder = installed?.folders.find((entry) => entry.type === type)
+    const file = folder && installedFile(`${folder.prefix}${rest.join("/")}`)
+    return file === undefined ? undefined : installed!.items.get(file)
   }
 
   const items = source.items.map((item): Item => {
@@ -346,15 +429,17 @@ export function buildRegistry(
         /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(["'])(\.{1,2}\/[^"']+)\2/g,
         (whole, lead: string, quote: string, specifier: string) => {
           const target = resolve(file.source, specifier)
-          if (target === undefined) {
+          const places = target === undefined ? [] : located.get(target)!
+          const place =
+            places.find((entry) => entry.item === item.name) ??
+            places[0] ??
+            foreign(path.posix.join(path.posix.dirname(file.source), specifier))
+          if (place === undefined) {
             problems.push(
               `${where}: imports ${specifier}, which is not a file of the registry`
             )
             return whole
           }
-          const places = located.get(target)!
-          const place =
-            places.find((entry) => entry.item === item.name) ?? places[0]!
           if (place.item !== item.name && needs(specifier, place.item))
             into.items.add(place.item)
           // A folder's `index`, imported by the folder, keeps being imported by the folder.
@@ -369,13 +454,32 @@ export function buildRegistry(
           return `${lead}${quote}${beside ? `./${path.posix.basename(keep)}` : `@/registry/${place.type}/${keep}`}${quote}`
         }
       )
+      // The project's own alias for a file another registry installed, as its files are imported.
+      if (installed !== undefined)
+        content = content.replace(
+          /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(["'])([^"'.][^"']*)\2/g,
+          (whole, lead: string, quote: string, specifier: string) => {
+            const folder = installed.folders.find(
+              ({ alias, prefix }) =>
+                specifier.startsWith(`${alias}/`) &&
+                installedFile(
+                  `${prefix}${specifier.slice(alias.length + 1)}`
+                ) !== undefined
+            )
+            return folder === undefined
+              ? whole
+              : `${lead}${quote}@/registry/${folder.type}/${specifier.slice(folder.alias.length + 1)}${quote}`
+          }
+        )
       placeholders = placeholderImports(content)
       for (const specifier of importsOf(content)) {
         if (specifier.startsWith(".")) continue
         if (specifier.startsWith("@/registry/")) {
           const key = named(specifier.slice("@/registry/".length))
           const held = holders.get(key) ?? holders.get(`${key}/index`)
-          if (held === undefined)
+          const other = held === undefined ? foreignItem(key) : undefined
+          if (other !== undefined) into.items.add(other)
+          else if (held === undefined)
             problems.push(
               `${where}: imports ${specifier}, which no item provides`
             )
@@ -641,7 +745,17 @@ export async function runBuild(
     write(`${path.relative(cwd, file)}: lists no items\n`)
     return 1
   }
-  const built = buildRegistry(source, path.dirname(file))
+  const root = path.dirname(file)
+  let others: Installed | undefined
+  try {
+    // Read only where something is installed, so a registry of its own needs no configuration.
+    if (existsSync(path.join(root, LOCKFILE)))
+      others = installedFrom(root, (await loadSettings(root)).aliases)
+  } catch (error) {
+    write(`${(error as Error).message}\n`)
+    return 1
+  }
+  const built = buildRegistry(source, root, versionsFrom(root), others)
   if (built.problems.length > 0) {
     for (const problem of built.problems) write(`${problem}\n`)
     write(`build: ${built.problems.length} problem(s), nothing written\n`)
@@ -650,7 +764,7 @@ export async function runBuild(
   const installed = await runInstalled(
     parsed,
     built.items,
-    { root: path.dirname(file), requires: built.index.requires },
+    { root, requires: built.index.requires },
     write
   )
   if (installed > 0) {

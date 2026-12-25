@@ -52,6 +52,7 @@ export type { Placed, Planned } from "./add.ts"
 export {
   buildRegistry,
   importsOf,
+  installedFrom,
   packageOf,
   sourcePlace,
   versionsFrom,
@@ -59,6 +60,7 @@ export {
 export type {
   Built,
   Combination,
+  Installed,
   SourceBase,
   SourceFile,
   SourceItem,

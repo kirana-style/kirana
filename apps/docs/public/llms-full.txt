@@ -14510,6 +14510,60 @@ project:
 
 `name`, `homepage`, `defaultBase` and `requires` go into the index as they are.
 
+### On another registry's components
+
+Your items can be built from another registry's: a docs layout drawn with
+Kirana UI's tabs and buttons, a set of blocks on a design system you did not
+write. Install those items where your registry is written, in the folder that
+holds `registry.json`, and import them as that project does:
+
+```bash
+npx kirana-style ui add kbd button
+```
+
+```tsx
+import { Kbd } from "@/components/ui/kbd"
+import { Button } from "./ui/button"
+```
+
+`ui build` reads the folder's `kirana-style.lock.json`, which says which item
+installed each file, and writes every such import as it writes one of your own:
+
+```json
+{
+  "name": "pager",
+  "registryDependencies": ["@kirana/button", "@kirana/kbd"],
+  "files": [
+    {
+      "path": "pager.tsx",
+      "type": "component",
+      "content": "import { Kbd } from \"@/registry/ui/kbd\"\n…",
+      "hash": "sha256-…"
+    }
+  ]
+}
+```
+
+- The other registry's item is named in full, `@kirana/kbd`, so
+  `kirana-style ui add @acme/pager` installs it from its own registry, on the
+  project's framework and base, and then yours. A project names both registries
+  in `ui.registries`; Kirana UI's is known already.
+- The import can be the project's alias, a relative path, or
+  `@/registry/<type>/<path>` written out. All three name the same place, read
+  from the folder's `ui.aliases` (shadcn/ui's, when it sets none) and its
+  `tsconfig.json`.
+- An installed file no alias reaches, such as a configuration file, is still an
+  import of no file of the registry.
+- Where two types share one folder, as `ui` and `component` do in a workspace
+  package, a file there is taken for the first of them in this order: ui, lib,
+  component, hook, page. Write `@/registry/<type>/<path>` to say which you mean.
+- The packages the other item needs stay its own: your item lists only what
+  your files import.
+
+Without a lockfile beside `registry.json`, nothing is read and the build is as
+before. `--installed` still skips an item that needs another registry's, and
+says so.
+
 Every item, then the index, is checked as `validate` checks it, and nothing is
 written when a problem is found: an import of no file of the registry, a package
 with no range, a file that is not there, a default base or a runtime for a base
@@ -14641,6 +14695,11 @@ base's files, the framework and base,
 `versions("solid-sonner", { framework: "solid", base: "uisdk" })`.
 `buildRegistry(source, root, versions)` asks yours the same way, and one that
 reads the name alone still works.
+
+To build
+[on another registry's components](#on-another-registry-s-components), pass
+what is installed as the fourth argument: `installedFrom(root, aliases)` returns
+it from the folder's lockfile, placed by the aliases you give.
 
 ## Checking
 
