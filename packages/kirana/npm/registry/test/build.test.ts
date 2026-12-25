@@ -16,6 +16,7 @@ import {
   ITEM_SCHEMA_URL,
   buildRegistry,
   importsOf,
+  installedFrom,
   packageOf,
   runBuild,
   sourcePlace,
@@ -779,6 +780,201 @@ describe("ranges per framework and base", () => {
       "toast: bases/solid-ark/ui/toast.tsx: imports solid-sonner, which has no version: name it in the item's dependencies",
       "toast: src/lib/toaster.ts: imports solid-sonner, which has no version for solid/ark: name it in the item's dependencies",
     ])
+  })
+})
+
+describe("KRN-DX-034 another registry's items, installed where the registry is written", () => {
+  const SHADCN = {
+    ui: "@/components/ui",
+    lib: "@/lib",
+    component: "@/components",
+    hook: "@/hooks",
+  }
+  const locked = (items: Record<string, string[]>) =>
+    JSON.stringify({
+      lockfileVersion: 1,
+      items: Object.fromEntries(
+        Object.entries(items).map(([name, files]) => [
+          name,
+          {
+            registry: "https://ui.kirana.style/r/{name}.json",
+            version: "1.0.0",
+            files: Object.fromEntries(
+              files.map((file) => [
+                file,
+                { source: hashOf(file), written: hashOf(file) },
+              ])
+            ),
+          },
+        ])
+      ),
+    })
+  const FRAME = {
+    "package.json": JSON.stringify({ dependencies: { react: "^19.0.0" } }),
+    "tsconfig.json": JSON.stringify({
+      compilerOptions: { paths: { "@/*": ["./src/*"] } },
+    }),
+    "kirana-style.lock.json": locked({
+      "@kirana/kbd": ["src/components/ui/kbd.tsx"],
+      "@kirana/button": [
+        "src/components/ui/button.tsx",
+        "src/components/ui/button.styles.ts",
+      ],
+      "@kirana/kit": ["src/lib/kit/index.ts", "kirana.config.ts"],
+      "@kirana/hero": ["src/components/hero.vue"],
+    }),
+    "src/components/toc.tsx": [
+      'import { Kbd } from "@/components/ui/kbd"',
+      'import { Button } from "./ui/button"',
+      'import { kit } from "@/registry/lib/kit"',
+      'import Hero from "@/components/hero.vue"',
+      'import { site } from "@/components/site/header"',
+      'import { toc } from "./ui/toc.styles"',
+      "export const Toc = () => null",
+      "",
+    ].join("\n"),
+    "src/components/ui/toc.styles.ts": [
+      'import { css } from "@kirana-style/core"',
+      'import { button } from "./button.styles"',
+      "export const toc = css({ color: String(button) })",
+      "",
+    ].join("\n"),
+  }
+  const TOC: SourceRegistry = {
+    items: [
+      {
+        name: "toc",
+        type: "component",
+        version: "1.0.0",
+        styles: ["src/components/ui/toc.styles.ts"],
+        files: ["src/components/toc.tsx"],
+      },
+    ],
+  }
+
+  it("places each installed file by the project's aliases, the deepest folder first", () => {
+    const at = sources("installed", FRAME)
+    const installed = installedFrom(at, SHADCN)!
+    expect(installed.items.get("src/components/ui/kbd.tsx")).toBe("@kirana/kbd")
+    expect(installed.folders).toEqual([
+      { type: "ui", alias: "@/components/ui", prefix: "src/components/ui/" },
+      { type: "component", alias: "@/components", prefix: "src/components/" },
+      { type: "hook", alias: "@/hooks", prefix: "src/hooks/" },
+      { type: "lib", alias: "@/lib", prefix: "src/lib/" },
+    ])
+  })
+
+  it("reads nothing where nothing is installed, and skips an alias no tsconfig path maps", () => {
+    expect(installedFrom(sources("none-installed", {}), SHADCN)).toBeUndefined()
+    const at = sources("unmapped", {
+      "tsconfig.json": JSON.stringify({
+        compilerOptions: { paths: { "~/*": ["./*"] } },
+      }),
+      "kirana-style.lock.json": locked({ "@kirana/kbd": ["ui/kbd.tsx"] }),
+    })
+    // `~` is the root itself; `@/lib` is no path of this tsconfig.
+    expect(installedFrom(at, { ui: "~", lib: "@/lib" })!.folders).toEqual([
+      { type: "ui", alias: "~", prefix: "" },
+    ])
+  })
+
+  it("writes an import of an installed file as the registry's own, and names its item in full", () => {
+    const at = sources("frame", FRAME)
+    const built = buildRegistry(
+      TOC,
+      at,
+      versionsFrom(at),
+      installedFrom(at, SHADCN)
+    )
+    expect(built.problems).toEqual([])
+    const [toc] = built.items
+    expect(toc!.registryDependencies).toEqual([
+      "@kirana/button",
+      "@kirana/hero",
+      "@kirana/kbd",
+      "@kirana/kit",
+    ])
+    expect(toc!.files![0]!.content.split("\n").slice(0, 6)).toEqual([
+      // The project's alias, a relative path and the registry's own alias all name the place.
+      'import { Kbd } from "@/registry/ui/kbd"',
+      'import { Button } from "@/registry/ui/button"',
+      'import { kit } from "@/registry/lib/kit"',
+      // A specifier that names its extension keeps it.
+      'import Hero from "@/registry/component/hero.vue"',
+      // An alias for a file nothing installed is the project's own, left as written.
+      'import { site } from "@/components/site/header"',
+      'import { toc } from "@/registry/ui/toc.styles"',
+    ])
+    // A file of the same type and folder as the installed one is imported beside it.
+    expect(toc!.styles![0]!.content).toContain(
+      'import { button } from "./button.styles"'
+    )
+  })
+
+  it("still refuses an import no item provides, here or installed", () => {
+    const at = sources("frame-broken", {
+      ...FRAME,
+      "src/components/toc.tsx": [
+        // Installed, but under no alias: no project could import it.
+        'import config from "../../kirana.config"',
+        'import { gone } from "@/registry/ui/gone"',
+        // A type the project has no alias for.
+        'import { page } from "@/registry/page/home"',
+        "export const Toc = () => null",
+        "",
+      ].join("\n"),
+    })
+    const built = buildRegistry(
+      {
+        items: [
+          {
+            name: "toc",
+            type: "component",
+            version: "1.0.0",
+            files: ["src/components/toc.tsx"],
+          },
+        ],
+      },
+      at,
+      versionsFrom(at),
+      installedFrom(at, SHADCN)
+    )
+    expect(built.problems).toEqual([
+      "toc: src/components/toc.tsx: imports ../../kirana.config, which is not a file of the registry",
+      "toc: src/components/toc.tsx: imports @/registry/ui/gone, which no item provides",
+      "toc: src/components/toc.tsx: imports @/registry/page/home, which no item provides",
+    ])
+  })
+
+  it("is read by ui build from the lockfile beside the source, and a lockfile it cannot read stops it", async () => {
+    const run = async (cwd: string) => {
+      let out = ""
+      const code = await runBuild([], cwd, (text) => {
+        out += text
+      })
+      return { code, out }
+    }
+    const at = sources("frame-cli", {
+      ...FRAME,
+      "registry.json": JSON.stringify(TOC),
+    })
+    expect(await run(at)).toEqual({
+      code: 0,
+      out: "build: 1 item(s) and the index in public/r\n",
+    })
+    const toc = JSON.parse(
+      readFileSync(path.join(at, "public/r/toc.json"), "utf8")
+    )
+    expect(toc.registryDependencies).toContain("@kirana/kbd")
+    const broken = sources("frame-cli-broken", {
+      ...FRAME,
+      "registry.json": JSON.stringify(TOC),
+      "kirana-style.lock.json": "{",
+    })
+    const failed = await run(broken)
+    expect(failed.code).toBe(1)
+    expect(failed.out).toMatch(/^kirana-style\.lock\.json: not JSON: /)
+    expect(existsSync(path.join(broken, "public/r"))).toBe(false)
   })
 })
 
