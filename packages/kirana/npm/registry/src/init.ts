@@ -34,8 +34,8 @@ import {
   indexReader,
   installPackages,
   markUntouched,
-  MARKS,
   place,
+  placedLine,
   placeOf,
   plan,
   record,
@@ -1778,7 +1778,7 @@ export async function runInit(
       `${key} ${item.version}${framework ? ` · ${framework}/${base}` : ""}\n`
     )
     for (const file of placed.filter((entry) => entry.item === key))
-      write(`  ${MARKS[file.state]} ${file.relative}\n`)
+      write(placedLine(file))
   }
   for (const line of report.filter((entry) => !own(entry)))
     write(`setup: ${line}\n`)

@@ -20,6 +20,11 @@ export type RegistryFile = {
   path: string
   type: FileType
   target?: string
+  /**
+   * `project`: the project's own file once written, such as its theme. It is written where the
+   * project has no file at its place, and never read, replaced or recorded after (D-107).
+   */
+  owner?: "project"
   content: string
   /** `sha256-` and the base64 SHA-256 of `content`'s UTF-8 bytes. */
   hash: string

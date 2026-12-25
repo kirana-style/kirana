@@ -14,9 +14,9 @@ import {
   chooseBase,
   formatWritten,
   installBoth,
-  MARKS,
   packageCommands,
   place,
+  placedLine,
   plan,
   record,
   sayReformatted,
@@ -659,7 +659,7 @@ export async function runPreset(
   for (const { key, item } of added) {
     write(`${key} ${item.version}\n`)
     for (const file of fonts.filter((entry) => entry.item === key))
-      write(`  ${MARKS[file.state]} ${file.relative}\n`)
+      write(placedLine(file))
   }
   // The fonts, their packages and the document are the app's: in a workspace, not the package's
   // (D-129).

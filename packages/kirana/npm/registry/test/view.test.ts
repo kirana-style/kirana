@@ -72,6 +72,28 @@ describe("KRN-DX-027 kirana-style ui view", () => {
     )
   })
 
+  it("marks a file the item gives the project as its own", async () => {
+    const cwd = project(
+      root,
+      kirana,
+      {},
+      {
+        note: {
+          ...NOTE,
+          files: [
+            NOTE.files![0]!,
+            { ...NOTE.files![0]!, path: "brand.ts", owner: "project" },
+          ],
+        },
+      }
+    )
+    const { code, text } = await runIn(cwd, {}, "view", "@acme/note")
+    expect(code).toBe(0)
+    expect(text).toContain(
+      "  files  lib/note.ts, lib/brand.ts (the project's own once written)\n"
+    )
+  })
+
   it("prints the items as read, and the failures, with --json", async () => {
     const cwd = project(root, kirana)
     const { code, text } = await runIn(

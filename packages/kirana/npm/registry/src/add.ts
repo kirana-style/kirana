@@ -5,7 +5,9 @@
  * stylesheet is imported in the app's entry. Nothing is written when a file the project has
  * would change, unless `--overwrite` replaces it or `--keep` leaves it (D-142); a file the project
  * only reformatted is kept as it is. An item the named ones need that is installed as its registry
- * has it now is left as it is.
+ * has it now is left as it is. A file an item gives the project as its own (`owner: "project"`,
+ * D-107) is written where the project has none and is the project's after: never read, replaced
+ * or recorded.
  */
 import { spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
@@ -99,9 +101,18 @@ export type Placed = {
    * `reformatted`: the project's file is `content` with other formatting, and is kept;
    * `differs`: it is other code; `untouched`: it is other code, but the project left it as the
    * lockfile says it was written, so it is replaced without `--overwrite`; `kept`: it is other
-   * code and `--keep` leaves it, recorded as the registry's file the project then changed.
+   * code and `--keep` leaves it, recorded as the registry's file the project then changed;
+   * `owned`: the item gives it to the project as its own (`owner: "project"`) and the project has
+   * one, which is left as it is without being read.
    */
-  state: "new" | "same" | "reformatted" | "differs" | "untouched" | "kept"
+  state:
+    | "new"
+    | "same"
+    | "reformatted"
+    | "differs"
+    | "untouched"
+    | "kept"
+    | "owned"
   /** The project's file, when it is reformatted. */
   current?: string
   /** Packages its icons need (`lucide-react`), added at their latest version. */
@@ -116,7 +127,27 @@ export const MARKS = {
   differs: "!",
   untouched: "+",
   kept: "~",
+  owned: "~",
 } as const
+
+/** Whether a placed file is one its item gives the project as its own (D-107). */
+export const isOwned = (file: Placed): boolean => file.file.owner === "project"
+
+/**
+ * A placed file's line in a command's list: its mark, its place, and what the mark does not say of
+ * a file that is the project's.
+ */
+export const placedLine = (file: Placed): string => {
+  const words =
+    file.state === "kept"
+      ? ": yours, kept"
+      : file.state === "owned"
+        ? ": yours, left as it is"
+        : isOwned(file) && file.state === "new"
+          ? ": yours from now on"
+          : ""
+  return `  ${MARKS[file.state]} ${file.relative}${words}\n`
+}
 
 /**
  * The files `place` found other than the registry's that the project never changed: an
@@ -291,14 +322,24 @@ export function planItem(
     ...(forBase === undefined ? [] : [`base=${forBase.key}`]),
     ...built.map((flat) => `${flat.name}=${flat.value}`),
   ]
+  // A file the item gives the project stays the project's in whichever build of it installs.
+  const owned = new Set(
+    [...(item.files ?? []), ...(item.styles ?? []), ...(entry?.files ?? [])]
+      .filter((file) => file.owner !== undefined)
+      .map((file) => `${file.type}:${file.path}`)
+  )
   return {
     key,
     template: registryOf(parseReference(key).namespace, settings).template,
     item,
     ...chosen,
-    files: [...(item.files ?? []), ...styles, ...(entry?.files ?? [])].map(
-      (file) => replaced.get(`${file.type}:${file.path}`) ?? file
-    ),
+    files: [...(item.files ?? []), ...styles, ...(entry?.files ?? [])]
+      .map((file) => replaced.get(`${file.type}:${file.path}`) ?? file)
+      .map((file) =>
+        file.owner === undefined && owned.has(`${file.type}:${file.path}`)
+          ? { ...file, owner: "project" as const }
+          : file
+      ),
     packages: { ...item.dependencies, ...entry?.dependencies },
     ...(designs.length === 0 ? {} : { design: designs.join(", ") }),
   }
@@ -621,6 +662,20 @@ export function place(
         }
       )
       const { destination, relative } = claim(file, key)
+      // The project's own, once it has one (`owner: "project"`): not read, whatever it holds, and
+      // the packages the registry's text draws its icons from are not the project's to install.
+      if (file.owner === "project" && existsSync(destination)) {
+        placed.push({
+          item: key,
+          file,
+          destination,
+          relative,
+          content,
+          state: "owned",
+          packages: [],
+        })
+        continue
+      }
       const current = existsSync(destination)
         ? readFileSync(destination, "utf8")
         : undefined
@@ -863,9 +918,7 @@ export async function runAdd(
       `${key} ${item.version}${framework ? ` · ${framework}/${base}` : ""}\n`
     )
     for (const file of placed.filter((entry) => entry.item === key))
-      write(
-        `  ${MARKS[file.state]} ${file.relative}${file.state === "kept" ? ": yours, kept" : ""}\n`
-      )
+      write(placedLine(file))
   }
   // A font is imported where Kirana's stylesheet is, and its package installed there: in a
   // workspace, in the app (D-129).
@@ -936,7 +989,8 @@ export const SCRIPT = /\.(?:[cm]?[jt]sx?|vue|svelte)$/
  * command that shows them, and only in the project's own files: one in a file just written from an
  * item, or installed before and at most reformatted since, is for the item's author, who checked it
  * before publishing, and `kirana-style check` does not print it either. A file `--keep` kept is the
- * project's own.
+ * project's own, as is one an item gives the project (`owner: "project"`), from the run that
+ * writes it.
  */
 export async function checkWritten(
   placed: readonly Placed[],
@@ -981,7 +1035,9 @@ export async function checkWritten(
     write
   )
   const written = new Set(
-    placed.filter((file) => file.state !== "kept").map((file) => file.relative)
+    placed
+      .filter((file) => file.state !== "kept" && !isOwned(file))
+      .map((file) => file.relative)
   )
   const noted = shown.filter(
     ({ severity, file }) => severity === "info" && !written.has(file)
@@ -1236,14 +1292,15 @@ export function sayKept(
 
 /**
  * Writes every file that is new or differs; one the project only reformatted, or changed and
- * `--keep` kept, stays as the project has it.
+ * `--keep` kept, or was given as its own, stays as the project has it.
  */
 export function writePlaced(placed: readonly Placed[]): void {
   for (const file of placed)
     if (
       file.state !== "same" &&
       file.state !== "reformatted" &&
-      file.state !== "kept"
+      file.state !== "kept" &&
+      file.state !== "owned"
     ) {
       mkdirSync(path.dirname(file.destination), { recursive: true })
       writeFileSync(file.destination, file.content)
@@ -1291,7 +1348,10 @@ export function lockedFile(file: Placed): Locked["files"][string] {
   }
 }
 
-/** Each planned item in the lockfile, with the hashes of every file it wrote. */
+/**
+ * Each planned item in the lockfile, with the hashes of every file it wrote. A file the item gives
+ * the project as its own is not recorded, written now or there before: it is the project's.
+ */
 export function record(
   lockfile: Lockfile,
   planned: readonly Planned[],
@@ -1300,7 +1360,7 @@ export function record(
   for (const { key, template, item, framework, base, design } of planned) {
     const files: Locked["files"] = {}
     for (const file of placed.filter((entry) => entry.item === key))
-      files[file.relative] = lockedFile(file)
+      if (!isOwned(file)) files[file.relative] = lockedFile(file)
     lockfile.items[key] = {
       registry: template,
       version: item.version,

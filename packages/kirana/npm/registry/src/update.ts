@@ -15,9 +15,11 @@ import {
   checkWritten,
   formatWritten,
   installBoth,
+  isOwned,
   lockedFile,
   packageCommands,
   place,
+  placedLine,
   plan,
   writeCommands,
   writePlaced,
@@ -132,7 +134,7 @@ export async function runUpdate(
   for (const newcomer of newcomers) {
     write(`${newcomer.key} ${newcomer.item.version}: newly needed\n`)
     for (const file of added.filter((entry) => entry.item === newcomer.key))
-      write(`  + ${file.relative}\n`)
+      write(isOwned(file) ? placedLine(file) : `  + ${file.relative}\n`)
   }
 
   const commands = packageCommands(
@@ -170,7 +172,7 @@ export async function runUpdate(
   for (const newcomer of newcomers) {
     const files: Locked["files"] = {}
     for (const file of added.filter((entry) => entry.item === newcomer.key))
-      files[file.relative] = lockedFile(file)
+      if (!isOwned(file)) files[file.relative] = lockedFile(file)
     lockfile.items[newcomer.key] = {
       registry: newcomer.template,
       version: newcomer.item.version,
@@ -194,7 +196,8 @@ export async function runUpdate(
  * What placing these items again changes, file by file: the registry's change written where the
  * project left the file as installed or only reformatted it, the project's kept, a file
  * both changed a conflict unless `overwrite`; each item's header, then a line per file, reported as
- * it goes.
+ * it goes. A file the item gives the project as its own is written where the project has none, and
+ * not named where it has one.
  */
 export function reconcile(
   statuses: readonly ItemStatus[],
@@ -240,6 +243,11 @@ export function reconcile(
           : `  + ${file.relative}\n`
       )
     }
+    for (const file of status.owned)
+      if (file.state === "new") {
+        writes.push(file)
+        write(placedLine(file))
+      }
   }
   return { writes, deletes, conflicts }
 }

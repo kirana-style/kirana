@@ -197,6 +197,15 @@ describe("KRN-DX-034 a source file's place", () => {
       path: "forms/button.tsx",
       target: "x",
     })
+    // Whose the file is once installed, where the source says.
+    expect(
+      sourcePlace({ source: "src/lib/brand.ts", owner: "project" })
+    ).toEqual({
+      source: "src/lib/brand.ts",
+      type: "lib",
+      path: "brand.ts",
+      owner: "project",
+    })
   })
 
   it("asks for a type where no folder gives one", () => {
@@ -462,6 +471,40 @@ describe("KRN-DX-034 buildRegistry", () => {
     expect(built.problems).toEqual([])
     expect(built.items[2]).not.toHaveProperty("registryDependencies")
     expect(built.items[3]!.registryDependencies).toEqual(["utils"])
+  })
+
+  it("writes which file is the project's own once installed, and takes no other owner", () => {
+    const at = sources("owner", {
+      "src/lib/root.ts":
+        'import { brand } from "./brand"\nexport const root = brand\n',
+      "src/lib/brand.ts": "export const brand = 1\n",
+    })
+    const source = (owner: string): SourceRegistry => ({
+      items: [
+        {
+          name: "kit",
+          type: "design-system",
+          version: "1.0.0",
+          files: [
+            "src/lib/root.ts",
+            { source: "src/lib/brand.ts", owner: owner as "project" },
+          ],
+        },
+      ],
+    })
+    const built = buildRegistry(source("project"), at)
+    expect(built.problems).toEqual([])
+    const [theirs, mine] = built.items[0]!.files!
+    expect(theirs).not.toHaveProperty("owner")
+    expect(mine).toMatchObject({
+      path: "brand.ts",
+      type: "lib",
+      owner: "project",
+      content: "export const brand = 1\n",
+    })
+    expect(buildRegistry(source("registry"), at).problems).toEqual([
+      "kit: /files/1/owner must be one of project",
+    ])
   })
 
   it("keeps a file's target, and a base that needs nothing has no lists", () => {

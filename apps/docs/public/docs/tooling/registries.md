@@ -132,6 +132,62 @@ listing `icon-placeholder`, the item holding the placeholder, in its
 `registryDependencies`. The placeholder's own import makes no item depend on it,
 since installation drops that import.
 
+### A file the project owns
+
+Every file an item lists is the registry's. An update writes its new text, and a
+project that changed it is asked what to do. A design system's place for a
+project's own choices, such as its brand colours, is another kind of file: the
+project is meant to rewrite it, and the registry must never write over that.
+
+Such a file says `"owner": "project"`:
+
+```json
+{
+  "path": "brand.ts",
+  "type": "lib",
+  "owner": "project",
+  "content": "…",
+  "hash": "sha256-…"
+}
+```
+
+It is a starting point, written once:
+
+- where the project has no file at its place, it is written as any file is, its
+  imports pointed at the project's aliases, and laid out by the project's
+  formatter;
+- where the project has one, that file stays as it is, whatever it holds.
+  Nothing compares it, no command stops on it, and `--overwrite` leaves it;
+- the lockfile does not record it, so `ui diff`, `ui outdated` and `ui update`
+  never see it, and `ui remove` leaves it.
+
+The list of files says which it was:
+
+```console
+$ npx kirana-style ui add @acme/kit
+@acme/kit 1.0.0
+  + src/lib/kit/root.ts
+  + src/lib/brand.ts: yours from now on
+```
+
+A later run that places the item again says
+`~ src/lib/brand.ts: yours, left as it is`. To have the registry's text again,
+delete the file and add the item.
+
+The item's other files can import it, as `root.ts` here imports
+`@/registry/lib/brand`, whether it was written now or was there before. The
+project's file is never updated, so keep what they read from it the same from
+one version to the next.
+
+Three things follow from that:
+
+- a file the registry installed before and gives away in a new version is the
+  project's from the update on, as it stands, and leaves the lockfile;
+- a project that deleted its file gets it back when the item is placed again:
+  named in `ui add`, or updated to a new version;
+- an older `@kirana-style/registry` reads an item with the field as invalid, so
+  write it once the projects you serve are on a release that reads it.
+
 ## A design system
 
 An item of type `design-system` carries its wiring in `setup`, which
@@ -594,7 +650,9 @@ and its path in the project from what follows that folder:
 | `pages/`                 | `page`      |
 
 Where the folders do not say, give the file as an object:
-`{ "source": …, "type": …, "path": …, "target": … }`.
+`{ "source": …, "type": …, "path": …, "target": … }`. The object is also where
+[a file the project owns](#a-file-the-project-owns) says so, with
+`"owner": "project"`.
 
 Each file is read and hashed, and its imports are written for an installed
 project:

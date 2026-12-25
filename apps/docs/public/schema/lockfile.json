@@ -169,6 +169,13 @@
           "description": "A `file`'s place in the project, relative to its root.",
           "pattern": "^(?!~)(?!.*~[0-9])(?!(.*/)?([Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Nn][Ii][Nn]\\$|[Cc][Oo][Nn][Oo][Uu][Tt]\\$|[Cc][Ll][Oo][Cc][Kk]\\$|[Cc][Oo][Mm][0-9]|[Ll][Pp][Tt][0-9])(\\.[^/]*)?(/|$))(?!(.*/)?(\\.[Gg][Ii][Tt]|[Nn][Oo][Dd][Ee]_[Mm][Oo][Dd][Uu][Ll][Ee][Ss])(/|$))[A-Za-z0-9@._+()\\[\\]{}$=~-]*[A-Za-z0-9@_+()\\[\\]{}$=~-](/[A-Za-z0-9@._+()\\[\\]{}$=~-]*[A-Za-z0-9@_+()\\[\\]{}$=~-])*$"
         },
+        "owner": {
+          "type": "string",
+          "description": "`project`: a file that is the project's own once written, such as its theme. It is written where the project has no file at its place and left as it is where it has one, and the lockfile does not record it.",
+          "enum": [
+            "project"
+          ]
+        },
         "content": {
           "type": "string"
         },

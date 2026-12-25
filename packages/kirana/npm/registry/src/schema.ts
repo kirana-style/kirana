@@ -227,6 +227,12 @@ const definitions: Record<string, Schema> = {
         description: "A `file`'s place in the project, relative to its root.",
         pattern: RELATIVE_PATH,
       },
+      owner: {
+        type: "string",
+        description:
+          "`project`: a file that is the project's own once written, such as its theme. It is written where the project has no file at its place and left as it is where it has one, and the lockfile does not record it.",
+        enum: ["project"],
+      },
       content: { type: "string" },
       hash: { $ref: "#/$defs/hash" },
     },

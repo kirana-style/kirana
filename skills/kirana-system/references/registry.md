@@ -79,7 +79,9 @@ follows that folder; where the folders do not say, write the file as
 | `pages/`                 | `page`      | `ui.aliases.page`, which has no default: `add` asks the project to set it |
 
 A file in no such folder needs its `type`, and a `file` (installed at its own `target`, from the
-project's root) always does.
+project's root) always does. A file the project is meant to rewrite (its brand, its theme) says
+`"owner": "project"` in the same object: it is written where the project has none, and never read,
+replaced or recorded after.
 
 What `ui build` does with each file:
 
@@ -141,9 +143,16 @@ if (built.problems.length > 0) throw new Error(built.problems.join("\n"))
 | `flattened`            | style modules built per value of one axis and per base, files per base alone, files per value of other axes        |
 | `meta`                 | anything else, unread                                                                                              |
 
-Each file is `{ path, type, target?, content, hash }`: `target` only on a `file`, and `hash` is
-`sha256-` and the base64 SHA-256 of the content. List every framework and base the item supports,
+Each file is `{ path, type, target?, owner?, content, hash }`: `target` only on a `file`, and `hash`
+is `sha256-` and the base64 SHA-256 of the content. List every framework and base the item supports,
 and only those.
+
+`owner: "project"` gives the file to the project: `ui add`, `ui init`, `ui update` and `ui preset`
+write it only where the project has no file at its place, leave the one it has whatever it holds
+(`--overwrite` too), and never record it in the lockfile, so `ui diff`, `ui outdated` and
+`ui update` do not see it and `ui remove` leaves it. Your other files may import it, so keep what
+they read from it the same across versions: the project's copy is never updated. An older
+`@kirana-style/registry` reads an item with the field as invalid.
 
 ## A design system item
 

@@ -1871,6 +1871,24 @@ Decisions adopted while building M0 and M1.
   new fact, and a registry adds a runtime without rewriting its defaults. Trade-off: a
   `@kirana-style/registry` from before reads an index that holds a list as invalid, so a registry
   writes one only once the projects it serves are on a release that reads it.
+- **Amended (2026-12-25):** a file may say `"owner": "project"`. It is a starting point the registry
+  gives the project: written where the project has no file at its place, as any new file is, and
+  the project's own from then on. Where the project has one it is left as it is, whatever it holds:
+  never read or compared, never a refusal, not replaced by `--overwrite`, and not recorded in the
+  lockfile, so `diff`, `outdated` and `update` do not see it and `remove` leaves it. Every command
+  that places files follows it (`add`, `init`, `update`, `preset`, a base switch), other files may
+  import it, and `ui build` passes the field through from the source. Every file an item listed was
+  the registry's: placed again by each command and refused where the project had changed it, with
+  `--overwrite` or `--keep` (D-142) to answer every time. A design system's place for a project's
+  own choices (its brand, its theme) is a file the project is meant to rewrite, and it could come
+  only from a template, so a project set up without one never had it. Not recorded, rather than
+  recorded with a mark: the lockfile's format does not change, an earlier release reads it as
+  before, and there is nothing to hash in a file that is the project's. Trade-offs: the registry
+  cannot change such a file once a project has it, so what its other files read from it has to
+  stay; a project that deletes it gets it back when its item is placed again; a file the registry
+  had installed and gives away in a new version is the project's as it stands, even one it never
+  touched; and a `@kirana-style/registry` from before reads an item that has the field as invalid,
+  so a registry writes it only once the projects it serves are on a release that reads it.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md).
 
 ### D-108 — Installed files name each other through the project's aliases
