@@ -504,7 +504,7 @@ function countsOf(printed: string): { output: string; counts: number[] } {
  * build output and hidden folders, a workspace's apps and packages (`apps/web`, `packages/ui`), none
  * looked for inside one that has.
  */
-function configuredBelow(root: string, depth = 4): string[] {
+export function configuredBelow(root: string, depth = 4): string[] {
   const found: string[] = []
   const walk = (directory: string, left: number) => {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {

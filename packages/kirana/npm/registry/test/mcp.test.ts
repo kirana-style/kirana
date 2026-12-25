@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 
@@ -70,6 +70,58 @@ async function tool(cwd: string, name: string, args?: Record<string, unknown>) {
     text: answer.result.content[0]!.text,
     isError: answer.result.isError ?? false,
   }
+}
+
+/** A project as `project` makes one, with `ui` settings beside its registries. */
+function projectWith(ui: Record<string, unknown>): string {
+  const cwd = project(root, kirana)
+  writeFileSync(
+    path.join(cwd, "kirana.config.json"),
+    JSON.stringify({
+      ui: {
+        registries: { "@kirana": kirana, "@acme": "acme/{name}.json" },
+        ...ui,
+      },
+    })
+  )
+  return cwd
+}
+
+/**
+ * A workspace with no configuration at its root: each of `apps` names `packages/ui` as its
+ * `ui.workspace`, each of `others` is a configured folder of its own, and `listed` is what the
+ * root's `package.json` lists for development.
+ */
+function workspace(
+  apps: readonly string[],
+  others: readonly string[] = [],
+  listed: Record<string, string> = {}
+): string {
+  const top = mkdtempSync(path.join(root, "workspace-"))
+  const write = (file: string, value: unknown) => {
+    mkdirSync(path.dirname(path.join(top, file)), { recursive: true })
+    writeFileSync(path.join(top, file), JSON.stringify(value))
+  }
+  write("package.json", {
+    private: true,
+    workspaces: ["apps/*", "packages/*"],
+    devDependencies: listed,
+  })
+  if (apps.length > 0) {
+    write("packages/ui/package.json", { name: "@workspace/ui" })
+    write("packages/ui/kirana.config.json", {
+      ui: { framework: "react", base: "aria", iconLibrary: "hugeicons" },
+    })
+  }
+  for (const app of apps) {
+    write(`${app}/package.json`, { name: path.basename(app) })
+    write(`${app}/kirana.config.json`, {
+      ui: { workspace: path.relative(app, "packages/ui") },
+    })
+  }
+  for (const other of others)
+    write(`${other}/kirana.config.json`, { ui: { framework: "vue" } })
+  return top
 }
 
 describe("KRN-DX-035 kirana-style ui mcp: the protocol", () => {
@@ -183,9 +235,9 @@ describe("KRN-DX-035 kirana-style ui mcp: the protocol", () => {
     ).toMatchObject({
       error: { code: -32602, message: "arguments is an object" },
     })
-    await expect(callTool("nope", {}, root, {})).rejects.toThrow(
-      "no tool nope: list_registries, search_items"
-    )
+    await expect(
+      callTool("nope", {}, mkdtempSync(path.join(root, "empty-")), {})
+    ).rejects.toThrow("no tool nope: list_registries, search_items")
   })
 
   it("reads lines from stdin in any chunks, and answers each", async () => {
@@ -237,6 +289,7 @@ describe("KRN-DX-035 kirana-style ui mcp: the tools", () => {
     const { text, isError } = await tool(cwd, "list_registries")
     expect(isError).toBe(false)
     expect(JSON.parse(text)).toEqual({
+      project: ".",
       root: cwd,
       framework: null,
       base: null,
@@ -272,18 +325,87 @@ describe("KRN-DX-035 kirana-style ui mcp: the tools", () => {
     )
   })
 
+  it("reads the workspace's app when started at the workspace's root", async () => {
+    const top = workspace(["apps/web"])
+    const read = async (cwd: string) =>
+      JSON.parse((await tool(cwd, "list_registries")).text) as unknown
+    const settings = {
+      root: path.join(top, "packages/ui"),
+      framework: "react",
+      base: "aria",
+      iconLibrary: "hugeicons",
+    }
+    // The root has no configuration: the app that names the package is the project, not the
+    // package beside it, which has a configuration too.
+    expect(await read(top)).toMatchObject({ project: "apps/web", ...settings })
+    expect(await read(path.join(top, "apps/web"))).toMatchObject({
+      project: ".",
+      ...settings,
+    })
+    // Without an app, the only configured folder.
+    const single = workspace([], ["tools/site"])
+    expect(await read(single)).toMatchObject({
+      project: "tools/site",
+      root: path.join(single, "tools/site"),
+      framework: "vue",
+    })
+    // A folder with nothing configured at, above or under it is read as before.
+    expect(await read(workspace([]))).toMatchObject({
+      project: ".",
+      framework: null,
+    })
+  })
+
+  it("stops when the folder it started in holds several projects", async () => {
+    const apps = workspace(["apps/docs", "apps/web"], ["tools/site"])
+    for (const name of ["list_registries", "search_items", "get_add_command"])
+      expect(await tool(apps, name, { items: ["note"] })).toEqual({
+        text: "kirana-style ui mcp: 2 projects are under this folder (apps/docs, apps/web): start the server in one of them",
+        isError: true,
+      })
+    expect(
+      await tool(workspace([], ["one", "two"]), "list_registries")
+    ).toEqual({
+      text: "kirana-style ui mcp: 2 projects are under this folder (one, two): start the server in one of them",
+      isError: true,
+    })
+    // In one of them, it is that one's.
+    expect(
+      (await tool(path.join(apps, "apps/docs"), "list_registries")).isError
+    ).toBe(false)
+  })
+
   it("searches every registry, or those named", async () => {
     const cwd = project(root, kirana)
-    const all = JSON.parse((await tool(cwd, "search_items")).text) as {
-      results: { reference: string }[]
+    type Found = {
+      framework: string | null
+      base: string | null
+      total: number
+      offset: number
+      next?: number
+      results: { reference: string; frameworks?: Record<string, string[]> }[]
       failures: unknown[]
     }
+    const search = async (args?: Record<string, unknown>) =>
+      JSON.parse((await tool(cwd, "search_items", args)).text) as Found
+    const all = await search()
     expect(all.results.map((result) => result.reference)).toEqual([
       "@kirana/card",
       "@acme/button",
       "@acme/note",
       "@acme/login-01",
     ])
+    expect(all).toMatchObject({
+      framework: null,
+      base: null,
+      total: 4,
+      offset: 0,
+      failures: [],
+    })
+    expect(all).not.toHaveProperty("next")
+    // An empty query is every item too, and one of spaces.
+    expect(await search({ query: "" })).toEqual(all)
+    expect(await search({ query: "  " })).toEqual(all)
     const found = JSON.parse(
       (
         await tool(cwd, "search_items", {
@@ -295,6 +417,110 @@ describe("KRN-DX-035 kirana-style ui mcp: the tools", () => {
     expect(found.results.map((result) => result.reference)).toEqual([
       "@acme/login-01",
     ])
+  })
+
+  it("gives a search's results a page at a time", async () => {
+    const cwd = project(root, kirana)
+    const page = async (args: Record<string, unknown>) => {
+      const { total, offset, next, results } = JSON.parse(
+        (await tool(cwd, "search_items", args)).text
+      ) as {
+        total: number
+        offset: number
+        next?: number
+        results: { name: string }[]
+      }
+      return { total, offset, next, names: results.map(({ name }) => name) }
+    }
+    expect(await page({ limit: 3 })).toEqual({
+      total: 4,
+      offset: 0,
+      next: 3,
+      names: ["card", "button", "note"],
+    })
+    expect(await page({ limit: 3, offset: 3 })).toEqual({
+      total: 4,
+      offset: 3,
+      next: undefined,
+      names: ["login-01"],
+    })
+    // Past the end there is nothing, which is not a failure.
+    const past = await tool(cwd, "search_items", { offset: 9 })
+    expect(past.isError).toBe(false)
+    expect(JSON.parse(past.text)).toMatchObject({ total: 4, results: [] })
+    for (const limit of [0, 1.5, "3"])
+      expect(await tool(cwd, "search_items", { limit })).toEqual({
+        text: "limit is a whole number, 1 or more",
+        isError: true,
+      })
+    expect(await tool(cwd, "search_items", { offset: -1 })).toEqual({
+      text: "offset is a whole number, 0 or more",
+      isError: true,
+    })
+  })
+
+  it("searches for the project's framework and base, or those asked for", async () => {
+    const cwd = projectWith({ framework: "react", base: "aria" })
+    const search = async (args?: Record<string, unknown>) => {
+      const { framework, base, results } = JSON.parse(
+        (await tool(cwd, "search_items", args)).text
+      ) as {
+        framework: string | null
+        base: string | null
+        results: { name: string; frameworks?: Record<string, string[]> }[]
+      }
+      return {
+        framework,
+        base,
+        found: Object.fromEntries(
+          results.map((result) => [result.name, result.frameworks])
+        ),
+      }
+    }
+    // An item without markup is anyone's; `login-01` has no Aria markup.
+    expect(await search()).toEqual({
+      framework: "react",
+      base: "aria",
+      found: {
+        card: undefined,
+        button: { react: ["aria"] },
+        note: undefined,
+      },
+    })
+    // The project's base is its own framework's: another framework has every base.
+    expect(await search({ framework: "vue" })).toEqual({
+      framework: "vue",
+      base: null,
+      found: { card: undefined, button: { vue: ["ark"] }, note: undefined },
+    })
+    expect(await search({ base: "all" })).toEqual({
+      framework: "react",
+      base: null,
+      found: {
+        card: undefined,
+        button: { react: ["base", "aria"] },
+        note: undefined,
+        "login-01": { react: ["base"] },
+      },
+    })
+    expect(await search({ framework: "all" })).toEqual({
+      framework: null,
+      base: null,
+      found: {
+        card: undefined,
+        button: { react: ["base", "aria"], vue: ["ark"] },
+        note: undefined,
+        "login-01": { react: ["base"] },
+      },
+    })
+    expect(await search({ framework: "all", base: "ark" })).toMatchObject({
+      framework: null,
+      base: "ark",
+      found: { button: { vue: ["ark"] } },
+    })
+    expect(await search({ framework: "react", base: "base" })).toMatchObject({
+      found: { button: { react: ["base"] }, "login-01": { react: ["base"] } },
+    })
   })
 
   it("says a search failed only when nothing was found", async () => {
@@ -347,6 +573,39 @@ describe("KRN-DX-035 kirana-style ui mcp: the tools", () => {
       isError: true,
     })
     expect((await tool(cwd, "view_items")).isError).toBe(true)
+  })
+
+  it("views an item's markup for the project's framework and base, or those asked for", async () => {
+    const cwd = projectWith({ framework: "react", base: "aria" })
+    const markup = async (args?: Record<string, unknown>) =>
+      (await tool(cwd, "view_items", { items: ["@acme/button"], ...args })).text
+        .split("\n")
+        .filter((line) => /^ {2}(react|vue|markup)/.test(line))
+        .map((line) => line.trim().replace(/ {2,}/g, "  "))
+    expect(await markup()).toEqual(["react/aria  ui/button.tsx · sx"])
+    expect(await markup({ base: "all" })).toEqual([
+      "react/base  ui/button.tsx · @base-ui/react ^1.0.0 · sx",
+      "react/aria  ui/button.tsx · sx",
+    ])
+    expect(await markup({ framework: "vue" })).toEqual([
+      "vue/ark  ui/button/Button.vue, ui/button/index.ts",
+    ])
+    expect(await markup({ framework: "all" })).toHaveLength(3)
+    // What the item has, where it has none of what was asked for.
+    const has = "it has react base, aria · vue ark"
+    expect(await markup({ framework: "solid" })).toEqual([
+      `markup  none for solid: ${has}`,
+    ])
+    expect(await markup({ base: "ng" })).toEqual([
+      `markup  none for react/ng: ${has}`,
+    ])
+    expect(await markup({ framework: "all", base: "ng" })).toEqual([
+      `markup  none for base ng: ${has}`,
+    ])
+    // An item without markup says nothing of it.
+    expect(
+      (await tool(cwd, "view_items", { items: ["@acme/note"] })).text
+    ).not.toContain("markup")
   })
 
   it("gives an item's files with their content, for the framework and base asked for", async () => {
@@ -421,6 +680,57 @@ describe("KRN-DX-035 kirana-style ui mcp: the tools", () => {
     })
   })
 
+  it("gives an item's files for the project's base, unless another is asked for", async () => {
+    const cwd = projectWith({ framework: "react", base: "aria" })
+    const groups = async (args: Record<string, unknown>) =>
+      (
+        JSON.parse((await tool(cwd, "get_item_files", args)).text) as {
+          files: { group: string }[]
+        }
+      ).files
+        .map((file) => file.group)
+        .filter((group) => group.includes("/"))
+    expect(await groups({ item: "@acme/button" })).toEqual(["react/aria"])
+    expect(await groups({ item: "@acme/button", base: "all" })).toEqual([
+      "react/base",
+      "react/aria",
+    ])
+    // Another framework's bases are not the project's.
+    expect(await groups({ item: "@acme/button", framework: "vue" })).toEqual([
+      "vue/ark",
+      "vue/ark",
+    ])
+    expect(await groups({ item: "@acme/button", framework: "all" })).toEqual([
+      "react/base",
+      "react/aria",
+      "vue/ark",
+      "vue/ark",
+    ])
+    expect(
+      await groups({ item: "@acme/button", framework: "all", base: "ark" })
+    ).toEqual(["vue/ark", "vue/ark"])
+    expect(
+      await tool(cwd, "get_item_files", {
+        item: "@acme/button",
+        framework: "all",
+        base: "ng",
+      })
+    ).toEqual({
+      text: "@acme/button has no base ng: it has react base, aria · vue ark",
+      isError: true,
+    })
+    // An item without markup has its files whatever the base.
+    expect(await groups({ item: "@acme/note" })).toEqual([])
+    // An item with no markup on the project's base says which it has.
+    const other = projectWith({ framework: "react", base: "kirana" })
+    expect(
+      await tool(other, "get_item_files", { item: "@acme/button" })
+    ).toEqual({
+      text: "@acme/button has no react base kirana: it has base, aria",
+      isError: true,
+    })
+  })
+
   it("gives the add command for the project's package manager", async () => {
     const cwd = project(root, kirana)
     expect(
@@ -439,6 +749,41 @@ describe("KRN-DX-035 kirana-style ui mcp: the tools", () => {
       text: "Bad Name, x/y: not an item (@namespace/name, or a name for @kirana's)",
       isError: true,
     })
+    // Vite+ runs what the project installed, whatever its package manager.
+    writeFileSync(
+      path.join(cwd, "package.json"),
+      JSON.stringify({ devDependencies: { "vite-plus": "^1.0.0" } })
+    )
+    expect((await tool(cwd, "get_add_command", { items: ["note"] })).text).toBe(
+      "vp exec kirana-style ui add note"
+    )
+  })
+
+  it("gives the add command for the folder the server started in", async () => {
+    const add = async (cwd: string) =>
+      (await tool(cwd, "get_add_command", { items: ["note", "@acme/button"] }))
+        .text
+    const top = workspace(["apps/web"])
+    // `ui add` runs in the app, with the workspace's package manager.
+    writeFileSync(path.join(top, "pnpm-lock.yaml"), "")
+    expect(await add(top)).toBe(
+      "cd apps/web && pnpm exec kirana-style ui add note @acme/button"
+    )
+    expect(await add(path.join(top, "apps/web"))).toBe(
+      "pnpm exec kirana-style ui add note @acme/button"
+    )
+    // Vite+ listed at the workspace's root runs it from there.
+    const vite = workspace(["apps/web"], [], { "vite-plus": "^1.0.0" })
+    expect(await add(vite)).toBe(
+      "vp -C apps/web exec kirana-style ui add note @acme/button"
+    )
+    expect(await add(path.join(vite, "apps/web"))).toBe(
+      "vp exec kirana-style ui add note @acme/button"
+    )
+    // A folder a shell would split is one word.
+    expect(await add(workspace([], ["my site"]))).toBe(
+      'cd "my site" && npx kirana-style ui add note @acme/button'
+    )
   })
 
   it("says when the project's settings cannot be read", async () => {

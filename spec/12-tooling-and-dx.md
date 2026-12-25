@@ -678,12 +678,27 @@ for when it speaks it, else its newest; the `tools` capability), `ping`, `tools/
 `tools/call`; a notification is not answered; malformed JSON is `-32700`, a message that is not a
 request `-32600`, an unknown method `-32601`, an unknown tool or arguments that are not an object
 `-32602`. Its tools, each reading the project's settings afresh: `list_registries` (each namespace
-and URL template, never its headers, and the project's framework, base and icon library),
-`search_items` (as `ui search`), `view_items` (as `ui view`), `get_item_files` (an item's files with
-their content, for the framework asked for or the project's and the base asked for or every base)
-and `get_add_command` (the `ui add` command with the project's package manager). A tool that fails
-answers with its message and `isError`. It writes nothing to the project. Exit 0 when stdin ends, 2
-when given an argument.
+and URL template, never its headers, and the project's folder, framework, base and icon library),
+`search_items` (as `ui search`; an empty query is every item), `view_items` (as `ui view`),
+`get_item_files` (an item's files with their content) and `get_add_command` (the `ui add` command).
+A tool that fails answers with its message and `isError`. It writes nothing to the project. Exit 0
+when stdin ends, 2 when given an argument.
+
+The project is the one every `ui` command reads from the folder the server started in. With no
+`kirana.config` at or above that folder and folders below it that have one (a workspace's root,
+where an assistant's server list is), it MUST be the app among them whose `ui.workspace` names a
+package (D-129), else the only one; several MUST stop every tool with their names.
+`get_add_command` MUST give the command as that folder runs it: `vp exec`, or `vp -C <folder> exec`
+from outside the folder `ui add` runs in, where the project, its app or the workspace's root lists
+Vite+; else the package manager's own, after `cd <folder> &&` from outside it.
+
+`search_items`, `view_items` and `get_item_files` MUST answer for the project's framework and base
+where it has them: a search without the items that have markup but none for them, a view and the
+files with that markup only. `framework` and `base` ask for others, `all` for every one; the
+project's base is taken only with the project's framework. An item with markup and none for what
+was asked MUST be said with what it has: an error from `get_item_files`, a line in `view_items`.
+`search_items` MUST page its results (`limit`, 50 by default, and `offset`), with the scope it
+answered for, the `total` and, while more remain, the `next` offset.
 
 **KRN-DX-025** — The lockfile MUST be `kirana-style.lock.json`, at the project's root:
 `{ lockfileVersion: 1, items }`, each item by `@namespace/name`, with the registry template it came

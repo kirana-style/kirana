@@ -5959,7 +5959,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Registries for AI assistants",
     "section": "tooling",
     "heading": "Registries for AI assistants",
-    "text": "kirana-style ui mcp is a Model Context Protocol server for your project. An assistant that speaks the protocol can search your registries, read what an item is and what its files hold, and get the command that installs it, without you pasting any of it in. It runs over stdio from your project's directory, with the @kirana-style/registry package your project already has for kirana-style ui. Tell your assistant the command: Clients that read a JSON file of servers, such as .mcp.json or Cursor's .cursor/mcp.json, take the same command:"
+    "text": "kirana-style ui mcp is a Model Context Protocol server for your project. An assistant that speaks the protocol can search your registries, read what an item is and what its files hold, and get the command that installs it, without you pasting any of it in. It runs over stdio from your project's directory, or from a workspace's root, with the @kirana-style/registry package your project already has for kirana-style ui. Tell your assistant the command: Clients that read a JSON file of servers, such as .mcp.json or Cursor's .cursor/mcp.json, take the same command:"
   },
   {
     "id": "/docs/tooling/mcp#its-tools",
@@ -5968,6 +5968,22 @@ export const SEARCH: readonly SearchRecord[] = [
     "section": "tooling",
     "heading": "Its tools",
     "text": "The server reads; it never writes to your project. To install, the assistant runs the command get_add_command gives, which writes files as ui add always does: your aliases, your icon library, the lockfile and the check after. Your kirana.config is read again for every call, so a registry you add is seen at once. It needs no package beyond @kirana-style/registry, and speaks the protocol's revisions from 2024-11-05 on."
+  },
+  {
+    "id": "/docs/tooling/mcp#for-your-framework-and-base",
+    "href": "/docs/tooling/mcp#for-your-framework-and-base",
+    "page": "Registries for AI assistants",
+    "section": "tooling",
+    "heading": "For your framework and base",
+    "text": "A registry can hold an item's markup for many frameworks and bases. The server answers for yours: a search leaves out the items your framework and base have no markup for, a view shows the markup you would install, and the files are the ones ui add would write. An item without markup, such as a hook or a style module, is in every answer. search_items, view_items and get_item_files take two inputs that ask for others: Your base belongs to your framework, so a call for another framework gets every base that framework has, unless it names one. Where an item has no markup for what was asked, the answer says which frameworks and bases it has. A search gives its results a page at a time: Each answer carries total, and next while more remain: the offset of the following page."
+  },
+  {
+    "id": "/docs/tooling/mcp#in-a-workspace",
+    "href": "/docs/tooling/mcp#in-a-workspace",
+    "page": "Registries for AI assistants",
+    "section": "tooling",
+    "heading": "In a workspace",
+    "text": "An assistant keeps its list of servers at the workspace's root, where Kirana has no configuration. Started there, the server reads the project below it: the app whose ui.workspace names the package the components install into, else the only folder that has a kirana.config. list_registries names the folder it read, as project. The add command is then written for the root, where the assistant runs it: Where the project or the workspace's root lists Vite+, the command is Vite+'s: When several apps name a package, or several folders have a kirana.config and no app names one, the server cannot choose. Every tool then answers with their names: start the server in one of them."
   },
   {
     "id": "/docs/project/status",

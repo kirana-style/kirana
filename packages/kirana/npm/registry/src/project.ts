@@ -67,12 +67,19 @@ export function readProject(root: string): Project {
   }
 }
 
+/** Vite+, whose `vp` formats a project's files and runs the binaries it installed. */
+const VITE_PLUS = "vite-plus"
+
+/** Whether one of these projects lists Vite+: `vp exec` then runs what they installed. */
+export const onVitePlus = (projects: readonly Project[]): boolean =>
+  projects.some((project) => VITE_PLUS in project.listed)
+
 /**
  * Formatters a project may list, first found first: the package, its binary, and how it writes the
  * files it is given in place, quietly passing over one it cannot format or ignores.
  */
 const FORMATTERS: [string, string, string[]][] = [
-  ["vite-plus", "vp", ["fmt", "--no-error-on-unmatched-pattern"]],
+  [VITE_PLUS, "vp", ["fmt", "--no-error-on-unmatched-pattern"]],
   [
     "@biomejs/biome",
     "biome",
