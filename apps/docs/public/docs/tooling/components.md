@@ -157,10 +157,40 @@ npx kirana-style ui init --pointer --rtl
 | `--pointer` | `data-pointer`     | the design system's reset gives every enabled button the pointer cursor |
 | `--rtl`     | `dir="rtl"`        | every logical property in the components turns round                    |
 
-A component library that reads the direction from a provider needs it too, as
-Base UI and React Aria do; `init` prints that as a step by hand.
+The styles read `dir`. A component library reads the direction from a provider
+instead, as Base UI, React Aria and Kirana Primitives do, so right to left it
+needs one as well. Where the registry has a `direction` item for your framework
+and base, `init` installs it with the design system, and puts its provider
+around the app where it can be sure the edit is right:
 
-Both go in the project's root document, found in this order:
+```tsx
+<body>
+  <DirectionProvider direction="rtl">
+    {children}
+    <Scripts />
+  </DirectionProvider>
+</body>
+```
+
+| Your project                                                     | `init` does                                |
+| ---------------------------------------------------------------- | ------------------------------------------ |
+| Next.js, TanStack Start, React Router or Remix, written in JSX   | wraps what `<body>` holds, adds the import |
+| a page a script fills (Vite), a Vue, Svelte or Astro document    | prints the step, naming the file           |
+| a document only the server renders (SolidStart's server entry)   | prints the step, naming the file           |
+| a provider that takes a locale, or one whose module does not say | prints the step, naming the file           |
+
+The first row is the frameworks that hydrate the document they render, so a
+provider around what `<body>` holds is around the app in the browser too. The
+document also needs a single body that holds `{children}` or an `<Outlet />`,
+and the provider's own module must show that it takes `direction`. Anything
+else is a step by hand that names the installed file and the element to write,
+never a guess. A provider that takes a locale stays one: which locale is yours
+to say.
+
+A provider already around the app is left as it is. `--no-rtl` takes `dir` off
+and sets a provider `init` wrote to `direction="ltr"`; it stays in place.
+
+Both attributes go in the project's root document, found in this order:
 
 | Where `<html>` is                       | Templates                                                | `init` does         |
 | --------------------------------------- | -------------------------------------------------------- | ------------------- |

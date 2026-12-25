@@ -1198,6 +1198,112 @@ describe("KRN-DX-032 kirana-style ui preset", () => {
     })
   })
 
+  it("with --rtl, installs the registry's direction provider and puts it around the app, as init does", async () => {
+    const provider =
+      'export function DirectionProvider(props: { direction?: "ltr" | "rtl" }) {\n  return null\n}\n'
+    const registry = {
+      "acme/direction.json": JSON.stringify({
+        name: "direction",
+        type: "component",
+        version: "1.0.0",
+        frameworks: {
+          react: { base: { files: [file("direction.tsx", provider)] } },
+        },
+      }),
+      "acme/index.json": JSON.stringify({
+        items: [
+          { name: "kit", type: "design-system", version: "1.0.0" },
+          {
+            name: "direction",
+            type: "component",
+            version: "1.0.0",
+            frameworks: { react: ["base"] },
+          },
+        ],
+      }),
+    }
+    // A layout Next.js hydrates: installed, and around <body>'s children.
+    const layout =
+      'export default function RootLayout({ children }) {\n  return (\n    <html lang="en">\n      <body>\n        {children}\n      </body>\n    </html>\n  )\n}\n'
+    const cwd = await installed(
+      { base: "base" },
+      {
+        ...registry,
+        "package.json":
+          '{ "dependencies": { "react": "19", "lucide-react": "1", "next": "16" } }',
+        "app/layout.tsx": layout,
+      }
+    )
+    const dry = await run(cwd, "preset", code(1, 0), "--rtl", "--dry-run")
+    const line =
+      'document: app/layout.tsx: <body>\'s children in <DirectionProvider direction="rtl">, from @/components/ui/direction\n'
+    expect(dry.text).toContain(line)
+    expect(read(cwd, "app/layout.tsx")).toBe(layout)
+    const on = await run(cwd, "preset", code(1, 0), "--rtl", "--no-check")
+    expect(on.code).toBe(0)
+    expect(on.text).toContain(
+      "@acme/direction 1.0.0\n  + src/components/ui/direction.tsx\n"
+    )
+    expect(on.text).toContain(line)
+    expect(on.text).not.toContain("by hand: dir=")
+    expect(read(cwd, "src/components/ui/direction.tsx")).toBe(provider)
+    expect(read(cwd, "app/layout.tsx")).toBe(
+      'import { DirectionProvider } from "@/components/ui/direction"\n\nexport default function RootLayout({ children }) {\n  return (\n    <html dir="rtl" data-color="neutral" data-style="vega" lang="en">\n      <body>\n        <DirectionProvider direction="rtl">\n          {children}\n        </DirectionProvider>\n      </body>\n    </html>\n  )\n}\n'
+    )
+    expect(readLockfile(cwd).items["@acme/direction"]).toBeDefined()
+    // Again: installed and around the app already, so nothing more of it.
+    const again = await run(cwd, "preset", code(1, 0), "--rtl", "--no-check")
+    expect(again.text).not.toContain("@acme/direction")
+    expect(again.text).not.toContain("DirectionProvider")
+    // Left to right again: the provider stays, saying so.
+    const off = await run(cwd, "preset", code(1, 0), "--no-rtl", "--no-check")
+    expect(off.text).toContain(
+      'document: app/layout.tsx: <DirectionProvider direction="ltr">, which stays around the app\n'
+    )
+    expect(read(cwd, "app/layout.tsx")).toContain(
+      '<html data-color="neutral" data-style="vega" lang="en">\n      <body>\n        <DirectionProvider direction="ltr">'
+    )
+    // And back, the provider installed before: set in place.
+    expect(
+      (await run(cwd, "preset", code(1, 0), "--rtl", "--no-check")).text
+    ).toContain(
+      'document: app/layout.tsx: <DirectionProvider direction="rtl">\n'
+    )
+
+    // A page a script fills: installed, and a step by hand that names the element and the file,
+    // each time until a script of the project renders the provider.
+    const page = await installed({ base: "base" }, registry)
+    const manual =
+      'by hand: dir="rtl" is on <html>: give Base UI the direction too, which it reads from a provider: wrap the app in <DirectionProvider direction="rtl">, with import { DirectionProvider } from "@/components/ui/direction" (installed at src/components/ui/direction.tsx)\n'
+    const first = await run(page, "preset", code(1, 0), "--rtl", "--no-check")
+    expect(first.text).toContain("@acme/direction 1.0.0\n")
+    expect(first.text).toContain(manual)
+    // A code that names no framework the installer knows: the project's own.
+    const second = await run(
+      page,
+      "preset",
+      code(1, 0, 0, 1),
+      "--rtl",
+      "--no-check"
+    )
+    expect(second.text).not.toContain("@acme/direction 1.0.0\n")
+    expect(second.text).toContain(manual)
+    // No document at all: the same step.
+    const pageless = await installed({ base: "base" }, registry)
+    rmSync(path.join(pageless, "index.html"))
+    expect(
+      (await run(pageless, "preset", code(1, 0), "--rtl", "--no-check")).text
+    ).toContain(manual)
+    mkdirSync(path.join(page, "src"), { recursive: true })
+    writeFileSync(
+      path.join(page, "src/main.tsx"),
+      'render(<DirectionProvider direction="rtl"><App /></DirectionProvider>)\n'
+    )
+    expect(
+      (await run(page, "preset", code(1, 0), "--rtl", "--no-check")).text
+    ).not.toContain("by hand: dir=")
+  })
+
   it("says what it cannot do", async () => {
     const cwd = await installed()
     const fails = async (...argv: string[]) => await run(cwd, "preset", ...argv)

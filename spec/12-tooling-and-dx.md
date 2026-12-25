@@ -497,9 +497,26 @@ root document: the one script, or Astro, Svelte or Vue component, that renders `
 app the Vue component that renders Nuxt's `<Html>`, else the first of
 `index.html`, `src/index.html`, `src/app.html` and `resources/views/app.blade.php` (the view Inertia
 renders into on Laravel) the project has; with none, or several layouts, the attributes
-are printed as a step by hand, and `--rtl` also prints that a component library reading the
-direction from a provider needs it, naming the project's base's library and the registry's
-`DirectionProvider` (`ui add direction`), or the library by no name without a base. `--no-pointer` and `--no-rtl` take them off; a flag given with
+are printed as a step by hand. A components' library reads the direction from a provider, not from
+`dir`, so `--rtl` MUST give it one too. Where the index of the design system's registry lists an
+item named `direction` for the project's framework and base (for the framework's one base where
+the project names none), `init` MUST install it with the design system, and MUST put its
+`DirectionProvider` around what `<body>` holds, with `direction="rtl"` and its import by the
+project's alias, only where all of this holds: the root document is a script, not a server's entry,
+of an app whose framework hydrates the document it renders (it lists Next.js, vinext, TanStack
+Start, or React Router's or Remix's packages); the document has one `<body>` with a closing tag,
+which holds `{children}`, `{props.children}` or an `<Outlet>`; nothing else in the file names
+`DirectionProvider`; and the provider's own module shows that it takes `direction` (it declares an
+optional `direction` prop, or passes on, under that name, the `DirectionProvider` of Kirana
+Primitives or Base UI). A provider already in `<body>` MUST be left as it is, its `direction` set
+where it is a literal that says the other direction. Anywhere else the edit MUST NOT be made: a
+step by hand names the element to write (`<DirectionProvider direction="rtl">`, or one given a
+locale where the provider's module shows it takes a locale, which is the project's to choose), its
+import and the installed file. Without such an item the step names the project's base's library
+and the registry's `DirectionProvider` (`ui add direction`), or the library by no name without a
+base. A project whose scripts render the provider already is told nothing. `--no-pointer` and
+`--no-rtl` take the attributes off, and `--no-rtl` MUST set a provider written this way to
+`direction="ltr"`, which stays in place; a flag given with
 its `--no-` exits 2. Neither is written to the `ui` settings: no later command rewrites an item for
 them, so `<html>` stays the one place that holds them. `--workspace <folder>`, a package
 of the workspace from its root (the folder whose `package.json` has `workspaces`, or that holds
@@ -579,7 +596,8 @@ MUST stop `init` the same way, and a code for another framework than the project
 place one framework's code into the other's project. `--pointer`, `--rtl`,
 `--no-pointer` and `--no-rtl` MUST act as `init`'s on the same document, each attribute the tag has
 replaced in place (bare, quoted or a JSX expression), never doubled; without them the tag keeps
-what it has. What was written is checked as `add` checks it, unless `--no-check`.
+what it has. `--rtl` MUST give the direction provider as `init` does, installing the registry's
+`direction` item where the lockfile has none. What was written is checked as `add` checks it, unless `--no-check`.
 `--dry-run` writes nothing. Exit 1 for a code no layout reads or a project without a design system
 installed, 2 for an unknown option, settings it cannot use or a code for another framework.
 `init --base <base>` in a project whose settings have `ui` and whose lockfile records an item, with a

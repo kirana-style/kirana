@@ -13,6 +13,7 @@ import {
   checkWritten,
   chooseBase,
   formatWritten,
+  indexReader,
   installBoth,
   MARKS,
   packageCommands,
@@ -28,10 +29,16 @@ import {
 import type { Placed, Planned } from "./add.ts"
 import { failureLine, parseArgs } from "./command.ts"
 import type { Options } from "./command.ts"
+import {
+  DIRECTION_ITEM,
+  giveDirection,
+  listsDirection,
+  providerOf,
+} from "./direction.ts"
 import { allAxisItems, axisItems, importFonts } from "./font.ts"
 import { readLockfile, writeLockfile } from "./lockfile.ts"
 import { frameworkOf, readProject, TEMPLATE_FILE, viteRoot } from "./project.ts"
-import { read } from "./read.ts"
+import { parseReference, read } from "./read.ts"
 import { FRAMEWORKS, ICON_LIBRARIES } from "./schema.ts"
 import type { Settings } from "./settings.ts"
 import { installedProject, statusOf } from "./status.ts"
@@ -365,14 +372,19 @@ const LIBRARIES: Readonly<Record<string, string>> = {
   ng: "NG Primitives",
 }
 
+/** A base's headless library as a step by hand names it, by no name for a base it does not know. */
+export const libraryOf = (base: string | undefined) =>
+  LIBRARIES[base ?? ""] ?? "your components' library"
+
 /**
- * Where a component library reads direction from rather than `dir`: a step by hand that
- * names the project's base. Every base of Kirana UI's registry has its provider as the
- * `direction` item, a `DirectionProvider` whatever the library calls it (React Aria's
+ * Where a component library reads direction from rather than `dir`, and the registry has no
+ * `direction` item for the project to install (`direction.ts` writes the step where it has): a
+ * step by hand that names the project's base. Every base of Kirana UI's registry has its
+ * provider as that item, a `DirectionProvider` whatever the library calls it (React Aria's
  * `I18nProvider`, Ark UI's `LocaleProvider`).
  */
 export const direction = (base: string | undefined) =>
-  `dir="rtl" is on <html>: give ${LIBRARIES[base ?? ""] ?? "your components' library"} the direction too, which it reads from a provider: wrap the app in the registry's DirectionProvider (kirana-style ui add direction)`
+  `dir="rtl" is on <html>: give ${libraryOf(base)} the direction too, which it reads from a provider: wrap the app in the registry's DirectionProvider (kirana-style ui add direction)`
 
 /** The design's axes as `<html>` attributes. */
 export const attributesOf = (
@@ -640,18 +652,40 @@ export async function runPreset(
     write
   )
 
-  // The font items the new values name that are not installed, placed as `add` places them.
+  // The font items the new values name that are not installed, placed as `add` places them; and,
+  // right to left, the registry's direction provider, where its index lists one for the project.
   const wanted = axisItems(design, chosen.design, system.key)
+  const home = parseReference(system.key).namespace
+  const provider = `${home}/${DIRECTION_ITEM}`
   let added: Planned[]
   let fonts: Placed[]
+  let installed: Placed[] = []
   try {
+    const provided =
+      asked.dir === "rtl" &&
+      (await indexReader(
+        next,
+        options
+      )(home).then(
+        (index) => listsDirection(index, chosen.framework ?? own, next.base),
+        () => false
+      ))
     added = await plan(
-      wanted.filter((key) => lockfile.items[key] === undefined),
+      [...wanted, ...(provided ? [provider] : [])].filter(
+        (key) => lockfile.items[key] === undefined
+      ),
       next,
       project,
       options
     )
     fonts = place(added, next, project)
+    // Installed before, it is placed again only to read where it is and what it takes.
+    if (provided)
+      installed = (
+        lockfile.items[provider] === undefined
+          ? fonts
+          : place(await plan([provider], next, project, options), next, project)
+      ).filter((file) => file.item === provider)
   } catch (error) {
     write(`${(error as Error).message}\n`)
     return 1
@@ -721,7 +755,35 @@ export async function runPreset(
     write(
       `by hand: set <html>'s attributes, as no layout or HTML page renders it: ${attributeList(attributes)}\n`
     )
-  if (asked.dir === "rtl") write(`by hand: ${direction(next.base)}\n`)
+  let page = document ? readFileSync(document.file, "utf8") : undefined
+  if ("dir" in asked) {
+    const given = giveDirection(
+      asked.dir === "rtl" ? "rtl" : "ltr",
+      document === undefined
+        ? undefined
+        : {
+            file: path.relative(app, document.file).split(path.sep).join("/"),
+            text: page!,
+          },
+      appProject.listed,
+      installed.length > 0 ? providerOf(installed, next.aliases) : undefined,
+      libraryOf(next.base),
+      direction(next.base),
+      // A project that renders the provider already, outside the provider's own files.
+      scriptsOf(app).some(
+        (file) =>
+          !installed.some(
+            (entry) => entry.destination === path.join(app, file)
+          ) &&
+          /<DirectionProvider\b/.test(
+            readFileSync(path.join(app, file), "utf8")
+          )
+      )
+    )
+    page = given.text ?? page
+    if (given.report !== undefined) write(`document: ${given.report}\n`)
+    if (given.manual !== undefined) write(`by hand: ${given.manual}\n`)
+  }
 
   const commands = packageCommands(
     added,
@@ -744,12 +806,7 @@ export async function runPreset(
   if (document)
     writeFileSync(
       document.file,
-      withAttributes(
-        readFileSync(document.file, "utf8"),
-        attributes,
-        document.file,
-        document.tag
-      )
+      withAttributes(page!, attributes, document.file, document.tag)
     )
   writePlaced(writes)
   writePlaced(fonts)
