@@ -10,10 +10,15 @@ import { loadSettings } from "./settings.ts"
 import type { Settings } from "./settings.ts"
 import type { Item, Packages, RegistryFile } from "./types.ts"
 
-/** Where a file installs: under the alias for its type, or at its own `target`. */
+/**
+ * Where a file installs: under the alias for its type, or at its own `target`. One the item gives
+ * the project as its own (`owner: "project"`) says so: it is written once.
+ */
 const placeOf = (file: RegistryFile) =>
   // A `file` without its target does not pass `read`.
-  file.type === "file" ? file.target! : `${file.type}/${file.path}`
+  `${file.type === "file" ? file.target! : `${file.type}/${file.path}`}${
+    file.owner === "project" ? " (the project's own once written)" : ""
+  }`
 
 const packagesOf = (packages: Packages = {}) =>
   Object.entries(packages).map(([name, range]) => `${name} ${range}`)

@@ -3,13 +3,22 @@
  * placed as installing it now would write it, and each file compared by the lockfile's two hashes,
  * the registry's content (`source`) and what was written (`written`), so a registry's change is told
  * from the project's own edit, and by its code's (`code`), so a file the project only reformatted is
- * told from one it changed. `ui outdated`, `ui diff`, `ui update` and `ui remove` read it.
+ * told from one it changed. `ui outdated`, `ui diff`, `ui update` and `ui remove` read it. A file an
+ * item gives the project as its own (`owner: "project"`) is no installed file: it is kept apart
+ * (`owned`), neither compared nor counted.
  */
 import { existsSync, readFileSync } from "node:fs"
 
 import { diffChange } from "@kirana-style/compiler"
 
-import { appOf, place, planItem, readIcons, splitPackages } from "./add.ts"
+import {
+  appOf,
+  isOwned,
+  place,
+  planItem,
+  readIcons,
+  splitPackages,
+} from "./add.ts"
 import type { Placed, Planned } from "./add.ts"
 import { hashOf } from "./check.ts"
 import { againstInstalled, hasCode } from "./code.ts"
@@ -52,6 +61,11 @@ export type ItemStatus = {
   /** The item as installing it now would place it: its framework, base and flattened build. */
   planned: Planned
   files: FileStatus[]
+  /**
+   * The files it gives the project as its own, as placed now: `new` where the project has none,
+   * which placing the item again writes, else `owned`.
+   */
+  owned: Placed[]
 }
 
 /** The framework and base an installed item is placed for: by default the ones it was installed with. */
@@ -90,7 +104,9 @@ export function neededItems(key: string, item: Item, locked: Locked): string[] {
  * Whether an item's new version changes nothing in this project: its files here are as the registry
  * has them, and the packages and the items it needs are here already. An item is one document for
  * every framework and base and has one version, so a change to another framework's markup moves the
- * version of every project's copy. Such an item is up to date; `update` records its version.
+ * version of every project's copy. Such an item is up to date; `update` records its version. A file
+ * the new version gives the project is a change here where the project lacks it, or where the
+ * lockfile still records it as installed.
  */
 export const sameHere = (
   status: ItemStatus,
@@ -100,6 +116,10 @@ export const sameHere = (
 ) =>
   status.item.version !== status.locked.version &&
   status.files.every((file) => file.registry === "same") &&
+  status.owned.every(
+    (file) =>
+      file.state !== "new" && status.locked.files[file.relative] === undefined
+  ) &&
   neededItems(status.key, status.item, status.locked).every(
     (key) => lockfile.items[key] !== undefined
   ) &&
@@ -160,7 +180,11 @@ export async function statusOf(
       )
       await readIcons([planned], settings, project, options)
       const placed = place([planned], settings, project, undefined, false)
-      const files: FileStatus[] = placed.map((next) => {
+      // The project's own files are none of the installed ones, whatever the lockfile held of them
+      // before the item gave them away.
+      const owned = placed.filter(isOwned)
+      const installed = placed.filter((next) => !isOwned(next))
+      const files: FileStatus[] = installed.map((next) => {
         const was = locked.files[next.relative]
         return {
           relative: next.relative,
@@ -187,7 +211,7 @@ export async function statusOf(
             registry: "removed",
             ...projectSide(`${project.root}/${relative}`, relative, was),
           })
-      statuses.push({ key, locked, item, planned, files })
+      statuses.push({ key, locked, item, planned, files, owned })
     } catch (error) {
       failures.push({ document: key, message: (error as Error).message })
     }

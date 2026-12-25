@@ -134,7 +134,7 @@ export const TOOLS: Tool[] = [
     name: "get_item_files",
     title: "Get an item's files",
     description:
-      "An item's files with their content, as its registry publishes them: its styles and shared files, and those of the project's framework and base unless the call asks for others. Installing writes them with the project's aliases and icon library.",
+      "An item's files with their content, as its registry publishes them: its styles and shared files, and those of the project's framework and base unless the call asks for others. Installing writes them with the project's aliases and icon library; a file with owner project is the project's own once written, and installing leaves the one the project has.",
     inputSchema: {
       type: "object",
       properties: {
@@ -426,6 +426,8 @@ export async function callTool(
             files.map((file) => ({
               group,
               installsAt: placeOf(file),
+              // The project's own once written: installing leaves the one the project has.
+              ...(file.owner === undefined ? {} : { owner: file.owner }),
               content: file.content,
             }))
           ),

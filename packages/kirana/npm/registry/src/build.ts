@@ -39,7 +39,14 @@ import type {
 /** A file in the source: where it is read from, and where it installs. */
 export type SourceFile =
   | string
-  | { source: string; type?: FileType; path?: string; target?: string }
+  | {
+      source: string
+      type?: FileType
+      path?: string
+      target?: string
+      /** `project`: the project's own file once written (`RegistryFile.owner`). */
+      owner?: RegistryFile["owner"]
+    }
 
 type Packages = Record<string, string>
 
@@ -167,12 +174,16 @@ export const packageOf = (specifier: string) =>
     .slice(0, specifier.startsWith("@") ? 2 : 1)
     .join("/")
 
-/** A source file's place: its type, its path under the type's alias, and a `file`'s target. */
+/**
+ * A source file's place: its type, its path under the type's alias, a `file`'s target, and whose it
+ * is once installed.
+ */
 export function sourcePlace(file: SourceFile): {
   source: string
   type: FileType
   path: string
   target?: string
+  owner?: RegistryFile["owner"]
 } {
   const entry = typeof file === "string" ? { source: file } : file
   const source = entry.source.replaceAll("\\", "/").replace(/^\.\//, "")
@@ -199,6 +210,7 @@ export function sourcePlace(file: SourceFile): {
     type,
     path: place,
     ...(entry.target === undefined ? {} : { target: entry.target }),
+    ...(entry.owner === undefined ? {} : { owner: entry.owner }),
   }
 }
 
@@ -516,6 +528,7 @@ export function buildRegistry(
         path: file.path,
         type: file.type,
         ...(file.target === undefined ? {} : { target: file.target }),
+        ...(file.owner === undefined ? {} : { owner: file.owner }),
         content,
         hash: hashOf(content),
       }

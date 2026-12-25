@@ -1201,6 +1201,28 @@ void createInertiaApp({});
     expect(existsSync(path.join(changed, "kirana.config.ts"))).toBe(false)
   })
 
+  it("gives the project the file its design system says is its own, and leaves one it has", async () => {
+    const brand = "export const brand = {}\n"
+    const design = kit()
+    design.files!.push({ ...file("brand.ts", "lib", brand), owner: "project" })
+    const fresh = vite({}, design)
+    const first = await init(fresh, "--registry", ACME)
+    expect(first.code).toBe(0)
+    expect(first.text).toContain("  + src/lib/brand.ts: yours from now on\n")
+    expect(read(fresh, "src/lib/brand.ts")).toBe(brand)
+    expect(
+      Object.keys(readLockfile(fresh).items["@acme/kit"]!.files)
+    ).not.toContain("src/lib/brand.ts")
+    // A project that has one keeps it, with no --overwrite to ask for.
+    const there = vite({ "src/lib/brand.ts": "// mine\n" }, design)
+    const second = await init(there, "--registry", ACME)
+    expect(second.code).toBe(0)
+    expect(second.text).toContain(
+      "  ~ src/lib/brand.ts: yours, left as it is\n"
+    )
+    expect(read(there, "src/lib/brand.ts")).toBe("// mine\n")
+  })
+
   it("stops on its options, the settings, a registry without a design system, or a setup it cannot follow", async () => {
     const cwd = vite()
     const fails = async (...argv: string[]) => (await init(cwd, ...argv)).text

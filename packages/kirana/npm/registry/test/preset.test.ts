@@ -1533,6 +1533,57 @@ describe("kirana-style ui init --base switches the base of a project set up alre
     expect(text).toContain("check: kirana-style check on")
   })
 
+  it("gives the project the files the new base says are its own, and leaves those it has", async () => {
+    const owned = (where: string, content: string): RegistryFile => ({
+      ...file(where, content),
+      owner: "project",
+    })
+    const item: Item = {
+      ...SWITCHED,
+      frameworks: {
+        react: {
+          base: {
+            files: [
+              file("button.tsx", "export const Button = 'base'\n"),
+              owned("button.slots.tsx", "export const slots = 'base'\n"),
+            ],
+          },
+          aria: {
+            files: [
+              file("button.tsx", "export const Button = 'aria'\n"),
+              owned("button.slots.tsx", "export const slots = 'aria'\n"),
+              owned("button.own.tsx", "export const own = 'aria'\n"),
+            ],
+          },
+        },
+      },
+    }
+    const cwd = await installed(
+      { base: "base" },
+      { "acme/button.json": JSON.stringify(item) }
+    )
+    const SLOTS = "src/components/ui/button.slots.tsx"
+    const OWN = "src/components/ui/button.own.tsx"
+    expect(read(cwd, SLOTS)).toBe("export const slots = 'base'\n")
+    const { code: exit, text } = await init(cwd, [
+      "--base",
+      "aria",
+      "--no-check",
+    ])
+    expect(exit).toBe(0)
+    // The one it has is its own whatever the base; the one only the new base gives is written.
+    expect(text).toContain(
+      `  + ${BUTTON_FILE}\n  + ${OWN}: yours from now on\n`
+    )
+    expect(text).not.toContain(SLOTS)
+    expect(read(cwd, SLOTS)).toBe("export const slots = 'base'\n")
+    expect(read(cwd, OWN)).toBe("export const own = 'aria'\n")
+    const recorded = Object.keys(readLockfile(cwd).items["@acme/button"]!.files)
+    expect(recorded).toContain(BUTTON_FILE)
+    expect(recorded).not.toContain(SLOTS)
+    expect(recorded).not.toContain(OWN)
+  })
+
   it("stops at a file the project changed, unless --overwrite, and writes nothing with --dry-run", async () => {
     const cwd = await switched()
     writeFileSync(path.join(cwd, BUTTON_FILE), "mine\n")

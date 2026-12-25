@@ -254,6 +254,180 @@ describe("KRN-DX-031 kirana-style ui update", () => {
     ).toEqual(["npm install left-pad@^1.3.0"])
   })
 
+  it("neither reads nor writes a file the item gave the project, and writes one a new version gives it", async () => {
+    const owned = (where: string, content: string): RegistryFile => ({
+      ...file(where, content),
+      owner: "project",
+    })
+    const MINE = "src/lib/util/mine.ts"
+    const A = file("util/a.ts", "export const a = 1\n")
+    const { cwd, write, publish } = await installed([
+      util("1.0.0", [A, owned("util/mine.ts", "export const mine = 1\n")]),
+    ])
+    expect(Object.keys(readLockfile(cwd).items["@acme/util"]!.files)).toEqual([
+      "src/lib/util/a.ts",
+    ])
+    write(MINE, "export const mine = 'mine'\n")
+    // A new version with other text for both: only the registry's own file is behind.
+    const A2 = file("util/a.ts", "export const a = 2\n")
+    publish(
+      util("2.0.0", [A2, owned("util/mine.ts", "export const mine = 2\n")])
+    )
+    expect(await run(cwd, "outdated")).toMatchObject({
+      code: 1,
+      text: "@acme/util 1.0.0 → 2.0.0 (1 file(s) changed)\n",
+    })
+    const diff = await run(cwd, "diff")
+    expect(diff.text).toContain("src/lib/util/a.ts: the registry changed it")
+    expect(diff.text).not.toContain("mine")
+    const updated = await run(cwd, "update", "--no-check")
+    expect(updated.text).toBe(
+      [
+        "@acme/util 1.0.0 → 2.0.0",
+        "  + src/lib/util/a.ts",
+        "format: the project's package.json lists no formatter (vite-plus, @biomejs/biome, oxfmt, prettier) and no format script: the files stay as they were written",
+        "kirana-style.lock.json: 1 item(s) recorded",
+        "",
+      ].join("\n")
+    )
+    expect(read(cwd, MINE)).toBe("export const mine = 'mine'\n")
+    expect(Object.keys(readLockfile(cwd).items["@acme/util"]!.files)).toEqual([
+      "src/lib/util/a.ts",
+    ])
+
+    // A version that changes nothing but gives the project a second file is a change here.
+    publish(
+      util("3.0.0", [
+        A2,
+        owned("util/mine.ts", "export const mine = 2\n"),
+        owned("util/also.ts", "export const also = 1\n"),
+      ])
+    )
+    expect(await run(cwd, "outdated")).toMatchObject({
+      code: 1,
+      text: "@acme/util 2.0.0 → 3.0.0\n",
+    })
+    const given = await run(cwd, "update", "--no-check")
+    expect(given.text).toContain(
+      "@acme/util 2.0.0 → 3.0.0\n  + src/lib/util/also.ts: yours from now on\n"
+    )
+    expect(read(cwd, "src/lib/util/also.ts")).toBe("export const also = 1\n")
+    expect(read(cwd, MINE)).toBe("export const mine = 'mine'\n")
+    expect(readLockfile(cwd).items["@acme/util"]).toMatchObject({
+      version: "3.0.0",
+      files: { "src/lib/util/a.ts": {} },
+    })
+    expect(Object.keys(readLockfile(cwd).items["@acme/util"]!.files)).toEqual([
+      "src/lib/util/a.ts",
+    ])
+
+    // One the project deleted is its own business: the item is not behind for it.
+    unlinkSync(path.join(cwd, "src/lib/util/also.ts"))
+    expect(await run(cwd, "outdated")).toMatchObject({
+      code: 0,
+      text: "1 item(s), all up to date\n",
+    })
+    expect((await run(cwd, "update")).text).toBe("1 item(s), all up to date\n")
+    expect(exists(cwd, "src/lib/util/also.ts")).toBe(false)
+    // A new version that changes nothing else writes it again and records the version.
+    publish(
+      util("3.0.1", [
+        A2,
+        owned("util/mine.ts", "export const mine = 2\n"),
+        owned("util/also.ts", "export const also = 2\n"),
+      ])
+    )
+    expect((await run(cwd, "update", "--no-check")).text).toContain(
+      "  + src/lib/util/also.ts: yours from now on\n"
+    )
+    expect(read(cwd, "src/lib/util/also.ts")).toBe("export const also = 2\n")
+
+    // Removing the item leaves what is the project's.
+    const removed = await run(cwd, "remove", "@acme/util")
+    expect(removed.text).toBe(
+      [
+        "@acme/util",
+        "  - src/lib/util/a.ts",
+        "kirana-style.lock.json: 1 item(s) removed",
+        "",
+      ].join("\n")
+    )
+    expect(read(cwd, MINE)).toBe("export const mine = 'mine'\n")
+    expect(exists(cwd, "src/lib/util/also.ts")).toBe(true)
+  })
+
+  it("forgets a file the registry had installed once a new version gives it to the project", async () => {
+    const { cwd, write, publish } = await installed()
+    expect(Object.keys(readLockfile(cwd).items["@acme/util"]!.files)).toEqual([
+      "src/lib/util/a.ts",
+      "src/lib/util/b.ts",
+    ])
+    write("src/lib/util/b.ts", "export const b = 'mine'\n")
+    publish(
+      util("2.0.0", [
+        file("util/a.ts", "export const a = 1\n"),
+        { ...file("util/b.ts", "export const b = 2\n"), owner: "project" },
+      ])
+    )
+    // Nothing of the registry's own changed, but what the lockfile records of the file does.
+    expect(await run(cwd, "outdated")).toMatchObject({
+      code: 1,
+      text: "@acme/util 1.0.0 → 2.0.0\n",
+    })
+    const { code, text } = await run(cwd, "update", "--no-check")
+    expect(code).toBe(0)
+    expect(text).toBe(
+      "@acme/util 1.0.0 → 2.0.0\nkirana-style.lock.json: 1 item(s) recorded\n"
+    )
+    expect(read(cwd, "src/lib/util/b.ts")).toBe("export const b = 'mine'\n")
+    expect(Object.keys(readLockfile(cwd).items["@acme/util"]!.files)).toEqual([
+      "src/lib/util/a.ts",
+    ])
+    expect((await run(cwd, "outdated")).code).toBe(0)
+  })
+
+  it("gives the project the files of an item an update newly needs, and leaves one it has", async () => {
+    const brand = (content: string): Item => ({
+      name: "brand",
+      type: "lib",
+      version: "1.0.0",
+      files: [
+        file("brand/base.ts", "export const base = 1\n"),
+        { ...file("brand/mine.ts", content), owner: "project" },
+      ],
+    })
+    const needing = () =>
+      util("2.0.0", V1.files!, { registryDependencies: ["brand"] })
+    const fresh = await installed()
+    fresh.publish(brand("export const mine = 1\n"))
+    fresh.publish(needing())
+    const written = await run(fresh.cwd, "update", "--no-check")
+    expect(written.text).toContain(
+      "@acme/brand 1.0.0: newly needed\n  + src/lib/brand/base.ts\n  + src/lib/brand/mine.ts: yours from now on\n"
+    )
+    expect(read(fresh.cwd, "src/lib/brand/mine.ts")).toBe(
+      "export const mine = 1\n"
+    )
+    expect(
+      Object.keys(readLockfile(fresh.cwd).items["@acme/brand"]!.files)
+    ).toEqual(["src/lib/brand/base.ts"])
+
+    const there = await installed()
+    there.write("src/lib/brand/mine.ts", "export const mine = 'mine'\n")
+    there.publish(brand("export const mine = 1\n"))
+    there.publish(needing())
+    const left = await run(there.cwd, "update", "--no-check")
+    expect(left.text).toContain(
+      "@acme/brand 1.0.0: newly needed\n  + src/lib/brand/base.ts\n  ~ src/lib/brand/mine.ts: yours, left as it is\n"
+    )
+    expect(read(there.cwd, "src/lib/brand/mine.ts")).toBe(
+      "export const mine = 'mine'\n"
+    )
+    expect(
+      Object.keys(readLockfile(there.cwd).items["@acme/brand"]!.files)
+    ).toEqual(["src/lib/brand/base.ts"])
+  })
+
   it("takes a font's packages as the app's, in a workspace (D-129)", async () => {
     const lora = (version: string, range: string): Item => ({
       name: "font-lora",

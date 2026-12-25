@@ -208,7 +208,8 @@ own checks read, so the format has one definition.
 where it installs, under the project's alias for `ui`, `component`, `lib`, `hook` or `page`, or for
 `file` at its own `target`, relative to the project's root; `path` is relative to that place and
 never leaves it; `hash` is `sha256-` and the base64 SHA-256 of `content`'s UTF-8 bytes, as
-subresource integrity writes it. An item MUST list every framework and base it supports, and only
+subresource integrity writes it. A file MAY say `owner: "project"`: it is then the project's own
+once written (KRN-DX-028, D-107), and no other owner is a value. An item MUST list every framework and base it supports, and only
 those, each with at least one file. A `font` item MUST have a `font`, and only a font item has one;
 its `import` is in a package its `dependencies` lists. An axis's `items` name items only for its own
 values. A package's name is one npm takes for a new package; its range is a semver range, a tag or a
@@ -328,7 +329,14 @@ MUST be refused, with exit 2. An item that only the named ones need, which the l
 the same registry at the registry's version and for the framework, base and design the project gets
 now, MUST be left as it is (D-142): none of its files is compared or written, its lockfile entry
 stays, it still provides what the other items import and holds its place, and the command names it
-in one line. A named item is always placed. Code is
+in one line. A named item is always placed. A file that says `owner: "project"` (D-107) MUST be
+written only where the project has no file at its place, as any new file is, marked `+` and said to
+be the project's from then on; where the project has one, that file MUST be left as it is, whatever
+it holds: it is not read or compared, never stops the command, is not replaced by `--overwrite`,
+and is marked `~` and said to be the project's. Written or left, it MUST NOT be recorded in the
+lockfile; it still provides what other files import, it stays the project's in whichever
+`flattened` build of it installs, and an info in it is the project's own. `init`, `update` and
+`preset` place it the same way, `update` and `preset` for each item they place again. Code is
 compared as tokens without whitespace or comments, a string by its value, a number by its value, no
 semicolons or trailing commas, no parentheses a formatter adds or drops (around JSX, around a whole
 `return` value, arrow body, assigned value, spread or ternary branch, around an arrow's one
@@ -543,7 +551,8 @@ changed, saying when files changed under the same version, which updating refuse
 one did. An item is one document for every framework and base and has one version, so a change to
 another framework's files moves it: an item whose version changed while every file of it here is as
 the registry has it, and whose packages and items the project already has, is not behind.
-`outdated` counts such items in one line and does not exit 1 for them. `diff` shows, for each file either side changed, the lines between the project's file and
+A file the item gives the project (`owner: "project"`) is no installed file: neither command reads
+it, and an item is not behind for one the project changed or deleted. `outdated` counts such items in one line and does not exit 1 for them. `diff` shows, for each file either side changed, the lines between the project's file and
 what installing the item now would write.
 
 **KRN-DX-031** — `kirana-style ui update [item…]` (every outdated item by default) MUST write each
@@ -553,7 +562,10 @@ changed a file, stop before writing anything, unless `--overwrite`, which takes 
 item whose files changed under the same version MUST be refused (KRN-DX-025). The items an update
 newly needs are installed with it, the lockfile records the new versions and hashes, and what was
 written is checked as `add` checks it. For an item whose new version changes nothing in the project
-(KRN-DX-030), `update` records the version and writes nothing. `kirana-style ui remove <item…>` MUST refuse an item another
+(KRN-DX-030), `update` records the version and writes nothing. A file an updated item gives the
+project (`owner: "project"`) is written where the project lacks it and left where it has one; a
+version that gives the project such a file it lacks, or one the lockfile records as installed, is a
+change in the project, and the file leaves the lockfile as it stands. `remove` leaves such a file. `kirana-style ui remove <item…>` MUST refuse an item another
 installed item needs, as its registry has it now; otherwise it deletes each file of the item the
 project left as installed or only reformatted, keeps the rest, and drops the item from the lockfile. For these commands,
 `outdated` and `diff`, a name alone names the one installed item of that name, else `@kirana`'s.
@@ -629,7 +641,7 @@ as its peer, is drawn inline.
 
 **KRN-DX-034** — `kirana-style ui build [registry.json] [--out <dir>]` MUST build a registry from its
 source (D-127): the item schema's items, each file named by the path it is read from (a string, or
-`{ source, type?, path?, target? }`), its type from its deepest folder that names one (`ui/`, `lib/`,
+`{ source, type?, path?, target?, owner? }`, `owner` written to the item as given), its type from its deepest folder that names one (`ui/`, `lib/`,
 `hooks/`, `components/`, `blocks/`, `pages/`) unless given, and its path what follows that folder.
 Each file MUST be read, each relative import of another of the registry's files written as
 `@/registry/<type>/<path>` (or `./<name>` for a file of the same type and folder), the item holding
@@ -725,7 +737,8 @@ from, its version, the framework and base, the builds it was flattened for (`sty
 `style=vega, base=base, baseColor=stone`, `base=` naming a build for the base alone), and for
 each installed file, by its path in the project, the hash of the registry's content (`source`), of
 what was written (`written`: the project's own text where `add` kept a file it only reformatted), and,
-for a file whose kind has one, of its code with formatting set aside (`code`). A changed
+for a file whose kind has one, of its code with formatting set aside (`code`). A file an item gives
+the project (`owner: "project"`) is not an installed file and has no entry. A changed
 `source` under the same version MUST be refused; `source` and `written` tell a registry's change from
 the project's own edit, and `code` a reformatted file from a changed one. A lockfile without `code`
 hashes, as earlier releases wrote, MUST still be read.

@@ -2271,6 +2271,212 @@ describe("ui add checks the runtime a base needs", () => {
   })
 })
 
+describe("D-107 a file an item gives the project as its own", () => {
+  const owned = (
+    where: string,
+    type: RegistryFile["type"],
+    content: string
+  ): RegistryFile => ({ ...file(where, type, content), owner: "project" })
+  const ROOT =
+    'import { brand } from "@/registry/lib/brand"\nexport const root = brand\n'
+  const BRAND = "export const brand = 1\n"
+  const MINE = "export const brand = 2\n"
+  const PLACE = "src/lib/brand.ts"
+  /** A design system whose `root.ts` reads the brand it gives the project. */
+  const theme = (version = "1.0.0", brand = BRAND): Item => ({
+    name: "theme",
+    type: "design-system",
+    version,
+    files: [
+      file("theme/root.ts", "lib", ROOT),
+      owned("brand.ts", "lib", brand),
+    ],
+  })
+
+  it("writes it where the project has none, lays it out, and records nothing of it", async () => {
+    const cwd = project(undefined, [theme()], {
+      "package.json": JSON.stringify({
+        devDependencies: { prettier: "^3" },
+        dependencies: { react: "^19.0.0", "@kirana-style/core": "0.3.2" },
+      }),
+      "node_modules/prettier/package.json": "{}",
+    })
+    const { code, text, commands } = await add(cwd, "@acme/theme")
+    expect(code).toBe(0)
+    expect(text).toContain(
+      "@acme/theme 1.0.0\n  + src/lib/theme/root.ts\n  + src/lib/brand.ts: yours from now on\n"
+    )
+    expect(read(cwd, PLACE)).toBe(BRAND)
+    expect(read(cwd, "src/lib/theme/root.ts")).toBe(
+      'import { brand } from "@/lib/brand"\nexport const root = brand\n'
+    )
+    // The project's formatter lays it out with the rest, the once it is written.
+    expect(commands).toEqual([
+      "npx prettier --write --ignore-unknown src/lib/theme/root.ts src/lib/brand.ts",
+    ])
+    expect(Object.keys(readLockfile(cwd).items["@acme/theme"]!.files)).toEqual([
+      "src/lib/theme/root.ts",
+    ])
+    // A dry run names it and writes nothing.
+    const dry = project(undefined, [theme()])
+    expect((await add(dry, "@acme/theme", "--dry-run")).text).toContain(
+      "  + src/lib/brand.ts: yours from now on\n"
+    )
+    expect(existsSync(path.join(dry, PLACE))).toBe(false)
+  })
+
+  it("leaves the one the project has, whatever it holds and whatever the command is told", async () => {
+    const cwd = project(undefined, [theme()], { [PLACE]: MINE })
+    for (const flags of [[], ["--overwrite"], ["--keep"]]) {
+      const { code, text, commands } = await add(cwd, "@acme/theme", ...flags)
+      expect(code).toBe(0)
+      expect(text).toContain("  ~ src/lib/brand.ts: yours, left as it is\n")
+      expect(text).not.toContain("would change beyond formatting")
+      expect(text).not.toContain("are kept")
+      // Nothing to lay out the second time: the registry's file is as it was written.
+      expect(commands).toEqual([])
+      expect(read(cwd, PLACE)).toBe(MINE)
+      expect(
+        Object.keys(readLockfile(cwd).items["@acme/theme"]!.files)
+      ).toEqual(["src/lib/theme/root.ts"])
+    }
+    // A new version of the item, with other text for it: still the project's.
+    writeFileSync(
+      path.join(cwd, "acme/theme.json"),
+      JSON.stringify(theme("1.1.0", "export const brand = 3\n"))
+    )
+    expect((await add(cwd, "@acme/theme")).code).toBe(0)
+    expect(read(cwd, PLACE)).toBe(MINE)
+    // Deleted, it is written again, as the registry has it now.
+    rmSync(path.join(cwd, PLACE))
+    expect((await add(cwd, "@acme/theme")).text).toContain(
+      "  + src/lib/brand.ts: yours from now on\n"
+    )
+    expect(read(cwd, PLACE)).toBe("export const brand = 3\n")
+  })
+
+  it("provides what another item imports, and asks for none of the packages its registry text draws from", async () => {
+    // A component that reads the project's brand, which draws an icon in the registry's text.
+    const icons: Item = {
+      name: "icons",
+      type: "lib",
+      version: "1.0.0",
+      files: [
+        owned(
+          "brand.tsx",
+          "lib",
+          'import { IconPlaceholder } from "@/registry/lib/icons/icon-placeholder"\nexport const Brand = () => <IconPlaceholder lucide="ChevronDownIcon" />\n'
+        ),
+      ],
+    }
+    const badge: Item = {
+      name: "badge",
+      type: "component",
+      version: "1.0.0",
+      registryDependencies: ["icons"],
+      styles: [
+        file(
+          "badge.styles.ts",
+          "ui",
+          'import { Brand } from "@/registry/lib/brand"\nexport const badge = Brand\n'
+        ),
+      ],
+    }
+    const fresh = project({}, [icons, badge])
+    const first = await add(fresh, "@acme/badge")
+    expect(first.code).toBe(0)
+    expect(first.commands).toEqual(["npm install lucide-react"])
+    expect(read(fresh, "src/components/ui/badge.styles.ts")).toContain(
+      'from "@/lib/brand"'
+    )
+    // With a brand of its own there before: the import is provided, the registry's icons are not its.
+    const there = project({}, [icons, badge], {
+      "src/lib/brand.tsx": "export const Brand = () => null\n",
+    })
+    const second = await add(there, "@acme/badge")
+    expect(second.code).toBe(0)
+    expect(second.text).toContain(
+      "  ~ src/lib/brand.tsx: yours, left as it is\n"
+    )
+    expect(second.commands).toEqual([])
+    expect(read(there, "src/lib/brand.tsx")).toBe(
+      "export const Brand = () => null\n"
+    )
+  })
+
+  it("counts an info in it as the project's own, from the run that writes it", async () => {
+    const bridged = (name: string) =>
+      `import { css } from "@kirana-style/core"\nexport const ${name} = (width: string) => css({ width })\n`
+    const sized: Item = {
+      name: "sized",
+      type: "lib",
+      version: "1.0.0",
+      files: [
+        file("sized/theirs.ts", "lib", bridged("theirs")),
+        owned("sized/mine.ts", "lib", bridged("mine")),
+      ],
+    }
+    const cwd = project({}, [sized])
+    const { code, text } = await add(cwd, "@acme/sized")
+    expect(code).toBe(0)
+    expect(text).toMatch(
+      /\n1 info\(s\) not shown; kirana-style check src\/lib\/sized\/mine\.ts shows them\n1 diagnostic\(s\), 0 error\(s\)\n$/
+    )
+  })
+
+  it("stays the project's in the build of it a design installs", async () => {
+    const styled: Item = {
+      name: "styled",
+      type: "lib",
+      version: "1.0.0",
+      styles: [
+        owned("styled.styles.ts", "ui", "written\n"),
+        file("other.styles.ts", "ui", "other\n"),
+      ],
+      flattened: {
+        axes: {
+          color: {
+            stone: [
+              file("styled.styles.ts", "ui", "stone\n"),
+              file("other.styles.ts", "ui", "other stone\n"),
+            ],
+          },
+        },
+      },
+    }
+    const cwd = project({ design: { color: "stone" } }, [styled])
+    const first = await add(cwd, "@acme/styled", "--no-check")
+    expect(first.text).toContain(
+      "  + src/components/ui/styled.styles.ts: yours from now on\n  + src/components/ui/other.styles.ts\n"
+    )
+    expect(read(cwd, "src/components/ui/styled.styles.ts")).toBe("stone\n")
+    expect(Object.keys(readLockfile(cwd).items["@acme/styled"]!.files)).toEqual(
+      ["src/components/ui/other.styles.ts"]
+    )
+    writeFileSync(
+      path.join(cwd, "src/components/ui/styled.styles.ts"),
+      "mine\n"
+    )
+    expect((await add(cwd, "@acme/styled", "--no-check")).text).toContain(
+      "  ~ src/components/ui/styled.styles.ts: yours, left as it is\n"
+    )
+    expect(read(cwd, "src/components/ui/styled.styles.ts")).toBe("mine\n")
+  })
+
+  it("is a value the item schema knows, and no other", () => {
+    const item = theme()
+    expect(check(item).problems).toEqual([])
+    expect(
+      check({
+        ...item,
+        files: [{ ...item.files![1]!, owner: "registry" }],
+      }).problems
+    ).toEqual([
+      { pointer: "/files/0/owner", message: "must be one of project" },
+    ])
+  })
+})
+
 describe("D-142 ui add beside what the project changed", () => {
   /** A second component on the design system and the helper `BUTTON` is on. */
   const CARD: Item = {

@@ -680,6 +680,34 @@ describe("KRN-DX-035 kirana-style ui mcp: the tools", () => {
     })
   })
 
+  it("says which of an item's files is the project's own once written", async () => {
+    const note = {
+      name: "note",
+      type: "lib",
+      version: "0.1.0",
+      files: [
+        { ...BUTTON.files![0]!, path: "note.ts" },
+        { ...BUTTON.files![0]!, path: "brand.ts", owner: "project" },
+      ],
+    }
+    const cwd = project(root, kirana, {}, { note })
+    const { files } = JSON.parse(
+      (await tool(cwd, "get_item_files", { item: "@acme/note" })).text
+    ) as { files: unknown[] }
+    expect(files).toEqual([
+      { group: "files", installsAt: "lib/note.ts", content: "utils" },
+      {
+        group: "files",
+        installsAt: "lib/brand.ts",
+        owner: "project",
+        content: "utils",
+      },
+    ])
+    expect(
+      (await tool(cwd, "view_items", { items: ["@acme/note"] })).text
+    ).toContain("lib/brand.ts (the project's own once written)")
+  })
+
   it("gives an item's files for the project's base, unless another is asked for", async () => {
     const cwd = projectWith({ framework: "react", base: "aria" })
     const groups = async (args: Record<string, unknown>) =>
