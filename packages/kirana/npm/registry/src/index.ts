@@ -160,8 +160,10 @@ const COMMANDS: readonly (readonly [string, readonly string[]])[] = [
       "install items and every item they need: files at the project's aliases",
       "(ui.aliases, through tsconfig.json's paths), packages with its package",
       "manager, each recorded in kirana-style.lock.json; in an app whose",
-      "ui.workspace names a package, into that package; --dry-run, --overwrite,",
-      "--no-check, --no-format",
+      "ui.workspace names a package, into that package; an item only needed,",
+      "installed as its registry has it, is left as it is; a file the project",
+      "changed stops it, unless --overwrite replaces it or --keep leaves it;",
+      "--dry-run, --no-check, --no-format",
     ],
   ],
   [

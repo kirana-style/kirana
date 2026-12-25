@@ -316,7 +316,15 @@ the project already has with other code MUST stop the command before anything is
 has it, marked `~` and said apart from a changed one (`!`), with or without `--overwrite`. A file of
 an installed item that the project left as its lockfile entry says it was written, or only
 reformatted, is not a change of the project's: it MUST be replaced, marked `+`, without
-`--overwrite`. Code is
+`--overwrite`. With `--keep` (D-142), a file the project has with other code MUST be kept as the
+project has it, marked `~` and said kept, and every other file written; the lockfile MUST record it
+with the hashes of what installing it would have written, so that `ui diff`, `ui update` and
+`ui remove` read the project's text as its change to an installed file. `--keep` with `--overwrite`
+MUST be refused, with exit 2. An item that only the named ones need, which the lockfile records from
+the same registry at the registry's version and for the framework, base and design the project gets
+now, MUST be left as it is (D-142): none of its files is compared or written, its lockfile entry
+stays, it still provides what the other items import and holds its place, and the command names it
+in one line. A named item is always placed. Code is
 compared as tokens without whitespace or comments, a string by its value, a number by its value, no
 semicolons or trailing commas, no parentheses a formatter adds or drops (around JSX, around a whole
 `return` value, arrow body, assigned value, spread or ternary branch, around an arrow's one

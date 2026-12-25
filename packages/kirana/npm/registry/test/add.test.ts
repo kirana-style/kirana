@@ -27,7 +27,7 @@ import {
   readProject,
 } from "../src/project.ts"
 import type { Project } from "../src/project.ts"
-import type { Item, RegistryFile } from "../src/types.ts"
+import type { Item, Locked, RegistryFile } from "../src/types.ts"
 
 const root = mkdtempSync(path.join(tmpdir(), "kirana-registry-add-"))
 afterAll(() => rmSync(root, { recursive: true, force: true }))
@@ -516,15 +516,15 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     expect(again.code).toBe(0)
     expect(again.text).toContain("  = src/components/ui/button.tsx")
     writeFileSync(path.join(cwd, "src/lib/sx.ts"), "// mine\n")
-    const refused = await add(cwd, "@acme/button")
+    const refused = await add(cwd, "@acme/sx")
     expect(refused.code).toBe(1)
     expect(refused.text).toContain("  ! src/lib/sx.ts")
     expect(refused.text).toContain(
-      "1 file(s) the project has would change beyond formatting (!): nothing written; --overwrite replaces them"
+      "1 file(s) the project has would change beyond formatting (!): nothing written; --overwrite replaces them, --keep leaves them as they are"
     )
     expect(refused.commands).toEqual([])
     expect(read(cwd, "src/lib/sx.ts")).toBe("// mine\n")
-    expect((await add(cwd, "@acme/button", "--overwrite")).code).toBe(0)
+    expect((await add(cwd, "@acme/sx", "--overwrite")).code).toBe(0)
     expect(read(cwd, "src/lib/sx.ts")).toBe("export type Sx = {}\n")
   })
 
@@ -540,7 +540,9 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     }
     for (const [name, text] of Object.entries(reformatted))
       writeFileSync(path.join(cwd, name), text)
-    const again = await add(cwd, "@acme/button")
+    // Each named: an item only needed, installed as the registry has it, is not placed again.
+    const all = ["@acme/button", "@acme/kit", "@acme/sx"]
+    const again = await add(cwd, ...all)
     expect(again.code).toBe(0)
     expect(again.text).toContain("  ~ src/components/ui/button.tsx")
     expect(again.text).toContain("  ~ src/lib/kit/axes.ts")
@@ -561,18 +563,18 @@ describe("KRN-DX-028 kirana-style ui add", () => {
       path.join(cwd, "src/lib/kit/axes.ts"),
       "export const axes = { mine: 1 }\n"
     )
-    const refused = await add(cwd, "@acme/button")
+    const refused = await add(cwd, ...all)
     expect(refused.code).toBe(1)
     expect(refused.text).toContain("  ! src/lib/kit/axes.ts")
     expect(refused.text).toContain("  ~ src/components/ui/button.tsx")
     expect(refused.text).toContain(
-      "1 file(s) the project has would change beyond formatting (!): nothing written; --overwrite replaces them"
+      "1 file(s) the project has would change beyond formatting (!): nothing written; --overwrite replaces them, --keep leaves them as they are"
     )
     expect(read(cwd, "src/lib/kit/axes.ts")).toBe(
       "export const axes = { mine: 1 }\n"
     )
     // `--overwrite` replaces the changed file and keeps the reformatted ones.
-    expect((await add(cwd, "@acme/button", "--overwrite")).code).toBe(0)
+    expect((await add(cwd, ...all, "--overwrite")).code).toBe(0)
     expect(read(cwd, "src/lib/kit/axes.ts")).toBe("export const axes = {}\n")
     expect(read(cwd, "src/components/ui/button.tsx")).toBe(
       reformatted["src/components/ui/button.tsx"]
@@ -2222,5 +2224,409 @@ describe("ui add checks the runtime a base needs", () => {
     await passes("uisdk", SOLID1, { react: { aria: "react20" } })
     // A range without a number does not say which Solid.
     await passes("uisdk", { "solid-js": "catalog:" })
+  })
+})
+
+describe("D-142 ui add beside what the project changed", () => {
+  /** A second component on the design system and the helper `BUTTON` is on. */
+  const CARD: Item = {
+    name: "card",
+    type: "component",
+    version: "1.0.0",
+    registryDependencies: ["kit"],
+    styles: [
+      file(
+        "card.styles.ts",
+        "ui",
+        'import { axes } from "@/registry/lib/kit/axes"\nexport const card = axes\n'
+      ),
+    ],
+    frameworks: {
+      react: {
+        base: {
+          files: [
+            file(
+              "card.tsx",
+              "ui",
+              "import type { Sx } from '@/registry/lib/sx'\nexport const Card = 1\n"
+            ),
+          ],
+          registryDependencies: ["sx"],
+        },
+      },
+    },
+  }
+  const MINE = "export const axes = { mine: 1 }\n"
+  const AXES = "src/lib/kit/axes.ts"
+  const NO_FORMATTER =
+    "format: the project's package.json lists no formatter (vite-plus, @biomejs/biome, oxfmt, prettier) and no format script: the files stay as they were written"
+
+  /** A project with `BUTTON` installed, whose design system's file the project then changed. */
+  async function themed() {
+    const cwd = project(undefined, [KIT, SX, BUTTON, CARD])
+    expect((await add(cwd, "@acme/button")).code).toBe(0)
+    writeFileSync(path.join(cwd, AXES), MINE)
+    return cwd
+  }
+  /** `@acme/kit` published again: its version, and the two files' content. */
+  const publishKit = (
+    cwd: string,
+    version: string,
+    axes: string,
+    css = ":root {}\n"
+  ) =>
+    writeFileSync(
+      path.join(cwd, "acme/kit.json"),
+      JSON.stringify({
+        ...KIT,
+        version,
+        files: [
+          file("kit/axes.ts", "lib", axes),
+          file("globals.css", "file", css, "app/globals.css"),
+        ],
+      })
+    )
+  /** `kirana-style ui <argv…>` in `cwd`: the exit code and the output. */
+  async function ui(cwd: string, ...argv: string[]) {
+    let text = ""
+    const code = await main(argv, cwd, (chunk) => void (text += chunk), {
+      run: () => 0,
+    })
+    return { code, text }
+  }
+
+  it("leaves an item the named ones need as it is, where its registry has nothing new for it", async () => {
+    const cwd = await themed()
+    const before = readLockfile(cwd)
+    const { code, text, commands } = await add(cwd, "@acme/card")
+    expect(code).toBe(0)
+    expect(text.split("\n")).toEqual([
+      "installed as the registry has them, left as they are: @acme/kit, @acme/sx",
+      "@acme/card 1.0.0 · react/base",
+      "  + src/components/ui/card.styles.ts",
+      "  + src/components/ui/card.tsx",
+      NO_FORMATTER,
+      "kirana-style.lock.json: 1 item(s) recorded",
+      "check: kirana-style check on 2 file(s)",
+      "0 diagnostic(s), 0 error(s)",
+      "",
+    ])
+    expect(commands).toEqual([])
+    expect(read(cwd, AXES)).toBe(MINE)
+    // What the new files import is what the items left provide.
+    expect(read(cwd, "src/components/ui/card.styles.ts")).toContain(
+      'from "@/lib/kit/axes"'
+    )
+    expect(read(cwd, "src/components/ui/card.tsx")).toContain("'@/lib/sx'")
+    const after = readLockfile(cwd)
+    expect(Object.keys(after.items)).toEqual([
+      "@acme/button",
+      "@acme/card",
+      "@acme/kit",
+      "@acme/sx",
+    ])
+    expect(after.items["@acme/kit"]).toEqual(before.items["@acme/kit"])
+    expect(after.items["@acme/sx"]).toEqual(before.items["@acme/sx"])
+    // The project's change is still what `diff` shows.
+    expect((await ui(cwd, "diff")).text).toContain(
+      `@acme/kit: ${AXES}: the project changed it\n`
+    )
+  })
+
+  it("places an installed item again when it is named", async () => {
+    const cwd = await themed()
+    const refused = await add(cwd, "@acme/card", "@acme/kit")
+    expect(refused.code).toBe(1)
+    expect(refused.text).toContain(
+      "installed as the registry has them, left as they are: @acme/sx\n"
+    )
+    expect(refused.text).toContain(`@acme/kit 1.0.0\n  ! ${AXES}\n`)
+    expect(read(cwd, AXES)).toBe(MINE)
+    expect(existsSync(path.join(cwd, "src/components/ui/card.tsx"))).toBe(false)
+  })
+
+  it.each<[string, (locked: Locked) => void]>([
+    ["registry", (locked) => (locked.registry = "elsewhere/{name}.json")],
+    ["version", (locked) => (locked.version = "0.9.0")],
+    ["framework", (locked) => (locked.framework = "vue")],
+    ["base", (locked) => (locked.base = "aria")],
+    ["design", (locked) => (locked.design = "style=vega")],
+  ])(
+    "places an installed item again when the lockfile records another %s than installing it now gives",
+    async (_, change) => {
+      const cwd = await themed()
+      const lockfile = readLockfile(cwd)
+      change(lockfile.items["@acme/sx"]!)
+      writeLockfile(cwd, lockfile)
+      const { code, text } = await add(cwd, "@acme/card")
+      expect(code).toBe(0)
+      expect(text).toContain(
+        "installed as the registry has them, left as they are: @acme/kit\n@acme/sx 1.0.0 · react/base\n  = src/lib/sx.ts\n"
+      )
+      const { files: _files, ...recorded } =
+        readLockfile(cwd).items["@acme/sx"]!
+      expect(recorded).toEqual({
+        registry: "acme/{name}.json",
+        version: "1.0.0",
+        framework: "react",
+        base: "base",
+      })
+    }
+  )
+
+  it("stops on a file the project changed in a new version of an item only needed, and names both ways out", async () => {
+    const cwd = await themed()
+    publishKit(cwd, "1.1.0", "export const axes = { next: 1 }\n")
+    const refused = await add(cwd, "@acme/card")
+    expect(refused.code).toBe(1)
+    expect(refused.text).toContain(
+      "installed as the registry has them, left as they are: @acme/sx\n"
+    )
+    expect(refused.text).toContain(
+      `@acme/kit 1.1.0\n  ! ${AXES}\n  = app/globals.css\n`
+    )
+    expect(refused.text).toMatch(
+      /\n1 file\(s\) the project has would change beyond formatting \(!\): nothing written; --overwrite replaces them, --keep leaves them as they are\n$/
+    )
+    expect(existsSync(path.join(cwd, "src/components/ui/card.tsx"))).toBe(false)
+  })
+
+  it("--keep keeps each file the project changed and writes the rest, recorded as the registry's file the project then changed", async () => {
+    const cwd = await themed()
+    const next = "export const axes = { next: 1 }\n"
+    publishKit(cwd, "1.1.0", next)
+    const dry = await add(cwd, "@acme/card", "--keep", "--dry-run")
+    expect(dry.code).toBe(0)
+    expect(dry.text).toContain(`  ~ ${AXES}: yours, kept\n`)
+    expect(dry.text).toMatch(
+      /\n1 file\(s\) the project changed \(~\) are kept: kirana-style ui diff shows them against the registry's\ndry run: nothing written\n$/
+    )
+    expect(existsSync(path.join(cwd, "src/components/ui/card.tsx"))).toBe(false)
+    expect(readLockfile(cwd).items["@acme/kit"]!.version).toBe("1.0.0")
+
+    const kept = await add(cwd, "@acme/card", "--keep")
+    expect(kept.code).toBe(0)
+    expect(kept.text.split("\n")).toEqual([
+      "installed as the registry has them, left as they are: @acme/sx",
+      "@acme/kit 1.1.0",
+      `  ~ ${AXES}: yours, kept`,
+      "  = app/globals.css",
+      "@acme/card 1.0.0 · react/base",
+      "  + src/components/ui/card.styles.ts",
+      "  + src/components/ui/card.tsx",
+      "1 file(s) the project changed (~) are kept: kirana-style ui diff shows them against the registry's",
+      NO_FORMATTER,
+      "kirana-style.lock.json: 2 item(s) recorded",
+      "check: kirana-style check on 3 file(s)",
+      "0 diagnostic(s), 0 error(s)",
+      "",
+    ])
+    expect(read(cwd, AXES)).toBe(MINE)
+    expect(read(cwd, "src/components/ui/card.tsx")).toContain("Card")
+    const kit = readLockfile(cwd).items["@acme/kit"]!
+    expect(kit.version).toBe("1.1.0")
+    // What installing it would have written, so the project's text reads as its change to it.
+    expect(kit.files[AXES]).toEqual({
+      source: hashOf(next),
+      written: hashOf(next),
+      code: expect.stringMatching(/^sha256-/),
+    })
+
+    // Its later life is an installed file's the project edited: `diff` shows it,
+    expect((await ui(cwd, "diff")).text).toContain(
+      `@acme/kit: ${AXES}: the project changed it\n--- ${AXES}\n- export const axes = { mine: 1 }\n+ export const axes = { next: 1 }\n`
+    )
+    // `update` stops where the registry changes it again,
+    publishKit(cwd, "1.2.0", "export const axes = { later: 1 }\n")
+    const both = await ui(cwd, "update", "--no-check")
+    expect(both.code).toBe(1)
+    expect(both.text).toContain(
+      `  ! ${AXES}: you and the registry both changed it\n`
+    )
+    expect(read(cwd, AXES)).toBe(MINE)
+    // and keeps it where the registry changes another file of the item.
+    publishKit(cwd, "1.3.0", next, ":root { color: red }\n")
+    const other = await ui(cwd, "update", "--no-check")
+    expect(other.code).toBe(0)
+    expect(other.text).toContain(
+      `@acme/kit 1.1.0 → 1.3.0\n  ~ ${AXES}: yours, kept\n  + app/globals.css\n`
+    )
+    expect(read(cwd, AXES)).toBe(MINE)
+    expect(read(cwd, "app/globals.css")).toBe(":root { color: red }\n")
+  })
+
+  it("--keep keeps a file the project had before the item, not one it left as installed, and the formatter leaves it", async () => {
+    const pair = (a: string): Item => ({
+      name: "pair",
+      type: "lib",
+      version: "1.0.0",
+      files: [
+        file("pair/a.ts", "lib", a),
+        file("pair/b.ts", "lib", "export const b = 1\n"),
+      ],
+    })
+    const own = "export const b = 'mine'\n"
+    const cwd = project({}, [pair("export const a = 1\n")], {
+      "package.json": JSON.stringify({
+        devDependencies: { prettier: "^3" },
+        dependencies: { react: "^19.0.0" },
+      }),
+      "node_modules/prettier/package.json": "{}",
+      "src/lib/pair/b.ts": own,
+    })
+    const refused = await add(cwd, "@acme/pair")
+    expect(refused.code).toBe(1)
+    expect(refused.text).toContain("  ! src/lib/pair/b.ts\n")
+    expect(await add(cwd, "@acme/pair", "--keep", "--overwrite")).toMatchObject(
+      {
+        code: 2,
+        text: "kirana-style ui add: --keep and --overwrite both decide a file the project changed: pass one\n",
+      }
+    )
+    expect(existsSync(path.join(cwd, "src/lib/pair/a.ts"))).toBe(false)
+
+    const kept = await add(cwd, "@acme/pair", "--keep", "--no-check")
+    expect(kept.code).toBe(0)
+    expect(kept.text.split("\n")).toEqual([
+      "@acme/pair 1.0.0",
+      "  + src/lib/pair/a.ts",
+      "  ~ src/lib/pair/b.ts: yours, kept",
+      "1 file(s) the project changed (~) are kept: kirana-style ui diff shows them against the registry's",
+      "format: npx prettier --write --ignore-unknown on 1 file(s)",
+      "kirana-style.lock.json: 1 item(s) recorded",
+      "",
+    ])
+    // The formatter is given what was written, not the project's own file.
+    expect(kept.commands).toEqual([
+      "npx prettier --write --ignore-unknown src/lib/pair/a.ts",
+    ])
+    expect(read(cwd, "src/lib/pair/b.ts")).toBe(own)
+    expect(readLockfile(cwd).items["@acme/pair"]!.files).toEqual({
+      "src/lib/pair/a.ts": {
+        source: hashOf("export const a = 1\n"),
+        written: hashOf("export const a = 1\n"),
+        code: expect.stringMatching(/^sha256-/),
+      },
+      "src/lib/pair/b.ts": {
+        source: hashOf("export const b = 1\n"),
+        written: hashOf("export const b = 1\n"),
+        code: expect.stringMatching(/^sha256-/),
+      },
+    })
+
+    // A file the project left as installed is not its change: the registry's is written.
+    writeFileSync(
+      path.join(cwd, "acme/pair.json"),
+      JSON.stringify(pair("export const a = 2\n"))
+    )
+    const again = await add(cwd, "@acme/pair", "--keep", "--no-check")
+    expect(again.code).toBe(0)
+    expect(again.text).toContain(
+      "  + src/lib/pair/a.ts\n  ~ src/lib/pair/b.ts: yours, kept\n"
+    )
+    expect(read(cwd, "src/lib/pair/a.ts")).toBe("export const a = 2\n")
+    expect(read(cwd, "src/lib/pair/b.ts")).toBe(own)
+
+    // `remove` deletes what was installed and leaves the project's.
+    const removed = await ui(cwd, "remove", "@acme/pair")
+    expect(removed.code).toBe(0)
+    expect(removed.text).toContain(
+      "  - src/lib/pair/a.ts\n  ~ src/lib/pair/b.ts: yours, kept\n"
+    )
+    expect(read(cwd, "src/lib/pair/b.ts")).toBe(own)
+  })
+
+  it("counts an info in a file --keep kept as the project's own, and none in a file it wrote", async () => {
+    const group = (name: string, value: string) =>
+      `import { defineTokens } from "@kirana-style/core"\nexport const ${name} = defineTokens("theme", { brand: "${value}" })\n`
+    const theme: Item = {
+      name: "theme",
+      type: "lib",
+      version: "1.0.0",
+      files: [
+        file(
+          "theme.ts",
+          "lib",
+          `${group("theme", "red")}import { css } from "@kirana-style/core"\nimport { own } from "../../own/tokens"\nexport const box = css({ color: theme.brand, background: own.brand })\n`
+        ),
+        // In a package of its own, where the group of the same name is said.
+        file("tokens.ts", "file", group("own", "red"), "own/tokens.ts"),
+      ],
+    }
+    const manifests = {
+      "package.json": JSON.stringify({
+        name: "app",
+        dependencies: { react: "^19.0.0", "@kirana-style/core": "0.3.2" },
+      }),
+      "own/package.json": JSON.stringify({ name: "zz-own" }),
+    }
+    const written = await add(project({}, [theme], manifests), "@acme/theme")
+    expect(written.code).toBe(0)
+    expect(written.text).toMatch(/\n0 diagnostic\(s\), 0 error\(s\)\n$/)
+    const cwd = project({}, [theme], {
+      ...manifests,
+      "own/tokens.ts": group("own", "blue"),
+    })
+    const kept = await add(cwd, "@acme/theme", "--keep")
+    expect(kept.code).toBe(0)
+    expect(kept.text).toContain("  ~ own/tokens.ts: yours, kept\n")
+    expect(kept.text).toMatch(
+      /\n1 info\(s\) not shown; kirana-style check own\/tokens\.ts shows them\n1 diagnostic\(s\), 0 error\(s\)\n$/
+    )
+  })
+
+  it("leaves out the unread relations of a design system left as it is, as of one it wrote", async () => {
+    const deck: Item = {
+      name: "deck",
+      type: "design-system",
+      version: "1.0.0",
+      files: [
+        file(
+          "deck/relation.ts",
+          "lib",
+          'import { css, relation } from "@kirana-style/core"\nexport const deck = relation("deck")\nexport const html = css(deck.anchor, { color: "red" })\n'
+        ),
+      ],
+    }
+    const panel: Item = {
+      name: "panel",
+      type: "lib",
+      version: "1.0.0",
+      registryDependencies: ["deck"],
+      files: [
+        file(
+          "panel.ts",
+          "lib",
+          'import { css } from "@kirana-style/core"\nimport { html } from "@/registry/lib/deck/relation"\nexport const panel = css(html, { color: "blue" })\n'
+        ),
+      ],
+    }
+    const cwd = project({}, [deck, panel])
+    expect((await add(cwd, "@acme/deck")).code).toBe(0)
+    const { code, text } = await add(cwd, "@acme/panel")
+    expect(code).toBe(0)
+    expect(text).toContain(
+      "installed as the registry has them, left as they are: @acme/deck\n"
+    )
+    expect(text).not.toContain('relation "deck"')
+    expect(text).toMatch(
+      /\ncheck: kirana-style check on 1 file\(s\)\n0 diagnostic\(s\), 0 error\(s\)\n$/
+    )
+  })
+
+  it("refuses a new item at the place of one left as it is", async () => {
+    const clash: Item = {
+      name: "clash",
+      type: "lib",
+      version: "1.0.0",
+      registryDependencies: ["kit"],
+      files: [file("kit/axes.ts", "lib", "export const axes = 0\n")],
+    }
+    const cwd = project(undefined, [KIT, SX, BUTTON, clash])
+    expect((await add(cwd, "@acme/button")).code).toBe(0)
+    expect(await add(cwd, "@acme/clash")).toMatchObject({
+      code: 1,
+      text: "@acme/clash and @acme/kit both install src/lib/kit/axes.ts\n",
+    })
   })
 })

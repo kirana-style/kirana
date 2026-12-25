@@ -312,7 +312,11 @@ a changed one.
 
 `init`, `add`, `update`, `preset` and `remove` take `--dry-run`; all but `remove` take
 `--overwrite` (replace files the project changed; one left as installed is replaced without it),
-`--no-check` and `--no-format` (skip the project's formatter they run on what they wrote). In a
+`--no-check` and `--no-format` (skip the project's formatter they run on what they wrote). `add`
+also takes `--keep`: each file the project changed is kept and the rest written, the kept file
+recorded as an installed file the project edited, which `ui diff` shows and `ui update` keeps. An
+item `add` only needs, recorded in the lockfile at its registry's version for the project's
+framework, base and design, is left as it is and named in one line; naming it places it again. In a
 project set up already, `init --base <base>` switches its base, every installed item placed again. `init` also takes `--registry
 @ns=<template>`, `--design`, `--framework`, `--base`, `--preset`, `--all-designs`, `--template`,
 `--workspace`, `--pointer` and `--rtl`. Each command's own help: `kirana-style ui <command> --help`.

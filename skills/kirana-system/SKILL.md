@@ -161,7 +161,10 @@ registry's changes and keeps the project's. A file both sides changed stops `upd
 reads `ui diff`; `--overwrite` takes the registry's. A file a formatter only reformatted is not a
 change. An item has one version for every framework and base: where a new version changes no file,
 package or needed item of the project, `ui outdated` counts it in one line without listing it, and
-`ui update` records the version and writes nothing.
+`ui update` records the version and writes nothing. `ui add` leaves an installed item the new ones
+need as it is while its version is the registry's, so a project's edits to your design system do not
+stop its next component. Once you publish a new version of it, `add` stops on a file the project
+changed until it passes `--keep` (the project's file stays, the rest is written) or `--overwrite`.
 
 ## Where things go
 
