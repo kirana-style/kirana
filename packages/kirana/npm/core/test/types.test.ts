@@ -39,6 +39,9 @@ describe("type entries", () => {
   it("takes a component's own optional props under exactOptionalPropertyTypes", () =>
     check("exact-optional"))
 
+  it("types the tokens a condition of defineTokens' when gives a value", () =>
+    check("tokens-when"))
+
   // One entry for both: Preact 11 moved its elements' types out of the `JSX` namespace.
   it.each(["preact10-elements", "preact11-elements"])(
     "types sx on the elements of %s with @kirana-style/core/preact",

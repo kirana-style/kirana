@@ -68,6 +68,33 @@ pub struct TokenInfo {
     pub dark: Option<String>,
     /// Whether the token is a custom property (assignable, theme-able).
     pub variable: bool,
+    /// Its values while a condition holds on the root element (`when`), in the order written.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub when: Vec<TokenWhenInfo>,
+}
+
+/// A token's value under a condition on the root element (`defineTokens`' `when`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct TokenWhenInfo {
+    /// The condition as CSS reads it: `[data-theme="blue"]`, `@media (width >= 48rem)`.
+    pub condition: String,
+    /// As [`TokenInfo::value`].
+    pub value: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub light: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dark: Option<String>,
+}
+
+/// A token value as an export writes it: its CSS text, and its two halves when it has them.
+fn value_parts(value: &TokenValue) -> (String, Option<String>, Option<String>) {
+    match value {
+        TokenValue::Plain(css) => {
+            let pair = split_light_dark(css);
+            (css.clone(), pair.as_ref().map(|pair| pair.0.clone()), pair.map(|pair| pair.1))
+        }
+        TokenValue::Modes { light, dark } => (format!("{light} {dark}"), Some(light.clone()), Some(dark.clone())),
+    }
 }
 
 /// One relation: where it is declared, anchored and read.
@@ -232,15 +259,15 @@ impl Project {
             .iter()
             .flat_map(|(file, (package, entries))| {
                 entries.iter().map(move |entry| {
-                    let (value, light, dark) = match &entry.value {
-                        TokenValue::Plain(css) => {
-                            let pair = split_light_dark(css);
-                            (css.clone(), pair.as_ref().map(|pair| pair.0.clone()), pair.map(|pair| pair.1))
-                        }
-                        TokenValue::Modes { light, dark } => {
-                            (format!("{light} {dark}"), Some(light.clone()), Some(dark.clone()))
-                        }
-                    };
+                    let (value, light, dark) = value_parts(&entry.value);
+                    let when = entry
+                        .when
+                        .iter()
+                        .map(|(condition, value)| {
+                            let (value, light, dark) = value_parts(value);
+                            TokenWhenInfo { condition: condition.clone(), value, light, dark }
+                        })
+                        .collect();
                     TokenInfo {
                         identity: entry.identity.clone(),
                         package: package.clone(),
@@ -250,6 +277,7 @@ impl Project {
                         light,
                         dark,
                         variable: entry.variable,
+                        when,
                     }
                 })
             })

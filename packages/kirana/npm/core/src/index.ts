@@ -342,6 +342,21 @@ export type Tokens<T> = {
   readonly [K in keyof T]: T[K] extends TokenLeaf ? Token : Tokens<T[K]>
 }
 
+/**
+ * What the tokens of a group are while one condition of `when` holds: the tokens that change, each
+ * with its value, groups nested as the group declares them.
+ */
+export type TokenValuesWhen<T> = {
+  readonly [K in keyof T]?: T[K] extends TokenLeaf
+    ? | Primitive
+      | Token
+      | {
+          readonly light: Primitive | Token
+          readonly dark: Primitive | Token
+        }
+    : TokenValuesWhen<T[K]>
+}
+
 export function defineTokens<const T extends TokenValues>(
   _namespace: string,
   _values: T,
@@ -353,6 +368,14 @@ export function defineTokens<const T extends TokenValues>(
      * properties are always written (D-086). Implies `variable`.
      */
     readonly runtime?: boolean
+    /**
+     * The values tokens take while a condition holds on the root element (`<html>`): each key an
+     * attribute, a pseudo-class, `@media` or `@supports` (a `media()` constant as a computed key),
+     * each value the tokens that change under it. They are declared with the tokens, below every
+     * theme, so a theme on the root still wins (D-144); of two conditions that hold together, the
+     * one written later wins. Only variable tokens take one.
+     */
+    readonly when?: { readonly [condition: string]: TokenValuesWhen<T> }
   }
 ): Tokens<T> {
   return uncompiled("defineTokens")

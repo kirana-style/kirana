@@ -123,4 +123,7 @@ pub struct TokenEntry {
     pub value: kirana_ir::TokenValue,
     pub variable: bool,
     pub span: (u32, u32),
+    /// Its values under a condition on the root (`when`), each with the condition's text, in the
+    /// order written.
+    pub when: Vec<(String, kirana_ir::TokenValue)>,
 }

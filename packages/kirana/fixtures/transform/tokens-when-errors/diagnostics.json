@@ -1,0 +1,127 @@
+[
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 152,
+      "end": 217
+    },
+    "message": "`when` takes an object: each key a condition on the root element, each value the tokens' values under it",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 352,
+      "end": 369
+    },
+    "message": "a condition of `when` takes the tokens' values under it, as an object",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 595,
+      "end": 844
+    },
+    "message": "a key of `when` is a condition on the root element: an attribute, a pseudo-class, `@media` or `@supports`",
+    "help": [
+      "for example '[data-theme=\"blue\"]', or a `media()` constant as a computed key"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 719,
+      "end": 750
+    },
+    "message": "a key of `when` is a condition on the root element: an attribute, a pseudo-class, `@media` or `@supports`",
+    "help": [
+      "for example '[data-theme=\"blue\"]', or a `media()` constant as a computed key"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 772,
+      "end": 789
+    },
+    "message": "a key of `when` is a condition on the root element: an attribute, a pseudo-class, `@media` or `@supports`",
+    "help": [
+      "for example '[data-theme=\"blue\"]', or a `media()` constant as a computed key"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 943,
+      "end": 1082
+    },
+    "message": "inner is a token group; override its tokens",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 943,
+      "end": 1082
+    },
+    "message": "`when` value for d.x is not a CSS value",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1501",
+    "name": "unknown-token",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 943,
+      "end": 1082
+    },
+    "message": "the token group has no token \"z\"",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-token"
+  },
+  {
+    "code": "KRN1505",
+    "name": "token-not-variable",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1196,
+      "end": 1322
+    },
+    "message": "e.x is not a variable token, so `when` cannot give it another value",
+    "help": [
+      "declare the token with `variable: true`"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#token-not-variable"
+  }
+]

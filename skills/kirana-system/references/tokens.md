@@ -8,16 +8,17 @@ and a style reads `space[2]` or `theme.primary`. The namespace must be unique in
 
 ## The kinds
 
-| Kind               | Declared as                                                       | Compiles to                                           | Use for                                         |
-| ------------------ | ----------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------- |
-| Inlined            | `defineTokens("space", { 4: "1rem" })`                            | the literal value                                     | scales: spacing, radii, type, durations         |
-| Variable           | the same with `{ variable: true }`                                | `var(--k…)`, the default in the `kirana.tokens` layer | the semantic layer, anything a theme changes    |
-| One variable token | `{ value: "0.625rem", variable: true }` in a group                | `var(--k…)` for that token only                       | one themable value in an inlined group          |
-| Colour pair        | `"light-dark(#fff, #09090b)"`                                     | one declaration for both schemes                      | every colour                                    |
-| Per mode           | `{ light: "none", dark: "brightness(0.8)" }`                      | a value per mode                                      | what `light-dark()` cannot hold                 |
-| Registered         | `{ value: "0%", syntax: "<length-percentage>", inherits: false }` | an `@property` rule                                   | a value a transition or keyframe animates       |
-| Unset until set    | `{ syntax: "*", inherits: false }`, no value                      | a reference that falls back to nothing                | a chain an element fills in part (`fallback()`) |
-| Read at runtime    | `{ runtime: true }` on the group or the token                     | always written, implies `variable`, keeps its name    | a token code the compiler never sees reads      |
+| Kind                | Declared as                                                              | Compiles to                                            | Use for                                                                         |
+| ------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Inlined             | `defineTokens("space", { 4: "1rem" })`                                   | the literal value                                      | scales: spacing, radii, type, durations                                         |
+| Variable            | the same with `{ variable: true }`                                       | `var(--k…)`, the default in the `kirana.tokens` layer  | the semantic layer, anything a theme changes                                    |
+| One variable token  | `{ value: "0.625rem", variable: true }` in a group                       | `var(--k…)` for that token only                        | one themable value in an inlined group                                          |
+| Colour pair         | `"light-dark(#fff, #09090b)"`                                            | one declaration for both schemes                       | every colour                                                                    |
+| Per mode            | `{ light: "none", dark: "brightness(0.8)" }`                             | a value per mode                                       | what `light-dark()` cannot hold                                                 |
+| Registered          | `{ value: "0%", syntax: "<length-percentage>", inherits: false }`        | an `@property` rule                                    | a value a transition or keyframe animates                                       |
+| Unset until set     | `{ syntax: "*", inherits: false }`, no value                             | a reference that falls back to nothing                 | a chain an element fills in part (`fallback()`)                                 |
+| Read at runtime     | `{ runtime: true }` on the group or the token                            | always written, implies `variable`, keeps its name     | a token code the compiler never sees reads                                      |
+| By the root's state | `when: { '[data-theme="blue"]': { primary: … } }` in the group's options | a `:root` rule under the condition, in `kirana.tokens` | a design's choices by an attribute on `<html>`, which any theme still overrides |
 
 A production build (Vite, Rolldown) writes a variable token's declaration only when something reads
 it; the dev server, `kirana-style check` and other bundlers write them all. `kirana-style analyze`

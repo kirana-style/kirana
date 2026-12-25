@@ -352,6 +352,7 @@ fn deps() {
         deps: vec![],
         registration: None,
         runtime: false,
+        when: Vec::new(),
     }));
     let frames = Dep::Keyframes(Arc::new(KeyframesDef { name: "kfA".into(), frames: vec![], deps: vec![] }));
     let mut deps = vec![];

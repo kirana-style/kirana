@@ -37,7 +37,7 @@ pub use export::{
     TokenExport,
 };
 pub use files::{SCRIPT_EXTENSIONS, Tree, absolute, collect_sources, plain_path};
-pub use inspect::{Origin, RelationInfo, Site, SiteAtom, TokenInfo, split_light_dark};
+pub use inspect::{Origin, RelationInfo, Site, SiteAtom, TokenInfo, TokenWhenInfo, split_light_dark};
 pub use registry::{Elsewhere, ModuleRecord, RelationReads};
 pub use source_map::MapOptions;
 pub use trace::{RecipePart, TraceAnswer, TraceLine, TraceQuery};

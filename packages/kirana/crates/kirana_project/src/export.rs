@@ -115,6 +115,9 @@ pub struct TokenExport {
     pub dark: Option<String>,
     /// Read through a custom property, so a theme can override it.
     pub variable: bool,
+    /// Its values while a condition holds on the root element (`when`), in the order written.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub when: Vec<crate::inspect::TokenWhenInfo>,
     /// `file:line`.
     pub origin: String,
 }
@@ -242,6 +245,7 @@ impl Project {
                 light: token.light,
                 dark: token.dark,
                 variable: token.variable,
+                when: token.when,
             })
             .collect();
         let (identities, relation_names): (BTreeMap<String, String>, BTreeMap<String, String>) = {

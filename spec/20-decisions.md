@@ -3227,13 +3227,38 @@ Decisions adopted while building M0 and M1.
 - **Elaborated in:** [08-conditions-and-cascade](./08-conditions-and-cascade.md) (KRN-CAS-004),
   [10-compiler-architecture](./10-compiler-architecture.md).
 
+### D-144 — `defineTokens` gives tokens values by a condition on the root, below every theme
+
+- **Status:** Accepted (2026-12-25).
+- **Decision:** `defineTokens(namespace, values, { when })`: `when` maps a condition on the root
+  element (attributes, pseudo-classes, `@media`, `@supports`) to the values tokens of the group take
+  while it holds, shaped as a theme's overrides. They are declared in `kirana.tokens`, after the
+  tokens' own, on `:root` with the condition in `:where()`, in the order written, so a later
+  condition wins over an earlier one and every theme wins over both.
+- **Rationale:** a design system lets a page choose a look by an attribute on `<html>`
+  (`data-theme="blue"`). The only way to write that was a style on `<html>` with each token as a
+  key, whose entries are atoms: `kirana.atoms` outranks `kirana.themes`, so a `defineTheme` on the
+  same element lost to the design's choice, a project's own theme had to sit one element down, and
+  `<html>`'s background and font had to be drawn again on `<body>` to follow it. A design's choice
+  is a default, not a component's style: it belongs where the tokens' defaults are. In the
+  definition, not a call of its own, for `defineTheme`'s reason turned round: a theme is applied
+  somewhere, which brings its module into the build, while a condition's values are applied nowhere
+  and would be missing whenever nothing imported their module. In an option, not as a token's
+  value, because a group's value is already an object of tokens: a key such as `[data-theme]`
+  beside them would read as one.
+- **Trade-off:** only what the root element itself can meet; a design that varies by an ancestor
+  inside the page still assigns its tokens there, in a style. Two conditions that hold together
+  are decided by the order they are written in, with no `ambiguous-precedence`: a design system's
+  axes overlap by design (a colour and a radius), and the order is in one object.
+- **Elaborated in:** [07-tokens-themes-presets](./07-tokens-themes-presets.md) (KRN-TOK-013).
+
 ## Index by document
 
 | Document                                                      | Decisions                                                                                                                                                                                                                      |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | the brand notes                                               | D-001                                                                                                                                                                                                                          |
 | [06-authoring-api](./06-authoring-api.md)                     | D-003, D-004, D-006, D-019, D-020, D-035, D-038, D-041, D-043, D-047, D-057, D-058, D-060, D-061, D-074, D-075, D-076, D-088, D-091, D-094, D-096, D-098, D-101, D-112, D-115, D-117, D-120, D-121, D-122, D-135, D-136        |
-| [07-tokens-themes-presets](./07-tokens-themes-presets.md)     | D-005, D-007, D-008, D-009, D-010, D-035, D-047, D-057, D-058, D-059, D-086, D-099, D-115, D-117, D-132, D-134                                                                                                                 |
+| [07-tokens-themes-presets](./07-tokens-themes-presets.md)     | D-005, D-007, D-008, D-009, D-010, D-035, D-047, D-057, D-058, D-059, D-086, D-099, D-115, D-117, D-132, D-134, D-144                                                                                                          |
 | [08-conditions-and-cascade](./08-conditions-and-cascade.md)   | D-011, D-012, D-013, D-014, D-015, D-016, D-036, D-038, D-042, D-061, D-062, D-089, D-090, D-092, D-096, D-098, D-099, D-101, D-104, D-105, D-112, D-114, D-117, D-119, D-131, D-133, D-136, D-137, D-138, D-139, D-143        |
 | [09-dynamic-styles](./09-dynamic-styles.md)                   | D-017, D-018, D-037, D-043, D-083, D-084, D-095                                                                                                                                                                                |
 | [10-compiler-architecture](./10-compiler-architecture.md)     | D-006, D-021, D-022, D-023, D-024, D-025, D-037, D-039, D-041, D-044, D-045, D-084, D-085, D-113, D-116, D-118, D-123, D-131, D-132, D-137, D-139, D-143                                                                       |

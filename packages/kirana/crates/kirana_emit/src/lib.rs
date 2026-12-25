@@ -13,8 +13,8 @@ use std::fmt::Write as _;
 
 use kirana_css_data::{PropertyRank, Sets, flow_key, sets};
 use kirana_ir::{
-    Atom, Condition, CounterStyleDef, Dep, KeyframesDef, LadderRank, PositionTryDef, RelationKind, Target, ThemeDef,
-    TokenDef, TokenValue, ViewTransitionDef, fallback_values, find_style_end, ladder_rank,
+    Atom, Condition, ConditionSet, CounterStyleDef, Dep, KeyframesDef, LadderRank, PositionTryDef, RelationKind,
+    Target, ThemeDef, TokenDef, TokenValue, ViewTransitionDef, fallback_values, find_style_end, ladder_rank,
 };
 use kirana_shared::FxHashMap;
 use lightningcss::stylesheet::{MinifyOptions, ParserOptions, PrinterOptions, StyleSheet};
@@ -641,6 +641,50 @@ fn write_modes(
     }
 }
 
+/// The values tokens take while a condition holds on the root element (`when`, KRN-TOK-013): one
+/// rule for each condition, after the tokens' own on `:root`, in the order their `defineTokens` call
+/// wrote the conditions, then by the condition's text. Each weighs what `:root` weighs, its
+/// condition in a `:where()`, so of two that hold together the later wins, as an atom's would; and
+/// all of it is in `kirana.tokens`, so a theme on the root still wins over any of them.
+fn write_when(writer: &mut Writer, tokens: &BTreeMap<String, TokenDef>, prefix: &str) {
+    let mut values: Vec<(u32, String, &ConditionSet, &str, &TokenValue)> = tokens
+        .values()
+        .flat_map(|token| {
+            token.when.iter().map(|when| {
+                (when.order, when.conditions.canonical(), &when.conditions, token.variable.as_str(), &when.value)
+            })
+        })
+        .collect();
+    values.sort_unstable_by(|a, b| (a.0, &a.1, a.3).cmp(&(b.0, &b.1, b.3)));
+    for rule in values.chunk_by(|a, b| (a.0, &a.1) == (b.0, &b.1)) {
+        let conditions = rule[0].2.conditions();
+        let mut compound = String::new();
+        let mut preludes = Vec::new();
+        for condition in conditions {
+            match condition {
+                Condition::Pseudo(text) | Condition::Attribute(text) => compound.push_str(text),
+                Condition::Supports(query) => preludes.insert(0, format!("@supports {query}")),
+                // The evaluator takes no other condition for the root.
+                _ => preludes.push(condition.canonical()),
+            }
+        }
+        if !compound.is_empty() {
+            compound = format!(":where({compound})");
+        }
+        let declarations: Vec<(String, &TokenValue)> =
+            rule.iter().map(|&(_, _, _, variable, value)| (variable.to_owned(), value)).collect();
+        preludes.iter().for_each(|prelude| writer.open(prelude));
+        write_modes(
+            writer,
+            |marker| marker.map_or_else(|| format!(":root{compound}"), |marker| format!(".{marker}{compound}")),
+            &declarations,
+            prefix,
+            true,
+        );
+        preludes.iter().for_each(|_| writer.close());
+    }
+}
+
 /// One rule of [`write_modes`], its declarations in the order of their values when `by_value` says
 /// so. Not generic, unlike its caller, so every caller runs the same code.
 fn write_rule(writer: &mut Writer, selector: &str, mut pairs: Vec<(&str, &str)>, by_value: bool) {
@@ -858,6 +902,7 @@ pub fn emit_with_body(
                 true,
             );
         }
+        write_when(&mut writer, &deps.tokens, &options.prefix);
         for frames in deps.keyframes.values() {
             writer.open(&format!("@keyframes {}", frames.name));
             for (frame, declarations) in &frames.frames {

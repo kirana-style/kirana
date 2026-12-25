@@ -57,6 +57,7 @@ export const ctx = defineTokens(
 | Composition      | A value may interpolate tokens: `` `calc(${space[1]} * -1)` ``, `` `color-mix(in oklab, ${theme.primary} 80%, transparent)` ``.                                                                                                                                                                                                                                                                                                                                                                                          |
 | Usage            | Tokens are used as imported values (`space[4]`, `theme.primary`) in `css()`, recipes and other tokens. String paths such as `"space.4"` are not accepted in objects (D-007). A member that does not exist on a token group is `unknown-token`.                                                                                                                                                                                                                                                                           |
 | Assignment       | A variable token used as a computed key assigns its custom property on the element: `css({ [ctx.iconSize]: "1.25rem" })`. Descendants reading `ctx.iconSize` follow the assignment. A non-variable token as a key is `token-not-variable`.                                                                                                                                                                                                                                                                               |
+| `when`           | The third argument's `when` gives tokens of the group other values while a condition holds on the root element: `when: { '[data-theme="blue"]': { primary: "blue" } }` (KRN-TOK-013).                                                                                                                                                                                                                                                                                                                                    |
 
 **KRN-TOK-002** — `defineTokens` MUST infer precise TypeScript types from its argument (keys, value
 categories, mode presence) so that editors complete token keys and type-check their use. Kirana MUST NOT
@@ -133,6 +134,33 @@ the stylesheet that names a token it left out MUST fail the build with the token
 bundle names is what each environment's latest build emitted, read across environments: a watch
 rebuild that no longer names a token leaves it out. A build with no finished bundle (a dev server,
 `kirana-style check`, a host that reports none) declares every variable token its code names.
+
+**KRN-TOK-013** — `defineTokens`' third argument MAY hold `when`: an object whose keys are conditions
+on the root element and whose values give tokens of the group other values, shaped as a theme's
+overrides are (a value, a token, a `{ light, dark }` pair, nested groups) (D-144). A key is a
+condition key as a style writes one (a string, or a condition constant as a computed key) made only
+of attributes, pseudo-classes, `@media` and `@supports`: a relation, a container query or anything
+else is `unknown-condition`, since the root has no ancestor, sibling or container to read. A value
+for a token that is not variable is `token-not-variable`, one for a token the group lacks is
+`unknown-token`, and one that is no CSS value is `invalid-value`.
+
+Each condition's values MUST be declared in `kirana.tokens`, after the tokens' own declarations, on
+`:root` with the condition's selectors inside `:where()` and its at-rules around the rule, in the
+order the conditions are written (then by their text, across groups); a per-mode value is declared as
+a token's own is, the mode markers carrying the same `:where()`. Every such rule weighs what `:root`
+weighs, so of two conditions that hold together the later wins, and a theme (`kirana.themes`) wins
+over all of them, on the root element too. A condition's value is declared only where its token is
+(KRN-TOK-012), and what it reads is declared with it. `kirana-style export` lists them with each
+token, as `when`: the condition's text and the value.
+
+```ts
+export const theme = defineTokens(
+  "theme",
+  { primary: "navy", radius: "0.5rem" },
+  { variable: true, when: { '[data-theme="blue"]': { primary: "blue" } } }
+)
+// @layer kirana.tokens { :root{--kv1:navy;--kv2:0.5rem} :root:where([data-theme="blue"]){--kv1:blue} }
+```
 
 ## Modes and themes
 

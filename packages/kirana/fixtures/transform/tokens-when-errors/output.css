@@ -1,0 +1,35 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.tokens {
+  :root {
+    --kvDVkg: 1px;
+    --kvK0Nq: 1px;
+    --kvKU9R: 1px;
+    --kvWUgI: 1px;
+    --kvjjjm: 1px;
+    --kvrh4U: 1px;
+  }
+  :root:where([data-a]) {
+    --kvrh4U: 2px;
+  }
+}
+@layer kirana.atoms {
+  .k0_AUvz {
+    padding: var(--kvWUgI);
+  }
+  .k5_hsdN {
+    margin: var(--kvjjjm);
+  }
+  .ku_GvB4 {
+    inset: 1px;
+  }
+  .kJ_2Xrs {
+    gap: var(--kvrh4U);
+  }
+  .k6W_MANH {
+    height: var(--kvKU9R);
+  }
+  .kaJ_dnJK {
+    width: var(--kvDVkg);
+  }
+}

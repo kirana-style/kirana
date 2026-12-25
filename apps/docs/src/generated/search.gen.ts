@@ -1639,12 +1639,20 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "A token often reads another, as an alpha scale does: A custom property's var() is worked out on the element that declares it, and alpha.primary80 is declared on :root. Left there, a theme on primary would change every button's resting colour and leave its hover the page's. So a theme declares such tokens again on its own element, mixed from its own values, through any number of steps: surface.control reads alpha.input30, which reads theme.input: a theme on input declares both again. A token assigned as a key, css({ [theme.primary]: \"navy\" }), declares what reads it again on its own element. A token the theme sets itself keeps the value you gave it, so defineTheme(alpha, { primary80: \"red\" }) beside a theme on primary still reads red. Only tokens the stylesheet writes are declared again, so a theme on a token nothing reads costs nothing more."
   },
   {
+    "id": "/docs/tokens/themes-and-modes#values-that-follow-an-attribute",
+    "href": "/docs/tokens/themes-and-modes#values-that-follow-an-attribute",
+    "page": "Themes and modes",
+    "section": "tokens",
+    "heading": "Values that follow an attribute",
+    "text": "A design system often lets a page choose among a few looks with an attribute on <html>, such as data-theme=\"blue\". A theme is a class you apply in markup; this choice is a condition the root element meets. when gives tokens their values under one: Each key is a condition the root can meet, written as in a style: an attribute, a pseudo-class, @media or @supports. A media() constant works as a computed key. Each value names the tokens that change, a nested group as the group nests it, and may be a light and dark pair. When two conditions hold together and set the same token, the one written later wins. These values are declared with the tokens' defaults, below every theme. So a theme wins over them on <html> too: a project can put its own defineTheme on the root of a design system that makes its choices this way. Written as a style on <html> instead, with the token as a key, the same values are component styles, which no theme overrides. kirana-style export lists them with each token. Only variable tokens take a value this way (token-not-variable), and a key the root cannot meet, such as a relation or a container query, is unknown-condition."
+  },
+  {
     "id": "/docs/tokens/themes-and-modes#where-the-values-live",
     "href": "/docs/tokens/themes-and-modes#where-the-values-live",
     "page": "Themes and modes",
     "section": "tokens",
     "heading": "Where the values live",
-    "text": "Token defaults go in the kirana.tokens layer, on :root. Theme overrides go in kirana.themes, as a class, with the tokens built from them declared again just before. Both sit below your component styles, so a component that sets a colour directly always wins over a theme that suggests one."
+    "text": "Token defaults go in the kirana.tokens layer, on :root, and a token's values under a condition of when after them, on :root under the condition. Theme overrides go in kirana.themes, as a class, with the tokens built from them declared again just before. Both sit below your component styles, so a component that sets a colour directly always wins over a theme that suggests one."
   },
   {
     "id": "/docs/tokens/themes-and-modes#remembering-the-reader-s-choice",
