@@ -6447,7 +6447,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Agent skills",
     "section": "project",
     "heading": "What each one teaches",
-    "text": "Each skill is short (the rules and the workflow), and keeps the detail in reference files the agent reads only when it needs them: the API, how sx is spelled in each framework, the token kinds, the registry's documents and commands, the Tailwind, StyleX, styled-components and CSS Modules mappings, and two files generated from the compiler's source on every build: every diagnostic with what to do about it, and every lint rule with the linters that run it. A diagnostic added to the compiler without a line saying what to do about it fails the build."
+    "text": "Each skill is short (the rules and the workflow), and ends with an index that says which reference to read for which task. The detail is in those reference files, which the agent reads only when it needs them: the API, which API each need takes and what replaces a habit from another system, the commands in full, installing components from a registry, how sx is spelled in each framework, the token kinds, the registry's documents and commands, the Tailwind, StyleX, styled-components and CSS Modules mappings, and two files generated from the compiler's source on every build: every diagnostic with what to do about it, and every lint rule with the linters that run it. A diagnostic added to the compiler without a line saying what to do about it fails the build."
   },
   {
     "id": "/docs/project/agent-skills#the-loop-it-follows",

@@ -36,13 +36,14 @@ export function Card({ sx, ...props }: { sx?: Sx }) {
 }
 ```
 
-A helper that returns a value or a style object folds at build time when its inputs are static:
-default parameters, optional values, `in`, token comparisons, and `Object.entries`,
-`Object.fromEntries` and `.map()` with a callback written in place. A helper may take a function or
-return one, and one written inside it reads its parameters. Passing a plain object built
-from data to `css()` is `not-evaluable`, and so is a call of a helper whose every `return` is an
-object when the compiler cannot fold it (a body of more than one `return`, a string method such as
-`.split()`, an argument known only at runtime): the error names where it stopped.
+A helper that computes a value is fine: default parameters, optional values, `in`, and
+`Object.entries`, `Object.fromEntries`, `.map()` with a callback written in place, and a function
+the helper takes, returns or writes inside itself, reading its parameters, all run at build time.
+So do token comparisons, and all of it only when the helper's inputs are static. A whole style
+built from data (`css(Object.fromEntries(rows))`) is `not-evaluable`: write the declarations out.
+So is a call of a helper whose every `return` is an object, when its body is more than one `return`
+or calls a string method (`.split()`): the error names where it stopped, as a `dynamic-spread` of
+such a call does. An argument known only at runtime stops it the same way.
 
 A conditional value is `{ base?, [condition]: value | nested conditional }`. Condition keys are
 pseudo-classes (`":hover"`), attribute selectors (`'[data-state="open"]'`), at-rule strings
