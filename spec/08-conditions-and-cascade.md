@@ -89,6 +89,15 @@ mode.
 The merge result is the same whether it is computed at build time or by the private runtime
 ([09](./09-dynamic-styles.md#private-runtime)).
 
+Where an `sx` whose value is known at build time is passed to a component of the project whose own
+styles on the element it applies `sx` to are known too, and it gives a plain value to a property the
+component sets on that element only under conditions, with another value, the compiler MUST report
+`conditional-entry-kept` (an info) at the `sx`: the property, the value, and the conditions it
+applies outside of, two named and the rest counted (D-143). Not where the caller also writes the
+property under a condition, removes its entries (`"*": null`, `prop: null`), or the component has an
+entry for it without a condition: replacing a default keeps the component's states, as every merge
+does.
+
 **INFERENCE:** these rules match what Tailwind authors expect from `text-gray-500 hover:text-black
 text-blue-500` and remove StyleX's "a property's conditions must all be declared together" rule.
 

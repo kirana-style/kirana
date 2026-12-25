@@ -74,6 +74,8 @@ const FIXES: Record<string, string> = {
     "A `select.descendant()`/`select.child()` target must be one compound selector: an element name, classes, attribute selectors and pseudo-classes. No combinator, ID or pseudo-element; a pseudo-element is a key inside the target's style.",
   "select-state-on-parent":
     'Info: a pseudo-class nested under a `select` target is the state of the element carrying the style, not the target\'s. For the target\'s own, put it in the target: `select.child("a:hover")`; for the element\'s own, write the key with `&` before it: `"&:hover"`.',
+  "conditional-entry-kept":
+    "Info, where `sx` is passed to a project component: the property is given a plain value, and the component sets it only under a condition, so the component's entry stays and the value applies only outside that condition. Write the property under that condition too, or clear the component's first: `{ \"*\": null, base: … }`. Not reported over a default of the component's own, whose states stay as in every merge.",
   "unreachable-entry":
     "Info: a nested condition key can never match together with the one around it (two values of one attribute, a `conditions.exclusive` group, two ranges of one media feature no width meets). Its entries are left out of the stylesheet; write each state's value under its own key. Two libraries' states kept apart by `exclusiveAcross` are left out too, without the info.",
   "unknown-media-feature":

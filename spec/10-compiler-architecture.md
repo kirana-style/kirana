@@ -686,6 +686,7 @@ language server's locations stay absolute URIs, which editors open.
 | KRN1304 | `select-state-on-parent`        | info     | 06        |
 | KRN1305 | `unreachable-entry`             | info     | 08        |
 | KRN1306 | `unknown-media-feature`         | warning  | 08        |
+| KRN1307 | `conditional-entry-kept`        | info     | 08        |
 | KRN1401 | `relation-without-anchor`       | error    | 08        |
 | KRN1402 | `relation-unused`               | warning  | 08        |
 | KRN1403 | `relation-placement`            | error    | 08        |

@@ -63,6 +63,22 @@ in a way whose outcome could mislead. Pick one axis family. It also covers:
   Card's top padding, since one logical axis never replaces a physical side. Set
   the physical sides there, as Card does.
 
+**`conditional-entry-kept`**: an info, where you pass `sx` to a component of
+your project. You give a property a plain value, and the component sets that
+property only under a condition, with no default of its own. A merge replaces an
+entry, not a property, so the component's entry stays:
+
+```tsx
+// Separator sets alignSelf only under '[data-orientation="vertical"]'.
+<Separator sx={css({ alignSelf: "auto" })} />
+```
+
+The value applies only while the separator is horizontal. Write the property
+under that condition as well, or clear the component's first with
+`{ "*": null, base: "auto" }`: [merging](https://kirana.style/docs/styling/merging.md#removing). Where
+the component has a default and you replace it, nothing is reported: its states
+stay, as in every merge.
+
 **`unreachable-entry`**: an info. A condition key nested in another that it can
 never meet, such as `'[data-side="top"]': { '[data-side="bottom"]': … }`, or a
 width of 800px and up nested in a width below 400px. Nothing under it can apply,

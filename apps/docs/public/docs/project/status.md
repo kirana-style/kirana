@@ -17,7 +17,7 @@ own test suite keeps 100 % line coverage. The [changelog](https://kirana.style/c
 - Tokens: inlined, variable, per-mode, registered (`@property`)
 - Themes and colour modes
 - Dynamic values: class expressions, the custom-property bridge, the runtime of under 1.1 kB
-- 55 diagnostics, each with a code and a stable name
+- 56 diagnostics, each with a code and a stable name
 - `@kirana-style/vite` for Vite 8, with hot updates
 - A source map for the stylesheet, from each rule to the line that wrote it; see
   [debugging](https://kirana.style/docs/tooling/debugging.md)

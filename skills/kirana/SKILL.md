@@ -47,8 +47,9 @@ export function Card({ sx, ...props }: { sx?: Sx }) {
 2. **A later style replaces the entries it names, not the whole property.** `sx={[a, b]}` merges per
    property _and_ condition. A caller's `alignSelf: "auto"` replaces the base entry and keeps the
    component's `'[data-orientation="vertical"]'` one. To win there too, write it under that condition,
-   or clear the property first: `{ "*": null, base: "auto" }`. Omitting a key keeps it; `null` removes
-   it.
+   or clear the property first: `{ "*": null, base: "auto" }`. `check` says so
+   (`conditional-entry-kept`) where the component sets the property only under a condition. Omitting
+   a key keeps it; `null` removes it.
 3. **A component takes `sx?: Sx` and forwards it last:** `sx={[styles.root, sx]}`. Take `sx` out of a
    rest spread: `({ sx, ...props })`, or nothing compiles it (`unused-sx`).
 4. **Components from installed packages do not read `sx`** (Base UI, Radix, any `node_modules`

@@ -3189,6 +3189,31 @@ Decisions adopted while building M0 and M1.
   shows what the registry's has.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md) (KRN-DX-028).
 
+### D-143 — A plain value over a property a component sets only under a condition is said
+
+- **Status:** Accepted (2026-12-25).
+- **Decision:** a new info, `conditional-entry-kept` (KRN1307). Where `sx` is passed to a component
+  of the project and gives a property one entry with no condition, and the component's own styles on
+  the element it applies `sx` to set that property only under conditions, to another value, the
+  compiler says at the `sx` that the component's entries stay and the value applies outside them. It
+  is not reported where the caller writes the property under a condition too or removes its entries,
+  nor where the component has an entry for the property without a condition.
+- **Rationale:** a merge replaces entries, not properties (D-013). A caller who passes
+  `alignSelf: "auto"` to a component that sets `alignSelf` under `[data-orientation="vertical"]`
+  gets its value while the component is horizontal and the component's when it is vertical, and
+  nothing at the call shows why: the component has no default there to replace, so the caller does
+  not know it sets the property at all. The reason was found only in the component's source, or by
+  `trace` once the property to ask about was known. The compiler already knows a component's own
+  handle at the call (the handle `mixed-logical-physical` reads there), so it can say so where the
+  value is written.
+- **Trade-off:** only that case. Replacing a component's default while its states stay (a
+  background passed to a button that keeps its hover colour) is what a merge is for, and the same
+  rule written over every such call was measured on a component registry of four bases: 333 notes,
+  against 58 for this one, nearly all of the first kind meant. A caller who is surprised there still
+  reads it with `trace`. An info, so nothing fails, and `diagnostics` re-levels it.
+- **Elaborated in:** [08-conditions-and-cascade](./08-conditions-and-cascade.md) (KRN-CAS-004),
+  [10-compiler-architecture](./10-compiler-architecture.md).
+
 ## Index by document
 
 | Document                                                      | Decisions                                                                                                                                                                                                                      |
@@ -3196,9 +3221,9 @@ Decisions adopted while building M0 and M1.
 | the brand notes                                               | D-001                                                                                                                                                                                                                          |
 | [06-authoring-api](./06-authoring-api.md)                     | D-003, D-004, D-006, D-019, D-020, D-035, D-038, D-041, D-043, D-047, D-057, D-058, D-060, D-061, D-074, D-075, D-076, D-088, D-091, D-094, D-096, D-098, D-101, D-112, D-115, D-117, D-120, D-121, D-122, D-135, D-136        |
 | [07-tokens-themes-presets](./07-tokens-themes-presets.md)     | D-005, D-007, D-008, D-009, D-010, D-035, D-047, D-057, D-058, D-059, D-086, D-099, D-115, D-117, D-132, D-134                                                                                                                 |
-| [08-conditions-and-cascade](./08-conditions-and-cascade.md)   | D-011, D-012, D-013, D-014, D-015, D-016, D-036, D-038, D-042, D-061, D-062, D-089, D-090, D-092, D-096, D-098, D-099, D-101, D-104, D-105, D-112, D-114, D-117, D-119, D-131, D-133, D-136, D-137, D-138, D-139               |
+| [08-conditions-and-cascade](./08-conditions-and-cascade.md)   | D-011, D-012, D-013, D-014, D-015, D-016, D-036, D-038, D-042, D-061, D-062, D-089, D-090, D-092, D-096, D-098, D-099, D-101, D-104, D-105, D-112, D-114, D-117, D-119, D-131, D-133, D-136, D-137, D-138, D-139, D-143        |
 | [09-dynamic-styles](./09-dynamic-styles.md)                   | D-017, D-018, D-037, D-043, D-083, D-084, D-095                                                                                                                                                                                |
-| [10-compiler-architecture](./10-compiler-architecture.md)     | D-006, D-021, D-022, D-023, D-024, D-025, D-037, D-039, D-041, D-044, D-045, D-084, D-085, D-113, D-116, D-118, D-123, D-131, D-132, D-137, D-139                                                                              |
+| [10-compiler-architecture](./10-compiler-architecture.md)     | D-006, D-021, D-022, D-023, D-024, D-025, D-037, D-039, D-041, D-044, D-045, D-084, D-085, D-113, D-116, D-118, D-123, D-131, D-132, D-137, D-139, D-143                                                                       |
 | [11-integrations](./11-integrations.md)                       | D-027, D-028, D-029, D-050, D-052, D-053, D-054, D-055, D-065, D-067, D-068, D-069, D-070, D-071, D-072, D-073, D-099, D-100, D-102, D-113, D-130, D-135, D-137, D-140                                                         |
 | [12-tooling-and-dx](./12-tooling-and-dx.md)                   | D-003, D-030, D-031, D-063, D-064, D-066, D-077, D-078, D-079, D-080, D-081, D-082, D-093, D-096, D-097, D-103, D-106, D-107, D-108, D-109, D-110, D-111, D-116, D-120, D-124, D-125, D-126, D-127, D-128, D-129, D-141, D-142 |
 | [13-output-and-performance](./13-output-and-performance.md)   | D-020, D-026, D-027, D-036, D-037, D-039, D-044, D-048, D-083, D-087, D-114, D-123, D-134                                                                                                                                      |

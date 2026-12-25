@@ -355,6 +355,52 @@ impl<'a> Evaluator<'_, 'a, '_> {
         (!winners.is_empty()).then_some((winners, losers))
     }
 
+    /// What a caller's `sx` value leaves of a component's own styles on the element the component
+    /// applies it to (`root`, merged first): each property the caller sets with one entry and no
+    /// condition, and the component only under conditions, to another value, as
+    /// `(property, the caller's value, the conditions)`. A merge replaces an entry, not a property,
+    /// so the caller's value applies only outside them, and with no entry of the component's own to
+    /// replace, nothing at the call shows that the component sets the property at all. A caller that
+    /// replaces a default keeps the component's states as every merge does. Nothing when the value
+    /// is not known at build time or the component keeps no such entry.
+    pub fn kept_conditions(&self, root: &Handle, caller: &Value) -> Vec<(String, String, Vec<String>)> {
+        let Some(caller) = static_handle(caller) else { return Vec::new() };
+        let of = |key: &kirana_ir::EntryKey, plain: &kirana_ir::EntryKey| {
+            key.target == kirana_ir::Target::Element && key.property == plain.property
+        };
+        // Written with a condition as well, the caller knows the property has several entries; over
+        // an entry of the component's own, it replaces what it means to.
+        let plain: Vec<_> = caller
+            .entries()
+            .filter(|(plain, _)| {
+                of(plain, plain)
+                    && plain.conditions.is_empty()
+                    && !caller.entries().any(|(key, _)| of(key, plain) && !key.conditions.is_empty())
+                    && root.entries().any(|(key, _)| of(key, plain))
+                    && !root.entries().any(|(key, _)| of(key, plain) && key.conditions.is_empty())
+            })
+            .collect();
+        // Most calls end here, with nothing merged.
+        if plain.is_empty() {
+            return Vec::new();
+        }
+        // What the caller removes (`"*": null`) is gone from the merge.
+        let mut merged = root.clone();
+        merged.merge(&caller);
+        let mut kept = Vec::new();
+        for (plain, value) in plain {
+            let conditions: Vec<String> = merged
+                .entries()
+                .filter(|(key, theirs)| of(key, plain) && !key.conditions.is_empty() && theirs.css != value.css)
+                .map(|(key, _)| key.conditions.canonical())
+                .collect();
+            if !conditions.is_empty() {
+                kept.push((plain.property.name.to_string(), value.css.to_string(), conditions));
+            }
+        }
+        kept
+    }
+
     /// Warnings that need a whole merged handle.
     pub(crate) fn check_handle(&self, handle: &Handle, entries: &[(Key, Value)], span: (u32, u32)) {
         let own = self.owned(&handle.own);

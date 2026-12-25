@@ -50,7 +50,7 @@ install guide, and each is built and checked in a browser on every change:
   `ambiguous-precedence` diagnostic tells you when two values could both apply.
 - **Tokens and themes.** Design tokens compile to constants or custom properties,
   and every colour can be a `light-dark()` pair, so dark mode needs no variant.
-- **Real diagnostics.** 55 checks with codes, severities and help text, from
+- **Real diagnostics.** 56 checks with codes, severities and help text, from
   unknown properties to a component that forgets to pass `sx` on.
 - **Written well by agents.** The [agent skills](https://kirana.style/docs/project/agent-skills.md) teach
   a coding agent the rules. `kirana-style check --format json` answers it with
@@ -193,7 +193,7 @@ answers them:
 | Custom-property assignments were emitted unlayered and beat conditions beside them                                                              | Nothing is emitted outside a layer                                                                                                                                                                   |
 | Tokens had to live in `*.stylex.ts` files and be imported by name                                                                               | Tokens are ordinary exports, imported any way TypeScript allows                                                                                                                                      |
 | `sx` passed to a component that ignores it, or spread past a wrapper, was silent                                                                | `sx-on-external-component` and `unused-sx`, including one module away                                                                                                                                |
-| Six silent bug classes needed a hand-written checking script; the lint plugin lagged the compiler and was turned off after ~150 false positives | [55 diagnostics](https://kirana.style/docs/tooling/diagnostics.md) come from the compiler itself; the [lint plugin](https://kirana.style/docs/tooling/lint.md) reads the compiler's own validation instead of re-implementing it |
+| Six silent bug classes needed a hand-written checking script; the lint plugin lagged the compiler and was turned off after ~150 false positives | [56 diagnostics](https://kirana.style/docs/tooling/diagnostics.md) come from the compiler itself; the [lint plugin](https://kirana.style/docs/tooling/lint.md) reads the compiler's own validation instead of re-implementing it |
 | The official compiler is Babel; the Rust one is a community port behind it                                                                      | The engine is Kirana's own, in Rust on [oxc](https://oxc.rs), with a WASI build that writes the same bytes where no native one runs                                                                  |
 | No utility vocabulary: a Tailwind team rebuilt the scales by hand                                                                               | [`@kirana-style/preset-scales`](https://kirana.style/docs/tokens/preset-scales.md) is Tailwind v4's scales, and [utility strings](https://kirana.style/docs/styling/utilities.md) compile to the same atoms as the object form                     |
 | A port from Tailwind was done by hand                                                                                                           | [`kirana-style migrate tailwind`](https://kirana.style/docs/migration/from-tailwind.md), [measured on a whole codebase](https://kirana.style/docs/migration/from-tailwind.md#measured-the-tailwind-original-of-our-shadcn-ui-port)                 |
@@ -1783,6 +1783,13 @@ the base entry of `color`, so that is the entry it replaced.
 
 This is the single biggest difference from class-string systems, where a later
 `text-grey` removes the whole colour idea, hover included.
+
+The same holds when you pass `sx` to a component, where its entries are out of
+sight. One case is easy to miss: the component sets a property only under a
+condition, and you give it a plain value. Your value applies outside that
+condition, and the component's stays inside it. `kirana-style check` and your
+editor say so there, as the
+[`conditional-entry-kept`](https://kirana.style/docs/tooling/diagnostics.md#conditional-entry-kept) info.
 
 ## Removing
 
@@ -9277,7 +9284,7 @@ them, the compiler says so (`ambiguous-precedence`) instead of silently picking.
 `conditions.exclusive` is how you tell it that a library never sets two
 attributes together.
 
-**A diagnostics catalogue.** 55 codes with stable names, severities and help
+**A diagnostics catalogue.** 56 codes with stable names, severities and help
 text, and a configuration key to re-level the non-errors. StyleX reports
 compilation failures; it does not have a catalogue you can suppress, raise, or
 look up.
@@ -13078,6 +13085,22 @@ in a way whose outcome could mislead. Pick one axis family. It also covers:
   Card's top padding, since one logical axis never replaces a physical side. Set
   the physical sides there, as Card does.
 
+**`conditional-entry-kept`**: an info, where you pass `sx` to a component of
+your project. You give a property a plain value, and the component sets that
+property only under a condition, with no default of its own. A merge replaces an
+entry, not a property, so the component's entry stays:
+
+```tsx
+// Separator sets alignSelf only under '[data-orientation="vertical"]'.
+<Separator sx={css({ alignSelf: "auto" })} />
+```
+
+The value applies only while the separator is horizontal. Write the property
+under that condition as well, or clear the component's first with
+`{ "*": null, base: "auto" }`: [merging](https://kirana.style/docs/styling/merging.md#removing). Where
+the component has a default and you replace it, nothing is reported: its states
+stay, as in every merge.
+
 **`unreachable-entry`**: an info. A condition key nested in another that it can
 never meet, such as `'[data-side="top"]': { '[data-side="bottom"]': … }`, or a
 width of 800px and up nested in a width below 400px. Nothing under it can apply,
@@ -14887,7 +14910,7 @@ own test suite keeps 100 % line coverage. The [changelog](https://kirana.style/c
 - Tokens: inlined, variable, per-mode, registered (`@property`)
 - Themes and colour modes
 - Dynamic values: class expressions, the custom-property bridge, the runtime of under 1.1 kB
-- 55 diagnostics, each with a code and a stable name
+- 56 diagnostics, each with a code and a stable name
 - `@kirana-style/vite` for Vite 8, with hot updates
 - A source map for the stylesheet, from each rule to the line that wrote it; see
   [debugging](https://kirana.style/docs/tooling/debugging.md)

@@ -71,6 +71,7 @@ catalogue! {
     SelectStateOnParent = "KRN1304", "select-state-on-parent", Info;
     UnreachableEntry = "KRN1305", "unreachable-entry", Info;
     UnknownMediaFeature = "KRN1306", "unknown-media-feature", Warning;
+    ConditionalEntryKept = "KRN1307", "conditional-entry-kept", Info;
     RelationWithoutAnchor = "KRN1401", "relation-without-anchor", Error;
     RelationUnused = "KRN1402", "relation-unused", Warning;
     RelationPlacement = "KRN1403", "relation-placement", Error;
