@@ -5764,6 +5764,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "Each component comes with the components it needs, in order. Its files land under your alias for their type, @/components/ui for components by default, and its icons are drawn with your icon library. The packages it needs are installed with your package manager, and Kirana checks what was written before your next build. It installs on React, Vue, Svelte, Solid and Angular, each component's markup for your framework and base: ui.base, else the component's only base, else the registry's default for your framework. An icon is your library's own component where the library has a package for your framework: A Hugeicons icon is imported from its own file (import Search02Icon from \"@hugeicons/core-free-icons/Search02Icon\"), so a bundler puts it in the chunk of the page that draws it. Imported by name from the package's root, every icon an app draws loads with its first page since Hugeicons 4.5.1. A project that lists @solidjs/web is on Solid 2: Lucide comes from @lucide/solid, its package for Solid 2, and Tabler, whose Solid package needs Solid 1, is drawn inline. A base its registry says needs the other Solid is refused before anything is written, with the bases that fit: Elsewhere it is"
   },
   {
+    "id": "/docs/tooling/components#your-own-changes",
+    "href": "/docs/tooling/components#your-own-changes",
+    "page": "Installing components",
+    "section": "tooling",
+    "heading": "Your own changes",
+    "text": "The installed files are yours to edit, and a theme you changed does not stop the next component. An item that only the named ones need is left as it is while the registry has nothing new for it: the lockfile records it from the same registry at the registry's version, for the framework, base and design your project gets now. Its files are not compared, and one line names it: Name an item to have it placed again, whatever the lockfile says. A file you changed can still be in the way: its item has a new version in the registry, or the file was yours before the item. add then marks it ! and writes nothing. There are two ways on. --overwrite replaces your file with the registry's. --keep keeps yours and writes everything else: The lockfile records a kept file as the registry's file with your change on it. So ui diff shows your lines against the registry's, ui update keeps the file and stops only when the registry changes it too, and ui remove leaves it. The two flags answer the same question, so passing both is refused."
+  },
+  {
     "id": "/docs/tooling/components#your-formatter-s-changes",
     "href": "/docs/tooling/components#your-formatter-s-changes",
     "page": "Installing components",

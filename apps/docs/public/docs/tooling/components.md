@@ -280,6 +280,50 @@ component's file you left as it was installed is not yours to keep: adding the
 component again writes the registry's over it, marked `+`. `--dry-run` shows what
 it would do.
 
+### Your own changes
+
+The installed files are yours to edit, and a theme you changed does not stop the
+next component. An item that only the named ones need is left as it is while
+the registry has nothing new for it: the lockfile records it from the same
+registry at the registry's version, for the framework, base and design your
+project gets now. Its files are not compared, and one line names it:
+
+```console
+$ npx kirana-style ui add @acme/card
+installed as the registry has them, left as they are: @acme/kit, @acme/sx
+@acme/card 1.0.0 · react/base
+  + src/components/ui/card.styles.ts
+  + src/components/ui/card.tsx
+format: npx prettier --write --ignore-unknown on 2 file(s)
+kirana-style.lock.json: 1 item(s) recorded
+```
+
+Name an item to have it placed again, whatever the lockfile says.
+
+A file you changed can still be in the way: its item has a new version in the
+registry, or the file was yours before the item. `add` then marks it `!` and
+writes nothing. There are two ways on. `--overwrite` replaces your file with the
+registry's. `--keep` keeps yours and writes everything else:
+
+```console
+$ npx kirana-style ui add @acme/dialog --keep
+installed as the registry has them, left as they are: @acme/sx
+@acme/kit 1.1.0
+  ~ src/lib/kit/axes.ts: yours, kept
+  = app/globals.css
+@acme/dialog 1.0.0 · react/base
+  + src/components/ui/dialog.styles.ts
+  + src/components/ui/dialog.tsx
+1 file(s) the project changed (~) are kept: kirana-style ui diff shows them against the registry's
+format: npx prettier --write --ignore-unknown on 2 file(s)
+kirana-style.lock.json: 2 item(s) recorded
+```
+
+The lockfile records a kept file as the registry's file with your change on it.
+So `ui diff` shows your lines against the registry's, `ui update` keeps the file
+and stops only when the registry changes it too, and `ui remove` leaves it. The
+two flags answer the same question, so passing both is refused.
+
 ### Your formatter's changes
 
 Once Prettier, Biome, Oxfmt or `vp fmt` has reformatted an installed file, it is
@@ -315,7 +359,8 @@ read as installed. A preset's settings and document are formatted too:
 - `--no-format` skips the step.
 
 A file whose code you changed is marked `!` and stops the command, as before:
-`--overwrite` replaces it, and keeps the ones you only reformatted. Scripts,
+`--overwrite` replaces it and `--keep` keeps it, and the ones you only
+reformatted stay either way. Scripts,
 JSON, CSS, SCSS and Less, and the markup of Vue, Svelte, Astro and Angular
 components (with an Angular component's inline `template`) are compared this way;
 any other kind of file is compared byte for byte.

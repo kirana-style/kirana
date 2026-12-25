@@ -3,7 +3,9 @@
  * checked (KRN-DX-026), placed under the project's alias for its type with its `@/registry/` imports
  * rewritten, its packages installed and recorded in the lockfile (KRN-DX-025). A font item's
  * stylesheet is imported in the app's entry. Nothing is written when a file the project has
- * would change, unless `--overwrite`; a file the project only reformatted is kept as it is.
+ * would change, unless `--overwrite` replaces it or `--keep` leaves it (D-142); a file the project
+ * only reformatted is kept as it is. An item the named ones need that is installed as its registry
+ * has it now is left as it is.
  */
 import { spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
@@ -78,6 +80,11 @@ export type Planned = {
   design?: string
   /** The icons its files draw inline, read from their library's data (`readIcons`). */
   icons?: ReadonlyMap<string, InlineIcon>
+  /**
+   * Needed by a named item and installed as its registry has it now (D-142): none of its files is
+   * placed, they only provide what the others import.
+   */
+  left?: true
 }
 
 /** A file about to be written, and how it stands against the project's. */
@@ -91,9 +98,10 @@ export type Placed = {
   /**
    * `reformatted`: the project's file is `content` with other formatting, and is kept;
    * `differs`: it is other code; `untouched`: it is other code, but the project left it as the
-   * lockfile says it was written, so it is replaced without `--overwrite`.
+   * lockfile says it was written, so it is replaced without `--overwrite`; `kept`: it is other
+   * code and `--keep` leaves it, recorded as the registry's file the project then changed.
    */
-  state: "new" | "same" | "reformatted" | "differs" | "untouched"
+  state: "new" | "same" | "reformatted" | "differs" | "untouched" | "kept"
   /** The project's file, when it is reformatted. */
   current?: string
   /** Packages its icons need (`lucide-react`), added at their latest version. */
@@ -107,6 +115,7 @@ export const MARKS = {
   reformatted: "~",
   differs: "!",
   untouched: "+",
+  kept: "~",
 } as const
 
 /**
@@ -132,6 +141,14 @@ export function markUntouched(
     )
       file.state = "untouched"
   }
+}
+
+/**
+ * `--keep` (D-142): every file the project changed is kept as the project has it, and the rest is
+ * written. A file `markUntouched` found as installed is not the project's change, so it is read first.
+ */
+export function keepChanged(placed: readonly Placed[]): void {
+  for (const file of placed) if (file.state === "differs") file.state = "kept"
 }
 
 const IMPORT = /(["'])@\/registry\/([a-z]+)\/([^"']+)\1/g
@@ -287,13 +304,16 @@ export function planItem(
 
 /**
  * The items to install, each after the items it needs, every item read once. A reference that is not
- * an item, or one whose markup the project cannot take, stops it.
+ * an item, or one whose markup the project cannot take, stops it. With the project's lockfile
+ * (`installed`), an item only needed by the named ones that is installed as its registry has it now
+ * is `left`.
  */
 export async function plan(
   references: readonly string[],
   settings: Settings,
   project: Project,
-  options: Options = {}
+  options: Options = {},
+  installed?: Lockfile
 ): Promise<Planned[]> {
   const planned = await planFrom(
     references,
@@ -305,11 +325,31 @@ export async function plan(
         throw new RegistryError(`${key} is an index, not an item`)
       return found.document as Item
     },
-    indexReader(settings, options)
+    indexReader(settings, options),
+    installed
   )
-  await readIcons(planned, settings, project, options)
+  // An item left as it is draws nothing new.
+  await readIcons(
+    planned.filter((entry) => !entry.left),
+    settings,
+    project,
+    options
+  )
   return planned
 }
+
+/**
+ * Whether the lockfile records the item as installing it now would: from the same registry, at its
+ * version, for the same framework, base and design. The registry then has nothing new for it, so
+ * whatever its files differ in is the project's own.
+ */
+const installedAs = (entry: Planned, locked: Locked | undefined): boolean =>
+  locked !== undefined &&
+  locked.registry === entry.template &&
+  locked.version === entry.item.version &&
+  locked.framework === entry.framework &&
+  locked.base === entry.base &&
+  locked.design === entry.design
 
 /**
  * `plan` with the items read by `readItem` (by key, `@namespace/name`) and the indexes by `indexOf`,
@@ -321,11 +361,21 @@ export async function planFrom(
   settings: Settings,
   project: Project,
   readItem: (key: string) => Promise<Item>,
-  indexOf: (namespace: string) => Promise<Index>
+  indexOf: (namespace: string) => Promise<Index>,
+  installed?: Lockfile
 ): Promise<Planned[]> {
   const framework = settings.framework ?? frameworkOf(project)
   const planned: Planned[] = []
   const visited = new Set<string>()
+  // A named item is placed again whatever the lockfile says: asking for it is asking for its files.
+  const named = new Set(
+    references
+      .filter((reference) => REFERENCE_PATTERN.test(reference))
+      .map((reference) => {
+        const { namespace, name } = parseReference(reference)
+        return `${namespace}/${name}`
+      })
+  )
   const visit = async (reference: string) => {
     if (!REFERENCE_PATTERN.test(reference))
       throw new RegistryError(
@@ -377,7 +427,12 @@ export async function planFrom(
       ...(entry?.registryDependencies ?? []),
     ])
       await visit(qualify(dependency, namespace))
-    planned.push(planItem(key, item, settings, chosen, framework))
+    const planning = planItem(key, item, settings, chosen, framework)
+    planned.push(
+      !named.has(key) && installedAs(planning, installed?.items[key])
+        ? { ...planning, left: true }
+        : planning
+    )
   }
   for (const reference of references) await visit(reference)
   return planned
@@ -487,9 +542,38 @@ export function place(
       }
   const placed: Placed[] = []
   const taken = new Map<string, string>()
+  /** Where a file installs, which no two items share. */
+  const claim = (file: RegistryFile, key: string) => {
+    const destination =
+      file.type === "file"
+        ? path.resolve(project.root, file.target!)
+        : path.join(directoryOf(file.type, key), file.path)
+    const relative = path
+      .relative(project.root, destination)
+      .split(path.sep)
+      .join("/")
+    const owner = taken.get(destination)
+    if (owner !== undefined)
+      throw new RegistryError(`${key} and ${owner} both install ${relative}`)
+    taken.set(destination, key)
+    return { destination, relative }
+  }
   const projectFramework = settings.framework ?? frameworkOf(project)
-  for (const { key, item, files, framework, base, icons: inline } of planned)
+  for (const {
+    key,
+    item,
+    files,
+    framework,
+    base,
+    icons: inline,
+    left,
+  } of planned)
     for (const file of files) {
+      // An item left as it is keeps its place and provides its files; nothing of it is compared.
+      if (left) {
+        claim(file, key)
+        continue
+      }
       const icons = resolveIcons(
         `${key}: ${file.path}`,
         file.content,
@@ -520,18 +604,7 @@ export function place(
           return `${quote}${alias}/${rest}${quote}`
         }
       )
-      const destination =
-        file.type === "file"
-          ? path.resolve(project.root, file.target!)
-          : path.join(directoryOf(file.type, key), file.path)
-      const relative = path
-        .relative(project.root, destination)
-        .split(path.sep)
-        .join("/")
-      const owner = taken.get(destination)
-      if (owner !== undefined)
-        throw new RegistryError(`${key} and ${owner} both install ${relative}`)
-      taken.set(destination, key)
+      const { destination, relative } = claim(file, key)
       const current = existsSync(destination)
         ? readFileSync(destination, "utf8")
         : undefined
@@ -705,10 +778,13 @@ export function runProgram(
 /** How the commands run package managers: the tests' `run`, else `runProgram`. */
 export const runOf = (options: Options): Run => options.run ?? runProgram
 
+/** What `add` says a file the project changed can become, in its refusal. */
+const WAYS_OUT = "--overwrite replaces them, --keep leaves them as they are"
+
 /**
  * `add <item…>`: plans, refuses or writes, installs packages, records the lockfile. Exit 1 when an
- * item cannot be read or installed, 2 without an item, for an unknown option, or with settings it
- * cannot use.
+ * item cannot be read or installed, 2 without an item, for an unknown option, for `--keep` with
+ * `--overwrite`, or with settings it cannot use.
  */
 export async function runAdd(
   args: readonly string[],
@@ -719,6 +795,7 @@ export async function runAdd(
   const parsed = parseArgs("add", args, [
     "--dry-run",
     "--overwrite",
+    "--keep",
     "--no-check",
     "--no-format",
   ])
@@ -728,6 +805,12 @@ export async function runAdd(
   }
   if (parsed.rest.length === 0) {
     write("kirana-style ui add needs at least one item\n")
+    return 2
+  }
+  if (parsed.flags.has("--keep") && parsed.flags.has("--overwrite")) {
+    write(
+      "kirana-style ui add: --keep and --overwrite both decide a file the project changed: pass one\n"
+    )
     return 2
   }
   let settings: Settings
@@ -742,35 +825,47 @@ export async function runAdd(
   let placed: Placed[]
   let lockfile
   try {
-    planned = await plan(parsed.rest, settings, project, options)
-    placed = place(planned, settings, project)
     lockfile = readLockfile(project.root)
+    planned = await plan(parsed.rest, settings, project, options, lockfile)
+    placed = place(planned, settings, project)
     markUntouched(placed, lockfile)
+    if (parsed.flags.has("--keep")) keepChanged(placed)
   } catch (error) {
     write(`${(error as Error).message}\n`)
     return 1
   }
+  const left = planned.filter((entry) => entry.left)
+  // What this run installs: the lines, the packages, the fonts and the lockfile are these items'.
+  const added = planned.filter((entry) => !entry.left)
   if (settings.app) write(workspaceLine(settings, cwd))
-  for (const { key, item, framework, base } of planned) {
+  if (left.length > 0)
+    write(
+      `installed as the registry has them, left as they are: ${left.map((entry) => entry.key).join(", ")}\n`
+    )
+  for (const { key, item, framework, base } of added) {
     write(
       `${key} ${item.version}${framework ? ` · ${framework}/${base}` : ""}\n`
     )
     for (const file of placed.filter((entry) => entry.item === key))
-      write(`  ${MARKS[file.state]} ${file.relative}\n`)
+      write(
+        `  ${MARKS[file.state]} ${file.relative}${file.state === "kept" ? ": yours, kept" : ""}\n`
+      )
   }
   // A font is imported where Kirana's stylesheet is, and its package installed there: in a
   // workspace, in the app (D-129).
   const app = appOf(settings, project)
   // A file the app lacks reads as none: an Angular CLI app is told apart by its angular.json.
-  const fonts = importFonts(planned, scriptsOf(app.root), (file) => {
+  const fonts = importFonts(added, scriptsOf(app.root), (file) => {
     const absolute = path.join(app.root, file)
     return existsSync(absolute) ? readFileSync(absolute, "utf8") : undefined
   })
   for (const line of fonts.report) write(`font: ${line}\n`)
   for (const line of fonts.manual) write(`by hand: ${line}\n`)
-  const commands = packageCommands(planned, project, placed, app)
+  const commands = packageCommands(added, project, placed, app)
   writeCommands(commands, write)
-  if (refuses(placed, parsed.flags.has("--overwrite"), write)) return 1
+  if (refuses(placed, parsed.flags.has("--overwrite"), write, WAYS_OUT))
+    return 1
+  sayKept(placed, write)
   if (parsed.flags.has("--dry-run")) {
     write("dry run: nothing written\n")
     return 0
@@ -786,15 +881,19 @@ export async function runAdd(
       write,
       options
     )
-  record(lockfile, planned, placed)
+  record(lockfile, added, placed)
   writeLockfile(project.root, lockfile)
-  write(`kirana-style.lock.json: ${planned.length} item(s) recorded\n`)
+  write(`kirana-style.lock.json: ${added.length} item(s) recorded\n`)
   if (parsed.flags.has("--no-check")) return 0
   return (await checkWritten(
     placed,
     project.root,
     write,
-    designSystemsOf(planned)
+    designSystemsOf(added),
+    // A design system left as it is has its files where the lockfile says.
+    designSystemsOf(left).flatMap((key) =>
+      Object.keys(lockfile.items[key]!.files)
+    )
   ))
     ? 0
     : 1
@@ -809,7 +908,8 @@ export const SCRIPT = /\.(?:[cm]?[jt]sx?|vue|svelte)$/
  *
  * A design system's relation is read by the items installed after it, so a project that has only
  * the design system reads none of them yet: `relation-unused` on a relation declared in one of the
- * `designSystems`' files is left out.
+ * `designSystems`' files is left out, as it is in `leftFiles`, the files of a design system installed
+ * before and left as it is.
  *
  * A relation is anchored in one file and read in another, and a write may leave one of the two as
  * it was: a check of the written files alone sees half of it. When that check reports a relation as
@@ -819,13 +919,15 @@ export const SCRIPT = /\.(?:[cm]?[jt]sx?|vue|svelte)$/
  * Errors and warnings are printed in full; infos, notes to a file's author, are counted with the
  * command that shows them, and only in the project's own files: one in a file just written from an
  * item, or installed before and at most reformatted since, is for the item's author, who checked it
- * before publishing, and `kirana-style check` does not print it either.
+ * before publishing, and `kirana-style check` does not print it either. A file `--keep` kept is the
+ * project's own.
  */
 export async function checkWritten(
   placed: readonly Placed[],
   root: string,
   write: (text: string) => void,
-  designSystems: readonly string[] = []
+  designSystems: readonly string[] = [],
+  leftFiles: readonly string[] = []
 ): Promise<boolean> {
   const scripts = placed
     .filter((file) => SCRIPT.test(file.relative))
@@ -848,11 +950,12 @@ export async function checkWritten(
     write("\nkirana-style check could not run on what was written (above)\n")
     return false
   }
-  const quiet = new Set(
-    placed
+  const quiet = new Set([
+    ...placed
       .filter((file) => designSystems.includes(file.item))
-      .map((file) => file.relative)
-  )
+      .map((file) => file.relative),
+    ...leftFiles,
+  ])
   const shown = await judgedByProject(
     diagnostics.filter(
       (diagnostic) =>
@@ -861,7 +964,9 @@ export async function checkWritten(
     root,
     write
   )
-  const written = new Set(placed.map((file) => file.relative))
+  const written = new Set(
+    placed.filter((file) => file.state !== "kept").map((file) => file.relative)
+  )
   const noted = shown.filter(
     ({ severity, file }) => severity === "info" && !written.has(file)
   )
@@ -1084,26 +1189,46 @@ export function sayReformatted(
 
 /**
  * Says which files the project only reformatted, which are kept, and which it changed, which stop
- * the command (true) unless `overwrite`.
+ * the command (true) unless `overwrite`; `waysOut` is what the command offers for them.
  */
 export function refuses(
   placed: readonly Placed[],
   overwrite: boolean,
-  write: (text: string) => void
+  write: (text: string) => void,
+  waysOut = "--overwrite replaces them"
 ): boolean {
   sayReformatted(placed, write)
   const conflicts = placed.filter((file) => file.state === "differs")
   if (conflicts.length === 0 || overwrite) return false
   write(
-    `${conflicts.length} file(s) the project has would change beyond formatting (!): nothing written; --overwrite replaces them\n`
+    `${conflicts.length} file(s) the project has would change beyond formatting (!): nothing written; ${waysOut}\n`
   )
   return true
 }
 
-/** Writes every file that is new or differs; one the project only reformatted is kept. */
+/** Says how many files `--keep` kept, and the command that shows them against the registry's. */
+export function sayKept(
+  placed: readonly Placed[],
+  write: (text: string) => void
+): void {
+  const kept = placed.filter((file) => file.state === "kept")
+  if (kept.length > 0)
+    write(
+      `${kept.length} file(s) the project changed (~) are kept: kirana-style ui diff shows them against the registry's\n`
+    )
+}
+
+/**
+ * Writes every file that is new or differs; one the project only reformatted, or changed and
+ * `--keep` kept, stays as the project has it.
+ */
 export function writePlaced(placed: readonly Placed[]): void {
   for (const file of placed)
-    if (file.state !== "same" && file.state !== "reformatted") {
+    if (
+      file.state !== "same" &&
+      file.state !== "reformatted" &&
+      file.state !== "kept"
+    ) {
       mkdirSync(path.dirname(file.destination), { recursive: true })
       writeFileSync(file.destination, file.content)
     }
@@ -1138,7 +1263,8 @@ export function installPackages(
 /**
  * A placed file as the lockfile records it: the registry's hash (`source`), the project's file's
  * (`written`: what was written, or the project's own text where it only reformatted it), and its
- * code's (`code`, for a kind of file that has a form).
+ * code's (`code`, for a kind of file that has a form). A file `--keep` kept is recorded as what
+ * installing it would have written, so the project's text reads as its change to it (D-142).
  */
 export function lockedFile(file: Placed): Locked["files"][string] {
   const code = codeHash(file.relative, file.content)
