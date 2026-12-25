@@ -23,6 +23,13 @@ written out for that design. A style of the project's own uses the keys and the 
 formatting the files later is fine too: a file the project's formatter only reformatted is kept and
 read as installed (`~`), so never pass `--overwrite` for it, which replaces real edits (`!`).
 
+## Your own changes
+
+When `ui add` stops on a file the project changed (`!`), pass `--keep`: the project's file stays and
+the rest is written, and `ui diff` then shows the project's lines against the registry's. An
+installed item the new ones only need is left as it is while its registry has nothing new for it,
+so an edited theme does not stop the next component.
+
 ## Another base, a new project, a monorepo
 
 To move a project to another base, run `kirana-style ui init --base <base>` again: it places every

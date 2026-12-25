@@ -812,8 +812,8 @@ StyleX, styled-components, Emotion or CSS Modules) (D-078). Each `SKILL.md` keep
 `SKILL.md` whole before it writes anything. The diagnostics and lint
 references are generated from the compiler's source by `apps/docs/scripts/generate-skills.ts`, which
 fails on a diagnostic without a stated fix, on a broken reference or docs link, on a "rule N" that
-names no rule of its skill, and on a `SKILL.md` over 12 000 bytes that the script does not list as
-still to be split; CI runs it with `--check`.
+names no rule of its skill, and on a `SKILL.md` over 12 000 bytes; the script can list a skill as
+still to be split, and lists none. CI runs it with `--check`.
 
 ## Formatter
 
