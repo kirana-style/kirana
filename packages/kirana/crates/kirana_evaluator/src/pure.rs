@@ -143,6 +143,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
             Expression::TSAsExpression(inner) => self.pure(&inner.expression, applied),
             Expression::TSSatisfiesExpression(inner) => self.pure(&inner.expression, applied),
             Expression::TSNonNullExpression(inner) => self.pure(&inner.expression, applied),
+            Expression::TSTypeAssertion(inner) => self.pure(&inner.expression, applied),
             // A call its author marked `/* @__PURE__ */` builds its value and acts on nothing, as a
             // bundler takes it, once its callee and arguments do not act either. Kirana's own calls
             // (`defineTokens`, `css`, a recipe or relation method) are compiled. With `applied`, so is
