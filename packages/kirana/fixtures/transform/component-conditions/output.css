@@ -1,0 +1,31 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.atoms {
+  .kk_XlNB {
+    border-color: green;
+  }
+  .k1e_TxrM {
+    align-self: center;
+  }
+  .k1e_mCSQ {
+    align-self: stretch;
+  }
+  .k1e_Qjt1 {
+    align-self: var(--k1e);
+  }
+  .k1e_XDRR, .k1e-z5Vz_XDRR:where([data-orientation="vertical"]) {
+    align-self: auto;
+  }
+  .k50-aje_49ob::after, .k50_49ob {
+    color: green;
+  }
+  .k5P_u3uh {
+    display: block;
+  }
+  .k9Q1sX_vqnf {
+    --gap: 4px;
+  }
+  .kaJ_vqnf {
+    width: 4px;
+  }
+}

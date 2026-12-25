@@ -402,6 +402,31 @@ impl<'e, 'p, 'a, 'c> Rewriter<'e, 'p, 'a, 'c> {
             return;
         };
         let caller = self.evaluator.quietly(|| self.evaluator.eval(expression));
+        // A merge replaces the entries a later style names, so the component's entry under a
+        // condition outlives a plain one written here: said where the caller wrote it.
+        for (property, value, conditions) in self.evaluator.kept_conditions(&root, &caller) {
+            // As a style object writes the key.
+            let property =
+                if property.starts_with("--") { format!("{property:?}") } else { kirana_shared::camel_case(&property) };
+            let (entry, it, same) = if conditions.len() == 1 {
+                ("that entry stays", "it", "the same condition")
+            } else {
+                ("those entries stay", "them", "the same conditions")
+            };
+            // Two are named: a component with a state for each part of a form has a dozen.
+            let named = conditions.iter().take(2).map(|condition| format!("`{condition}`")).collect::<Vec<_>>();
+            let under = match conditions.len() - named.len() {
+                0 => named.join(" and "),
+                more => format!("{} and {more} more", named.join(", ")),
+            };
+            let message = format!(
+                "{component} sets {property} under {under} on the element it applies `sx` to, and {entry}: `{value}` here applies only outside {it}"
+            );
+            let help = format!(
+                "write {property} under {same} to set it there too, or clear the component's first: {property}: {{ \"*\": null, base: … }}"
+            );
+            self.report(DiagnosticCode::ConditionalEntryKept, sx_span(attribute), &message, Some(&help));
+        }
         let Some((winners, losers)) = self.evaluator.beaten_sides(root, &caller) else { return };
         let wins = if winners.len() == 1 { "it wins" } else { "they win" };
         let message = format!(

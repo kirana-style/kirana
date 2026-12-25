@@ -121,6 +121,18 @@
           "brotli": 526
         }
       },
+      "component-conditions": {
+        "css": {
+          "raw": 542,
+          "gzip": 292,
+          "brotli": 243
+        },
+        "js": {
+          "raw": 1668,
+          "gzip": 749,
+          "brotli": 629
+        }
+      },
       "config-invalid": {
         "css": {
           "raw": 0,

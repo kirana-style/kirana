@@ -1,0 +1,75 @@
+[
+  {
+    "code": "KRN1307",
+    "name": "conditional-entry-kept",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 394,
+      "end": 425
+    },
+    "message": "Separator sets alignSelf under `[data-orientation=\"vertical\"]` on the element it applies `sx` to, and that entry stays: `auto` here applies only outside it",
+    "help": [
+      "write alignSelf under the same condition to set it there too, or clear the component's first: alignSelf: { \"*\": null, base: … }"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#conditional-entry-kept"
+  },
+  {
+    "code": "KRN1307",
+    "name": "conditional-entry-kept",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 561,
+      "end": 611
+    },
+    "message": "Separator sets borderColor under `:hover`, `:focus-visible` and 1 more on the element it applies `sx` to, and those entries stay: `green` here applies only outside them",
+    "help": [
+      "write borderColor under the same conditions to set it there too, or clear the component's first: borderColor: { \"*\": null, base: … }"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#conditional-entry-kept"
+  },
+  {
+    "code": "KRN1307",
+    "name": "conditional-entry-kept",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 561,
+      "end": 611
+    },
+    "message": "Separator sets \"--gap\" under `@media (width >= 48rem)` on the element it applies `sx` to, and that entry stays: `4px` here applies only outside it",
+    "help": [
+      "write \"--gap\" under the same condition to set it there too, or clear the component's first: \"--gap\": { \"*\": null, base: … }"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#conditional-entry-kept"
+  },
+  {
+    "code": "KRN1307",
+    "name": "conditional-entry-kept",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 687,
+      "end": 749
+    },
+    "message": "Separator sets alignSelf under `[data-orientation=\"vertical\"]` on the element it applies `sx` to, and that entry stays: `center` here applies only outside it",
+    "help": [
+      "write alignSelf under the same condition to set it there too, or clear the component's first: alignSelf: { \"*\": null, base: … }"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#conditional-entry-kept"
+  },
+  {
+    "code": "KRN1601",
+    "name": "dynamic-bridged",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 1655,
+      "end": 1659
+    },
+    "message": "alignSelf is set at runtime through --k1e",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-bridged"
+  }
+]

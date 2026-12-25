@@ -38,6 +38,13 @@ the base entry of `color`, so that is the entry it replaced.
 This is the single biggest difference from class-string systems, where a later
 `text-grey` removes the whole colour idea, hover included.
 
+The same holds when you pass `sx` to a component, where its entries are out of
+sight. One case is easy to miss: the component sets a property only under a
+condition, and you give it a plain value. Your value applies outside that
+condition, and the component's stays inside it. `kirana-style check` and your
+editor say so there, as the
+[`conditional-entry-kept`](/docs/tooling/diagnostics#conditional-entry-kept) info.
+
 ## Removing
 
 `null` removes. There are three forms, and they differ in reach:

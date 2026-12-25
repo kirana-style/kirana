@@ -46,7 +46,7 @@ install guide, and each is built and checked in a browser on every change:
   `ambiguous-precedence` diagnostic tells you when two values could both apply.
 - **Tokens and themes.** Design tokens compile to constants or custom properties,
   and every colour can be a `light-dark()` pair, so dark mode needs no variant.
-- **Real diagnostics.** 55 checks with codes, severities and help text, from
+- **Real diagnostics.** 56 checks with codes, severities and help text, from
   unknown properties to a component that forgets to pass `sx` on.
 - **Written well by agents.** The [agent skills](https://kirana.style/docs/project/agent-skills.md) teach
   a coding agent the rules. `kirana-style check --format json` answers it with

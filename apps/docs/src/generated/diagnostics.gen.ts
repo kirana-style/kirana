@@ -158,6 +158,12 @@ export const DIAGNOSTICS: readonly DiagnosticEntry[] = [
     "family": "Conditions"
   },
   {
+    "code": "KRN1307",
+    "name": "conditional-entry-kept",
+    "severity": "info",
+    "family": "Conditions"
+  },
+  {
     "code": "KRN1401",
     "name": "relation-without-anchor",
     "severity": "error",
