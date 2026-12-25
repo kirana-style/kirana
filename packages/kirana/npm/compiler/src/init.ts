@@ -29,7 +29,11 @@ import { addProperty, findList, neverRuns } from "./host-config.ts"
 import { sources } from "./host.ts"
 
 /** One file written: created when `before` is undefined. */
-export type Change = { file: string; before?: string; after: string }
+export type Change = {
+  file: string
+  before?: string | undefined
+  after: string
+}
 
 export type StepName = "config" | "adapter" | "stylesheet" | "types"
 

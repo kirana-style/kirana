@@ -114,7 +114,7 @@ export type Placed = {
     | "kept"
     | "owned"
   /** The project's file, when it is reformatted. */
-  current?: string
+  current?: string | undefined
   /** Packages its icons need (`lucide-react`), added at their latest version. */
   packages: string[]
 }

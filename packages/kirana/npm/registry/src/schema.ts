@@ -7,30 +7,30 @@
 
 /** A schema: a JSON Schema object, in the subset `validate.ts` implements. */
 export type Schema = {
-  $id?: string
-  $schema?: string
-  $ref?: string
-  $defs?: Record<string, Schema>
-  title?: string
-  description?: string
-  type?: "object" | "array" | "string" | "integer" | "boolean"
-  properties?: Record<string, Schema>
-  patternProperties?: Record<string, Schema>
-  propertyNames?: Schema
-  additionalProperties?: false | Schema
-  required?: readonly string[]
+  $id?: string | undefined
+  $schema?: string | undefined
+  $ref?: string | undefined
+  $defs?: Record<string, Schema> | undefined
+  title?: string | undefined
+  description?: string | undefined
+  type?: "object" | "array" | "string" | "integer" | "boolean" | undefined
+  properties?: Record<string, Schema> | undefined
+  patternProperties?: Record<string, Schema> | undefined
+  propertyNames?: Schema | undefined
+  additionalProperties?: false | Schema | undefined
+  required?: readonly string[] | undefined
   /** Each property's companions: when it is present, they must be too. */
-  dependentRequired?: Readonly<Record<string, readonly string[]>>
-  minProperties?: number
-  items?: Schema
-  minItems?: number
+  dependentRequired?: Readonly<Record<string, readonly string[]>> | undefined
+  minProperties?: number | undefined
+  items?: Schema | undefined
+  minItems?: number | undefined
   /** No item of the array is written twice. */
-  uniqueItems?: true
-  enum?: readonly string[]
-  const?: string | number
-  pattern?: string
-  minLength?: number
-  anyOf?: readonly Schema[]
+  uniqueItems?: true | undefined
+  enum?: readonly string[] | undefined
+  const?: string | number | undefined
+  pattern?: string | undefined
+  minLength?: number | undefined
+  anyOf?: readonly Schema[] | undefined
 }
 
 const DIALECT = "https://json-schema.org/draft/2020-12/schema"

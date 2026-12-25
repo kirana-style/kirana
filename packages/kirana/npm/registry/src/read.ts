@@ -13,12 +13,12 @@ import type { Registry, Settings } from "./settings.ts"
 
 /** What reading needs from the outside world; tests replace it. */
 export type Io = {
-  fetch?: typeof fetch
-  env?: Readonly<Record<string, string | undefined>>
+  fetch?: typeof fetch | undefined
+  env?: Readonly<Record<string, string | undefined>> | undefined
   /** Milliseconds a request may take; 30 seconds by default. */
-  timeout?: number
+  timeout?: number | undefined
   /** Milliseconds before a failed icon request is tried again, doubled each time. */
-  retryDelay?: number
+  retryDelay?: number | undefined
 }
 
 /** A document that could not be read, or that is not what was asked for: what, and why. */

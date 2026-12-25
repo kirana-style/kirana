@@ -50,26 +50,26 @@ export type InstalledOptions = {
    */
   root: string
   /** The registry's namespace, as its items name one another in full; `@registry` by default. */
-  namespace?: string
+  namespace?: string | undefined
   /** Its index's `requires`: a base that needs Solid 2 is checked in a project on Solid 2. */
-  requires?: Index["requires"]
+  requires?: Index["requires"] | undefined
   /** Only these items, by name; every item by default. */
-  items?: readonly string[]
+  items?: readonly string[] | undefined
   /** Only these frameworks and bases: `angular` for each of its bases, `angular/uisdk` for one. */
-  combinations?: readonly string[]
+  combinations?: readonly string[] | undefined
   /**
    * The design system every project has installed, as `ui init` installs it: the registry's first
    * design-system item by default, `false` for none.
    */
-  designSystem?: string | false
+  designSystem?: string | false | undefined
   /**
    * `every` (the default): the files as written, every design kept, and each value of each axis an
    * item installed with it is flattened for (`style=nova`), and of each axis it builds files for
    * itself. `written`: the files as written alone, a quicker run.
    */
-  designs?: "every" | "written"
+  designs?: "every" | "written" | undefined
   /** Each item, as its projects are compiled: a long run says how far it is. */
-  write?: (text: string) => void
+  write?: ((text: string) => void) | undefined
 }
 
 /** Where a problem was found: a framework and base (`angular/uisdk`), and its designs. */

@@ -12,7 +12,10 @@ export type Run = (command: readonly string[], cwd: string) => number
  * Everything `main` needs from outside: tests replace the network, the environment, the loader, and
  * the package manager's commands.
  */
-export type Options = Io & { load?: ImportFile; run?: Run }
+export type Options = Io & {
+  load?: ImportFile | undefined
+  run?: Run | undefined
+}
 
 /** A document that could not be read, and what failed: `--json` prints these. */
 export type Failure = { document: string; message: string }

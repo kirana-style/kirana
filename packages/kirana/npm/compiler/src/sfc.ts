@@ -26,7 +26,7 @@ export function frameworkOf(file: string): Framework | undefined {
 
 /** What compiling one script block produced (the Driver's `transform`, narrowed). */
 export type BlockResult = {
-  code?: string
+  code?: string | undefined
   diagnostics: Diagnostic[]
   cssChanged: boolean
   dependencies: string[]
@@ -207,7 +207,7 @@ export function templateAnchors(
  * dropped. Spans count UTF-8 bytes.
  */
 export function withoutAnchors<
-  T extends { code?: string; diagnostics: Diagnostic[] },
+  T extends { code?: string | undefined; diagnostics: Diagnostic[] },
 >(result: T, code: string, appended: string): T {
   if (!appended) return result
   const length = Buffer.byteLength(code)
@@ -832,7 +832,7 @@ export async function compileComponent(options: {
   classAttribute?: string
   compile: (id: string, code: string) => BlockResult
   /** Whether to build the component's source map; `true` unless the host writes none. */
-  map?: boolean
+  map?: boolean | undefined
   load: ImportFile
 }): Promise<ComponentResult> {
   const { file, source, root, prefix, compile, load } = options

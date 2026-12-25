@@ -23,16 +23,18 @@ import { SCRIPT_FILE, SKIPPED, sources } from "./host.ts"
 import type { NativeBinding } from "./native.ts"
 
 export type DevOptions = {
-  native?: NativeBinding
+  native?: NativeBinding | undefined
   /** ANSI colours in the diagnostics, for a terminal that shows them. */
-  colour?: boolean
+  colour?: boolean | undefined
   /** Watches a directory recursively, calling back with changed paths relative to it (tests replace it). */
-  watch?: (
-    directory: string,
-    listener: (name: string) => void
-  ) => { close: () => void }
+  watch?:
+    | ((
+        directory: string,
+        listener: (name: string) => void
+      ) => { close: () => void })
+    | undefined
   /** How long to gather changes before compiling them, in milliseconds. */
-  delay?: number
+  delay?: number | undefined
 }
 
 export type DevSession = {

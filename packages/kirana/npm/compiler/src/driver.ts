@@ -35,16 +35,16 @@ import { compileComponent, moduleAnchors, withoutAnchors } from "./sfc.ts"
 
 export type DriverOptions = {
   /** Project root; defaults to the current working directory. */
-  root?: string
+  root?: string | undefined
   /** Options that override `kirana.config.*`. */
-  config?: KiranaConfig
+  config?: KiranaConfig | undefined
   /** The native binding (tests inject one). */
-  native?: NativeBinding
+  native?: NativeBinding | undefined
   /**
    * How `kirana.config.*` and framework parsers are imported (tests; see `loadConfigFile`: Vitest's
    * module runner gives the default no `import()`).
    */
-  importModule?: ImportFile
+  importModule?: ImportFile | undefined
 }
 
 /** How the stylesheet's source map is written (`Driver.stylesheet`). */
@@ -53,20 +53,20 @@ export type StylesheetMapOptions = {
    * The folder the map names its sources from: the one the map, or the stylesheet that holds it
    * inline, is served from, so a browser finds them. Default: the project root.
    */
-  sourcesFrom?: string
+  sourcesFrom?: string | undefined
   /** The stylesheet's name, which the map gives as its `file`. */
-  file?: string
+  file?: string | undefined
 }
 
 /** How one module is compiled. */
 export type TransformOptions = {
   /** Whether to build the source map; `true` unless the host writes none. */
-  map?: boolean
+  map?: boolean | undefined
 }
 
 export type TransformResult = {
-  code?: string
-  map?: string
+  code?: string | undefined
+  map?: string | undefined
   diagnostics: Diagnostic[]
   cssChanged: boolean
   dependencies: string[]

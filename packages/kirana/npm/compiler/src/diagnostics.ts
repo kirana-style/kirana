@@ -70,7 +70,10 @@ export function position(source: string, offset: number): string {
 export function formatDiagnostics(
   diagnostics: readonly Diagnostic[],
   sourceOf: (file: string) => string | undefined = () => undefined,
-  options: { colour?: boolean; native?: NativeBinding } = {}
+  options: {
+    colour?: boolean | undefined
+    native?: NativeBinding | undefined
+  } = {}
 ): string[] {
   if (diagnostics.length === 0) return []
   const sources: Record<string, string> = {}
