@@ -20,6 +20,15 @@ that only exists late cannot be referenced from chunks emitted early.
 - Every transform reports `cssChanged`; in development a debounced `scheduleCssUpdate` reloads the
   stylesheet module in the client environment and sends a CSS update, so no page reload happens.
   `hotUpdate` calls `driver.invalidate(file)` and invalidates the importers the engine returns.
+- Each change of the stylesheet is a revision. The text a page's stylesheet module is made from
+  ends with the revision it was read at, in a comment the module's code takes out again; the module
+  reports that revision when it runs, and a page behind the server is sent the update again.
+- `waitForStyles()` (`@kirana-style/vite/client`) lets a page wait for the rules of the modules it
+  has imported. A transform ends before its module is answered, so the server's revision as it reads
+  a page's ask covers them: the stylesheet module asks, the server answers that page with the
+  revision and sends the update at once where the page is behind, and the promise resolves when the
+  page holds a stylesheet of at least that revision. Those waiting are kept on `globalThis`, since
+  with HMR on the update runs the stylesheet module again as a new instance.
 - In a build, `generateBundle` with `order: "post"` finds the asset containing the placeholder rule,
   replaces the rule with `driver.stylesheet(true)`, re-emits it under a content-hashed name
   (`renameAsset`) and rewrites every chunk and asset that named the old file — `index.html` and

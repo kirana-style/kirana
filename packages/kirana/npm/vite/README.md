@@ -26,6 +26,12 @@ What it does:
   Editing, creating or deleting `kirana.config.*` restarts the dev server.
   With HMR off (`server.hmr: false`, as in Vitest's browser mode), the page's stylesheet fetches itself
   again when the server says it changed, and replaces its text only when the text differs.
+- **Waiting for the styles.** `waitForStyles()` from `@kirana-style/vite/client` runs in the page: it
+  resolves once the page's stylesheet holds the rules of every module the page had imported when it
+  was called, so a browser test can read `getComputedStyle` right after it. It asks the dev server
+  which stylesheet is current and waits for that one, with HMR on or off. It has no timeout, rejects
+  when the stylesheet cannot be fetched, and resolves at once in a build or on a page whose scripts
+  do not import the stylesheet.
 - **Build.** The stylesheet asset first holds a placeholder rule; once every environment (client and
   server) has compiled, the plugin writes the finished stylesheet into it, renames it by content hash
   and patches every chunk and asset that names it.

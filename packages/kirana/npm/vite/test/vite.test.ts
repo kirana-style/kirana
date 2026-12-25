@@ -11,7 +11,14 @@ import {
 } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
-import { afterAll, describe, expect, it, vi } from "vite-plus/test"
+import {
+  afterAll,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from "vite-plus/test"
 import { build, createServer } from "vite"
 import type { Rolldown } from "vite"
 
@@ -30,6 +37,7 @@ import kirana, {
   readSource,
   renameAsset,
 } from "../src/index.ts"
+import { waitForStyles } from "../src/client.ts"
 
 /** The original `[line, column]` of every mapped segment of a source map's `mappings`. */
 function originals(mappings: string): number[][] {
@@ -169,8 +177,8 @@ describe("KRN-INT-009 several dev servers", () => {
         environments: {
           client: {
             hot: {
-              on(_event: string, listener: (revision: number) => void) {
-                held = listener
+              on(event: string, listener: (revision: number) => void) {
+                if (event === "kirana:stylesheet") held = listener
               },
             },
             config: { server: { hmr: true } },
@@ -262,12 +270,21 @@ describe("KRN-INT-008 listed libraries", () => {
       '{"libraries":["acme-ui"]}'
     )
     expect(await (kirana()[0].config as ConfigHook)({ root })).toEqual({
-      optimizeDeps: { exclude: ["@kirana-style/preset-scales", "acme-ui"] },
+      // This package too: a page imports its `client` entry, which Vite then serves as it is.
+      optimizeDeps: {
+        exclude: [
+          "@kirana-style/preset-scales",
+          "acme-ui",
+          "@kirana-style/vite",
+        ],
+      },
       ssr: { noExternal: ["@kirana-style/preset-scales", "acme-ui"] },
     })
     // Without libraries, Kirana's own preset still is one: an app that installs it compiles it.
     expect(await (kirana()[0].config as ConfigHook)({})).toEqual({
-      optimizeDeps: { exclude: ["@kirana-style/preset-scales"] },
+      optimizeDeps: {
+        exclude: ["@kirana-style/preset-scales", "@kirana-style/vite"],
+      },
       ssr: { noExternal: ["@kirana-style/preset-scales"] },
     })
   })
@@ -1435,7 +1452,9 @@ describe("KRN-INT-009 development server", () => {
       const environment = Object.create(client, {
         hot: {
           value: {
-            on: (_: string, listener: typeof report) => (report = listener),
+            on: (event: string, listener: typeof report) => {
+              if (event === "kirana:stylesheet") report = listener
+            },
           },
         },
       })
@@ -1645,7 +1664,12 @@ describe("KRN-INT-009 development server", () => {
       await server.close()
     }
     // What the plugin appends, after Vite's own code, run against a page of fakes.
-    const start = code.indexOf("\nif (import.meta.hot) {\n  let held")
+    onTestFinished(() => {
+      delete (globalThis as unknown as Record<symbol, unknown>)[
+        Symbol.for("kirana.stylesheet")
+      ]
+    })
+    const start = code.indexOf("\nif (import.meta.hot) {\n  const sheet")
     expect(start).toBeGreaterThan(0)
     const held = Number(
       /import\.meta\.hot\.send\("kirana:stylesheet", (\d+)\)/.exec(code)![1]
@@ -1721,6 +1745,470 @@ describe("KRN-INT-009 development server", () => {
     await told
     expect(update).toHaveBeenLastCalledWith("/stylesheet.css", ".a{}.c{}.d{}")
     expect(update).toHaveBeenCalledTimes(2)
+  })
+
+  it("ends a page's stylesheet with the revision it was read at, which the module reports and takes out", async () => {
+    const root = app()
+    const server = await createServer({
+      root,
+      logLevel: "silent",
+      configFile: false,
+      plugins: [kirana()],
+      server: {
+        middlewareMode: true,
+        ws: false,
+        watch: null,
+        preTransformRequests: false,
+      },
+    })
+    try {
+      const client = server.environments.client
+      await client.transformRequest("/src/main.ts")
+      const stylesheet = (await client.pluginContainer.resolveId(
+        "@kirana-style/core/stylesheet.css",
+        path.join(root, "src/main.ts")
+      ))!.id
+      type Hook = {
+        handler: (this: unknown, ...args: unknown[]) => unknown
+      }
+      const plugin = (name: string) =>
+        server.config.plugins.find(
+          (candidate) => candidate.name === name
+        ) as unknown as Record<"load" | "transform", Hook>
+      const context = {
+        environment: client,
+        addWatchFile() {},
+        warn() {},
+        error() {},
+      }
+      const read = async (id: string) =>
+        String(await plugin("kirana").load.handler.call(context, id))
+      const compile = (name: string, order: number) =>
+        plugin("kirana").transform.handler.call(
+          context,
+          `import { css } from "@kirana-style/core"\nexport const ${name} = css({ order: ${order} })`,
+          path.join(root, `src/${name}.ts`)
+        )
+      // What Vite's CSS plugin makes of a stylesheet's text, as far as the plugin reads it.
+      const asModule = (text: string) =>
+        `const __vite__css = ${JSON.stringify(text)}\n__vite__updateStyle(__vite__id, __vite__css)`
+      const reported = (code: unknown) =>
+        Number(
+          /import\.meta\.hot\.send\("kirana:stylesheet", (\d+)\)/.exec(
+            String(code)
+          )![1]
+        )
+      const STAMPED = /\n\/\*!kirana:(\d+)\*\/$/
+
+      // Only the text a page's module is made from: what a page fetches, or inlines, is the stylesheet.
+      const first = await read(stylesheet)
+      const at = Number(STAMPED.exec(first)![1])
+      expect(await read(`${stylesheet}?direct`)).toBe(
+        first.replace(STAMPED, "")
+      )
+      expect(await read(`${stylesheet}?inline`)).toBe(
+        first.replace(STAMPED, "")
+      )
+      // The module a page runs holds the stylesheet without it, and reports that revision.
+      const page = String((await client.transformRequest(stylesheet))!.code)
+      expect(page).not.toContain("kirana:" + at)
+      expect(page).toContain(JSON.stringify(first.replace(STAMPED, "")))
+      expect(reported(page)).toBe(at)
+
+      // A second request for the module loads after a change, while the first is still being
+      // transformed: the first reports the revision of its own text, not the one noted last.
+      plugin("kirana:late").load.handler.call(context, stylesheet)
+      await compile("later", 7)
+      plugin("kirana:late").load.handler.call(context, stylesheet)
+      const second = await read(stylesheet)
+      expect(Number(STAMPED.exec(second)![1])).toBe(at + 1)
+      const late = plugin("kirana:late").transform
+      const stale = late.handler.call(context, asModule(first), stylesheet)
+      expect(reported(stale)).toBe(at)
+      expect(stale).toContain(asModule(first.replace(STAMPED, "")))
+      expect(
+        reported(late.handler.call(context, asModule(second), stylesheet))
+      ).toBe(at + 1)
+      // Where a tool dropped the comment, the revision noted as the module loaded stands in.
+      expect(
+        reported(
+          late.handler.call(
+            context,
+            asModule(first.replace(STAMPED, "")),
+            stylesheet
+          )
+        )
+      ).toBe(at + 1)
+    } finally {
+      await server.close()
+    }
+  })
+
+  it("tells a page that asks the revision to wait for, and sends one behind it the update at once", async () => {
+    for (const hmr of [true, false]) {
+      const root = app()
+      const server = await createServer({
+        root,
+        logLevel: "silent",
+        configFile: false,
+        plugins: [kirana()],
+        server: {
+          middlewareMode: true,
+          ws: false,
+          watch: null,
+          ...(hmr ? {} : { hmr }),
+          preTransformRequests: false,
+        },
+      })
+      try {
+        const client = server.environments.client
+        await client.transformRequest("/src/main.ts")
+        const stylesheet = (await client.pluginContainer.resolveId(
+          "@kirana-style/core/stylesheet.css",
+          path.join(root, "src/main.ts")
+        ))!.id
+        const held = Number(
+          /import\.meta\.hot\.send\("kirana:stylesheet", (\d+)\)/.exec(
+            String((await client.transformRequest(stylesheet))!.code)
+          )![1]
+        )
+        const main = server.config.plugins.find(
+          (plugin) => plugin.name === "kirana"
+        )!
+        // The page's ask reaches the listener the plugin registers on the client channel.
+        type Page = { send: ReturnType<typeof vi.fn> }
+        let ask: (
+          asked: { id: number; held: number },
+          page: Page
+        ) => void = () => {}
+        const told = vi.fn()
+        const environment = Object.create(client, {
+          hot: {
+            value: {
+              on: (event: string, listener: typeof ask) => {
+                if (event === "kirana:stylesheet-ask") ask = listener
+              },
+              send: told,
+            },
+          },
+        })
+        ;(main.configureServer as (server: unknown) => void)(
+          Object.create(server, {
+            environments: { value: { client: environment } },
+            httpServer: { value: null },
+          })
+        )
+        const reload = vi
+          .spyOn(client, "reloadModule")
+          .mockResolvedValue(undefined)
+        // Updates sent: the plugin serves this server twice, as Vite opened it and as set up here,
+        // and reloads the module for each; only the one set up here has this channel.
+        const sent = () =>
+          hmr ? reload.mock.calls.length / 2 : told.mock.calls.length
+        const page: Page = { send: vi.fn() }
+
+        // A page that holds the current stylesheet is answered, and nothing is sent.
+        ask({ id: 1, held }, page)
+        expect(page.send.mock.calls).toEqual([
+          ["kirana:stylesheet-answer", { id: 1, revision: held }],
+        ])
+        expect(sent()).toBe(0)
+
+        // Two modules compile in one burst: the first update goes out, the second is held back.
+        const compile = (name: string, order: number) =>
+          (
+            main.transform as {
+              handler: (this: unknown, ...args: unknown[]) => Promise<unknown>
+            }
+          ).handler.call(
+            { environment: client, addWatchFile() {}, warn() {}, error() {} },
+            `import { css } from "@kirana-style/core"\nexport const ${name} = css({ order: ${order} })`,
+            path.join(root, `src/${name}.ts`)
+          )
+        await Promise.all([compile("one", 11), compile("two", 12)])
+        const before = sent()
+        // The page asks: the answer is the revision as it stands, and the update goes out now.
+        ask({ id: 2, held }, page)
+        expect(page.send).toHaveBeenLastCalledWith("kirana:stylesheet-answer", {
+          id: 2,
+          revision: held + 2,
+        })
+        expect(sent()).toBe(before + 1)
+        if (!hmr)
+          expect(told).toHaveBeenLastCalledWith(
+            "kirana:stylesheet-revision",
+            held + 2
+          )
+        // The burst's own update, which that one carried, does not follow.
+        await new Promise((resolve) => setTimeout(resolve, 150))
+        expect(sent()).toBe(before + 1)
+        // A page that holds it by then is only answered.
+        ask({ id: 3, held: held + 2 }, page)
+        expect(page.send).toHaveBeenLastCalledWith("kirana:stylesheet-answer", {
+          id: 3,
+          revision: held + 2,
+        })
+        expect(sent()).toBe(before + 1)
+      } finally {
+        await server.close()
+      }
+    }
+  })
+
+  it("answers the page that asked over the channel a page opens", async () => {
+    const root = app()
+    const server = await createServer({
+      root,
+      logLevel: "silent",
+      configFile: false,
+      plugins: [kirana()],
+      server: {
+        host: "127.0.0.1",
+        port: 0,
+        watch: null,
+        preTransformRequests: false,
+      },
+    })
+    await server.listen()
+    const { port } = server.httpServer!.address() as { port: number }
+    // As Vite's client opens it.
+    const socket = new WebSocket(
+      `ws://127.0.0.1:${port}/?token=${server.config.webSocketToken}`,
+      "vite-hmr"
+    )
+    try {
+      const messages: unknown[] = []
+      socket.addEventListener("message", (event) =>
+        messages.push(JSON.parse(String(event.data)))
+      )
+      await new Promise((resolve, reject) => {
+        socket.addEventListener("open", resolve)
+        socket.addEventListener("error", reject)
+      })
+      const client = server.environments.client
+      await client.transformRequest("/src/main.ts")
+      const stylesheet = (await client.pluginContainer.resolveId(
+        "@kirana-style/core/stylesheet.css",
+        path.join(root, "src/main.ts")
+      ))!.id
+      const held = Number(
+        /import\.meta\.hot\.send\("kirana:stylesheet", (\d+)\)/.exec(
+          String((await client.transformRequest(stylesheet))!.code)
+        )![1]
+      )
+      const custom = (event: string, data: unknown) => ({
+        type: "custom",
+        event,
+        data,
+      })
+      socket.send(
+        JSON.stringify(custom("kirana:stylesheet-ask", { id: 7, held }))
+      )
+      await vi.waitFor(() =>
+        expect(messages).toContainEqual(
+          custom("kirana:stylesheet-answer", { id: 7, revision: held })
+        )
+      )
+    } finally {
+      socket.close()
+      await server.close()
+    }
+  })
+
+  it("lets a page wait until it holds the styles the dev server has compiled", async () => {
+    const SHEET = Symbol.for("kirana.stylesheet")
+    const page = globalThis as unknown as Record<symbol, unknown>
+    onTestFinished(() => {
+      delete page[SHEET]
+    })
+    // Without the stylesheet module, in a build or before a script imported it, nothing to wait for.
+    delete page[SHEET]
+    await waitForStyles()
+
+    const root = app()
+    const server = await createServer({
+      root,
+      logLevel: "silent",
+      configFile: false,
+      plugins: [kirana()],
+      server: {
+        middlewareMode: true,
+        ws: false,
+        watch: null,
+        hmr: false,
+        preTransformRequests: false,
+      },
+    })
+    // The stylesheet module's code for a stylesheet read at a revision.
+    let moduleAt: (revision: number) => string
+    try {
+      const client = server.environments.client
+      await client.transformRequest("/src/main.ts")
+      const stylesheet = (await client.pluginContainer.resolveId(
+        "@kirana-style/core/stylesheet.css",
+        path.join(root, "src/main.ts")
+      ))!.id
+      const late = server.config.plugins.find(
+        (plugin) => plugin.name === "kirana:late"
+      )!
+      const made = new Map<number, string>()
+      for (const revision of [3, 5])
+        made.set(
+          revision,
+          String(
+            (
+              late.transform as {
+                handler: (this: unknown, ...args: unknown[]) => unknown
+              }
+            ).handler.call(
+              { environment: client },
+              `const __vite__css = ".a{}\\n/*!kirana:${revision}*/"\n__vite__updateStyle(__vite__id, __vite__css)`,
+              stylesheet
+            )
+          )
+        )
+      moduleAt = (revision) => made.get(revision)!
+    } finally {
+      await server.close()
+    }
+
+    // The appended code, run against a page of fakes, as an instance of the module.
+    type Reply = { ok: boolean; text: () => Promise<string> }
+    const run = (revision: number) => {
+      const code = moduleAt(revision)
+      const listeners = new Map<string, (data: never) => unknown>()
+      const sent: unknown[][] = []
+      const replies: Array<(reply: Reply | Error) => void> = []
+      const fetch = () =>
+        new Promise<Reply>((resolve, reject) =>
+          replies.push((reply) =>
+            reply instanceof Error ? reject(reply) : resolve(reply)
+          )
+        )
+      new Function(
+        "meta",
+        "__vite__updateStyle",
+        "__vite__id",
+        "__vite__css",
+        "fetch",
+        code
+          .slice(code.indexOf("\nif (import.meta.hot) {"))
+          .replaceAll("import.meta", "meta")
+      )(
+        {
+          url: "http://localhost:5173/node_modules/@kirana-style/core/stylesheet.css",
+          hot: {
+            on: (event: string, listener: (data: never) => unknown) =>
+              listeners.set(event, listener),
+            send: (...args: unknown[]) => sent.push(args),
+          },
+        },
+        () => {},
+        "/stylesheet.css",
+        ".a{}",
+        fetch
+      )
+      return {
+        sent,
+        /** The server's update: the page fetches the stylesheet, which answers with `reply`. */
+        async update(current: number, reply: string | Error = ".a{}") {
+          const told = listeners.get("kirana:stylesheet-revision")!(
+            current as never
+          )
+          replies.shift()!(
+            reply instanceof Error
+              ? reply
+              : { ok: true, text: async () => reply }
+          )
+          await told
+        },
+        answer: (id: number, stands: number) =>
+          listeners.get("kirana:stylesheet-answer")!({
+            id,
+            revision: stands,
+          } as never),
+      }
+    }
+    /** Whether a promise has settled, and how, once everything queued has run. */
+    const state = async (promise: Promise<void>) => {
+      let seen = "waiting"
+      promise.then(
+        () => (seen = "resolved"),
+        () => (seen = "rejected")
+      )
+      await new Promise((resolve) => setTimeout(resolve))
+      return seen
+    }
+
+    // With HMR off, one instance of the module follows the server.
+    const sheet = run(3)
+    expect(sheet.sent).toEqual([["kirana:stylesheet", 3]])
+    // Each call asks the server, with the revision the page holds.
+    const first = waitForStyles()
+    expect(sheet.sent.at(-1)).toEqual([
+      "kirana:stylesheet-ask",
+      { id: 1, held: 3 },
+    ])
+    // An update the server sent before it read the ask settles nothing: the answer names the revision.
+    await sheet.update(4, ".a{}.b{}")
+    expect(await state(first)).toBe("waiting")
+    sheet.answer(1, 4)
+    expect(await state(first)).toBe("resolved")
+    // Behind the answer, it waits for the stylesheet of that revision, however many are waiting.
+    const second = waitForStyles()
+    const third = waitForStyles()
+    expect(sheet.sent.at(-1)).toEqual([
+      "kirana:stylesheet-ask",
+      { id: 3, held: 4 },
+    ])
+    sheet.answer(2, 6)
+    sheet.answer(3, 5)
+    expect(await state(second)).toBe("waiting")
+    await sheet.update(5)
+    expect(await state(third)).toBe("resolved")
+    expect(await state(second)).toBe("waiting")
+    await sheet.update(6)
+    expect(await state(second)).toBe("resolved")
+    // An answer nobody waits for changes nothing.
+    sheet.answer(9, 1)
+    // A stylesheet that cannot be fetched rejects those its revision would have settled, with the
+    // reason; one waiting for a later revision waits on.
+    const failed = waitForStyles()
+    const later = waitForStyles()
+    sheet.answer(4, 7)
+    sheet.answer(5, 8)
+    const offline = new Error("offline")
+    await sheet.update(7, offline)
+    await expect(failed).rejects.toThrow(
+      "@kirana-style/vite: the dev server's stylesheet could not be fetched"
+    )
+    await expect(failed).rejects.toHaveProperty("cause", offline)
+    expect(await state(later)).toBe("waiting")
+    await sheet.update(8)
+    expect(await state(later)).toBe("resolved")
+
+    // With HMR on, an update runs the module again: the new instance holds the new text, and
+    // settles what the old one was asked, before the answer or after it.
+    delete page[SHEET]
+    const old = run(3)
+    const answered = waitForStyles()
+    const unanswered = waitForStyles()
+    old.answer(1, 5)
+    expect(await state(answered)).toBe("waiting")
+    const fresh = run(5)
+    expect(await state(answered)).toBe("resolved")
+    expect(await state(unanswered)).toBe("waiting")
+    fresh.answer(2, 5)
+    expect(await state(unanswered)).toBe("resolved")
+    // The next call asks through the instance the page runs now.
+    const next = waitForStyles()
+    expect(old.sent).toHaveLength(3)
+    expect(fresh.sent.at(-1)).toEqual([
+      "kirana:stylesheet-ask",
+      { id: 3, held: 5 },
+    ])
+    fresh.answer(3, 5)
+    expect(await state(next)).toBe("resolved")
   })
 
   it("stops waiting for a stylesheet no browser asks for", async () => {

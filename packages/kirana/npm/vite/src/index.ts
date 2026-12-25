@@ -1,7 +1,8 @@
 /**
  * The Vite host adapter (KRN-INT-001, KRN-INT-002): the Rolldown adapter's build path, plus the dev
  * server — the live stylesheet, CSS hot updates, and importers of changed tokens re-run through
- * HMR. It never interprets styles (D-028).
+ * HMR. It never interprets styles (D-028). A page asks whether its stylesheet is current through
+ * `waitForStyles` (`client.ts`).
  */
 import { createRequire } from "node:module"
 import path from "node:path"
@@ -68,6 +69,33 @@ const HELD = "kirana:stylesheet"
 const CURRENT = "kirana:stylesheet-revision"
 
 /**
+ * What a page sends the dev server from `waitForStyles` (`client.ts`): an id of its own and the
+ * revision its stylesheet holds. The server answers that page with `ANSWER`, the id and the revision
+ * the stylesheet stood at when it read the ask: every module the page has received was compiled by
+ * then, so a stylesheet of that revision holds their rules. An update sent before the ask says
+ * nothing of it, which is why the answer is an event of its own.
+ */
+const ASK = "kirana:stylesheet-ask"
+const ANSWER = "kirana:stylesheet-answer"
+
+/** Where the stylesheet module keeps what `waitForStyles` reads, a `Symbol.for` on `globalThis`. */
+const SHEET = "kirana.stylesheet"
+
+/**
+ * What the dev server ends the text of a page's stylesheet module with: the revision it was read
+ * at, in a comment the module's code takes out again (`STAMP`, in the string Vite wrote the text
+ * as) and reports as the revision it holds. The revision noted when the module loads (`served`) is
+ * not that once a second request for the module loads while the first is still transformed: the
+ * first would report the second's revision with its own, older text. Where a tool takes comments
+ * out of the stylesheet (Lightning CSS as Vite's `css.transformer`), `served` stands in.
+ */
+const stamp = (revision: number) => `\n/*!kirana:${revision}*/`
+const STAMP = /(?:\\n)?\/\*!kirana:(\d+)\*\//
+
+/** A stylesheet asked for as CSS (a `<link>`, or the stylesheet module fetching itself), not as a module. */
+const DIRECT = /[?&]direct\b/
+
+/**
  * The line Vite's CSS plugin ends a JavaScript-imported stylesheet's module with in development: it
  * puts the text in the page's `<style>`. A module without it (`?direct`, `?inline`) is not the page's
  * stylesheet.
@@ -80,11 +108,26 @@ const INJECTS = "__vite__updateStyle(__vite__id, __vite__css)"
  * Vite answers with the CSS) and puts it in place of its `<style>`'s, only when the text changed: a
  * restyle ends a running transition or entrance. A response that a later one overtook is dropped,
  * and a failed fetch leaves the next report to try again.
+ *
+ * It also answers `waitForStyles` (`client.ts`), through `wait` on `globalThis`: each call asks the
+ * server for the revision the stylesheet stands at, and resolves once the page holds a stylesheet
+ * of at least that revision. Those waiting are kept on `globalThis` too, not in this module: with
+ * HMR on, an update runs the module again, and the new instance, whose text the page then holds,
+ * settles what the old one was asked. With HMR off the fetch above settles them, and one that fails
+ * rejects those it would have settled, since nothing else would.
  */
 function stylesheetClient(held: number): string {
   return `
 if (import.meta.hot) {
+  const sheet = (globalThis[Symbol.for(${JSON.stringify(SHEET)})] ??= { asked: 0, waiting: new Map() })
   let held = ${held}, latest = ${held}, text = __vite__css
+  const settle = () => {
+    for (const [id, waiter] of sheet.waiting)
+      if (waiter.revision <= held) {
+        sheet.waiting.delete(id)
+        waiter.resolve()
+      }
+  }
   import.meta.hot.on(${JSON.stringify(CURRENT)}, async (current) => {
     if (current <= latest) return
     latest = current
@@ -97,10 +140,29 @@ if (import.meta.hot) {
       if (current !== latest) return
       held = current
       if (next !== text) __vite__updateStyle(__vite__id, (text = next))
-    } catch {
-      if (current === latest) latest = held
+      settle()
+    } catch (cause) {
+      if (current !== latest) return
+      latest = held
+      for (const [id, waiter] of sheet.waiting)
+        if (waiter.revision > held && waiter.revision <= current) {
+          sheet.waiting.delete(id)
+          waiter.reject(new Error("@kirana-style/vite: the dev server's stylesheet could not be fetched", { cause }))
+        }
     }
   })
+  import.meta.hot.on(${JSON.stringify(ANSWER)}, ({ id, revision }) => {
+    const waiter = sheet.waiting.get(id)
+    if (waiter) waiter.revision = revision
+    settle()
+  })
+  sheet.wait = () =>
+    new Promise((resolve, reject) => {
+      const id = ++sheet.asked
+      sheet.waiting.set(id, { resolve, reject })
+      import.meta.hot.send(${JSON.stringify(ASK)}, { id, held })
+    })
+  settle()
   import.meta.hot.send(${JSON.stringify(HELD)}, ${held})
 }
 `
@@ -108,6 +170,13 @@ if (import.meta.hot) {
 
 /** The module compiled output imports for the runtime merge (`kirana_transform`). */
 const RUNTIME = "@kirana-style/core/internal"
+
+/**
+ * This package, whose `client` entry a page imports (`waitForStyles`). Vite serves it as it is: a
+ * dependency it finds on a page's first import of it is pre-bundled then, and the page reloaded,
+ * which ends a browser test run with no test.
+ */
+const PACKAGE = "@kirana-style/vite"
 
 /**
  * Whether `specifier` resolves from the project, so naming it to Vite cannot fail: an application
@@ -192,20 +261,20 @@ export default function kirana(
     if (servers.size === 0) return
     const now = Date.now()
     if (pending === undefined && now - sent >= QUIET) {
-      sent = now
-      push()
+      flush()
       return
     }
     if (pending === undefined) deadline = now + BURST
     else clearTimeout(pending)
-    pending = setTimeout(
-      () => {
-        pending = undefined
-        sent = Date.now()
-        push()
-      },
-      Math.max(0, Math.min(QUIET, deadline - now))
-    )
+    pending = setTimeout(flush, Math.max(0, Math.min(QUIET, deadline - now)))
+  }
+
+  /** Sends the update now, with whatever a burst was still holding back: a page that asks waits for it. */
+  const flush = () => {
+    clearTimeout(pending)
+    pending = undefined
+    sent = Date.now()
+    push()
   }
 
   /**
@@ -289,22 +358,28 @@ export default function kirana(
      * plugin carries a `load` hook's map through to the `<style>` it injects and to the `?direct`
      * text an update fetches, so the browser's Styles pane names the `css()` call behind each rule.
      * The sources are named from the root, and carry their text. Everything else is the build's.
+     *
+     * The text a page's stylesheet module is made from ends with the revision it was read at
+     * (`stamp`), noted before the read: a transform that ends meanwhile makes the text newer than it
+     * says, never older.
      */
     load: {
       filter: load.filter,
       async handler(id) {
-        if (
+        const live =
           serving(this) &&
-          cssSourcemapsOf(this) &&
           cleanId(id) === stylesheetFile &&
           !ASSET_QUERY.test(id)
-        ) {
+        const end = live && !DIRECT.test(id) ? stamp(revision) : ""
+        if (live && cssSourcemapsOf(this)) {
           const { css, map } = (await session()).stylesheet(false, {
             map: { sourcesFrom: state.root },
           })
-          return { code: css, map }
+          return { code: `${css}${end}`, map }
         }
-        return load.handler.call(this, id)
+        const loaded = await load.handler.call(this, id)
+        // In development the build answers the stylesheet with its text.
+        return live ? `${loaded as string}${end}` : loaded
       },
     } as Plugin["load"],
 
@@ -318,7 +393,7 @@ export default function kirana(
       state.root = path.resolve(userConfig.root ?? process.cwd())
       const { libraries } = await session()
       return {
-        optimizeDeps: { exclude: [...libraries] },
+        optimizeDeps: { exclude: [...libraries, PACKAGE] },
         ssr: { noExternal: [...libraries] },
       }
     },
@@ -387,6 +462,15 @@ export default function kirana(
       devServer.environments.client.hot.on(HELD, (held: number) => {
         if (held < revision) push()
       })
+      // A page waiting for its styles (`waitForStyles`) is told the revision to wait for, at once,
+      // and a page behind it is sent the update a burst may still be holding back.
+      devServer.environments.client.hot.on(
+        ASK,
+        (asked: { id: number; held: number }, client) => {
+          client.send(ANSWER, { id: asked.id, revision })
+          if (asked.held < revision) flush()
+        }
+      )
       // An edited, created or deleted `kirana.config.*` restarts the server, which opens a new
       // Driver on it and compiles every module again. Vite watches its root; the file may be in a
       // folder above it (`hostRoot`).
@@ -413,8 +497,9 @@ export default function kirana(
   /**
    * What runs after Vite's own plugins. On a dev server, the stylesheet module, once Vite's CSS
    * plugin has made it a script, reports the revision it holds when the page runs it and follows
-   * newer ones Vite does not deliver (`stylesheetClient`); `load` notes the revision of the
-   * stylesheet each module reads. In a build, the stylesheets other plugins added are filled.
+   * newer ones Vite does not deliver (`stylesheetClient`): the revision its text ends with
+   * (`stamp`), which is taken out, else the one `load` noted when the module read the stylesheet.
+   * In a build, the stylesheets other plugins added are filled.
    */
   const late: Plugin = {
     name: "kirana:late",
@@ -437,7 +522,9 @@ export default function kirana(
           !code.includes(INJECTS)
         )
           return null
-        return `${code}\n${stylesheetClient(served.get(id) ?? 0)}`
+        const stamped = STAMP.exec(code)
+        const held = stamped ? Number(stamped[1]) : (served.get(id) ?? 0)
+        return `${code.replace(STAMP, "")}\n${stylesheetClient(held)}`
       },
     },
     generateBundle: {

@@ -193,6 +193,42 @@ In a run without a browser (`jsdom`, `happy-dom`, `node`) there is no page to
 restyle. A module that imports the stylesheet is compiled once and keeps that
 result while the stylesheet grows.
 
+## Waiting for the styles
+
+Where a test reads a style itself, with `getComputedStyle`, a measurement or a
+screenshot, a retrying assertion is no help. Wait for the stylesheet first:
+
+```ts file="row.test.ts"
+import { waitForStyles } from "@kirana-style/vite/client"
+import { expect, test } from "vitest"
+
+test("the row wraps its items", async () => {
+  const { mountRow } = await import("./row")
+  mountRow(document.body)
+  await waitForStyles()
+  const list = document.querySelector("ul")!
+  expect(getComputedStyle(list).flexWrap).toBe("wrap")
+})
+```
+
+`waitForStyles()` resolves once the page's stylesheet holds the rules of every
+module the page had imported when you called it. The dev server has compiled
+those rules by the time it answers an import, so the page asks it which
+stylesheet is current and waits until it holds that one. That takes about one
+round trip to the server, however many modules compiled, where a fixed pause
+has to be long enough for the slowest one.
+
+It works on any page of the dev server whose scripts import the stylesheet, with
+hot updates on or off, so in an end-to-end test against `vite dev` as well.
+
+- **It has no timeout.** Race it against one where a test needs one. It rejects
+  when the stylesheet cannot be fetched.
+- **It resolves at once where there is nothing to wait for:** in a build, and on
+  a page that links the stylesheet as a URL instead of importing it from a
+  script.
+- **Call it after the import.** It waits for what the server had compiled when
+  it was called, not for a module the page asks for later.
+
 ## A stylesheet of your own
 
 Kirana's stylesheet keeps `light-dark()` as written. A stylesheet you write goes
