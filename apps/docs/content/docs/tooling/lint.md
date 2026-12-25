@@ -1,6 +1,6 @@
 ---
 title: Lint
-description: Kirana's rules under Oxlint, ESLint and Biome: the compiler's diagnostics, and the overrides and forwarding mistakes that lose styles silently.
+description: "Kirana's rules under Oxlint, ESLint and Biome: the compiler's diagnostics, and the overrides and forwarding mistakes that lose styles silently."
 section: tooling
 order: 3
 keywords:

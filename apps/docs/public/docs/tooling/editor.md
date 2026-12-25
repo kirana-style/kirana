@@ -1,8 +1,6 @@
 # Editor support
 Source: https://kirana.style/docs/tooling/editor
 
-# Editor support
-
 <!-- ::editor-banner -->
 
 Object styles move the CSS out of the markup: you read `sx={styles.card}`, not a
@@ -24,14 +22,14 @@ output for one file.
 
 ## Pick your editor
 
-- [VS Code](/docs/tooling/editor#vs-code-and-its-forks): Extension
-- [Cursor](/docs/tooling/editor#vs-code-and-its-forks): VS Code extension
-- [Windsurf](/docs/tooling/editor#vs-code-and-its-forks): VS Code extension
-- [Antigravity](/docs/tooling/editor#vs-code-and-its-forks): VS Code extension
-- [Zed](/docs/tooling/editor#zed): Extension
-- [Neovim](/docs/tooling/editor#neovim): vim.lsp.config
-- [Helix](/docs/tooling/editor#helix): languages.toml
-- [Any LSP editor](/docs/tooling/editor#any-other-editor): kirana-style lsp over stdio
+- [VS Code](https://kirana.style/docs/tooling/editor.md#vs-code-and-its-forks): Extension
+- [Cursor](https://kirana.style/docs/tooling/editor.md#vs-code-and-its-forks): VS Code extension
+- [Windsurf](https://kirana.style/docs/tooling/editor.md#vs-code-and-its-forks): VS Code extension
+- [Antigravity](https://kirana.style/docs/tooling/editor.md#vs-code-and-its-forks): VS Code extension
+- [Zed](https://kirana.style/docs/tooling/editor.md#zed): Extension
+- [Neovim](https://kirana.style/docs/tooling/editor.md#neovim): vim.lsp.config
+- [Helix](https://kirana.style/docs/tooling/editor.md#helix): languages.toml
+- [Any LSP editor](https://kirana.style/docs/tooling/editor.md#any-other-editor): kirana-style lsp over stdio
 
 Every editor runs your project's own `node_modules/.bin/kirana-style lsp`, from the
 `kirana-style` package. Upgrading Kirana upgrades the editor with it; there is no
@@ -140,9 +138,9 @@ fixes, colours and navigation work with no setting. The rest needs one thing mor
 | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | [Inline summary](#inline-summary)                                             | Inlay hints on in the editor, as below.                                           |
 | Counts above `css()`                                                          | Code lenses on in the editor, as below.                                           |
-| Convert Tailwind classes to `css()`                                           | The [scales preset](/docs/reference/config#presets) in `kirana.config.ts`.        |
-| Completion in `sx="…"` strings                                                | The same preset, or a [grammar](/docs/reference/config#utilities) of your own.    |
-| [Server templates](#server-templates)                                         | The [`classes`](/docs/reference/config#classes) setting of `kirana.config.ts`.    |
+| Convert Tailwind classes to `css()`                                           | The [scales preset](https://kirana.style/docs/reference/config.md#presets) in `kirana.config.ts`.        |
+| Completion in `sx="…"` strings                                                | The same preset, or a [grammar](https://kirana.style/docs/reference/config.md#utilities) of your own.    |
+| [Server templates](#server-templates)                                         | The [`classes`](https://kirana.style/docs/reference/config.md#classes) setting of `kirana.config.ts`.    |
 | [Vue, Svelte and Astro](#vue-svelte-and-astro)                                | The editor's own extension for the framework, so it knows the file's language.    |
 | [Style Inspector](#style-inspector-vs-code), compiled CSS, explain precedence | VS Code or one of its forks.                                                      |
 | [Style Fold](#style-fold-vs-code)                                             | VS Code or one of its forks, with `kirana.fold.enabled`, which is off by default. |
@@ -199,7 +197,7 @@ it as an editor's change would.
 
 A playground that shows what a site ships asks for `production()`: the project's
 files compiled as a production build compiles them, in a session of their own, with
-[dense names](/docs/building/output#dense-names), the stylesheet minified and the
+[dense names](https://kirana.style/docs/building/output.md#dense-names), the stylesheet minified and the
 tokens nothing names left out. `transform` and `stylesheet` keep the readable
 names, so the page can show both.
 
@@ -235,7 +233,7 @@ lists them all.
 
 Hover a **property** or its value instead and you get its rules, cut at 32 as in
 the card, and its entries in precedence order, with the ladder step that put each
-one where it is: the answer [`kirana-style trace`](/docs/tooling/cli) gives on the
+one where it is: the answer [`kirana-style trace`](https://kirana.style/docs/tooling/cli.md) gives on the
 command line. The longhands a shorthand sets without writing them are named on
 one line under the rules, not given a rule each. Below them are its `rem` values
 in pixels, the tokens it reads with their values in both colour modes, and a link
@@ -319,7 +317,7 @@ Where TypeScript cannot help:
 
 - **Condition keys** inside a property's value (pseudo-classes, attributes,
   `@media`, `@container`, `@supports` and `base`), listed weakest to strongest, the
-  order the [precedence ladder](/docs/styling/precedence) applies them. That is the
+  order the [precedence ladder](https://kirana.style/docs/styling/precedence.md) applies them. That is the
   one place a condition compiles: at the top of a style, in a pseudo-element's
   object or in a recipe's parts, a string key is offered only as a pseudo-element.
 - **`select.`** offers `descendant` and `child`.
@@ -344,7 +342,7 @@ compile yet. Any other string, such as another call's argument, an array item or
 
 ### Diagnostics, fixes and refactorings
 
-Every [compiler diagnostic](/docs/tooling/diagnostics) appears as you type, at the
+Every [compiler diagnostic](https://kirana.style/docs/tooling/diagnostics.md) appears as you type, at the
 property it is about. A diagnostic that names its fix offers it as a quick fix: a
 unit for a length without one, and the name for every misspelling whose help reads
 "did you mean `name`?". The fix replaces the misspelt word and nothing else, and is
@@ -387,9 +385,9 @@ Code actions also offer:
   already imports the breakpoint, it writes that name instead, `[md]` or
   `[breakpoint.md]`. A declaration with an error is not offered either.
 - **Convert Tailwind classes to `css()`** on a `className` string, with the engine
-  of [`kirana-style migrate tailwind`](/docs/migration/from-tailwind). Put the
+  of [`kirana-style migrate tailwind`](https://kirana.style/docs/migration/from-tailwind.md). Put the
   cursor in the classes and open the quick fix menu (Ctrl+. or ⌘.). It converts one
-  element at a time. It needs the [scales preset](/docs/reference/config#presets) in
+  element at a time. It needs the [scales preset](https://kirana.style/docs/reference/config.md#presets) in
   `kirana.config.ts`. Without one the action says so, and choosing it shows what to
   add.
 - **Show compiled CSS** and **Explain precedence** for the property under the
@@ -625,7 +623,7 @@ budgets are 50 ms, 200 ms and 300 MB.
   ([what each feature needs](#what-each-feature-needs)): Zed, Neovim and Helix start
   with them off, and some forks of VS Code show them only while you hold Ctrl+Alt.
 - **No Tailwind conversion on a `className`.** The cursor must be inside the string,
-  and the project needs the [scales preset](/docs/reference/config#presets).
+  and the project needs the [scales preset](https://kirana.style/docs/reference/config.md#presets).
 - **The summary ends in `…`.** VS Code cuts every inlay hint at 43 characters. Set
   `editor.inlayHints.maximumLength` to `0` and Kirana's own limit applies
   (`kirana.inlayHints.maxLength`), counting what it leaves out at the end.

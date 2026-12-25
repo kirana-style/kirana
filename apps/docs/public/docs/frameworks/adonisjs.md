@@ -1,13 +1,11 @@
 # AdonisJS
 Source: https://kirana.style/docs/frameworks/adonisjs
 
-# AdonisJS
-
 Edge templates name styles with `kirana(…)`, a global `@kirana-style/adonis` registers;
 the Kirana CLI writes the stylesheet and the class map into `public/kirana`. How
-it fits together: [server templates](/docs/frameworks/server-templates). Tested on
+it fits together: [server templates](https://kirana.style/docs/frameworks/server-templates.md). Tested on
 every change by `examples/adonisjs`, with a style edit checked on reload. An
-Inertia front end uses [the Vite plugin](/docs/integrations/vite) as usual.
+Inertia front end uses [the Vite plugin](https://kirana.style/docs/integrations/vite.md) as usual.
 
 
 
@@ -73,6 +71,6 @@ The global reads the class map again whenever `kirana-style dev` rewrites it.
 
 ## Next
 
-- [Your first component](/docs/start/first-component): a button with a hover state
+- [Your first component](https://kirana.style/docs/start/first-component.md): a button with a hover state
   and a variant, and the CSS it compiles to.
-- [Server templates](/docs/frameworks/server-templates): merging and the limits.
+- [Server templates](https://kirana.style/docs/frameworks/server-templates.md): merging and the limits.

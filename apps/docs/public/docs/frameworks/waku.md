@@ -1,8 +1,6 @@
 # Waku
 Source: https://kirana.style/docs/frameworks/waku
 
-# Waku
-
 Waku builds with Vite, and takes Vite plugins under `vite` in `waku.config.ts`.
 Kirana compiles server components and client components alike, so a page
 rendered at build time (`render: "static"`) has the class names in its HTML, and
@@ -76,7 +74,7 @@ export const getConfig = async () => ({ render: "static" }) as const
 
 ## Next
 
-- [React](/docs/frameworks/react): `sx` in React components.
-- [Next.js](/docs/frameworks/nextjs) and [vinext](/docs/frameworks/vinext), the
+- [React](https://kirana.style/docs/frameworks/react.md): `sx` in React components.
+- [Next.js](https://kirana.style/docs/frameworks/nextjs.md) and [vinext](https://kirana.style/docs/frameworks/vinext.md), the
   other frameworks with server components that Kirana supports.
-- [The Vite plugin](/docs/integrations/vite).
+- [The Vite plugin](https://kirana.style/docs/integrations/vite.md).

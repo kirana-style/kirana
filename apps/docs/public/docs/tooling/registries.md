@@ -1,8 +1,6 @@
 # Publishing a registry
 Source: https://kirana.style/docs/tooling/registries
 
-# Publishing a registry
-
 A registry is static JSON anyone can host: one document per item at a URL that
 holds the item's name, and an index. A project names it in `ui.registries`, and
 `kirana-style ui` reads it as it reads Kirana UI's.

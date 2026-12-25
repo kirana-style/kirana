@@ -12,7 +12,7 @@ import { readFile, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
 
-import { highlightSource } from "@workspace/docs-core/highlight.ts"
+import { highlightSource } from "@kirana-docs/core/highlight"
 
 import { render } from "../../../packages/kirana/editors/vscode/src/inspector/render.ts"
 import type { Inspected } from "../../../packages/kirana/editors/vscode/src/inspector/render.ts"

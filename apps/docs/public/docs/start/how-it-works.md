@@ -1,8 +1,6 @@
 # How it works
 Source: https://kirana.style/docs/start/how-it-works
 
-# How it works
-
 Kirana is a compiler. It reads your modules at build time, works out every style
 they can produce, writes one stylesheet, and rewrites the modules to reference
 classes instead of style objects.
@@ -34,7 +32,7 @@ modules that write `display: flex` get the same class. The stylesheet grows with
 distinct declarations, not with components.
 
 **5 · Order.** Atoms are placed in layers, and inside the layer their order comes
-from the [precedence ladder](/docs/styling/precedence). Specificity is not used to
+from the [precedence ladder](https://kirana.style/docs/styling/precedence.md). Specificity is not used to
 express intent: every rule is a single class.
 
 **6 · Rewrite.** `css({ … })` becomes a class string, and `sx` becomes
@@ -75,7 +73,7 @@ order.
 - It does not read class names to decide what wins; it has a stated ladder.
 - It does not style markup it cannot see. If a component from a package renders
   the element, you style it from the outside, with a
-  [contextual selector](/docs/styling/contextual) or by passing compiled props.
+  [contextual selector](https://kirana.style/docs/styling/contextual.md) or by passing compiled props.
 
-Next: [the mental model](/docs/start/mental-model), five ideas that follow from
+Next: [the mental model](https://kirana.style/docs/start/mental-model.md), five ideas that follow from
 this design, and make everything else predictable.

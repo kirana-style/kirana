@@ -1,8 +1,6 @@
 # Debugging styles
 Source: https://kirana.style/docs/tooling/debugging
 
-# Debugging styles
-
 A style is not doing what you expect. In rough order of likelihood:
 
 ## 1 · Is the module compiled?
@@ -15,13 +13,13 @@ be in the bundler's plugin list, and before the framework plugin.
 
 `sx` on a component from a package does nothing. The compiler warns
 (`sx-on-external-component`), so check the terminal, and see
-[styling other people's components](/docs/styling/external-components).
+[styling other people's components](https://kirana.style/docs/styling/external-components.md).
 
 ## 3 · Did a merge keep an entry you meant to replace?
 
 The most common surprise: a later `color: "grey"` replaces only the base entry, so
 an earlier `:hover` colour still applies. Write `{ "*": null, base: "grey" }` when
-you mean "and nothing else"; [Merging](/docs/styling/merging) has the rule.
+you mean "and nothing else"; [Merging](https://kirana.style/docs/styling/merging.md) has the rule.
 
 ## 4 · Ask the compiler
 
@@ -93,4 +91,4 @@ entry in `defineTokens`; themes, keyframes and the other definitions map nowhere
 ## 7 · Animations that do nothing
 
 Transition the property you actually set: `translate`, `scale` and `rotate` are
-not `transform`. See [animation](/docs/styling/animation).
+not `transform`. See [animation](https://kirana.style/docs/styling/animation.md).

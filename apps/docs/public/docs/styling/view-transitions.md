@@ -1,8 +1,6 @@
 # View transitions
 Source: https://kirana.style/docs/styling/view-transitions
 
-# View transitions
-
 During a view transition the browser draws an element's old and new states in
 four pseudo-elements, and `viewTransition()` styles them for every element of one
 transition class:
@@ -82,7 +80,7 @@ among the elements taking part in one transition, so it usually comes from data
 Each part is a style object. A property may be conditional on `media()` or
 `supports()`; the pseudo-elements have no hover or attribute state, so other
 conditions are `invalid-view-transition`, as is a key other than these four.
-Values take tokens, keyframes and [`firstThatWorks()`](/docs/styling/fallbacks).
+Values take tokens, keyframes and [`firstThatWorks()`](https://kirana.style/docs/styling/fallbacks.md).
 
 Like keyframes, the class is hashed from its parts, so the same transition
 defined twice is one rule, and it ships only where something uses it.

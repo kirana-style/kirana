@@ -1,8 +1,6 @@
 # Why Kirana
 Source: https://kirana.style/docs/start/why-kirana
 
-# Why Kirana
-
 "CSS-in-JS" means two different things, and most of the dislike is for the
 first one. This page separates them, says what Kirana is, what it answers that
 StyleX left open, and where it costs you something.
@@ -53,10 +51,10 @@ recommends: static CSS files for static styles, and a custom property in
 | Styles are computed while rendering | Yes                       | No. Styles become CSS during the build                                                                                                                                             |
 | A styling runtime in the bundle     | Yes, the whole library    | A module with only static styles imports nothing; merging and bridging need a helper under 1.1 kB gzipped                                                           |
 | Server rendering collects styles    | Yes                       | No. The stylesheet is a file, linked like any other                                                                                                                                |
-| `<style>` tags inserted at runtime  | Yes                       | Never. The runtime [never generates CSS](/docs/styling/dynamic)                                                                                                                    |
-| CSS grows with markup               | Often, one rule per usage | [Atomic](/docs/building/output): one rule per distinct declaration, shared by every element that uses it                                                                           |
-| Class names you cannot read         | Hashed                    | Hashed too, but `kirana-style trace file:line property` prints every entry for a style and the one that wins, and [hovering it in the editor](/docs/tooling/editor) shows the same |
-| Order bugs between style sheets     | Insertion order decided   | One [precedence ladder](/docs/styling/precedence), in [layers](/docs/config/layers)                                                                                                |
+| `<style>` tags inserted at runtime  | Yes                       | Never. The runtime [never generates CSS](https://kirana.style/docs/styling/dynamic.md)                                                                                                                    |
+| CSS grows with markup               | Often, one rule per usage | [Atomic](https://kirana.style/docs/building/output.md): one rule per distinct declaration, shared by every element that uses it                                                                           |
+| Class names you cannot read         | Hashed                    | Hashed too, but `kirana-style trace file:line property` prints every entry for a style and the one that wins, and [hovering it in the editor](https://kirana.style/docs/tooling/editor.md) shows the same |
+| Order bugs between style sheets     | Insertion order decided   | One [precedence ladder](https://kirana.style/docs/styling/precedence.md), in [layers](https://kirana.style/docs/config/layers.md)                                                                                                |
 
 What you keep from CSS-in-JS is the part people liked: styles are values, next to
 the component, typed, passed as props, and deleted with the component.
@@ -69,7 +67,7 @@ md:p-6` tells you what the `<article>` gets without leaving the line. A style
 object moves that into a constant somewhere else, and reading a component turns
 into jumping to `styles.card` and back.
 
-Kirana's [language server](/docs/tooling/editor) gives the class list back,
+Kirana's [language server](https://kirana.style/docs/tooling/editor.md) gives the class list back,
 without putting it in your markup:
 
 - **At the end of every element's line**, what it ends up with, in a class list's
@@ -94,7 +92,7 @@ same three applications built three ways, Kirana 0.4.10's cold
 builds are 6 % faster than Tailwind and 28 % faster than StyleX (SWC), and its
 CSS and JavaScript, gzipped, are 5 % smaller than StyleX (SWC) and
 5 % smaller than Tailwind. Every measure, with its confidence interval, is on the
-[benchmarks page](/docs/project/benchmarks).
+[benchmarks page](https://kirana.style/docs/project/benchmarks.md).
 
 ## What StyleX got right, and what Kirana adds
 
@@ -109,26 +107,26 @@ answers them:
 
 | In the StyleX port                                                                                                                              | In Kirana                                                                                                                                                                                            |
 | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No descendant selectors: every `[&_svg]` became a custom property handed down and read by the child                                             | [`select.child` / `select.descendant`](/docs/styling/contextual), in a layer below the target's own styles, so the child's own size still wins                                                       |
-| A marker on the wrong element compiled and never matched, 36 times                                                                              | [Relations](/docs/styling/relations) are declared; a read without an anchor, or an anchor that cannot match, is a compile error                                                                      |
-| A shorthand lost to a longhand regardless of order (`padding: 0` did not beat `paddingTop`)                                                     | Styles [merge per longhand](/docs/styling/merging)                                                                                                                                                   |
+| No descendant selectors: every `[&_svg]` became a custom property handed down and read by the child                                             | [`select.child` / `select.descendant`](https://kirana.style/docs/styling/contextual.md), in a layer below the target's own styles, so the child's own size still wins                                                       |
+| A marker on the wrong element compiled and never matched, 36 times                                                                              | [Relations](https://kirana.style/docs/styling/relations.md) are declared; a read without an anchor, or an anchor that cannot match, is a compile error                                                                      |
+| A shorthand lost to a longhand regardless of order (`padding: 0` did not beat `paddingTop`)                                                     | Styles [merge per longhand](https://kirana.style/docs/styling/merging.md)                                                                                                                                                   |
 | `default: null` removed a value where the author meant "nothing here"                                                                           | Omitting keeps; `base: null` removes, and only when you write it                                                                                                                                     |
-| `@media` outranked `:hover` and attributes, the reverse of Tailwind                                                                             | One ladder, stated and [traceable](/docs/tooling/debugging): state beats breakpoint, as in Tailwind                                                                                                  |
+| `@media` outranked `:hover` and attributes, the reverse of Tailwind                                                                             | One ladder, stated and [traceable](https://kirana.style/docs/tooling/debugging.md): state beats breakpoint, as in Tailwind                                                                                                  |
 | Custom-property assignments were emitted unlayered and beat conditions beside them                                                              | Nothing is emitted outside a layer                                                                                                                                                                   |
 | Tokens had to live in `*.stylex.ts` files and be imported by name                                                                               | Tokens are ordinary exports, imported any way TypeScript allows                                                                                                                                      |
 | `sx` passed to a component that ignores it, or spread past a wrapper, was silent                                                                | `sx-on-external-component` and `unused-sx`, including one module away                                                                                                                                |
-| Six silent bug classes needed a hand-written checking script; the lint plugin lagged the compiler and was turned off after ~150 false positives | [55 diagnostics](/docs/tooling/diagnostics) come from the compiler itself; the [lint plugin](/docs/tooling/lint) reads the compiler's own validation instead of re-implementing it |
+| Six silent bug classes needed a hand-written checking script; the lint plugin lagged the compiler and was turned off after ~150 false positives | [55 diagnostics](https://kirana.style/docs/tooling/diagnostics.md) come from the compiler itself; the [lint plugin](https://kirana.style/docs/tooling/lint.md) reads the compiler's own validation instead of re-implementing it |
 | The official compiler is Babel; the Rust one is a community port behind it                                                                      | The engine is Kirana's own, in Rust on [oxc](https://oxc.rs), with a WASI build that writes the same bytes where no native one runs                                                                  |
-| No utility vocabulary: a Tailwind team rebuilt the scales by hand                                                                               | [`@kirana-style/preset-scales`](/docs/tokens/preset-scales) is Tailwind v4's scales, and [utility strings](/docs/styling/utilities) compile to the same atoms as the object form                     |
-| A port from Tailwind was done by hand                                                                                                           | [`kirana-style migrate tailwind`](/docs/migration/from-tailwind), [measured on a whole codebase](/docs/migration/from-tailwind#measured-the-tailwind-original-of-our-shadcn-ui-port)                 |
+| No utility vocabulary: a Tailwind team rebuilt the scales by hand                                                                               | [`@kirana-style/preset-scales`](https://kirana.style/docs/tokens/preset-scales.md) is Tailwind v4's scales, and [utility strings](https://kirana.style/docs/styling/utilities.md) compile to the same atoms as the object form                     |
+| A port from Tailwind was done by hand                                                                                                           | [`kirana-style migrate tailwind`](https://kirana.style/docs/migration/from-tailwind.md), [measured on a whole codebase](https://kirana.style/docs/migration/from-tailwind.md#measured-the-tailwind-original-of-our-shadcn-ui-port)                 |
 
 Framework reach is the other half: `sx` works in React, Preact, Solid, Qwik, Vue, Svelte, Astro, Angular and Ember (Angular
 templates take it as a directive, Ember's as a helper), and Kirana has adapters
 for Vite, Rolldown, webpack, Rspack, Rsbuild, Parcel, Bun and esbuild, with Next.js on Turbopack or webpack. See
-[frameworks](/docs/frameworks/overview).
+[frameworks](https://kirana.style/docs/frameworks/overview.md).
 
 StyleX has things Kirana does not: it is used in production at Meta and
-elsewhere, and has a community. [Migrating from StyleX](/docs/migration/from-stylex)
+elsewhere, and has a community. [Migrating from StyleX](https://kirana.style/docs/migration/from-stylex.md)
 is honest about that.
 
 ## Why not Tailwind and `cn()`?
@@ -205,14 +203,14 @@ is still one rule.
 ## Where Kirana costs you something
 
 - **It is before 1.0.** A minor version may still change the API, and its
-  release notes say how to move; see [what works today](/docs/project/status).
+  release notes say how to move; see [what works today](https://kirana.style/docs/project/status.md).
 - **It is a compiler.** Styles must be statically known in shape: a computed key
   or a spread object the compiler cannot evaluate is an error, and a value the compiler cannot enumerate goes
   through a custom property.
 - **It is stricter than CSS.** Contextual rules rank below the target's own
   styles, and two conditions that tie are reported instead of left to source
   order. That is what makes the result predictable, and it is why a migration
-  from Tailwind needs a few hand fixes (the [migration guide](/docs/migration/from-tailwind)
+  from Tailwind needs a few hand fixes (the [migration guide](https://kirana.style/docs/migration/from-tailwind.md)
   lists every one we met).
 - **The richest editor is VS Code.** Every LSP editor gets the card, the hints
   and the fixes; the Style Inspector, Style Fold and coloured hints are VS

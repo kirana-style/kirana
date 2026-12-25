@@ -1,8 +1,6 @@
 # Rspack and Rsbuild
 Source: https://kirana.style/docs/integrations/rspack
 
-# Rspack and Rsbuild
-
 Rspack runs webpack's plugins unchanged, so Kirana's webpack plugin is its
 plugin too; Rsbuild gets a one-line `pluginKirana`. Tested by
 `examples/rsbuild-react` and `examples/rspack-react`.
@@ -56,15 +54,15 @@ import "@kirana-style/core/stylesheet.css"
 
 With a `devtool` that writes source maps, the stylesheet carries its map, which
 Rspack writes as any CSS file's
-([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
+([debugging](https://kirana.style/docs/tooling/debugging.md#which-key-wrote-this-rule)).
 
 Under a dev server or a watch build, an edited or deleted `kirana.config.*`, or
 one that failed to load, opens the compiler again at the rebuild it starts,
 which compiles every module. After creating a configuration where there was
 none, restart it
-([when the configuration changes](/docs/config/file#when-it-changes)).
+([when the configuration changes](https://kirana.style/docs/config/file.md#when-it-changes)).
 
 ## Next
 
-- [Styles](/docs/styling/styles) and [conditions](/docs/styling/conditions).
-- [Every bundler](/docs/integrations/bundlers).
+- [Styles](https://kirana.style/docs/styling/styles.md) and [conditions](https://kirana.style/docs/styling/conditions.md).
+- [Every bundler](https://kirana.style/docs/integrations/bundlers.md).

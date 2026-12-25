@@ -1,8 +1,6 @@
 # Anchor positioning
 Source: https://kirana.style/docs/styling/anchor-positioning
 
-# Anchor positioning
-
 CSS anchor positioning places an element against another one, and
 `position-try-fallbacks` lists where to put it when the first place overflows.
 The built-in fallbacks (`flip-block`, `flip-inline`) mirror the position;
@@ -65,7 +63,7 @@ positionTry({ color: "red" })
 
 Values are plain: a fallback has no hover state or breakpoint of its own, so a
 conditional value is `invalid-position-try` too. Tokens and
-[`firstThatWorks()`](/docs/styling/fallbacks) work as they do in a style.
+[`firstThatWorks()`](https://kirana.style/docs/styling/fallbacks.md) work as they do in a style.
 
 ## Anchors
 

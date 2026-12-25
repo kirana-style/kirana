@@ -1,11 +1,9 @@
 # Phoenix
 Source: https://kirana.style/docs/frameworks/phoenix
 
-# Phoenix
-
 HEEx templates name styles with `kirana/1`; the Kirana CLI writes the stylesheet
 and the class map into `priv/static/kirana`. How it fits together:
-[server templates](/docs/frameworks/server-templates). Tested on every change by
+[server templates](https://kirana.style/docs/frameworks/server-templates.md). Tested on every change by
 `examples/phoenix`, with a style edit checked on reload.
 
 
@@ -77,6 +75,6 @@ In your deploy, run `npx kirana-style build … --minify` before `mix phx.digest
 
 ## Next
 
-- [Your first component](/docs/start/first-component): a button with a hover state
+- [Your first component](https://kirana.style/docs/start/first-component.md): a button with a hover state
   and a variant, and the CSS it compiles to.
-- [Server templates](/docs/frameworks/server-templates): merging and the limits.
+- [Server templates](https://kirana.style/docs/frameworks/server-templates.md): merging and the limits.

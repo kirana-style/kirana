@@ -1,8 +1,6 @@
 # Storybook
 Source: https://kirana.style/docs/integrations/storybook
 
-# Storybook
-
 Storybook's Vite builders (`@storybook/react-vite`, `@storybook/vue3-vite` and
 the rest) read your project's `vite.config`, so a project already set up for
 Kirana needs no Storybook configuration of its own for the styles: stories
@@ -11,7 +9,7 @@ compile with the same plugin, to the same class names. Tested on every change by
 
 ## 1. Kirana in `vite.config`
 
-As for the app ([the Vite plugin](/docs/integrations/vite)):
+As for the app ([the Vite plugin](https://kirana.style/docs/integrations/vite.md)):
 
 ```ts file="vite.config.ts"
 import kirana from "@kirana-style/vite"
@@ -44,11 +42,11 @@ export default { component: Button } satisfies Meta<typeof Button>
 export const Primary: StoryObj<typeof Button> = { args: { tone: "primary" } }
 ```
 
-A story for each variant of a [recipe](/docs/styling/recipes) shows every class
+A story for each variant of a [recipe](https://kirana.style/docs/styling/recipes.md) shows every class
 the variant compiles to, and editing a style updates the story on the dev server.
 
 ## Next
 
-- [Recipes](/docs/styling/recipes): variants worth a story each.
-- [Themes and modes](/docs/tokens/themes-and-modes): a toolbar switch for
+- [Recipes](https://kirana.style/docs/styling/recipes.md): variants worth a story each.
+- [Themes and modes](https://kirana.style/docs/tokens/themes-and-modes.md): a toolbar switch for
   `mode.light` and `mode.dark` in the preview.

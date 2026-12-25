@@ -1,17 +1,15 @@
 # Desktop and mobile apps
 Source: https://kirana.style/docs/frameworks/desktop
 
-# Desktop and mobile apps
-
 Electron, Tauri, Electrobun and Capacitor show your pages in a browser engine, so Kirana works in
 them as it does on the web. The bundler that builds the app's frontend runs Kirana,
 and the stylesheet ships inside the app. Each guide below is tested by an example
 whose frontend is built and checked in Chromium on every change.
 
-- [Electron](/docs/frameworks/electron): Desktop apps on Chromium and Node.js, the renderer built by electron-vite.
-- [Tauri](/docs/frameworks/tauri): Small desktop and mobile apps: a Rust core and the system's webview.
-- [Electrobun](/docs/frameworks/electrobun): Desktop apps on Bun, with views its templates build by Vite.
-- [Capacitor](/docs/frameworks/capacitor): One web app, run as a native iOS and Android app.
+- [Electron](https://kirana.style/docs/frameworks/electron.md): Desktop apps on Chromium and Node.js, the renderer built by electron-vite.
+- [Tauri](https://kirana.style/docs/frameworks/tauri.md): Small desktop and mobile apps: a Rust core and the system's webview.
+- [Electrobun](https://kirana.style/docs/frameworks/electrobun.md): Desktop apps on Bun, with views its templates build by Vite.
+- [Capacitor](https://kirana.style/docs/frameworks/capacitor.md): One web app, run as a native iOS and Android app.
 
 ## Which engine renders your pages
 
@@ -29,7 +27,7 @@ ships its own Chromium, far above that floor, so it needs nothing.
 
 The system webviews update with the operating system: an app that supports older
 macOS, iOS or Linux releases runs on an older WebKit. Set
-[`targets`](/docs/reference/config#targets) to the oldest one, and Kirana lowers
+[`targets`](https://kirana.style/docs/reference/config.md#targets) to the oldest one, and Kirana lowers
 what that engine lacks:
 
 ```ts file="kirana.config.ts"

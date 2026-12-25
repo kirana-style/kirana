@@ -1,12 +1,10 @@
 # Component states
 Source: https://kirana.style/docs/styling/states
 
-# Component states
-
 A headless component library renders the behaviour and leaves the styling to you. It
 tells you each part's state through data attributes: a switch's root gets
 `data-checked` when it is on, a popup gets `data-side="bottom"` when it opened
-below its trigger. In Kirana those are [condition keys](/docs/styling/conditions),
+below its trigger. In Kirana those are [condition keys](https://kirana.style/docs/styling/conditions.md),
 and `@kirana-style/states` lists them, so you pick a state instead of typing its
 attribute:
 
@@ -36,8 +34,8 @@ const styles = {
 - **Hover shows the library's own words.** Each state carries its description,
   `Present when the switch is checked.`, as Base UI writes it.
 - **It is a condition like any other.** A state nests inside another, sits beside
-  `media()`, reads through a [relation](/docs/styling/relations)
-  (`field.within(Switch.Root.disabled)`) and goes in [recipes](/docs/styling/recipes).
+  `media()`, reads through a [relation](https://kirana.style/docs/styling/relations.md)
+  (`field.within(Switch.Root.disabled)`) and goes in [recipes](https://kirana.style/docs/styling/recipes.md).
   The compiler checks it as it checks every condition: above, `checked` and
   `disabled` can hold together, so the nested value says which wins.
 - **Nothing ships.** Each entry is a plain string, `Switch.Root.checked` is
@@ -52,7 +50,7 @@ share a state, or the same state of your own component.
 npm install @kirana-style/states
 ```
 
-Apply the handles to Base UI's parts with [`props()`](/docs/styling/external-components),
+Apply the handles to Base UI's parts with [`props()`](https://kirana.style/docs/styling/external-components.md),
 since the parts do not read `sx`:
 
 ```tsx
@@ -250,7 +248,7 @@ exclude each other. So a property set under both is reported as
 `ambiguous-precedence`, a warning that the order between them is left to chance.
 
 Each vocabulary exports the groups its library sets one at a time. Give them to
-[`conditions.exclusive`](/docs/reference/config) in your configuration, and the
+[`conditions.exclusive`](https://kirana.style/docs/reference/config.md) in your configuration, and the
 compiler knows:
 
 ```ts file="kirana.config.ts"
@@ -333,6 +331,6 @@ of one attribute never hold together, so `open` and `closed` need no nesting.
 
 ## Next
 
-- [Conditions](/docs/styling/conditions): every key a condition can be.
-- [Relations](/docs/styling/relations): style an element from another element's
+- [Conditions](https://kirana.style/docs/styling/conditions.md): every key a condition can be.
+- [Relations](https://kirana.style/docs/styling/relations.md): style an element from another element's
   state.

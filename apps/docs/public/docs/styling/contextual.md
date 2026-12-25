@@ -1,8 +1,6 @@
 # Contextual styles
 Source: https://kirana.style/docs/styling/contextual
 
-# Contextual styles
-
 `select` styles elements _below_ an element you render, by name, class or attribute:
 
 ```tsx
@@ -112,6 +110,6 @@ lands in the higher layer where it belongs.
 
 | Situation                                                 | Use                                            |
 | --------------------------------------------------------- | ---------------------------------------------- |
-| The element is rendered by a component that spreads props | [`props()`](/docs/styling/external-components) |
-| The element's style depends on an ancestor's _state_      | [relations](/docs/styling/relations)           |
+| The element is rendered by a component that spreads props | [`props()`](https://kirana.style/docs/styling/external-components.md) |
+| The element's style depends on an ancestor's _state_      | [relations](https://kirana.style/docs/styling/relations.md)           |
 | The element is below you and you just need a default      | `select`                                       |

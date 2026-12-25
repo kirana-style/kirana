@@ -1,8 +1,6 @@
 # Bun
 Source: https://kirana.style/docs/integrations/bun
 
-# Bun
-
 Bun writes CSS imported from an entry next to it (`main.css`), and the plugin
 finishes it once every module has loaded. Tested by `examples/bun-react`.
 
@@ -55,14 +53,14 @@ finish.
 
 Bun writes no source map for CSS. With `sourcemap` set, the plugin writes the
 stylesheet's as Bun writes a script's, a `.css.map` file or the map inline
-([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)); the dev server
+([debugging](https://kirana.style/docs/tooling/debugging.md#which-key-wrote-this-rule)); the dev server
 serves the stylesheet without one.
 
 `Bun.build` reads `kirana.config.*` at every build, but the dev server reads it
 once: restart it after editing the file
-([when the configuration changes](/docs/config/file#when-it-changes)).
+([when the configuration changes](https://kirana.style/docs/config/file.md#when-it-changes)).
 
 ## Next
 
-- [Styles](/docs/styling/styles) and [conditions](/docs/styling/conditions).
-- [Every bundler](/docs/integrations/bundlers).
+- [Styles](https://kirana.style/docs/styling/styles.md) and [conditions](https://kirana.style/docs/styling/conditions.md).
+- [Every bundler](https://kirana.style/docs/integrations/bundlers.md).

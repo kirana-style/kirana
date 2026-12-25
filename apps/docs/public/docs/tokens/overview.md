@@ -1,8 +1,6 @@
 # Tokens
 Source: https://kirana.style/docs/tokens/overview
 
-# Tokens
-
 A token is a named value your styles refer to. In Kirana it is an ordinary
 imported constant, so your editor shows the value, "go to definition" works, and
 nothing needs code generation.
@@ -73,7 +71,7 @@ export const theme = defineTokens(
 Colours are usually better written as one `light-dark()` value, which needs no
 variable at all and no mode plumbing. Use `{ light, dark }` for values
 `light-dark()` cannot express, such as a shadow's opacity, a blend mode or an
-image filter. [Themes and modes](/docs/tokens/themes-and-modes) covers the difference.
+image filter. [Themes and modes](https://kirana.style/docs/tokens/themes-and-modes.md) covers the difference.
 
 ## Registered tokens
 
@@ -112,7 +110,7 @@ inherits and takes any value.
 
 To read the first of several such tokens an element sets, with a default when it
 sets none, chain them with
-[`fallback()`](/docs/styling/fallbacks#a-token-else-another-fallback).
+[`fallback()`](https://kirana.style/docs/styling/fallbacks.md#a-token-else-another-fallback).
 
 ## Tokens nothing uses
 
@@ -136,7 +134,7 @@ export const brand = defineTokens(
 
 `runtime: true` implies `variable: true`, and in a production build the token
 keeps its full name, which that code reads, where others get
-[a short code](/docs/building/output#dense-names). If code rendered after the stylesheet
+[a short code](https://kirana.style/docs/building/output.md#dense-names). If code rendered after the stylesheet
 names a token it left out, as a server-only component can, the build stops and
 names the token, so a missing declaration never reaches a page.
 
@@ -171,7 +169,7 @@ css({ width: sizes[ctx.iconSize] }) // width: 0.875rem
 
 ## Next
 
-- [Using the scales preset](/docs/tokens/preset-scales): Tailwind's vocabulary,
+- [Using the scales preset](https://kirana.style/docs/tokens/preset-scales.md): Tailwind's vocabulary,
   ready to import.
-- [Semantic tokens](/docs/tokens/semantic-tokens): building your own layer on
+- [Semantic tokens](https://kirana.style/docs/tokens/semantic-tokens.md): building your own layer on
   top.

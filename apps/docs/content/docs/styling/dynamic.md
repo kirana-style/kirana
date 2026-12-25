@@ -1,6 +1,6 @@
 ---
 title: Values known at runtime
-description: What happens to a style that depends on props: class expressions, the custom-property bridge, and the runtime helper.
+description: "What happens to a style that depends on props: class expressions, the custom-property bridge, and the runtime helper."
 section: dynamic
 order: 2
 keywords:

@@ -1,8 +1,6 @@
 # Lint
 Source: https://kirana.style/docs/tooling/lint
 
-# Lint
-
 `@kirana-style/eslint-plugin` reports what the compiler knows, where the code is
 written, in the linter you already run.
 
@@ -15,9 +13,9 @@ that never reaches the DOM.
 
 ## Pick your linter
 
-- [Oxlint](/docs/tooling/lint#oxlint): jsPlugins
-- [ESLint](/docs/tooling/lint#eslint): Flat config
-- [Biome](/docs/tooling/lint#biome): GritQL plugins
+- [Oxlint](https://kirana.style/docs/tooling/lint.md#oxlint): jsPlugins
+- [ESLint](https://kirana.style/docs/tooling/lint.md#eslint): Flat config
+- [Biome](https://kirana.style/docs/tooling/lint.md#biome): GritQL plugins
 
 
 Under Oxlint and ESLint the rules are the same objects, and so are their results:
@@ -91,7 +89,7 @@ whose `node_modules` sits higher up, list the files from there in `plugins`.
 A Biome plugin matches syntax: it cannot ask the compiler or read another file.
 What the other rules would report reaches a Biome project two other ways:
 `kirana-style check` in CI, as pull-request annotations, and the
-[language server](/docs/tooling/editor) in the editor:
+[language server](https://kirana.style/docs/tooling/editor.md) in the editor:
 
 ```yaml
 # .github/workflows/ci.yml
@@ -113,19 +111,19 @@ engine must be installed, as for a build.
 
 ## Every rule at a glance
 
-- [`kirana/diagnostics`](/docs/tooling/lint#diagnostics) (recommended): Every compiler diagnostic, at the property
-- [`kirana/sx-last`](/docs/tooling/lint#sx-last) (recommended, autofix, also Biome): A forwarded sx that callers cannot override
-- [`kirana/no-conflicting-props`](/docs/tooling/lint#no-conflicting-props) (recommended, also Biome): className or style beside a styleProps() spread
-- [`kirana/override-keeps-conditions`](/docs/tooling/lint#override-keeps-conditions) (recommended, suggestions): A plain override that loses under [data-*]
-- [`kirana/no-classname-on-sx`](/docs/tooling/lint#no-classname-on-sx) (recommended): A class that never reaches the DOM
-- [`kirana/no-unused`](/docs/tooling/lint#no-unused) (recommended, suggestions): Styles and recipe options nothing applies
-- [`kirana/no-dark-variant`](/docs/tooling/lint#no-dark-variant) (recommended, also Biome): Dark mode the page's chosen mode never reaches
-- [`kirana/sort-properties`](/docs/tooling/lint#sort-properties) (strict, autofix): Property and condition order
-- [`kirana/prefer-token`](/docs/tooling/lint#prefer-token) (strict, suggestions): A literal that repeats a token
-- [`kirana/finite-bridge`](/docs/tooling/lint#finite-bridge) (strict): A runtime value that is really a variant
-- [`kirana/no-class-helpers`](/docs/tooling/lint#no-class-helpers) (strict, also Biome): clsx, tailwind-merge or cva joining class strings
-- [`kirana/restricted-properties`](/docs/tooling/lint#restricted-properties) (opt-in): Properties, or values of one, the project rules out
-- [`kirana/use-logical-properties`](/docs/tooling/lint#use-logical-properties) (opt-in, suggestions, also Biome): A left or right side a right-to-left page should mirror
+- [`kirana/diagnostics`](https://kirana.style/docs/tooling/lint.md#diagnostics) (recommended): Every compiler diagnostic, at the property
+- [`kirana/sx-last`](https://kirana.style/docs/tooling/lint.md#sx-last) (recommended, autofix, also Biome): A forwarded sx that callers cannot override
+- [`kirana/no-conflicting-props`](https://kirana.style/docs/tooling/lint.md#no-conflicting-props) (recommended, also Biome): className or style beside a styleProps() spread
+- [`kirana/override-keeps-conditions`](https://kirana.style/docs/tooling/lint.md#override-keeps-conditions) (recommended, suggestions): A plain override that loses under [data-*]
+- [`kirana/no-classname-on-sx`](https://kirana.style/docs/tooling/lint.md#no-classname-on-sx) (recommended): A class that never reaches the DOM
+- [`kirana/no-unused`](https://kirana.style/docs/tooling/lint.md#no-unused) (recommended, suggestions): Styles and recipe options nothing applies
+- [`kirana/no-dark-variant`](https://kirana.style/docs/tooling/lint.md#no-dark-variant) (recommended, also Biome): Dark mode the page's chosen mode never reaches
+- [`kirana/sort-properties`](https://kirana.style/docs/tooling/lint.md#sort-properties) (strict, autofix): Property and condition order
+- [`kirana/prefer-token`](https://kirana.style/docs/tooling/lint.md#prefer-token) (strict, suggestions): A literal that repeats a token
+- [`kirana/finite-bridge`](https://kirana.style/docs/tooling/lint.md#finite-bridge) (strict): A runtime value that is really a variant
+- [`kirana/no-class-helpers`](https://kirana.style/docs/tooling/lint.md#no-class-helpers) (strict, also Biome): clsx, tailwind-merge or cva joining class strings
+- [`kirana/restricted-properties`](https://kirana.style/docs/tooling/lint.md#restricted-properties) (opt-in): Properties, or values of one, the project rules out
+- [`kirana/use-logical-properties`](https://kirana.style/docs/tooling/lint.md#use-logical-properties) (opt-in, suggestions, also Biome): A left or right side a right-to-left page should mirror
 
 ## Configs
 
@@ -152,7 +150,7 @@ neither preset is turned on by name, and under Biome by listing its file:
 
 ### `diagnostics`
 
-Every [compiler diagnostic](/docs/tooling/diagnostics), at the property it is
+Every [compiler diagnostic](https://kirana.style/docs/tooling/diagnostics.md), at the property it is
 about, so a CI that only lints still fails on what the build would report. A Vue,
 Svelte, Astro or Angular component's script is compiled as the build compiles it,
 so a relation's anchor applied only in its template counts.
@@ -187,7 +185,7 @@ the DOM. Move those styles into a `css()` handle and pass it to the same call.
 ### `override-keeps-conditions`
 
 The pitfall of coming from StyleX: StyleX replaced a whole property, Kirana
-[merges per condition](/docs/styling/merging). A plain value passed to a component
+[merges per condition](https://kirana.style/docs/styling/merging.md). A plain value passed to a component
 that sets the same property under an attribute condition keeps losing there:
 
 ```tsx
@@ -224,7 +222,7 @@ and which the page then ignores:
 - A Tailwind `dark:` class left in a `className`, `class` or `sx` string names a
   class no stylesheet defines.
 
-Put both values in a `light-dark()` [token](/docs/tokens/themes-and-modes), which
+Put both values in a `light-dark()` [token](https://kirana.style/docs/tokens/themes-and-modes.md), which
 follows `color-scheme`. A `matchMedia()` call outside a style is left alone. Also
 under Biome.
 
@@ -268,8 +266,8 @@ In `strict`. An import of a class-string helper:
 
 Joined class strings do not merge: two atoms for one
 property both apply, and which wins depends on the stylesheet, not on the order
-written. `cx` and `sx={[a, b]}` [merge per property](/docs/styling/merging), and
-[`recipe()`](/docs/styling/recipes) compiles the variants `cva` would pick at
+written. `cx` and `sx={[a, b]}` [merge per property](https://kirana.style/docs/styling/merging.md), and
+[`recipe()`](https://kirana.style/docs/styling/recipes.md) compiles the variants `cva` would pick at
 runtime. Also under Biome.
 
 ### `restricted-properties`
@@ -301,7 +299,7 @@ and a `display: "table"` reports
 
 A property is matched as written, so ruling out `margin` leaves `marginTop`
 alone; list both to rule out a family. Every literal of a
-[conditional value](/docs/styling/conditions) is checked, in `css()` and in a
+[conditional value](https://kirana.style/docs/styling/conditions.md) is checked, in `css()` and in a
 recipe's base and variants. A token or an expression passes: it is the design
 system's own. ESLint and Oxlint only, since a Biome plugin takes no options.
 
@@ -325,7 +323,7 @@ The rename is offered as a suggestion, never applied by `--fix`: the two
 properties agree only in left-to-right text, so the change is yours to make. A
 page that is only ever left to right loses nothing to physical sides, which is
 why the rule is off until you turn it on. The compiler's own
-[`mixed-logical-physical`](/docs/tooling/diagnostics) warning stays on either
+[`mixed-logical-physical`](https://kirana.style/docs/tooling/diagnostics.md) warning stays on either
 way: it reports a style that writes both kinds for one side. Also under Biome.
 
 ## This repository

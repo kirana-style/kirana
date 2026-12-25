@@ -1,8 +1,6 @@
 # Semantic tokens
 Source: https://kirana.style/docs/tokens/semantic-tokens
 
-# Semantic tokens
-
 Scales tell you what values exist. Semantic tokens say what they _mean_: what a
 card's surface is, what "primary" is, what a border looks like. This is the layer
 that makes a component readable: `backgroundColor: theme.card` says something
@@ -40,7 +38,7 @@ card: `light-dark(${color.white}, ${color.zinc[900]})`
 ```
 
 The application sets `color-scheme` once, at the root
-([themes and modes](/docs/tokens/themes-and-modes)).
+([themes and modes](https://kirana.style/docs/tokens/themes-and-modes.md)).
 
 ## Semantic tokens are variables
 

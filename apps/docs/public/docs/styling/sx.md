@@ -1,8 +1,6 @@
 # The sx prop
 Source: https://kirana.style/docs/styling/sx
 
-# The `sx` prop
-
 `sx` is not an import. The compiler recognises it on any element in a module it
 compiles, and turns it into `className`:
 
@@ -56,7 +54,7 @@ import { props as styleProps } from "@kirana-style/core"
 <Dialog.Popup {...styleProps(styles.popup, sx)} />
 ```
 
-[Styling other people's components](/docs/styling/external-components) covers the
+[Styling other people's components](https://kirana.style/docs/styling/external-components.md) covers the
 cases.
 
 ## `className` and `style` still work
@@ -97,6 +95,6 @@ The `Sx` type is what a component should accept: a handle, `null`, `undefined`,
 ```
 
 A string is not a class list either. With a preset that declares a utility
-grammar, `sx="p-4"` is a [utility string](/docs/styling/utilities) that compiles
+grammar, `sx="p-4"` is a [utility string](https://kirana.style/docs/styling/utilities.md) that compiles
 to the same atoms as its object; without one it is the `utility-surface-disabled`
 error.

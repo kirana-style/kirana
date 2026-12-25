@@ -1,16 +1,14 @@
 # Vike
 Source: https://kirana.style/docs/frameworks/vike
 
-# Vike
-
 Vike builds with Vite, so Kirana's Vite plugin compiles every page, layout and
 `+` file before the renderer's plugin sees it, and prerendered HTML carries the
 class names. Tested on every change by `examples/vike`, built and on its dev
 server.
 
 This page uses React. With Vue or Solid as the renderer, the steps are the same,
-with the `sx` types of [Vue](/docs/frameworks/vue) or
-[Solid](/docs/frameworks/solid).
+with the `sx` types of [Vue](https://kirana.style/docs/frameworks/vue.md) or
+[Solid](https://kirana.style/docs/frameworks/solid.md).
 
 
 
@@ -83,6 +81,6 @@ export default function Page() {
 
 ## Next
 
-- [React](/docs/frameworks/react): `sx` in React components.
-- [Your first component](/docs/start/first-component).
-- [The Vite plugin](/docs/integrations/vite).
+- [React](https://kirana.style/docs/frameworks/react.md): `sx` in React components.
+- [Your first component](https://kirana.style/docs/start/first-component.md).
+- [The Vite plugin](https://kirana.style/docs/integrations/vite.md).

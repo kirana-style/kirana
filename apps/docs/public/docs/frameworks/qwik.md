@@ -1,8 +1,6 @@
 # Qwik
 Source: https://kirana.style/docs/frameworks/qwik
 
-# Qwik
-
 `sx` compiles to `class` (and a style attribute for values known only at
 runtime). Kirana picks that up from the JSX import source in your `tsconfig.json`,
 so there is nothing to configure.
@@ -64,7 +62,7 @@ the same classes.
 ```
 
 Kirana reads it from this file and from what the file extends. Without a
-`tsconfig.json`, set [`jsx: "qwik"`](/docs/reference/config) in
+`tsconfig.json`, set [`jsx: "qwik"`](https://kirana.style/docs/reference/config.md) in
 `kirana.config.ts` instead.
 
 ## 4. Import the stylesheet
@@ -105,7 +103,7 @@ style edit then reaches the page like any other edit.
 
 ## Next
 
-- [Your first component](/docs/start/first-component): a button with a hover state
+- [Your first component](https://kirana.style/docs/start/first-component.md): a button with a hover state
   and a variant, and the CSS it compiles to.
-- [Styles](/docs/styling/styles) and [conditions](/docs/styling/conditions).
-- [The Vite plugin](/docs/integrations/vite).
+- [Styles](https://kirana.style/docs/styling/styles.md) and [conditions](https://kirana.style/docs/styling/conditions.md).
+- [The Vite plugin](https://kirana.style/docs/integrations/vite.md).

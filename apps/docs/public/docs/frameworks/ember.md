@@ -1,8 +1,6 @@
 # Ember.js
 Source: https://kirana.style/docs/frameworks/ember
 
-# Ember.js
-
 Ember's template-tag components (`.gjs`, `.gts`) hold a `<template>` next to
 their JavaScript. Kirana's plugin runs after Embroider has turned them into
 JavaScript, so `css()` works in them as anywhere else, and templates reach the
@@ -54,7 +52,7 @@ export default defineConfig({
 
 The Ember plugin also tells the compiler that `@ember/`, `@glimmer/` and
 `@embroider/virtual/` are modules only Embroider resolves
-([`externals`](/docs/reference/config)).
+([`externals`](https://kirana.style/docs/reference/config.md)).
 
 ## 3. Import the stylesheet
 
@@ -89,7 +87,7 @@ applied in the build, which reads the template tag of the module it compiles.
 
 ## Next
 
-- [Your first component](/docs/start/first-component): a button with a hover state
+- [Your first component](https://kirana.style/docs/start/first-component.md): a button with a hover state
   and a variant, and the CSS it compiles to.
-- [Styles](/docs/styling/styles) and [merging](/docs/styling/merging).
-- [The Vite plugin](/docs/integrations/vite).
+- [Styles](https://kirana.style/docs/styling/styles.md) and [merging](https://kirana.style/docs/styling/merging.md).
+- [The Vite plugin](https://kirana.style/docs/integrations/vite.md).

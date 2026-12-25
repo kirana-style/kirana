@@ -1,8 +1,6 @@
 # Svelte
 Source: https://kirana.style/docs/frameworks/svelte
 
-# Svelte
-
 Declare styles in the component's `<script>` and apply them with `sx`. Kirana
 compiles the component as it is read, before Svelte does. Tested by
 `examples/vite-svelte`.
@@ -114,11 +112,11 @@ build defines them there from the same runtime.
 
 ## SvelteKit
 
-On SvelteKit, follow the [SvelteKit guide](/docs/frameworks/sveltekit): the
+On SvelteKit, follow the [SvelteKit guide](https://kirana.style/docs/frameworks/sveltekit.md): the
 plugin goes before `sveltekit()`, the stylesheet in the root layout, and the
 classes `<html>` takes in a server hook, since `src/app.html` is static.
 
 ## Next
 
-- [Your first component](/docs/start/first-component): a button with a hover state
+- [Your first component](https://kirana.style/docs/start/first-component.md): a button with a hover state
   and a variant, and the CSS it compiles to.

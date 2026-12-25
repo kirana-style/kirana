@@ -1,6 +1,6 @@
 ---
 title: Mental model
-description: Five ideas make Kirana predictable: properties instead of classes, entries instead of properties, a ladder instead of specificity, styling only what you render, and an editor that shows what each element gets.
+description: "Five ideas make Kirana predictable: properties instead of classes, entries instead of properties, a ladder instead of specificity, styling only what you render, and an editor that shows what each element gets."
 section: start
 order: 6
 keywords:

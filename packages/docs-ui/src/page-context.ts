@@ -4,6 +4,6 @@
  */
 import { createContext } from "react"
 
-import type { PageMeta } from "@workspace/docs-core/types.ts"
+import type { PageMeta } from "@kirana-docs/core/types"
 
 export const PageContext = createContext<PageMeta | undefined>(undefined)

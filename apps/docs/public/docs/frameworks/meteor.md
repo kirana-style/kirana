@@ -1,8 +1,6 @@
 # Meteor
 Source: https://kirana.style/docs/frameworks/meteor
 
-# Meteor
-
 Since Meteor 3.4 the `rspack` package bundles app code with Rspack, so Kirana's
 Rspack plugin is Meteor's plugin too. Tested on every change by
 `examples/meteor`, built with `meteor build` and on `meteor run`.
@@ -72,7 +70,7 @@ export const App = () => <h1 sx={title}>Hello</h1>
 
 ## Next
 
-- [Your first component](/docs/start/first-component): a button with a hover state
+- [Your first component](https://kirana.style/docs/start/first-component.md): a button with a hover state
   and a variant, and the CSS it compiles to.
-- [Rspack and Rsbuild](/docs/integrations/rspack).
-- [Styles](/docs/styling/styles).
+- [Rspack and Rsbuild](https://kirana.style/docs/integrations/rspack.md).
+- [Styles](https://kirana.style/docs/styling/styles.md).

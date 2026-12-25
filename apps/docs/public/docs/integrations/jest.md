@@ -1,12 +1,10 @@
 # Jest
 Source: https://kirana.style/docs/integrations/jest
 
-# Jest
-
 Jest runs no bundler, so Kirana is a transformer: it compiles a module's styles,
 then hands it to the transformer you already use. Tests see the class names your
 app ships; no stylesheet is written. Tested by `examples/jest-react`. With
-Vitest, [the Vite plugin](/docs/integrations/vite#vitest) does this already.
+Vitest, [the Vite plugin](https://kirana.style/docs/integrations/vite.md#vitest) does this already.
 
 
 
@@ -33,4 +31,4 @@ reads, run Jest once with `--no-cache`.
 
 ## Next
 
-- [Every bundler](/docs/integrations/bundlers).
+- [Every bundler](https://kirana.style/docs/integrations/bundlers.md).

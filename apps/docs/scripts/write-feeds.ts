@@ -6,8 +6,8 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
-import { parseChangelog } from "@workspace/docs-core/changelog.ts"
-import { escape, releaseHtml, writeFeeds } from "@workspace/docs-core/feed.ts"
+import { parseChangelog } from "@kirana-docs/core/changelog"
+import { escape, releaseHtml, writeFeeds } from "@kirana-docs/core/feed"
 
 import { FEEDS, SITE_URL } from "../src/data/links.ts"
 import { POSTS } from "../src/generated/content.gen.ts"

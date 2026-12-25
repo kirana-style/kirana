@@ -1,8 +1,6 @@
 # React
 Source: https://kirana.style/docs/frameworks/react
 
-# React
-
 `sx` compiles to `className` (and `style` for values known only at runtime).
 Tested by `examples/vite-react`.
 
@@ -64,10 +62,10 @@ Run `vite`: the page is styled, and editing a value updates it without a reload.
 
 ## Next
 
-- [Your first component](/docs/start/first-component): a button with a hover state
+- [Your first component](https://kirana.style/docs/start/first-component.md): a button with a hover state
   and a variant, and the CSS it compiles to.
-- [Styles](/docs/styling/styles) and [conditions](/docs/styling/conditions): what
+- [Styles](https://kirana.style/docs/styling/styles.md) and [conditions](https://kirana.style/docs/styling/conditions.md): what
   goes inside `css()`.
-- [The Vite plugin](/docs/integrations/vite): its options and what it does in
+- [The Vite plugin](https://kirana.style/docs/integrations/vite.md): its options and what it does in
   development and in a build.
-- Not on Vite? [Other bundlers](/docs/integrations/bundlers).
+- Not on Vite? [Other bundlers](https://kirana.style/docs/integrations/bundlers.md).

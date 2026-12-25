@@ -1,8 +1,6 @@
 # Relations
 Source: https://kirana.style/docs/styling/relations
 
-# Relations
-
 Sometimes an element's style depends on _another_ element's state: a label that
 dims when its field is disabled, an icon that rotates when its menu is open.
 
@@ -265,7 +263,7 @@ that lives elsewhere), where CSS needs the two ends to agree on a class.
 
 A relation read is its own condition class, ranked below attributes and
 pseudo-classes on the element itself, and above at-rules
-([ladder](/docs/styling/precedence), step 3). So an element's own `:hover` beats a
+([ladder](https://kirana.style/docs/styling/precedence.md), step 3). So an element's own `:hover` beats a
 value that depends on an ancestor's `:hover`, which is what an author usually
 means.
 

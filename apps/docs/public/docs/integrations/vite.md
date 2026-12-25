@@ -1,8 +1,6 @@
 # Vite
 Source: https://kirana.style/docs/integrations/vite
 
-# Vite
-
 `@kirana-style/vite` is the adapter for Vite 8 and Rolldown. It owns a compiler session,
 compiles the modules that carry styles, serves the stylesheet in development and
 writes it in a build.
@@ -53,8 +51,8 @@ keeps the structured names.
 
 Names can change between deploys in chunks whose source did not, so those
 chunks are downloaded again; `names: "hashed"` avoids that. See
-[dense names](/docs/building/output#dense-names) for what they save. A project
-with a [class map](/docs/frameworks/server-templates), whose server-side helpers
+[dense names](https://kirana.style/docs/building/output.md#dense-names) for what they save. A project
+with a [class map](https://kirana.style/docs/frameworks/server-templates.md), whose server-side helpers
 read hashed names, keeps hashed names on its own; asking for `names: "dense"`
 there is an error.
 
@@ -65,7 +63,7 @@ included) outside `node_modules`, and only when the text contains one of:
 
 - `@kirana-style/`;
 - an `sx` attribute;
-- a call of a relation's [read](/docs/styling/relations), `.within(` to `.nearest(`,
+- a call of a relation's [read](https://kirana.style/docs/styling/relations.md), `.within(` to `.nearest(`,
   which a module that imports a relation from another may hold alone;
 - a relation's `.anchor`, which a component's script may hold alone when only its
   markup applies the anchor.
@@ -95,9 +93,9 @@ export default defineConfig({
 ```
 
 Then order the layer before Kirana's, `layers: { before: ["vendor"] }`
-([layers](/docs/config/layers)). `@charset` and `@import` stay at the top of a
+([layers](https://kirana.style/docs/config/layers.md)). `@charset` and `@import` stay at the top of a
 wrapped file, and an import without a layer of its own takes the same one.
-[VitePress](/docs/frameworks/vitepress) uses it for its default theme.
+[VitePress](https://kirana.style/docs/frameworks/vitepress.md) uses it for its default theme.
 
 ## The stylesheet
 
@@ -119,10 +117,10 @@ import kiranaCss from "@kirana-style/core/stylesheet.css?url"
   fetches itself again ([Vitest](#vitest) below). Editing, creating or deleting
   `kirana.config.*` restarts the dev server, which compiles every module with
   the new configuration
-  ([when the configuration changes](/docs/config/file#when-it-changes)). With
+  ([when the configuration changes](https://kirana.style/docs/config/file.md#when-it-changes)). With
   CSS source maps on (`dev: { sourcemap: { css: true } }`), the stylesheet
   carries its map, and devtools name the property key behind each rule
-  ([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
+  ([debugging](https://kirana.style/docs/tooling/debugging.md#which-key-wrote-this-rule)).
 - **In a build** it replaces the placeholder rule with the real stylesheet and
   renames the asset to a content hash. The chunk that imports the stylesheet is
   named after it too, and so are the chunks that import that one: when only the
@@ -136,7 +134,7 @@ import kiranaCss from "@kirana-style/core/stylesheet.css?url"
   their styles come from where the client builds them too. With
   `build.sourcemap` on, the stylesheet gets its map as the chunks do: a
   `.css.map` file beside it, linked or (`"hidden"`) not, or inline
-  ([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
+  ([debugging](https://kirana.style/docs/tooling/debugging.md#which-key-wrote-this-rule)).
 
 `kirana()` returns two plugins, which Vite flattens, so it is still one entry in
 `plugins`. The second, `kirana:late`, runs after Vite's own: at the end of a build

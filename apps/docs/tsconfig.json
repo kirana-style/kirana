@@ -9,7 +9,6 @@
     "paths": {
       "@/*": ["./src/*"],
       "@workspace/ui/*": ["../../packages/ui/src/*"],
-      "@workspace/docs-core/*": ["../../packages/docs-core/src/*"],
       "@workspace/docs-ui/*": ["../../packages/docs-ui/src/*"]
     },
 

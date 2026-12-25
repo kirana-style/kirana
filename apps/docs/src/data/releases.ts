@@ -3,7 +3,7 @@
  * newest first. The file is imported as text, so the changelog page follows every release with
  * nothing generated to keep in step.
  */
-import { parseChangelog } from "@workspace/docs-core/changelog.ts"
+import { parseChangelog } from "@kirana-docs/core/changelog"
 
 import source from "../../../../CHANGELOG.md?raw"
 

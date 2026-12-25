@@ -1,8 +1,6 @@
 # Fallback values
 Source: https://kirana.style/docs/styling/fallbacks
 
-# Fallback values
-
 A browser drops a declaration whose value it does not understand and keeps the
 one before it. `firstThatWorks()` uses that: you list the values a property
 should try, the preferred first, and Kirana writes the property once per value.
@@ -31,8 +29,8 @@ you want, then what to fall back to), the same order as StyleX's helper and as
 ## Where it works
 
 Anywhere a property takes a value: inside conditions, recipes, `keyframes()`
-frames, [`positionTry()`](/docs/styling/anchor-positioning) blocks and
-[`viewTransition()`](/docs/styling/view-transitions) parts. Every value goes
+frames, [`positionTry()`](https://kirana.style/docs/styling/anchor-positioning.md) blocks and
+[`viewTransition()`](https://kirana.style/docs/styling/view-transitions.md) parts. Every value goes
 through the same checks as a value written alone, so tokens resolve, units are
 checked and shorthands expand:
 
@@ -95,7 +93,7 @@ const shallowTop = css({ [fade.top]: "0.5rem" })
 
 A region with `deep` gets 6rem at the top, one with both gets 0.5rem, and one with
 neither gets the default. Each knob is a token an element may leave unset: the
-[universal syntax with no value](/docs/tokens/overview#registered-tokens). A token
+[universal syntax with no value](https://kirana.style/docs/tokens/overview.md#registered-tokens). A token
 with a value is never unset, so nothing after it would ever be read.
 
 A token's default cannot do this. A variable token's default is resolved on
@@ -131,5 +129,5 @@ against the property, so `padding: fallback(fade.top, "red")` is `invalid-value`
 
 `firstThatWorks()` fits one property whose newer value a browser either parses or
 drops. When several properties have to change together, or the old browser parses
-the new value but renders it wrongly, use a [`supports()`](/docs/styling/conditions)
+the new value but renders it wrongly, use a [`supports()`](https://kirana.style/docs/styling/conditions.md)
 condition instead.

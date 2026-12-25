@@ -1,8 +1,6 @@
 # Values known at runtime
 Source: https://kirana.style/docs/styling/dynamic
 
-# Values known at runtime
-
 Kirana compiles styles, but some values are only known when the component runs: a
 progress width, a colour from data, a variant from props. Those are fine to write
 where you write everything else: the compiler classifies each one and picks a
@@ -63,10 +61,10 @@ does not see the write.
 
 A finite dynamic value with too many branches would multiply classes, so there is
 a budget: 16 branches by default, configurable as
-[`dynamic.branchBudget`](/docs/reference/config). Past it, the compiler stops and
+[`dynamic.branchBudget`](https://kirana.style/docs/reference/config.md). Past it, the compiler stops and
 reports `branch-budget-exceeded` rather than emitting a combinatorial explosion.
 Usually that is a sign the value should be a bridge, or a
-[recipe](/docs/styling/recipes).
+[recipe](https://kirana.style/docs/styling/recipes.md).
 
 ## What ships
 

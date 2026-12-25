@@ -1,21 +1,19 @@
 # At-rules
 Source: https://kirana.style/docs/styling/at-rules
 
-# At-rules
-
 An at-rule that a style depends on is written by Kirana, under a hashed name and
 only when something uses it. An at-rule that belongs to the whole page stays in
 a stylesheet, where CSS already says it well.
 
 | At-rule                             | With Kirana                                                                        |
 | ----------------------------------- | ---------------------------------------------------------------------------------- |
-| `@media`, `@container`, `@supports` | [Conditions](/docs/styling/conditions): `media()`, `container()`, `supports()`     |
-| `@keyframes`                        | [`keyframes()`](/docs/styling/animation)                                           |
-| `@position-try`                     | [`positionTry()`](/docs/styling/anchor-positioning)                                |
+| `@media`, `@container`, `@supports` | [Conditions](https://kirana.style/docs/styling/conditions.md): `media()`, `container()`, `supports()`     |
+| `@keyframes`                        | [`keyframes()`](https://kirana.style/docs/styling/animation.md)                                           |
+| `@position-try`                     | [`positionTry()`](https://kirana.style/docs/styling/anchor-positioning.md)                                |
 | `@counter-style`                    | [`counterStyle()`](#counter-styles), below                                         |
-| `@property`                         | A [registered token](/docs/tokens/overview#registered-tokens), `{ value, syntax }` |
-| `@layer`                            | Kirana's own layers, and [yours around them](/docs/config/layers)                  |
-| View-transition parts               | [`viewTransition()`](/docs/styling/view-transitions)                               |
+| `@property`                         | A [registered token](https://kirana.style/docs/tokens/overview.md#registered-tokens), `{ value, syntax }` |
+| `@layer`                            | Kirana's own layers, and [yours around them](https://kirana.style/docs/config/layers.md)                  |
+| View-transition parts               | [`viewTransition()`](https://kirana.style/docs/styling/view-transitions.md)                               |
 | `@font-face`, `@page`               | [A stylesheet](#in-a-stylesheet)                                                   |
 | `@custom-media`                     | [A `media()` constant](#a-named-media-query), since browsers do not read it yet    |
 
@@ -129,7 +127,7 @@ import "./fonts.css"
 Your bundler resolves the font's `url()` and fingerprints the file. That works in
 a stylesheet and cannot work from a value inside a module, which is why Kirana
 has no `fontFace()`. A style then names the family like any other value, and a
-[token](/docs/tokens/overview) can hold it:
+[token](https://kirana.style/docs/tokens/overview.md) can hold it:
 
 ```tsx
 export const body = css({ fontFamily: "Inter, system-ui, sans-serif" })
@@ -137,7 +135,7 @@ export const body = css({ fontFamily: "Inter, system-ui, sans-serif" })
 
 These rules are not inside a layer, and they need not be: neither styles an
 element, so they never compete with Kirana's atoms. Element styles of your own
-that must sit beside Kirana's go in [a layer](/docs/config/layers).
+that must sit beside Kirana's go in [a layer](https://kirana.style/docs/config/layers.md).
 
 ## A named media query
 

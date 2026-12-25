@@ -1,8 +1,6 @@
 # Benchmarks
 Source: https://kirana.style/docs/project/benchmarks
 
-# Benchmarks
-
 Every number the site quotes comes from
 [kirana-lab](https://github.com/kirana-style/kirana-lab), a public repository
 that builds the same three applications three ways: with the published Kirana

@@ -1,8 +1,6 @@
 # Migrating from CSS Modules
 Source: https://kirana.style/docs/migration/from-css-modules
 
-# Migrating from CSS Modules
-
 CSS Modules already give you what most of Kirana's output looks like: scoped
 class names and a static stylesheet, with nothing running when the page renders.
 What they do not give you is checking. A class that no element uses, a typo in a
@@ -26,16 +24,16 @@ them.
 | ------------------------------------------ | ----------------------------------------------------------------------------- |
 | `Button.module.css`                        | `Button.styles.ts`, beside it                                                 |
 | `.icon-only { … }`                         | `export const iconOnly = css({ … })`                                          |
-| `.button:hover`, `.button[data-busy]`      | [conditions](/docs/styling/conditions) inside each property                   |
+| `.button:hover`, `.button[data-busy]`      | [conditions](https://kirana.style/docs/styling/conditions.md) inside each property                   |
 | `@media`, `@supports`, `@container`        | conditions too                                                                |
 | `.button::after`                           | a `"::after"` block                                                           |
-| `.button > svg`, `.button svg`             | [`select.child("svg")`, `select.descendant("svg")`](/docs/styling/contextual) |
+| `.button > svg`, `.button svg`             | [`select.child("svg")`, `select.descendant("svg")`](https://kirana.style/docs/styling/contextual.md) |
 | `composes: base;`                          | `css(base, { … })`                                                            |
-| `@keyframes spin`                          | [`keyframes({ … })`](/docs/styling/animation), exported                       |
+| `@keyframes spin`                          | [`keyframes({ … })`](https://kirana.style/docs/styling/animation.md), exported                       |
 | `import styles from "./Button.module.css"` | `import * as styles from "./Button.styles"`                                   |
 | `className={styles.root}`                  | `sx={styles.root}`                                                            |
 | `clsx(styles.a, on && styles.b)`           | `sx={[styles.a, on && styles.b]}`                                             |
-| `.card .title`                             | a [relation](/docs/styling/relations), by hand                                |
+| `.card .title`                             | a [relation](https://kirana.style/docs/styling/relations.md), by hand                                |
 | `:global(.x)`, `h1`, `@font-face`          | a stylesheet                                                                  |
 
 ## What a module becomes
@@ -101,11 +99,11 @@ should still win.
 - **Two classes in one selector** (`.button.primary`): give the combination a
   class of its own.
 - **A class inside another** (`.card .title`): write the style on `title`, reading
-  `card` through a [relation](/docs/styling/relations).
+  `card` through a [relation](https://kirana.style/docs/styling/relations.md).
 - **A descendant only in a state** (`.card:hover svg`): a `select` target cannot
   wait for its parent's state; use a relation.
 - **`!important`** is dropped, since Kirana's
-  [precedence ladder](/docs/styling/precedence) orders every rule.
+  [precedence ladder](https://kirana.style/docs/styling/precedence.md) orders every rule.
 - **Relative `url()`s** are kept and reported: the stylesheet Kirana writes is
   not beside your CSS file, so import the file and use its URL.
 - **Sass, Less and Stylus modules** are not read. Compile them to CSS first.
@@ -113,7 +111,7 @@ should still win.
 ## The codemod
 
 > [!TIP] Porting with a coding agent
-> The [`kirana-migrate` skill](/docs/project/agent-skills) gives an agent this
+> The [`kirana-migrate` skill](https://kirana.style/docs/project/agent-skills.md) gives an agent this
 > page's process: the codemod and its report, the traps, and how to prove the
 > port renders the same.
 
@@ -129,5 +127,5 @@ and the CSS file is removed. Everything it would have to guess is in the report,
 with the file and line.
 
 Then build, and compare the result with the build you came from:
-[verifying a migration](/docs/migration/conformance) compares computed styles,
+[verifying a migration](https://kirana.style/docs/migration/conformance.md) compares computed styles,
 element by element.

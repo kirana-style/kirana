@@ -1,5 +1,6 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 import { Markdown } from "@tanstack/markdown/react"
+import { pageHeadings } from "@kirana-docs/core/pages"
 
 import { DocsPage } from "@workspace/docs-ui/docs-page.tsx"
 
@@ -39,7 +40,7 @@ function Page() {
   return (
     <DocsPage
       meta={meta}
-      headings={meta.headings}
+      headings={pageHeadings(document)}
       previous={previous}
       next={next}
     >

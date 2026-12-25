@@ -1,6 +1,6 @@
 ---
 title: Introduction
-description: Kirana is a compile-time styling system: write typed styles next to your components, and ship small, predictable CSS.
+description: "Kirana is a compile-time styling system: write typed styles next to your components, and ship small, predictable CSS."
 section: start
 order: 1
 keywords: [what is kirana, overview, compile-time css, styling compiler]

@@ -1,8 +1,6 @@
 # Roadmap
 Source: https://kirana.style/docs/project/roadmap
 
-# Roadmap
-
 The roadmap has seven milestones and two decision gates;
 six of them are done and on npm, and the last is 1.0. Dates are deliberately absent: this is built by one person with AI
 assistance, and a date would be fiction.
@@ -18,7 +16,7 @@ assistance, and a date would be fiction.
 | M6: 1.0 | Next | API freeze, a public benchmark, a security review |
 
 Until 1.0, releases come from the work below as it lands, each listed in the
-[changelog](/changelog).
+[changelog](https://kirana.style/changelog).
 
 ## M0: Foundations
 
@@ -58,7 +56,7 @@ get right is a way to serve stale CSS.
 **Done, and published.** Editor and lint support, read from the compiler rather
 than re-implemented, so they never disagree with the build.
 
-- **The language server**, [`kirana-style lsp`](/docs/tooling/editor):
+- **The language server**, [`kirana-style lsp`](https://kirana.style/docs/tooling/editor.md):
   diagnostics at the property, with a quick fix wherever one names its fix; hover
   with the compiled CSS and the ladder step that won, and on a property its
   pixels, its tokens and its page on MDN; tokens in both modes, colour swatches,
@@ -71,19 +69,19 @@ than re-implemented, so they never disagree with the build.
 - **Editors:** the extension on the VS Code Marketplace and Open VSX, and the
   same server in Vue, Svelte and Astro files; Zed through a dev extension, and
   Neovim and Helix through their own LSP configuration.
-- **Lint:** [`@kirana-style/eslint-plugin`](/docs/tooling/lint) under Oxlint and
-  ESLint, and [`@kirana-style/biome-plugin`](/docs/tooling/lint#biome) with the
+- **Lint:** [`@kirana-style/eslint-plugin`](https://kirana.style/docs/tooling/lint.md) under Oxlint and
+  ESLint, and [`@kirana-style/biome-plugin`](https://kirana.style/docs/tooling/lint.md#biome) with the
   five rules Biome can run.
 - **The command line:** setting a project up and checking it, with a redacted
   bug report; compiling without a bundler; sizing the stylesheet; the design
   system as JSON; and reports for CI with GitHub annotations. The
-  [CLI page](/docs/tooling/cli) has every command.
+  [CLI page](https://kirana.style/docs/tooling/cli.md) has every command.
 - **CSS helpers checked at build time:**
-  [`firstThatWorks()`](/docs/styling/fallbacks),
-  [`positionTry()`](/docs/styling/anchor-positioning),
-  [`viewTransition()`](/docs/styling/view-transitions) and
-  [`counterStyle()`](/docs/styling/at-rules#counter-styles).
-- **[Agent skills](/docs/project/agent-skills)**, `kirana`, `kirana-migrate` and `kirana-system`.
+  [`firstThatWorks()`](https://kirana.style/docs/styling/fallbacks.md),
+  [`positionTry()`](https://kirana.style/docs/styling/anchor-positioning.md),
+  [`viewTransition()`](https://kirana.style/docs/styling/view-transitions.md) and
+  [`counterStyle()`](https://kirana.style/docs/styling/at-rules.md#counter-styles).
+- **[Agent skills](https://kirana.style/docs/project/agent-skills.md)**, `kirana`, `kirana-migrate` and `kirana-system`.
 
 Still to do: publishing the Zed extension to Zed's registry.
 
@@ -111,7 +109,7 @@ on every change.
 
 ## M5: Utility surface
 
-**Done.** [Utility strings](/docs/styling/utilities) in `sx`, from a grammar a
+**Done.** [Utility strings](https://kirana.style/docs/styling/utilities.md) in `sx`, from a grammar a
 preset declares as data.
 
 - `@kirana-style/preset-scales` ships Tailwind v4's names, including composed
@@ -122,7 +120,7 @@ preset declares as data.
   Tailwind original of our shadcn/ui port, then 38 hand fixes, conformance finds
   **zero computed-style differences** on all 189 routes of the three
   applications, at three widths, in both colour schemes, at rest and with
-  overlays and menus open. The [migration guide](/docs/migration/from-tailwind)
+  overlays and menus open. The [migration guide](https://kirana.style/docs/migration/from-tailwind.md)
   has the numbers and every pitfall the hand fixes resolved.
 
 ## M6: 1.0
@@ -141,7 +139,7 @@ checked by TypeScript at the call site.
 
 Outside the milestones, `kirana-style migrate styled-components` moves a project
 off styled-components or Emotion, and `kirana-style migrate css-modules` off CSS
-Modules; see [the guides](/docs/migration/from-styled-components).
+Modules; see [the guides](https://kirana.style/docs/migration/from-styled-components.md).
 
 ## Beyond the compiler
 
@@ -166,5 +164,5 @@ Two points where the project checked itself rather than continuing by momentum:
   the authoring API worth the trouble?
 - **Gate 2**, after M2: do recipes and dynamic styles carry a real application?
 
-Both are passed. The [status page](/docs/project/status) lists what that means
+Both are passed. The [status page](https://kirana.style/docs/project/status.md) lists what that means
 concretely.

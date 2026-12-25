@@ -159,7 +159,7 @@ export function Installation({
       }))
       .then((value) => live && setLoaded(value))
       .catch(() => live && setFailed(true))
-    void import("@workspace/docs-core/highlight.ts").then(
+    void import("@kirana-docs/core/highlight").then(
       ({ highlightSource }) =>
         live &&
         setHighlight(

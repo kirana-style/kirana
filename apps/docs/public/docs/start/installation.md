@@ -1,8 +1,6 @@
 # Installation
 Source: https://kirana.style/docs/start/installation
 
-# Installation
-
 The compiler and its command run on Node.js 22.18 or later, Bun or
 Deno.
 
@@ -55,11 +53,11 @@ deno run -A npm:kirana-style doctor
 ```
 
 checks the engine, the installed versions, the configuration and the wiring, and
-says what is missing. Both are described in [the CLI](/docs/tooling/cli#kirana-style-init).
+says what is missing. Both are described in [the CLI](https://kirana.style/docs/tooling/cli.md#kirana-style-init).
 
 `init` adds `kirana-style` to your dev dependencies, so every later command runs
 the version your project pins: `npx kirana-style check`, `npx kirana-style build`
-and the rest. [A shorter name](/docs/tooling/cli#a-shorter-name) is one script away.
+and the rest. [A shorter name](https://kirana.style/docs/tooling/cli.md#a-shorter-name) is one script away.
 
 ## Pick your framework
 
@@ -68,61 +66,61 @@ example that CI builds and checks in a browser on every change.
 
 Frameworks:
 
-- [React](/docs/frameworks/react): The library for web and native user interfaces, on Vite.
-- [Next.js](/docs/frameworks/nextjs): The React framework, with server components, on Turbopack.
-- [vinext](/docs/frameworks/vinext): A Next.js app built by Vite: both routers and server components.
-- [React Router](/docs/frameworks/react-router): A standards-focused router and framework you can deploy anywhere.
-- [TanStack Start](/docs/frameworks/tanstack-start): Full-stack React powered by TanStack Router. This site runs on it.
-- [Gatsby](/docs/frameworks/gatsby): Static sites with React and GraphQL, built by webpack.
-- [Remix](/docs/frameworks/remix): Remix 3: web standards, server-rendered components and client entries.
-- [Waku](/docs/frameworks/waku): The minimal React framework, built on React Server Components.
-- [Vike](/docs/frameworks/vike): The framework you assemble: your renderer, your server, on Vite.
-- [Docusaurus](/docs/frameworks/docusaurus): Documentation websites with React, built by webpack.
-- [Preact](/docs/frameworks/preact): A fast 3 kB alternative to React with the same API.
-- [Solid](/docs/frameworks/solid): Simple, performant reactivity for user interfaces.
-- [SolidStart](/docs/frameworks/solid-start): Solid's full-stack framework: routes, server rendering and server functions.
-- [Vue](/docs/frameworks/vue): The progressive framework, with :sx in single-file components.
-- [Nuxt](/docs/frameworks/nuxt): The intuitive Vue framework for universal applications.
-- [VitePress](/docs/frameworks/vitepress): The Vite and Vue static site generator for documentation.
-- [Svelte](/docs/frameworks/svelte): Cybernetically enhanced web apps, with sx on elements.
-- [SvelteKit](/docs/frameworks/sveltekit): The fastest way to build apps of all sizes with Svelte.
-- [Astro](/docs/frameworks/astro): The web framework for content-driven sites, sx in .astro files.
-- [Qwik](/docs/frameworks/qwik): Instantly interactive apps, rendered on the server and resumed.
-- [Angular](/docs/frameworks/angular): The platform for web apps, with an [sx] directive in templates.
-- [Ember.js](/docs/frameworks/ember): A framework for ambitious web apps, on Embroider and Vite.
-- [Meteor](/docs/frameworks/meteor): The full-stack JavaScript platform for web and mobile apps.
-- [No framework](/docs/frameworks/vanilla): Plain TypeScript and web components: handles are class strings.
+- [React](https://kirana.style/docs/frameworks/react.md): The library for web and native user interfaces, on Vite.
+- [Next.js](https://kirana.style/docs/frameworks/nextjs.md): The React framework, with server components, on Turbopack.
+- [vinext](https://kirana.style/docs/frameworks/vinext.md): A Next.js app built by Vite: both routers and server components.
+- [React Router](https://kirana.style/docs/frameworks/react-router.md): A standards-focused router and framework you can deploy anywhere.
+- [TanStack Start](https://kirana.style/docs/frameworks/tanstack-start.md): Full-stack React powered by TanStack Router. This site runs on it.
+- [Gatsby](https://kirana.style/docs/frameworks/gatsby.md): Static sites with React and GraphQL, built by webpack.
+- [Remix](https://kirana.style/docs/frameworks/remix.md): Remix 3: web standards, server-rendered components and client entries.
+- [Waku](https://kirana.style/docs/frameworks/waku.md): The minimal React framework, built on React Server Components.
+- [Vike](https://kirana.style/docs/frameworks/vike.md): The framework you assemble: your renderer, your server, on Vite.
+- [Docusaurus](https://kirana.style/docs/frameworks/docusaurus.md): Documentation websites with React, built by webpack.
+- [Preact](https://kirana.style/docs/frameworks/preact.md): A fast 3 kB alternative to React with the same API.
+- [Solid](https://kirana.style/docs/frameworks/solid.md): Simple, performant reactivity for user interfaces.
+- [SolidStart](https://kirana.style/docs/frameworks/solid-start.md): Solid's full-stack framework: routes, server rendering and server functions.
+- [Vue](https://kirana.style/docs/frameworks/vue.md): The progressive framework, with :sx in single-file components.
+- [Nuxt](https://kirana.style/docs/frameworks/nuxt.md): The intuitive Vue framework for universal applications.
+- [VitePress](https://kirana.style/docs/frameworks/vitepress.md): The Vite and Vue static site generator for documentation.
+- [Svelte](https://kirana.style/docs/frameworks/svelte.md): Cybernetically enhanced web apps, with sx on elements.
+- [SvelteKit](https://kirana.style/docs/frameworks/sveltekit.md): The fastest way to build apps of all sizes with Svelte.
+- [Astro](https://kirana.style/docs/frameworks/astro.md): The web framework for content-driven sites, sx in .astro files.
+- [Qwik](https://kirana.style/docs/frameworks/qwik.md): Instantly interactive apps, rendered on the server and resumed.
+- [Angular](https://kirana.style/docs/frameworks/angular.md): The platform for web apps, with an [sx] directive in templates.
+- [Ember.js](https://kirana.style/docs/frameworks/ember.md): A framework for ambitious web apps, on Embroider and Vite.
+- [Meteor](https://kirana.style/docs/frameworks/meteor.md): The full-stack JavaScript platform for web and mobile apps.
+- [No framework](https://kirana.style/docs/frameworks/vanilla.md): Plain TypeScript and web components: handles are class strings.
 
 Server frameworks:
 
-- [Laravel](/docs/frameworks/laravel): The PHP framework for web artisans: @kirana in Blade.
-- [Symfony](/docs/frameworks/symfony): The PHP framework for websites and apps: kirana() in Twig.
-- [Ruby on Rails](/docs/frameworks/rails): The full-stack Ruby framework: a kirana helper in ERB views.
-- [Phoenix](/docs/frameworks/phoenix): Rich, interactive Elixir apps: kirana/1 in HEEx templates.
-- [AdonisJS](/docs/frameworks/adonisjs): The fully featured Node.js framework: kirana() in Edge.
+- [Laravel](https://kirana.style/docs/frameworks/laravel.md): The PHP framework for web artisans: @kirana in Blade.
+- [Symfony](https://kirana.style/docs/frameworks/symfony.md): The PHP framework for websites and apps: kirana() in Twig.
+- [Ruby on Rails](https://kirana.style/docs/frameworks/rails.md): The full-stack Ruby framework: a kirana helper in ERB views.
+- [Phoenix](https://kirana.style/docs/frameworks/phoenix.md): Rich, interactive Elixir apps: kirana/1 in HEEx templates.
+- [AdonisJS](https://kirana.style/docs/frameworks/adonisjs.md): The fully featured Node.js framework: kirana() in Edge.
 
 Desktop and mobile apps:
 
-- [Electron](/docs/frameworks/electron): Desktop apps on Chromium and Node.js, the renderer built by electron-vite.
-- [Tauri](/docs/frameworks/tauri): Small desktop and mobile apps: a Rust core and the system's webview.
-- [Electrobun](/docs/frameworks/electrobun): Desktop apps on Bun, with views its templates build by Vite.
-- [Capacitor](/docs/frameworks/capacitor): One web app, run as a native iOS and Android app.
+- [Electron](https://kirana.style/docs/frameworks/electron.md): Desktop apps on Chromium and Node.js, the renderer built by electron-vite.
+- [Tauri](https://kirana.style/docs/frameworks/tauri.md): Small desktop and mobile apps: a Rust core and the system's webview.
+- [Electrobun](https://kirana.style/docs/frameworks/electrobun.md): Desktop apps on Bun, with views its templates build by Vite.
+- [Capacitor](https://kirana.style/docs/frameworks/capacitor.md): One web app, run as a native iOS and Android app.
 
 Bundlers:
 
-- [Vite](/docs/integrations/vite): The build tool most frameworks run on, with hot style updates.
-- [Rolldown](/docs/integrations/rolldown): The Rust bundler under Vite, on its own.
-- [webpack](/docs/integrations/webpack): A pre loader for sx and a plugin that writes the stylesheet.
-- [Rspack and Rsbuild](/docs/integrations/rspack): The fast Rust-based web bundler, and its build tool.
-- [Parcel](/docs/integrations/parcel): The zero-configuration build tool for the web.
-- [Bun](/docs/integrations/bun): Bun's bundler and its dev server, from one plugin.
-- [esbuild](/docs/integrations/esbuild): An extremely fast bundler, in watch and serve modes too.
-- [PostCSS](/docs/integrations/postcss): The project's stylesheet wherever @kirana; stands.
-- [Jest](/docs/integrations/jest): A transformer, so tests see the class names you ship.
-- [Storybook](/docs/integrations/storybook): Stories built with your project's Vite config, styled as the app is.
+- [Vite](https://kirana.style/docs/integrations/vite.md): The build tool most frameworks run on, with hot style updates.
+- [Rolldown](https://kirana.style/docs/integrations/rolldown.md): The Rust bundler under Vite, on its own.
+- [webpack](https://kirana.style/docs/integrations/webpack.md): A pre loader for sx and a plugin that writes the stylesheet.
+- [Rspack and Rsbuild](https://kirana.style/docs/integrations/rspack.md): The fast Rust-based web bundler, and its build tool.
+- [Parcel](https://kirana.style/docs/integrations/parcel.md): The zero-configuration build tool for the web.
+- [Bun](https://kirana.style/docs/integrations/bun.md): Bun's bundler and its dev server, from one plugin.
+- [esbuild](https://kirana.style/docs/integrations/esbuild.md): An extremely fast bundler, in watch and serve modes too.
+- [PostCSS](https://kirana.style/docs/integrations/postcss.md): The project's stylesheet wherever @kirana; stands.
+- [Jest](https://kirana.style/docs/integrations/jest.md): A transformer, so tests see the class names you ship.
+- [Storybook](https://kirana.style/docs/integrations/storybook.md): Stories built with your project's Vite config, styled as the app is.
 
 The overview of all of them, with what `sx` compiles to in each, is
-[supported frameworks](/docs/frameworks/overview).
+[supported frameworks](https://kirana.style/docs/frameworks/overview.md).
 
 ## Install by hand
 
@@ -219,7 +217,7 @@ export default defineConfig({
 })
 ```
 
-Every key is listed in the [configuration reference](/docs/reference/config).
+Every key is listed in the [configuration reference](https://kirana.style/docs/reference/config.md).
 
 ### 3. The stylesheet entry
 
@@ -231,7 +229,7 @@ import "@kirana-style/core/stylesheet.css"
 ```
 
 A framework that renders the whole document as a component, such as
-[TanStack Start](/docs/frameworks/tanstack-start), links it from that component
+[TanStack Start](https://kirana.style/docs/frameworks/tanstack-start.md), links it from that component
 instead:
 
 ```tsx file="root.tsx"
@@ -270,7 +268,7 @@ The CSS Kirana writes runs in Chrome 123, Safari 17.5, Firefox 120 and later, th
 versions with `light-dark()`: every colour token is one `light-dark()` value, so
 light and dark mode need no second stylesheet and no class to toggle. Every
 current browser qualifies. To reach older ones, set
-[`targets`](/docs/reference/config#targets) below that floor and the compiler
+[`targets`](https://kirana.style/docs/reference/config.md#targets) below that floor and the compiler
 lowers what it can.
 
 ## Check it worked
@@ -291,7 +289,7 @@ unstyled page.
 > and style definitions; check the specifier and your `tsconfig.json` paths.
 > **A component ignores `sx`?** Components from installed packages do not read it.
 > Spread the compiled props instead; see
-> [styling other people's components](/docs/styling/external-components).
+> [styling other people's components](https://kirana.style/docs/styling/external-components.md).
 
 ## Unreleased changes
 

@@ -1,16 +1,14 @@
 # PostCSS
 Source: https://kirana.style/docs/integrations/postcss
 
-# PostCSS
-
 `@kirana-style/postcss` replaces `@kirana;` (or the stylesheet entry's placeholder) with
 the project's stylesheet. It compiles every script of the project, incrementally
 by modification time, and reports project-wide diagnostics as PostCSS warnings.
 
 It writes the stylesheet only: the scripts still need Kirana's compiler to turn
 `css()` into class names. That is why it comes with a script step wherever it is
-used: the loader in [Next.js on Turbopack](/docs/frameworks/nextjs), the
-transformer in [Parcel](/docs/integrations/parcel).
+used: the loader in [Next.js on Turbopack](https://kirana.style/docs/frameworks/nextjs.md), the
+transformer in [Parcel](https://kirana.style/docs/integrations/parcel.md).
 
 
 
@@ -34,7 +32,7 @@ export default { plugins: { "@kirana-style/postcss": {} } }
 
 When the host asks PostCSS for a source map, the stylesheet's own goes into it,
 and each rule maps to the key that wrote it
-([debugging](/docs/tooling/debugging#which-key-wrote-this-rule)).
+([debugging](https://kirana.style/docs/tooling/debugging.md#which-key-wrote-this-rule)).
 
 ## Options
 
@@ -46,5 +44,5 @@ and each rule maps to the key that wrote it
 
 ## Next
 
-- [Next.js](/docs/frameworks/nextjs), which uses it with Turbopack.
-- [Every bundler](/docs/integrations/bundlers).
+- [Next.js](https://kirana.style/docs/frameworks/nextjs.md), which uses it with Turbopack.
+- [Every bundler](https://kirana.style/docs/integrations/bundlers.md).

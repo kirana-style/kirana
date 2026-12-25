@@ -5,15 +5,12 @@ import {
 } from "@tanstack/react-router"
 import type { ErrorComponentProps } from "@tanstack/react-router"
 import { useEffect, useRef } from "react"
-import {
-  isStaleBuildError,
-  reloadOnce,
-} from "@workspace/docs-core/stale-build.ts"
+import { isStaleBuildError, reloadOnce } from "@kirana-docs/core/stale-build"
 
 import { routeTree } from "./routeTree.gen"
 
 /**
- * A page open across a deploy asks for a chunk the deploy removed (`@workspace/docs-core/stale-build.ts`):
+ * A page open across a deploy asks for a chunk the deploy removed (`@kirana-docs/core/stale-build`):
  * it loads the page the reader was going to from the new build instead of showing the failure. The
  * destination, not `location`: a loader's chunk fails before the router moves the address, and a
  * reload there would land on the page being left. TanStack Router reloads for a route component's

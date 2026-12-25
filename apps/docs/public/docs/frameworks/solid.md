@@ -1,8 +1,6 @@
 # Solid
 Source: https://kirana.style/docs/frameworks/solid
 
-# Solid
-
 `sx` compiles to `class` (and a style attribute for values known only at
 runtime). Kirana picks that up from the JSX import source in your tsconfig, so
 there is nothing to configure. Tested by `examples/vite-solid`, and by
@@ -44,7 +42,7 @@ export default defineConfig({ plugins: [kirana(), solid()] })
 Kirana reads the JSX import source from this file and from what it extends, as
 TypeScript does, but not from the files it references. Without one, or
 where Vite's starter keeps it in a referenced file, set
-[`jsx: "solid"`](/docs/reference/config) in `kirana.config.ts` instead. Kirana's
+[`jsx: "solid"`](https://kirana.style/docs/reference/config.md) in `kirana.config.ts` instead. Kirana's
 `init` writes it for you there.
 
 ## 4. Import the stylesheet
@@ -106,7 +104,7 @@ npx @kirana-style/registry init --template vite-solid2 my-app
 
 ## Next
 
-- [Your first component](/docs/start/first-component): a button with a hover state
+- [Your first component](https://kirana.style/docs/start/first-component.md): a button with a hover state
   and a variant, and the CSS it compiles to.
-- [Styles](/docs/styling/styles) and [conditions](/docs/styling/conditions).
-- [The Vite plugin](/docs/integrations/vite).
+- [Styles](https://kirana.style/docs/styling/styles.md) and [conditions](https://kirana.style/docs/styling/conditions.md).
+- [The Vite plugin](https://kirana.style/docs/integrations/vite.md).

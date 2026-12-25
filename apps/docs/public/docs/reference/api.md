@@ -1,8 +1,6 @@
 # API reference
 Source: https://kirana.style/docs/reference/api
 
-# API reference
-
 Everything below is exported from `@kirana-style/core`, and every one of them is
 compiled away. Calling one in a module the compiler never saw throws an error that
 says exactly that.
@@ -14,7 +12,7 @@ css(...styles: readonly (Style | Sx)[]): StyleHandle
 ```
 
 Compiles style objects, and handles you already have, into one handle. Arguments
-merge left to right. [Writing styles](/docs/styling/styles).
+merge left to right. [Writing styles](https://kirana.style/docs/styling/styles.md).
 
 ## `cx(...handles)`
 
@@ -23,7 +21,7 @@ cx(...handles: readonly Sx[]): StyleHandle
 ```
 
 Merges handles, skipping `null`, `undefined` and `false`.
-[Merging](/docs/styling/merging).
+[Merging](https://kirana.style/docs/styling/merging.md).
 
 ## `own(...attributes)`
 
@@ -34,7 +32,7 @@ own(...attributes: readonly string[]): StyleHandle
 A handle with no styles that claims attributes your component writes itself, by
 name: `css(own("data-side"), {...})`. In that style, and in every style built on
 it, a key on the attribute is the component's, though a library's vocabulary
-names it too. [Combinations that cannot match](/docs/styling/precedence#combinations-that-cannot-match).
+names it too. [Combinations that cannot match](https://kirana.style/docs/styling/precedence.md#combinations-that-cannot-match).
 
 ## `props(...handles)`
 
@@ -47,7 +45,7 @@ imported as `props as styleProps`.
 
 In Solid, Preact and Qwik it returns `{ class, style }`, the attribute their JSX
 takes, and that framework's type entry types it so.
-[Styling other people's components](/docs/styling/external-components).
+[Styling other people's components](https://kirana.style/docs/styling/external-components.md).
 
 ## `recipe(config)`
 
@@ -57,7 +55,7 @@ recipe({ slots?, base?, variants?, compoundVariants?, defaultVariants? }): Recip
 
 Variants and slots. A call with static options compiles to a constant; with a
 runtime option it resolves through the runtime and reports `dynamic-variant`.
-[Recipes](/docs/styling/recipes).
+[Recipes](https://kirana.style/docs/styling/recipes.md).
 
 ## `relation(name)`
 
@@ -79,7 +77,7 @@ above the reader, and `outside` names relations whose anchors end the search.
 `optional: true` lets a reader be installed
 without the component that applies the anchor, where the read never matches,
 instead of failing `relation-without-anchor`.
-[Relations](/docs/styling/relations).
+[Relations](https://kirana.style/docs/styling/relations.md).
 
 ## `select.descendant(target)` · `select.child(target)`
 
@@ -92,7 +90,7 @@ Top-level keys that style elements below this one, in a layer their own styles
 beat. A target is one compound selector: an element name, classes, attribute
 selectors and pseudo-classes. A condition key inside a target's style is the state
 of the element carrying it; write it with `&` before it (`"&:hover"`) to say so.
-[Contextual styles](/docs/styling/contextual).
+[Contextual styles](https://kirana.style/docs/styling/contextual.md).
 
 ## `keyframes(frames)`
 
@@ -101,7 +99,7 @@ keyframes(frames: Record<string, Properties & { [property: `--${string}`]: strin
 ```
 
 A name usable as `animationName` from any module.
-[Animation](/docs/styling/animation).
+[Animation](https://kirana.style/docs/styling/animation.md).
 
 ## `firstThatWorks(preferred, ...fallbacks)`
 
@@ -111,7 +109,7 @@ firstThatWorks<V>(...values: [V, ...V[]]): Fallbacks<V>
 
 A property value written once per value, the preferred last, so a browser that
 does not understand it keeps the one before. Values must be known at build time
-and expand to the same longhands. [Fallback values](/docs/styling/fallbacks).
+and expand to the same longhands. [Fallback values](https://kirana.style/docs/styling/fallbacks.md).
 
 ## `fallback(token, ...rest)`
 
@@ -123,7 +121,7 @@ The first token an element sets, else the next, else the last value, as one
 `var()` chain read where it is used. Every token but the last must be one an
 element may leave unset (`{ syntax: "*" }` with no value). The result is a value
 wherever a token is, and cannot be assigned.
-[Fallback values](/docs/styling/fallbacks#a-token-else-another-fallback).
+[Fallback values](https://kirana.style/docs/styling/fallbacks.md#a-token-else-another-fallback).
 
 ## `positionTry(block)`
 
@@ -134,7 +132,7 @@ positionTry(block: PositionTryBlock): PositionTry
 An `@position-try` rule and its dashed ident, for `positionTryFallbacks`. The
 block takes inset, margin, size, self-alignment, `positionAnchor` and
 `positionArea`; anything else is reported.
-[Anchor positioning](/docs/styling/anchor-positioning).
+[Anchor positioning](https://kirana.style/docs/styling/anchor-positioning.md).
 
 ## `viewTransition(parts)`
 
@@ -144,7 +142,7 @@ viewTransition(parts: { group?, imagePair?, old?, new?: TransitionStyle }): View
 
 Styles for a view transition's pseudo-elements. The result is a style handle for
 `sx` and, at once, the `view-transition-class` name a framework's transition API
-takes. [View transitions](/docs/styling/view-transitions).
+takes. [View transitions](https://kirana.style/docs/styling/view-transitions.md).
 
 ## `counterStyle(descriptors)`
 
@@ -155,7 +153,7 @@ counterStyle(descriptors: CounterStyleDescriptors): CounterStyle
 An `@counter-style` rule and its name, for a list's marker or a counter. The
 keys are the CSS descriptors, written as CSS text. An unknown descriptor, a
 custom property or a system without the symbols it needs is reported.
-[At-rules](/docs/styling/at-rules#counter-styles).
+[At-rules](https://kirana.style/docs/styling/at-rules.md#counter-styles).
 
 ## `defineTokens(namespace, values, options?)`
 
@@ -167,7 +165,7 @@ A token group. Values may be a plain value, `{ light, dark }`, `{ value, variabl
 or `{ value, syntax, inherits? }` to register an animatable custom property. Any
 of them, or the whole group, may say `runtime: true`: its custom property is then
 always written, for code the compiler never sees.
-[Tokens](/docs/tokens/overview#tokens-nothing-uses).
+[Tokens](https://kirana.style/docs/tokens/overview.md#tokens-nothing-uses).
 
 ## `defineTheme(tokens, overrides)`
 
@@ -176,7 +174,7 @@ defineTheme(tokens: Tokens, overrides: ThemeOverrides): StyleHandle
 ```
 
 A handle that overrides variable tokens for a subtree.
-[Themes and modes](/docs/tokens/themes-and-modes).
+[Themes and modes](https://kirana.style/docs/tokens/themes-and-modes.md).
 
 ## `mode.system` · `mode.light` · `mode.dark`
 
@@ -190,7 +188,7 @@ container(query: string, name?: string): Condition
 supports(condition: string): Condition
 ```
 
-Condition values for computed keys. [Conditions](/docs/styling/conditions).
+Condition values for computed keys. [Conditions](https://kirana.style/docs/styling/conditions.md).
 
 ## Types
 

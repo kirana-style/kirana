@@ -159,14 +159,9 @@ export default defineConfig({
           output: [],
         },
       },
-      "test:docs": {
-        command: "vp test run",
-        cwd: "packages/docs-core",
-        cache: { input: sourcesIn("packages/docs-core"), output: [] },
-      },
       test: {
         command: "echo Tests passed.",
-        dependsOn: ["test:kirana", "test:docs"],
+        dependsOn: ["test:kirana"],
         cache: false,
       },
       // Rust and TypeScript coverage for the compiler: 100 % or it fails. It runs every Rust test
@@ -195,13 +190,7 @@ export default defineConfig({
         // docs site's stylesheets it prints are not recorded, so `apps/docs` is not an input.
         cache: {
           input: [
-            ...sourcesIn(
-              "packages/kirana",
-              "packages/ui",
-              "packages/docs-ui",
-              // What docs-ui imports, which compiling it reads.
-              "packages/docs-core"
-            ),
+            ...sourcesIn("packages/kirana", "packages/ui", "packages/docs-ui"),
             "packages/kirana/npm/compiler/*.node",
           ],
           output: [],
@@ -214,10 +203,10 @@ export default defineConfig({
         cache: { input: ["bun.lock", "scripts/check-licenses.ts"], output: [] },
       },
       // Everything CI requires of a pull request that runs on this machine; the pre-push hook.
-      // Coverage holds the Rust and Kirana tests to 100 %, docs-core to its own floor.
+      // Coverage holds the Rust and Kirana tests to 100 %.
       prepush: {
         command: "echo All checks passed.",
-        dependsOn: ["coverage", "test:docs", "zed", "licenses", "budgets"],
+        dependsOn: ["coverage", "zed", "licenses", "budgets"],
         cache: false,
       },
     },

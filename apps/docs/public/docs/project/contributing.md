@@ -1,14 +1,12 @@
 # Contributing
 Source: https://kirana.style/docs/project/contributing
 
-# Contributing to Kirana
-
 Thank you for wanting to help. Kirana is small and independent, so every good
 bug report, docs fix and pull request moves it noticeably. This page says what
 helps most and how to get a change merged without a round of back-and-forth.
 
 The same guide is `CONTRIBUTING.md` in the repository, and the ways to support
-the project with money are on the [sponsors page](/sponsors).
+the project with money are on the [sponsors page](https://kirana.style/sponsors).
 
 ## Report a bug
 
@@ -79,7 +77,7 @@ $ node packages/kirana/npm/cli/bin/kirana-style.ts trace packages/ui/src/compone
 ```
 
 `trace` prints one line per candidate declaration, marks the winner, and names the step of the
-[precedence ladder](/docs/styling/precedence) that decided it.
+[precedence ladder](https://kirana.style/docs/styling/precedence.md) that decided it.
 
 ### What a pull request needs
 
@@ -126,7 +124,7 @@ $ node packages/kirana/npm/cli/bin/kirana-style.ts trace packages/ui/src/compone
 ## Support the project
 
 Kirana is MIT licensed and free to use. If it saves you time,
-[the sponsors page](/sponsors) says how to support it: GitHub Sponsors by card,
+[the sponsors page](https://kirana.style/sponsors) says how to support it: GitHub Sponsors by card,
 once it opens, and an invoice for companies.
 
 ## Conduct

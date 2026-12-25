@@ -18,8 +18,8 @@ import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
 import FilterIcon from "@hugeicons/core-free-icons/FilterIcon"
 import { motion, useReducedMotion } from "motion/react"
-import type { NavBranch, NavItem } from "@workspace/docs-core/types.ts"
-import { isBranch } from "@workspace/docs-core/types.ts"
+import type { NavBranch, NavItem } from "@kirana-docs/core/types"
+import { isBranch } from "@kirana-docs/core/types"
 import {
   Collapsible,
   CollapsibleContent,
