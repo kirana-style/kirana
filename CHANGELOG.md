@@ -5,35 +5,35 @@
 
 ### Features
 
-* a page can wait for the dev server's styles ([#610](https://github.com/kirana-style/kirana/issues/610)) ([ceebb98](https://github.com/kirana-style/kirana/commit/ceebb9884b7d26fcd2b1a57bfade028d9ab48979))
-* a registry item can give a project a file of its own ([#614](https://github.com/kirana-style/kirana/issues/614)) ([b03b4ad](https://github.com/kirana-style/kirana/commit/b03b4ad286deb1c5f9470c68631d7b8de0ed0f42))
-* a registry's default base can be a list, the first that runs ([#608](https://github.com/kirana-style/kirana/issues/608)) ([2151a48](https://github.com/kirana-style/kirana/commit/2151a48d68dbf507663c99539d37ccec0f5382e7))
-* check notes where a component's conditional entry stays ([#611](https://github.com/kirana-style/kirana/issues/611)) ([4918f68](https://github.com/kirana-style/kirana/commit/4918f6886a2d097226ff230b15c30d245877180d))
-* defineTokens gives tokens values by a condition on the root ([#613](https://github.com/kirana-style/kirana/issues/613)) ([e0fba71](https://github.com/kirana-style/kirana/commit/e0fba71e97350c7ef11fdb3a3f248361ee2c41a9))
-* every diagnostic carries its page's address and its tag ([#598](https://github.com/kirana-style/kirana/issues/598)) ([09845d3](https://github.com/kirana-style/kirana/commit/09845d321f93859b6b9aa29b6bdb0c45e5ab6fd1))
-* init --rtl installs the direction provider around the app ([#615](https://github.com/kirana-style/kirana/issues/615)) ([f531cf6](https://github.com/kirana-style/kirana/commit/f531cf63ac92d8c7ad4830040bab08618a741f38))
-* init --rtl wraps a react app where a script mounts it ([#621](https://github.com/kirana-style/kirana/issues/621)) ([195f4e3](https://github.com/kirana-style/kirana/commit/195f4e3103977a5c5f50c4222f4e9159bdb66fdc))
-* ui add keeps the files a project changed ([#606](https://github.com/kirana-style/kirana/issues/606)) ([74c17a2](https://github.com/kirana-style/kirana/commit/74c17a2b15774eab3ca1f0e6aefaf6f91f559c8b))
-* ui build builds on another registry's installed items ([#603](https://github.com/kirana-style/kirana/issues/603)) ([fa942ec](https://github.com/kirana-style/kirana/commit/fa942ecdf2bb99c2666851306c015a00d31dde51))
+* a page can wait for the dev server's styles ([#610](https://github.com/kirana-style/kirana/pull/610)) ([ceebb98](https://github.com/kirana-style/kirana/commit/ceebb9884b7d26fcd2b1a57bfade028d9ab48979))
+* a registry item can give a project a file of its own ([#614](https://github.com/kirana-style/kirana/pull/614)) ([b03b4ad](https://github.com/kirana-style/kirana/commit/b03b4ad286deb1c5f9470c68631d7b8de0ed0f42))
+* a registry's default base can be a list, the first that runs ([#608](https://github.com/kirana-style/kirana/pull/608)) ([2151a48](https://github.com/kirana-style/kirana/commit/2151a48d68dbf507663c99539d37ccec0f5382e7))
+* check notes where a component's conditional entry stays ([#611](https://github.com/kirana-style/kirana/pull/611)) ([4918f68](https://github.com/kirana-style/kirana/commit/4918f6886a2d097226ff230b15c30d245877180d))
+* defineTokens gives tokens values by a condition on the root ([#613](https://github.com/kirana-style/kirana/pull/613)) ([e0fba71](https://github.com/kirana-style/kirana/commit/e0fba71e97350c7ef11fdb3a3f248361ee2c41a9))
+* every diagnostic carries its page's address and its tag ([#598](https://github.com/kirana-style/kirana/pull/598)) ([09845d3](https://github.com/kirana-style/kirana/commit/09845d321f93859b6b9aa29b6bdb0c45e5ab6fd1))
+* init --rtl installs the direction provider around the app ([#615](https://github.com/kirana-style/kirana/pull/615)) ([f531cf6](https://github.com/kirana-style/kirana/commit/f531cf63ac92d8c7ad4830040bab08618a741f38))
+* init --rtl wraps a react app where a script mounts it ([#621](https://github.com/kirana-style/kirana/pull/621)) ([195f4e3](https://github.com/kirana-style/kirana/commit/195f4e3103977a5c5f50c4222f4e9159bdb66fdc))
+* ui add keeps the files a project changed ([#606](https://github.com/kirana-style/kirana/pull/606)) ([74c17a2](https://github.com/kirana-style/kirana/commit/74c17a2b15774eab3ca1f0e6aefaf6f91f559c8b))
+* ui build builds on another registry's installed items ([#603](https://github.com/kirana-style/kirana/pull/603)) ([fa942ec](https://github.com/kirana-style/kirana/commit/fa942ecdf2bb99c2666851306c015a00d31dde51))
 
 
 ### Bug fixes
 
-* a function with a non-null assertion in its body folds ([#612](https://github.com/kirana-style/kirana/issues/612)) ([8ed41bd](https://github.com/kirana-style/kirana/commit/8ed41bd9b3e45338954acd375ff139f41bce858d))
-* check counts a relation another package of the workspace reads ([#605](https://github.com/kirana-style/kirana/issues/605)) ([bdf3121](https://github.com/kirana-style/kirana/commit/bdf3121583f2a6f6d08e1b363ea955afd7bc6ff9))
-* option types take undefined under exactOptionalPropertyTypes ([#619](https://github.com/kirana-style/kirana/issues/619)) ([9bae735](https://github.com/kirana-style/kirana/commit/9bae7357070e8f145ac6773241e597cfad53d667))
-* the warning for styles only the server builds says what to import ([#616](https://github.com/kirana-style/kirana/issues/616)) ([7b2dac5](https://github.com/kirana-style/kirana/commit/7b2dac509beae2353624a98445238c2c5c8a50cb))
-* themes and nested modes keep a token's when values ([#620](https://github.com/kirana-style/kirana/issues/620)) ([133a5e9](https://github.com/kirana-style/kirana/commit/133a5e94e5b0429cd5f37ef277bf53a09dfa1ce6))
-* ui init adds to a SvelteKit project's own server hook ([#609](https://github.com/kirana-style/kirana/issues/609)) ([ed9514a](https://github.com/kirana-style/kirana/commit/ed9514a86447760ee42817f9ae7063269efb4135))
-* ui mcp reads a workspace's project and answers for its framework ([#604](https://github.com/kirana-style/kirana/issues/604)) ([829595f](https://github.com/kirana-style/kirana/commit/829595f61246e7ca374e0cb8eba30350a4064e61))
+* a function with a non-null assertion in its body folds ([#612](https://github.com/kirana-style/kirana/pull/612)) ([8ed41bd](https://github.com/kirana-style/kirana/commit/8ed41bd9b3e45338954acd375ff139f41bce858d))
+* check counts a relation another package of the workspace reads ([#605](https://github.com/kirana-style/kirana/pull/605)) ([bdf3121](https://github.com/kirana-style/kirana/commit/bdf3121583f2a6f6d08e1b363ea955afd7bc6ff9))
+* option types take undefined under exactOptionalPropertyTypes ([#619](https://github.com/kirana-style/kirana/pull/619)) ([9bae735](https://github.com/kirana-style/kirana/commit/9bae7357070e8f145ac6773241e597cfad53d667))
+* the warning for styles only the server builds says what to import ([#616](https://github.com/kirana-style/kirana/pull/616)) ([7b2dac5](https://github.com/kirana-style/kirana/commit/7b2dac509beae2353624a98445238c2c5c8a50cb))
+* themes and nested modes keep a token's when values ([#620](https://github.com/kirana-style/kirana/pull/620)) ([133a5e9](https://github.com/kirana-style/kirana/commit/133a5e94e5b0429cd5f37ef277bf53a09dfa1ce6))
+* ui init adds to a SvelteKit project's own server hook ([#609](https://github.com/kirana-style/kirana/pull/609)) ([ed9514a](https://github.com/kirana-style/kirana/commit/ed9514a86447760ee42817f9ae7063269efb4135))
+* ui mcp reads a workspace's project and answers for its framework ([#604](https://github.com/kirana-style/kirana/pull/604)) ([829595f](https://github.com/kirana-style/kirana/commit/829595f61246e7ca374e0cb8eba30350a4064e61))
 
 
 ### Documentation
 
-* take the benchmarks of kirana 0.4.10 from kirana-lab ([#600](https://github.com/kirana-style/kirana/issues/600)) ([33c65c1](https://github.com/kirana-style/kirana/commit/33c65c16d5c5629f48afd615ed4b371f95d93d69))
-* the design-system skill is its rules and an index too ([#617](https://github.com/kirana-style/kirana/issues/617)) ([881fc0f](https://github.com/kirana-style/kirana/commit/881fc0fdbf22d5ce7e5d62feb0f74e98706291ec))
-* the skill is its rules and an index, the detail in references ([#607](https://github.com/kirana-style/kirana/issues/607)) ([60ad9d8](https://github.com/kirana-style/kirana/commit/60ad9d8026d59d7bc964f2d0c9e61e7af48e6cb4))
-* the skills and the README follow a project's own file and --rtl ([#618](https://github.com/kirana-style/kirana/issues/618)) ([d80a1b8](https://github.com/kirana-style/kirana/commit/d80a1b82fad71313e640df2b626e86654c6e7de4))
+* take the benchmarks of kirana 0.4.10 from kirana-lab ([#600](https://github.com/kirana-style/kirana/pull/600)) ([33c65c1](https://github.com/kirana-style/kirana/commit/33c65c16d5c5629f48afd615ed4b371f95d93d69))
+* the design-system skill is its rules and an index too ([#617](https://github.com/kirana-style/kirana/pull/617)) ([881fc0f](https://github.com/kirana-style/kirana/commit/881fc0fdbf22d5ce7e5d62feb0f74e98706291ec))
+* the skill is its rules and an index, the detail in references ([#607](https://github.com/kirana-style/kirana/pull/607)) ([60ad9d8](https://github.com/kirana-style/kirana/commit/60ad9d8026d59d7bc964f2d0c9e61e7af48e6cb4))
+* the skills and the README follow a project's own file and --rtl ([#618](https://github.com/kirana-style/kirana/pull/618)) ([d80a1b8](https://github.com/kirana-style/kirana/commit/d80a1b82fad71313e640df2b626e86654c6e7de4))
 
 ## [0.4.10](https://github.com/kirana-style/kirana/compare/v0.4.9...v0.4.10) (2026-12-24)
 
