@@ -6164,7 +6164,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Releases and upgrading",
     "section": "project",
     "heading": "Today",
-    "text": "Every package is at 0.4.10 on npm, released together. Every release and what came with it is on the changelog, read from CHANGELOG.md in the repository. @kirana-style/core and @kirana-style/compiler carry a copy of that file; the other packages leave it out, since every project installs those two. To hear of each release, give your feed reader the address of the changelog: it finds the RSS feed there. The blog has one too."
+    "text": "Every package is at 0.4.11 on npm, released together. Every release and what came with it is on the changelog, read from CHANGELOG.md in the repository. @kirana-style/core and @kirana-style/compiler carry a copy of that file; the other packages leave it out, since every project installs those two. To hear of each release, give your feed reader the address of the changelog: it finds the RSS feed there. The blog has one too."
   },
   {
     "id": "/docs/project/releases#how-versions-work",
