@@ -58,6 +58,7 @@ import {
   DIRECTION_ITEM,
   giveDirection,
   listsDirection,
+  mountOf,
   providerOf,
 } from "./direction.ts"
 import {
@@ -1782,11 +1783,13 @@ export async function runInit(
         appFiles.nuxt,
         viteRoot(app)
       )
-      const given = giveDirection(
-        asked.dir === "rtl" ? "rtl" : "ltr",
+      const page =
         document === undefined
           ? undefined
-          : { file: document, text: appFiles.read(document)! },
+          : { file: document, text: appFiles.read(document)! }
+      const given = giveDirection(
+        asked.dir === "rtl" ? "rtl" : "ltr",
+        page,
         appFiles.listed,
         provided ? providerOf(installed, settings.aliases) : undefined,
         libraryOf(settings.base),
@@ -1799,9 +1802,10 @@ export async function runInit(
               !installed.some(
                 (entry) => entry.destination === path.join(app, file)
               ) && /<DirectionProvider\b/.test(appFiles.read(file)!)
-          )
+          ),
+        page && mountOf(page.file, page.text, (file) => appFiles.read(file))
       )
-      if (given.text !== undefined) appFiles.write(document!, given.text)
+      if (given.text !== undefined) appFiles.write(given.file!, given.text)
       if (given.report !== undefined) appLines.report.push(given.report)
       if (given.manual !== undefined) manual.push(given.manual)
     }

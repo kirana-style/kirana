@@ -516,8 +516,17 @@ Start, or React Router's or Remix's packages); the document has one `<body>` wit
 which holds `{children}`, `{props.children}` or an `<Outlet>`; nothing else in the file names
 `DirectionProvider`; and the provider's own module shows that it takes `direction` (it declares an
 optional `direction` prop, or passes on, under that name, the `DirectionProvider` of Kirana
-Primitives or Base UI). A provider already in `<body>` MUST be left as it is, its `direction` set
-where it is a literal that says the other direction. Anywhere else the edit MUST NOT be made: a
+Primitives or Base UI). Where the root document is a static HTML page, a script fills it, so the
+provider MUST go around what that script renders instead, with the same attribute and import, only
+where all of this holds: the page loads exactly one module script by `src`, a JSX file of the
+project, from the page's folder; that script imports `react-dom/client` and does not name
+`hydrateRoot` (what a server rendered would be hydrated around a provider the server never had); it
+has one `.render(` call, whose argument is one JSX element; nothing else in the file names
+`DirectionProvider`; and the provider takes `direction` as above. It goes inside `<StrictMode>` or
+`<React.StrictMode>` where that element is the whole argument and holds something, else around the
+argument. A provider already in `<body>`, or in what the script renders, MUST be left as it is, its
+`direction` set where it is a literal that says the other direction. Anywhere else the edit MUST NOT
+be made: a
 step by hand names the element to write (`<DirectionProvider direction="rtl">`, or one given a
 locale where the provider's module shows it takes a locale, which is the project's to choose), its
 import and the installed file. Without such an item the step names the project's base's library

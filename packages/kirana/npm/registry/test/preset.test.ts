@@ -1302,6 +1302,52 @@ describe("KRN-DX-032 kirana-style ui preset", () => {
     expect(
       (await run(page, "preset", code(1, 0), "--rtl", "--no-check")).text
     ).not.toContain("by hand: dir=")
+
+    // A page that loads the script a React app is mounted from: the provider goes around what
+    // that script renders, written with the page and set back in place by --no-rtl.
+    const entry =
+      'import { createRoot } from "react-dom/client"\nimport App from "./App.tsx"\n\ncreateRoot(document.getElementById("root")!).render(\n  <App />,\n)\n'
+    const mounted = await installed(
+      { base: "base" },
+      {
+        ...registry,
+        "index.html":
+          '<!doctype html>\n<html lang="en"><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>\n',
+        "src/main.tsx": entry,
+      }
+    )
+    const inScript =
+      'document: src/main.tsx: what it renders in <DirectionProvider direction="rtl">, from @/components/ui/direction\n'
+    expect(
+      (await run(mounted, "preset", code(1, 0), "--rtl", "--dry-run")).text
+    ).toContain(inScript)
+    expect(read(mounted, "src/main.tsx")).toBe(entry)
+    const wrapped = await run(mounted, "preset", code(1, 0), "--rtl")
+    expect(wrapped.text).toContain(inScript)
+    expect(wrapped.text).not.toContain("by hand: dir=")
+    expect(read(mounted, "src/main.tsx")).toBe(
+      'import { createRoot } from "react-dom/client"\nimport App from "./App.tsx"\nimport { DirectionProvider } from "@/components/ui/direction"\n\ncreateRoot(document.getElementById("root")!).render(\n  <DirectionProvider direction="rtl">\n    <App />\n  </DirectionProvider>,\n)\n'
+    )
+    expect(read(mounted, "index.html")).toContain('<html dir="rtl"')
+    const back = await run(mounted, "preset", code(1, 0), "--no-rtl")
+    expect(back.text).toContain(
+      'document: src/main.tsx: <DirectionProvider direction="ltr">, which stays around the app\n'
+    )
+    expect(read(mounted, "src/main.tsx")).toContain(
+      '<DirectionProvider direction="ltr">\n    <App />'
+    )
+    // A page that names a script the project does not have: the step by hand.
+    const gone = await installed(
+      { base: "base" },
+      {
+        ...registry,
+        "index.html":
+          '<!doctype html>\n<html lang="en"><body><script type="module" src="/src/gone.tsx"></script></body></html>\n',
+      }
+    )
+    expect(
+      (await run(gone, "preset", code(1, 0), "--rtl", "--no-check")).text
+    ).toContain(manual)
   })
 
   it("says what it cannot do", async () => {

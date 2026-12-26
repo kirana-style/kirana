@@ -192,20 +192,28 @@ around the app where it can be sure the edit is right:
 </body>
 ```
 
-| Your project                                                     | `init` does                                |
-| ---------------------------------------------------------------- | ------------------------------------------ |
-| Next.js, TanStack Start, React Router or Remix, written in JSX   | wraps what `<body>` holds, adds the import |
-| a page a script fills (Vite), a Vue, Svelte or Astro document    | prints the step, naming the file           |
-| a document only the server renders (SolidStart's server entry)   | prints the step, naming the file           |
-| a provider that takes a locale, or one whose module does not say | prints the step, naming the file           |
+| Your project                                                     | `init` does                                    |
+| ---------------------------------------------------------------- | ---------------------------------------------- |
+| Next.js, TanStack Start, React Router or Remix, written in JSX   | wraps what `<body>` holds, adds the import     |
+| a page whose one script mounts a React app (Vite's template)     | wraps what the script renders, adds the import |
+| any other page a script fills, a Vue, Svelte or Astro document   | prints the step, naming the file               |
+| a document only the server renders (SolidStart's server entry)   | prints the step, naming the file               |
+| a provider that takes a locale, or one whose module does not say | prints the step, naming the file               |
 
 The first row is the frameworks that hydrate the document they render, so a
 provider around what `<body>` holds is around the app in the browser too. The
 document also needs a single body that holds `{children}` or an `<Outlet />`,
-and the provider's own module must show that it takes `direction`. Anything
-else is a step by hand that names the installed file and the element to write,
-never a guess. A provider that takes a locale stays one: which locale is yours
-to say.
+and the provider's own module must show that it takes `direction`.
+
+The second row is a page that loads one module script, where that script
+renders one element with React's `createRoot`. The provider goes inside
+`<StrictMode>`, or around the element where there is none. A script that
+hydrates what a server rendered is left alone: the server's render would have
+no provider.
+
+Anything else is a step by hand that names the installed file and the element
+to write, never a guess. A provider that takes a locale stays one, as the Vue,
+Svelte and Solid ones do: which locale is yours to say.
 
 A provider already around the app is left as it is. `--no-rtl` takes `dir` off
 and sets a provider `init` wrote to `direction="ltr"`; it stays in place.

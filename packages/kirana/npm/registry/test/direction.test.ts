@@ -4,9 +4,11 @@ import type { Placed } from "../src/add.ts"
 import {
   giveDirection,
   listsDirection,
+  mountOf,
   providerOf,
   takesOf,
   withDirection,
+  withMountedDirection,
 } from "../src/direction.ts"
 import type { Provider } from "../src/direction.ts"
 import type { Index, RegistryFile } from "../src/types.ts"
@@ -33,6 +35,19 @@ const KIRANA =
   '"use client"\n\nexport { DirectionProvider, useDirection } from "@kirana-ui/react/direction"\n'
 
 const SPECIFIER = "@/components/ui/direction"
+
+/** The script a page mounts a React app from, as Vite's template writes it. */
+const MOUNT = `import { StrictMode } from "react"
+import { createRoot } from "react-dom/client"
+import "./index.css"
+import App from "./App.tsx"
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
+`
 
 /** A root document as TanStack Start's template writes it. */
 const DOCUMENT = `import { Scripts } from "@tanstack/react-router"
@@ -309,6 +324,169 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     ).toBeUndefined()
   })
 
+  it("goes around what a script renders with createRoot, inside <StrictMode> where that is all of it", () => {
+    // As Vite's template writes it.
+    expect(withMountedDirection(MOUNT, "rtl", SPECIFIER)).toEqual({
+      edit: "wrapped",
+      text: `import { StrictMode } from "react"
+import { createRoot } from "react-dom/client"
+import "./index.css"
+import App from "./App.tsx"
+import { DirectionProvider } from "@/components/ui/direction"
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <DirectionProvider direction="rtl">
+      <App />
+    </DirectionProvider>
+  </StrictMode>,
+)
+`,
+    })
+    const mounted = (render: string) =>
+      `import { createRoot } from "react-dom/client"\n\nconst root = createRoot(el)\n${render}\n`
+    const text = (render: string) =>
+      (
+        withMountedDirection(mounted(render), "rtl", SPECIFIER) as {
+          text: string
+        }
+      ).text
+    // On one line, as it was written, with React's own name for the mode.
+    expect(
+      text("root.render(<React.StrictMode><App /></React.StrictMode>)")
+    ).toContain(
+      'root.render(<React.StrictMode><DirectionProvider direction="rtl"><App /></DirectionProvider></React.StrictMode>)'
+    )
+    expect(text("root.render(<App />)")).toContain(
+      'root.render(<DirectionProvider direction="rtl"><App /></DirectionProvider>)'
+    )
+    // An element that opens its line, with no mode around it: the provider takes its place.
+    expect(
+      text("root.render(\n  <RouterProvider router={router} />,\n)")
+    ).toContain(
+      'root.render(\n  <DirectionProvider direction="rtl">\n    <RouterProvider router={router} />\n  </DirectionProvider>,\n)'
+    )
+    expect(
+      text(
+        "root.render(\n\t<BrowserRouter>\n\t\t<App title={f(')')} />\n\t</BrowserRouter>\n)"
+      )
+    ).toContain(
+      "root.render(\n\t<DirectionProvider direction=\"rtl\">\n\t\t<BrowserRouter>\n\t\t\t<App title={f(')')} />\n\t\t</BrowserRouter>\n\t</DirectionProvider>\n)"
+    )
+
+    // Around the app already: left where it says this direction, set where it says the other,
+    // inside the mode or around it; left to right, nothing is added.
+    const around = (direction: string) =>
+      mounted(
+        `root.render(<StrictMode><DirectionProvider direction="${direction}"><App /></DirectionProvider></StrictMode>)`
+      )
+    expect(withMountedDirection(around("rtl"), "rtl", SPECIFIER)).toBe("there")
+    expect(withMountedDirection(around("ltr"), "rtl", SPECIFIER)).toEqual({
+      edit: "set",
+      text: around("rtl"),
+    })
+    expect(
+      withMountedDirection(
+        mounted(
+          'root.render(<DirectionProvider direction="rtl"><StrictMode><App /></StrictMode></DirectionProvider>)'
+        ),
+        "ltr",
+        ""
+      )
+    ).toEqual({
+      edit: "set",
+      text: mounted(
+        'root.render(<DirectionProvider direction="ltr"><StrictMode><App /></StrictMode></DirectionProvider>)'
+      ),
+    })
+    expect(withMountedDirection(MOUNT, "ltr", "")).toBe("there")
+  })
+
+  it("is not written into a script where the edit cannot be known to be right", () => {
+    const client = 'import { createRoot } from "react-dom/client"\n'
+    for (const text of [
+      // Another library's render, or one only a comment imports.
+      'import { render } from "solid-js/web"\nrender(() => <App />, el)\n',
+      '// import { createRoot } from "react-dom/client"\nroot.render(<App />)\n',
+      // What a server rendered is hydrated: the server's render would have no provider.
+      'import { createRoot, hydrateRoot } from "react-dom/client"\ncreateRoot(el).render(<App />)\n',
+      // No render, one in a comment or a string only, or several.
+      `${client}createRoot(el)\n`,
+      `${client}// root.render(<App />)\nconst text = "root.render(<App />)"\n`,
+      `${client}a.render(<App />)\nb.render(<Other />)\n`,
+      // An argument that never closes, or is not one JSX element.
+      `${client}root.render(<App />\n`,
+      `${client}root.render(app)\n`,
+      `${client}root.render(on ? <App /> : <Other />)\n`,
+      `${client}root.render(<App />, done)\n`,
+      `${client}root.render()\n`,
+      // A mode that holds nothing.
+      `${client}root.render(<StrictMode></StrictMode>)\n`,
+      // A file that names the provider for something else.
+      `${client}import { DirectionProvider } from "other"\nroot.render(<App />)\n`,
+    ])
+      expect(withMountedDirection(text, "rtl", SPECIFIER), text).toBeUndefined()
+  })
+
+  it("finds the script a static page mounts its app from", () => {
+    const files: Record<string, string> = {
+      "src/main.tsx": MOUNT,
+      "web/src/main.jsx": "jsx",
+      "src/main.ts": "ts",
+    }
+    const page = (scripts: string) =>
+      `<!doctype html>\n<html lang="en">\n  <body>\n    <div id="root"></div>\n    ${scripts}\n  </body>\n</html>\n`
+    const mount = (file: string, scripts: string) =>
+      mountOf(file, page(scripts), (name) => files[name])
+    // From the server's root or beside the page, in the page's folder, past a classic script.
+    expect(
+      mount("index.html", '<script type="module" src="/src/main.tsx"></script>')
+    ).toEqual({ file: "src/main.tsx", text: MOUNT })
+    expect(
+      mount(
+        "index.html",
+        "<script src=/analytics.js></script>\n<SCRIPT src='./src/main.tsx' type=module></SCRIPT>"
+      )
+    ).toEqual({ file: "src/main.tsx", text: MOUNT })
+    expect(
+      mount(
+        "web/index.html",
+        '<script type="module" src="/src/main.jsx"></script>'
+      )
+    ).toEqual({ file: "web/src/main.jsx", text: "jsx" })
+    for (const [file, scripts] of [
+      // A document that is a script, or a view of another kind.
+      ["app/layout.tsx", '<script type="module" src="/src/main.tsx"></script>'],
+      [
+        "resources/views/app.blade.php",
+        '<script type="module" src="/src/main.tsx"></script>',
+      ],
+      // No module script, one in a comment only, or several.
+      ["index.html", '<script src="/src/main.tsx"></script>'],
+      [
+        "index.html",
+        '<!-- <script type="module" src="/src/main.tsx"></script> -->',
+      ],
+      [
+        "index.html",
+        '<script type="module" src="/src/main.tsx"></script><script type="module" src="/src/other.tsx"></script>',
+      ],
+      // An inline one, a script of another kind, one from elsewhere, one the project lacks.
+      ["index.html", '<script type="module">import "/src/main.tsx"</script>'],
+      ["index.html", '<script type="module" src="/src/main.ts"></script>'],
+      [
+        "index.html",
+        '<script type="module" src="https://cdn.example/main.tsx"></script>',
+      ],
+      [
+        "index.html",
+        '<script type="module" src="//cdn.example/main.tsx"></script>',
+      ],
+      ["index.html", '<script type="module" src="/src/gone.tsx"></script>'],
+    ] as const)
+      expect(mount(file, scripts), scripts).toBeUndefined()
+  })
+
   it("is put around the app by --rtl where a framework hydrates the document, and said by hand elsewhere", () => {
     const provider: Provider = {
       specifier: SPECIFIER,
@@ -324,6 +502,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         listed?: Record<string, string>
         provider?: Provider | null
         rendered?: boolean
+        mount?: { file: string; text: string }
       } = {}
     ) =>
       giveDirection(
@@ -333,12 +512,14 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         over.provider === null ? undefined : (over.provider ?? provider),
         "Kirana Primitives",
         "the step as it was",
-        over.rendered ?? false
+        over.rendered ?? false,
+        over.mount
       )
     const wrapped = give()
     expect(wrapped.report).toBe(
       'src/routes/__root.tsx: <body>\'s children in <DirectionProvider direction="rtl">, from @/components/ui/direction'
     )
+    expect(wrapped.file).toBe("src/routes/__root.tsx")
     expect(wrapped.text).toContain('<DirectionProvider direction="rtl">')
     expect(wrapped.manual).toBeUndefined()
     // Around the app already: nothing; saying left to right: set.
@@ -346,11 +527,13 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     expect(give({ document: there })).toEqual({})
     const ltr = give({ document: there, direction: "ltr" })
     expect(ltr).toEqual({
+      file: "src/routes/__root.tsx",
       text: wrapped.text!.replace('direction="rtl"', 'direction="ltr"'),
       report:
         'src/routes/__root.tsx: <DirectionProvider direction="ltr">, which stays around the app',
     })
     expect(give({ document: { ...document, text: ltr.text! } })).toEqual({
+      file: "src/routes/__root.tsx",
       text: wrapped.text,
       report: 'src/routes/__root.tsx: <DirectionProvider direction="rtl">',
     })
@@ -390,6 +573,47 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         "its DirectionProvider, given the direction as it takes it"
       )
     )
+    // A static page: around what its script renders, where that script mounts a React app.
+    const page = { file: "index.html", text: "<html><body></body></html>" }
+    const vite = { react: "^19.0.0", "react-dom": "^19.0.0" }
+    const mount = { file: "src/main.tsx", text: MOUNT }
+    const mounted = give({ document: page, listed: vite, mount })
+    expect(mounted.file).toBe("src/main.tsx")
+    expect(mounted.report).toBe(
+      'src/main.tsx: what it renders in <DirectionProvider direction="rtl">, from @/components/ui/direction'
+    )
+    expect(mounted.text).toContain(
+      '<StrictMode>\n    <DirectionProvider direction="rtl">\n      <App />'
+    )
+    const again = { ...mount, text: mounted.text! }
+    expect(give({ document: page, listed: vite, mount: again })).toEqual({})
+    expect(
+      give({ document: page, listed: vite, mount: again, direction: "ltr" })
+    ).toEqual({
+      file: "src/main.tsx",
+      text: mounted.text!.replace('direction="rtl"', 'direction="ltr"'),
+      report:
+        'src/main.tsx: <DirectionProvider direction="ltr">, which stays around the app',
+    })
+    expect(
+      give({ document: page, listed: vite, mount, direction: "ltr" })
+    ).toEqual({})
+    // A script it cannot be sure of, or a provider that takes a locale: by hand.
+    expect(
+      give({
+        document: page,
+        listed: vite,
+        mount: { ...mount, text: "render(() => <App />, el)\n" },
+      })
+    ).toEqual({ manual })
+    expect(
+      give({
+        document: page,
+        listed: vite,
+        mount,
+        provider: { ...provider, takes: "locale" },
+      }).manual
+    ).toContain('<DirectionProvider locale="…">')
     // No provider to install: the step as it was. A project that renders one is told nothing.
     expect(give({ provider: null })).toEqual({ manual: "the step as it was" })
     expect(give({ provider: null, rendered: true })).toEqual({})
