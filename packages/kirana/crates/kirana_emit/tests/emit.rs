@@ -676,6 +676,97 @@ fn a_theme_or_a_keyed_token_declares_its_readers_again() {
     assert_eq!(themes.matches("--kvLone").count(), 1, "{themes}");
 }
 
+/// A token declared again, by a theme or a keyed atom, keeps the values `when` gives it: each is
+/// stated again under its condition, after every value as declared and before any a theme states.
+#[test]
+fn a_token_declared_again_keeps_its_values_under_a_condition() {
+    let when =
+        |order: u32, key: &str, value: TokenValue| TokenWhen { order, conditions: ConditionSet::new(cond(key)), value };
+    let token = |variable: &str, value: &str, deps: Vec<Dep>, when: Vec<TokenWhen>| {
+        Arc::new(TokenDef {
+            variable: variable.into(),
+            value: TokenValue::Plain(value.into()),
+            identity: variable.into(),
+            deps,
+            registration: None,
+            runtime: false,
+            when,
+        })
+    };
+    let plain = |text: &str| TokenValue::Plain(text.into());
+    let sans = token("--kvSans", "Geist", vec![], vec![]);
+    let serif = token("--kvSerif", "Georgia", vec![], vec![]);
+    // Reads `sans`, and `serif` under the first condition; a pair under the second, a single value
+    // under the third, written after it.
+    let head = token(
+        "--kvHead",
+        "var(--kvSans)",
+        vec![Dep::Token(sans.clone()), Dep::Token(serif.clone())],
+        vec![
+            when(0, "[data-head]", plain("var(--kvSerif)")),
+            when(1, "@media (width >= 40rem)", TokenValue::Modes { light: "1px".into(), dark: "2px".into() }),
+            when(2, ":lang(ar)", plain("3px")),
+        ],
+    );
+    // Reads no token: never declared again, whatever its conditions.
+    let lone = token("--kvLone", "0", vec![], vec![when(0, "[data-head]", plain("1"))]);
+    let theme = |class: &str, name: &str, value: &str| {
+        Dep::Theme(Arc::new(ThemeDef {
+            class: class.into(),
+            declarations: vec![(name.to_owned(), plain(value))],
+            deps: vec![],
+        }))
+    };
+    let atoms = vec![
+        atom(Target::Element, "font-family", vec![], "var(--kvHead)", vec![Dep::Token(head)]),
+        atom(Target::Element, "order", vec![], "var(--kvLone)", vec![Dep::Token(lone)]),
+        atom(Target::Element, "--kvSerif", cond("@media print"), "Lora", vec![]),
+    ];
+    let markers = vec![theme("ktA", "--kvSans", "Inter"), theme("ktB", "--kvHead", "Lora")];
+    let css = emit(&atoms, &markers, &EmitOptions { minify: true, prefix: "k".into(), ..EmitOptions::default() }).css;
+    let (tokens, rest) = css.split_at(css.find("@layer kirana.themes{").expect("a themes layer"));
+    let themes = &rest[..rest.find("@layer kirana.atoms").unwrap()];
+
+    // In `kirana.tokens`, a marker states a condition's value on the root or anywhere below it: the
+    // pair's, and the single value of a token that is a pair elsewhere.
+    assert!(tokens.contains(":root:where([data-head]){--kvLone:1;--kvHead:var(--kvSerif)}"), "{tokens}");
+    assert!(tokens.contains("@media (width>=40rem){:root{--kvHead:1px}"), "{tokens}");
+    assert!(tokens.contains(".km-dark{--kvHead:2px}}"), "{tokens}");
+    assert!(
+        tokens.contains(":root:where(:lang(ar)){--kvHead:3px}.km-light:where(:root:lang(ar),:root:lang(ar) *),.km-dark:where(:root:lang(ar),:root:lang(ar) *){--kvHead:3px}"),
+        "{tokens}"
+    );
+    // A token that is never a pair has no marker to answer.
+    assert!(
+        tokens.contains(".km-dark:where(:root[data-head],:root[data-head] *){--kvHead:var(--kvSerif)}"),
+        "{tokens}"
+    );
+
+    // In `kirana.themes`: as declared, by the keyed atom and by the theme, then each condition in
+    // its order for both, then what the themes state.
+    let order = [
+        "@media print{.k",
+        ".ktA{--kvHead:var(--kvSans)}",
+        "@media print{:where(:root[data-head]) .k",
+        ":where(:root[data-head]) .ktA,:where(:root[data-head]).ktA{--kvHead:var(--kvSerif)}",
+        "@media (width>=40rem){@media print{.k",
+        "@media (width>=40rem){.ktA{--kvHead:1px}@media (prefers-color-scheme:dark){.ktA{--kvHead:2px}}:where(.km-light) .ktA,:where(.km-light).ktA{--kvHead:1px}:where(.km-dark) .ktA,:where(.km-dark).ktA{--kvHead:2px}}",
+        "@media print{:where(:root:lang(ar)) .k",
+        ":where(:root:lang(ar)) .ktA,:where(:root:lang(ar)).ktA{--kvHead:3px}",
+        ".ktA{--kvSans:Inter}",
+        ".ktB{--kvHead:Lora}",
+    ];
+    let mut from = 0;
+    for part in order {
+        let at = themes[from..].find(part).unwrap_or_else(|| panic!("`{part}` after {from} in {themes}"));
+        from += at + part.len();
+    }
+    // A token that reads none is not declared again, and neither is one the theme states.
+    assert!(!themes.contains("--kvLone"), "{themes}");
+    assert!(!themes.contains(".ktB{--kvHead:var"), "{themes}");
+    assert!(!themes.contains(").ktB{"), "{themes}");
+}
+
 /// A compound that is exactly one `:is()` is written as the `:where()` of its list, which matches the
 /// same elements with the same zero specificity; anything else keeps the `:is()`.
 #[test]

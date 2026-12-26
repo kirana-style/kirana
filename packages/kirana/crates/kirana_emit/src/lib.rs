@@ -641,48 +641,161 @@ fn write_modes(
     }
 }
 
-/// The values tokens take while a condition holds on the root element (`when`, KRN-TOK-013): one
-/// rule for each condition, after the tokens' own on `:root`, in the order their `defineTokens` call
-/// wrote the conditions, then by the condition's text. Each weighs what `:root` weighs, its
-/// condition in a `:where()`, so of two that hold together the later wins, as an atom's would; and
-/// all of it is in `kirana.tokens`, so a theme on the root still wins over any of them.
-fn write_when(writer: &mut Writer, tokens: &BTreeMap<String, TokenDef>, prefix: &str) {
-    let mut values: Vec<(u32, String, &ConditionSet, &str, &TokenValue)> = tokens
+/// A value a written token takes while a condition holds on the root element (`when`, KRN-TOK-013).
+struct WhenValue<'a> {
+    /// With `text`, the rule the value is written in, and where that rule stands.
+    order: u32,
+    /// The condition's canonical text.
+    text: String,
+    conditions: &'a ConditionSet,
+    variable: &'a str,
+    value: &'a TokenValue,
+    /// Some value of its token is a pair written per mode marker: its own, or one under a condition.
+    per_mode: bool,
+}
+
+impl WhenValue<'_> {
+    fn same_rule(&self, other: &Self) -> bool {
+        (self.order, &self.text) == (other.order, &other.text)
+    }
+}
+
+/// Every `when` value of the written tokens, in the order their rules are written: the order their
+/// `defineTokens` call wrote the conditions, then by the condition's text, then by variable.
+fn when_values(tokens: &BTreeMap<String, TokenDef>) -> Vec<WhenValue<'_>> {
+    let is_pair = |value: &TokenValue| matches!(value, TokenValue::Modes { .. });
+    let mut values: Vec<WhenValue> = tokens
         .values()
         .flat_map(|token| {
-            token.when.iter().map(|when| {
-                (when.order, when.conditions.canonical(), &when.conditions, token.variable.as_str(), &when.value)
+            let per_mode = is_pair(&token.value) || token.when.iter().any(|when| is_pair(&when.value));
+            token.when.iter().map(move |when| WhenValue {
+                order: when.order,
+                text: when.conditions.canonical(),
+                conditions: &when.conditions,
+                variable: token.variable.as_str(),
+                value: &when.value,
+                per_mode,
             })
         })
         .collect();
-    values.sort_unstable_by(|a, b| (a.0, &a.1, a.3).cmp(&(b.0, &b.1, b.3)));
-    for rule in values.chunk_by(|a, b| (a.0, &a.1) == (b.0, &b.1)) {
-        let conditions = rule[0].2.conditions();
-        let mut compound = String::new();
-        let mut preludes = Vec::new();
-        for condition in conditions {
+    values.sort_unstable_by(|a, b| (a.order, &a.text, a.variable).cmp(&(b.order, &b.text, b.variable)));
+    values
+}
+
+/// The root element while a `when` condition holds on it: the at-rules around its rules, outermost
+/// first, and its selectors as one compound. The default is the root under no condition.
+#[derive(Default)]
+struct RootScope {
+    preludes: Vec<String>,
+    /// Empty when the condition is at-rules alone.
+    compound: String,
+}
+
+impl RootScope {
+    fn of(conditions: &ConditionSet) -> Self {
+        let mut scope = Self::default();
+        for condition in conditions.conditions() {
             match condition {
-                Condition::Pseudo(text) | Condition::Attribute(text) => compound.push_str(text),
-                Condition::Supports(query) => preludes.insert(0, format!("@supports {query}")),
+                Condition::Pseudo(text) | Condition::Attribute(text) => scope.compound.push_str(text),
+                Condition::Supports(query) => scope.preludes.insert(0, format!("@supports {query}")),
                 // The evaluator takes no other condition for the root.
-                _ => preludes.push(condition.canonical()),
+                _ => scope.preludes.push(condition.canonical()),
             }
         }
-        if !compound.is_empty() {
-            compound = format!(":where({compound})");
+        scope
+    }
+
+    /// The root itself, weighing what `:root` weighs.
+    fn root(&self) -> String {
+        if self.compound.is_empty() { ":root".to_owned() } else { format!(":root:where({})", self.compound) }
+    }
+
+    /// A mode marker on that root or below it, weighing what the marker weighs. A marker below the
+    /// root declares the token again on its own element, so it states the condition's value too.
+    fn marker(&self, marker: &str, separator: &str) -> String {
+        let root = &self.compound;
+        if root.is_empty() {
+            format!(".{marker}")
+        } else {
+            format!(".{marker}:where(:root{root}{separator}:root{root} *)")
         }
+    }
+
+    /// `own` on that root or below it, under a mode marker when one is given, weighing what `own`
+    /// weighs.
+    fn within(&self, own: &str, marker: Option<&str>, separator: &str) -> String {
+        let above = match marker {
+            Some(marker) => format!(":where({})", self.marker(marker, separator)),
+            None if self.compound.is_empty() => return own.to_owned(),
+            None => format!(":where(:root{})", self.compound),
+        };
+        format!("{above} {own}{separator}{above}{own}")
+    }
+}
+
+/// The values tokens take while a condition holds on the root element (`when`, KRN-TOK-013): one
+/// rule for each condition, after the tokens' own on `:root`, in the order of [`when_values`]. Each
+/// weighs what `:root` weighs, its condition in a `:where()`, so of two that hold together the later
+/// wins, as an atom's would; and all of it is in `kirana.tokens`, so a theme on the root still wins
+/// over any of them.
+///
+/// A mode marker inside the page declares a pair again on its own element, so under a condition it
+/// states that condition's value: the pair's, or the single value a condition gives a token that is
+/// a pair elsewhere.
+fn write_when(writer: &mut Writer, values: &[WhenValue], prefix: &str) {
+    let separator = writer.separator();
+    for rule in values.chunk_by(WhenValue::same_rule) {
+        let scope = RootScope::of(rule[0].conditions);
         let declarations: Vec<(String, &TokenValue)> =
-            rule.iter().map(|&(_, _, _, variable, value)| (variable.to_owned(), value)).collect();
-        preludes.iter().for_each(|prelude| writer.open(prelude));
+            rule.iter().map(|value| (value.variable.to_owned(), value.value)).collect();
+        let single: Vec<(&str, &str)> = rule
+            .iter()
+            .filter_map(|value| match value.value {
+                TokenValue::Plain(text) if value.per_mode => Some((value.variable, text.as_str())),
+                _ => None,
+            })
+            .collect();
+        scope.preludes.iter().for_each(|prelude| writer.open(prelude));
         write_modes(
             writer,
-            |marker| marker.map_or_else(|| format!(":root{compound}"), |marker| format!(".{marker}{compound}")),
+            |marker| marker.map_or_else(|| scope.root(), |marker| scope.marker(marker, separator)),
             &declarations,
             prefix,
             true,
         );
-        preludes.iter().for_each(|_| writer.close());
+        if !single.is_empty() {
+            let markers = ["light", "dark"].map(|mode| scope.marker(&format!("{prefix}m-{mode}"), separator));
+            write_rule(writer, &markers.join(separator), single, true);
+        }
+        scope.preludes.iter().for_each(|_| writer.close());
     }
+}
+
+/// The tokens a theme or keyed atoms declare again on their own boxes (`group`), under `scope`: a
+/// mode marker weighs nothing, and neither does the condition, so every such rule weighs what the
+/// group's selectors weigh.
+fn write_derived(
+    writer: &mut Writer,
+    scope: &RootScope,
+    group: &KeyedGroup,
+    declarations: &[(String, &TokenValue)],
+    prefix: &str,
+) {
+    let separator = writer.separator();
+    let preludes = scope.preludes.iter().chain(&group.preludes);
+    preludes.clone().for_each(|prelude| writer.open(prelude));
+    write_modes(
+        writer,
+        |marker| {
+            let selectors: Vec<String> =
+                group.selectors.iter().map(|own| scope.within(own, marker, separator)).collect();
+            selectors.join(separator)
+        },
+        declarations,
+        prefix,
+        false,
+    );
+    preludes.for_each(|_| writer.close());
 }
 
 /// One rule of [`write_modes`], its declarations in the order of their values when `by_value` says
@@ -876,6 +989,7 @@ pub fn emit_with_body(
     // The custom properties `nearest()` reads, published by the anchors: the compiler's own, as a
     // token's are, so they sit beside them.
     let (resets, sets) = published(atoms);
+    let when = when_values(&deps.tokens);
     let declarations: Vec<(String, &TokenValue)> = deps
         .tokens
         .values()
@@ -902,7 +1016,7 @@ pub fn emit_with_body(
                 true,
             );
         }
-        write_when(&mut writer, &deps.tokens, &options.prefix);
+        write_when(&mut writer, &when, &options.prefix);
         for frames in deps.keyframes.values() {
             writer.open(&format!("@keyframes {}", frames.name));
             for (frame, declarations) in &frames.frames {
@@ -949,45 +1063,49 @@ pub fn emit_with_body(
     // Atoms under the same at-rules that declare the same readers share one rule, a selector list in
     // ladder order, where the first of them stands (see `keyed_groups`).
     let readers = Readers::of(&deps.tokens);
-    let keyed = keyed_groups(atoms.iter().filter_map(|(_, atom)| {
+    let mut derived = keyed_groups(atoms.iter().filter_map(|(_, atom)| {
         let name = atom.key.property.name.as_ref();
         let derived = readers.derived(&deps.tokens, &[name]);
         (!derived.is_empty()).then_some((*atom, derived))
     }));
+    let keyed = !derived.is_empty();
+    derived.extend(deps.themes.values().filter_map(|theme| {
+        let overridden: Vec<&str> = theme.declarations.iter().map(|(name, _)| name.as_str()).collect();
+        let declarations = readers.derived(&deps.tokens, &overridden);
+        (!declarations.is_empty()).then(|| KeyedGroup {
+            preludes: Vec::new(),
+            declarations,
+            selectors: vec![format!(".{}", theme.class)],
+        })
+    }));
 
-    if !deps.themes.is_empty() || !keyed.is_empty() {
+    if !deps.themes.is_empty() || keyed {
         writer.open("@layer kirana.themes");
         // A custom property holding `var()` is resolved where it is declared, so a token
         // built from one a theme overrides, or a style assigns as a key, is declared again on that
         // box, as it was declared, to mix from the new value. These come first, and their mode
         // markers weigh nothing, so a value a theme on the same element states is kept; and they sit
         // below `kirana.atoms`, so is a token the element assigns as a key.
-        let derived_rule = |writer: &mut Writer, own: &[String], declarations: &[(String, &TokenValue)]| {
-            write_modes(
-                writer,
-                |marker| match marker {
-                    None => own.join(separator),
-                    Some(marker) => own
-                        .iter()
-                        .map(|own| format!(":where(.{marker}) {own}{separator}:where(.{marker}){own}"))
-                        .collect::<Vec<_>>()
-                        .join(separator),
-                },
-                declarations,
-                &options.prefix,
-                false,
-            );
-        };
-        for KeyedGroup { preludes, declarations, selectors } in &keyed {
-            preludes.iter().for_each(|prelude| writer.open(prelude));
-            derived_rule(&mut writer, selectors, declarations);
-            preludes.iter().for_each(|_| writer.close());
+        let page = RootScope::default();
+        for group in &derived {
+            write_derived(&mut writer, &page, group, &group.declarations, &options.prefix);
         }
-        for theme in deps.themes.values() {
-            let overridden: Vec<&str> = theme.declarations.iter().map(|(name, _)| name.as_str()).collect();
-            let declarations = readers.derived(&deps.tokens, &overridden);
-            if !declarations.is_empty() {
-                derived_rule(&mut writer, &[format!(".{}", theme.class)], &declarations);
+        // Declared again, a token would lose the value a condition on the root gives it (`when`),
+        // which sits a layer down: each group states that value too, under the condition, after
+        // every value as declared and in the conditions' own order.
+        for rule in when.chunk_by(WhenValue::same_rule) {
+            let scope = RootScope::of(rule[0].conditions);
+            for group in &derived {
+                let declarations: Vec<(String, &TokenValue)> = rule
+                    .iter()
+                    .filter(|value| {
+                        group.declarations.binary_search_by(|(name, _)| name.as_str().cmp(value.variable)).is_ok()
+                    })
+                    .map(|value| (value.variable.to_owned(), value.value))
+                    .collect();
+                if !declarations.is_empty() {
+                    write_derived(&mut writer, &scope, group, &declarations, &options.prefix);
+                }
             }
         }
         for theme in deps.themes.values() {
@@ -1063,6 +1181,10 @@ struct KeyedGroup<'a> {
 /// it, not on the rule, so whichever of the matching derived rules wins, by specificity and then
 /// order, gives the same value. The derived rules stay before every theme's stated values, which
 /// follow in their place, and below `kirana.atoms`, a later layer.
+///
+/// The same holds for a condition's rules (`write_derived` under a `when` scope): within one
+/// condition, every group writes one text for a custom property, and each such rule weighs what its
+/// group's plain rule weighs and follows all of them.
 fn keyed_groups<'a>(keyed: impl Iterator<Item = (&'a Atom, Declarations<'a>)>) -> Vec<KeyedGroup<'a>> {
     let mut groups: Vec<KeyedGroup<'a>> = Vec::new();
     let mut index: FxHashMap<(Vec<String>, Declarations<'a>), usize> = FxHashMap::default();

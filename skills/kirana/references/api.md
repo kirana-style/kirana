@@ -147,7 +147,8 @@ export const ocean = defineTheme(color, {
 
 A variable token built from one a theme overrides (`color-mix(in oklab, ${color.primary} 80%, transparent)`)
 is declared again on the theme's element, so it follows the theme; a token assigned as a key
-(`{ [color.primary]: "navy" }`) does the same. A token the theme sets itself keeps its value.
+(`{ [color.primary]: "navy" }`) does the same. A token the theme sets itself keeps its value, and one
+declared again keeps the values `when` gives it.
 
 A token value may also be `{ light, dark }` (a non-colour per mode), `{ value, variable }`, or
 `{ value, syntax, inherits? }` to register an animatable custom property (`@property`). Any of

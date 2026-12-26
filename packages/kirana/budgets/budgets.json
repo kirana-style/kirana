@@ -1599,14 +1599,26 @@
       },
       "tokens-when": {
         "css": {
-          "raw": 1363,
-          "gzip": 500,
-          "brotli": 439
+          "raw": 1655,
+          "gzip": 534,
+          "brotli": 477
         },
         "js": {
           "raw": 298,
           "gzip": 212,
           "brotli": 174
+        }
+      },
+      "tokens-when-derived": {
+        "css": {
+          "raw": 9733,
+          "gzip": 1192,
+          "brotli": 1042
+        },
+        "js": {
+          "raw": 1103,
+          "gzip": 583,
+          "brotli": 507
         }
       },
       "tokens-when-errors": {
