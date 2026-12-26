@@ -27,12 +27,12 @@
     "check:contrast": "bun scripts/check-contrast.ts"
   },
   "dependencies": {
-    "@fontsource-variable/crimson-pro": "^5.3.1",
-    "@fontsource-variable/eb-garamond": "^5.3.1",
-    "@fontsource-variable/geist": "^5.3.1",
-    "@fontsource-variable/jetbrains-mono": "^5.3.1",
-    "@fontsource-variable/oxanium": "^5.3.1",
-    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@fontsource-variable/crimson-pro": "^6.0.0",
+    "@fontsource-variable/eb-garamond": "^6.0.0",
+    "@fontsource-variable/geist": "^6.0.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
+    "@fontsource-variable/oxanium": "^6.0.0",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.0",
     "@hugeicons/core-free-icons": "catalog:",
     "@kirana-docs/core": "catalog:",
     "@kirana-style/core": "workspace:*",
