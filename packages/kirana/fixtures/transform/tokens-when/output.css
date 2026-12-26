@@ -31,10 +31,10 @@
       --kveJ1B: 4rem;
     }
   }
-  .km-light:where([data-theme="rose"]) {
+  .km-light:where(:root[data-theme="rose"], :root[data-theme="rose"] *) {
     --kveJ1B: 3rem;
   }
-  .km-dark:where([data-theme="rose"]) {
+  .km-dark:where(:root[data-theme="rose"], :root[data-theme="rose"] *) {
     --kveJ1B: 4rem;
   }
   @media (width >= 48rem) {
@@ -49,6 +49,9 @@
   }
   :root:where(:lang(ar)[data-density="compact"]) {
     --kvCSRc: 0.25rem;
+    --kveJ1B: 0.5rem;
+  }
+  .km-light:where(:root:lang(ar)[data-density="compact"], :root:lang(ar)[data-density="compact"] *), .km-dark:where(:root:lang(ar)[data-density="compact"], :root:lang(ar)[data-density="compact"] *) {
     --kveJ1B: 0.5rem;
   }
 }

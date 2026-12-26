@@ -146,10 +146,14 @@ for a token that is not variable is `token-not-variable`, one for a token the gr
 
 Each condition's values MUST be declared in `kirana.tokens`, after the tokens' own declarations, on
 `:root` with the condition's selectors inside `:where()` and its at-rules around the rule, in the
-order the conditions are written (then by their text, across groups); a per-mode value is declared as
-a token's own is, the mode markers carrying the same `:where()`. Every such rule weighs what `:root`
-weighs, so of two conditions that hold together the later wins, and a theme (`kirana.themes`) wins
-over all of them, on the root element too. A condition's value is declared only where its token is
+order the conditions are written (then by their text, across groups). A per-mode value is declared as
+a token's own is, each mode marker matching on that root or anywhere below it
+(`.km-dark:where(:root[data-theme="blue"], :root[data-theme="blue"] *)`): a marker inside the page
+declares the pair again on its own element, so it states the condition's value there. A single value
+given to a token that is a pair elsewhere, as its own value or under another condition, is declared on
+both markers for the same reason. Every such rule weighs what `:root` or the marker weighs, so of two
+conditions that hold together the later wins, and a theme (`kirana.themes`) wins over all of them, on
+the root element too. A condition's value is declared only where its token is
 (KRN-TOK-012), and what it reads is declared with it. `kirana-style export` lists them with each
 token, as `when`: the condition's text and the value.
 
@@ -195,7 +199,13 @@ a custom property's `var()` is resolved on the element that declares it, so `alp
 from `theme.primary` on `:root`, would otherwise stay the page's colour inside a theme on `primary`. A
 token the theme states itself keeps the stated value, which wins over a derived one on the same
 element; only tokens the stylesheet writes are declared again. A variable token assigned as a computed
-key declares its readers again on its own box, under its own conditions, in the same way (D-134). Only
+key declares its readers again on its own box, under its own conditions, in the same way (D-134). A
+token declared again this way that takes values under conditions on the root (`when`, KRN-TOK-013) MUST
+be declared again under each of those conditions too, with that condition's value: the plain
+declaration sits a layer above the condition's, so alone it would give the token back its default while
+the condition holds. These rules follow every value as declared and precede every theme's stated
+values, in the conditions' own order, with the condition (and a mode marker) inside `:where()`, so
+each weighs what the plain declaration weighs. Only
 variable tokens can be overridden: an inlined token has no property to override, so overriding one is
 `token-not-variable` and the fix is to declare the token `variable: true` (D-035). Themes MAY be declared in any module (D-006).
 

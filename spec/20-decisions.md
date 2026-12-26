@@ -2927,6 +2927,12 @@ Decisions adopted while building M0 and M1.
   nothing more. An inner theme's derived value replaces one an outer theme stated, since the inner one
   changed what it is built from. A token a library assigns at runtime still leaves what is built from it
   the page's (KRN-TOK-004).
+- **Amended (2026-12-26):** a token declared again keeps the values `when` gives it (D-144). It is
+  declared again under each of its conditions too, with that condition's value, after every value as
+  declared and before every stated one, the condition on the root inside `:where()`. Declared again
+  with its own value alone, a heading's face that a design sets to `serif` by an attribute went back
+  to `sans` under any theme on either face, since `kirana.themes` outranks the condition's rule in
+  `kirana.tokens`. It costs one more declaration per condition for such a token.
 - **Elaborated in:** [07-tokens-themes-presets](./07-tokens-themes-presets.md#modes-and-themes),
   [13-output-and-performance](./13-output-and-performance.md).
 
@@ -3268,6 +3274,12 @@ Decisions adopted while building M0 and M1.
   inside the page still assigns its tokens there, in a style. Two conditions that hold together
   are decided by the order they are written in, with no `ambiguous-precedence`: a design system's
   axes overlap by design (a colour and a radius), and the order is in one object.
+- **Amended (2026-12-26):** a mode marker states a condition's per-mode value on the root or anywhere
+  below it, and a single value of a token that is a pair elsewhere is stated on both markers. A marker
+  inside the page declares a pair again on its own element, with the token's own value, so a dark
+  section of a page under `[data-theme="rose"]` took the default's dark value. The marker's rule is
+  scoped by the root (`:where(:root[…], :root[…] *)`), so an element that carries a marker and the
+  attribute itself, below another root, no longer takes the value.
 - **Elaborated in:** [07-tokens-themes-presets](./07-tokens-themes-presets.md) (KRN-TOK-013).
 
 ## Index by document
