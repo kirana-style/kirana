@@ -348,7 +348,9 @@ jobs:
       - name: Build the stylesheet twice
         shell: bash
         run: |
-          cargo build --release --manifest-path packages/kirana/Cargo.toml -p kirana_cli
+          # From the engine's folder: rustup reads the pinned toolchain from the directory cargo
+          # runs in, and the repository's root has none, so the runner's own would build it.
+          (cd packages/kirana && cargo build --release -p kirana_cli)
           kirana=packages/kirana/target/release/kirana-style
           config='{"layers":{"before":["reset","typeset"]}}'
           RAYON_NUM_THREADS=1 "$kirana" --config-json "$config" build packages/ui/src packages/docs-ui/src apps/docs/src --out one.css --minify
