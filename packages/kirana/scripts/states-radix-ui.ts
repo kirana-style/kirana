@@ -54,6 +54,7 @@ export const RADIX_NOT_STATES: ReadonlyMap<string, string> = new Map([
     "menubar-content",
     "menubar-subtrigger",
     "otp-input",
+    "popover-focus-sentinel",
     "popper-content-wrapper",
     "scroll-area-viewport",
     "select-viewport",
