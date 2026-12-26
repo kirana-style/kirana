@@ -454,6 +454,13 @@ createRoot(document.getElementById("root")!).render(
         '<script type="module" src="/src/main.jsx"></script>'
       )
     ).toEqual({ file: "web/src/main.jsx", text: "jsx" })
+    // Past a comment that holds another, and one that opens a second time before it closes.
+    expect(
+      mount(
+        "index.html",
+        '<!-- <script type="module" src="/src/other.tsx"></script> <!-- -->\n<script type="module" src="/src/main.tsx"></script>'
+      )
+    ).toEqual({ file: "src/main.tsx", text: MOUNT })
     for (const [file, scripts] of [
       // A document that is a script, or a view of another kind.
       ["app/layout.tsx", '<script type="module" src="/src/main.tsx"></script>'],
@@ -471,6 +478,12 @@ createRoot(document.getElementById("root")!).render(
         "index.html",
         '<script type="module" src="/src/main.tsx"></script><script type="module" src="/src/other.tsx"></script>',
       ],
+      // A comment the page never closes, and an element that only starts like a script.
+      [
+        "index.html",
+        '<!-- <script type="module" src="/src/main.tsx"></script>',
+      ],
+      ["index.html", '<scripted type="module" src="/src/main.tsx"></scripted>'],
       // An inline one, a script of another kind, one from elsewhere, one the project lacks.
       ["index.html", '<script type="module">import "/src/main.tsx"</script>'],
       ["index.html", '<script type="module" src="/src/main.ts"></script>'],
@@ -485,6 +498,14 @@ createRoot(document.getElementById("root")!).render(
       ["index.html", '<script type="module" src="/src/gone.tsx"></script>'],
     ] as const)
       expect(mount(file, scripts), scripts).toBeUndefined()
+    // A page that ends inside the tag.
+    expect(
+      mountOf(
+        "index.html",
+        '<div id="root"></div><script type="module" src="/src/main.tsx"',
+        (name) => files[name]
+      )
+    ).toBeUndefined()
   })
 
   it("is put around the app by --rtl where a framework hydrates the document, and said by hand elsewhere", () => {

@@ -399,6 +399,31 @@ export function withMountedDirection(
 }
 
 /**
+ * A page's opening `<script>` tags, those in a comment left out. One pass over the page, each
+ * search going on from the last, so a page of unclosed comments or tags costs no more than its
+ * length; a comment or a tag left open ends the page.
+ */
+function scriptTags(html: string): string[] {
+  const tags: string[] = []
+  let at = html.indexOf("<")
+  while (at !== -1) {
+    const comment = html.startsWith("<!--", at)
+    const script = !comment && /^<script\b/i.test(html.slice(at, at + 8))
+    let next = at + 1
+    if (comment || script) {
+      const close = comment
+        ? html.indexOf("-->", at + 4)
+        : html.indexOf(">", at)
+      if (close === -1) break
+      next = close + (comment ? 3 : 1)
+      if (script) tags.push(html.slice(at, next))
+    }
+    at = html.indexOf("<", next)
+  }
+  return tags
+}
+
+/**
  * The script a static page mounts its app from: the one module script the page loads, where it is
  * a JSX file of the project (`textOf` reads one, by its path from the project). Undefined for a
  * document that is no HTML page, a page with no module script or several, and a script from
@@ -410,12 +435,12 @@ export function mountOf(
   textOf: (file: string) => string | undefined
 ): { file: string; text: string } | undefined {
   if (!page.endsWith(".html")) return undefined
-  const modules = [
-    ...text.replace(/<!--[\s\S]*?-->/g, "").matchAll(/<script\b[^>]*>/gi),
-  ].filter(([tag]) => /\stype=["']?module\b/i.test(tag))
+  const modules = scriptTags(text).filter((tag) =>
+    /\stype=["']?module\b/i.test(tag)
+  )
   const src =
     modules.length === 1
-      ? /\ssrc=["']([^"':]+\.[jt]sx)["']/i.exec(modules[0]![0])?.[1]
+      ? /\ssrc=["']([^"':]+\.[jt]sx)["']/i.exec(modules[0]!)?.[1]
       : undefined
   if (src === undefined || src.startsWith("//")) return undefined
   // From the server's root, which is the page's folder, or beside the page.
