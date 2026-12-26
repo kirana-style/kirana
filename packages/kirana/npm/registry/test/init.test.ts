@@ -999,6 +999,38 @@ void createInertiaApp({});
     expect(
       (await init(rendered, "--registry", ACME, "--rtl")).text
     ).not.toContain("by hand: dir=")
+    // A page that loads the script a React app is mounted from (Vite's template): the provider
+    // goes around what that script renders, and --no-rtl sets it back in place.
+    const loads =
+      '<!doctype html>\n<html lang="en"><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>\n'
+    const mounted = vite({ ...registry, "index.html": loads })
+    const entry = read(mounted, "src/main.tsx")
+    const inScript =
+      'setup: src/main.tsx: what it renders in <DirectionProvider direction="rtl">, from @/components/ui/direction\n'
+    expect(
+      (await init(mounted, "--registry", ACME, "--rtl", "--dry-run")).text
+    ).toContain(inScript)
+    expect(read(mounted, "src/main.tsx")).toBe(entry)
+    const on = await init(mounted, "--registry", ACME, "--rtl")
+    expect(on.code).toBe(0)
+    expect(on.text).toContain(inScript)
+    expect(on.text).not.toContain("by hand: dir=")
+    const wrapped = read(mounted, "src/main.tsx")
+    expect(wrapped).toBe(
+      "import '@kirana-style/core/stylesheet.css'\nimport { StrictMode } from 'react'\nimport { createRoot } from 'react-dom/client'\nimport App from './App.tsx'\nimport '@/components/ui/reset.css'\nimport { props } from '@kirana-style/core'\nimport { htmlStyles } from '@/lib/kit/document'\nimport { DirectionProvider } from '@/components/ui/direction'\n\ndocument.documentElement.className = props(htmlStyles).className ?? ''\n\ncreateRoot(document.getElementById('root')!).render(<StrictMode><DirectionProvider direction=\"rtl\"><App /></DirectionProvider></StrictMode>)\n"
+    )
+    const unmounted = vite({
+      ...registry,
+      "index.html": loads,
+      "src/main.tsx": wrapped,
+    })
+    const left = await init(unmounted, "--registry", ACME, "--no-rtl")
+    expect(left.text).toContain(
+      'setup: src/main.tsx: <DirectionProvider direction="ltr">, which stays around the app\n'
+    )
+    expect(read(unmounted, "src/main.tsx")).toBe(
+      wrapped.replace('direction="rtl"', 'direction="ltr"')
+    )
     // A registry whose index cannot be read, the design system named, has no provider to install:
     // the step as it was.
     const unread = vite({ "acme/index.json": "{" })

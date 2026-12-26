@@ -33,6 +33,7 @@ import {
   DIRECTION_ITEM,
   giveDirection,
   listsDirection,
+  mountOf,
   providerOf,
 } from "./direction.ts"
 import { allAxisItems, axisItems, importFonts } from "./font.ts"
@@ -756,15 +757,19 @@ export async function runPreset(
       `by hand: set <html>'s attributes, as no layout or HTML page renders it: ${attributeList(attributes)}\n`
     )
   let page = document ? readFileSync(document.file, "utf8") : undefined
+  // The script that mounts the app, where the provider goes around what it renders.
+  let mount: { file: string; text: string } | undefined
   if ("dir" in asked) {
-    const given = giveDirection(
-      asked.dir === "rtl" ? "rtl" : "ltr",
+    const root =
       document === undefined
         ? undefined
         : {
             file: path.relative(app, document.file).split(path.sep).join("/"),
             text: page!,
-          },
+          }
+    const given = giveDirection(
+      asked.dir === "rtl" ? "rtl" : "ltr",
+      root,
       appProject.listed,
       installed.length > 0 ? providerOf(installed, next.aliases) : undefined,
       libraryOf(next.base),
@@ -778,9 +783,19 @@ export async function runPreset(
           /<DirectionProvider\b/.test(
             readFileSync(path.join(app, file), "utf8")
           )
-      )
+      ),
+      root &&
+        mountOf(root.file, root.text, (file) => {
+          const absolute = path.join(app, file)
+          return existsSync(absolute)
+            ? readFileSync(absolute, "utf8")
+            : undefined
+        })
     )
-    page = given.text ?? page
+    if (given.text !== undefined) {
+      if (given.file === root!.file) page = given.text
+      else mount = { file: given.file!, text: given.text }
+    }
     if (given.report !== undefined) write(`document: ${given.report}\n`)
     if (given.manual !== undefined) write(`by hand: ${given.manual}\n`)
   }
@@ -808,6 +823,7 @@ export async function runPreset(
       document.file,
       withAttributes(page!, attributes, document.file, document.tag)
     )
+  if (mount) writeFileSync(path.join(app, mount.file), mount.text)
   writePlaced(writes)
   writePlaced(fonts)
   writeEdits(app, imports.edits)
@@ -824,6 +840,7 @@ export async function runPreset(
           root: app,
           files: [
             ...(document ? [path.relative(app, document.file)] : []),
+            ...(mount ? [mount.file] : []),
             ...imports.edits.keys(),
           ],
         },

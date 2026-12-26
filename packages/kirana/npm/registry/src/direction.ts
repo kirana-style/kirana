@@ -2,11 +2,14 @@
  * `--rtl` beyond `dir="rtl"` on `<html>` (KRN-DX-029, KRN-DX-032). The styles read `dir`; a
  * components' library reads its direction from a provider, which a registry that has one names
  * `direction` and exports as `DirectionProvider`. `init` and `preset` install that item and put
- * the provider around the app where the edit is known to be right: in a document written in JSX
- * that its framework hydrates whole, whose one `<body>` holds the app, for a provider whose own
- * module shows that it takes `direction`. Anywhere else it stays a step by hand that names the
- * installed file and the element to write.
+ * the provider around the app where the edit is known to be right, for a provider whose own module
+ * shows that it takes `direction`: in a document written in JSX that its framework hydrates whole,
+ * whose one `<body>` holds the app; or, where the document is a static page, in the one script it
+ * loads, around what that script renders with React's `createRoot`. Anywhere else it stays a step
+ * by hand that names the installed file and the element to write.
  */
+import path from "node:path"
+
 import { addImport } from "@kirana-style/compiler"
 
 import { placeOf } from "./add.ts"
@@ -140,26 +143,68 @@ export function providerOf(
   }
 }
 
-/** Where a script's code opens `tag` from `from`, outside its comments and strings; -1 for none. */
-function tagAt(text: string, tag: string, from = 0): number {
+/**
+ * The last character of the comment or string that starts at `at`, or `at` where none does. A quote
+ * ends at its closing quote or, unless a template's, at the end of its line.
+ */
+function past(text: string, at: number): number {
+  const char = text[at]!
+  if (text.startsWith("//", at)) {
+    const end = text.indexOf("\n", at)
+    return end < 0 ? text.length : end
+  }
+  if (text.startsWith("/*", at)) {
+    const end = text.indexOf("*/", at + 2)
+    return end < 0 ? text.length : end + 1
+  }
+  if (char !== '"' && char !== "'" && char !== "`") return at
+  let to = at + 1
+  for (; to < text.length && text[to] !== char; to++)
+    if (text[to] === "\\") to++
+    else if (text[to] === "\n" && char !== "`") break
+  return to
+}
+
+/**
+ * Where a script's code has `needle` from `from`, outside its comments and strings, followed by a
+ * character `after` matches when one is given; -1 for none.
+ */
+function codeAt(
+  text: string,
+  needle: string,
+  from = 0,
+  after?: RegExp
+): number {
   for (let at = from; at < text.length; at++) {
-    const char = text[at]!
-    if (text.startsWith("//", at)) {
-      const end = text.indexOf("\n", at)
-      at = end < 0 ? text.length : end
-    } else if (text.startsWith("/*", at)) {
-      const end = text.indexOf("*/", at + 2)
-      at = end < 0 ? text.length : end + 1
-    } else if (char === '"' || char === "'" || char === "`") {
-      // A quote ends at its closing quote or, unless a template's, at the end of its line.
-      for (at++; at < text.length && text[at] !== char; at++)
-        if (text[at] === "\\") at++
-        else if (text[at] === "\n" && char !== "`") break
-    } else if (
-      text.startsWith(tag, at) &&
-      /[\s/>]/.test(text[at + tag.length] ?? "")
+    const skipped = past(text, at)
+    if (skipped !== at) at = skipped
+    else if (
+      text.startsWith(needle, at) &&
+      (after === undefined || after.test(text[at + needle.length] ?? ""))
     )
       return at
+  }
+  return -1
+}
+
+/** Where a script's code opens `tag` from `from`; -1 for none. */
+const tagAt = (text: string, tag: string, from = 0) =>
+  codeAt(text, tag, from, /[\s/>]/)
+
+/**
+ * Where the bracket that opens at `open` closes, past the comments, strings and brackets inside
+ * it; -1 when it never closes.
+ */
+function bracketEnd(text: string, open: number): number {
+  let depth = 0
+  for (let at = open; at < text.length; at++) {
+    at = past(text, at)
+    const char = text[at]
+    if (char === "(" || char === "[" || char === "{") depth++
+    else if (char === ")" || char === "]" || char === "}") {
+      depth--
+      if (depth === 0) return at
+    }
   }
   return -1
 }
@@ -188,33 +233,25 @@ const APP = /\{\s*(?:props\.)?children\s*\}|<Outlet\b/
 /** The direction a provider was given as a literal, the only form this command reads or sets. */
 const LITERAL = /(\sdirection=)(["'])(rtl|ltr)\2/
 
+/** A script with the provider placed, and how: around the app, or set on the one there. */
+type Edit = { text: string; edit: "wrapped" | "set" } | "there" | undefined
+
 /**
- * A JSX document with the provider around what its `<body>` holds, given `direction`, and the
- * import it needs from `specifier`. A provider already in `<body>` is the one: its literal
- * `direction` is set where it says the other one (`edit: "set"`), and it is left as it is
- * (`"there"`) where it says this one or takes it another way, which is the project's own. Left to
- * right, nothing is added.
- *
- * Undefined where the edit cannot be known to be right: no `<body>` or several (a conditional's
- * branches), one that closes itself or never closes, one that holds neither the document's
- * children nor an outlet, or a file that names `DirectionProvider` for something else.
+ * `text` with the provider around what stands from `from` to `close`, given `direction`, and the
+ * import it needs from `specifier`. A provider already there is the one: its literal `direction`
+ * is set where it says the other one (`edit: "set"`), and it is left as it is (`"there"`) where it
+ * says this one or takes it another way, which is the project's own. Left to right, nothing is
+ * added. Undefined where that text is not the app (`holdsApp`), or the file names
+ * `DirectionProvider` for something else.
  */
-export function withDirection(
+function provide(
   text: string,
+  from: number,
+  close: number,
+  holdsApp: boolean,
   direction: "rtl" | "ltr",
   specifier: string
-): { text: string; edit: "wrapped" | "set" } | "there" | undefined {
-  const open = tagAt(text, "<body")
-  const end = open < 0 ? -1 : tagEnd(text, open)
-  // One that closes itself has no closing tag, unless another opens after it.
-  const close = end < 0 ? -1 : tagAt(text, "</body", end)
-  if (
-    close < 0 ||
-    tagAt(text, "<body", end) >= 0 ||
-    tagAt(text, "</body", close + 1) >= 0
-  )
-    return undefined
-  const from = end + 1
+): Edit {
   const inner = text.slice(from, close)
   const provider = tagAt(inner, `<${PROVIDER}`)
   if (provider >= 0) {
@@ -229,12 +266,13 @@ export function withDirection(
     }
   }
   if (direction === "ltr") return "there"
-  if (!APP.test(inner) || new RegExp(`\\b${PROVIDER}\\b`).test(text))
-    return undefined
+  if (!holdsApp || new RegExp(`\\b${PROVIDER}\\b`).test(text)) return undefined
   const opening = `<${PROVIDER} direction="${direction}">`
   const closing = `</${PROVIDER}>`
-  // On lines of their own, the children one step further in, where `<body>` holds them that way.
+  // On lines of their own, the children one step further in, where the element holds them that way.
   const lines = /^[ \t]*\n([\s\S]*)\n([ \t]*)$/.exec(inner)
+  // An element that opens its line: the provider takes its place, the element one step in.
+  const alone = /(?:^|\n)([ \t]*)$/.exec(text.slice(0, from))
   let wrapped = `${opening}${inner}${closing}`
   if (lines !== null) {
     const [, children, outer] = lines as unknown as [string, string, string]
@@ -254,6 +292,14 @@ export function withDirection(
       .map((line) => (line.trim() === "" ? line : `${step}${line}`))
       .join("\n")
     wrapped = `\n${indent}${opening}\n${deeper}\n${indent}${closing}\n${outer}`
+  } else if (alone !== null) {
+    const indent = alone[1]!
+    const step = indent.includes("\t") ? "\t" : "  "
+    const deeper = inner
+      .split("\n")
+      .map((line, at) => `${at === 0 ? indent : ""}${step}${line}`)
+      .join("\n")
+    wrapped = `${opening}\n${deeper}\n${indent}${closing}`
   }
   return {
     text: addImport(
@@ -262,6 +308,145 @@ export function withDirection(
     ),
     edit: "wrapped",
   }
+}
+
+/**
+ * A JSX document with the provider around what its `<body>` holds, as `provide` places it.
+ *
+ * Undefined where the edit cannot be known to be right: no `<body>` or several (a conditional's
+ * branches), one that closes itself or never closes, one that holds neither the document's
+ * children nor an outlet, or a file that names `DirectionProvider` for something else.
+ */
+export function withDirection(
+  text: string,
+  direction: "rtl" | "ltr",
+  specifier: string
+): Edit {
+  const open = tagAt(text, "<body")
+  const end = open < 0 ? -1 : tagEnd(text, open)
+  // One that closes itself has no closing tag, unless another opens after it.
+  const close = end < 0 ? -1 : tagAt(text, "</body", end)
+  if (
+    close < 0 ||
+    tagAt(text, "<body", end) >= 0 ||
+    tagAt(text, "</body", close + 1) >= 0
+  )
+    return undefined
+  const from = end + 1
+  return provide(
+    text,
+    from,
+    close,
+    APP.test(text.slice(from, close)),
+    direction,
+    specifier
+  )
+}
+
+/** A script that mounts a React app in the browser alone: `createRoot` of `react-dom/client`. */
+const MOUNTS = /\bfrom\s*["']react-dom\/client["']/
+
+/** What React's `<StrictMode>` holds, when it is the whole of what is rendered. */
+const STRICT =
+  /^(<(?:React\.)?StrictMode\s*>)[\s\S]*(<\/(?:React\.)?StrictMode\s*>)$/
+
+/**
+ * A script that mounts a React app with the provider around what it renders, as `provide` places
+ * it: inside `<StrictMode>` where that is the whole of it, else around the element.
+ *
+ * Undefined where the edit cannot be known to be right: a script that does not import
+ * `react-dom/client`, or that hydrates what a server rendered (the server's render would have no
+ * provider); no `.render(` or several; one whose argument is not one JSX element, or never closes;
+ * an empty `<StrictMode>`; or a file that names `DirectionProvider` for something else.
+ */
+export function withMountedDirection(
+  text: string,
+  direction: "rtl" | "ltr",
+  specifier: string
+): Edit {
+  const code = withoutComments(text)
+  const call = codeAt(text, ".render(")
+  if (
+    !MOUNTS.test(code) ||
+    /\bhydrateRoot\b/.test(code) ||
+    call < 0 ||
+    codeAt(text, ".render(", call + 1) >= 0
+  )
+    return undefined
+  const open = call + ".render".length
+  const end = bracketEnd(text, open)
+  const argument =
+    end < 0
+      ? null
+      : /^(\s*)(<[\s\S]*>)\s*,?\s*$/.exec(text.slice(open + 1, end))
+  if (argument === null) return undefined
+  const [, lead, element] = argument as unknown as [string, string, string]
+  const at = open + 1 + lead.length
+  const strict = STRICT.exec(element)
+  const from = strict === null ? at : at + strict[1]!.length
+  const close =
+    strict === null
+      ? at + element.length
+      : at + element.length - strict[2]!.length
+  return provide(
+    text,
+    from,
+    close,
+    text.slice(from, close).trim() !== "",
+    direction,
+    specifier
+  )
+}
+
+/**
+ * A page's opening `<script>` tags, those in a comment left out. One pass over the page, each
+ * search going on from the last, so a page of unclosed comments or tags costs no more than its
+ * length; a comment or a tag left open ends the page.
+ */
+function scriptTags(html: string): string[] {
+  const tags: string[] = []
+  let at = html.indexOf("<")
+  while (at !== -1) {
+    const comment = html.startsWith("<!--", at)
+    const script = !comment && /^<script\b/i.test(html.slice(at, at + 8))
+    let next = at + 1
+    if (comment || script) {
+      const close = comment
+        ? html.indexOf("-->", at + 4)
+        : html.indexOf(">", at)
+      if (close === -1) break
+      next = close + (comment ? 3 : 1)
+      if (script) tags.push(html.slice(at, next))
+    }
+    at = html.indexOf("<", next)
+  }
+  return tags
+}
+
+/**
+ * The script a static page mounts its app from: the one module script the page loads, where it is
+ * a JSX file of the project (`textOf` reads one, by its path from the project). Undefined for a
+ * document that is no HTML page, a page with no module script or several, and a script from
+ * elsewhere or of another kind.
+ */
+export function mountOf(
+  page: string,
+  text: string,
+  textOf: (file: string) => string | undefined
+): { file: string; text: string } | undefined {
+  if (!page.endsWith(".html")) return undefined
+  const modules = scriptTags(text).filter((tag) =>
+    /\stype=["']?module\b/i.test(tag)
+  )
+  const src =
+    modules.length === 1
+      ? /\ssrc=["']([^"':]+\.[jt]sx)["']/i.exec(modules[0]!)?.[1]
+      : undefined
+  if (src === undefined || src.startsWith("//")) return undefined
+  // From the server's root, which is the page's folder, or beside the page.
+  const file = path.posix.join(path.posix.dirname(page), src.replace(/^\//, ""))
+  const found = textOf(file)
+  return found === undefined ? undefined : { file, text: found }
 }
 
 /**
@@ -282,20 +467,29 @@ const HYDRATES = [
 /** A server's entry, which only the server renders. */
 const SERVER_ENTRY = /(?:^|\/)entry[-.]server\.[cm]?[jt]sx?$/
 
-/** What the direction's part of a command leaves: an edited document, a line to report, a step by hand. */
-export type Given = { text?: string; report?: string; manual?: string }
+/**
+ * What the direction's part of a command leaves: a file of the project with its new text (the
+ * document, or the script that mounts the app), a line to report, a step by hand.
+ */
+export type Given = {
+  file?: string
+  text?: string
+  report?: string
+  manual?: string
+}
 
 /**
  * The provider's part of `--rtl` and `--no-rtl`, for `init` and `preset` alike.
  *
- * Right to left, with the registry's provider installed (`provider`): around `<body>`'s children
- * in `document`, where it is a JSX document of a framework in `HYDRATES` and the provider takes
- * `direction`; else a step by hand that names the installed file and the element to write, with a
+ * Right to left, with the registry's provider installed (`provider`), where the provider takes
+ * `direction`: around `<body>`'s children in `document`, where it is a JSX document of a framework
+ * in `HYDRATES`; else around what `mount` renders, the script a static page loads (`mountOf`).
+ * Anywhere else a step by hand that names the installed file and the element to write, with a
  * locale where the provider takes one, since which locale is the project's to say. Without a
  * provider the step is `fallback`, as it was before the registry had one to install. A project
  * whose scripts render the provider already (`rendered`) is told nothing.
  *
- * Left to right, a provider this command put around `<body>` is set to `ltr` and stays: it is
+ * Left to right, a provider this command put around the app is set to `ltr` and stays: it is
  * installed, other modules may read it, and it then says what the page says.
  */
 export function giveDirection(
@@ -305,34 +499,43 @@ export function giveDirection(
   provider: Provider | undefined,
   library: string,
   fallback: string,
-  rendered: boolean
+  rendered: boolean,
+  mount?: { file: string; text: string }
 ): Given {
   const jsx =
     document !== undefined &&
     /\.[cm]?[jt]sx?$/.test(document.file) &&
     !SERVER_ENTRY.test(document.file) &&
     HYDRATES.some((name) => name in listed)
+  // Where the app is, and how the provider goes around it there.
+  const place = jsx
+    ? { ...document, wrap: withDirection, what: "<body>'s children" }
+    : mount === undefined
+      ? undefined
+      : { ...mount, wrap: withMountedDirection, what: "what it renders" }
   if (direction === "ltr") {
-    const set = jsx ? withDirection(document.text, "ltr", "") : undefined
+    const set = place?.wrap(place.text, "ltr", "")
     return typeof set === "object"
       ? {
+          file: place!.file,
           text: set.text,
-          report: `${document!.file}: <${PROVIDER} direction="ltr">, which stays around the app`,
+          report: `${place!.file}: <${PROVIDER} direction="ltr">, which stays around the app`,
         }
       : {}
   }
   if (provider === undefined) return rendered ? {} : { manual: fallback }
   const edited =
-    jsx && provider.takes === "direction"
-      ? withDirection(document.text, "rtl", provider.specifier)
+    provider.takes === "direction"
+      ? place?.wrap(place.text, "rtl", provider.specifier)
       : undefined
   if (typeof edited === "object")
     return {
+      file: place!.file,
       text: edited.text,
       report:
         edited.edit === "set"
-          ? `${document!.file}: <${PROVIDER} direction="rtl">`
-          : `${document!.file}: <body>'s children in <${PROVIDER} direction="rtl">, from ${provider.specifier}`,
+          ? `${place!.file}: <${PROVIDER} direction="rtl">`
+          : `${place!.file}: ${place!.what} in <${PROVIDER} direction="rtl">, from ${provider.specifier}`,
     }
   if (edited === "there" || rendered) return {}
   const element =
