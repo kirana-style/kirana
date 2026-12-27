@@ -204,7 +204,18 @@ An item of type `design-system` carries its wiring in `setup`, which
 "setup": {
   "config": { "module": "@/registry/lib/kit/config", "export": "kitConfig" },
   "stylesheets": ["@/registry/ui/reset.css"],
-  "document": { "module": "@/registry/lib/kit/document", "export": "htmlStyles" }
+  "document": { "module": "@/registry/lib/kit/document", "export": "htmlStyles" },
+  "utilities": {
+    "scales": {
+      "color": [
+        { "module": "@/registry/lib/kit/tokens", "export": "theme" },
+        { "module": "@kirana-style/preset-scales", "export": "color" }
+      ],
+      "fontSize": [
+        { "module": "@/registry/lib/kit/tokens", "export": "fontSize", "arbitrary": "fontSizeOf" }
+      ]
+    }
+  }
 }
 ```
 
@@ -215,6 +226,26 @@ What each entry is for:
 | `config`      | spreads it into the project's `kirana.config.ts`                                                    |
 | `stylesheets` | imports each where the project imports Kirana's stylesheet, or lists each beside it in Nuxt's `css` |
 | `document`    | puts it on `<html>` as `sx`, or sets the classes from a static app's entry                          |
+| `utilities`   | writes its scales to the project's `utilities`, with `presets: [scales()]` where it has no presets  |
+
+With `utilities`, a project's [Tailwind utilities](/docs/styling/utilities) read
+your tokens from the start. `bg-primary` is your `theme.primary`, both in a string
+`sx` and in what the codemod for Tailwind writes. The scales take the shape they
+have in [the configuration](/docs/reference/config), with two differences:
+
+- a file your item installs is named `@/registry/<type>/<path>`, and `init` writes
+  the project's own alias for it;
+- a module by a relative path is refused, since a project's folders are its own.
+
+What to know before you write it:
+
+- a scale you name replaces the preset's, so list the preset's too to keep its
+  keys, as `color` does above;
+- a project that has `presets` keeps them;
+- a project that has `utilities` keeps those, and `init` prints the scales to add
+  by hand;
+- an older `@kirana-style/registry` reads an item with the field as invalid, so
+  write it once the projects you serve are on a release that reads it.
 
 ## Its design, and flattened builds
 

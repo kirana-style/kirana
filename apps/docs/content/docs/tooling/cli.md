@@ -913,6 +913,8 @@ The design system says what a project needs from it, and `init` puts each part
 where Kirana's own setup put Kirana:
 
 - its configuration, spread into `kirana.config.ts`;
+- its scales, when it names them, as the ones
+  [Tailwind's utilities](/docs/styling/utilities) read, with the scales preset;
 - its stylesheets, imported after Kirana's, or listed after it in
   `angular.json`'s `styles` on the Angular CLI;
 - its styles for `<html>`, as `sx` on the `<html>` element where a layout renders

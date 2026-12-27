@@ -113,6 +113,37 @@
       },
       "additionalProperties": false
     },
+    "scale": {
+      "type": "object",
+      "required": [
+        "module",
+        "export"
+      ],
+      "properties": {
+        "module": {
+          "description": "An installed file (`@/registry/<type>/<path>`), or a package's module.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/installed"
+            },
+            {
+              "type": "string",
+              "pattern": "^(@[a-z0-9~-][\\w.~-]*/)?[a-z0-9~-][\\w.~-]*(/.+)?$"
+            }
+          ]
+        },
+        "export": {
+          "type": "string",
+          "pattern": "^[A-Za-z_$][\\w$]*$"
+        },
+        "arbitrary": {
+          "type": "string",
+          "description": "The export of `module` a value in brackets goes through: `text-[0.8rem]` is `fontSizeOf(\"0.8rem\")`.",
+          "pattern": "^[A-Za-z_$][\\w$]*$"
+        }
+      },
+      "additionalProperties": false
+    },
     "reference": {
       "type": "string",
       "description": "An item: `name` in the same registry, or `@namespace/name`.",

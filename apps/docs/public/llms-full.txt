@@ -1571,6 +1571,10 @@ export default defineConfig({
 })
 ```
 
+A design system installed with `kirana-style ui init` can
+[name its scales](https://kirana.style/docs/tooling/registries.md#a-design-system), and `init` writes this
+for you.
+
 A scale may also name the function its bracketed values go through, so
 `text-[0.8rem]` follows your type scale as `text-sm` does:
 
@@ -9106,7 +9110,9 @@ where it resolves a composed utility (below).
 
 <!-- ::figure-codemod -->
 
-First give the project the vocabulary, and point the colour scale at your theme:
+First give the project the vocabulary, and point the colour scale at your theme.
+`kirana-style ui init` has done both where the design system it installed names its
+scales:
 
 ```ts file="kirana.config.ts"
 import { defineConfig } from "@kirana-style/core/config"
@@ -12175,6 +12181,8 @@ The design system says what a project needs from it, and `init` puts each part
 where Kirana's own setup put Kirana:
 
 - its configuration, spread into `kirana.config.ts`;
+- its scales, when it names them, as the ones
+  [Tailwind's utilities](https://kirana.style/docs/styling/utilities.md) read, with the scales preset;
 - its stylesheets, imported after Kirana's, or listed after it in
   `angular.json`'s `styles` on the Angular CLI;
 - its styles for `<html>`, as `sx` on the `<html>` element where a layout renders
@@ -14446,7 +14454,18 @@ An item of type `design-system` carries its wiring in `setup`, which
 "setup": {
   "config": { "module": "@/registry/lib/kit/config", "export": "kitConfig" },
   "stylesheets": ["@/registry/ui/reset.css"],
-  "document": { "module": "@/registry/lib/kit/document", "export": "htmlStyles" }
+  "document": { "module": "@/registry/lib/kit/document", "export": "htmlStyles" },
+  "utilities": {
+    "scales": {
+      "color": [
+        { "module": "@/registry/lib/kit/tokens", "export": "theme" },
+        { "module": "@kirana-style/preset-scales", "export": "color" }
+      ],
+      "fontSize": [
+        { "module": "@/registry/lib/kit/tokens", "export": "fontSize", "arbitrary": "fontSizeOf" }
+      ]
+    }
+  }
 }
 ```
 
@@ -14457,6 +14476,26 @@ What each entry is for:
 | `config`      | spreads it into the project's `kirana.config.ts`                                                    |
 | `stylesheets` | imports each where the project imports Kirana's stylesheet, or lists each beside it in Nuxt's `css` |
 | `document`    | puts it on `<html>` as `sx`, or sets the classes from a static app's entry                          |
+| `utilities`   | writes its scales to the project's `utilities`, with `presets: [scales()]` where it has no presets  |
+
+With `utilities`, a project's [Tailwind utilities](https://kirana.style/docs/styling/utilities.md) read
+your tokens from the start. `bg-primary` is your `theme.primary`, both in a string
+`sx` and in what the codemod for Tailwind writes. The scales take the shape they
+have in [the configuration](https://kirana.style/docs/reference/config.md), with two differences:
+
+- a file your item installs is named `@/registry/<type>/<path>`, and `init` writes
+  the project's own alias for it;
+- a module by a relative path is refused, since a project's folders are its own.
+
+What to know before you write it:
+
+- a scale you name replaces the preset's, so list the preset's too to keep its
+  keys, as `color` does above;
+- a project that has `presets` keeps them;
+- a project that has `utilities` keeps those, and `init` prints the scales to add
+  by hand;
+- an older `@kirana-style/registry` reads an item with the field as invalid, so
+  write it once the projects you serve are on a release that reads it.
 
 ## Its design, and flattened builds
 

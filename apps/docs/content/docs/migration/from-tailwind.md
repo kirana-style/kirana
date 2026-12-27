@@ -88,7 +88,9 @@ where it resolves a composed utility (below).
 
 <!-- ::figure-codemod -->
 
-First give the project the vocabulary, and point the colour scale at your theme:
+First give the project the vocabulary, and point the colour scale at your theme.
+`kirana-style ui init` has done both where the design system it installed names its
+scales:
 
 ```ts file="kirana.config.ts"
 import { defineConfig } from "@kirana-style/core/config"

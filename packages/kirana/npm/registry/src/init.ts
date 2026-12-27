@@ -84,7 +84,7 @@ import {
   TEMPLATE_FILE,
   viteRoot,
 } from "./project.ts"
-import type { Generator } from "./project.ts"
+import type { Generator, Project } from "./project.ts"
 import { parseReference, read, RegistryError } from "./read.ts"
 import {
   FRAMEWORKS,
@@ -125,7 +125,13 @@ import {
 } from "./runtime.ts"
 import { startTemplate } from "./template.ts"
 import type { Unpacked } from "./template.ts"
-import type { Framework, IconLibrary, Index, Item } from "./types.ts"
+import type {
+  Framework,
+  IconLibrary,
+  Index,
+  Item,
+  SetupScale,
+} from "./types.ts"
 import { version } from "./version.ts"
 import {
   prepareWorkspace,
@@ -967,7 +973,7 @@ type Lines = { report: string[]; manual: string[] }
 /**
  * The planned edits for the `ui` settings and the design system's `setup`, each a line to report;
  * what cannot be done safely goes to `manual`. In a workspace (D-129) the stylesheets and the
- * `<html>` styles go into the app, `app`.
+ * `<html>` styles go into the app, `app`. The packages the configuration then imports.
  */
 function setUp(
   files: Files,
@@ -978,7 +984,7 @@ function setUp(
   report: string[],
   manual: string[],
   app: { files: Files } & Lines = { files, report, manual }
-): void {
+): string[] {
   const ui = {
     ...(chosen.framework === undefined ? {} : { framework: chosen.framework }),
     ...(chosen.base === undefined ? {} : { base: chosen.base }),
@@ -992,24 +998,76 @@ function setUp(
       ? { registries: chosen.registries }
       : {}),
   }
-  configure(files, ui, item, placed, report, manual)
+  const packages = configure(files, ui, item, placed, settings, report, manual)
   wire(app.files, item, placed, settings, app.report, app.manual)
+  return packages
 }
 
-/** The planned edits to the configuration: the `ui` settings and the spread of the design system's. */
+/** An installed file's module, `@/registry/<type>/<path>`, by the project's alias for its type. */
+function aliased(module: string, settings: Settings): string {
+  const [, type, rest] = /^@\/registry\/([a-z]+)\/(.+)$/.exec(module)!
+  return `${settings.aliases[type as keyof Settings["aliases"]]}/${rest}`
+}
+
+/** The package whose preset holds Tailwind's utilities, which a design system's scales are read by. */
+const SCALES = "@kirana-style/preset-scales"
+/** What a configuration takes from it, and where from. */
+const PRESET = {
+  entry: "presets: [scales()]",
+  statement: `import scales from "${SCALES}/preset"`,
+}
+
+/** The design's scales as `utilities.scales` takes them: an installed file by the project's alias. */
+function scalesOf(
+  item: Item,
+  placed: readonly Placed[],
+  settings: Settings
+): Record<string, SetupScale[]> | undefined {
+  const scales = item.setup?.utilities?.scales
+  if (scales === undefined) return undefined
+  const named = (source: SetupScale): SetupScale => {
+    if (!source.module.startsWith("@/registry/")) return source
+    if (!installedOf(source.module, placed))
+      throw new RegistryError(
+        `${item.name}: setup.utilities names ${source.module}, which the item does not install`
+      )
+    return { ...source, module: aliased(source.module, settings) }
+  }
+  return Object.fromEntries(
+    Object.entries(scales).map(([name, sources]) => [name, sources.map(named)])
+  )
+}
+
+/**
+ * The planned edits to the configuration: the `ui` settings, the spread of the design system's and
+ * its scales for Tailwind's utilities. The packages the configuration then imports.
+ */
 function configure(
   files: Files,
   ui: Record<string, unknown>,
   item: Item,
   placed: readonly Placed[],
+  settings: Settings,
   report: string[],
   manual: string[]
-): void {
+): string[] {
   // Kirana's own setup creates one when the project has none.
   const config = CONFIGS.find((name) => files.read(name) !== undefined)!
   const setup = item.setup ?? {}
   let text = files.read(config)!
+  const packages: string[] = []
   const opener = /defineConfig\(\s*\{|export default \{/
+  const scales = scalesOf(item, placed, settings)
+  const utilities = `utilities: ${JSON.stringify({ scales })}`
+  // Written before, by an earlier `init` or by hand.
+  const reads =
+    scales === undefined ||
+    Object.values(scales)
+      .flat()
+      .every(
+        ({ module, export: name }) =>
+          text.includes(module) && text.includes(name)
+      )
   // A JSON configuration takes the settings, but cannot import the design system's configuration.
   if (config.endsWith(".json")) {
     if (Object.keys(ui).length > 0) {
@@ -1022,24 +1080,27 @@ function configure(
       manual.push(
         `${config} cannot import ${setup.config.export}: rename it kirana.config.ts and spread it into defineConfig`
       )
+    if (!reads)
+      manual.push(
+        `${config} cannot import the scales preset: rename it kirana.config.ts and add ${PRESET.entry} (${PRESET.statement}) and ${utilities}`
+      )
   } else if (!opener.test(text)) {
     const wanted = [
       ...(Object.keys(ui).length > 0 ? [`ui: ${JSON.stringify(ui)}`] : []),
       ...(setup.config ? [`...${setup.config.export}`] : []),
+      ...(reads ? [] : [`${PRESET.entry} (${PRESET.statement})`, utilities]),
     ]
     if (wanted.length > 0)
       manual.push(
         `${config}: no defineConfig({ … }) to edit: add ${wanted.join(" and ")} by hand`
       )
   } else {
+    const entries: string[] = []
     if (Object.keys(ui).length > 0) {
       if (/\bui\s*:/.test(text))
         manual.push(`${config} has ui already: set ${JSON.stringify(ui)} in it`)
       else {
-        text = text.replace(
-          opener,
-          (open) => `${open}\n  ui: ${literal(ui, "  ")},`
-        )
+        entries.push(`ui: ${literal(ui, "  ")}`)
         report.push(`${config}: ui ${JSON.stringify(ui)}`)
       }
     }
@@ -1058,10 +1119,8 @@ function configure(
         .join("/")
       // A module above the configuration's folder keeps its `../`.
       const specifier = relative.startsWith("../") ? relative : `./${relative}`
-      text = text.replace(
-        opener,
-        (open) => `${open}\n  ...${setup.config!.export},`
-      )
+      // First, so what the project's configuration names itself wins.
+      entries.unshift(`...${setup.config.export}`)
       text = addImport(
         text,
         `import { ${setup.config.export} } from "${specifier}"`
@@ -1074,9 +1133,35 @@ function configure(
       )
         allowTsImports(files, config, report, manual)
     }
+    if (!reads) {
+      if (/\butilities\s*:/.test(text))
+        manual.push(
+          `${config} has utilities already: add ${JSON.stringify({ scales })} to it`
+        )
+      else {
+        // The project's own presets stay, and the design's, which its configuration spreads.
+        const spread =
+          setup.config && installedOf(setup.config.module, placed)?.content
+        if (!/\bpresets\s*:/.test(`${text}${spread}`)) {
+          entries.push(PRESET.entry)
+          text = addImport(text, PRESET.statement)
+          packages.push(SCALES)
+          report.push(`${config}: ${PRESET.entry}, from ${SCALES}/preset`)
+        }
+        entries.push(`utilities: ${literal({ scales }, "  ")}`)
+        report.push(
+          `${config}: Tailwind's utilities read ${Object.keys(scales!).join(", ")} from the design system`
+        )
+      }
+    }
+    text = text.replace(
+      opener,
+      (open) => `${open}${entries.map((entry) => `\n  ${entry},`).join("")}`
+    )
     // An empty `defineConfig({})` keeps its closing brace on a line of its own.
     files.write(config, text.replace(/,\}\)/, ",\n})"))
   }
+  return packages
 }
 
 /**
@@ -1109,10 +1194,6 @@ function wire(
   manual: string[]
 ): void {
   const setup = item.setup ?? {}
-  const aliased = (module: string) => {
-    const [, type, rest] = /^@\/registry\/([a-z]+)\/(.+)$/.exec(module)!
-    return `${settings.aliases[type as keyof Settings["aliases"]]}/${rest}`
-  }
   const angular = angularApp((file) => files.read(file))
   if (angular !== undefined) {
     wireAngular(
@@ -1121,7 +1202,7 @@ function wire(
       setup,
       placed,
       angular,
-      aliased,
+      settings,
       report,
       manual
     )
@@ -1151,10 +1232,10 @@ function wire(
         ? listedSpecifier(
             files,
             file,
-            aliased(stylesheet),
+            aliased(stylesheet, settings),
             installed(stylesheet)
           )
-        : aliased(stylesheet)
+        : aliased(stylesheet, settings)
       if (!files.read(file)!.includes(specifier)) {
         files.write(file, withStylesheet(files.read(file)!, specifier, listed))
         report.push(loadsLine(file, specifier, listed))
@@ -1176,11 +1257,13 @@ function wire(
         report.push(`${cssEntry}: imports ${imported}`)
       }
     } else
-      manual.push(`import "${aliased(stylesheet)}" after Kirana's stylesheet`)
+      manual.push(
+        `import "${aliased(stylesheet, settings)}" after Kirana's stylesheet`
+      )
   }
   if (setup.document) {
     const { export: name } = setup.document
-    const specifier = aliased(setup.document.module)
+    const specifier = aliased(setup.document.module, settings)
     nuxtDocument(files, report)
     const documents = files.layouts()
     const html = documents.length === 1 ? documents[0]! : undefined
@@ -1320,7 +1403,7 @@ function wireAngular(
   setup: NonNullable<Item["setup"]>,
   placed: readonly Placed[],
   angular: AngularApp,
-  aliased: (module: string) => string,
+  settings: Settings,
   report: string[],
   manual: string[]
 ): void {
@@ -1345,7 +1428,7 @@ function wireAngular(
   }
   if (!setup.document) return
   const { export: name } = setup.document
-  const specifier = aliased(setup.document.module)
+  const specifier = aliased(setup.document.module, settings)
   const { entry } = angular
   const text = entry === undefined ? undefined : files.read(entry)
   const module = path.posix.join(path.posix.dirname(entry ?? ""), "document.ts")
@@ -1600,6 +1683,8 @@ export async function runInit(
   let icons: Icons
   // What a workspace app's aliases need installed for development (Node's types for Nuxt's).
   let aliasDevelopment: string[] = []
+  // What the configurations import: the app's, and in a workspace the package's.
+  const imported: { own: string[]; app: string[] } = { own: [], app: [] }
   try {
     const namespace = namespaceOf(chosen, settings)
     const indexOf = indexReader(settings, options)
@@ -1766,19 +1851,29 @@ export async function runInit(
     }
     if (root !== app && !named) {
       const workspace = path.relative(app, root).split(path.sep).join("/")
-      configure(
+      imported.app = configure(
         appFiles,
         { workspace },
         system,
         placed,
+        settings,
         appLines.report,
         appLines.manual
       )
     }
-    setUp(files, chosen, system, placed, settings, report, manual, {
-      files: appFiles,
-      ...appLines,
-    })
+    imported.own = setUp(
+      files,
+      chosen,
+      system,
+      placed,
+      settings,
+      report,
+      manual,
+      {
+        files: appFiles,
+        ...appLines,
+      }
+    )
     const imports = importFonts(
       planned,
       appFiles.scripts(),
@@ -1876,19 +1971,21 @@ export async function runInit(
       : []),
     ...aliasDevelopment,
   ]
+  const unlisted = (names: readonly string[], { listed }: Project) =>
+    names.filter((name) => !(name in listed))
   const commands =
     root === app
       ? installCommands(
           project.manager,
           release,
-          kirana.dependencies,
+          [...kirana.dependencies, ...unlisted(imported.own, project)],
           development,
           versioned
         )
       : installCommands(
           project.manager,
           release,
-          CORE in project.listed ? [] : [CORE],
+          unlisted([CORE, ...imported.own], project),
           [],
           versioned
         )
@@ -1898,7 +1995,7 @@ export async function runInit(
       : installCommands(
           appProject.manager,
           release,
-          kirana.dependencies,
+          [...kirana.dependencies, ...unlisted(imported.app, appProject)],
           development,
           appPackages,
           versioned

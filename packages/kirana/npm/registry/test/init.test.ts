@@ -1454,6 +1454,147 @@ void createInertiaApp({});
     expect(read(there, "src/lib/brand.ts")).toBe("// mine\n")
   })
 
+  describe("a design system's scales", () => {
+    const tokens = "@/registry/lib/kit/tokens"
+    const scaled = (setup: Setup = SETUP, config = "{}"): Item => {
+      const item = kit({
+        ...setup,
+        utilities: {
+          scales: {
+            fontSize: [
+              { module: tokens, export: "text", arbitrary: "textOf" },
+              { module: "@kirana-style/preset-scales", export: "fontSize" },
+            ],
+          },
+        },
+      })
+      item.files = [
+        file("kit/config.ts", "lib", `export const kitConfig = ${config}\n`),
+        ...item.files!.slice(1),
+        file("kit/tokens.ts", "lib", "export const text = {}\n"),
+      ]
+      return item
+    }
+    const SCALES = `"fontSize": [
+        {
+          "module": "@/lib/kit/tokens",
+          "export": "text",
+          "arbitrary": "textOf"
+        },
+        {
+          "module": "@kirana-style/preset-scales",
+          "export": "fontSize"
+        }
+      ]`
+    const WANTED =
+      'utilities: {"scales":{"fontSize":[{"module":"@/lib/kit/tokens","export":"text","arbitrary":"textOf"},{"module":"@kirana-style/preset-scales","export":"fontSize"}]}}'
+
+    it("are what the project's utilities read, with the scales preset", async () => {
+      const release = await version()
+      const cwd = vite({}, scaled())
+      const { code, text, commands } = await init(cwd, "--registry", ACME)
+      expect(code).toBe(0)
+      expect(text).toContain(
+        "setup: kirana.config.ts: spreads kitConfig (./src/lib/kit/config.ts)\nsetup: kirana.config.ts: presets: [scales()], from @kirana-style/preset-scales/preset\nsetup: kirana.config.ts: Tailwind's utilities read fontSize from the design system\n"
+      )
+      const config = read(cwd, "kirana.config.ts")
+      expect(config).toContain(
+        'import scales from "@kirana-style/preset-scales/preset"\n'
+      )
+      expect(config).toContain(
+        `  },\n  presets: [scales()],\n  utilities: {\n    "scales": {\n      ${SCALES}\n    }\n  },\n})\n`
+      )
+      expect(config.indexOf("...kitConfig")).toBeLessThan(config.indexOf("ui:"))
+      expect(commands[0]).toBe(
+        `npm install --save-exact @kirana-style/preset-scales@${release} @kirana-style/core@0.3.2`
+      )
+      // Once installed, a second run finds them, and asks for nothing.
+      const installed = withCore(cwd)
+      symlinkSync(
+        path.resolve(import.meta.dirname, "../../preset-scales"),
+        path.join(installed, "node_modules/@kirana-style/preset-scales"),
+        "dir"
+      )
+      const again = await init(installed)
+      expect(again.code, again.text).toBe(0)
+      expect(again.text).not.toMatch(/presets|utilities/)
+      expect(read(cwd, "kirana.config.ts")).toBe(config)
+    })
+
+    it("leave the presets and the utilities a project has, and the design's own presets", async () => {
+      const configured = (entries: string) => ({
+        "kirana.config.ts": `import { defineConfig } from "@kirana-style/core/config"\n\nexport default defineConfig({\n  ${entries},\n})\n`,
+      })
+      const preset = vite(configured("presets: []"), scaled())
+      await init(preset, "--registry", ACME)
+      expect(read(preset, "kirana.config.ts")).toContain("presets: [],")
+      expect(read(preset, "kirana.config.ts")).toContain(SCALES)
+      expect(read(preset, "kirana.config.ts")).not.toContain("scales()")
+
+      const own = vite({}, scaled(SETUP, "{ presets: [kit()] }"))
+      const { commands } = await init(own, "--registry", ACME)
+      expect(read(own, "kirana.config.ts")).toContain(SCALES)
+      expect(read(own, "kirana.config.ts")).not.toContain("presets")
+      expect(commands.join()).not.toContain("preset-scales")
+
+      const mine = "utilities: { scales: {} }"
+      const utilities = vite(configured(mine), scaled())
+      const { text } = await init(utilities, "--registry", ACME)
+      expect(text).toContain(
+        `by hand: kirana.config.ts has utilities already: add ${WANTED.slice("utilities: ".length)} to it\n`
+      )
+      expect(read(utilities, "kirana.config.ts")).toContain(mine)
+    })
+
+    it("are a step by hand in a configuration init cannot edit", async () => {
+      const json = vite({ "kirana.config.json": "{}" }, scaled({}))
+      expect((await init(json, "--registry", ACME)).text).toContain(
+        `by hand: kirana.config.json cannot import the scales preset: rename it kirana.config.ts and add presets: [scales()] (import scales from "@kirana-style/preset-scales/preset") and ${WANTED}\n`
+      )
+      const opaque = vite(
+        { "kirana.config.ts": "const shared = {}\nexport default shared\n" },
+        scaled({})
+      )
+      expect((await init(opaque, "--registry", ACME)).text).toContain(
+        ` and presets: [scales()] (import scales from "@kirana-style/preset-scales/preset") and ${WANTED} by hand\n`
+      )
+    })
+
+    it("are read from the package in a workspace, by its app too", async () => {
+      const { app, ui } = turborepo(
+        {},
+        { "acme/kit.json": JSON.stringify(scaled()) }
+      )
+      const { code, commands } = await init(
+        app,
+        "--workspace",
+        "packages/ui",
+        "--registry",
+        ACME
+      )
+      expect(code).toBe(0)
+      expect(read(ui, "kirana.config.ts")).toContain(
+        '"module": "@workspace/ui/lib/kit/tokens"'
+      )
+      expect(read(app, "kirana.config.ts")).toContain(
+        '"module": "@workspace/ui/lib/kit/tokens"'
+      )
+      expect(
+        commands.filter((command) =>
+          command.includes("@kirana-style/preset-scales@")
+        )
+      ).toHaveLength(2)
+    })
+
+    it("stop init where they name a file the item does not install", async () => {
+      const item = scaled()
+      item.files = item.files!.slice(0, 3)
+      expect((await init(vite({}, item), "--registry", ACME)).text).toBe(
+        "kit: setup.utilities names @/registry/lib/kit/tokens, which the item does not install\n"
+      )
+    })
+  })
+
   it("stops on its options, the settings, a registry without a design system, or a setup it cannot follow", async () => {
     const cwd = vite()
     const fails = async (...argv: string[]) => (await init(cwd, ...argv)).text

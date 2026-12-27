@@ -1970,12 +1970,17 @@ Decisions adopted while building M0 and M1.
   project spreads into its own, the stylesheets the app imports (a reset), and the module and export
   of the styles `<html>` takes (its tokens and relation anchors). `ui init` installs the item and
   makes those three edits in the project, each where Kirana's own setup put Kirana: the
-  configuration file, the module that imports Kirana's stylesheet, the `<html>` element.
+  configuration file, the module that imports Kirana's stylesheet, the `<html>` element. It may also
+  name its scales (`setup.utilities`, 2026-12-27), which `ui init` writes to the project's `utilities`
+  with the scales preset, so a Tailwind class lowers to the design's token.
 - **Rationale:** what a design system needs from a project is data the design system knows and the
   installer cannot guess, while where it goes is what Kirana's own `init` already finds per
   framework. Splitting them that way keeps the installer free of any one design system, so a
   third-party registry's design system installs the same way, and `<html sx={…}>` uses the
   compiler's own element prop, which every React framework's document already renders.
+  The scales are the project's configuration and not the spread one: a relative module there resolves
+  from the project's root, which a file shared by every layout cannot name, and a project's own
+  `utilities` would replace the spread ones whole.
 - **Trade-off:** an app whose document is static HTML (a Vite SPA) gets its `<html>` classes set at
   run time in its entry, one line, since HTML cannot take `sx`. An Inertia app's entry is also its
   server's, so there the classes are added only where there is a document. A layout the installer cannot edit

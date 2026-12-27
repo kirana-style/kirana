@@ -210,6 +210,10 @@ export default defineConfig({
 })
 ```
 
+A design system installed with `kirana-style ui init` can
+[name its scales](https://kirana.style/docs/tooling/registries.md#a-design-system), and `init` writes this
+for you.
+
 A scale may also name the function its bracketed values go through, so
 `text-[0.8rem]` follows your type scale as `text-sm` does:
 
