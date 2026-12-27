@@ -2,7 +2,7 @@ import { css, relation, select } from "@kirana-style/core"
 
 import { axes } from "@workspace/ui/lib/kirana/axes"
 import { ctx, menuCtx } from "@workspace/ui/lib/kirana/context"
-import { alpha, radius, theme } from "@workspace/ui/lib/kirana/tokens"
+import { alpha, fontSize, radius, theme } from "@workspace/ui/lib/kirana/tokens"
 
 export const menuRow = relation("menu-row")
 
@@ -77,7 +77,7 @@ export const menuRowBase = css(menuRow.anchor, {
   gap: "0.375rem",
   borderRadius: radius.md,
   paddingBlock: "0.25rem",
-  fontSize: "0.875rem",
+  fontSize: fontSize.sm,
   lineHeight: "1.42858",
   backgroundColor: {
     ":focus": menuCtx.highlight,
@@ -122,7 +122,7 @@ export const menuIndicator = css({
 
 export const menuLabel = css({
   color: theme.mutedForeground,
-  fontSize: "0.75rem",
+  fontSize: fontSize.xs,
   lineHeight: "1.33334",
   paddingInlineEnd: "0.375rem",
   paddingInlineStart: { base: "0.375rem", "[data-inset]": "1.75rem" },
@@ -138,7 +138,7 @@ export const menuSeparator = css({
 
 export const menuShortcut = css({
   marginInlineStart: "auto",
-  fontSize: "0.75rem",
+  fontSize: fontSize.xs,
   lineHeight: "1.33334",
   letterSpacing: "0.1em",
   color: {

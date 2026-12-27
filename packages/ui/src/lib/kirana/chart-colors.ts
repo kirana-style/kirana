@@ -1,1 +1,1 @@
-export const chartColorEntries = {}
+export const chartColorWhen = {}

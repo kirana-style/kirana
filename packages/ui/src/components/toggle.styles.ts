@@ -1,7 +1,14 @@
 import { recipe, relation, select } from "@kirana-style/core"
 
 import { ctx } from "@workspace/ui/lib/kirana/context"
-import { alpha, radius, surface, theme } from "@workspace/ui/lib/kirana/tokens"
+import {
+  alpha,
+  font,
+  fontSize,
+  radius,
+  surface,
+  theme,
+} from "@workspace/ui/lib/kirana/tokens"
 
 export const toggleScope = relation("toggle", { optional: true })
 
@@ -27,7 +34,7 @@ export const toggle = recipe({
       pointerEvents: "none",
     },
     borderRadius: radius.lg,
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
     fontWeight: "500",
     transitionProperty: "color, background-color, border-color, box-shadow",
@@ -75,7 +82,7 @@ export const toggle = recipe({
       sm: {
         [ctx.iconSize]: "0.875rem",
         borderRadius: `min(${radius.md}, 12px)`,
-        fontSize: "0.8rem",
+        fontSize: `calc(0.8rem * ${font.scale})`,
         lineHeight: "inherit",
         height: "1.75rem",
         minWidth: "1.75rem",

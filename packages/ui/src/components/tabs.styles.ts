@@ -1,7 +1,13 @@
 import { css, relation, select } from "@kirana-style/core"
 
 import { ctx } from "@workspace/ui/lib/kirana/context"
-import { alpha, radius, surface, theme } from "@workspace/ui/lib/kirana/tokens"
+import {
+  alpha,
+  fontSize,
+  radius,
+  surface,
+  theme,
+} from "@workspace/ui/lib/kirana/tokens"
 
 export const tabsScope = relation("tabs")
 
@@ -97,7 +103,7 @@ export const tabs = {
     paddingBlock: "0.125rem",
     paddingInlineEnd: { ':has([data-icon="inline-end"])': "0.25rem" },
     paddingInlineStart: { ':has([data-icon="inline-start"])': "0.25rem" },
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
     fontWeight: "500",
     "::after": {
@@ -133,7 +139,7 @@ export const tabs = {
   content: css({
     flex: 1,
     outlineStyle: "none",
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
   }),
 }

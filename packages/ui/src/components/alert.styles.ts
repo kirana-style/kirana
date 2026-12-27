@@ -1,6 +1,6 @@
 import { css, recipe, relation, select } from "@kirana-style/core"
 
-import { alpha, radius, theme } from "@workspace/ui/lib/kirana/tokens"
+import { alpha, fontSize, radius, theme } from "@workspace/ui/lib/kirana/tokens"
 
 export const alertScope = relation("alert")
 
@@ -24,7 +24,7 @@ export const alert = {
       },
       paddingBlock: "0.5rem",
       textAlign: "start",
-      fontSize: "0.875rem",
+      fontSize: fontSize.sm,
       lineHeight: "1.42858",
       [select.child("svg")]: {
         gridRow: "span 2 / span 2",
@@ -70,7 +70,7 @@ export const alert = {
       base: theme.mutedForeground,
       [alertScope.parent('[data-variant="destructive"]')]: alpha.destructive90,
     },
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
     textWrap: { base: "balance", "@media (width >= 48rem)": "pretty" },
     [select.descendant("p:not(:last-child)")]: { marginBottom: "1rem" },

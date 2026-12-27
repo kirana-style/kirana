@@ -1,7 +1,13 @@
 import { css, relation, select } from "@kirana-style/core"
 
 import { ctx } from "@workspace/ui/lib/kirana/context"
-import { alpha, radius, surface, theme } from "@workspace/ui/lib/kirana/tokens"
+import {
+  alpha,
+  fontSize,
+  radius,
+  surface,
+  theme,
+} from "@workspace/ui/lib/kirana/tokens"
 import { inputGroupScope } from "./scope.styles"
 
 export const comboboxContentScope = relation("combobox-content")
@@ -49,7 +55,7 @@ export const combobox = {
     paddingBlock: "0.5rem",
     textAlign: "center",
     color: theme.mutedForeground,
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
   }),
   input: css({
@@ -111,7 +117,7 @@ export const combobox = {
       ':has([data-slot="combobox-chip"])': "0.25rem",
     },
     paddingBlock: "0.25rem",
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
     backgroundColor: surface.control,
     borderColor: {
@@ -141,7 +147,7 @@ export const combobox = {
     gap: "0.25rem",
     whiteSpace: "nowrap",
     color: theme.foreground,
-    fontSize: "0.75rem",
+    fontSize: fontSize.xs,
     lineHeight: "1.33334",
     fontWeight: "500",
     height: "1.3125rem",

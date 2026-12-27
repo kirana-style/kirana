@@ -1,13 +1,13 @@
 import { css, select } from "@kirana-style/core"
 
-import { alpha, radius, theme } from "@workspace/ui/lib/kirana/tokens"
+import { alpha, fontSize, radius, theme } from "@workspace/ui/lib/kirana/tokens"
 
 export const chart = {
   container: css({
     display: "flex",
     aspectRatio: "16 / 9",
     justifyContent: "center",
-    fontSize: "0.75rem",
+    fontSize: fontSize.xs,
     lineHeight: "1.33334",
     "--ts-chart-tooltip-background": "transparent",
     "--ts-chart-tooltip-border": "none",
@@ -33,7 +33,7 @@ export const chart = {
     gap: "0.375rem",
     paddingInline: "0.625rem",
     paddingBlock: "0.375rem",
-    fontSize: "0.75rem",
+    fontSize: fontSize.xs,
     lineHeight: "1.33334",
     backgroundColor: theme.background,
     borderRadius: radius.lg,

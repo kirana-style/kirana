@@ -1,6 +1,6 @@
 import { css } from "@kirana-style/core"
 
-import { alpha, radius, theme } from "@workspace/ui/lib/kirana/tokens"
+import { alpha, fontSize, radius, theme } from "@workspace/ui/lib/kirana/tokens"
 
 export const popover = {
   positioner: css({ isolation: "isolate", zIndex: "50" }),
@@ -17,7 +17,7 @@ export const popover = {
     borderRadius: radius.lg,
     backgroundColor: theme.popover,
     color: theme.popoverForeground,
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
     boxShadow: `0 0 0 1px ${alpha.foreground10}, 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)`,
   }),
@@ -25,7 +25,7 @@ export const popover = {
     display: "flex",
     flexDirection: "column",
     gap: "0.125rem",
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
   }),
   title: css({ fontWeight: "500" }),

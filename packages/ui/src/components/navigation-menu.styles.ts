@@ -1,7 +1,7 @@
 import { css, relation, select } from "@kirana-style/core"
 
 import { ctx } from "@workspace/ui/lib/kirana/context"
-import { alpha, radius, theme } from "@workspace/ui/lib/kirana/tokens"
+import { alpha, fontSize, radius, theme } from "@workspace/ui/lib/kirana/tokens"
 
 export const navigationMenuContentScope = relation("navigation-menu-content")
 
@@ -51,7 +51,7 @@ export const navigationMenu = {
     borderRadius: radius.lg,
     paddingInline: "0.625rem",
     paddingBlock: "0.375rem",
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
   }),
   triggerLook: css({
@@ -169,7 +169,7 @@ export const navigationMenu = {
       pointerEvents: "none",
     },
     gap: "0.5rem",
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
     paddingInline: "0.5rem",
     paddingBlock: "0.5rem",

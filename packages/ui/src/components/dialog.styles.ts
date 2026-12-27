@@ -1,6 +1,12 @@
 import { css, select } from "@kirana-style/core"
 
-import { alpha, font, radius, theme } from "@workspace/ui/lib/kirana/tokens"
+import {
+  alpha,
+  font,
+  fontSize,
+  radius,
+  theme,
+} from "@workspace/ui/lib/kirana/tokens"
 
 export const dialog = {
   overlay: css({
@@ -27,7 +33,7 @@ export const dialog = {
     padding: "1rem",
     borderRadius: radius.xl,
     boxShadow: `0 0 0 1px ${alpha.foreground10}`,
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
   }),
   inner: css({ display: "inherit", gap: "inherit", outlineStyle: "none" }),
@@ -51,12 +57,12 @@ export const dialog = {
   title: css({
     fontFamily: font.heading,
     fontWeight: "500",
-    fontSize: "1rem",
+    fontSize: fontSize.base,
     lineHeight: "1",
   }),
   description: css({
     color: theme.mutedForeground,
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
     [select.child("a")]: {
       textDecorationLine: "underline",

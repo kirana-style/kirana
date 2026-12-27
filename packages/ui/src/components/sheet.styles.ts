@@ -1,6 +1,6 @@
 import { css } from "@kirana-style/core"
 
-import { font, theme } from "@workspace/ui/lib/kirana/tokens"
+import { font, fontSize, theme } from "@workspace/ui/lib/kirana/tokens"
 
 export const sheet = {
   overlay: css({
@@ -26,7 +26,7 @@ export const sheet = {
     color: theme.popoverForeground,
     outlineStyle: "none",
     gap: "1rem",
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
     boxShadow:
       "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
@@ -122,12 +122,12 @@ export const sheet = {
     fontFamily: font.heading,
     color: theme.foreground,
     fontWeight: "500",
-    fontSize: "1rem",
+    fontSize: fontSize.base,
     lineHeight: "1.5",
   }),
   description: css({
     color: theme.mutedForeground,
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
   }),
 }

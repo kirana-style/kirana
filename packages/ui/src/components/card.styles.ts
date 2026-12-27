@@ -1,7 +1,13 @@
 import { css, relation, select } from "@kirana-style/core"
 
 import { cardCtx } from "@workspace/ui/lib/kirana/context"
-import { alpha, font, radius, theme } from "@workspace/ui/lib/kirana/tokens"
+import {
+  alpha,
+  font,
+  fontSize,
+  radius,
+  theme,
+} from "@workspace/ui/lib/kirana/tokens"
 
 export const cardScope = relation("card")
 
@@ -21,7 +27,7 @@ export const card = {
     },
     borderRadius: radius.xl,
     boxShadow: `0 0 0 1px ${alpha.foreground10}`,
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
     [select.child("img:first-child")]: {
       borderStartStartRadius: radius.xl,
@@ -49,14 +55,14 @@ export const card = {
     fontFamily: font.heading,
     fontWeight: "500",
     fontSize: {
-      base: "1rem",
-      [cardScope.within('[data-size="sm"]')]: "0.875rem",
+      base: fontSize.base,
+      [cardScope.within('[data-size="sm"]')]: fontSize.sm,
     },
     lineHeight: "1.375",
   }),
   description: css({
     color: theme.mutedForeground,
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
   }),
   action: css({

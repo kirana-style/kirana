@@ -1,7 +1,13 @@
 import { css, relation, select as kiranaSelect } from "@kirana-style/core"
 
 import { ctx } from "@workspace/ui/lib/kirana/context"
-import { alpha, radius, surface, theme } from "@workspace/ui/lib/kirana/tokens"
+import {
+  alpha,
+  fontSize,
+  radius,
+  surface,
+  theme,
+} from "@workspace/ui/lib/kirana/tokens"
 import { fieldScope } from "./field-scope.styles"
 
 export const selectList = relation("select-list")
@@ -53,7 +59,7 @@ export const select = {
     paddingBlock: "0.5rem",
     paddingInlineStart: "0.625rem",
     paddingInlineEnd: "0.5rem",
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
     height: { base: "2rem", '[data-size="sm"]': "1.75rem" },
     borderRadius: {
@@ -282,7 +288,7 @@ export const select = {
     paddingBlock: "0.5rem",
     textAlign: "center",
     color: theme.mutedForeground,
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
   }),
 }

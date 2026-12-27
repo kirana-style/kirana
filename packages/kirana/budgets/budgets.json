@@ -1853,49 +1853,49 @@
     "libraries": {
       "ui": {
         "css": {
-          "raw": 75829,
-          "gzip": 17034,
-          "brotli": 14616
+          "raw": 74112,
+          "gzip": 16308,
+          "brotli": 14203
         },
         "js": {
-          "raw": 197779,
-          "gzip": 39477,
-          "brotli": 31609
+          "raw": 199631,
+          "gzip": 39979,
+          "brotli": 32019
         },
         "dense": {
           "css": {
-            "raw": 68667,
-            "gzip": 13551,
-            "brotli": 11360
+            "raw": 67433,
+            "gzip": 13073,
+            "brotli": 11109
           },
           "js": {
-            "raw": 178524,
-            "gzip": 34536,
-            "brotli": 28108
+            "raw": 180771,
+            "gzip": 35225,
+            "brotli": 28817
           }
         }
       },
       "docs-ui": {
         "css": {
-          "raw": 42040,
-          "gzip": 10594,
-          "brotli": 9172
+          "raw": 42867,
+          "gzip": 10821,
+          "brotli": 9381
         },
         "js": {
           "raw": 279076,
-          "gzip": 74253,
-          "brotli": 60394
+          "gzip": 74287,
+          "brotli": 60429
         },
         "dense": {
           "css": {
-            "raw": 38405,
-            "gzip": 8586,
-            "brotli": 7092
+            "raw": 39118,
+            "gzip": 8758,
+            "brotli": 7235
           },
           "js": {
             "raw": 261943,
-            "gzip": 70399,
-            "brotli": 57837
+            "gzip": 70417,
+            "brotli": 57884
           }
         }
       }

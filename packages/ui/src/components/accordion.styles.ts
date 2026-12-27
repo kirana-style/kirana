@@ -1,6 +1,6 @@
 import { css, keyframes, relation, select } from "@kirana-style/core"
 
-import { alpha, radius, theme } from "@workspace/ui/lib/kirana/tokens"
+import { alpha, fontSize, radius, theme } from "@workspace/ui/lib/kirana/tokens"
 
 const accordionDown = keyframes({
   from: { height: "0" },
@@ -37,7 +37,7 @@ export const accordion = {
     borderRadius: radius.lg,
     outlineStyle: "none",
     textAlign: "start",
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
     fontWeight: "500",
     textDecorationLine: { ":hover": "underline" },
@@ -73,7 +73,7 @@ export const accordion = {
   }),
   content: css({
     overflow: "hidden",
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
   }),
   contentBase: css({

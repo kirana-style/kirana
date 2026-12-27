@@ -1,7 +1,7 @@
 import { css, relation, select } from "@kirana-style/core"
 
 import { ctx } from "@workspace/ui/lib/kirana/context"
-import { alpha, radius, theme } from "@workspace/ui/lib/kirana/tokens"
+import { alpha, fontSize, radius, theme } from "@workspace/ui/lib/kirana/tokens"
 
 export const commandItemScope = relation("command-item")
 
@@ -36,7 +36,7 @@ export const command = {
     backgroundColor: "transparent",
     cursor: { ":disabled": "not-allowed" },
     opacity: { ":disabled": 0.5 },
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
     paddingInlineStart: {
       ':is([data-slot="input-group"]:has(> [data-align="inline-start"]) > *)':
@@ -56,7 +56,7 @@ export const command = {
   empty: css({
     paddingBlock: "1.5rem",
     textAlign: "center",
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
   }),
   group: css({
@@ -65,7 +65,7 @@ export const command = {
     padding: "0.25rem",
     [select.descendant("[cmdk-group-heading]")]: {
       color: theme.mutedForeground,
-      fontSize: "0.75rem",
+      fontSize: fontSize.xs,
       lineHeight: "1.33334",
       fontWeight: "500",
       paddingInline: "0.5rem",
@@ -98,7 +98,7 @@ export const command = {
     },
     paddingInline: "0.5rem",
     paddingBlock: "0.375rem",
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
     backgroundColor: {
       '[data-selected="true"]': theme.muted,
@@ -124,7 +124,7 @@ export const command = {
   }),
   shortcut: css({
     marginInlineStart: "auto",
-    fontSize: "0.75rem",
+    fontSize: fontSize.xs,
     lineHeight: "1.33334",
     letterSpacing: "0.1em",
     color: {
