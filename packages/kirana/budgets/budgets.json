@@ -1467,14 +1467,26 @@
       },
       "themes-and-modes": {
         "css": {
-          "raw": 932,
-          "gzip": 343,
-          "brotli": 295
+          "raw": 1016,
+          "gzip": 367,
+          "brotli": 319
         },
         "js": {
           "raw": 983,
           "gzip": 488,
           "brotli": 404
+        }
+      },
+      "themes-around-modes": {
+        "css": {
+          "raw": 2556,
+          "gzip": 673,
+          "brotli": 610
+        },
+        "js": {
+          "raw": 1187,
+          "gzip": 398,
+          "brotli": 352
         }
       },
       "themes-derived-tokens": {

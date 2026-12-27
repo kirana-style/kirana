@@ -728,17 +728,18 @@ fn a_token_declared_again_keeps_its_values_under_a_condition() {
     let themes = &rest[..rest.find("@layer kirana.atoms").unwrap()];
 
     // In `kirana.tokens`, a marker states a condition's value on the root or anywhere below it: the
-    // pair's, and the single value of a token that is a pair elsewhere.
+    // pair's, and the single value of a token that is a pair elsewhere. Both after what a theme
+    // around the marker hands on, since `ktB` states the token.
     assert!(tokens.contains(":root:where([data-head]){--kvLone:1;--kvHead:var(--kvSerif)}"), "{tokens}");
     assert!(tokens.contains("@media (width>=40rem){:root{--kvHead:1px}"), "{tokens}");
-    assert!(tokens.contains(".km-dark{--kvHead:2px}}"), "{tokens}");
+    assert!(tokens.contains(".km-dark{--kvHead:var(--kvHead_d,2px)}}"), "{tokens}");
     assert!(
-        tokens.contains(":root:where(:lang(ar)){--kvHead:3px}.km-light:where(:root:lang(ar),:root:lang(ar) *),.km-dark:where(:root:lang(ar),:root:lang(ar) *){--kvHead:3px}"),
+        tokens.contains(":root:where(:lang(ar)){--kvHead:3px}.km-light:where(:root:lang(ar),:root:lang(ar) *){--kvHead:var(--kvHead_l,3px)}.km-dark:where(:root:lang(ar),:root:lang(ar) *){--kvHead:var(--kvHead_d,3px)}"),
         "{tokens}"
     );
     // A token that is never a pair has no marker to answer.
     assert!(
-        tokens.contains(".km-dark:where(:root[data-head],:root[data-head] *){--kvHead:var(--kvSerif)}"),
+        tokens.contains(".km-dark:where(:root[data-head],:root[data-head] *){--kvHead:var(--kvHead_d,var(--kvSerif))}"),
         "{tokens}"
     );
 
@@ -746,7 +747,7 @@ fn a_token_declared_again_keeps_its_values_under_a_condition() {
     // its order for both, then what the themes state.
     let order = [
         "@media print{.k",
-        ".ktA{--kvHead:var(--kvSans)}",
+        ".ktA{--kvHead:var(--kvSans);--kvHead_l:initial;--kvHead_d:initial}",
         "@media print{:where(:root[data-head]) .k",
         ":where(:root[data-head]) .ktA,:where(:root[data-head]).ktA{--kvHead:var(--kvSerif)}",
         "@media (width>=40rem){@media print{.k",
@@ -754,7 +755,7 @@ fn a_token_declared_again_keeps_its_values_under_a_condition() {
         "@media print{:where(:root:lang(ar)) .k",
         ":where(:root:lang(ar)) .ktA,:where(:root:lang(ar)).ktA{--kvHead:3px}",
         ".ktA{--kvSans:Inter}",
-        ".ktB{--kvHead:Lora}",
+        ".ktB{--kvHead:Lora;--kvHead_l:Lora;--kvHead_d:Lora}",
     ];
     let mut from = 0;
     for part in order {
@@ -958,7 +959,7 @@ fn a_style_end_tag_is_written_escaped_wherever_it_stands() {
                 assert!(css.contains(written), "{written} in {css}");
             }
             assert!(css.contains("<\\/STYLE>") && css.contains("<\\/Style >") && css.contains("<\\/sTyLe>"), "{css}");
-            assert_eq!(css.matches("<\\/").count(), 13, "{css}");
+            assert_eq!(css.matches("<\\/").count(), 15, "{css}");
             // Any other end tag, and a comment opener, are left as written.
             assert!(css.contains("\"</b>\"") && css.contains("\"<!-- x -->\""), "{css}");
             assert!(css.contains("</script>"), "{css}");

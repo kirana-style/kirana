@@ -1628,7 +1628,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Themes and modes",
     "section": "tokens",
     "heading": "Per-mode overrides",
-    "text": "A theme can set both halves of a token:"
+    "text": "A theme can set both halves of a token: A section that pins a mode inside the theme, <section sx={mode.dark}>, shows the theme's value for that mode. So does a theme that gives the token a single value, and a style that assigns the token as a key: what is set around the section holds inside it, until something nearer sets it again."
   },
   {
     "id": "/docs/tokens/themes-and-modes#tokens-built-from-the-ones-you-override",

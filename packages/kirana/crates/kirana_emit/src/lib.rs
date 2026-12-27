@@ -605,10 +605,13 @@ fn write_block(writer: &mut Writer, block: &mut Vec<&Atom>, own: bool) {
 /// where they are otherwise in the order of their names, which hash them (and which a dense build
 /// renames): like values side by side compress better. Only a rule whose names are all distinct may
 /// be reordered, since for one name declared twice the last declaration wins.
+///
+/// A marker's rule reads what a theme or a style above it states for a token of `stated` first.
 fn write_modes(
     writer: &mut Writer,
     selector_for: impl Fn(Option<&str>) -> String,
     declarations: &[(String, &TokenValue)],
+    stated: &Stated,
     prefix: &str,
     by_value: bool,
 ) {
@@ -634,11 +637,89 @@ fn write_modes(
     writer.open("@media (prefers-color-scheme: dark)");
     rule(writer, &selector_for(None), modes.iter().map(|&(name, _, dark)| (name, dark)).collect());
     writer.close();
-    for (mode, pick_dark) in [("light", false), ("dark", true)] {
-        let marker = format!("{prefix}m-{mode}");
-        let pairs = modes.iter().map(|&(name, light, dark)| (name, if pick_dark { dark } else { light })).collect();
-        rule(writer, &selector_for(Some(&marker)), pairs);
+    for mode in Mode::BOTH {
+        let values: Vec<_> =
+            modes.iter().map(|&(name, light, dark)| (name, stated.under(name, mode, mode.of(light, dark)))).collect();
+        let pairs = values.iter().map(|(name, value)| (*name, value.as_ref())).collect();
+        write_rule(writer, &selector_for(Some(&mode.marker(prefix))), pairs, by_value);
     }
+}
+
+/// A mode a marker class pins (`mode.light`, `mode.dark`).
+#[derive(Clone, Copy)]
+enum Mode {
+    Light,
+    Dark,
+}
+
+impl Mode {
+    const BOTH: [Self; 2] = [Self::Light, Self::Dark];
+
+    /// This mode's of two values.
+    fn of<T>(self, light: T, dark: T) -> T {
+        match self {
+            Self::Light => light,
+            Self::Dark => dark,
+        }
+    }
+
+    fn marker(self, prefix: &str) -> String {
+        format!("{prefix}m-{}", self.of("light", "dark"))
+    }
+
+    /// The custom property that hands a token's stated value for this mode down to the markers below:
+    /// the token's name, `_` and a letter, which no other name of the compiler's is.
+    fn handed(self, variable: &str) -> String {
+        format!("{variable}_{}", self.of('l', 'd'))
+    }
+}
+
+/// The written tokens that mode markers declare and that a written theme states or a style assigns as
+/// a key (KRN-TOK-006). A marker inside such a box declares the token again on its own element, which
+/// would give it back its default there. So the box states the value of each mode under a name of its
+/// own as well ([`Mode::handed`]), which inherits past the marker, and the marker's rule reads it before the
+/// default: `--kvAbCd: var(--kvAbCd_d, screen)`. What inherits comes from the nearest box, which no
+/// selector can ask for.
+#[derive(Default)]
+struct Stated<'a>(std::collections::BTreeSet<&'a str>);
+
+impl<'a> Stated<'a> {
+    fn of(tokens: &'a BTreeMap<String, TokenDef>, boxes: impl Iterator<Item = &'a str>) -> Self {
+        let per_mode = |name: &&str| tokens.get(*name).is_some_and(is_per_mode);
+        Self(boxes.filter(per_mode).collect())
+    }
+
+    fn has(&self, variable: &str) -> bool {
+        self.0.contains(variable)
+    }
+
+    /// What a marker's rule declares for a token whose value there is `value`.
+    fn under<'v>(&self, variable: &str, mode: Mode, value: &'v str) -> Cow<'v, str> {
+        if self.has(variable) {
+            Cow::Owned(format!("var({}, {value})", mode.handed(variable)))
+        } else {
+            Cow::Borrowed(value)
+        }
+    }
+
+    /// The declarations that hand `value`, stated for `variable`, to the markers below; none for a
+    /// token no marker declares.
+    fn handing(&self, variable: &str, value: &TokenValue) -> Vec<(String, TokenValue)> {
+        if !self.has(variable) {
+            return Vec::new();
+        }
+        let (light, dark) = match value {
+            TokenValue::Plain(text) => (text, text),
+            TokenValue::Modes { light, dark } => (light, dark),
+        };
+        Mode::BOTH.map(|mode| (mode.handed(variable), TokenValue::Plain(mode.of(light, dark).clone()))).into()
+    }
+}
+
+/// Whether a token's value is a pair written per mode marker: its own, or one under a condition.
+fn is_per_mode(token: &TokenDef) -> bool {
+    let is_pair = |value: &TokenValue| matches!(value, TokenValue::Modes { .. });
+    is_pair(&token.value) || token.when.iter().any(|when| is_pair(&when.value))
 }
 
 /// A value a written token takes while a condition holds on the root element (`when`, KRN-TOK-013).
@@ -650,7 +731,7 @@ struct WhenValue<'a> {
     conditions: &'a ConditionSet,
     variable: &'a str,
     value: &'a TokenValue,
-    /// Some value of its token is a pair written per mode marker: its own, or one under a condition.
+    /// [`is_per_mode`] of its token.
     per_mode: bool,
 }
 
@@ -663,11 +744,10 @@ impl WhenValue<'_> {
 /// Every `when` value of the written tokens, in the order their rules are written: the order their
 /// `defineTokens` call wrote the conditions, then by the condition's text, then by variable.
 fn when_values(tokens: &BTreeMap<String, TokenDef>) -> Vec<WhenValue<'_>> {
-    let is_pair = |value: &TokenValue| matches!(value, TokenValue::Modes { .. });
     let mut values: Vec<WhenValue> = tokens
         .values()
         .flat_map(|token| {
-            let per_mode = is_pair(&token.value) || token.when.iter().any(|when| is_pair(&when.value));
+            let per_mode = is_per_mode(token);
             token.when.iter().map(move |when| WhenValue {
                 order: when.order,
                 text: when.conditions.canonical(),
@@ -742,30 +822,39 @@ impl RootScope {
 /// A mode marker inside the page declares a pair again on its own element, so under a condition it
 /// states that condition's value: the pair's, or the single value a condition gives a token that is
 /// a pair elsewhere.
-fn write_when(writer: &mut Writer, values: &[WhenValue], prefix: &str) {
+fn write_when(writer: &mut Writer, values: &[WhenValue], stated: &Stated, prefix: &str) {
     let separator = writer.separator();
     for rule in values.chunk_by(WhenValue::same_rule) {
         let scope = RootScope::of(rule[0].conditions);
         let declarations: Vec<(String, &TokenValue)> =
             rule.iter().map(|value| (value.variable.to_owned(), value.value)).collect();
-        let single: Vec<(&str, &str)> = rule
+        let (handed, single): (Vec<_>, Vec<_>) = rule
             .iter()
             .filter_map(|value| match value.value {
                 TokenValue::Plain(text) if value.per_mode => Some((value.variable, text.as_str())),
                 _ => None,
             })
-            .collect();
+            .partition(|(variable, _)| stated.has(variable));
         scope.preludes.iter().for_each(|prelude| writer.open(prelude));
         write_modes(
             writer,
             |marker| marker.map_or_else(|| scope.root(), |marker| scope.marker(marker, separator)),
             &declarations,
+            stated,
             prefix,
             true,
         );
+        let markers = Mode::BOTH.map(|mode| (mode, scope.marker(&mode.marker(prefix), separator)));
         if !single.is_empty() {
-            let markers = ["light", "dark"].map(|mode| scope.marker(&format!("{prefix}m-{mode}"), separator));
-            write_rule(writer, &markers.join(separator), single, true);
+            write_rule(writer, &markers.each_ref().map(|(_, marker)| marker.as_str()).join(separator), single, true);
+        }
+        if !handed.is_empty() {
+            for (mode, marker) in &markers {
+                let values: Vec<_> =
+                    handed.iter().map(|&(variable, text)| (variable, stated.under(variable, *mode, text))).collect();
+                let pairs = values.iter().map(|(variable, value)| (*variable, value.as_ref())).collect();
+                write_rule(writer, marker, pairs, true);
+            }
         }
         scope.preludes.iter().for_each(|_| writer.close());
     }
@@ -792,6 +881,7 @@ fn write_derived(
             selectors.join(separator)
         },
         declarations,
+        &Stated::default(),
         prefix,
         false,
     );
@@ -990,6 +1080,14 @@ pub fn emit_with_body(
     // token's are, so they sit beside them.
     let (resets, sets) = published(atoms);
     let when = when_values(&deps.tokens);
+    let stated = Stated::of(
+        &deps.tokens,
+        deps.themes
+            .values()
+            .flat_map(|theme| theme.declarations.iter().map(|(name, _)| name.as_str()))
+            // Only a custom property can be a token, and few atoms set one.
+            .chain(atoms.iter().map(|(_, atom)| atom.key.property.name.as_ref()).filter(|name| name.starts_with("--"))),
+    );
     let declarations: Vec<(String, &TokenValue)> = deps
         .tokens
         .values()
@@ -1012,11 +1110,12 @@ pub fn emit_with_body(
                 &mut writer,
                 |marker| marker.map_or_else(|| ":root".to_owned(), |marker| format!(".{marker}")),
                 &declarations,
+                &stated,
                 &options.prefix,
                 true,
             );
         }
-        write_when(&mut writer, &when, &options.prefix);
+        write_when(&mut writer, &when, &stated, &options.prefix);
         for frames in deps.keyframes.values() {
             writer.open(&format!("@keyframes {}", frames.name));
             for (frame, declarations) in &frames.frames {
@@ -1079,7 +1178,7 @@ pub fn emit_with_body(
         })
     }));
 
-    if !deps.themes.is_empty() || keyed {
+    if !deps.themes.is_empty() || keyed || !stated.0.is_empty() {
         writer.open("@layer kirana.themes");
         // A custom property holding `var()` is resolved where it is declared, so a token
         // built from one a theme overrides, or a style assigns as a key, is declared again on that
@@ -1087,8 +1186,15 @@ pub fn emit_with_body(
         // markers weigh nothing, so a value a theme on the same element states is kept; and they sit
         // below `kirana.atoms`, so is a token the element assigns as a key.
         let page = RootScope::default();
+        // A token declared again has its declared value here, whatever a box further out states for it,
+        // so nothing of that box's is handed on to the markers below.
+        let unset = TokenValue::Plain("initial".to_owned());
         for group in &derived {
-            write_derived(&mut writer, &page, group, &group.declarations, &options.prefix);
+            let mut declarations = group.declarations.clone();
+            for (name, _) in &group.declarations {
+                declarations.extend(stated.handing(name, &unset).into_iter().map(|(handed, _)| (handed, &unset)));
+            }
+            write_derived(&mut writer, &page, group, &declarations, &options.prefix);
         }
         // Declared again, a token would lose the value a condition on the root gives it (`when`),
         // which sits a layer down: each group states that value too, under the condition, after
@@ -1109,8 +1215,10 @@ pub fn emit_with_body(
             }
         }
         for theme in deps.themes.values() {
+            let handed: Vec<(String, TokenValue)> =
+                theme.declarations.iter().flat_map(|(name, value)| stated.handing(name, value)).collect();
             let declarations: Vec<(String, &TokenValue)> =
-                theme.declarations.iter().map(|(name, value)| (name.clone(), value)).collect();
+                theme.declarations.iter().chain(&handed).map(|(name, value)| (name.clone(), value)).collect();
             let class = theme.class.clone();
             write_modes(
                 &mut writer,
@@ -1119,9 +1227,29 @@ pub fn emit_with_body(
                     Some(marker) => format!(".{marker} .{class}{}.{marker}.{class}", separator),
                 },
                 &declarations,
+                &Stated::default(),
                 &options.prefix,
                 false,
             );
+        }
+        // What a style assigns as a key is handed on from here, after every theme's and in the
+        // atoms' own order, as `kirana.atoms` has the assignment itself.
+        let assigned = if stated.0.is_empty() { &[][..] } else { atoms };
+        let (contextual, own): (Vec<_>, Vec<_>) = assigned
+            .iter()
+            .filter(|(_, atom)| stated.has(atom.key.property.name.as_ref()))
+            .partition(|(_, atom)| atom.key.target.is_contextual());
+        for (_, atom) in contextual.into_iter().chain(own) {
+            let preludes = at_rules(atom);
+            preludes.iter().for_each(|prelude| writer.open(prelude));
+            let value = TokenValue::Plain(atom.value.css.to_string());
+            let handed = stated.handing(&atom.key.property.name, &value);
+            writer.open(&selector(atom));
+            for (name, _) in &handed {
+                writer.declaration(name, &atom.value.css);
+            }
+            writer.close();
+            preludes.iter().for_each(|_| writer.close());
         }
         writer.close();
     }

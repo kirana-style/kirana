@@ -87,7 +87,8 @@ flowchart TD
 - **Mode tokens** inline as `light-dark(<light>, <dark>)` (D-009). A mode value that is not a colour is a
   variable, because `light-dark()` only accepts colours. Its light value is declared on `:root`, its dark
   value under `@media (prefers-color-scheme: dark)`, and both again under the mode marker classes
-  (`.km-light`, `.km-dark`) so a pinned mode wins over the operating system.
+  (`.km-light`, `.km-dark`) so a pinned mode wins over the operating system. A theme around a marker
+  keeps its value there (KRN-TOK-006).
 - **Variable tokens** emit one custom property on `:root` inside the `kirana.tokens` layer and
   `var(--…)` at use sites. The property name is `--{prefix}v` plus a hash of the token identity, the same
   in development and production ([13-output-and-performance](./13-output-and-performance.md#class-and-variable-names)).
@@ -205,9 +206,21 @@ be declared again under each of those conditions too, with that condition's valu
 declaration sits a layer above the condition's, so alone it would give the token back its default while
 the condition holds. These rules follow every value as declared and precede every theme's stated
 values, in the conditions' own order, with the condition (and a mode marker) inside `:where()`, so
-each weighs what the plain declaration weighs. Only
-variable tokens can be overridden: an inlined token has no property to override, so overriding one is
-`token-not-variable` and the fix is to declare the token `variable: true` (D-035). Themes MAY be declared in any module (D-006).
+each weighs what the plain declaration weighs.
+
+A mode marker inside a themed box, such as a dark section of a branded page, MUST show the theme's
+value for that mode: the marker declares every mode pair on its own element, where the token's default
+would otherwise come back. So a theme that states a pair token, with one value or a value per mode,
+and a style that assigns one as a computed key, hand each mode's value on under a name of its own
+(`--kv…_l`, `--kv…_d`), which inherits, and the marker's rule reads that name first and the default
+after it (`var(--kv…_d, screen)`). The nearest box that hands a value on wins, as with every
+inherited property. A box that declares the token again hands nothing on, so the marker's own
+declaration, built there from the box's values, stands. A token no written theme states and no style
+assigns has neither name.
+
+Only variable tokens can be overridden: an inlined token has no property to override, so overriding one
+is `token-not-variable` and the fix is to declare the token `variable: true` (D-035). Themes MAY be
+declared in any module (D-006).
 
 ## DTCG import
 
