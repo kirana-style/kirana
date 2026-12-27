@@ -438,7 +438,8 @@ on your project, not by the command.
 its packages are installed; `--no-format` skips the formatter.
 
 A font (`ui add font-lora`) is a package and the stylesheet that loads it, which
-`add` imports after Kirana's stylesheet.
+`add` imports after Kirana's stylesheet: in Next.js, in the layout that imports
+the CSS file holding `@kirana;`.
 
 ## In a monorepo
 

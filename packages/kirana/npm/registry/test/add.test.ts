@@ -1543,11 +1543,56 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     })
     // Once: the entry has it now.
     expect((await add(cwd, "@acme/font-lora")).text).not.toContain("font: ")
-    // A project whose entry does not import Kirana's stylesheet (Next.js's `@kirana;`).
-    const directive = project({}, [LORA])
-    expect((await add(directive, "@acme/font-lora")).text).toContain(
+    // No script imports Kirana's stylesheet, nor one that holds it.
+    const none = project({}, [LORA], {
+      "src/main.ts": 'import "./app.css"\nimport "katex/katex.min.css"\n',
+      "src/app.css": "a { color: red }\n",
+      "src/kirana.css": "@kirana;\n",
+    })
+    expect((await add(none, "@acme/font-lora")).text).toContain(
       `by hand: import "@fontsource-variable/lora" after Kirana's stylesheet\n`
     )
+  })
+
+  it("imports a font item's stylesheet in each script that imports the stylesheet holding @kirana;", async () => {
+    const LORA: Item = {
+      name: "font-lora",
+      type: "font",
+      version: "1.0.0",
+      dependencies: { "@fontsource-variable/lora": "^5.2.0" },
+      font: {
+        family: "'Lora Variable', serif",
+        import: "@fontsource-variable/lora",
+      },
+    }
+    const layout = (stylesheet: string) =>
+      `import type { Metadata } from "next"\n\nimport "./missing.css"\nimport "@/styles/missing.css"\nimport "server-only"\nimport "${stylesheet}"\n\nexport default function Layout({ children }) {\n  return <html lang="en">{children}</html>\n}\n`
+    // Two root layouts, as Next.js's route groups have them: by its path, and through the alias.
+    const cwd = project({}, [LORA], {
+      "src/styles/globals.css":
+        '@import "./reset.css";\n/* Kirana */\n@kirana;\n',
+      "src/app/(site)/layout.tsx": layout("../../styles/globals.css"),
+      "src/app/(admin)/layout.tsx": layout("@/styles/globals.css"),
+      "src/app/(site)/page.tsx": "export default () => null\n",
+    })
+    const { code, text } = await add(cwd, "@acme/font-lora")
+    expect(code).toBe(0)
+    expect(text).toContain(
+      "font: src/app/(admin)/layout.tsx: imports @fontsource-variable/lora\nfont: src/app/(site)/layout.tsx: imports @fontsource-variable/lora\n"
+    )
+    expect(text).not.toContain("by hand")
+    for (const [script, stylesheet] of [
+      ["src/app/(site)/layout.tsx", "../../styles/globals.css"],
+      ["src/app/(admin)/layout.tsx", "@/styles/globals.css"],
+    ] as const)
+      expect(read(cwd, script)).toBe(
+        layout(stylesheet).replace(
+          `"${stylesheet}"\n`,
+          `"${stylesheet}"\nimport "@fontsource-variable/lora"\n`
+        )
+      )
+    // Once: the layouts have it now.
+    expect((await add(cwd, "@acme/font-lora")).text).not.toContain("font: ")
   })
 
   it("lists a font item's stylesheet in an Angular CLI app's angular.json, after Kirana's", async () => {
