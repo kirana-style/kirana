@@ -507,6 +507,38 @@ describe("KRN-DX-034 buildRegistry", () => {
     ])
   })
 
+  it("writes the ranges a design system names for icon packages, and refuses a package no icon library has", () => {
+    const at = sources("icon-packages", {
+      "src/lib/root.ts": "export const root = 1\n",
+    })
+    const source = (iconPackages: Record<string, string>): SourceRegistry => ({
+      items: [
+        {
+          name: "kit",
+          type: "design-system",
+          version: "1.0.0",
+          files: ["src/lib/root.ts"],
+          design: {
+            axes: { style: { attribute: "data-style", values: ["nova"] } },
+            iconPackages,
+          },
+        },
+      ],
+    })
+    const built = buildRegistry(source({ "lucide-react": "^1.0.0" }), at)
+    expect(built.problems).toEqual([])
+    expect(built.items[0]!.design!.iconPackages).toEqual({
+      "lucide-react": "^1.0.0",
+    })
+    expect(
+      buildRegistry(source({ lucide: "^1.0.0" }), at).problems
+    ).toMatchObject([
+      expect.stringMatching(
+        /^kit: \/design\/iconPackages\/lucide is no icon library's package: /
+      ),
+    ])
+  })
+
   it("keeps a file's target, and a base that needs nothing has no lists", () => {
     const at = sources("target", {
       "src/ui/page.tsx": "export const Page = 1\n",

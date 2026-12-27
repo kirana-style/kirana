@@ -11,7 +11,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
-import { check, hashOf } from "./check.ts"
+import { check, hashOf, iconPackageProblems } from "./check.ts"
 import { parseArgs } from "./command.ts"
 import {
   PLACEHOLDER_ITEM,
@@ -621,7 +621,10 @@ export function buildRegistry(
     } as Item
     if (Object.keys(dependencies).length === 0) delete document.dependencies
     // Its placeholders are reported by source, above.
-    for (const problem of check(document, { icons: false }).problems)
+    for (const problem of [
+      ...check(document, { icons: false }).problems,
+      ...iconPackageProblems(document),
+    ])
       problems.push(`${item.name}: ${problem.pointer} ${problem.message}`)
     return document
   })

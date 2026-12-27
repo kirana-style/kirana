@@ -714,7 +714,14 @@ describe("KRN-DX-032 kirana-style ui preset", () => {
       'document: index.html: <html> data-style="vega" data-color="stone"\n'
     )
     expect(text).toContain("check: kirana-style check on")
-    expect(commands).toEqual([])
+    // No file of the new base draws an icon: the code's library is installed all the same, and the
+    // one the last base's button drew from is named.
+    expect(commands).toEqual([
+      "npm install @hugeicons/core-free-icons @hugeicons/react",
+    ])
+    expect(text).toContain(
+      "unused: lucide-react, which no file imports now: remove with the project's package manager\n"
+    )
     expect(read(cwd, "src/components/ui/button.styles.ts")).toBe(
       'export const button = "vega aria"\n'
     )
@@ -924,6 +931,7 @@ describe("KRN-DX-032 kirana-style ui preset", () => {
             { axis: "style", values: ["nova", "vega"], bits: 1 },
             { axis: "font", values: ["inter"], bits: 1 },
           ],
+          k: DESIGN.presets!.k!,
         },
       },
     }
@@ -985,6 +993,17 @@ describe("KRN-DX-032 kirana-style ui preset", () => {
     })
     expect(read(app, "kirana.config.json")).not.toContain("design")
     expect(readLockfile(ui).items["@acme/font-inter"]).toBeDefined()
+    // An icon library is both's: the package's components draw from it, and the app's pages.
+    const icons = await run(app, "preset", code(1, 0, 0, 0, 1), "--no-check")
+    const hugeicons = "npm install @hugeicons/core-free-icons @hugeicons/react"
+    expect(icons.text).toContain(
+      `packages: ${hugeicons}\npackages: app: ${hugeicons}\n`
+    )
+    expect(icons.ran).toEqual([
+      [hugeicons, ui],
+      [hugeicons, app],
+    ])
+    expect(icons.text).toContain("unused: lucide-react, which no file imports")
   })
 
   it("redraws icons with the library a code names, adding its packages", async () => {
@@ -1001,6 +1020,137 @@ describe("KRN-DX-032 kirana-style ui preset", () => {
     expect(read(cwd, "src/components/ui/button.tsx")).toContain(
       "<HugeiconsIcon icon={Tick02Icon} strokeWidth={2} />"
     )
+  })
+
+  const huge = code(0, 0, 0, 0, 1)
+  const KIT_RANGES: Item = {
+    ...KIT,
+    design: {
+      ...DESIGN,
+      iconPackages: {
+        "lucide-react": "^1.0.0",
+        "@hugeicons/react": "^1.1.11",
+        "@hugeicons/core-free-icons": "^4.5.1",
+      },
+    },
+  }
+
+  it("installs the code's icon library at the design system's ranges, and names the last one only where no file imports it", async () => {
+    const own = "src/app.tsx"
+    const cwd = await installed(undefined, {
+      "acme/kit.json": JSON.stringify(KIT_RANGES),
+      [own]: 'import { XIcon } from "lucide-react"\n',
+    })
+    const changed = await run(cwd, "preset", huge, "--no-check")
+    expect(changed.commands).toEqual([
+      "npm install @hugeicons/core-free-icons@^4.5.1 @hugeicons/react@^1.1.11",
+    ])
+    // The project draws an icon of its own from it.
+    expect(changed.text).not.toContain("unused:")
+    const same = await run(cwd, "preset", huge, "--dry-run")
+    expect(same.text).not.toContain("unused:")
+    // Nor where a file it writes imports it by name.
+    const direct = await installed(undefined, {
+      "acme/button.json": JSON.stringify({
+        ...BUTTON,
+        frameworks: {
+          react: {
+            ...BUTTON.frameworks!.react,
+            aria: {
+              files: [
+                file(
+                  "button-aria.tsx",
+                  'import { XIcon } from "lucide-react"\n'
+                ),
+              ],
+            },
+          },
+        },
+      }),
+    })
+    const named = await run(direct, "preset", code(0, 0, 1, 0, 1), "--no-check")
+    expect(named.text).toContain("  + src/components/ui/button-aria.tsx\n")
+    expect(named.text).not.toContain("unused:")
+    // Back again: neither of Hugeicons' packages is listed, so there is none to remove.
+    const back = await run(cwd, "preset", code(0, 0), "--no-check")
+    expect(back.commands).toEqual([])
+    expect(back.text).not.toContain("unused:")
+    // Listed, both are named.
+    writeFileSync(
+      path.join(cwd, "package.json"),
+      '{ "dependencies": { "react": "19", "lucide-react": "1", "@hugeicons/react": "1", "@hugeicons/core-free-icons": "4" } }'
+    )
+    await run(cwd, "preset", huge, "--no-check")
+    expect((await run(cwd, "preset", code(0, 0), "--no-check")).text).toContain(
+      "unused: @hugeicons/core-free-icons, @hugeicons/react, which no file imports now: remove with the project's package manager\n"
+    )
+  })
+
+  it("installs no icon library for a code that names none, one drawn inline, or no known framework", async () => {
+    const solid = await installed(
+      { framework: "solid", base: "base" },
+      {
+        "package.json":
+          '{ "dependencies": { "solid-js": "1", "lucide-solid": "1" } }',
+        "acme/button.json": JSON.stringify({
+          ...BUTTON,
+          frameworks: undefined,
+        }),
+        "acme/kit.json": JSON.stringify({
+          ...KIT,
+          design: {
+            ...DESIGN,
+            presets: {
+              s: [
+                { axis: "style", values: ["nova", "vega"], bits: 1 },
+                {
+                  axis: "iconLibrary",
+                  values: ["lucide", "hugeicons"],
+                  bits: 1,
+                },
+              ],
+              n: [{ axis: "style", values: ["nova", "vega"], bits: 1 }],
+            },
+          },
+        }),
+      }
+    )
+    const none = await run(solid, "preset", "n1", "--no-check")
+    expect(none.code).toBe(0)
+    expect(none.commands).toEqual([])
+    expect(none.text).not.toContain("unused:")
+    // Hugeicons has no package for Solid: its icons are inline.
+    const inline = await run(solid, "preset", "s2", "--no-check")
+    expect(inline.commands).toEqual([])
+    expect(inline.text).toContain("unused: lucide-solid, which no file imports")
+    const unknown = await installed(
+      { base: "base" },
+      {
+        "package.json": "{}",
+        "acme/button.json": JSON.stringify({
+          ...BUTTON,
+          frameworks: undefined,
+        }),
+        "acme/kit.json": JSON.stringify({
+          ...KIT,
+          design: {
+            ...DESIGN,
+            presets: {
+              i: [
+                {
+                  axis: "iconLibrary",
+                  values: ["lucide", "hugeicons"],
+                  bits: 1,
+                },
+              ],
+            },
+          },
+        }),
+      }
+    )
+    const plain = await run(unknown, "preset", "i1", "--no-check")
+    expect(plain.code).toBe(0)
+    expect(plain.commands).toEqual([])
   })
 
   it("stops at a file the project changed, writes nothing on a dry run, and sets a TypeScript configuration", async () => {

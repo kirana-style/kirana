@@ -2624,7 +2624,7 @@ Decisions adopted while building M0 and M1.
 - **Status:** Accepted (2026-11-06). The maintainer's choice, for kirana-ui on Svelte, Solid and
   Angular (KRN-DX-033). Amended 2026-11-29: Lucide on Angular from `@lucide/angular`, a
   part drawn on its host, and placeholders named at run time. Amended 2026-12-24: a Hugeicons icon
-  is imported from its own module.
+  is imported from its own module. Amended 2026-12-27: a design's library is installed with it.
 - **Decision:** an icon placeholder becomes the icon library's own component where the library
   publishes a maintained package for the framework (Lucide and Tabler everywhere but Angular,
   Hugeicons and Phosphor on React, Vue and Svelte, Remix Icon on React and Vue). Elsewhere, and for
@@ -2686,6 +2686,25 @@ Decisions adopted while building M0 and M1.
   icons of their own since (`LinkIcon`, `MenuIcon`): a project held on a release that old meets an
   import that does not resolve for those, which its build reports, where the root's named import
   resolved.
+- **Amendment (2026-12-27):** a design's icon library is installed with the design. `ui init` and
+  `ui preset` install the packages of the library the preset names, for the project's framework, as
+  they install its fonts; before, a library arrived with the first component that drew an icon, so
+  an icon the project wrote first had no package to import, and whoever wrote it had to know which
+  (two for Hugeicons, none for most libraries on Solid and Angular). The table that draws the
+  placeholders says which, so a registry writes nothing for it. A design system may name the range of
+  each icon package (`design.iconPackages`), which every command that installs one takes: the inline
+  drawings are pinned by the release, and the packages took whatever was newest. The ranges are in the
+  design system, which every styled item already depends on, so `ui add` reads them with no request
+  more. A design system that names them says that its design draws icons, so `init` then installs the
+  project's library without a preset too; one that does not keeps `init` from adding Lucide, the
+  setting's default, to a design without icons. In a workspace the package and the app both get the
+  library, since an isolated linker resolves an icon the app's page draws from the app alone.
+  `ui preset` names the last library's packages for the project to remove, and only where no script
+  imports them: the project may draw icons of its own from them. Rejected: an item per icon library
+  on an axis, as the fonts have, which needs an `<html>` attribute no style reads and a base entry
+  with packages and no file, on every framework, for a fact Kirana already holds. Trade-off: a
+  `@kirana-style/registry` from before reads a design system with `iconPackages` as invalid, so a
+  registry writes it only once the projects it serves are on a release that reads it.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md#component-registry).
 
 ### D-127 — `ui build` builds a registry from a source that names its files

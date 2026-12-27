@@ -205,6 +205,35 @@ describe("KRN-DX-031 kirana-style ui update", () => {
     ).toBeDefined()
   })
 
+  it("installs the package an updated file draws its icons from at the design system's range", async () => {
+    const kit: Item = {
+      name: "kit",
+      type: "design-system",
+      version: "1.0.0",
+      design: {
+        axes: { style: { attribute: "data-style", values: ["nova"] } },
+        iconPackages: { "lucide-react": "^1.0.0" },
+      },
+    }
+    const drawing = (version: string, content: string) =>
+      util(version, [file("util/a.tsx", content)], {
+        registryDependencies: ["kit"],
+      })
+    const { cwd, publish } = await installed([
+      kit,
+      drawing("1.0.0", "export const A = () => null\n"),
+    ])
+    publish(
+      drawing(
+        "2.0.0",
+        'export const A = () => <IconPlaceholder lucide="XIcon" />\n'
+      )
+    )
+    const { code, commands } = await run(cwd, "update", "--no-check")
+    expect(code).toBe(0)
+    expect(commands).toEqual(["npm install lucide-react@^1.0.0"])
+  })
+
   it("installs what an update newly needs, with its packages, and writes nothing on a dry run", async () => {
     const helper: Item = {
       name: "helper",

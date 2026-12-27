@@ -203,7 +203,7 @@ own checks read, so the format has one definition.
 | files                | files every framework installs alike (a library, a stylesheet)                                                                                                             |
 | setup                | a design system's wiring: the configuration it spreads, the stylesheets the app imports, the styles `<html>` takes, each by `module` and `export` or an `@/registry/` path |
 | font                 | a font item's `family` (the stack a design's tokens write) and `import`, the stylesheet that loads it, from a package in `dependencies`                                    |
-| design               | a design system's axes: the `<html>` attribute, its values (the first the default) and the item each installs (`items`); the axis to flatten; its preset layouts           |
+| design               | a design system's axes: the `<html>` attribute, its values (the first the default), the item each installs (`items`); the flattened axis; presets; `iconPackages`' ranges  |
 | flattened            | its style modules flattened for each value of that axis and each base (`builds.vega.base`), which installation takes for the project's design; files per base (`bases`)    |
 | meta                 | free data, for documentation and provenance                                                                                                                                |
 
@@ -359,9 +359,10 @@ runtime apart for Solid alone: `solid2` where it lists `@solidjs/web` or a `soli
 first number is 2 or more, `solid1` (Solid's default) for one below; the index is read for it only
 then, once per registry, and a project whose packages do not say, an index that cannot be read or
 one whose `requires` does not name the framework, is not checked.
-The npm packages the items and their icons need and the project does not list are installed with
-its package manager, and each item is recorded in the
-lockfile (KRN-DX-025) with the hashes of every file. A font item's `import` MUST be imported once
+The npm packages the items and their icons need and the project does not list are installed with its
+package manager, an icon library's at the range a design system among the items read names for it
+(`design.iconPackages`), else at its newest release, and each item is recorded in the lockfile
+(KRN-DX-025) with the hashes of every file. A font item's `import` MUST be imported once
 in the script that imports Kirana's stylesheet, after it; where a stylesheet of the project's holds it
 (a PostCSS `@kirana;` directive), in each script that imports that stylesheet, by its path or an
 alias; a project whose scripts import neither is told to import it by hand. Before the lockfile is written, `init`, `add`,
@@ -617,8 +618,14 @@ else the one the lockfile records where the framework is the same: a file the pr
 installed is replaced, one it changed stops the command unless `--overwrite`, and the lockfile
 records the new design and hashes. The items the new values name in their axis's `items` that are
 not installed MUST be installed as `add` installs them, a font's stylesheet imported; an installed
-one no value names any more is reported for `ui remove`, not removed. `init --preset <code>` starts
-a project with a design, installing the items its values name; a `--framework` or `--base` naming
+one no value names any more is reported for `ui remove`, not removed. The packages the icon library
+the code names has for the project's framework (KRN-DX-033) MUST be installed where the project does
+not list them, whether or not a file draws from them, and those of the library it replaces MUST be
+named for the project to remove where it lists them and no script, as `preset` leaves the project,
+imports them. `init --preset <code>` starts a project with a design, installing the items its values
+name and its icon library's packages; where no preset names a library, `init` MUST install those of
+the project's `ui.iconLibrary` when the design system has `design.iconPackages`, and none otherwise.
+In a workspace (D-129) both the package and the app get them. A `--framework` or `--base` naming
 another framework or base than the code carries MUST stop it before anything is written (exit 2),
 naming the code's and the flags' and asking for a code for the flags' or no flag. A framework
 the code or `--framework` names that is not the one the project's packages name, when they name one,
@@ -672,9 +679,11 @@ attributes but those it already sets, in place of the placeholder's entries; suc
 `h(IconPlaceholder, …)`) MUST stop the command unless its item, or the base it is in, lists the
 placeholder's item (`icon-placeholder`) in its `registryDependencies`, which keeps it as written with
 its import. A placeholder in a comment is left as it is. An icon the pinned data does not have stops
-the command before anything is written. A project that lists `@solidjs/web` is on Solid 2, whose
-packages are not Solid 1's: Lucide's is `@lucide/solid`, and Tabler, whose Solid package has Solid 1
-as its peer, is drawn inline.
+the command before anything is written. `ui build` and `ui validate` MUST refuse a range in
+`design.iconPackages` for a package no icon library has; a command that installs MUST NOT, since the
+registry's release may know a library the project's does not. A project that lists `@solidjs/web` is
+on Solid 2, whose packages are not Solid 1's: Lucide's is `@lucide/solid`, and Tabler, whose Solid
+package has Solid 1 as its peer, is drawn inline.
 
 **KRN-DX-034** — `kirana-style ui build [registry.json] [--out <dir>]` MUST build a registry from its
 source (D-127): the item schema's items, each file named by the path it is read from (a string, or

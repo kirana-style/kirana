@@ -2,6 +2,8 @@ import { describe, expect, it } from "vite-plus/test"
 
 import {
   checkedNames,
+  ICON_PACKAGES,
+  iconPackages,
   iconProblems,
   PHOSPHOR_RENAMED,
   inlineNames,
@@ -223,6 +225,32 @@ const DRAWN = new Map([
   ["Cancel01Icon", X],
   ["RiCloseLine", X],
 ])
+
+describe("the packages an icon library's icons come from", () => {
+  it("are the ones a file that draws an icon takes, and none where every icon is inline", () => {
+    expect(iconPackages("react", "lucide")).toEqual(
+      resolveIcons("a", REACT, "react", "lucide").packages
+    )
+    expect(iconPackages("vue", "hugeicons")).toEqual([
+      "@hugeicons/vue",
+      "@hugeicons/core-free-icons",
+    ])
+    expect(iconPackages("solid", "lucide")).toEqual(["lucide-solid"])
+    expect(iconPackages("solid", "lucide", true)).toEqual(["@lucide/solid"])
+    // Solid 2 is Solid's alone, whatever the project lists.
+    expect(iconPackages("react", "tabler", true)).toEqual([
+      "@tabler/icons-react",
+    ])
+    expect(iconPackages("solid", "tabler", true)).toEqual([])
+    expect(iconPackages("angular", "phosphor")).toEqual([])
+  })
+
+  it("are known by name, whatever the framework", () => {
+    for (const name of ["lucide-react", "@lucide/solid", "phosphor-svelte"])
+      expect(ICON_PACKAGES.has(name)).toBe(true)
+    expect(ICON_PACKAGES.has("lucide")).toBe(false)
+  })
+})
 
 describe("KRN-DX-033 icons on Svelte, Solid and Angular", () => {
   it("draws Svelte's packages where they exist, imports in its <script>", () => {

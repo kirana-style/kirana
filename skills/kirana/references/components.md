@@ -23,6 +23,13 @@ written out for that design. A style of the project's own uses the keys and the 
 formatting the files later is fine too: a file the project's formatter only reformatted is kept and
 read as installed (`~`), so never pass `--overwrite` for it, which replaces real edits (`!`).
 
+## Icons
+
+A component's icons come from the project's library (`ui.iconLibrary`), and one you write comes from
+the same package: import it as an installed component does. `ui init` installs the package with a
+preset's design. Where the project lists none, the library has none for the framework: an installed
+component's icons are then `<svg>` elements in its file, and so are yours.
+
 ## Your own changes
 
 When `ui add` stops on a file the project changed (`!`), pass `--keep`: the project's file stays and

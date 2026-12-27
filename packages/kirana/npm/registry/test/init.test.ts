@@ -726,6 +726,89 @@ void createInertiaApp({});
     ).toBe("k1 is not a preset code of @acme/kit, which describes no design\n")
   })
 
+  const ICONS = {
+    axes: { style: { attribute: "data-style", values: ["nova", "vega"] } },
+    presets: {
+      k: [
+        { axis: "style", values: ["nova", "vega"], bits: 1 },
+        { axis: "iconLibrary", values: ["lucide", "hugeicons"], bits: 1 },
+      ],
+      n: [{ axis: "style", values: ["nova", "vega"], bits: 1 }],
+    },
+  }
+  const RANGES = {
+    "lucide-react": "^1.0.0",
+    "@hugeicons/react": "^1.1.11",
+    "@hugeicons/core-free-icons": "^4.5.1",
+  }
+  /** The icon packages among the commands `init` ran. */
+  const iconsOf = (commands: string[]) =>
+    commands
+      .flatMap((command) => command.split(" "))
+      .filter((word) => /lucide|hugeicons/.test(word))
+
+  it("installs the icon library a preset names before a component draws from it, at the design system's ranges", async () => {
+    const started = async (iconPackages: object, ...argv: string[]) =>
+      init(
+        vite({}, { ...kit(), design: { ...ICONS, ...iconPackages } }),
+        "--registry",
+        ACME,
+        ...argv
+      )
+    const named = await started({ iconPackages: RANGES }, "--preset", "k2")
+    expect(named.code).toBe(0)
+    expect(named.text).toContain(
+      "packages: npm install @hugeicons/core-free-icons@^4.5.1 @hugeicons/react@^1.1.11\n"
+    )
+    expect(iconsOf(named.commands)).toHaveLength(2)
+    // Without ranges, at its newest release, as a component's icons are.
+    expect(iconsOf((await started({}, "--preset", "k2")).commands)).toEqual([
+      "@hugeicons/core-free-icons",
+      "@hugeicons/react",
+    ])
+    // No preset, or one that names no library: the project's own, where the design system says
+    // it draws icons by naming their packages.
+    for (const argv of [[], ["--preset", "n1"]]) {
+      expect(
+        iconsOf((await started({ iconPackages: RANGES }, ...argv)).commands)
+      ).toEqual(["lucide-react@^1.0.0"])
+      expect(iconsOf((await started({}, ...argv)).commands)).toEqual([])
+    }
+  })
+
+  it("installs no icon library twice, and none in a project of no framework it knows", async () => {
+    const design = { ...ICONS, iconPackages: RANGES }
+    const listed = vite(
+      {
+        "package.json": JSON.stringify({
+          type: "module",
+          dependencies: {
+            react: "^19.0.0",
+            "react-dom": "^19.0.0",
+            "lucide-react": "0.500.0",
+          },
+          devDependencies: { vite: "^8.0.0", "@vitejs/plugin-react": "^6.0.0" },
+        }),
+      },
+      { ...kit(), design }
+    )
+    expect(iconsOf((await init(listed, "--registry", ACME)).commands)).toEqual(
+      []
+    )
+    const plain = vite(
+      {
+        "package.json": JSON.stringify({
+          type: "module",
+          devDependencies: { vite: "^8.0.0" },
+        }),
+      },
+      { ...kit(), design }
+    )
+    const { code, commands } = await init(plain, "--registry", ACME)
+    expect(code).toBe(0)
+    expect(iconsOf(commands)).toEqual([])
+  })
+
   it("stops where --framework or --base disagree with the preset's code, and takes them where they agree", async () => {
     const design = {
       axes: { style: { attribute: "data-style", values: ["nova"] } },
@@ -2264,6 +2347,31 @@ describe("ui init in a workspace (D-129)", () => {
     expect(read(app, "nuxt.config.ts")).toContain(
       'css: ["@kirana-style/core/stylesheet.css", "~~/../../packages/ui/src/components/reset.css"]'
     )
+  })
+
+  it("installs the design's icon library in the package and in the app, whose pages draw icons too", async () => {
+    const { app } = turborepo(
+      {},
+      {
+        "acme/kit.json": JSON.stringify({
+          ...kit(),
+          design: {
+            axes: { style: { attribute: "data-style", values: ["nova"] } },
+            iconPackages: { "lucide-react": "^1.0.0" },
+          },
+        }),
+      }
+    )
+    const { code, text } = await init(
+      app,
+      "--workspace",
+      "packages/ui",
+      "--registry",
+      ACME
+    )
+    expect(code).toBe(0)
+    expect(text).toContain("\npackages: npm install lucide-react@^1.0.0\n")
+    expect(text).toContain("\npackages: app: npm install lucide-react@^1.0.0\n")
   })
 
   it("makes the workspace's package the project with --workspace, the app wired to it (D-129)", async () => {

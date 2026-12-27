@@ -31,6 +31,7 @@ import {
   defaultBase,
   designSystemsOf,
   formatWritten,
+  iconRanges,
   indexReader,
   installPackages,
   markUntouched,
@@ -43,7 +44,7 @@ import {
   splitPackages,
   writePlaced,
 } from "./add.ts"
-import type { Placed } from "./add.ts"
+import type { Icons, Placed } from "./add.ts"
 import {
   ANGULAR_JSON,
   angularApp,
@@ -69,12 +70,14 @@ import {
   stylesheetEntry,
   withStylesheet,
 } from "./font.ts"
+import { iconPackages } from "./icons.ts"
 import { readLockfile, writeLockfile } from "./lockfile.ts"
 import {
   aliasDirectory,
   documentSources,
   frameworkOf,
   generatorOf,
+  onSolid2,
   pathsOf,
   readProject,
   svelteKitMajor,
@@ -1594,6 +1597,7 @@ export async function runInit(
   let placed: Placed[]
   let planned
   let lockfile
+  let icons: Icons
   // What a workspace app's aliases need installed for development (Node's types for Nuxt's).
   let aliasDevelopment: string[] = []
   try {
@@ -1745,6 +1749,21 @@ export async function runInit(
     )
     placed = place(planned, settings, project, files.absolute)
     const system = planned.find((entry) => entry.key === design)!.item
+    // The design's icon library, in the project before a file draws from it, as its fonts are: the
+    // one the preset names, or the project's where the design system names its icon packages.
+    icons = {
+      ranges: iconRanges(planned.map((entry) => entry.item)),
+      library:
+        settings.framework !== undefined &&
+        (chosen.iconLibrary !== undefined ||
+          system.design?.iconPackages !== undefined)
+          ? iconPackages(
+              settings.framework,
+              settings.iconLibrary,
+              onSolid2(project)
+            )
+          : [],
+    }
     if (root !== app && !named) {
       const workspace = path.relative(app, root).split(path.sep).join("/")
       configure(
@@ -1839,13 +1858,15 @@ export async function runInit(
   // recorded exactly as a template's are: at this release, unless the design system names
   // a version of one. Other packages (Next.js's PostCSS, the design system's) as they are named. In a
   // workspace the items' packages are the package's, with the core its files import, and Kirana's
-  // own setup the app's, with the fonts' packages, since the app imports their stylesheets.
+  // own setup the app's, with the fonts' packages, since the app imports their stylesheets, and the
+  // icon library's, since its pages draw icons too.
   const release = await version()
-  const { own: versioned, app: fontPackages } = splitPackages(
+  const { own: versioned, app: appPackages } = splitPackages(
     planned,
     project,
     placed,
-    appProject
+    appProject,
+    icons
   )
   const development = [
     ...kirana.development,
@@ -1879,7 +1900,7 @@ export async function runInit(
           release,
           kirana.dependencies,
           development,
-          fontPackages,
+          appPackages,
           versioned
         )
   for (const command of commands) write(`packages: ${commandLine(command)}\n`)

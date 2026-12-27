@@ -262,6 +262,37 @@ heading that inherits the body's font, names none:
 the ones a new code names. An item no value names any more stays installed, and
 `preset` says it can go with `ui remove`.
 
+### Its icon library
+
+A preset that names an `iconLibrary` brings that library's package for the
+project's framework: `ui init --preset` and `ui preset` install it before a
+component draws an icon from it, so an icon someone writes on their own page has
+its package too. Say which versions you built and checked with in
+`iconPackages`, a range for each package your registry's frameworks draw from:
+
+```json
+"design": {
+  "axes": { "style": { "attribute": "data-style", "values": ["nova"] } },
+  "iconPackages": {
+    "lucide-react": "^1.0.0",
+    "@lucide/vue": "^1.0.0",
+    "@hugeicons/react": "^1.1.0",
+    "@hugeicons/core-free-icons": "^4.5.0"
+  }
+}
+```
+
+- `init`, `preset`, `add` and `update` install an icon package at its range, and
+  one you give no range at its newest release;
+- with `iconPackages`, `ui init` installs the project's `ui.iconLibrary` (Lucide
+  by default) without a preset too. Leave it out if your design draws no icons;
+- a framework whose icons are written
+  [inline](/docs/tooling/components#adding-components) has no package to install;
+- `ui build` and `ui validate` refuse a package no icon library has.
+
+A `@kirana-style/registry` from before this field reads an item that has it as
+invalid: add it once the projects you serve are on a release that knows it.
+
 ## Fonts
 
 An item of type `font` names its family, the stack your tokens write, and the

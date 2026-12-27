@@ -2,8 +2,9 @@
  * `kirana-style ui preset <code>` (KRN-DX-032, D-110): a project's design changed in one command.
  * The code is read with the installed design system's own layouts; the design goes to `ui.design`,
  * its axes to attributes on `<html>`, and every installed item is placed again as `update` writes
- * it. The font items the new values name are installed; one no value names any more is left for
- * `remove`.
+ * it. The font items the new values name are installed, and the packages of the icon library the
+ * code names; a font no value names any more, and a library's package no file imports, are named for
+ * the project to remove.
  */
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs"
 import path from "node:path"
@@ -13,6 +14,7 @@ import {
   checkWritten,
   chooseBase,
   formatWritten,
+  iconRanges,
   indexReader,
   installBoth,
   packageCommands,
@@ -27,6 +29,7 @@ import {
   writePlaced,
 } from "./add.ts"
 import type { Placed, Planned } from "./add.ts"
+import { importsOf, packageOf } from "./build.ts"
 import { failureLine, parseArgs } from "./command.ts"
 import type { Options } from "./command.ts"
 import {
@@ -37,8 +40,16 @@ import {
   providerOf,
 } from "./direction.ts"
 import { allAxisItems, axisItems, importFonts } from "./font.ts"
+import { iconPackages } from "./icons.ts"
 import { readLockfile, writeLockfile } from "./lockfile.ts"
-import { frameworkOf, readProject, TEMPLATE_FILE, viteRoot } from "./project.ts"
+import {
+  frameworkOf,
+  onSolid2,
+  readProject,
+  TEMPLATE_FILE,
+  viteRoot,
+} from "./project.ts"
+import type { Project } from "./project.ts"
 import { parseReference, read } from "./read.ts"
 import { FRAMEWORKS, ICON_LIBRARIES } from "./schema.ts"
 import type { Settings } from "./settings.ts"
@@ -501,7 +512,8 @@ export async function switchBase(
     statuses.map((status) => status.planned),
     project,
     writes,
-    appProject
+    appProject,
+    { ranges: iconRanges(statuses.map((status) => status.item)) }
   )
   writeCommands(commands, write)
   if (conflicts.length > 0) {
@@ -531,6 +543,30 @@ export async function switchBase(
   write(`kirana-style.lock.json: ${statuses.length} item(s) recorded\n`)
   if (flags.has("--no-check")) return 0
   return (await checkWritten(writes, project.root, write)) ? 0 : 1
+}
+
+/**
+ * Those of `packages` a project lists that nothing imports: neither a file about to be written
+ * (`written`, their texts) nor a script of the projects but those `replaced`.
+ */
+function unimported(
+  packages: readonly string[],
+  projects: readonly Project[],
+  written: readonly string[],
+  replaced: ReadonlySet<string>
+): string[] {
+  const listed = packages.filter((name) =>
+    projects.some((project) => name in project.listed)
+  )
+  if (listed.length === 0) return []
+  const kept = projects
+    .flatMap(({ root }) => scriptsOf(root).map((file) => path.join(root, file)))
+    .filter((file) => !replaced.has(file))
+    .map((file) => readFileSync(file, "utf8"))
+  const imported = new Set(
+    [...written, ...kept].flatMap((text) => importsOf(text).map(packageOf))
+  )
+  return listed.filter((name) => !imported.has(name)).sort()
 }
 
 /** `preset <code>`. */
@@ -794,11 +830,32 @@ export async function runPreset(
     if (given.manual !== undefined) write(`by hand: ${given.manual}\n`)
   }
 
+  // The code's icon library, in the project before a file draws from it, as its fonts are; and the
+  // one it takes the place of, where nothing the project has imports it any more.
+  const target = chosen.framework ?? own
+  const drawn = (library: IconLibrary | undefined) =>
+    library === undefined || target === undefined
+      ? []
+      : iconPackages(target, library, onSolid2(project))
+  const library = drawn(chosen.iconLibrary)
+  const unused = unimported(
+    chosen.iconLibrary === undefined
+      ? []
+      : drawn(settings.iconLibrary).filter((name) => !library.includes(name)),
+    [...new Set([project, appProject])],
+    [...writes, ...fonts].map((file) => file.content),
+    new Set([...writes.map((file) => file.destination), ...deletes])
+  )
+  if (unused.length > 0)
+    write(
+      `unused: ${unused.join(", ")}, which no file imports now: remove with the project's package manager\n`
+    )
   const commands = packageCommands(
     added,
     project,
     [...writes, ...fonts],
-    appProject
+    appProject,
+    { ranges: iconRanges([system.item]), library }
   )
   writeCommands(commands, write)
   if (conflicts.length > 0) {
