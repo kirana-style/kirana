@@ -1164,6 +1164,44 @@ describe("KRN-DX-034 versionsFrom", () => {
     expect(versionsFrom(only)("zod")).toBeUndefined()
   })
 
+  it("writes a workspace: range as a package manager publishes it, at the linked package's version", () => {
+    const linked = (version?: string) =>
+      JSON.stringify({ name: "linked", ...(version ? { version } : {}) })
+    const workspace = sources("workspace-ranges", {
+      "node_modules/@acme/core/package.json": linked("0.3.1"),
+      "node_modules/unversioned/package.json": linked(),
+      "registry/node_modules/@acme/react/package.json": linked("0.4.0"),
+      "registry/package.json": JSON.stringify({
+        devDependencies: {
+          "@acme/core": "workspace:*",
+          "@acme/react": "workspace:^",
+          ranged: "workspace:>=1.2.0 <2",
+          unversioned: "workspace:*",
+          unlinked: "workspace:~",
+          aliased: "workspace:@acme/core@*",
+          placed: "workspace:../packages/placed",
+        },
+      }),
+      "registry/bases/solid-uisdk/package.json": JSON.stringify({
+        dependencies: { "@acme/react": "workspace:~" },
+      }),
+      "registry/bases/solid-uisdk/node_modules/@acme/react/package.json":
+        linked("0.5.0"),
+    })
+    const versions = versionsFrom(path.join(workspace, "registry"))
+    // Linked where the registry is, or in a node_modules above it.
+    expect(versions("@acme/core")).toBe("0.3.1")
+    expect(versions("@acme/react")).toBe("^0.4.0")
+    expect(versions("ranged")).toBe(">=1.2.0 <2")
+    // A base's own link, and the registry's for a package it does not name.
+    const uisdk = { framework: "solid", base: "uisdk" } as const
+    expect(versions("@acme/react", uisdk)).toBe("~0.5.0")
+    expect(versions("@acme/core", uisdk)).toBe("0.3.1")
+    // Nothing to publish: `build` says the package has no version.
+    for (const name of ["unversioned", "unlinked", "aliased", "placed"])
+      expect(versions(name)).toBeUndefined()
+  })
+
   it("reads nothing where there is no package.json, nor a catalog", () => {
     expect(versionsFrom(path.join(root, "nowhere"))("clsx")).toBeUndefined()
     const lone = sources("lone", {
