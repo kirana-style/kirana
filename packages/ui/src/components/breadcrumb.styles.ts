@@ -1,6 +1,6 @@
 import { css, select } from "@kirana-style/core"
 
-import { theme } from "@workspace/ui/lib/kirana/tokens"
+import { fontSize, theme } from "@workspace/ui/lib/kirana/tokens"
 
 export const breadcrumb = {
   list: css({
@@ -10,7 +10,7 @@ export const breadcrumb = {
     overflowWrap: "break-word",
     color: theme.mutedForeground,
     gap: "0.375rem",
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
   }),
   item: css({ display: "inline-flex", alignItems: "center", gap: "0.25rem" }),

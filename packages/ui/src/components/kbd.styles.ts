@@ -3,6 +3,7 @@ import { css, select } from "@kirana-style/core"
 import {
   alpha,
   font,
+  fontSize,
   radius,
   radiusBase,
   theme,
@@ -26,7 +27,7 @@ export const kbd = {
     },
     paddingInline: "0.25rem",
     fontFamily: font.sans,
-    fontSize: "0.75rem",
+    fontSize: fontSize.xs,
     lineHeight: "1.33334",
     fontWeight: "500",
     backgroundColor: {

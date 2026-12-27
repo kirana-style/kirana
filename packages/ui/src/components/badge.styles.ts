@@ -1,6 +1,12 @@
 import { recipe, select } from "@kirana-style/core"
 
-import { alpha, radius, surface, theme } from "@workspace/ui/lib/kirana/tokens"
+import {
+  alpha,
+  fontSize,
+  radius,
+  surface,
+  theme,
+} from "@workspace/ui/lib/kirana/tokens"
 
 export const badge = recipe({
   base: {
@@ -29,7 +35,7 @@ export const badge = recipe({
       ':has([data-icon="inline-end"])': "0.375rem",
     },
     paddingBlock: "0.125rem",
-    fontSize: "0.75rem",
+    fontSize: fontSize.xs,
     lineHeight: "1.33334",
     fontWeight: "500",
     boxShadow: {

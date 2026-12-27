@@ -3,6 +3,7 @@ import { css, recipe, select } from "@kirana-style/core"
 import { ctx } from "@workspace/ui/lib/kirana/context"
 import {
   alpha,
+  fontSize,
   radius,
   radiusBase,
   surface,
@@ -176,7 +177,7 @@ export const inputGroup = {
       gap: "0.5rem",
       paddingBlock: "0.375rem",
       color: theme.mutedForeground,
-      fontSize: "0.875rem",
+      fontSize: fontSize.sm,
       lineHeight: "1.42858",
       fontWeight: "500",
       opacity: { [inputGroupScope.within('[data-disabled="true"]')]: 0.5 },
@@ -230,7 +231,7 @@ export const inputGroup = {
       alignItems: "center",
       boxShadow: { "*": null, base: "none" },
       gap: { "*": null, base: "0.5rem" },
-      fontSize: { "*": null, base: "0.875rem" },
+      fontSize: { "*": null, base: fontSize.sm },
       lineHeight: { "*": null, base: "1.42858" },
     },
     variants: {
@@ -267,7 +268,7 @@ export const inputGroup = {
     alignItems: "center",
     gap: "0.5rem",
     color: theme.mutedForeground,
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
     [select.descendant("svg")]: {
       pointerEvents: "none",

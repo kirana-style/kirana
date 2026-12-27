@@ -5,6 +5,7 @@ import * as React from "react"
 import { Command as CommandPrimitive } from "@kirana-ui/react/command"
 import { props as styleProps } from "@kirana-style/core"
 
+import { useLabels } from "@workspace/ui/lib/kirana/labels-provider"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
 import { command } from "./command.styles"
 import { visuallyHidden } from "./visually-hidden.styles"
@@ -84,8 +85,8 @@ function Command({
 }
 
 function CommandDialog({
-  title = "Command Palette",
-  description = "Search for a command to run...",
+  title,
+  description,
   children,
   sx,
   showCloseButton = false,
@@ -97,11 +98,14 @@ function CommandDialog({
   showCloseButton?: boolean | undefined
   children: React.ReactNode
 }) {
+  const labels = useLabels("command")
   return (
     <Dialog {...props}>
       <DialogHeader sx={visuallyHidden}>
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
+        <DialogTitle>{title ?? labels.title}</DialogTitle>
+        <DialogDescription>
+          {description ?? labels.description}
+        </DialogDescription>
       </DialogHeader>
       <DialogContent
         sx={[command.dialog, sx]}
@@ -168,18 +172,19 @@ function CommandInput({
 }
 
 function CommandList({
-  label = "Suggestions",
+  label,
   sx,
   children,
   ...props
 }: Props<React.ComponentProps<typeof CommandPrimitive.List>> & {
   label?: string | undefined
 }) {
+  const labels = useLabels("command")
   return (
     <CommandPrimitive.List
       data-slot="command-list"
       cmdk-list=""
-      aria-label={label}
+      aria-label={label ?? labels.list}
       {...props}
       {...styleProps(command.list, sx)}
     >

@@ -1,7 +1,14 @@
 import { css, recipe, select } from "@kirana-style/core"
 
 import { ctx } from "@workspace/ui/lib/kirana/context"
-import { alpha, radius, surface, theme } from "@workspace/ui/lib/kirana/tokens"
+import {
+  alpha,
+  font,
+  fontSize,
+  radius,
+  surface,
+  theme,
+} from "@workspace/ui/lib/kirana/tokens"
 
 export const button = recipe({
   base: {
@@ -141,7 +148,7 @@ export const button = recipe({
     position: {
       ':is([data-slot="button-group"] *)': { ":focus-visible": "relative" },
     },
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
     fontWeight: "500",
     translate: { ":not([aria-haspopup]):active": "0 1px" },
@@ -231,7 +238,7 @@ export const button = recipe({
           base: `min(${radius.md}, 10px)`,
           ':is([data-slot="button-group"] *)': radius.lg,
         },
-        fontSize: "0.75rem",
+        fontSize: fontSize.xs,
         lineHeight: "1.33334",
         height: "1.5rem",
         gap: "0.25rem",
@@ -250,7 +257,7 @@ export const button = recipe({
           base: `min(${radius.md}, 12px)`,
           ':is([data-slot="button-group"] *)': radius.lg,
         },
-        fontSize: "0.8rem",
+        fontSize: `calc(0.8rem * ${font.scale})`,
         lineHeight: "inherit",
         height: "1.75rem",
         gap: "0.25rem",

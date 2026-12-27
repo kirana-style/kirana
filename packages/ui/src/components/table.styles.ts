@@ -1,6 +1,6 @@
 import { css, relation, select } from "@kirana-style/core"
 
-import { alpha, theme } from "@workspace/ui/lib/kirana/tokens"
+import { alpha, fontSize, theme } from "@workspace/ui/lib/kirana/tokens"
 
 export const tableBody = relation("table-body")
 
@@ -11,7 +11,7 @@ export const table = {
   root: css({
     width: "100%",
     captionSide: "bottom",
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
   }),
   header: css({
@@ -48,8 +48,6 @@ export const table = {
     transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
   }),
   head: css({
-    // Logical sides, so a right-to-left table pads its start, and a caller's `paddingInlineStart`
-    // replaces this one.
     paddingInlineStart: "0.5rem",
     paddingInlineEnd: {
       base: "0.5rem",
@@ -63,8 +61,6 @@ export const table = {
     color: theme.foreground,
   }),
   cell: css({
-    // Logical sides, so a right-to-left table pads its start, and a caller's `paddingInlineStart`
-    // replaces this one.
     paddingInlineStart: "0.5rem",
     paddingInlineEnd: {
       base: "0.5rem",
@@ -77,7 +73,7 @@ export const table = {
   caption: css({
     marginTop: "1rem",
     color: theme.mutedForeground,
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
   }),
   figcaption: css({ textAlign: "center" }),

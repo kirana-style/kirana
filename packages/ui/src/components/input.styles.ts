@@ -1,6 +1,12 @@
 import { css } from "@kirana-style/core"
 
-import { alpha, radius, surface, theme } from "@workspace/ui/lib/kirana/tokens"
+import {
+  alpha,
+  fontSize,
+  radius,
+  surface,
+  theme,
+} from "@workspace/ui/lib/kirana/tokens"
 import { fieldScope } from "./field-scope.styles"
 
 export const input = css({
@@ -150,7 +156,7 @@ export const input = css({
     base: surface.control,
     ":disabled": surface.controlDisabled,
   },
-  fontSize: { base: "1rem", "@media (width >= 48rem)": "0.875rem" },
+  fontSize: { base: fontSize.base, "@media (width >= 48rem)": fontSize.sm },
   lineHeight: { base: "1.5", "@media (width >= 48rem)": "1.42858" },
   "::placeholder": { color: theme.mutedForeground },
   "::file-selector-button": {
@@ -159,7 +165,7 @@ export const input = css({
     borderWidth: 0,
     backgroundColor: "transparent",
     color: theme.foreground,
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
     fontWeight: "500",
   },

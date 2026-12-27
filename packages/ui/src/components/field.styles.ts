@@ -1,6 +1,12 @@
 import { css, relation, select } from "@kirana-style/core"
 
-import { alpha, radius, surface, theme } from "@workspace/ui/lib/kirana/tokens"
+import {
+  alpha,
+  fontSize,
+  radius,
+  surface,
+  theme,
+} from "@workspace/ui/lib/kirana/tokens"
 import { fieldLabelScope, fieldScope } from "./field-scope.styles"
 
 export const fieldLegend = relation("field-legend")
@@ -21,8 +27,8 @@ export const field = {
     marginBottom: "0.375rem",
     fontWeight: "500",
     fontSize: {
-      '[data-variant="legend"]': "1rem",
-      '[data-variant="label"]': "0.875rem",
+      '[data-variant="legend"]': fontSize.base,
+      '[data-variant="label"]': fontSize.sm,
     },
     lineHeight: {
       '[data-variant="legend"]': "1.5",
@@ -178,7 +184,7 @@ export const field = {
     flex: { [fieldScope.parent('[data-orientation="horizontal"]')]: "auto" },
     alignItems: "center",
     gap: "0.5rem",
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.375",
     fontWeight: "500",
     opacity: { [fieldScope.within('[data-disabled="true"]')]: 0.5 },
@@ -186,7 +192,7 @@ export const field = {
   description: css({
     textAlign: "start",
     color: theme.mutedForeground,
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.5",
     fontWeight: "400",
     textWrap: {
@@ -209,7 +215,7 @@ export const field = {
     position: "relative",
     marginBlock: "calc(0.5rem * -1)",
     height: "1.25rem",
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
   }),
   separatorLine: css({ position: "absolute", inset: 0, top: "50%" }),
@@ -224,7 +230,7 @@ export const field = {
   }),
   error: css({
     color: theme.destructive,
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
     fontWeight: "400",
   }),

@@ -1,7 +1,7 @@
 import { css, keyframes, select } from "@kirana-style/core"
 
 import { ctx, toastCtx } from "@workspace/ui/lib/kirana/context"
-import { alpha, radius, theme } from "@workspace/ui/lib/kirana/tokens"
+import { alpha, fontSize, radius, theme } from "@workspace/ui/lib/kirana/tokens"
 
 const spin = keyframes({ to: { transform: "rotate(360deg)" } })
 
@@ -106,12 +106,12 @@ export const toast = {
     gap: "0.25rem",
   }),
   title: css({
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
     fontWeight: "500",
   }),
   description: css({
-    fontSize: "0.875rem",
+    fontSize: fontSize.sm,
     lineHeight: "1.42858",
     color: theme.mutedForeground,
   }),

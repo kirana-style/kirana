@@ -1,7 +1,13 @@
 import { css, fallback, keyframes, relation, select } from "@kirana-style/core"
 
 import { ctx, scrollFadeCtx } from "@workspace/ui/lib/kirana/context"
-import { alpha, font, radius, theme } from "@workspace/ui/lib/kirana/tokens"
+import {
+  alpha,
+  font,
+  fontSize,
+  radius,
+  theme,
+} from "@workspace/ui/lib/kirana/tokens"
 
 const revealStart = keyframes({
   from: { [scrollFadeCtx.start]: "0px" },
@@ -57,7 +63,7 @@ export const codeBlock = {
     flexDirection: "column",
     overflow: "hidden",
     borderRadius: radius.lg,
-    fontSize: { base: "0.875rem", '[data-size="sm"]': "0.75rem" },
+    fontSize: { base: fontSize.sm, '[data-size="sm"]': fontSize.xs },
     lineHeight: { base: "1.42858", '[data-size="sm"]': "1.33334" },
     borderWidth: "1px",
     borderColor: {
@@ -124,8 +130,8 @@ export const codeBlock = {
     whiteSpace: "nowrap",
     fontFamily: font.sans,
     fontSize: {
-      base: "0.875rem",
-      [codeBlockScope.within('[data-size="sm"]')]: "0.75rem",
+      base: fontSize.sm,
+      [codeBlockScope.within('[data-size="sm"]')]: fontSize.xs,
     },
     lineHeight: {
       base: "1.42858",
