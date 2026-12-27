@@ -1,6 +1,6 @@
 {
   "name": "@kirana-style/registry",
-  "version": "0.4.11",
+  "version": "0.4.12",
   "description": "Kirana's component registry: the commands kirana-style ui runs, and the registry format's JSON Schemas, types and checks.",
   "keywords": [
     "kirana",
