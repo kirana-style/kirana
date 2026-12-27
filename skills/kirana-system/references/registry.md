@@ -343,7 +343,9 @@ a changed one.
 also takes `--keep`: each file the project changed is kept and the rest written, the kept file
 recorded as an installed file the project edited, which `ui diff` shows and `ui update` keeps. An
 item `add` only needs, recorded in the lockfile at its registry's version for the project's
-framework, base and design, is left as it is and named in one line; naming it places it again. In a
+framework, base and design, is left as it is and named in one line; naming it places it again. One
+recorded otherwise is updated: named first in one line, its own line with both versions
+(`@acme/kit 1.0.0 → 1.1.0`), its files written over marked `updated`; `--dry-run` gives the `ui update` command that takes it alone. In a
 project set up already, `init --base <base>` switches its base, every installed item placed again. `init` also takes `--registry
 @ns=<template>`, `--design`, `--framework`, `--base`, `--preset`, `--all-designs`, `--template`,
 `--workspace`, `--pointer` and `--rtl`. Each command's own help: `kirana-style ui <command> --help`.

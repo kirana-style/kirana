@@ -2093,7 +2093,9 @@ describe("kirana-style ui add replaces a file the project left as installed", ()
     setBase("aria")
     const replaced = await run(cwd, "add", "@acme/button", "--no-check")
     expect(replaced.code).toBe(0)
-    expect(replaced.text).toContain("  + src/components/ui/button.tsx\n")
+    expect(replaced.text).toContain(
+      "  + src/components/ui/button.tsx: updated\n"
+    )
     expect(read(cwd, "src/components/ui/button.tsx")).toBe(
       "export const Button = 'aria'\n"
     )

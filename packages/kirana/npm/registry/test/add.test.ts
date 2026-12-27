@@ -2683,16 +2683,18 @@ describe("D-142 ui add beside what the project changed", () => {
     ["base", (locked) => (locked.base = "aria")],
     ["design", (locked) => (locked.design = "style=vega")],
   ])(
-    "places an installed item again when the lockfile records another %s than installing it now gives",
-    async (_, change) => {
+    "places an installed item again, named as updated, when the lockfile records another %s than installing it now gives",
+    async (which, change) => {
       const cwd = await themed()
       const lockfile = readLockfile(cwd)
       change(lockfile.items["@acme/sx"]!)
       writeLockfile(cwd, lockfile)
+      // The version it is installed at too, where that is what changed.
+      const versions = `${which === "version" ? "0.9.0 → " : ""}1.0.0`
       const { code, text } = await add(cwd, "@acme/card")
       expect(code).toBe(0)
       expect(text).toContain(
-        "installed as the registry has them, left as they are: @acme/kit\n@acme/sx 1.0.0 · react/base\n  = src/lib/sx.ts\n"
+        `installed as the registry has them, left as they are: @acme/kit\ninstalled, not as the registry has them now, updated: @acme/sx\n@acme/sx ${versions} · react/base\n  = src/lib/sx.ts\n`
       )
       const { files: _files, ...recorded } =
         readLockfile(cwd).items["@acme/sx"]!
@@ -2714,12 +2716,60 @@ describe("D-142 ui add beside what the project changed", () => {
       "installed as the registry has them, left as they are: @acme/sx\n"
     )
     expect(refused.text).toContain(
-      `@acme/kit 1.1.0\n  ! ${AXES}\n  = app/globals.css\n`
+      `installed, not as the registry has them now, updated: @acme/kit\n@acme/kit 1.0.0 → 1.1.0\n  ! ${AXES}\n  = app/globals.css\n`
     )
     expect(refused.text).toMatch(
       /\n1 file\(s\) the project has would change beyond formatting \(!\): nothing written; --overwrite replaces them, --keep leaves them as they are\n$/
     )
     expect(existsSync(path.join(cwd, "src/components/ui/card.tsx"))).toBe(false)
+  })
+
+  it("names the installed items it updates before the ones it adds, and how to update them first", async () => {
+    const cwd = project(undefined, [KIT, SX, BUTTON, CARD])
+    expect((await add(cwd, "@acme/button")).code).toBe(0)
+    const installed = read(cwd, AXES)
+    publishKit(cwd, "1.1.0", "export const axes = { next: 1 }\n")
+    const items = [
+      "installed as the registry has them, left as they are: @acme/sx",
+      "installed, not as the registry has them now, updated: @acme/kit",
+      "@acme/kit 1.0.0 → 1.1.0",
+      `  + ${AXES}: updated`,
+      "  = app/globals.css",
+      "@acme/card 1.0.0 · react/base",
+      "  + src/components/ui/card.styles.ts",
+      "  + src/components/ui/card.tsx",
+    ]
+    const dry = await add(cwd, "@acme/card", "--dry-run")
+    expect(dry.code).toBe(0)
+    expect(dry.text.split("\n")).toEqual([
+      ...items,
+      "to update what is installed first, on its own: kirana-style ui update @acme/kit",
+      "dry run: nothing written",
+      "",
+    ])
+    expect(read(cwd, AXES)).toBe(installed)
+    // What that command would do.
+    expect((await ui(cwd, "update", "@acme/kit", "--dry-run")).text).toContain(
+      `@acme/kit 1.0.0 → 1.1.0\n  + ${AXES}\n`
+    )
+
+    const { code, text } = await add(cwd, "@acme/card")
+    expect(code).toBe(0)
+    expect(text.split("\n").slice(0, items.length)).toEqual(items)
+    expect(text).not.toContain("to update what is installed first")
+    expect(read(cwd, AXES)).toBe("export const axes = { next: 1 }\n")
+    expect(readLockfile(cwd).items["@acme/kit"]!.version).toBe("1.1.0")
+  })
+
+  it("shows the version a named item is installed at, asked for and so not named as updated", async () => {
+    const cwd = project(undefined, [KIT, SX, BUTTON, CARD])
+    expect((await add(cwd, "@acme/kit")).code).toBe(0)
+    publishKit(cwd, "1.1.0", "export const axes = { next: 1 }\n")
+    const { code, text } = await add(cwd, "@acme/kit", "--dry-run")
+    expect(code).toBe(0)
+    expect(text).toBe(
+      `@acme/kit 1.0.0 → 1.1.0\n  + ${AXES}: updated\n  = app/globals.css\ndry run: nothing written\n`
+    )
   })
 
   it("--keep keeps each file the project changed and writes the rest, recorded as the registry's file the project then changed", async () => {
@@ -2730,7 +2780,7 @@ describe("D-142 ui add beside what the project changed", () => {
     expect(dry.code).toBe(0)
     expect(dry.text).toContain(`  ~ ${AXES}: yours, kept\n`)
     expect(dry.text).toMatch(
-      /\n1 file\(s\) the project changed \(~\) are kept: kirana-style ui diff shows them against the registry's\ndry run: nothing written\n$/
+      /\n1 file\(s\) the project changed \(~\) are kept: kirana-style ui diff shows them against the registry's\nto update what is installed first, on its own: kirana-style ui update @acme\/kit\ndry run: nothing written\n$/
     )
     expect(existsSync(path.join(cwd, "src/components/ui/card.tsx"))).toBe(false)
     expect(readLockfile(cwd).items["@acme/kit"]!.version).toBe("1.0.0")
@@ -2739,7 +2789,8 @@ describe("D-142 ui add beside what the project changed", () => {
     expect(kept.code).toBe(0)
     expect(kept.text.split("\n")).toEqual([
       "installed as the registry has them, left as they are: @acme/sx",
-      "@acme/kit 1.1.0",
+      "installed, not as the registry has them now, updated: @acme/kit",
+      "@acme/kit 1.0.0 → 1.1.0",
       `  ~ ${AXES}: yours, kept`,
       "  = app/globals.css",
       "@acme/card 1.0.0 · react/base",
@@ -2853,7 +2904,7 @@ describe("D-142 ui add beside what the project changed", () => {
     const again = await add(cwd, "@acme/pair", "--keep", "--no-check")
     expect(again.code).toBe(0)
     expect(again.text).toContain(
-      "  + src/lib/pair/a.ts\n  ~ src/lib/pair/b.ts: yours, kept\n"
+      "@acme/pair 1.0.0\n  + src/lib/pair/a.ts: updated\n  ~ src/lib/pair/b.ts: yours, kept\n"
     )
     expect(read(cwd, "src/lib/pair/a.ts")).toBe("export const a = 2\n")
     expect(read(cwd, "src/lib/pair/b.ts")).toBe(own)
