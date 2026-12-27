@@ -84,6 +84,56 @@ describe("KRN-DX-020 kirana-style ui", () => {
     expect(out.text).toContain("kirana-style ui needs @kirana-style/registry")
   })
 
+  it("runs mcp and its help from a workspace's root with the package of the app below it, and says where any other command runs", async () => {
+    const app = (index: string) =>
+      Object.fromEntries(
+        Object.entries(registry(index)).map(([name, text]) => [
+          `apps/web/${name}`,
+          text,
+        ])
+      )
+    const printed =
+      "export async function main(argv, cwd, write) { write(JSON.stringify([argv, cwd])); return 0 }"
+    const workspace = {
+      "package.json": JSON.stringify({ workspaces: ["apps/*", "packages/*"] }),
+      "packages/ui/kirana.config.json": "{}",
+      "apps/web/kirana.config.json": "{}",
+      ...app(printed),
+    }
+    const pnpm = {
+      ...workspace,
+      "package.json": "{}",
+      "pnpm-workspace.yaml": "packages:\n  - apps/*\n",
+    }
+    for (const files of [workspace, pnpm]) {
+      const root = project(files)
+      // The server is started for the root, and finds the project below it itself.
+      for (const argv of [["mcp"], ["--help"], []]) {
+        const { out, write } = capture()
+        expect(await runUi(argv, root, write, load, NODE_HELP.ui)).toBe(0)
+        expect(out.text).toBe(JSON.stringify([argv, root]))
+      }
+      const { out, write } = capture()
+      expect(await runUi(["add", "button"], root, write, load)).toBe(1)
+      expect(out.text).toBe(
+        "kirana-style ui needs @kirana-style/registry, which apps/web has and this folder does not: run it in apps/web\n"
+      )
+    }
+    // Where no project below has it, or the folder is no workspace's root, or is a project itself.
+    const without = Object.fromEntries(
+      Object.entries(workspace).filter(([name]) => !name.includes("registry"))
+    )
+    for (const files of [
+      without,
+      { ...workspace, "package.json": "{}" },
+      { ...workspace, "kirana.config.json": "{}" },
+    ]) {
+      const { out, write } = capture()
+      expect(await runUi(["mcp"], project(files), write, load)).toBe(1)
+      expect(out.text).toContain("which this project does not have")
+    }
+  })
+
   it("passes on why it failed to load, as the placeholder's own message", async () => {
     const root = project(
       registry(

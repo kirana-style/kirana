@@ -97,18 +97,19 @@ function linkedDirectory(root: string, name: string): string | undefined {
   }
 }
 
-/** The root of the workspace above a project: a `workspaces` field or `pnpm-workspace.yaml`. */
+/** Whether a workspace's packages are listed here: a `workspaces` field or `pnpm-workspace.yaml`. */
+export const isWorkspaceRoot = (directory: string): boolean =>
+  readPackage(directory).workspaces !== undefined ||
+  existsSync(path.join(directory, "pnpm-workspace.yaml"))
+
+/** The root of the workspace above a project. */
 function workspaceRoot(root: string): string | undefined {
   for (
     let directory = path.dirname(root);
     directory !== path.dirname(directory);
     directory = path.dirname(directory)
   ) {
-    if (
-      readPackage(directory).workspaces !== undefined ||
-      existsSync(path.join(directory, "pnpm-workspace.yaml"))
-    )
-      return directory
+    if (isWorkspaceRoot(directory)) return directory
   }
   return undefined
 }

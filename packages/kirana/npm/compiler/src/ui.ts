@@ -8,8 +8,10 @@ import { createRequire } from "node:module"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
 
-import { importFile, importOrRequire } from "./config.ts"
+import { configuredBelow } from "./cli.ts"
+import { findConfigAbove, importFile, importOrRequire } from "./config.ts"
 import type { ImportFile } from "./config.ts"
+import { isWorkspaceRoot } from "./detect.ts"
 import type { Judge } from "./installed-files.ts"
 
 /** The package that provides `kirana-style ui`. */
@@ -24,11 +26,40 @@ export type RegistryCommand = {
   ) => Promise<number>
 }
 
+/** The package's entry as `folder` resolves it, or undefined where it does not have the package. */
+function registryIn(folder: string): string | undefined {
+  try {
+    return createRequire(path.join(folder, "package.json")).resolve(REGISTRY)
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * The first project below a workspace's root that has the package, where the root has neither it nor
+ * a configuration: a package manager that does not hoist leaves it in the app that lists it.
+ */
+function registryBelow(
+  cwd: string
+): { folder: string; file: string } | undefined {
+  if (!isWorkspaceRoot(cwd) || findConfigAbove(cwd) !== undefined)
+    return undefined
+  for (const folder of configuredBelow(cwd)) {
+    const file = registryIn(path.join(cwd, folder))
+    if (file !== undefined)
+      return { folder: folder.split(path.sep).join("/"), file }
+  }
+  return undefined
+}
+
 /**
  * Runs `kirana-style ui <argv…>` in `cwd`: the project's `@kirana-style/registry` gets the arguments
- * and returns the exit code. Exit 1, with the reason, when the project does not have the package,
- * when it fails to load (the 0.0.0 placeholder throws on purpose), or when it exports no `main`;
- * without the package, `help` is printed instead for `ui`, `ui --help` and `ui <command> --help`.
+ * and returns the exit code. At a workspace's root, `ui mcp`, which answers for the project below it,
+ * and the help run with that project's package; every other command works on the folder it runs in,
+ * and is told where the package is. Exit 1, with the reason, when the project does not have the
+ * package, when it fails to load (the 0.0.0 placeholder throws on purpose), or when it exports no
+ * `main`; without the package, `help` is printed instead for `ui`, `ui --help` and
+ * `ui <command> --help`.
  */
 export async function runUi(
   argv: readonly string[],
@@ -37,22 +68,26 @@ export async function runUi(
   load: ImportFile = importFile,
   help?: string
 ): Promise<number> {
-  let file: string
-  try {
-    file = createRequire(path.join(cwd, "package.json")).resolve(REGISTRY)
-  } catch {
-    // Asked for help, the reason is the help: what `ui` is and how to get its commands.
+  let file = registryIn(cwd)
+  if (file === undefined) {
     const asked =
       argv.length === 0 ||
       argv.some((arg) => ["help", "--help", "-h"].includes(arg))
-    if (help !== undefined && asked) {
-      write(help)
-      return 0
+    const below = registryBelow(cwd)
+    if (asked || argv[0] === "mcp") file = below?.file
+    if (file === undefined) {
+      // Asked for help, the reason is the help: what `ui` is and how to get its commands.
+      if (help !== undefined && asked) {
+        write(help)
+        return 0
+      }
+      write(
+        below === undefined
+          ? `kirana-style ui needs ${REGISTRY}, which this project does not have: add it as a development dependency, or start a new project with npx ${REGISTRY} init --template <example> <directory>\n`
+          : `kirana-style ui needs ${REGISTRY}, which ${below.folder} has and this folder does not: run it in ${below.folder}\n`
+      )
+      return 1
     }
-    write(
-      `kirana-style ui needs ${REGISTRY}, which this project does not have: add it as a development dependency, or start a new project with npx ${REGISTRY} init --template <example> <directory>\n`
-    )
-    return 1
   }
   let registry: Partial<RegistryCommand>
   try {
