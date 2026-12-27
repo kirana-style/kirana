@@ -703,8 +703,9 @@ MUST be written as an import of the registry's own file is, whether the source n
 relative path, by the project's alias for its type (`@/components/ui/kbd`) or as
 `@/registry/<type>/<path>`, and the item the lockfile records the file under MUST be added to the
 importing item's (or base's) `registryDependencies` by its full name (`@kirana/kbd`), which
-KRN-DX-028 installs from that namespace's registry. An alias import of a file nothing installed is
-left as written, as before. A lockfile or settings that cannot be read MUST stop the build before
+KRN-DX-028 installs from that namespace's registry. The placeholder's own import adds no item here
+either: installation drops it, whichever registry's `icon-placeholder` it names. An alias import of
+a file nothing installed is left as written, as before. A lockfile or settings that cannot be read MUST stop the build before
 anything is written: exit 1. A source built through `buildRegistry` takes what is installed as an
 argument (`installedFrom`). The `--installed` check still skips an item that needs another
 registry's.
