@@ -1,9 +1,11 @@
+import { spawnSync } from "node:child_process"
 import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
   renameSync,
   rmSync,
+  symlinkSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs"
@@ -309,6 +311,44 @@ describe("KRN-DX-030 a command on installed items at a workspace's root", () => 
         text: `in packages/ui\n${BEHIND}`,
       })
     }
+  })
+
+  it("runs from a root that lists kirana-style alone, with the package the app has", async () => {
+    const top = await workspace("web")
+    // As a package manager that does not hoist leaves it.
+    const modules = path.join(top, "apps/web/node_modules/@kirana-style")
+    mkdirSync(modules, { recursive: true })
+    symlinkSync(
+      path.join(import.meta.dirname, ".."),
+      path.join(modules, "registry"),
+      "junction"
+    )
+    const bin = path.join(import.meta.dirname, "../../cli/bin/kirana-style.ts")
+    const ui = (...argv: string[]) => {
+      const { status, stdout } = spawnSync(
+        process.execPath,
+        [bin, "ui", ...argv],
+        { cwd: top, encoding: "utf8" }
+      )
+      return { code: status, text: stdout }
+    }
+    expect(ui("outdated")).toEqual({
+      code: 1,
+      text: `in packages/ui\n${BEHIND}`,
+    })
+    for (const [command, code] of [
+      [["diff"], 0],
+      [["update", "--dry-run"], 0],
+      [["remove", "@acme/util", "--dry-run"], 0],
+      // Nothing here has a design to change: the command says so, of the project below.
+      [["preset", "k0"], 1],
+    ] as const) {
+      const ran = ui(...command)
+      expect(ran.text).toMatch(/^in packages\/ui\n/)
+      expect(ran.code).toBe(code)
+    }
+    // Any other command reads the folder it runs in.
+    expect(ui("add", "@acme/util").text).toContain("run it in apps/web")
   })
 
   it("updates and compares that project too", async () => {

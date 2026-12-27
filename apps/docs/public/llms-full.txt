@@ -14105,6 +14105,9 @@ In a workspace, run them in the app, or at the root: there they work on the one
 project below that has items installed, and say which first (`in packages/ui`).
 So do `ui update`, `ui remove` and `ui preset`.
 
+The root needs `kirana-style` alone: `@kirana-style/registry` is taken from the
+app that lists it.
+
 A component is one document for every framework and base, with one version. So
 its version also moves when only another framework's files changed. `outdated`
 counts such components in one line and does not call them behind, and `update`

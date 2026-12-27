@@ -84,7 +84,7 @@ describe("KRN-DX-020 kirana-style ui", () => {
     expect(out.text).toContain("kirana-style ui needs @kirana-style/registry")
   })
 
-  it("runs mcp and its help from a workspace's root with the package of the app below it, and says where any other command runs", async () => {
+  it("runs the help and the commands on the project below a workspace's root with that project's package, and says where any other runs", async () => {
     const app = (index: string) =>
       Object.fromEntries(
         Object.entries(registry(index)).map(([name, text]) => [
@@ -107,8 +107,17 @@ describe("KRN-DX-020 kirana-style ui", () => {
     }
     for (const files of [workspace, pnpm]) {
       const root = project(files)
-      // The server is started for the root, and finds the project below it itself.
-      for (const argv of [["mcp"], ["--help"], []]) {
+      // Each is run for the root, and finds the project below it itself.
+      for (const argv of [
+        ["mcp"],
+        ["outdated"],
+        ["diff", "button"],
+        ["update", "--dry-run"],
+        ["remove", "button"],
+        ["preset", "k0"],
+        ["--help"],
+        [],
+      ]) {
         const { out, write } = capture()
         expect(await runUi(argv, root, write, load, NODE_HELP.ui)).toBe(0)
         expect(out.text).toBe(JSON.stringify([argv, root]))

@@ -26,6 +26,12 @@ export type RegistryCommand = {
   ) => Promise<number>
 }
 
+/**
+ * The commands that find the project below a workspace's root themselves: the server, and those on
+ * the items a project has installed. The others read the folder they run in.
+ */
+const BELOW = new Set(["mcp", "outdated", "diff", "update", "remove", "preset"])
+
 /** The package's entry as `folder` resolves it, or undefined where it does not have the package. */
 function registryIn(folder: string): string | undefined {
   try {
@@ -54,9 +60,9 @@ function registryBelow(
 
 /**
  * Runs `kirana-style ui <argv…>` in `cwd`: the project's `@kirana-style/registry` gets the arguments
- * and returns the exit code. At a workspace's root, `ui mcp`, which answers for the project below it,
- * and the help run with that project's package; every other command works on the folder it runs in,
- * and is told where the package is. Exit 1, with the reason, when the project does not have the
+ * and returns the exit code. At a workspace's root, the commands that work on the project below it
+ * (`BELOW`) and the help run with that project's package; every other command works on the folder it
+ * runs in, and is told where the package is. Exit 1, with the reason, when the project does not have the
  * package, when it fails to load (the 0.0.0 placeholder throws on purpose), or when it exports no
  * `main`; without the package, `help` is printed instead for `ui`, `ui --help` and
  * `ui <command> --help`.
@@ -74,7 +80,7 @@ export async function runUi(
       argv.length === 0 ||
       argv.some((arg) => ["help", "--help", "-h"].includes(arg))
     const below = registryBelow(cwd)
-    if (asked || argv[0] === "mcp") file = below?.file
+    if (asked || BELOW.has(argv[0]!)) file = below?.file
     if (file === undefined) {
       // Asked for help, the reason is the help: what `ui` is and how to get its commands.
       if (help !== undefined && asked) {

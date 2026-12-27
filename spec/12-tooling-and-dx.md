@@ -171,9 +171,9 @@ receives, with the nearest key or value as help.
 `main(argv, cwd, write)`, which returns the exit code, with the arguments after `ui`. When the project
 does not have the package, when it fails to load, or when it exports no `main`, the command MUST say
 which and exit 1. At a workspace's root with neither the package nor a `kirana.config` at or above it,
-`ui mcp` (KRN-DX-035) and the help MUST run with the package of the first folder below it that has a
-`kirana.config` and the package; any other command works on the folder it runs in, so it MUST name
-that folder as where to run it, and exit 1. The configuration key `ui` belongs to that package: the Driver MUST accept it and
+`ui mcp` (KRN-DX-035), the commands on installed items (KRN-DX-030) and the help MUST run with the
+package of the first folder below it that has a `kirana.config` and the package; any other command
+works on the folder it runs in, so it MUST name that folder as where to run it, and exit 1. The configuration key `ui` belongs to that package: the Driver MUST accept it and
 MUST NOT pass it to the engine (D-103). The package MUST also run as a command of its own
 (`kirana-style-ui`, its one bin), so `npx @kirana-style/registry <command>` works in a folder with
 nothing installed (D-111); the message for a project without the package names it.
