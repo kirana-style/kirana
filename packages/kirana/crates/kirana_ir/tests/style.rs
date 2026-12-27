@@ -124,6 +124,52 @@ fn unfolds_take_the_atoms_place() {
     );
 }
 
+/// What a handle may hold only spares a search: a handle built one entry at a time is the one its
+/// list gives when nothing is known of it, whatever the entries are and in whatever order.
+#[test]
+fn a_handle_finds_every_entry_a_later_one_replaces() {
+    let names = ["color", "width", "padding-left", "padding-right", "padding", "margin", "margin-top", "--own", "top"];
+    let conditions: [&[&str]; 4] = [&[], &[":hover"], &["[data-open]"], &[":hover", "[data-open]"]];
+    let mut built = Handle::default();
+    let mut state = 7u32;
+    let mut next = |below: usize| {
+        state = state.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+        (state >> 16) as usize % below
+    };
+    for step in 0..2_000 {
+        let (name, under) = (names[next(names.len())], conditions[next(conditions.len())]);
+        let op = match next(12) {
+            0 => Op::Remove(key(name, under)),
+            1 => Op::RemoveProperty(Target::Element, Property::longhand(name)),
+            // A shorthand atom, which replaces its longhands.
+            2 => Op::Set(
+                EntryKey { property: Property::shorthand(["padding", "margin"][next(2)]), ..key(name, under) },
+                value("a"),
+            ),
+            3 => Op::Unfold {
+                target: Target::Element,
+                shorthand: Property::shorthand("padding"),
+                keep: vec![Property::longhand("padding-left"), Property::longhand("padding-right")],
+                conditions: None,
+            },
+            _ => set_op(name, under, ["a", "b", "c"][next(3)]),
+        };
+        // The same list, with nothing known of it.
+        let mut searched = Handle { ops: built.ops.clone(), ..Handle::default() };
+        searched.apply(op.clone());
+        built.apply(op);
+        assert_eq!(built.ops, searched.ops, "step {step}");
+        let keys: Vec<_> = built.entries().map(|(key, _)| key).collect();
+        assert!(keys.iter().enumerate().all(|(at, key)| !keys[at + 1..].contains(key)), "step {step}");
+    }
+    assert_eq!(built, Handle { ops: built.ops.clone(), ..Handle::default() });
+    let hashed = |handle: &Handle| {
+        use std::hash::{BuildHasher, BuildHasherDefault, DefaultHasher};
+        BuildHasherDefault::<DefaultHasher>::default().hash_one(handle)
+    };
+    assert_eq!(hashed(&built), hashed(&Handle { ops: built.ops.clone(), ..Handle::default() }));
+}
+
 #[test]
 fn markers_merge_once() {
     let mut first = Handle { markers: vec!["krA".into()], ..Handle::default() };

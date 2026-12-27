@@ -304,10 +304,19 @@ pub enum PropertyRank {
 /// Whether a longhand is flow-relative.
 pub fn is_logical(kebab: &str) -> bool {
     let bare = kebab.trim_start_matches('-');
-    bare.contains("inline") && !bare.starts_with("display")
-        || bare.contains("block") && !bare.starts_with("display")
+    names_axis(bare.as_bytes()) && !bare.starts_with("display")
         || bare.ends_with("-start-radius")
         || bare.ends_with("-end-radius")
+}
+
+/// Whether a name holds `inline` or `block`: looked for by the letter both have, since every property
+/// is asked, a few characters each, which a text search takes longer to set out on than to read.
+fn names_axis(name: &[u8]) -> bool {
+    name.iter().enumerate().any(|(at, byte)| {
+        *byte == b'l'
+            && (name[..at].ends_with(b"in") && name[at..].starts_with(b"line")
+                || name[..at].ends_with(b"b") && name[at..].starts_with(b"lock"))
+    })
 }
 
 /// Each logical longhand and the physical one it is in horizontal-tb, left-to-right writing.

@@ -1,5 +1,5 @@
 //! The source rewrite (KRN-CMP-007). One walk over a style-bearing module collects edits; the
-//! edits are rendered once into a `MagicString`, which produces the code and its source map.
+//! edits are rendered once, and the code and its source map are written in one more ([`rewrite`]).
 //!
 //! Compiled style values are plain runtime values (class strings, objects, recipe tables), so any
 //! expression the evaluator cannot fold is left as JavaScript and merged by the private runtime.
@@ -7,6 +7,7 @@
 mod codegen;
 mod folded;
 mod relations;
+mod rewrite;
 mod visit;
 
 use std::sync::Arc;
@@ -14,7 +15,8 @@ use std::sync::Arc;
 use kirana_diagnostics::Diagnostic;
 use kirana_evaluator::Evaluator;
 use kirana_ir::{Dep, Handle, Recipe};
-use string_wizard::{Hires, MagicString, SourceMapOptions};
+
+use rewrite::{Replaced, rewrite};
 
 /// The rewrite of one module.
 #[derive(Debug, Clone, PartialEq)]
@@ -75,8 +77,7 @@ impl Edit {
 }
 
 /// Rewrites a module whose evaluator has been created over the parsed source. `maps` false leaves the
-/// source map out: building one copies the whole module into it, a tenth of a compile, which a build
-/// that writes no maps throws away.
+/// source map out: it holds a copy of the whole module, which a build that writes no maps throws away.
 pub fn transform(evaluator: &Evaluator<'_, '_, '_>, maps: bool) -> TransformOutput {
     let mut visitor = visit::Rewriter::new(evaluator);
     visitor.run();
@@ -102,14 +103,16 @@ pub fn transform(evaluator: &Evaluator<'_, '_, '_>, maps: bool) -> TransformOutp
             diagnostics,
         };
     }
-    let mut magic = MagicString::new(source);
-    let top = top_level(&edits);
     let rendered = Rendered::default();
-    for edit in &top {
-        rendered.borrow_mut().insert((edit.start, edit.end));
-        let text = render_pieces(source, &edit.pieces, &edits, &rendered);
-        magic.update(edit.start, edit.end, text).expect("edits replace non-empty, non-overlapping ranges");
-    }
+    let ordered: Vec<&Edit> = edits.iter().collect();
+    let replaced: Vec<Replaced> = top_level(&ordered)
+        .into_iter()
+        .map(|edit| {
+            rendered.borrow_mut().insert((edit.start, edit.end));
+            let text = render_pieces(source, &edit.pieces, &ordered, &rendered);
+            Replaced { start: edit.start, end: edit.end, text }
+        })
+        .collect();
     let rendered = rendered.into_inner();
     let mut handles = Vec::new();
     let mut classes = Vec::new();
@@ -125,30 +128,21 @@ pub fn transform(evaluator: &Evaluator<'_, '_, '_>, maps: bool) -> TransformOutp
             }
         }
     }
-    if runtime_needed {
+    let import = runtime_needed.then(|| {
         let import = runtime_import(
             &evaluator.context().names.prefix,
             evaluator.context().config.jsx.class_attribute(),
             !recipes.is_empty(),
         );
-        let position = insertion_point(parsed);
-        if position == 0 {
-            magic.prepend(import);
-        } else {
-            magic.append_left(position, format!("\n{import}")).expect("insertion inside the source");
+        match insertion_point(parsed) {
+            0 => (0, import),
+            position => (position, format!("\n{import}")),
         }
-    }
-    let map = maps.then(|| {
-        magic
-            .source_map(SourceMapOptions {
-                include_content: true,
-                // The module path itself, so bundlers and coverage tools resolve the map to the same file.
-                source: Arc::from(evaluator.context().path.to_string_lossy().as_ref()),
-                hires: Hires::Boundary,
-            })
-            .to_json_string()
     });
-    TransformOutput { code: Some(magic.to_string()), map, handles, classes, recipes, marker_deps, anchors, diagnostics }
+    // The module path itself, so bundlers and coverage tools resolve the map to the same file.
+    let path = maps.then(|| evaluator.context().path.to_string_lossy());
+    let (code, map) = rewrite(source, &replaced, import, path.as_deref());
+    TransformOutput { code: Some(code), map, handles, classes, recipes, marker_deps, anchors, diagnostics }
 }
 
 /// The runtime a module merges with, as `__k`. The default prefix imports the instance its class
@@ -181,7 +175,7 @@ fn insertion_point(parsed: &kirana_frontend::Parsed<'_>) -> u32 {
 }
 
 /// Edits not contained in another edit, in source order.
-fn top_level(edits: &[Edit]) -> Vec<&Edit> {
+fn top_level<'e>(edits: &[&'e Edit]) -> Vec<&'e Edit> {
     let mut top: Vec<&Edit> = Vec::new();
     for edit in edits {
         if top.last().is_none_or(|last| edit.start >= last.end) {
@@ -195,8 +189,8 @@ fn top_level(edits: &[Edit]) -> Vec<&Edit> {
 /// of its edits.
 type Rendered = std::cell::RefCell<kirana_shared::FxHashSet<(u32, u32)>>;
 
-/// Renders pieces, applying edits nested inside copied source ranges.
-fn render_pieces(source: &str, pieces: &[Piece], edits: &[Edit], rendered: &Rendered) -> String {
+/// Renders pieces, applying edits nested inside copied source ranges. `edits` are sorted by start.
+fn render_pieces(source: &str, pieces: &[Piece], edits: &[&Edit], rendered: &Rendered) -> String {
     let mut out = String::new();
     for piece in pieces {
         match piece {
@@ -207,11 +201,13 @@ fn render_pieces(source: &str, pieces: &[Piece], edits: &[Edit], rendered: &Rend
     out
 }
 
-fn render_range(source: &str, start: u32, end: u32, edits: &[Edit], rendered: &Rendered) -> String {
-    let inside: Vec<Edit> = edits
+fn render_range(source: &str, start: u32, end: u32, edits: &[&Edit], rendered: &Rendered) -> String {
+    let first = edits.partition_point(|edit| edit.start < start);
+    let inside: Vec<&Edit> = edits[first..]
         .iter()
-        .filter(|edit| edit.start >= start && edit.end <= end && !(edit.start == start && edit.end == end))
-        .cloned()
+        .take_while(|edit| edit.start < end)
+        .filter(|edit| edit.end <= end && !(edit.start == start && edit.end == end))
+        .copied()
         .collect();
     let mut out = String::new();
     let mut cursor = start;

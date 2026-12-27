@@ -7,6 +7,7 @@
 
 use kirana_shared::FxHashMap;
 use std::cell::RefCell;
+use std::sync::OnceLock;
 
 use crate::generated::{KNOWN_FUNCTIONS, KNOWN_WORDS, NEWER_KEYWORDS, PROPERTY_SYNTAX, SYNTAXES};
 
@@ -66,7 +67,7 @@ fn remembered(property: &str, value: &str, limit: usize) -> Verdict {
 }
 
 fn judge(property: &str, value: &str) -> Verdict {
-    let Some(syntax) = lookup(PROPERTY_SYNTAX, property) else { return Verdict::Unchecked };
+    let Some(grammar) = Grammar::property(property) else { return Verdict::Unchecked };
     let Some(tokens) = tokenize(value) else { return Verdict::Unchecked };
     if let [Token::Ident(word)] = tokens.as_slice()
         && is_wide(word)
@@ -76,7 +77,7 @@ fn judge(property: &str, value: &str) -> Verdict {
     if !tokens.iter().all(judgeable) {
         return Verdict::Unchecked;
     }
-    if fits(syntax, &tokens) { Verdict::Accepted } else { Verdict::Rejected { expected: syntax } }
+    if fits(grammar, &tokens) { Verdict::Accepted } else { Verdict::Rejected { expected: grammar.text() } }
 }
 
 /// Whether a word is a CSS-wide keyword, which every property takes.
@@ -85,8 +86,8 @@ fn is_wide(word: &str) -> bool {
 }
 
 /// Whether the tokens are a whole value of the grammar.
-fn fits(syntax: &'static str, tokens: &[Token<'_>]) -> bool {
-    Matcher { depth: 0, range: None }.ends(&parsed(syntax), tokens, 0).contains(&tokens.len())
+fn fits(grammar: Grammar, tokens: &[Token<'_>]) -> bool {
+    Matcher { depth: 0, range: None }.ends(grammar.tree(), tokens, 0).contains(&tokens.len())
 }
 
 /// A word of a value within an edit or two of a keyword of the property's grammar, and that
@@ -115,7 +116,7 @@ pub struct NearMiss {
 /// qualifies only when that replacement makes it fit, so a colour is offered only where the grammar
 /// takes one.
 pub fn near_miss(property: &str, value: &str) -> Option<NearMiss> {
-    let syntax = lookup(PROPERTY_SYNTAX, property)?;
+    let grammar = Grammar::property(property)?;
     let tokens = tokenize(value)?;
     let unknown: Vec<usize> = (0..tokens.len()).filter(|at| !judgeable(&tokens[*at])).collect();
     let at = match unknown[..] {
@@ -128,7 +129,7 @@ pub fn near_miss(property: &str, value: &str) -> Option<NearMiss> {
             if !word.starts_with('-')
                 && !is_wide(word)
                 && !is_newer_keyword(property, word)
-                && !fits(syntax, &tokens) =>
+                && !fits(grammar, &tokens) =>
         {
             word
         }
@@ -149,7 +150,7 @@ pub fn near_miss(property: &str, value: &str) -> Option<NearMiss> {
         .filter(|(compared, keyword)| {
             kirana_shared::nearest(&lower, [*compared]).is_some() && {
                 replaced[at] = Token::Ident(keyword);
-                fits(syntax, &replaced)
+                fits(grammar, &replaced)
             }
         })
         .collect();
@@ -185,12 +186,12 @@ pub fn unknown_word(property: &str, value: &str) -> Option<Takes> {
     if !is_plain_word(value) || property.starts_with('-') || check(property, value) != Verdict::Unchecked {
         return None;
     }
-    let syntax = lookup(PROPERTY_SYNTAX, property)?;
-    let takes = |word: &str| fits(syntax, &[Token::Ident(word)]);
+    let grammar = Grammar::property(property)?;
+    let takes = |word: &str| fits(grammar, &[Token::Ident(word)]);
     (!takes(value) && !is_newer_keyword(property, value)).then(|| Takes {
         keywords: crate::keywords(property).iter().copied().filter(|keyword| takes(keyword)).collect(),
         colour: takes("red"),
-        syntax,
+        syntax: grammar.text(),
     })
 }
 
@@ -221,8 +222,7 @@ fn is_plain_word(value: &str) -> bool {
 pub fn zero_length(property: &str, value: &str) -> bool {
     is_zero_length(value)
         && !crate::accepts_number(property)
-        && lookup(PROPERTY_SYNTAX, property)
-            .is_some_and(|syntax| bare_zero_is_length(&parsed(syntax), &mut vec![syntax]))
+        && Grammar::property(property).is_some_and(|grammar| bare_zero_is_length(grammar.tree(), &mut vec![grammar]))
         && check(property, value) == Verdict::Accepted
 }
 
@@ -269,23 +269,23 @@ const SETTLED_TYPES: &[&str] = &[
 /// one, `<anchor-size()>`) holds its arguments, which a value of one component is never among, so they
 /// are not followed. `seen` holds the grammars already followed, so a grammar that refers to itself
 /// ends.
-fn bare_zero_is_length(node: &Node, seen: &mut Vec<&'static str>) -> bool {
-    fn follow(syntax: Option<&'static str>, seen: &mut Vec<&'static str>) -> bool {
-        let Some(syntax) = syntax else { return false };
-        if seen.contains(&syntax) {
+fn bare_zero_is_length(node: &Node, seen: &mut Vec<Grammar>) -> bool {
+    fn follow(grammar: Option<Grammar>, seen: &mut Vec<Grammar>) -> bool {
+        let Some(grammar) = grammar else { return false };
+        if seen.contains(&grammar) {
             return true;
         }
-        seen.push(syntax);
-        bare_zero_is_length(&parsed(syntax), seen)
+        seen.push(grammar);
+        bare_zero_is_length(grammar.tree(), seen)
     }
     match node {
         Node::Keyword(_) | Node::Literal(_) | Node::Function(_) => true,
-        Node::Type { name, .. } => match name.as_str() {
+        Node::Type { name, grammar, .. } => match name.as_str() {
             "number" | "integer" | "dimension" => false,
             _ if SETTLED_TYPES.contains(&name.as_str()) => true,
-            _ => follow(lookup(SYNTAXES, name), seen),
+            _ => follow(*grammar, seen),
         },
-        Node::Property(name) => follow(lookup(PROPERTY_SYNTAX, name), seen),
+        Node::Property(grammar) => follow(*grammar, seen),
         Node::Seq(items) | Node::All(items) | Node::Any(items) | Node::One(items) => {
             items.iter().all(|item| bare_zero_is_length(item, seen))
         }
@@ -293,8 +293,48 @@ fn bare_zero_is_length(node: &Node, seen: &mut Vec<&'static str>) -> bool {
     }
 }
 
-fn lookup(table: &'static [(&'static str, &'static str)], name: &str) -> Option<&'static str> {
-    table.binary_search_by(|(key, _)| (*key).cmp(name)).ok().map(|found| table[found].1)
+/// A grammar of the data, by its place in the table that holds it: a property's, or a type's
+/// (`<length-percentage>`). One that names another holds its place, found when it is parsed, so
+/// matching a value follows references without looking a name up.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Grammar {
+    Property(u16),
+    Type(u16),
+}
+
+/// The grammars of one table, each parsed once for the process, when a value first reaches it.
+type Trees = OnceLock<Box<[OnceLock<Node>]>>;
+
+impl Grammar {
+    fn property(name: &str) -> Option<Self> {
+        Self::find(PROPERTY_SYNTAX, name).map(Self::Property)
+    }
+
+    fn of_type(name: &str) -> Option<Self> {
+        Self::find(SYNTAXES, name).map(Self::Type)
+    }
+
+    fn find(table: &[(&str, &str)], name: &str) -> Option<u16> {
+        table.binary_search_by(|(key, _)| (*key).cmp(name)).ok().map(|at| at as u16)
+    }
+
+    fn text(self) -> &'static str {
+        match self {
+            Self::Property(at) => PROPERTY_SYNTAX[usize::from(at)].1,
+            Self::Type(at) => SYNTAXES[usize::from(at)].1,
+        }
+    }
+
+    fn tree(self) -> &'static Node {
+        static PROPERTIES: Trees = OnceLock::new();
+        static TYPES: Trees = OnceLock::new();
+        let (trees, table, at) = match self {
+            Self::Property(at) => (&PROPERTIES, PROPERTY_SYNTAX, at),
+            Self::Type(at) => (&TYPES, SYNTAXES, at),
+        };
+        trees.get_or_init(|| table.iter().map(|_| OnceLock::new()).collect())[usize::from(at)]
+            .get_or_init(|| Parser::new(self.text()).one())
+    }
 }
 
 /// One component of a value, at its top level.
@@ -519,9 +559,11 @@ enum Node {
     Type {
         name: String,
         range: Option<(f64, f64)>,
+        /// The type's own grammar; `None` for one the data does not define.
+        grammar: Option<Grammar>,
     },
-    /// `<'property'>`.
-    Property(String),
+    /// `<'property'>`, by its grammar; `None` for one the data does not define.
+    Property(Option<Grammar>),
     /// `name( … )`, matched by name.
     Function(String),
     Seq(Vec<Node>),
@@ -537,17 +579,6 @@ enum Node {
         max: usize,
         comma: bool,
     },
-}
-
-thread_local! {
-    static PARSED: RefCell<FxHashMap<&'static str, std::rc::Rc<Node>>> = RefCell::new(FxHashMap::default());
-}
-
-/// A syntax's grammar, parsed once per thread.
-fn parsed(syntax: &'static str) -> std::rc::Rc<Node> {
-    PARSED.with(|cache| {
-        cache.borrow_mut().entry(syntax).or_insert_with(|| std::rc::Rc::new(Parser::new(syntax).one())).clone()
-    })
 }
 
 /// The grammar's own tokens.
@@ -659,7 +690,7 @@ fn single(mut items: Vec<Node>, wrap: fn(Vec<Node>) -> Node) -> Node {
 fn type_node(inner: &str) -> Node {
     let inner = inner.trim();
     if let Some(property) = inner.strip_prefix('\'').and_then(|rest| rest.strip_suffix('\'')) {
-        return Node::Property(property.to_owned());
+        return Node::Property(Grammar::property(property));
     }
     let (name, range) = match inner.split_once('[') {
         Some((name, range)) => {
@@ -667,7 +698,7 @@ fn type_node(inner: &str) -> Node {
         }
         None => (inner, None),
     };
-    Node::Type { name: name.to_owned(), range }
+    Node::Type { name: name.to_owned(), range, grammar: Grammar::of_type(name) }
 }
 
 /// A range bound: a number, `∞` or `-∞`, with any unit ignored.
@@ -836,9 +867,9 @@ impl Matcher {
             Node::Function(name) => {
                 one_if(matches!(tokens.get(at), Some(Token::Function(found)) if found.eq_ignore_ascii_case(name)), at)
             }
-            Node::Type { name, range } => self.typed(name, *range, tokens, at),
-            Node::Property(name) => match lookup(PROPERTY_SYNTAX, name) {
-                Some(syntax) => self.deeper(&parsed(syntax), None, tokens, at),
+            Node::Type { name, range, grammar } => self.typed(name, *grammar, *range, tokens, at),
+            Node::Property(grammar) => match grammar {
+                Some(grammar) => self.deeper(grammar.tree(), None, tokens, at),
                 None => one_if(at < tokens.len(), at),
             },
             Node::Seq(items) => self.sequence(items, tokens, at),
@@ -890,7 +921,14 @@ impl Matcher {
         Matcher { depth: self.depth + 1, range }.ends(node, tokens, at)
     }
 
-    fn typed(&self, name: &str, range: Option<(f64, f64)>, tokens: &[Token<'_>], at: usize) -> Vec<usize> {
+    fn typed(
+        &self,
+        name: &str,
+        grammar: Option<Grammar>,
+        range: Option<(f64, f64)>,
+        tokens: &[Token<'_>],
+        at: usize,
+    ) -> Vec<usize> {
         let Some(token) = tokens.get(at) else { return Vec::new() };
         let range = range.or(self.range);
         let in_range = |value: f64| range.is_none_or(|(min, max)| value >= min && value <= max);
@@ -939,8 +977,8 @@ impl Matcher {
         };
         match base {
             Some(matched) => one_if(matched, at),
-            None => match lookup(SYNTAXES, name) {
-                Some(syntax) => self.deeper(&parsed(syntax), range, tokens, at),
+            None => match grammar {
+                Some(grammar) => self.deeper(grammar.tree(), range, tokens, at),
                 None => vec![at + 1],
             },
         }
@@ -1138,12 +1176,12 @@ mod tests {
             ("margin-trim", "block block-start"),
         ] {
             // A rejection names the property's own syntax.
-            let expected = lookup(PROPERTY_SYNTAX, property).unwrap();
+            let expected = Grammar::property(property).unwrap().text();
             assert_eq!(verdict(property, value), Verdict::Rejected { expected }, "{property}: {value}");
         }
         assert_eq!(
             verdict("padding", "red"),
-            Verdict::Rejected { expected: lookup(PROPERTY_SYNTAX, "padding").unwrap() }
+            Verdict::Rejected { expected: Grammar::property("padding").unwrap().text() }
         );
     }
 
@@ -1217,10 +1255,10 @@ mod tests {
         assert_eq!(
             Parser::new("<length [0,∞]> <'width'> <x [-∞,+∞]> <y [1px,abc]> f( a ( b ) ) 'x' 'yz' a#  [ b ]!").one(),
             Node::Seq(vec![
-                Node::Type { name: "length".into(), range: Some((0.0, f64::INFINITY)) },
-                Node::Property("width".into()),
-                Node::Type { name: "x".into(), range: Some((f64::NEG_INFINITY, f64::INFINITY)) },
-                Node::Type { name: "y".into(), range: Some((1.0, f64::NEG_INFINITY)) },
+                Node::Type { name: "length".into(), range: Some((0.0, f64::INFINITY)), grammar: None },
+                Node::Property(Grammar::property("width")),
+                Node::Type { name: "x".into(), range: Some((f64::NEG_INFINITY, f64::INFINITY)), grammar: None },
+                Node::Type { name: "y".into(), range: Some((1.0, f64::NEG_INFINITY)), grammar: None },
                 Node::Function("f".into()),
                 Node::Literal('x'),
                 word("yz"),
