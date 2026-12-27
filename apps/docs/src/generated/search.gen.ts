@@ -1592,6 +1592,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "Tokens are constants, so deriving one from another is just an expression: color-mix with a variable token keeps the relationship live: re-theme theme.primary and every tint follows."
   },
   {
+    "id": "/docs/tokens/semantic-tokens#from-tokens-of-the-same-group",
+    "href": "/docs/tokens/semantic-tokens#from-tokens-of-the-same-group",
+    "page": "Semantic tokens",
+    "section": "tokens",
+    "heading": "From tokens of the same group",
+    "text": "A group has no name until its call returns, so its values cannot read it. A function after the values can: it is given the group and returns the tokens built from it. radius.sm is a token of the group like radius.base, typed, themed and exported the same; a theme on base carries the others with it, and one on sm changes that alone; each derived token has a name the values do not have, and reads only them; the options come after the function. The function runs at build time, so it returns an object whose values the compiler can work out (dynamic-token)."
+  },
+  {
     "id": "/docs/tokens/semantic-tokens#where-to-put-it",
     "href": "/docs/tokens/semantic-tokens#where-to-put-it",
     "page": "Semantic tokens",
@@ -1644,7 +1652,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Themes and modes",
     "section": "tokens",
     "heading": "Values that follow an attribute",
-    "text": "A design system often lets a page choose among a few looks with an attribute on <html>, such as data-theme=\"blue\". A theme is a class you apply in markup; this choice is a condition the root element meets. when gives tokens their values under one: Each key is a condition the root can meet, written as in a style: an attribute, a pseudo-class, @media or @supports. A media() constant works as a computed key. Each value names the tokens that change, a nested group as the group nests it, and may be a light and dark pair. When two conditions hold together and set the same token, the one written later wins. These values are declared with the tokens' defaults, below every theme. So a theme wins over them on <html> too: a project can put its own defineTheme on the root of a design system that makes its choices this way. Written as a style on <html> instead, with the token as a key, the same values are component styles, which no theme overrides. kirana-style export lists them with each token. A theme keeps the choices it does not set. Take a heading's face that reads sans, and serif once the page asks for serif headings by an attribute: a theme on sans leaves those headings serif; a theme on"
+    "text": "A design system often lets a page choose among a few looks with an attribute on <html>, such as data-theme=\"blue\". A theme is a class you apply in markup; this choice is a condition the root element meets. when gives tokens their values under one: Each key is a condition the root can meet, written as in a style: an attribute, a pseudo-class, @media or @supports. A media() constant works as a computed key. Each value names the tokens that change, a nested group as the group nests it, and may be a light and dark pair. When two conditions hold together and set the same token, the one written later wins. A value may be another token of the same group. Write when as a function, which is given the group: The accent then follows primary through its themes and its other conditions. Two tokens may not read each other this way, under one condition or two: CSS gives neither a value, and the compiler reports it (invalid-value). These values are declared with the tokens' defaults, below every theme. So a theme wins over them on <html> too: a project can put its own defineTheme on the root of a design system that makes its choices this way. Written as a style on <html> instead, with the token as"
   },
   {
     "id": "/docs/tokens/themes-and-modes#where-the-values-live",
@@ -4883,12 +4891,12 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "An @counter-style rule and its name, for a list's marker or a counter. The keys are the CSS descriptors, written as CSS text. An unknown descriptor, a custom property or a system without the symbols it needs is reported. At-rules."
   },
   {
-    "id": "/docs/reference/api#definetokens-namespace-values-options",
-    "href": "/docs/reference/api#definetokens-namespace-values-options",
+    "id": "/docs/reference/api#definetokens-namespace-values-derive-options",
+    "href": "/docs/reference/api#definetokens-namespace-values-derive-options",
     "page": "API reference",
     "section": "reference",
-    "heading": "defineTokens(namespace, values, options?)",
-    "text": "A token group. Values may be a plain value, { light, dark }, { value, variable }, or { value, syntax, inherits? } to register an animatable custom property. Any of them, or the whole group, may say runtime: true: its custom property is then always written, for code the compiler never sees. Tokens."
+    "heading": "defineTokens(namespace, values, derive?, options?)",
+    "text": "A token group. Values may be a plain value, { light, dark }, { value, variable }, or { value, syntax, inherits? } to register an animatable custom property. Any of them, or the whole group, may say runtime: true: its custom property is then always written, for code the compiler never sees. Tokens. derive returns tokens built from the group's own, and when gives tokens other values under a condition on the root."
   },
   {
     "id": "/docs/reference/api#definetheme-tokens-overrides",
@@ -6054,7 +6062,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "What works today",
     "section": "project",
     "heading": "Built",
-    "text": "css, own, cx, props, recipe, relation, select, keyframes, defineTokens, defineTheme, mode, firstThatWorks, fallback, positionTry, counterStyle, viewTransition, media, container and supports The sx prop in React, Preact, Solid, Qwik, Vue, Svelte, Astro, Angular and Ember (as [sx] in Angular templates and the sx helper in Ember's); see supported frameworks Conditions: pseudo-classes, attributes, compounds, at-rules, nesting The precedence ladder, layers, and the ambiguity diagnostic Tokens: inlined, variable, per-mode, registered (@property) Themes and colour modes Dynamic values: class expressions, the custom-property bridge, the runtime of under 1.1 kB 56 diagnostics, each with a code and a stable name @kirana-style/vite for Vite 8, with hot updates A source map for the stylesheet, from each rule to the line that wrote it; see debugging An adapter package for every other bundler, and one for Jest; see bundlers @kirana-style/next and @kirana-style/postcss: Next.js on Turbopack and on webpack; see Next.js @kirana-style/angular: the [sx] directive, builders for the Angular CLI, and a Vite plugin for Analog; see Angular React Router, Gatsby (@kirana-style/gatsby), Ember (@kirana-style/"
+    "text": "css, own, cx, props, recipe, relation, select, keyframes, defineTokens, defineTokens, defineTokens, defineTheme, mode, firstThatWorks, fallback, positionTry, counterStyle, viewTransition, media, container and supports The sx prop in React, Preact, Solid, Qwik, Vue, Svelte, Astro, Angular and Ember (as [sx] in Angular templates and the sx helper in Ember's); see supported frameworks Conditions: pseudo-classes, attributes, compounds, at-rules, nesting The precedence ladder, layers, and the ambiguity diagnostic Tokens: inlined, variable, per-mode, registered (@property) Themes and colour modes Dynamic values: class expressions, the custom-property bridge, the runtime of under 1.1 kB 56 diagnostics, each with a code and a stable name @kirana-style/vite for Vite 8, with hot updates A source map for the stylesheet, from each rule to the line that wrote it; see debugging An adapter package for every other bundler, and one for Jest; see bundlers @kirana-style/next and @kirana-style/postcss: Next.js on Turbopack and on webpack; see Next.js @kirana-style/angular: the [sx] directive, builders for the Angular CLI, and a Vite plugin for Analog; see Angular React Router, Gatsby (@kirana-style/ga"
   },
   {
     "id": "/docs/project/status#partial",

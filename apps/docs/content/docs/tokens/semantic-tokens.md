@@ -78,17 +78,6 @@ component that needs it.
 Tokens are constants, so deriving one from another is just an expression:
 
 ```tsx
-export const radius = defineTokens(
-  "radius",
-  {
-    base: "0.625rem",
-    sm: "calc(0.625rem * 0.6)",
-    lg: "0.625rem",
-    xl: "calc(0.625rem * 1.4)",
-  },
-  { variable: true }
-)
-
 export const alpha = defineTokens("alpha", {
   primary20: `color-mix(in oklab, ${theme.primary} 20%, transparent)`,
 })
@@ -96,6 +85,34 @@ export const alpha = defineTokens("alpha", {
 
 `color-mix` with a variable token keeps the relationship live: re-theme
 `theme.primary` and every tint follows.
+
+### From tokens of the same group
+
+A group has no name until its call returns, so its values cannot read it. A
+function after the values can: it is given the group and returns the tokens
+built from it.
+
+```tsx
+export const radius = defineTokens(
+  "radius",
+  { base: "0.625rem" },
+  (radius) => ({
+    sm: `calc(${radius.base} * 0.6)`,
+    xl: `calc(${radius.base} * 1.4)`,
+  }),
+  { variable: true }
+)
+```
+
+- `radius.sm` is a token of the group like `radius.base`, typed, themed and
+  exported the same;
+- a theme on `base` carries the others with it, and one on `sm` changes that
+  alone;
+- each derived token has a name the values do not have, and reads only them;
+- the options come after the function.
+
+The function runs at build time, so it returns an object whose values the
+compiler can work out (`dynamic-token`).
 
 ## Where to put it
 

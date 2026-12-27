@@ -155,10 +155,12 @@ keys are the CSS descriptors, written as CSS text. An unknown descriptor, a
 custom property or a system without the symbols it needs is reported.
 [At-rules](https://kirana.style/docs/styling/at-rules.md#counter-styles).
 
-## `defineTokens(namespace, values, options?)`
+## `defineTokens(namespace, values, derive?, options?)`
 
 ```ts
-defineTokens(namespace: string, values: TokenValues, options?: { variable?: boolean; runtime?: boolean }): Tokens
+defineTokens(namespace: string, values: TokenValues, options?: TokenOptions): Tokens
+defineTokens(namespace: string, values: TokenValues, derive: (tokens) => TokenValues, options?: TokenOptions): Tokens
+// TokenOptions: { variable?: boolean; runtime?: boolean; when?: conditions | ((tokens) => conditions) }
 ```
 
 A token group. Values may be a plain value, `{ light, dark }`, `{ value, variable }`,
@@ -166,6 +168,9 @@ or `{ value, syntax, inherits? }` to register an animatable custom property. Any
 of them, or the whole group, may say `runtime: true`: its custom property is then
 always written, for code the compiler never sees.
 [Tokens](https://kirana.style/docs/tokens/overview.md#tokens-nothing-uses).
+
+`derive` returns [tokens built from the group's own](https://kirana.style/docs/tokens/semantic-tokens.md#from-tokens-of-the-same-group),
+and `when` gives tokens [other values under a condition on the root](https://kirana.style/docs/tokens/themes-and-modes.md#values-that-follow-an-attribute).
 
 ## `defineTheme(tokens, overrides)`
 

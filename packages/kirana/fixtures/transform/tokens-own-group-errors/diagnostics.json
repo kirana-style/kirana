@@ -1,0 +1,237 @@
+[
+  {
+    "code": "KRN1503",
+    "name": "dynamic-token",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 187,
+      "end": 193
+    },
+    "message": "token a.y reads `a`, which this call defines",
+    "help": [
+      "a function after the values is given the group and returns the tokens that read it: `defineTokens(name, values, (tokens) => ({ … }))`"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-token"
+  },
+  {
+    "code": "KRN1503",
+    "name": "dynamic-token",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 195,
+      "end": 196
+    },
+    "message": "token a.z reads `a`, which this call defines",
+    "help": [
+      "a function after the values is given the group and returns the tokens that read it: `defineTokens(name, values, (tokens) => ({ … }))`"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-token"
+  },
+  {
+    "code": "KRN1503",
+    "name": "dynamic-token",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 271,
+      "end": 277
+    },
+    "message": "`when` value for a.x reads `a`, which this call defines",
+    "help": [
+      "write `when` as a function: it is given the group, `when: (tokens) => ({ … })`"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-token"
+  },
+  {
+    "code": "KRN1501",
+    "name": "unknown-token",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 384,
+      "end": 489
+    },
+    "message": "the token group has no token \"w\"",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-token"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 431,
+      "end": 439
+    },
+    "message": "b has a token \"x\" among its values, so it cannot derive another",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 454,
+      "end": 465
+    },
+    "message": "token b.z is not a CSS value",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 561,
+      "end": 605
+    },
+    "message": "the function after the values returns an object: the tokens it derives, each with its value",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1503",
+    "name": "dynamic-token",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 623,
+      "end": 702
+    },
+    "message": "the tokens d derives must be known at build time: the function stops folding at `window.name` in the value of `y`",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-token"
+  },
+  {
+    "code": "KRN1503",
+    "name": "dynamic-token",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 720,
+      "end": 779
+    },
+    "message": "the tokens e derives must be known at build time: the function stops folding at its signature",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-token"
+  },
+  {
+    "code": "KRN1503",
+    "name": "dynamic-token",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 797,
+      "end": 898
+    },
+    "message": "the values of `when` must be known at build time: the function stops folding at `window.name` in the value of `[data-a]`",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-token"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 916,
+      "end": 986
+    },
+    "message": "`when` takes an object: each key a condition on the root element, each value the tokens' values under it",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1503",
+    "name": "dynamic-token",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1004,
+      "end": 1099
+    },
+    "message": "the tokens h derives must be known at build time: the function stops folding at `.missing` in the value of `y`",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-token"
+  },
+  {
+    "code": "KRN1503",
+    "name": "dynamic-token",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1147,
+      "end": 1177
+    },
+    "message": "token k.y is not known at build time",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-token"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1448,
+      "end": 1488
+    },
+    "message": "`when` value for i.y reads i.x, which reads i.y: CSS gives neither a value",
+    "help": [
+      "give one of them a value of its own"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1496,
+      "end": 1523
+    },
+    "message": "`when` value for i.y reads i.z, which reads i.y: CSS gives neither a value",
+    "help": [
+      "give one of them a value of its own"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1531,
+      "end": 1573
+    },
+    "message": "`when` value for i.w reads the token itself, which leaves it with none",
+    "help": [
+      "give one of them a value of its own"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1680,
+      "end": 1693
+    },
+    "message": "token j.x: `</style` outside a quoted string would end the `<style>` element of a page that inlines the stylesheet",
+    "help": [
+      "write it inside a quoted string, where the stylesheet holds it as `<\\/style`"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  }
+]

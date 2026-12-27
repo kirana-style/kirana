@@ -516,6 +516,7 @@ const TYPE_EXPORTS: &[&str] = &[
     "NearestOptions",
     "RelationOptions",
     "TokenValues",
+    "TokenOptions",
     "TokenValuesWhen",
     "Tokens",
     "Register",

@@ -3338,13 +3338,31 @@ Decisions adopted while building M0 and M1.
   stores and deploys, and what a command parses.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md) (KRN-DX-021, KRN-DX-034).
 
+### D-146 — A function reads a token group's own tokens
+
+- **Status:** Accepted (2026-12-27). Answers consumer feedback on a design system's token groups.
+- **Decision:** `defineTokens(namespace, values, derive, options)`: `derive` is given the group its
+  values make and returns the tokens built from it. `when` may be a function of the whole group.
+- **Rationale:** a group's binding holds nothing until its call returns, so `heading: font.sans`
+  among `font`'s own values fails in TypeScript and at runtime. The way round it was a second group for
+  each token that reads the first, joined into one object afterwards, which put the reason for the
+  split into the tokens' identities and their variables' names. A function's parameter is typed from
+  the values before its body is checked, so a misspelt token is an error and nothing is declared
+  twice. It is an argument, not an option: beside a `when` written as an object, TypeScript does
+  not infer an option's result, and the order of two options would decide what the second could name.
+  A reference by name, `self("sans")`, is a string path, which D-007 refuses.
+- **Trade-off:** a derived token cannot read another derived one; the values it needs are written
+  out, or read through the first. Tokens that read each other under two conditions that never hold
+  together would work in CSS and are refused, since the compiler does not know that they never do.
+- **Elaborated in:** [07-tokens-themes-presets](./07-tokens-themes-presets.md) (KRN-TOK-014).
+
 ## Index by document
 
 | Document                                                      | Decisions                                                                                                                                                                                                                             |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | the brand notes                                               | D-001                                                                                                                                                                                                                                 |
 | [06-authoring-api](./06-authoring-api.md)                     | D-003, D-004, D-006, D-019, D-020, D-035, D-038, D-041, D-043, D-047, D-057, D-058, D-060, D-061, D-074, D-075, D-076, D-088, D-091, D-094, D-096, D-098, D-101, D-112, D-115, D-117, D-120, D-121, D-122, D-135, D-136               |
-| [07-tokens-themes-presets](./07-tokens-themes-presets.md)     | D-005, D-007, D-008, D-009, D-010, D-035, D-047, D-057, D-058, D-059, D-086, D-099, D-115, D-117, D-132, D-134, D-144                                                                                                                 |
+| [07-tokens-themes-presets](./07-tokens-themes-presets.md)     | D-005, D-007, D-008, D-009, D-010, D-035, D-047, D-057, D-058, D-059, D-086, D-099, D-115, D-117, D-132, D-134, D-144, D-146                                                                                                          |
 | [08-conditions-and-cascade](./08-conditions-and-cascade.md)   | D-011, D-012, D-013, D-014, D-015, D-016, D-036, D-038, D-042, D-061, D-062, D-089, D-090, D-092, D-096, D-098, D-099, D-101, D-104, D-105, D-112, D-114, D-117, D-119, D-131, D-133, D-136, D-137, D-138, D-139, D-143               |
 | [09-dynamic-styles](./09-dynamic-styles.md)                   | D-017, D-018, D-037, D-043, D-083, D-084, D-095                                                                                                                                                                                       |
 | [10-compiler-architecture](./10-compiler-architecture.md)     | D-006, D-021, D-022, D-023, D-024, D-025, D-037, D-039, D-041, D-044, D-045, D-084, D-085, D-113, D-116, D-118, D-123, D-131, D-132, D-137, D-139, D-143                                                                              |

@@ -124,6 +124,8 @@ css({ [select.child("a")]: { color: { "&:hover": "red" } } }) // a link while th
 
 ```ts
 defineTokens(namespace, values, options?: { variable?: boolean, runtime?: boolean, when?: { [rootCondition]: values } }): Tokens
+defineTokens(namespace, values, (tokens) => derived, options?): Tokens   // tokens that read others of the same group
+                                                 // `when` may be a function of the group too: when: (tokens) => ({ [rootCondition]: values })
                                                  // runtime: the custom properties are always written, for code the compiler never sees
 defineTheme(tokens, overrides): StyleHandle
 mode.system · mode.light · mode.dark   // handles that set color-scheme; put one on <html>

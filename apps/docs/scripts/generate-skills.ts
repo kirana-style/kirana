@@ -95,7 +95,7 @@ const FIXES: Record<string, string> = {
   "token-namespace-collision":
     "Two modules declare one token namespace. Give each `defineTokens()` its own namespace.",
   "dynamic-token":
-    "A token value is not known at build time. Token values must be static; bridge runtime values in the style instead.",
+    "A token value is not known at build time. Token values must be static; bridge runtime values in the style instead. A value that reads its own group goes in the function after the values: `defineTokens(name, values, (tokens) => ({ … }))`.",
   "unsupported-dtcg-type":
     "Reserved, not emitted yet (DTCG import is not built): a DTCG token type the importer does not map. Convert it to a plain value.",
   "token-not-variable":

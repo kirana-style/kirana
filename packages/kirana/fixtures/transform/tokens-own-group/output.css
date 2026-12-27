@@ -1,0 +1,78 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.tokens {
+  :root {
+    --kvJpTR: 1;
+    --kvw2eZ: 1s;
+    --kvFK3A: 50;
+    --kvqfxR: Inter;
+    --kvzN0H: calc(var(--kvJpTR) * 2rem);
+    --kvjHUX: gray;
+    --kvpTux: gray;
+    --kv81XG: kfhHFr var(--kvw2eZ) linear infinite;
+    --kvO224: light-dark(blue, skyblue);
+    --kvNkaV: var(--kvqfxR);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --kvw2eZ: 4s;
+    }
+  }
+  :root:where([data-font="lora"]) {
+    --kvqfxR: Lora;
+  }
+  :root:where([data-menu-accent="bold"]) {
+    --kvjHUX: color-mix(in oklab, var(--kvpTux), transparent);
+    --kvpTux: var(--kvO224);
+  }
+  :root:where([data-heading="mono"]) {
+    --kvNkaV: monospace;
+  }
+  :root:where([data-theme="rose"]) {
+    --kvO224: light-dark(crimson, pink);
+  }
+  @media (width >= 60rem) {
+    :root {
+      --kvzN0H: 3rem;
+    }
+  }
+  @keyframes kfhHFr {
+    to {
+      rotate: 1turn;
+    }
+  }
+}
+@layer kirana.themes {
+  .kt3ITX {
+    --kvNkaV: var(--kvqfxR);
+  }
+  :where(:root[data-heading="mono"]) .kt3ITX, :where(:root[data-heading="mono"]).kt3ITX {
+    --kvNkaV: monospace;
+  }
+  .kt3ITX {
+    --kvqfxR: Georgia;
+  }
+}
+@layer kirana.atoms {
+  .k3H_SXyG {
+    animation: var(--kv81XG);
+  }
+  .k0_H6Ea {
+    padding: calc(4px * 6);
+  }
+  .k44_kSvm {
+    background-color: var(--kvpTux);
+  }
+  .k6a_scdU {
+    font-family: var(--kvNkaV);
+  }
+  .k6g_9XaI {
+    font-size: var(--kvzN0H);
+  }
+  .k8c_LKgO {
+    outline-color: var(--kvjHUX);
+  }
+  .kaS_AV23 {
+    z-index: var(--kvFK3A);
+  }
+}
