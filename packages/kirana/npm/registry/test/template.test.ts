@@ -632,7 +632,6 @@ describe("KRN-DX-029 a project from a registry's template, or an archive's URL",
       [
         `${index}: /templates/0/name must match ^[a-z0-9]+(-{1,2}[a-z0-9]+)*$`,
         `${index}: /templates/0/file must have at least 1 character`,
-        `${index}: /extra is not allowed here`,
         "",
       ].join("\n")
     )

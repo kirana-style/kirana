@@ -5896,7 +5896,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a registry",
     "section": "tooling",
     "heading": "A design system",
-    "text": "An item of type design-system carries its wiring in setup, which kirana-style ui init follows: What each entry is for: With utilities, a project's Tailwind utilities read your tokens from the start. bg-primary is your theme.primary, both in a string sx and in what the codemod for Tailwind writes. The scales take the shape they have in the configuration, with two differences: a file your item installs is named @/registry/<type>/<path>, and init writes the project's own alias for it; a module by a relative path is refused, since a project's folders are its own. What to know before you write it: a scale you name replaces the preset's, so list the preset's too to keep its keys, as color does above; a project that has presets keeps them; a project that has utilities keeps those, and init prints the scales to add by hand; an older @kirana-style/registry reads an item with the field as invalid, so write it once the projects you serve are on a release that reads it."
+    "text": "An item of type design-system carries its wiring in setup, which kirana-style ui init follows: What each entry is for: With utilities, a project's Tailwind utilities read your tokens from the start. bg-primary is your theme.primary, both in a string sx and in what the codemod for Tailwind writes. The scales take the shape they have in the configuration, with two differences: a file your item installs is named @/registry/<type>/<path>, and init writes the project's own alias for it; a module by a relative path is refused, since a project's folders are its own. What to know before you write it: a scale you name replaces the preset's, so list the preset's too to keep its keys, as color does above; a project that has presets keeps them; a project that has utilities keeps those, and init prints the scales to add by hand; a release before 0.4.12 refuses an item with the field: see newer fields."
   },
   {
     "id": "/docs/tooling/registries#its-design-and-flattened-builds",
@@ -5912,7 +5912,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a registry",
     "section": "tooling",
     "heading": "Its icon library",
-    "text": "A preset that names an iconLibrary brings that library's package for the project's framework: ui init --preset and ui preset install it before a component draws an icon from it, so an icon someone writes on their own page has its package too. Say which versions you built and checked with in iconPackages, a range for each package your registry's frameworks draw from: init, preset, add and update install an icon package at its range, and one you give no range at its newest release; with iconPackages, ui init installs the project's ui.iconLibrary (Lucide by default) without a preset too. Leave it out if your design draws no icons; a framework whose icons are written inline has no package to install; ui build and ui validate refuse a package no icon library has. A @kirana-style/registry from before this field reads an item that has it as invalid: add it once the projects you serve are on a release that knows it."
+    "text": "A preset that names an iconLibrary brings that library's package for the project's framework: ui init --preset and ui preset install it before a component draws an icon from it, so an icon someone writes on their own page has its package too. Say which versions you built and checked with in iconPackages, a range for each package your registry's frameworks draw from: init, preset, add and update install an icon package at its range, and one you give no range at its newest release; with iconPackages, ui init installs the project's ui.iconLibrary (Lucide by default) without a preset too. Leave it out if your design draws no icons; a framework whose icons are written inline has no package to install; ui build and ui validate refuse a package no icon library has. A release before 0.4.12 refuses an item with this field: see newer fields."
   },
   {
     "id": "/docs/tooling/registries#fonts",
@@ -5968,7 +5968,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Publishing a registry",
     "section": "tooling",
     "heading": "What several bases share",
-    "text": "A component's markup or a flattened build is often the same on several bases, and an item repeats it for each. With --share, an entry equal to an earlier one beside it is written as that one's key: it holds in each framework of frameworks, each value of flattened.builds and flattened.bases, where a key names one beside it that is written out; your registry.json may say it too: \"aria\": \"base\" builds the aria markup from the files of base, with or without --share; ui add, ui view, ui validate and the MCP server read the item whole, so a project installs the same files; an item without shared entries stays valid, and --share is never the default: a project on a release of Kirana from before it reads a shared entry as invalid. Use it once the projects you serve have updated. A builder of your own writes the same with shareItem(item) from @kirana-style/registry, and expandItem(document) gives the item back."
+    "text": "A component's markup or a flattened build is often the same on several bases, and an item repeats it for each. With --share, an entry equal to an earlier one beside it is written as that one's key: it holds in each framework of frameworks, each value of flattened.builds and flattened.bases, where a key names one beside it that is written out; your registry.json may say it too: \"aria\": \"base\" builds the aria markup from the files of base, with or without --share; ui add, ui view, ui validate and the MCP server read the item whole, so a project installs the same files; an item without shared entries stays valid, and --share is never the default: a release before 0.4.12 refuses a shared entry. Use it once the projects you serve have updated. A builder of your own writes the same with shareItem(item) from @kirana-style/registry, and expandItem(document) gives the item back."
   },
   {
     "id": "/docs/tooling/registries#on-another-registry-s-components",
@@ -6001,6 +6001,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "section": "tooling",
     "heading": "Checking",
     "text": "validate checks each document against its schema and each file's hash, and an item's icon placeholders as build does, by file content and line. Run it in your registry's CI before you publish, on what build wrote or on documents you write yourself. With --installed, and the options build's takes, it then compiles the valid items as they install, from the folder it runs in, with the requires of an index among them:"
+  },
+  {
+    "id": "/docs/tooling/registries#newer-fields",
+    "href": "/docs/tooling/registries#newer-fields",
+    "page": "Publishing a registry",
+    "section": "tooling",
+    "heading": "Newer fields",
+    "text": "Kirana adds fields to these documents, and the projects you serve do not all update on the same day. From 0.4.12 on, a project installs from a document that has a field its release does not know. The field is left out, the rest is installed, and the command says so in one line: Three things still stop a project until it updates: a field of a file, which may say how the file is written, as owner does; a new kind of value in a field it knows, such as a list in defaultBase; any newer field, in a project on a release before 0.4.12. Of the fields above, that is the icon packages of a design, the scales in its setup, and shared bases: publish them once the projects you serve are on 0.4.12. Set an item's kirana to the version you build it with. The message for an item that cannot be read then names the release to update to. ui build and ui validate refuse a field they do not know, so a misspelt one is found before you publish."
   },
   {
     "id": "/docs/tooling/mcp",

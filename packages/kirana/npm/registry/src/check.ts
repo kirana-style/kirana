@@ -23,7 +23,7 @@ import type {
   ItemDocument,
   RegistryFile,
 } from "./types.ts"
-import { escape, validate } from "./validate.ts"
+import { escape, readable, validate } from "./validate.ts"
 import type { Problem } from "./validate.ts"
 
 export type Kind = "item" | "index" | "lockfile"
@@ -225,10 +225,30 @@ export const iconPackageProblems = (item: Pick<Item, "design">): Problem[] =>
       message: `is no icon library's package: ${[...ICON_PACKAGES].sort().join(", ")} are`,
     }))
 
+/** The schema's problems with a document, or where it finds none, what it cannot say. */
+function problemsOf(
+  kind: Kind,
+  document: unknown,
+  problems: Problem[],
+  icons: boolean
+): Problem[] {
+  if (problems.length > 0) return problems
+  if (kind === "index") return indexProblems(document as Index)
+  if (kind === "lockfile") return []
+  const item = document as ItemDocument
+  return [
+    ...shareProblems(item),
+    ...itemProblems(item),
+    ...fileProblems(item),
+    ...(icons
+      ? [...iconPackageProblems(item), ...placeholderProblems(item)]
+      : []),
+  ]
+}
+
 /**
  * The document's kind and its problems, in document order; none when it is valid. `icons: false`
- * leaves out what an item says of icons: the installer, reading an item, stops on a placeholder only
- * for the project's library, and `ui build` reports them by source.
+ * leaves out what an item says of icons, which `ui build` reports by source.
  */
 export function check(
   document: unknown,
@@ -236,18 +256,25 @@ export function check(
 ): { kind: Kind; problems: Problem[] } {
   const kind = kindOf(document)
   const problems = validate(document, SCHEMAS[kind])
-  if (kind === "item" && problems.length === 0) {
-    const item = document as ItemDocument
-    problems.push(
-      ...shareProblems(item),
-      ...itemProblems(item),
-      ...fileProblems(item),
-      ...(icons
-        ? [...iconPackageProblems(item), ...placeholderProblems(item)]
-        : [])
-    )
+  return { kind, problems: problemsOf(kind, document, problems, icons) }
+}
+
+/**
+ * `check` for a document read to install from: without the fields this release does not know, which
+ * `unknown` points at. What an item says of icons is not checked: the install stops on a
+ * placeholder only for the project's icon library (`resolveIcons`).
+ */
+export function checkRead(document: unknown): {
+  kind: Kind
+  document: unknown
+  unknown: string[]
+  problems: Problem[]
+} {
+  const kind = kindOf(document)
+  const read = readable(document, SCHEMAS[kind])
+  return {
+    kind,
+    ...read,
+    problems: problemsOf(kind, read.document, read.problems, false),
   }
-  if (kind === "index" && problems.length === 0)
-    problems.push(...indexProblems(document as Index))
-  return { kind, problems }
 }

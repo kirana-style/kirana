@@ -237,8 +237,8 @@ What to know before you write it:
 - a project that has `presets` keeps them;
 - a project that has `utilities` keeps those, and `init` prints the scales to add
   by hand;
-- an older `@kirana-style/registry` reads an item with the field as invalid, so
-  write it once the projects you serve are on a release that reads it.
+- a release before 0.4.12 refuses an item with the field: see
+  [newer fields](#newer-fields).
 
 ## Its design, and flattened builds
 
@@ -314,8 +314,8 @@ its package too. Say which versions you built and checked with in
   [inline](https://kirana.style/docs/tooling/components.md#adding-components) has no package to install;
 - `ui build` and `ui validate` refuse a package no icon library has.
 
-A `@kirana-style/registry` from before this field reads an item that has it as
-invalid: add it once the projects you serve are on a release that knows it.
+A release before 0.4.12 refuses an item with this field: see
+[newer fields](#newer-fields).
 
 ## Fonts
 
@@ -771,8 +771,8 @@ npx kirana-style ui build --share
 - `ui add`, `ui view`, `ui validate` and the MCP server read the item whole, so a
   project installs the same files;
 - an item without shared entries stays valid, and `--share` is never the default:
-  a project on a release of Kirana from before it reads a shared entry as invalid.
-  Use it once the projects you serve have updated.
+  a release before 0.4.12 refuses a shared entry. Use it once the projects you
+  serve have updated.
 
 A builder of your own writes the same with `shareItem(item)` from
 `@kirana-style/registry`, and `expandItem(document)` gives the item back.
@@ -990,3 +990,29 @@ compiles the valid items as they install, from the folder it runs in, with the
 ```bash
 npx kirana-style ui validate public/r/*.json --installed --on react/aria
 ```
+
+## Newer fields
+
+Kirana adds fields to these documents, and the projects you serve do not all
+update on the same day. From 0.4.12 on, a project installs from a document that
+has a field its release does not know. The field is left out, the rest is
+installed, and the command says so in one line:
+
+```console
+$ npx kirana-style ui add @acme/card
+https://acme.dev/r/kit.json: left out /setup/example, which Kirana 0.4.12 does not know; the item was built with Kirana 0.5.0
+```
+
+Three things still stop a project until it updates:
+
+- a field of a file, which may say how the file is written, as `owner` does;
+- a new kind of value in a field it knows, such as a list in `defaultBase`;
+- any newer field, in a project on a release before 0.4.12. Of the fields above,
+  that is the icon packages of a design, the scales in its `setup`, and shared
+  bases: publish them once the projects you serve are on 0.4.12.
+
+Set an item's `kirana` to the version you build it with. The message for an item
+that cannot be read then names the release to update to.
+
+`ui build` and `ui validate` refuse a field they do not know, so a misspelt one is
+found before you publish.

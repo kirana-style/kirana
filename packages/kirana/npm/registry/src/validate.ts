@@ -5,11 +5,14 @@
  * `pattern`, `minLength`, `anyOf`, and `$ref` into the root's `$defs`.
  * A keyword outside it throws, so a schema cannot say more than this checks.
  */
-import { CHARACTERS, REASONS } from "./schema.ts"
+import { CHARACTERS, CLOSED, REASONS } from "./schema.ts"
 import type { Schema } from "./schema.ts"
 
-/** One thing wrong with a document: where (a JSON pointer, `""` for the root) and what. */
-export type Problem = { pointer: string; message: string }
+/**
+ * One thing wrong with a document: where (a JSON pointer, `""` for the root) and what. `unknown` is a
+ * field the schema does not name, which a reader leaves out (`readable`).
+ */
+export type Problem = { pointer: string; message: string; unknown?: true }
 
 /** Keywords that only describe, and the ones checked. */
 const KEYWORDS = new Set([
@@ -76,8 +79,8 @@ function mismatch(value: string, pattern: string): string {
 
 export function validate(document: unknown, root: Schema): Problem[] {
   const problems: Problem[] = []
-  const report = (pointer: string, message: string) =>
-    problems.push({ pointer, message })
+  const report = (pointer: string, message: string, unknown?: true) =>
+    problems.push({ pointer, message, ...(unknown && { unknown }) })
 
   function resolve(reference: string): Schema {
     const name = reference.startsWith("#/$defs/")
@@ -170,7 +173,7 @@ export function validate(document: unknown, root: Schema): Problem[] {
       return
     }
     for (const problem of tries[fitting]!)
-      report(`${pointer}${problem.pointer}`, problem.message)
+      report(`${pointer}${problem.pointer}`, problem.message, problem.unknown)
   }
 
   function visitObject(
@@ -215,7 +218,14 @@ export function validate(document: unknown, root: Schema): Problem[] {
       for (const [, matched] of patterns) visit(value[key], matched, at)
       if (own || patterns.length > 0) continue
       if (schema.additionalProperties === false)
-        report(at, "is not allowed here")
+        report(
+          at,
+          "is not allowed here",
+          // A map's keys are names of the document's own: one its pattern refuses is not a field.
+          schema.patternProperties === undefined && !CLOSED.has(schema)
+            ? true
+            : undefined
+        )
       else if (schema.additionalProperties)
         visit(value[key], schema.additionalProperties, at)
     }
@@ -223,4 +233,42 @@ export function validate(document: unknown, root: Schema): Problem[] {
 
   visit(document, root, "")
   return problems
+}
+
+/** `document` without the values at these pointers, each to a key of an object in it. */
+function without(document: unknown, pointers: readonly string[]): unknown {
+  const copy = structuredClone(document)
+  for (const pointer of pointers) {
+    const keys = pointer
+      .split("/")
+      .slice(1)
+      .map((key) => key.replaceAll("~1", "/").replaceAll("~0", "~"))
+    const last = keys.pop()!
+    const parent = keys.reduce(
+      (value, key) => value[key] as Record<string, unknown>,
+      copy as Record<string, unknown>
+    )
+    delete parent[last]
+  }
+  return copy
+}
+
+/**
+ * A document as a reader of a registry takes it (D-147): without the fields this release does not
+ * know, whose pointers are in `unknown`, and what is wrong with the rest. What writes or checks a
+ * document for its author uses `validate`, which reports such a field.
+ */
+export function readable(
+  document: unknown,
+  schema: Schema
+): { document: unknown; unknown: string[]; problems: Problem[] } {
+  const found = validate(document, schema)
+  const unknown = found
+    .filter((problem) => problem.unknown)
+    .map((problem) => problem.pointer)
+  return {
+    document: unknown.length === 0 ? document : without(document, unknown),
+    unknown,
+    problems: found.filter((problem) => !problem.unknown),
+  }
 }

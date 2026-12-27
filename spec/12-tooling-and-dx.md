@@ -277,7 +277,16 @@ after redirects; a path or `file:` URL is read from disk. Each document is read 
 cached (D-049), and a request that takes longer than 30 seconds fails. A failure MUST name the
 document and say what failed: the status of an answer that is not a success, a body that is not
 JSON, a document of another kind, an item whose `name` is not the one asked for, or the problems
-`validate` reports.
+`validate` reports but for the fields KRN-DX-037 leaves out.
+
+**KRN-DX-037** — A field of an item, an index or a list of templates that the schema does not name
+MUST NOT stop a command that reads the document (D-147): the document is taken without it, every
+other check made on what is left, and the command MUST say which fields it left out and its own
+version, once for the documents that have them, and never within `--json` output or `ui mcp`'s
+protocol. A file's field MUST be refused, and so MUST a key that a map's pattern does not match and a
+value the schema does not allow. Where an item is refused and its `kirana` starts at a later version
+than the command's, the message MUST name that version and say to update. `ui validate`, `ui build` and the reading of a
+lockfile MUST report every field the schema does not name.
 
 **KRN-DX-027** — `kirana-style ui view <item…>` MUST read each item as KRN-DX-026 does and show its
 name, version, type, title and description, its Kirana range, its registry and npm dependencies, its

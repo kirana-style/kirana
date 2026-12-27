@@ -408,18 +408,30 @@ export async function main(
     write(help)
     return 0
   }
-  if (command === "validate") return runValidate(rest, cwd, write, options)
-  if (command === "view") return runView(rest, cwd, write, options)
-  if (command === "add") return runAdd(rest, cwd, write, options)
-  if (command === "init") return runInit(rest, cwd, write, options)
-  if (command === "outdated") return runOutdated(rest, cwd, write, options)
-  if (command === "diff") return runDiff(rest, cwd, write, options)
-  if (command === "update") return runUpdate(rest, cwd, write, options)
-  if (command === "remove") return runRemove(rest, cwd, write, options)
-  if (command === "preset") return runPreset(rest, cwd, write, options)
-  if (command === "search") return runSearch(rest, cwd, write, options)
-  if (command === "build") return runBuild(rest, cwd, write)
+  // A server's output is its protocol, and `--json`'s one document.
   if (command === "mcp") return runMcp(rest, cwd, write, options)
+  const told = new Set<string>()
+  const noting: Options = rest.includes("--json")
+    ? options
+    : {
+        ...options,
+        // Once for the documents it is true of: `outdated` reads every installed item.
+        note: (document, what) => {
+          if (!told.has(what)) write(`${document}: ${what}\n`)
+          told.add(what)
+        },
+      }
+  if (command === "validate") return runValidate(rest, cwd, write, noting)
+  if (command === "view") return runView(rest, cwd, write, noting)
+  if (command === "add") return runAdd(rest, cwd, write, noting)
+  if (command === "init") return runInit(rest, cwd, write, noting)
+  if (command === "outdated") return runOutdated(rest, cwd, write, noting)
+  if (command === "diff") return runDiff(rest, cwd, write, noting)
+  if (command === "update") return runUpdate(rest, cwd, write, noting)
+  if (command === "remove") return runRemove(rest, cwd, write, noting)
+  if (command === "preset") return runPreset(rest, cwd, write, noting)
+  if (command === "search") return runSearch(rest, cwd, write, noting)
+  if (command === "build") return runBuild(rest, cwd, write)
   write(`kirana-style ui: unknown command ${command}\n\n${USAGE}`)
   return 2
 }

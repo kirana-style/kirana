@@ -7,11 +7,12 @@ import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
-import { check } from "./check.ts"
+import { checkRead } from "./check.ts"
 import type { Kind } from "./check.ts"
 import type { Registry, Settings } from "./settings.ts"
 import { expandItem } from "./share.ts"
 import type { ItemDocument } from "./types.ts"
+import { version } from "./version.ts"
 
 /** What reading needs from the outside world; tests replace it. */
 export type Io = {
@@ -21,6 +22,8 @@ export type Io = {
   timeout?: number | undefined
   /** Milliseconds before a failed icon request is tried again, doubled each time. */
   retryDelay?: number | undefined
+  /** Told what a document, named by its URL, holds that this release leaves out. */
+  note?: ((document: string, what: string) => void) | undefined
 }
 
 /** A document that could not be read, or that is not what was asked for: what, and why. */
@@ -198,28 +201,82 @@ export function expectation(
   return undefined
 }
 
+const list = (names: readonly string[]) =>
+  names.length === 1
+    ? names[0]!
+    : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`
+
+/** Whether a range's first version is a later release than `own`: `0.5.0`, `^1.2.0`, `>=1.0.0 <2`. */
+function isLater(range: string, own: string): boolean {
+  const [found, mine] = [range, own].map((text) =>
+    /(\d+)\.(\d+)\.(\d+)/.exec(text)?.slice(1).map(Number)
+  )
+  const at = found?.findIndex((part, index) => part !== mine![index]) ?? -1
+  return at >= 0 && found![at]! > mine![at]!
+}
+
+const fieldOf = (pointer: string) => pointer.slice(pointer.lastIndexOf("/"))
+
+/**
+ * Tells `io` the fields of a document that this release does not know (D-147). One that each entry
+ * of an index has, or each base of an item, is named where it comes first. `later` is the release
+ * the item was built with, where it is a later one.
+ */
+export async function noteUnknown(
+  url: URL,
+  unknown: readonly string[],
+  io: Io,
+  later?: string
+): Promise<void> {
+  if (unknown.length === 0) return
+  const fields = unknown.map(fieldOf)
+  const first = unknown.filter(
+    (pointer, index) => fields.indexOf(fieldOf(pointer)) === index
+  )
+  io.note?.(
+    url.href,
+    `left out ${list(first)}, which Kirana ${await version()} does not know${later === undefined ? "" : `; the item was built with Kirana ${later}`}`
+  )
+}
+
 /**
  * A registry document, read and checked: it must be the kind and the item asked for, and valid.
- * Anything else is a `RegistryError` naming the document. An item comes with the entries its bases
- * share in full (D-145).
+ * Anything else is a `RegistryError` naming the document, and the release to update to where the
+ * item was built with a later one. A field this release does not know is left out, and noted
+ * (D-147). An item comes with the entries its bases share in full (D-145).
  */
 export async function read(
   reference: string,
   settings: Settings,
   io: Io = {}
 ): Promise<{ url: URL; kind: Kind; document: unknown }> {
-  const { url, document } = await fetchReference(reference, settings, io)
-  // The install stops on a placeholder only for the project's icon library (`resolveIcons`).
-  const { kind, problems } = check(document, { icons: false })
+  const { url, document: fetched } = await fetchReference(
+    reference,
+    settings,
+    io
+  )
+  const { kind, document, unknown, problems } = checkRead(fetched)
   const wrong = expectation(reference, document, kind)
   if (wrong !== undefined) throw new RegistryError(`${url.href}: ${wrong}`)
+  // The kind and the name are right, so the document is an object: no problem is at its root.
+  const { kirana } = document as { kirana?: unknown }
+  const own = await version()
+  const later =
+    typeof kirana === "string" && isLater(kirana, own) ? kirana : undefined
   if (problems.length > 0)
-    // The kind and the name are right, so the document is an object: no problem is at its root.
     throw new RegistryError(
-      problems
-        .map((problem) => `${url.href}: ${problem.pointer} ${problem.message}`)
-        .join("\n")
+      [
+        ...problems.map(
+          ({ pointer, message }) => `${url.href}: ${pointer} ${message}`
+        ),
+        ...(later === undefined
+          ? []
+          : [
+              `${url.href}: the item was built with Kirana ${later}, and this project has ${own}: update kirana-style and @kirana-style/registry`,
+            ]),
+      ].join("\n")
     )
+  await noteUnknown(url, unknown, io, later)
   return {
     url,
     kind,
