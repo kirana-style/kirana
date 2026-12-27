@@ -63,6 +63,7 @@ import {
 } from "./direction.ts"
 import {
   axisItems,
+  DIRECTIVE,
   importFonts,
   loadsLine,
   stylesheetEntry,
@@ -1130,9 +1131,7 @@ function wire(
   // Where Kirana's stylesheet is a PostCSS directive (`@kirana;`, as in Next.js's globals.css).
   const cssEntry =
     loader === undefined
-      ? files
-          .stylesheets()
-          .find((file) => /^[ \t]*@kirana\b/m.test(files.read(file)!))
+      ? files.stylesheets().find((file) => DIRECTIVE.test(files.read(file)!))
       : undefined
   const installed = (stylesheet: string) => {
     const target = installedOf(stylesheet, placed)
@@ -1761,8 +1760,11 @@ export async function runInit(
       files: appFiles,
       ...appLines,
     })
-    const imports = importFonts(planned, appFiles.scripts(), (file) =>
-      appFiles.read(file)
+    const imports = importFonts(
+      planned,
+      appFiles.scripts(),
+      (file) => appFiles.read(file),
+      app
     )
     for (const [file, text] of imports.edits) appFiles.write(file, text)
     appLines.report.push(...imports.report)

@@ -274,9 +274,11 @@ stylesheet that loads it, from a package it lists in `dependencies`:
 ```
 
 `ui add font-lora` installs the package and imports the stylesheet once, where
-the project imports Kirana's stylesheet, after it. A project that loads Kirana's
-stylesheet through PostCSS (Next.js's `@kirana;`) is told to add the import by
-hand.
+the project imports Kirana's stylesheet, after it. Where Kirana's stylesheet is
+`@kirana;` in a stylesheet of the project (Next.js's `globals.css`), that is the
+script that imports the file: `app/layout.tsx`, or each root layout that does. A
+project whose scripts import neither, such as one whose HTML page links the
+stylesheet, is told to add the import by hand.
 
 The checks refuse a font item without its `font`, a `font` on any other item, and
 an `import` from a package the item's dependencies do not list.

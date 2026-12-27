@@ -701,10 +701,11 @@ export async function runPreset(
   const appProject = appOf(settings, project)
   const app = appProject.root
   // A file the app lacks reads as none: an Angular CLI app is told apart by its angular.json.
-  const imports = importFonts(added, scriptsOf(app), (file) => {
+  const readApp = (file: string) => {
     const absolute = path.join(app, file)
     return existsSync(absolute) ? readFileSync(absolute, "utf8") : undefined
-  })
+  }
+  const imports = importFonts(added, scriptsOf(app), readApp, app)
   for (const line of imports.report) write(`font: ${line}\n`)
   for (const line of imports.manual) write(`by hand: ${line}\n`)
   for (const key of allAxisItems(design, system.key))
@@ -756,17 +757,19 @@ export async function runPreset(
     write(
       `by hand: set <html>'s attributes, as no layout or HTML page renders it: ${attributeList(attributes)}\n`
     )
-  let page = document ? readFileSync(document.file, "utf8") : undefined
+  // The document, or the script that mounts the app, can be the one that takes a font's import: each
+  // edit is made on the text the import left.
+  const readEdited = (file: string) => imports.edits.get(file) ?? readApp(file)
+  const documentFile =
+    document && path.relative(app, document.file).split(path.sep).join("/")
+  let page = documentFile === undefined ? undefined : readEdited(documentFile)
   // The script that mounts the app, where the provider goes around what it renders.
   let mount: { file: string; text: string } | undefined
   if ("dir" in asked) {
     const root =
-      document === undefined
+      documentFile === undefined
         ? undefined
-        : {
-            file: path.relative(app, document.file).split(path.sep).join("/"),
-            text: page!,
-          }
+        : { file: documentFile, text: page! }
     const given = giveDirection(
       asked.dir === "rtl" ? "rtl" : "ltr",
       root,
@@ -784,13 +787,7 @@ export async function runPreset(
             readFileSync(path.join(app, file), "utf8")
           )
       ),
-      root &&
-        mountOf(root.file, root.text, (file) => {
-          const absolute = path.join(app, file)
-          return existsSync(absolute)
-            ? readFileSync(absolute, "utf8")
-            : undefined
-        })
+      root && mountOf(root.file, root.text, readEdited)
     )
     if (given.text !== undefined) {
       if (given.file === root!.file) page = given.text
@@ -818,6 +815,7 @@ export async function runPreset(
     return 0
   }
   writeFileSync(configFile, config)
+  writeEdits(app, imports.edits)
   if (document)
     writeFileSync(
       document.file,
@@ -826,7 +824,6 @@ export async function runPreset(
   if (mount) writeFileSync(path.join(app, mount.file), mount.text)
   writePlaced(writes)
   writePlaced(fonts)
-  writeEdits(app, imports.edits)
   for (const file of deletes) unlinkSync(file)
   if (!installBoth(commands, project, appProject, write, options)) return 1
   // What it wrote laid out as the project's formatter does, as `add` lays it out: the

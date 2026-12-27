@@ -663,6 +663,20 @@ void createInertiaApp({});
     const once = await init(both, "--registry", ACME, "--preset", "k3")
     expect(once.text.match(/@acme\/font-lora 1\.0\.0/g)).toHaveLength(1)
     expect(read(both, "src/main.tsx").match(/fontsource/g)).toHaveLength(1)
+    // Next.js: in the layout that imports the stylesheet `init` puts `@kirana;` in.
+    const routed = next({
+      ...fonts,
+      "acme/kit.json": JSON.stringify(designed),
+    })
+    const layout = await init(routed, "--registry", ACME, "--preset", "k2")
+    expect(layout.text).toContain(
+      "setup: app/layout.tsx: imports @fontsource-variable/inter\n"
+    )
+    expect(layout.text).not.toContain("by hand: import")
+    expect(read(routed, "app/layout.tsx")).toContain('import "./globals.css"\n')
+    expect(read(routed, "app/layout.tsx")).toContain(
+      'import "@fontsource-variable/inter"\nimport "@fontsource-variable/lora"\n'
+    )
   })
 
   it("starts with a preset's design: the settings, <html>'s attributes and the flattened builds", async () => {

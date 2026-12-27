@@ -4,6 +4,8 @@
  * the app's entry, after Kirana's; a design system's axis names the font item each of its values
  * installs (`design.axes.<axis>.items`), which `ui init --preset` and `ui preset` add.
  */
+import path from "node:path"
+
 import { addImport } from "@kirana-style/compiler"
 
 import type { Planned } from "./add.ts"
@@ -14,6 +16,7 @@ import {
   stylesLine,
   withStyles,
 } from "./angular-cli.ts"
+import { aliasDirectory } from "./project.ts"
 import { parseReference } from "./read.ts"
 import type { Design } from "./types.ts"
 
@@ -32,6 +35,48 @@ export function stylesheetEntry(
   const file = scripts.find((entry) => read(entry)!.includes(STYLESHEET))
   if (file === undefined) return undefined
   return { file, listed: LISTED.test(read(file)!) }
+}
+
+/**
+ * Kirana's stylesheet as the directive `@kirana-style/postcss` replaces (`@kirana;`), in a
+ * stylesheet of the project's own, such as Next.js's `globals.css`.
+ */
+export const DIRECTIVE = /^[ \t]*@kirana\b/m
+
+/** An import for its effect alone, as a script loads a stylesheet (`import "./globals.css"`). */
+const EFFECT_IMPORT = /^[ \t]*import[ \t]*(["'])([^"'\n]+)\1/gm
+
+/**
+ * The scripts that import a stylesheet holding the directive, by its path or through an alias
+ * (`@/styles/globals.css`): every one, since an app can have several root layouts and each loads the
+ * stylesheet for its own pages.
+ */
+function directiveEntries(
+  scripts: readonly string[],
+  read: (file: string) => string | undefined,
+  root: string
+): string[] {
+  const relative = (file: string) =>
+    path.relative(root, file).split(path.sep).join("/")
+  const holds = (script: string, specifier: string) => {
+    if (!specifier.endsWith(".css")) return false
+    if (specifier.startsWith("."))
+      return DIRECTIVE.test(
+        read(path.posix.join(path.posix.dirname(script), specifier)) ?? ""
+      )
+    try {
+      const file = aliasDirectory(root, specifier, (at) => read(relative(at)))
+      return DIRECTIVE.test(read(relative(file)) ?? "")
+    } catch {
+      // No alias of the project's: a package's stylesheet.
+      return false
+    }
+  }
+  return scripts.filter((script) =>
+    [...read(script)!.matchAll(EFFECT_IMPORT)].some((found) =>
+      holds(script, found[2]!)
+    )
+  )
 }
 
 /** Kirana's stylesheet as an entry of a configuration's `css` list. */
@@ -93,27 +138,31 @@ export function allAxisItems(design: Design, system: string): string[] {
 
 /**
  * The imports of the planned font items' stylesheets, each once, in the script that imports
- * Kirana's stylesheet: the edited texts by file, and a line for each. A project without such a
- * script (a PostCSS `@kirana;` directive) is told what to import, by hand. An Angular CLI app lists
- * them in `angular.json`'s `styles` instead, whose fonts its builder loads as files.
+ * Kirana's stylesheet, or the stylesheet of the project's that holds it (`@kirana;`): the edited
+ * texts by file, and a line for each. A project whose scripts import neither (an HTML page links it)
+ * is told what to import, by hand. An Angular CLI app lists them in `angular.json`'s `styles`
+ * instead, whose fonts its builder loads as files. `read` takes a path relative to `root`.
  */
 export function importFonts(
   planned: readonly Pick<Planned, "key" | "item">[],
   scripts: readonly string[],
-  read: (file: string) => string | undefined
+  read: (file: string) => string | undefined,
+  root: string
 ): { edits: Map<string, string>; report: string[]; manual: string[] } {
   const edits = new Map<string, string>()
   const report: string[] = []
   const manual: string[] = []
+  const fonts = planned.flatMap(({ item }) =>
+    item.font === undefined ? [] : [item.font.import]
+  )
+  if (fonts.length === 0) return { edits, report, manual }
   const angular = angularApp(read)
   if (angular !== undefined) {
-    const fonts = planned.flatMap(({ item }) =>
-      item.font === undefined ? [] : [fontStyle(item.font.import)]
+    const listed = withStyles(
+      read(ANGULAR_JSON)!,
+      angular,
+      fonts.map((specifier) => fontStyle(specifier))
     )
-    const listed =
-      fonts.length === 0
-        ? undefined
-        : withStyles(read(ANGULAR_JSON)!, angular, fonts)
     if (listed !== undefined) {
       edits.set(ANGULAR_JSON, listed.text)
       report.push(stylesLine(listed.added))
@@ -121,19 +170,23 @@ export function importFonts(
     return { edits, report, manual }
   }
   const entry = stylesheetEntry(scripts, read)
-  for (const { item } of planned) {
-    if (item.font === undefined) continue
-    const specifier = item.font.import
-    if (entry === undefined) {
+  const entries =
+    entry === undefined
+      ? directiveEntries(scripts, read, root).map((file) => ({
+          file,
+          listed: false,
+        }))
+      : [entry]
+  for (const specifier of fonts) {
+    if (entries.length === 0)
       manual.push(`import "${specifier}" after Kirana's stylesheet`)
-      continue
+    for (const { file, listed } of entries) {
+      const text = edits.get(file) ?? read(file)!
+      if (text.includes(`"${specifier}"`) || text.includes(`'${specifier}'`))
+        continue
+      edits.set(file, withStylesheet(text, specifier, listed))
+      report.push(loadsLine(file, specifier, listed))
     }
-    const { file, listed } = entry
-    const text = edits.get(file) ?? read(file)!
-    if (text.includes(`"${specifier}"`) || text.includes(`'${specifier}'`))
-      continue
-    edits.set(file, withStylesheet(text, specifier, listed))
-    report.push(loadsLine(file, specifier, listed))
   }
   return { edits, report, manual }
 }

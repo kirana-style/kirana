@@ -924,10 +924,15 @@ export async function runAdd(
   // workspace, in the app (D-129).
   const app = appOf(settings, project)
   // A file the app lacks reads as none: an Angular CLI app is told apart by its angular.json.
-  const fonts = importFonts(added, scriptsOf(app.root), (file) => {
-    const absolute = path.join(app.root, file)
-    return existsSync(absolute) ? readFileSync(absolute, "utf8") : undefined
-  })
+  const fonts = importFonts(
+    added,
+    scriptsOf(app.root),
+    (file) => {
+      const absolute = path.join(app.root, file)
+      return existsSync(absolute) ? readFileSync(absolute, "utf8") : undefined
+    },
+    app.root
+  )
   for (const line of fonts.report) write(`font: ${line}\n`)
   for (const line of fonts.manual) write(`by hand: ${line}\n`)
   const commands = packageCommands(added, project, placed, app)

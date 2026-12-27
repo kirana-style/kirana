@@ -359,8 +359,9 @@ one whose `requires` does not name the framework, is not checked.
 The npm packages the items and their icons need and the project does not list are installed with
 its package manager, and each item is recorded in the
 lockfile (KRN-DX-025) with the hashes of every file. A font item's `import` MUST be imported once
-in the script that imports Kirana's stylesheet, after it; a project without one (a PostCSS
-`@kirana;` directive) is told to import it by hand. Before the lockfile is written, `init`, `add`,
+in the script that imports Kirana's stylesheet, after it; where a stylesheet of the project's holds it
+(a PostCSS `@kirana;` directive), in each script that imports that stylesheet, by its path or an
+alias; a project whose scripts import neither is told to import it by hand. Before the lockfile is written, `init`, `add`,
 `update` and `preset` MUST run the project's formatter on the files they wrote or edited, unless `--no-format`: the one
 it lists (Vite+, Biome, Oxfmt, Prettier, the first found), when it is installed under
 `node_modules`, run by its package manager on those files, else its `format` script; one listed and
@@ -601,7 +602,7 @@ with the installed design system's preset layouts (its first letter names the la
 base-62 number holding one index per field from bit 0, an index past a list's end reading as its
 first value), the result written to `ui.design`, with the `framework`, `base` and `iconLibrary`
 fields to their own settings; the design's axes set as attributes on `<html>` in the root document,
-found as `init --pointer` finds it; and every
+found as `init --pointer` finds it, beside a font's import where one file takes both; and every
 installed item placed again for the new design, as `update` writes it, on the base `ui.base` names,
 else the one the lockfile records where the framework is the same: a file the project left as
 installed is replaced, one it changed stops the command unless `--overwrite`, and the lockfile

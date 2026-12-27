@@ -829,6 +829,81 @@ describe("KRN-DX-032 kirana-style ui preset", () => {
     expect((await run(bare, "preset", "f0", "--no-check")).text).toContain(
       `by hand: import "@fontsource/inter" after Kirana's stylesheet\n`
     )
+    // One file loads the stylesheet and renders <html>, or mounts the app: it gets every edit.
+    const fonts = {
+      "acme/kit.json": JSON.stringify(fonted),
+      "acme/font-inter.json": JSON.stringify(font("inter")),
+    }
+    const layout = (stylesheet: string) =>
+      `import "${stylesheet}"\n\nexport default function Root({ children }) {\n  return (\n    <html lang="en">\n      <body>{children}</body>\n    </html>\n  )\n}\n`
+    const edited = (stylesheet: string) =>
+      layout(stylesheet)
+        .replace("\n\n", '\nimport "@fontsource/inter"\n\n')
+        .replace("<html", '<html data-font="inter" data-style="nova"')
+    const routed = await installed(
+      { base: "base" },
+      {
+        ...fonts,
+        "app/root.tsx": layout("@kirana-style/core/stylesheet.css"),
+      }
+    )
+    expect((await run(routed, "preset", "f0", "--no-check")).code).toBe(0)
+    expect(read(routed, "app/root.tsx")).toBe(
+      edited("@kirana-style/core/stylesheet.css")
+    )
+    const directive = await installed(
+      { base: "base" },
+      {
+        ...fonts,
+        "app/globals.css": "@kirana;\n",
+        "app/layout.tsx": layout("./globals.css"),
+      }
+    )
+    const next = await run(directive, "preset", "f0", "--no-check")
+    expect(next.text).toContain(
+      "font: app/layout.tsx: imports @fontsource/inter\n"
+    )
+    expect(next.text).not.toContain("by hand")
+    expect(read(directive, "app/layout.tsx")).toBe(edited("./globals.css"))
+    const provider = {
+      name: "direction",
+      type: "component",
+      version: "1.0.0",
+    }
+    const mounted = await installed(
+      { base: "base" },
+      {
+        ...fonts,
+        "acme/direction.json": JSON.stringify({
+          ...provider,
+          frameworks: {
+            react: {
+              base: {
+                files: [
+                  file(
+                    "direction.tsx",
+                    'export function DirectionProvider(props: { direction?: "ltr" | "rtl" }) {\n  return null\n}\n'
+                  ),
+                ],
+              },
+            },
+          },
+        }),
+        "acme/index.json": JSON.stringify({
+          items: [{ ...provider, frameworks: { react: ["base"] } }],
+        }),
+        "index.html":
+          '<!doctype html>\n<html lang="en"><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>\n',
+        "src/main.tsx":
+          'import "@kirana-style/core/stylesheet.css"\nimport { createRoot } from "react-dom/client"\nimport App from "./app"\n\ncreateRoot(document.getElementById("root")!).render(<App />)\n',
+      }
+    )
+    expect(
+      (await run(mounted, "preset", "f0", "--rtl", "--no-check")).code
+    ).toBe(0)
+    const entry = read(mounted, "src/main.tsx")
+    expect(entry).toContain('import "@fontsource/inter"\n')
+    expect(entry).toContain('<DirectionProvider direction="rtl">')
   })
 
   it("sets the design in the workspace's package, the font, its package and <html> in the app (D-129)", async () => {
