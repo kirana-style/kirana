@@ -424,7 +424,8 @@ export function buildRegistry(
         .get(file.source)!
         .find((place) => place.item === item.name)!
       const original = readFileSync(absolute, "utf8")
-      // The placeholder's own imports, which the installer drops, need no item.
+      // The placeholder's own imports, which the installer drops, need no item, here or in another
+      // registry.
       const placeholderImports = (text: string) =>
         new Set(
           [
@@ -437,7 +438,7 @@ export function buildRegistry(
         )
       let placeholders = placeholderImports(original)
       const needs = (specifier: string, holder: string) =>
-        !(placeholders.has(specifier) && holder === PLACEHOLDER_ITEM)
+        !(placeholders.has(specifier) && keepsPlaceholder([holder]))
       let content = original.replace(
         /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(["'])(\.{1,2}\/[^"']+)\2/g,
         (whole, lead: string, quote: string, specifier: string) => {
@@ -491,8 +492,9 @@ export function buildRegistry(
           const key = named(specifier.slice("@/registry/".length))
           const held = holders.get(key) ?? holders.get(`${key}/index`)
           const other = held === undefined ? foreignItem(key) : undefined
-          if (other !== undefined) into.items.add(other)
-          else if (held === undefined)
+          if (other !== undefined) {
+            if (needs(specifier, other)) into.items.add(other)
+          } else if (held === undefined)
             problems.push(
               `${where}: imports ${specifier}, which no item provides`
             )

@@ -967,6 +967,62 @@ describe("KRN-DX-034 another registry's items, installed where the registry is w
     )
   })
 
+  it("makes no item depend on another registry's placeholder, whose import installation drops", () => {
+    const icon = (from: string, props: string) =>
+      `import { IconPlaceholder } from "${from}"\nexport const Next = () => <IconPlaceholder ${props} />\n`
+    const drawn =
+      'lucide="ChevronRightIcon" tabler="IconChevronRight" hugeicons="ArrowRight01Icon" phosphor="CaretRightIcon" remixicon="RiArrowRightSLine"'
+    const at = sources("foreign-placeholder", {
+      "tsconfig.json": FRAME["tsconfig.json"],
+      "kirana-style.lock.json": locked({
+        "@kirana/icon-placeholder": ["src/lib/icons/icon-placeholder.tsx"],
+      }),
+      "src/lib/icons/icon-placeholder.tsx": "",
+      "src/components/alias.tsx": icon("@/lib/icons/icon-placeholder", drawn),
+      "src/components/beside.tsx": icon("../lib/icons/icon-placeholder", drawn),
+      "src/components/spread.tsx": icon(
+        "@/lib/icons/icon-placeholder",
+        "{...icon}"
+      ),
+    })
+    const build = (name: string, registryDependencies?: string[]) =>
+      buildRegistry(
+        {
+          items: [
+            {
+              name,
+              type: "component",
+              version: "1.0.0",
+              files: [`src/components/${name}.tsx`],
+              ...(registryDependencies ? { registryDependencies } : {}),
+            },
+          ],
+        },
+        at,
+        versionsFrom(at),
+        installedFrom(at, SHADCN)
+      )
+    for (const name of ["alias", "beside"]) {
+      const { items, problems } = build(name)
+      expect(problems).toEqual([])
+      expect(items[0]!.registryDependencies).toBeUndefined()
+      expect(items[0]!.files![0]!.content).toContain(
+        'from "@/registry/lib/icons/icon-placeholder"'
+      )
+    }
+    // Icons named at run time: a problem, unless the item keeps the placeholder by naming its item.
+    expect(build("spread").problems).toEqual([
+      expect.stringMatching(
+        /^spread: src\/components\/spread\.tsx:2: an <IconPlaceholder> names its icons at run time/
+      ),
+    ])
+    const kept = build("spread", ["@kirana/icon-placeholder"])
+    expect(kept.problems).toEqual([])
+    expect(kept.items[0]!.registryDependencies).toEqual([
+      "@kirana/icon-placeholder",
+    ])
+  })
+
   it("still refuses an import no item provides, here or installed", () => {
     const at = sources("frame-broken", {
       ...FRAME,
