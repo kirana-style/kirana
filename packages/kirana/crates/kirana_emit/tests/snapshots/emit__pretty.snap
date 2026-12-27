@@ -15,10 +15,10 @@ expression: output.css
     }
   }
   .km-light {
-    --kvBlend: darken;
+    --kvBlend: var(--kvBlend_l, darken);
   }
   .km-dark {
-    --kvBlend: lighten;
+    --kvBlend: var(--kvBlend_d, lighten);
   }
   @keyframes kfSpin {
     to {
@@ -29,6 +29,8 @@ expression: output.css
 @layer kirana.themes {
   .ktPlain {
     --kvBlend: darken;
+    --kvBlend_l: initial;
+    --kvBlend_d: initial;
   }
   @media (prefers-color-scheme: dark) {
     .ktPlain {
@@ -44,6 +46,8 @@ expression: output.css
   .ktBrand {
     --kvRing: orange;
     --kvBlend: multiply;
+    --kvBlend_l: multiply;
+    --kvBlend_d: screen;
   }
   @media (prefers-color-scheme: dark) {
     .ktBrand {

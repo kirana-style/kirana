@@ -1,0 +1,119 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.tokens {
+  :root {
+    --kvjIXR: 0.1;
+    --kvvJpG: black;
+    --kvVrW8: drop-shadow(0 0 1px black);
+    --kvs3sJ: drop-shadow(0 0 1px var(--kvvJpG));
+    --kvzSCy: multiply;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --kvjIXR: 0.4;
+      --kvVrW8: drop-shadow(0 0 1px white);
+      --kvs3sJ: drop-shadow(0 0 4px var(--kvvJpG));
+      --kvzSCy: screen;
+    }
+  }
+  .km-light {
+    --kvjIXR: 0.1;
+    --kvVrW8: var(--kvVrW8_l, drop-shadow(0 0 1px black));
+    --kvs3sJ: var(--kvs3sJ_l, drop-shadow(0 0 1px var(--kvvJpG)));
+    --kvzSCy: var(--kvzSCy_l, multiply);
+  }
+  .km-dark {
+    --kvjIXR: 0.4;
+    --kvVrW8: var(--kvVrW8_d, drop-shadow(0 0 1px white));
+    --kvs3sJ: var(--kvs3sJ_d, drop-shadow(0 0 4px var(--kvvJpG)));
+    --kvzSCy: var(--kvzSCy_d, screen);
+  }
+}
+@layer kirana.themes {
+  .ktake9 {
+    --kvs3sJ: drop-shadow(0 0 1px var(--kvvJpG));
+    --kvs3sJ_l: initial;
+    --kvs3sJ_d: initial;
+  }
+  @media (prefers-color-scheme: dark) {
+    .ktake9 {
+      --kvs3sJ: drop-shadow(0 0 4px var(--kvvJpG));
+    }
+  }
+  :where(.km-light) .ktake9, :where(.km-light).ktake9 {
+    --kvs3sJ: drop-shadow(0 0 1px var(--kvvJpG));
+  }
+  :where(.km-dark) .ktake9, :where(.km-dark).ktake9 {
+    --kvs3sJ: drop-shadow(0 0 4px var(--kvvJpG));
+  }
+  .kt3byE {
+    --kvzSCy: darken;
+    --kvzSCy_l: darken;
+    --kvzSCy_d: lighten;
+  }
+  @media (prefers-color-scheme: dark) {
+    .kt3byE {
+      --kvzSCy: lighten;
+    }
+  }
+  .km-light .kt3byE, .km-light.kt3byE {
+    --kvzSCy: darken;
+  }
+  .km-dark .kt3byE, .km-dark.kt3byE {
+    --kvzSCy: lighten;
+  }
+  .kt86EP {
+    --kvs3sJ: none;
+    --kvs3sJ_l: none;
+    --kvs3sJ_d: none;
+  }
+  .kt9ea0 {
+    --kvzSCy: overlay;
+    --kvzSCy_l: overlay;
+    --kvzSCy_d: overlay;
+  }
+  .ktake9 {
+    --kvvJpG: navy;
+  }
+  .kgWqw9_PVdR {
+    --kvVrW8_l: blur(1px);
+    --kvVrW8_d: blur(1px);
+  }
+  @media (width >= 40rem) {
+    .kgWqw9-yJgH_l7md {
+      --kvVrW8_l: blur(2px);
+      --kvVrW8_d: blur(2px);
+    }
+  }
+}
+@layer kirana.atoms {
+  .k3Y_lIP8 {
+    backdrop-filter: var(--kvVrW8);
+  }
+  .k50_lBTG {
+    color: var(--kvvJpG);
+  }
+  .k53_ap5c {
+    color-scheme: dark;
+  }
+  .k53_purd {
+    color-scheme: light;
+  }
+  .k5X_HdvC {
+    filter: var(--kvs3sJ);
+  }
+  .k7Y_fABc {
+    mix-blend-mode: var(--kvzSCy);
+  }
+  .k88_YCgL {
+    opacity: var(--kvjIXR);
+  }
+  .kgWqw9_PVdR {
+    --kvVrW8: blur(1px);
+  }
+  @media (width >= 40rem) {
+    .kgWqw9-yJgH_l7md {
+      --kvVrW8: blur(2px);
+    }
+  }
+}

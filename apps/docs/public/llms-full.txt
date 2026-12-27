@@ -4076,6 +4076,11 @@ export const brand = defineTheme(theme, {
 })
 ```
 
+A section that pins a mode inside the theme, `<section sx={mode.dark}>`, shows
+the theme's value for that mode. So does a theme that gives the token a single
+value, and a style that assigns the token as a key: what is set around the
+section holds inside it, until something nearer sets it again.
+
 ### Tokens built from the ones you override
 
 A token often reads another, as an alpha scale does:

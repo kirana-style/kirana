@@ -2933,6 +2933,12 @@ Decisions adopted while building M0 and M1.
   with its own value alone, a heading's face that a design sets to `serif` by an attribute went back
   to `sans` under any theme on either face, since `kirana.themes` outranks the condition's rule in
   `kirana.tokens`. It costs one more declaration per condition for such a token.
+- **Amended (2026-12-27):** a mode marker inside a themed box shows the theme's value for its mode. The
+  marker's rule declares every mode pair on the marker itself, so a dark section of a branded page went
+  back to the token's default. No selector can say "the nearest of the theme and the marker", and
+  inheritance does: the box hands each mode's value on under a second name, which the marker reads
+  before the default. It costs two declarations for each pair a theme states or a style assigns, and
+  nothing for any other token. Colours are unchanged: `light-dark()` is resolved where it is read.
 - **Elaborated in:** [07-tokens-themes-presets](./07-tokens-themes-presets.md#modes-and-themes),
   [13-output-and-performance](./13-output-and-performance.md).
 

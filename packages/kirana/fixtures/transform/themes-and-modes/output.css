@@ -12,10 +12,10 @@
     }
   }
   .km-light {
-    --kvtETN: darken;
+    --kvtETN: var(--kvtETN_l, darken);
   }
   .km-dark {
-    --kvtETN: lighten;
+    --kvtETN: var(--kvtETN_d, lighten);
   }
 }
 @layer kirana.themes {
@@ -26,6 +26,8 @@
     --kvHzaz: oklch(0.7 0.2 40);
     --kvtETN: multiply;
     --kvlGrq: 2px;
+    --kvtETN_l: multiply;
+    --kvtETN_d: screen;
   }
   @media (prefers-color-scheme: dark) {
     .ktbTwq {
