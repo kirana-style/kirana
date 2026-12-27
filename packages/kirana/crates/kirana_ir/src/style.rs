@@ -208,15 +208,10 @@ fn push_target_segment(out: &mut String, target: &Target) {
 
 /// `-` + a 4-character hash of a condition set that is not empty.
 fn push_condition_segment(out: &mut String, conditions: &ConditionSet) {
-    if !conditions.is_empty() {
+    if let Some(hash) = conditions.hash() {
         out.push('-');
-        push_base62(out, condition_hash(conditions), 4);
+        push_base62(out, hash, 4);
     }
-}
-
-/// The hash a condition segment writes.
-fn condition_hash(conditions: &ConditionSet) -> u64 {
-    hash_parts(&[&conditions.canonical()])
 }
 
 /// The CSS value of one entry.
@@ -286,6 +281,47 @@ pub struct Handle {
     /// Attributes the component writes itself (`own()`): in a style built on this handle, a key on
     /// one is the component's, as `conditions.ownAttributes` makes it for the whole project.
     pub own: Vec<String>,
+    /// Which entries `ops` may hold; no part of the handle's identity.
+    pub held: HeldEntries,
+}
+
+/// The entries a handle's operations may set or remove, a bit for each, so that adding one the handle
+/// does not hold, as most entries of a style are, looks at none of the others. Two entries can share
+/// a bit, and one no longer held keeps its own: a bit set says to look, a bit not set that there is
+/// nothing to find. Empty beside entries, the list was built as it is and is counted when it is next
+/// added to.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct HeldEntries(u128);
+
+impl HeldEntries {
+    fn of(ops: &[Op]) -> Self {
+        Self(ops.iter().fold(0, |held, op| match op {
+            Op::Set(key, _) | Op::Remove(key) => held | Self::bit(&key.property.name, &key.conditions),
+            Op::RemoveProperty(..) | Op::Unfold { .. } => held,
+        }))
+    }
+
+    /// An entry's bit, from its property's length and three of its letters (a name is told apart by
+    /// its end, `padding-left` and `padding-right`, as often as by its start), and its conditions.
+    fn bit(name: &str, conditions: &ConditionSet) -> u128 {
+        let bytes = name.as_bytes();
+        let letter = |at: usize| bytes.get(at).map_or(0, |byte| usize::from(*byte));
+        let len = bytes.len();
+        let property = len * 37 + letter(len / 2) * 11 + letter(len.wrapping_sub(2)) * 5 + letter(0);
+        1 << ((property + conditions.hash().unwrap_or(0) as usize % 128) % 128)
+    }
+}
+
+impl PartialEq for HeldEntries {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
+impl Eq for HeldEntries {}
+
+impl std::hash::Hash for HeldEntries {
+    fn hash<H: std::hash::Hasher>(&self, _: &mut H) {}
 }
 
 impl Handle {
@@ -295,6 +331,7 @@ impl Handle {
             // A handle's operations are already merged: applied one by one to nothing, they give
             // themselves back.
             self.ops.clone_from(&later.ops);
+            self.held = later.held;
         } else {
             for op in &later.ops {
                 self.apply(op.clone());
@@ -308,6 +345,7 @@ impl Handle {
     pub fn absorb(&mut self, later: Handle) {
         if self.ops.is_empty() {
             self.ops = later.ops;
+            self.held = later.held;
         } else {
             for op in later.ops {
                 self.apply(op);
@@ -347,15 +385,25 @@ impl Handle {
                     }
                     _ => &[],
                 };
-                // The property first: it tells most entries apart, and the rest is compared for few.
-                self.ops.retain(|existing| match existing {
-                    Op::Set(other, _) | Op::Remove(other) => {
-                        !((other.property == key.property || family.contains(&other.property.name.as_ref()))
-                            && other.target == key.target
-                            && other.conditions == key.conditions)
-                    }
-                    _ => true,
-                });
+                // Most entries are none the handle holds yet, and replace nothing.
+                let own = HeldEntries::bit(&key.property.name, &key.conditions);
+                let bits = family.iter().fold(own, |bits, name| bits | HeldEntries::bit(name, &key.conditions));
+                if self.held.0 == 0 {
+                    self.held = HeldEntries::of(&self.ops);
+                }
+                let may_hold = self.held.0 & bits != 0;
+                self.held.0 |= own;
+                if may_hold {
+                    // The property first: it tells most entries apart, and the rest is compared for few.
+                    self.ops.retain(|existing| match existing {
+                        Op::Set(other, _) | Op::Remove(other) => {
+                            !((other.property == key.property || family.contains(&other.property.name.as_ref()))
+                                && other.target == key.target
+                                && other.conditions == key.conditions)
+                        }
+                        _ => true,
+                    });
+                }
             }
             Op::RemoveProperty(target, property) => {
                 self.ops.retain(|existing| match existing {
@@ -393,6 +441,7 @@ impl Handle {
                     }
                 }
                 self.ops.retain(|existing| *existing != op);
+                self.held = HeldEntries::of(&self.ops);
             }
         }
         self.ops.push(op);
@@ -559,8 +608,8 @@ impl Names {
     /// order it writes them: what a dense build counts (D-084), without writing the class.
     pub fn hashes(op: &Op, mut found: impl FnMut(Hash<'_>)) {
         let mut condition = |conditions: &ConditionSet| {
-            if !conditions.is_empty() {
-                found(Hash::Condition(base62_bytes(condition_hash(conditions))));
+            if let Some(hash) = conditions.hash() {
+                found(Hash::Condition(base62_bytes(hash)));
             }
         };
         match op {
@@ -574,8 +623,8 @@ impl Names {
     /// [`Names::hashes`] of a set entry, which an atom is: its condition hash when it has
     /// conditions, then its value hash with the property whose family the value is counted in.
     pub fn hashes_of(key: &EntryKey, value: &AtomValue, mut found: impl FnMut(Hash<'_>)) {
-        if !key.conditions.is_empty() {
-            found(Hash::Condition(base62_bytes(condition_hash(&key.conditions))));
+        if let Some(hash) = key.conditions.hash() {
+            found(Hash::Condition(base62_bytes(hash)));
         }
         found(Hash::Value(&key.property, base62_bytes(value_hash(value))));
     }
@@ -754,7 +803,7 @@ pub fn same_rank(a: &Atom, b: &Atom) -> bool {
 /// An atom's place in the ladder but for the class ([`LadderRank`]).
 pub fn ladder_rank(atom: &Atom) -> LadderRank {
     LadderRank {
-        conditions: crate::condition::set_key(&atom.key.conditions),
+        conditions: crate::condition::set_key(&atom.key.conditions).clone(),
         breadth: std::cmp::Reverse(atom.value.longhands),
         rank: atom.key.property.rank,
         canonical: atom.key.conditions.canonical(),

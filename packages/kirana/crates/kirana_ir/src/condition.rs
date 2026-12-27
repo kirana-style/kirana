@@ -1,12 +1,14 @@
 //! Conditions and their normal form ([08](../../../../spec/08-conditions-and-cascade.md#condition-kinds)).
 
+use std::cell::RefCell;
 use std::cmp::Ordering;
 use std::fmt;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use kirana_css_data::media::{FeatureMiss, misspelt_feature};
 use kirana_css_data::supports::{misspelt_declaration, misspelt_function};
 use kirana_css_data::{is_pseudo_class, nearest_pseudo_class, pseudo_class_rank};
+use kirana_shared::{FxHashMap, hash_parts};
 
 /// How a relation reader is placed relative to the anchor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -98,7 +100,7 @@ impl Condition {
 
     /// Canonical text: used for normal-form sorting, hashing and the final tie-break.
     pub fn canonical(&self) -> String {
-        let mut canonical = String::with_capacity(64);
+        let mut canonical = String::new();
         self.push_canonical(&mut canonical);
         canonical
     }
@@ -116,6 +118,7 @@ impl Condition {
             Condition::Relation { marker, kind, state } => ["relation ", kind.canonical(), " .", marker, state],
             Condition::Nearest { marker, state, .. } => ["relation Nearest .", marker, state, "", ""],
         };
+        out.reserve(pieces.iter().map(|piece| piece.len()).sum());
         pieces.iter().for_each(|piece| out.push_str(piece));
         if let Condition::Nearest { outside, .. } = self {
             for limit in outside {
@@ -631,7 +634,57 @@ fn find_closing(bytes: &[u8], open_index: usize, open: u8, close: u8) -> Option<
 /// Shared: every entry written under a set holds it, and a copy only counts a reference. The empty
 /// set, which most entries are under, holds nothing, so two threads copying it share nothing.
 #[derive(Clone, PartialEq, Eq, Hash, Default)]
-pub struct ConditionSet(Option<Arc<[Condition]>>);
+pub struct ConditionSet(Option<Arc<Conditions>>);
+
+/// The conditions of a set that is not empty, with the hash of their canonical text: every class
+/// written under the set names it, and two sets are told apart by it before they are read.
+struct Conditions {
+    hash: u64,
+    /// Where the set stands on the ladder, once asked: every pair of a property's entries is ranked.
+    key: OnceLock<SetKey>,
+    list: Box<[Condition]>,
+}
+
+impl PartialEq for Conditions {
+    fn eq(&self, other: &Self) -> bool {
+        self.hash == other.hash && self.list == other.list
+    }
+}
+
+impl Eq for Conditions {}
+
+impl std::hash::Hash for Conditions {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        self.hash.hash(state);
+    }
+}
+
+/// How many condition keys a thread keeps; past it the thread starts over.
+const KEYS_KEPT: usize = 1 << 12;
+
+thread_local! {
+    static KEYS: RefCell<FxHashMap<Box<str>, ConditionSet>> = RefCell::default();
+}
+
+/// The set a string condition key stands for ([`parse_condition_key`]), remembered: a project writes
+/// a few hundred keys, each in every component, and what one parses to is its text's alone.
+pub fn condition_key_set(key: &str) -> Result<ConditionSet, ConditionError> {
+    remembered_key(key, KEYS_KEPT)
+}
+
+fn remembered_key(key: &str, limit: usize) -> Result<ConditionSet, ConditionError> {
+    if let Some(known) = KEYS.with_borrow(|keys| keys.get(key).cloned()) {
+        return Ok(known);
+    }
+    let set = ConditionSet::new(parse_condition_key(key)?);
+    KEYS.with_borrow_mut(|keys| {
+        if keys.len() >= limit {
+            keys.clear();
+        }
+        keys.insert(key.into(), set.clone());
+    });
+    Ok(set)
+}
 
 impl fmt::Debug for ConditionSet {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -641,11 +694,21 @@ impl fmt::Debug for ConditionSet {
 
 impl ConditionSet {
     /// Builds the normal form.
-    pub fn new(mut conditions: Vec<Condition>) -> Self {
-        conditions.sort_by_cached_key(Condition::canonical);
-        conditions.dedup();
+    pub fn new(conditions: Vec<Condition>) -> Self {
+        let mut written: Vec<(String, Condition)> =
+            conditions.into_iter().map(|condition| (condition.canonical(), condition)).collect();
+        written.sort_by(|a, b| a.0.cmp(&b.0));
+        written.dedup_by(|a, b| a.1 == b.1);
         // Never an empty list, so that two empty sets are equal however they were made.
-        Self((!conditions.is_empty()).then(|| Arc::from(conditions)))
+        let Some(((first, _), rest)) = written.split_first_mut() else { return Self(None) };
+        // The set's canonical text.
+        for (more, _) in rest {
+            first.push_str(BETWEEN);
+            first.push_str(more);
+        }
+        let hash = hash_parts(&[first]);
+        let list = written.into_iter().map(|(_, condition)| condition).collect();
+        Self(Some(Arc::new(Conditions { hash, key: OnceLock::new(), list })))
     }
 
     /// Adds conditions, keeping the normal form.
@@ -657,8 +720,23 @@ impl ConditionSet {
         Self::new(all)
     }
 
+    /// The conditions of both sets.
+    #[must_use]
+    pub fn and(&self, other: &Self) -> Self {
+        match (&self.0, &other.0) {
+            (_, None) => self.clone(),
+            (None, _) => other.clone(),
+            _ => self.with(other.conditions()),
+        }
+    }
+
     pub fn conditions(&self) -> &[Condition] {
-        self.0.as_deref().unwrap_or_default()
+        self.0.as_deref().map(|conditions| &*conditions.list).unwrap_or_default()
+    }
+
+    /// The hash of [`ConditionSet::canonical`] a class name carries; `None` for the empty set.
+    pub(crate) fn hash(&self) -> Option<u64> {
+        self.0.as_deref().map(|conditions| conditions.hash)
     }
 
     pub fn is_empty(&self) -> bool {
@@ -671,18 +749,19 @@ impl ConditionSet {
 
     /// Canonical text of the whole set.
     pub fn canonical(&self) -> String {
-        // Room for a usual condition each: grown piece by piece, the text is moved as often as it
-        // is written, and every class with a condition hashes it.
-        let mut canonical = String::with_capacity(self.len() * 64);
+        let mut canonical = String::new();
         for (index, condition) in self.conditions().iter().enumerate() {
             if index > 0 {
-                canonical.push_str(" & ");
+                canonical.push_str(BETWEEN);
             }
             condition.push_canonical(&mut canonical);
         }
         canonical
     }
 }
+
+/// What stands between two conditions in a set's canonical text.
+const BETWEEN: &str = " & ";
 
 /// The within-class strength of ladder step 4, as a comparable pair.
 fn within_class_rank(condition: &Condition) -> (u8, i64) {
@@ -754,7 +833,7 @@ fn find_width(query: &str, needles: &[&str]) -> Option<f64> {
 /// Ladder steps 2–4 for two condition sets (D-014). `Equal` means the sets tie up to the
 /// deterministic tie-break.
 pub fn compare_sets(a: &ConditionSet, b: &ConditionSet) -> Ordering {
-    set_key(a).cmp(&set_key(b))
+    set_key(a).cmp(set_key(b))
 }
 
 /// A condition set's position in ladder steps 2–4, as a value that sorts.
@@ -786,11 +865,16 @@ impl PartialOrd for SetKey {
     }
 }
 
-pub(crate) fn set_key(set: &ConditionSet) -> SetKey {
-    let mut ranks: Vec<(ConditionClass, (u8, i64))> =
-        set.conditions().iter().map(|condition| (condition.class(), within_class_rank(condition))).collect();
-    ranks.sort_by(|x, y| y.cmp(x));
-    SetKey { ranks }
+/// A set's key, worked out once for all who hold the set.
+pub(crate) fn set_key(set: &ConditionSet) -> &SetKey {
+    static EMPTY: SetKey = SetKey { ranks: Vec::new() };
+    let Some(conditions) = &set.0 else { return &EMPTY };
+    conditions.key.get_or_init(|| {
+        let mut ranks: Vec<(ConditionClass, (u8, i64))> =
+            conditions.list.iter().map(|condition| (condition.class(), within_class_rank(condition))).collect();
+        ranks.sort_by(|x, y| y.cmp(x));
+        SetKey { ranks }
+    })
 }
 
 /// Whether two condition sets can never match the same element at the same time. Only provable
@@ -799,21 +883,24 @@ pub(crate) fn set_key(set: &ConditionSet) -> SetKey {
 /// (`:first-child` / `:nth-child(2)`, `:last-child` / `:nth-last-child(2)`). `declared` adds what the
 /// project says (`conditions.exclusive` and `conditions.exclusiveAcross`).
 pub fn mutually_exclusive(a: &ConditionSet, b: &ConditionSet, declared: Declared<'_>) -> bool {
-    a.conditions().iter().any(|x| {
-        b.conditions().iter().any(|y| match (x, y) {
-            (
-                Condition::Relation { marker: marker_a, kind: kind_a, state: state_a },
-                Condition::Relation { marker: marker_b, kind: kind_b, state: state_b },
-            ) if marker_a == marker_b && kind_a == kind_b => states_exclusive(state_a, state_b, declared),
-            // Two `nearest()` reads with one `outside` set read one element, the nearest anchor, so
-            // two states it never holds together never meet (D-136).
-            (
-                Condition::Nearest { marker: marker_a, state: state_a, outside: outside_a, .. },
-                Condition::Nearest { marker: marker_b, state: state_b, outside: outside_b, .. },
-            ) if marker_a == marker_b && outside_a == outside_b => states_exclusive(state_a, state_b, declared),
-            _ => simple_exclusive(x, y, declared),
-        })
-    })
+    a.conditions().iter().any(|x| b.conditions().iter().any(|y| exclusive(x, y, declared)))
+}
+
+/// [`mutually_exclusive`], of two conditions.
+fn exclusive(x: &Condition, y: &Condition, declared: Declared<'_>) -> bool {
+    match (x, y) {
+        (
+            Condition::Relation { marker: marker_a, kind: kind_a, state: state_a },
+            Condition::Relation { marker: marker_b, kind: kind_b, state: state_b },
+        ) if marker_a == marker_b && kind_a == kind_b => states_exclusive(state_a, state_b, declared),
+        // Two `nearest()` reads with one `outside` set read one element, the nearest anchor, so two
+        // states it never holds together never meet (D-136).
+        (
+            Condition::Nearest { marker: marker_a, state: state_a, outside: outside_a, .. },
+            Condition::Nearest { marker: marker_b, state: state_b, outside: outside_b, .. },
+        ) if marker_a == marker_b && outside_a == outside_b => states_exclusive(state_a, state_b, declared),
+        _ => simple_exclusive(x, y, declared),
+    }
 }
 
 /// Whether two states of one anchor, each a relation read's selectors, never hold together.
@@ -828,10 +915,9 @@ fn states_exclusive(state_a: &str, state_b: &str, declared: Declared<'_>) -> boo
 pub fn unreachable_pair(set: &ConditionSet, declared: Declared<'_>) -> Option<(String, String)> {
     let conditions = set.conditions();
     conditions.iter().enumerate().find_map(|(index, first)| {
-        conditions[index + 1..].iter().find_map(|second| {
-            let one = |condition: &Condition| ConditionSet::new(vec![condition.clone()]);
-            mutually_exclusive(&one(first), &one(second), declared).then(|| (first.canonical(), second.canonical()))
-        })
+        conditions[index + 1..]
+            .iter()
+            .find_map(|second| exclusive(first, second, declared).then(|| (first.canonical(), second.canonical())))
     })
 }
 
@@ -865,13 +951,15 @@ impl Declared<'_> {
 
 /// Exclusivity of two simple conditions on one element.
 fn simple_exclusive(x: &Condition, y: &Condition, declared: Declared<'_>) -> bool {
-    let text = |condition: &Condition| match condition {
-        Condition::Attribute(text) | Condition::Pseudo(text) => Some(text.clone()),
-        _ => None,
-    };
+    fn text(condition: &Condition) -> Option<&str> {
+        match condition {
+            Condition::Attribute(text) | Condition::Pseudo(text) => Some(text),
+            _ => None,
+        }
+    }
     let negates = |negation: &Condition, other: &Condition| match (negation, text(other)) {
         (Condition::Pseudo(pseudo), Some(other)) => {
-            pseudo.strip_prefix(":not(").and_then(|rest| rest.strip_suffix(')')) == Some(other.as_str())
+            pseudo.strip_prefix(":not(").and_then(|rest| rest.strip_suffix(')')) == Some(other)
         }
         _ => false,
     };
@@ -891,7 +979,7 @@ fn simple_exclusive(x: &Condition, y: &Condition, declared: Declared<'_>) -> boo
             negates(x, y)
                 || negates(y, x)
                 || matches!((text(x), text(y)), (Some(left), Some(right)) if left != right
-                    && declared.exclusive(&left, &right))
+                    && declared.exclusive(left, right))
         }
     }
 }
@@ -1050,5 +1138,32 @@ mod tests {
         assert_eq!(compare_sets(&stronger_rank, &stronger_class), Ordering::Less);
         // Fewer conditions lose to more, whatever they are (step 2).
         assert!(set_key(&ConditionSet::new(vec![Condition::Attribute("[a]".into())])) < set_key(&stronger_rank));
+    }
+
+    /// A remembered key gives the set its text parses to, and the memory starts over once full.
+    #[test]
+    fn a_condition_key_is_remembered_up_to_a_limit() {
+        for key in [":hover", "[data-open]", ":focus", ":hover"] {
+            let set = remembered_key(key, 2).unwrap();
+            assert_eq!(set, ConditionSet::new(parse_condition_key(key).unwrap()), "{key}");
+            assert!(KEYS.with_borrow(|keys| (1..=2).contains(&keys.len()) && keys.get(key) == Some(&set)));
+        }
+        assert!(condition_key_set("nonsense").is_err());
+        assert!(KEYS.with_borrow(|keys| !keys.contains_key("nonsense")));
+    }
+
+    #[test]
+    fn two_sets_join_as_their_conditions_do() {
+        let (none, hover, open) =
+            (ConditionSet::default(), condition_key_set(":hover").unwrap(), condition_key_set("[data-open]").unwrap());
+        assert_eq!(none.and(&hover), hover);
+        assert_eq!(hover.and(&none), hover);
+        assert_eq!(hover.and(&open), open.and(&hover));
+        assert_eq!(hover.and(&open), hover.with(open.conditions()));
+        assert_eq!(hover.and(&hover), hover);
+        // The hash a class carries is the canonical text's.
+        let both = hover.and(&open);
+        assert_eq!(both.hash(), Some(hash_parts(&[&both.canonical()])));
+        assert_eq!(none.hash(), None);
     }
 }

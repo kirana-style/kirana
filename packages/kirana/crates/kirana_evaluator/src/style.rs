@@ -13,7 +13,7 @@ use kirana_css_data::media::FeatureMiss;
 use kirana_diagnostics::Code;
 use kirana_ir::{
     AtomValue, Condition, ConditionSet, Dep, Dynamic, EntryKey, Handle, Key, Op, Property, StylePart, Target, Value,
-    ambiguous_pairs, parse_condition_key,
+    ambiguous_pairs, condition_key_set, parse_condition_key,
 };
 use kirana_shared::FxHashSet;
 
@@ -789,14 +789,17 @@ impl<'a> Evaluator<'_, 'a, '_> {
                             // meant (D-098): the same conditions, without the info.
                             let contextual = matches!(target, Target::Contextual { .. });
                             let own = kirana_ir::own_state(key).filter(|_| contextual);
-                            match parse_condition_key(own.unwrap_or(key)) {
+                            match condition_key_set(own.unwrap_or(key)) {
                                 Ok(parsed) => {
-                                    if own.is_none() {
-                                        self.check_select_state(&parsed, target, span);
+                                    if own.is_none() && contextual {
+                                        // In the order written, which the report quotes and a set does not keep.
+                                        parse_condition_key(key)
+                                            .iter()
+                                            .for_each(|written| self.check_select_state(written, target, span));
                                     }
                                     self.check_features(key, span);
                                     self.check_missing(key, inner, Some(name));
-                                    self.nested(name, entry, inner, target, &conditions.with(&parsed), span, parts)
+                                    self.nested(name, entry, inner, target, &conditions.and(&parsed), span, parts)
                                 }
                                 Err(error) => {
                                     let error = kirana_ir::ConditionError { key: key.to_string(), ..error };

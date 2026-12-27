@@ -183,7 +183,9 @@ pub fn declare(name: &str, raw: RawValue<'_>) -> Declared {
 pub fn declare_with(name: &str, raw: RawValue<'_>, variable_value: &dyn Fn(&str) -> Option<Vec<String>>) -> Declared {
     let expand = || expand(name, raw, variable_value).map(Arc::new);
     match raw {
-        RawValue::Str(text) if !text.contains("var(") => remembered(name, text, EXPANSIONS_KEPT, expand),
+        RawValue::Str(text) if !(text.contains('(') && text.contains("var(")) => {
+            remembered(name, text, EXPANSIONS_KEPT, expand)
+        }
         _ => expand(),
     }
 }
@@ -513,19 +515,19 @@ pub fn mixed_logical_physical(handle: &Handle) -> Vec<MixedAxes> {
         return Vec::new();
     }
     // A shorthand atom takes part through its longhands.
-    let covered: Vec<(&kirana_ir::Target, &kirana_ir::ConditionSet, Arc<str>, usize, u8)> = handle
-        .entries()
-        .enumerate()
-        .flat_map(|(order, (key, value))| {
-            let names = match key.property.rank {
-                kirana_css_data::PropertyRank::Shorthand => known_longhands(&key.property.name)
-                    .map(|longhands| longhands.iter().map(|longhand| longhand.name.clone()).collect())
-                    .unwrap_or_default(),
-                _ => vec![key.property.name.clone()],
-            };
-            names.into_iter().map(move |name| (&key.target, &key.conditions, name, order, value.longhands))
-        })
-        .collect();
+    let mut covered: Vec<(&kirana_ir::Target, &kirana_ir::ConditionSet, Arc<str>, usize, u8)> =
+        Vec::with_capacity(handle.ops.len());
+    for (order, (key, value)) in handle.entries().enumerate() {
+        let mut cover = |name: &Arc<str>| {
+            covered.push((&key.target, &key.conditions, name.clone(), order, value.longhands));
+        };
+        match key.property.rank {
+            kirana_css_data::PropertyRank::Shorthand => {
+                known_longhands(&key.property.name).iter().flat_map(|all| all.iter()).for_each(|one| cover(&one.name));
+            }
+            _ => cover(&key.property.name),
+        }
+    }
     let mut pairs = Vec::new();
     for (target, conditions, name, order, longhands) in &covered {
         let Some(physical) = physical_counterpart(name) else { continue };
@@ -646,6 +648,21 @@ fn shorthand_table() -> &'static [(Property, Vec<Property>)] {
     })
 }
 
+/// The shorthands that set each longhand, by their place in [`shorthand_table`]; computed once. A plan
+/// reads the few its longhands are in rather than every shorthand's.
+fn holders() -> &'static kirana_shared::FxHashMap<Arc<str>, Vec<u16>> {
+    static HOLDERS: OnceLock<kirana_shared::FxHashMap<Arc<str>, Vec<u16>>> = OnceLock::new();
+    HOLDERS.get_or_init(|| {
+        let mut holders = kirana_shared::FxHashMap::<Arc<str>, Vec<u16>>::default();
+        for (at, (_, members)) in shorthand_table().iter().enumerate() {
+            for member in members {
+                holders.entry(member.name.clone()).or_default().push(at as u16);
+            }
+        }
+        holders
+    })
+}
+
 /// Every shorthand's [`breadth`], computed once. The table is static, so these never change.
 fn breadths() -> &'static kirana_shared::FxHashMap<Arc<str>, u8> {
     static BREADTHS: OnceLock<kirana_shared::FxHashMap<Arc<str>, u8>> = OnceLock::new();
@@ -720,11 +737,16 @@ fn is_listed(name: &str) -> bool {
 fn plan_of(longhands: Vec<Property>) -> WritePlan {
     let mut covered = Vec::new();
     let mut overlapping = Vec::new();
-    for (shorthand, members) in shorthand_table() {
-        let shared = members.iter().filter(|member| longhands.contains(member)).count();
-        if shared == members.len() {
+    // Each shorthand's place once for every longhand it shares, in the table's order.
+    let holders = holders();
+    let mut shared: Vec<u16> =
+        longhands.iter().filter_map(|longhand| holders.get(&longhand.name)).flatten().copied().collect();
+    shared.sort_unstable();
+    for shared in shared.chunk_by(|a, b| a == b) {
+        let (shorthand, members) = &shorthand_table()[usize::from(shared[0])];
+        if shared.len() == members.len() {
             covered.push(shorthand.clone());
-        } else if shared > 0 {
+        } else {
             let keep = members.iter().filter(|member| !longhands.contains(member)).cloned().collect();
             overlapping.push((shorthand.clone(), keep, breadth(&shorthand.name)));
         }
@@ -932,6 +954,29 @@ pub fn value_family_of_code(code: &str) -> kirana_ir::dense::Family {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The plan read from the index of holders is the one walking every shorthand gives.
+    #[test]
+    fn a_plan_finds_every_shorthand_that_shares_a_longhand() {
+        for name in kirana_css_data::shorthands().iter().copied().chain(["color", "margin-left", "--own"]) {
+            let plan = write_plan(name).unwrap();
+            let shared = |members: &[Property]| members.iter().filter(|member| plan.longhands.contains(member)).count();
+            let covered: Vec<_> = shorthand_table()
+                .iter()
+                .filter(|(_, members)| shared(members) == members.len())
+                .map(|(shorthand, _)| shorthand.clone())
+                .collect();
+            assert_eq!(plan.covered, covered, "{name}");
+            let mut overlapping: Vec<_> = shorthand_table()
+                .iter()
+                .filter(|(_, members)| (1..members.len()).contains(&shared(members)))
+                .map(|(shorthand, _)| shorthand.name.clone())
+                .collect();
+            overlapping.sort_by_key(|shorthand| breadth(shorthand));
+            let found: Vec<_> = plan.overlapping.iter().map(|(shorthand, ..)| shorthand.name.clone()).collect();
+            assert_eq!(found, overlapping, "{name}");
+        }
+    }
 
     #[test]
     fn remembers_expansions_and_starts_over_past_its_limit() {

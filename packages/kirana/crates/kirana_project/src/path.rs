@@ -85,12 +85,21 @@ pub(crate) fn key(path: &Path) -> Cow<'_, OsStr> {
 /// `None` when no relative path reaches it: `path` is relative itself, or the two start apart, as on
 /// two Windows drives.
 pub(crate) fn relative(root: &Path, path: &Path) -> Option<PathBuf> {
-    if !path.is_absolute() || root.components().next() != path.components().next() {
+    let (mut from, mut to) = (root.components(), path.components());
+    if !path.is_absolute() || from.next() != to.next() {
         return None;
     }
-    let shared = root.components().zip(path.components()).take_while(|(a, b)| a == b).count();
-    let up = root.components().skip(shared).map(|_| Component::ParentDir);
-    Some(up.chain(path.components().skip(shared)).collect())
+    // Room for a folder up beside the path: grown one component at a time, the text is moved for each.
+    let mut out = PathBuf::with_capacity(path.as_os_str().len() + 16);
+    loop {
+        let rest = to.clone();
+        let folder = from.next();
+        if folder.is_none() || folder != to.next() {
+            folder.into_iter().chain(from).for_each(|_| out.push(Component::ParentDir));
+            out.extend(rest);
+            return Some(out);
+        }
+    }
 }
 
 /// `name`, a path [`relative`] gave or one it kept, joined to `root` with each `..` taking off the

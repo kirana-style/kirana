@@ -177,6 +177,16 @@ fn logical_and_physical() {
     assert!(is_logical("border-end-start-radius"));
     assert!(!is_logical("display"));
     assert!(!is_logical("padding-left"));
+    // By the letter both words have, as a search for each word would.
+    for name in kirana_css_data::properties() {
+        let bare = name.trim_start_matches('-');
+        let axis = (bare.contains("inline") || bare.contains("block")) && !bare.starts_with("display");
+        assert_eq!(
+            is_logical(name),
+            axis || bare.ends_with("-start-radius") || bare.ends_with("-end-radius"),
+            "{name}"
+        );
+    }
     assert!(PropertyRank::Shorthand < PropertyRank::Logical);
     assert!(PropertyRank::Logical < PropertyRank::Physical);
     let logical = [

@@ -458,9 +458,9 @@ every other module it MUST return "unchanged" so the host keeps the original byt
    may declare, a call of a project function it applied at build time, or a call of the global
    `String` or `Number`, which act no more than a template literal or the unary `+` (D-118). A read of such a
    declaration no longer keeps an import; a component's script block keeps every declaration;
-4. applies all edits in one pass with span-based string editing (`string_wizard`, from the Rolldown
-   ecosystem) and emits a source map (`oxc_sourcemap`) whose `sources` entry is the module id the host
-   passed in, so bundlers and coverage tools resolve it to the same file;
+4. applies all edits in one walk over the source, which writes the code and the source map together, so
+   neither is built as a list of pieces first; the map's `sources` entry is the module id the host passed
+   in, so bundlers and coverage tools resolve it to the same file;
 5. reports `sx-on-external-component` for `sx` on a component imported from an installed package the
    application does not compile (one not listed in `libraries`), which does not know the prop (D-041),
    and for `sx` on a project component that spreads its rest props, `sx` included, onto such a component
