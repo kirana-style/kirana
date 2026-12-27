@@ -921,6 +921,42 @@ describe("KRN-DX-028 kirana-style ui add", () => {
     )
   })
 
+  it("installs an icon library's package at the range the design system names, left as it is or not", async () => {
+    const icon = (name: string): Item => ({
+      name,
+      type: "component",
+      version: "1.0.0",
+      registryDependencies: ["kit"],
+      files: [
+        file(
+          `${name}.tsx`,
+          "ui",
+          `export const C = () => <IconPlaceholder lucide="${name === "plain" ? "XIcon" : "CheckIcon"}" hugeicons="Tick02Icon" />\n`
+        ),
+      ],
+    })
+    const kit: Item = {
+      ...KIT,
+      design: {
+        axes: { style: { attribute: "data-style", values: ["nova"] } },
+        iconPackages: { "lucide-react": "^1.0.0" },
+      },
+    }
+    const cwd = project({}, [kit, icon("check"), icon("plain")])
+    expect((await add(cwd, "@acme/check")).commands).toEqual([
+      "npm install lucide-react@^1.0.0",
+    ])
+    // The fixture's package manager installs nothing: still missing, the design system now left.
+    const second = await add(cwd, "@acme/plain")
+    expect(second.text).toContain("left as they are: @acme/kit\n")
+    expect(second.commands).toEqual(["npm install lucide-react@^1.0.0"])
+    // A package it names no range for is installed at its newest release.
+    const other = project({ iconLibrary: "hugeicons" }, [kit, icon("check")])
+    expect((await add(other, "@acme/check")).commands).toEqual([
+      "npm install @hugeicons/core-free-icons @hugeicons/react",
+    ])
+  })
+
   it("draws an icon inline from its library's data where the framework has no package (KRN-DX-033)", async () => {
     const close: Item = {
       name: "close",

@@ -115,7 +115,7 @@ export type Placed = {
     | "owned"
   /** The project's file, when it is reformatted. */
   current?: string | undefined
-  /** Packages its icons need (`lucide-react`), added at their latest version. */
+  /** Packages its icons need (`lucide-react`). */
   packages: string[]
 }
 
@@ -701,19 +701,34 @@ export function place(
   return placed
 }
 
+/** What an install takes for icons beside the packages its files draw from. */
+export type Icons = {
+  /** The ranges the design system names for icon packages (`iconRanges`). */
+  ranges: Packages
+  /** The design's library's packages, installed whether or not a file draws from them yet. */
+  library?: readonly string[]
+}
+
+/** The range each icon package is installed at, as the design systems among `items` name it. */
+export const iconRanges = (items: readonly Item[]): Packages =>
+  Object.assign({}, ...items.map((item) => item.design?.iconPackages))
+
 /**
- * The packages the items need that the project does not list: `name@range` for an item's, the name
- * alone (its latest) for an icon library's.
+ * The packages the items need that the project does not list: `name@range` for an item's, and for an
+ * icon library's where `icons` has a range for it, else the name alone (its latest).
  */
 export function missingPackages(
   planned: readonly Pick<Planned, "packages">[],
   project: Project,
-  placed: readonly Placed[]
+  placed: readonly Pick<Placed, "packages">[],
+  { ranges, library = [] }: Icons = { ranges: {} }
 ): string[] {
   const needed = new Map<string, string>()
-  for (const { packages } of placed)
-    for (const name of packages)
-      if (!(name in project.listed)) needed.set(name, name)
+  for (const name of [...library, ...placed.flatMap((file) => file.packages)])
+    if (!(name in project.listed)) {
+      const range = ranges[name]
+      needed.set(name, range === undefined ? name : `${name}@${range}`)
+    }
   for (const { packages } of planned)
     for (const [name, range] of Object.entries(packages))
       if (!(name in project.listed)) needed.set(name, `${name}@${range}`)
@@ -728,23 +743,27 @@ export const appOf = (settings: Settings, project: Project): Project =>
  * `missingPackages`, the project's and the app's: in a workspace (D-129) a font item's packages are
  * the app's, which imports its stylesheet, so that an isolated linker (Bun's, pnpm's) resolves them
  * from there, and are missing when the app does not list them; every other item's are the
- * package's. Outside a workspace the app is the project, and all are its own.
+ * package's. The design's icon library is both's: the package's components draw from it, and so do
+ * the pages of the app. Outside a workspace the app is the project, and all are its own.
  */
 export function splitPackages(
   planned: readonly Pick<Planned, "item" | "packages">[],
   project: Project,
   placed: readonly Placed[],
-  app: Project
+  app: Project,
+  icons?: Icons
 ): { own: string[]; app: string[] } {
-  const apps = (entry: Pick<Planned, "item">) =>
-    app.root !== project.root && entry.item.font !== undefined
+  if (app.root === project.root)
+    return { own: missingPackages(planned, project, placed, icons), app: [] }
+  const font = (entry: Pick<Planned, "item">) => entry.item.font !== undefined
   return {
     own: missingPackages(
-      planned.filter((entry) => !apps(entry)),
+      planned.filter((entry) => !font(entry)),
       project,
-      placed
+      placed,
+      icons
     ),
-    app: missingPackages(planned.filter(apps), app, []),
+    app: missingPackages(planned.filter(font), app, [], icons),
   }
 }
 
@@ -756,9 +775,10 @@ export function packageCommands(
   planned: readonly Pick<Planned, "item" | "packages">[],
   project: Project,
   placed: readonly Placed[],
-  app: Project
+  app: Project,
+  icons: Icons
 ): Commands {
-  const packages = splitPackages(planned, project, placed, app)
+  const packages = splitPackages(planned, project, placed, app, icons)
   return {
     own: installArgs(project.manager, packages.own, []),
     app: installArgs(app.manager, packages.app, []),
@@ -935,7 +955,10 @@ export async function runAdd(
   )
   for (const line of fonts.report) write(`font: ${line}\n`)
   for (const line of fonts.manual) write(`by hand: ${line}\n`)
-  const commands = packageCommands(added, project, placed, app)
+  // An item left as it is still says what the icons it drew before are installed at.
+  const commands = packageCommands(added, project, placed, app, {
+    ranges: iconRanges(planned.map((entry) => entry.item)),
+  })
   writeCommands(commands, write)
   if (refuses(placed, parsed.flags.has("--overwrite"), write, WAYS_OUT))
     return 1

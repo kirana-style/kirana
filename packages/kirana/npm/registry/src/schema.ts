@@ -375,6 +375,11 @@ export const ITEM_SCHEMA: Schema = {
           description: "The axis registries flatten style modules for.",
           minLength: 1,
         },
+        iconPackages: {
+          $ref: "#/$defs/packages",
+          description:
+            "The range each icon library's package is installed at (`lucide-react`, `@lucide/vue`), its newest release where none is named. With it, `ui init` installs the project's library without a preset too.",
+        },
         presets: {
           type: "object",
           description:

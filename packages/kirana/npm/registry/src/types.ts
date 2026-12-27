@@ -76,6 +76,8 @@ export type Design = {
   >
   flatten?: string
   presets?: Record<string, PresetField[]>
+  /** The range each icon library's package is installed at, for every framework it serves. */
+  iconPackages?: Packages
 }
 
 /**

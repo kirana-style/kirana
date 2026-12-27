@@ -246,6 +246,28 @@ const drawingOf = (
     ? SOLID_2[library]
     : DRAWINGS[framework][library]
 
+/**
+ * The packages `library`'s icons come from in `framework`: none where every icon is written inline.
+ * `solid2`: the project is on Solid 2 (`onSolid2`), whose packages differ.
+ */
+export function iconPackages(
+  framework: Framework,
+  library: IconLibrary,
+  solid2 = false
+): readonly string[] {
+  const drawing = drawingOf(framework, library, solid2)
+  return drawing === INLINE ? [] : drawing.packages
+}
+
+/** Every package an icon library's icons come from, whatever the framework. */
+export const ICON_PACKAGES: ReadonlySet<string> = new Set(
+  [...Object.values(DRAWINGS), SOLID_2].flatMap((libraries) =>
+    Object.values(libraries).flatMap((drawing) =>
+      drawing === INLINE ? [] : drawing.packages
+    )
+  )
+)
+
 /** The registry item that is the placeholder itself, as shadcn/ui names it. */
 export const PLACEHOLDER_ITEM = "icon-placeholder"
 

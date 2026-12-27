@@ -137,6 +137,9 @@ Start with a design by its preset code, which a design system's site gives you:
 npx kirana-style ui init --preset k2bS6
 ```
 
+The fonts and the icon library it names are installed with it, so an icon of
+your own can come from the same library before any component draws one.
+
 Name the framework or the base when the project depends on more than one, or a
 component has several:
 
@@ -620,6 +623,10 @@ again: a registry that flattened its style modules for the new design gives you
 that build, with only the new style's values in it. So do its colours, fonts and
 radius, where the registry built them for each value. A file you changed stops it
 until you look, or pass `--overwrite`.
+
+A code with another icon library redraws the components' icons and installs its
+package. `preset` names the last library's package as unused where no file of
+yours imports it, for you to remove.
 
 To move to another base, such as from Base UI to Kirana's own primitives, run
 `init` again with it:

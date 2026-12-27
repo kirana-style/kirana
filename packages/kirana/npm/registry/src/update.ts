@@ -14,6 +14,7 @@ import {
   appOf,
   checkWritten,
   formatWritten,
+  iconRanges,
   installBoth,
   isOwned,
   lockedFile,
@@ -41,7 +42,7 @@ import {
   statusOf,
 } from "./status.ts"
 import type { ItemStatus } from "./status.ts"
-import type { Item, Locked, Lockfile } from "./types.ts"
+import type { Item, Locked, Lockfile, Packages } from "./types.ts"
 
 /** `update [item…]`: every outdated item by default. */
 export async function runUpdate(
@@ -102,15 +103,18 @@ export async function runUpdate(
   // Items an update newly needs are installed with it.
   let added: Placed[]
   let newcomers: Planned[]
+  let ranges: Packages
   try {
-    newcomers = (
-      await plan(
-        outdated.map((status) => status.key),
-        settings,
-        project,
-        options
-      )
-    ).filter((planned) => lockfile.items[planned.key] === undefined)
+    const planned = await plan(
+      outdated.map((status) => status.key),
+      settings,
+      project,
+      options
+    )
+    ranges = iconRanges(planned.map((entry) => entry.item))
+    newcomers = planned.filter(
+      (entry) => lockfile.items[entry.key] === undefined
+    )
     added = place(newcomers, settings, project, undefined, false)
   } catch (error) {
     write(`${(error as Error).message}\n`)
@@ -144,7 +148,8 @@ export async function runUpdate(
     ],
     project,
     writes,
-    app
+    app,
+    { ranges }
   )
   writeCommands(commands, write)
   if (conflicts.length > 0) {

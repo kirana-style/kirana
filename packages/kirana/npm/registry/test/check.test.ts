@@ -360,6 +360,33 @@ describe("KRN-DX-021 an item", () => {
       },
     ])
   })
+
+  it("names icon packages that are an icon library's, with a range each", () => {
+    const kit = (iconPackages: Record<string, string>): Item => ({
+      name: "kit",
+      type: "design-system",
+      version: "1.0.0",
+      design: {
+        axes: { style: { attribute: "data-style", values: ["nova"] } },
+        iconPackages,
+      },
+    })
+    expect(
+      check(kit({ "lucide-react": "^1.0.0", "@lucide/vue": "~1.2.0" })).problems
+    ).toEqual([])
+    expect(check(kit({ "lucide-react": "^1 & calc" })).problems).toMatchObject([
+      { pointer: "/design/iconPackages/lucide-react" },
+    ])
+    const unknown = kit({ "@lucide/reactt": "^1.0.0" })
+    const [problem, ...rest] = check(unknown).problems
+    expect(rest).toEqual([])
+    expect(problem!.pointer).toBe("/design/iconPackages/@lucide~1reactt")
+    expect(problem!.message).toMatch(
+      /^is no icon library's package: @hugeicons\/core-free-icons, .*lucide-react.* are$/
+    )
+    // The installer takes it: the registry's release may know a library this one does not.
+    expect(check(unknown, { icons: false }).problems).toEqual([])
+  })
 })
 
 describe("an item's package names, ranges and paths, which reach a command line", () => {

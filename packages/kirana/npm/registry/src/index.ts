@@ -67,7 +67,7 @@ export type {
   SourceRegistry,
   Versions,
 } from "./build.ts"
-export { inlineNames, resolveIcons } from "./icons.ts"
+export { iconPackages, inlineNames, resolveIcons } from "./icons.ts"
 export { checkInstalled, installedLine } from "./installed.ts"
 export type {
   InstalledOptions,
