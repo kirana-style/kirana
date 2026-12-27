@@ -232,11 +232,19 @@
     },
     "framework": {
       "type": "object",
-      "description": "The framework's bases, by name: `base`, `aria`, `ark` …",
+      "description": "The framework's bases, by name: `base`, `aria`, `ark` … A base may be the name of another written out beside it, whose markup it is.",
       "minProperties": 1,
       "patternProperties": {
         "^[a-z0-9]+(-[a-z0-9]+)*$": {
-          "$ref": "#/$defs/base"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/base"
+            },
+            {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            }
+          ]
         }
       },
       "additionalProperties": false

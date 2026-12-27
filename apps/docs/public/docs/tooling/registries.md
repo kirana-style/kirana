@@ -713,6 +713,39 @@ is kept as written.
 
 `name`, `homepage`, `defaultBase` and `requires` go into the index as they are.
 
+### What several bases share
+
+A component's markup or a flattened build is often the same on several bases, and
+an item repeats it for each. With `--share`, an entry equal to an earlier one
+beside it is written as that one's key:
+
+```bash
+npx kirana-style ui build --share
+```
+
+```json
+"frameworks": {
+  "react": {
+    "base": { "files": [{ "path": "badge.tsx", "type": "ui", "content": "…", "hash": "…" }] },
+    "aria": "base",
+    "ark": "base"
+  }
+}
+```
+
+- it holds in each framework of `frameworks`, each value of `flattened.builds`
+  and `flattened.bases`, where a key names one beside it that is written out;
+- your `registry.json` may say it too: `"aria": "base"` builds the aria markup
+  from the files of `base`, with or without `--share`;
+- `ui add`, `ui view`, `ui validate` and the MCP server read the item whole, so a
+  project installs the same files;
+- an item without shared entries stays valid, and `--share` is never the default:
+  a project on a release of Kirana from before it reads a shared entry as invalid.
+  Use it once the projects you serve have updated.
+
+A builder of your own writes the same with `shareItem(item)` from
+`@kirana-style/registry`, and `expandItem(document)` gives the item back.
+
 ### On another registry's components
 
 Your items can be built from another registry's: a docs layout drawn with

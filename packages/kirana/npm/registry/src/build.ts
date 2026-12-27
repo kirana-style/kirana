@@ -25,6 +25,7 @@ import { aliasDirectory } from "./project.ts"
 import type { ReadFile } from "./project.ts"
 import { RegistryError } from "./read.ts"
 import { ALIASED_TYPES } from "./schema.ts"
+import { expanded, shareItem, shareProblems } from "./share.ts"
 import { loadSettings } from "./settings.ts"
 import type { Settings } from "./settings.ts"
 import type {
@@ -57,13 +58,21 @@ export type SourceBase = {
   registryDependencies?: string[]
 }
 
-/** An item in the source: the item schema's fields, files by their source. */
+/**
+ * An item in the source: the item schema's fields, files by their source. A base may be the key of
+ * another beside it (D-145).
+ */
 export type SourceItem = Omit<
   Item,
   "$schema" | "styles" | "files" | "frameworks"
 > & {
   styles?: SourceFile[]
   files?: SourceFile[]
+  frameworks?: Partial<Record<Framework, Record<string, SourceBase | string>>>
+}
+
+/** An item of the source with each of its bases in full. */
+type WholeItem = Omit<SourceItem, "frameworks"> & {
   frameworks?: Partial<Record<Framework, Record<string, SourceBase>>>
 }
 
@@ -321,12 +330,20 @@ export function buildRegistry(
   installed?: Installed
 ): Built {
   const problems: string[] = []
+  const written = source.items.map((item): WholeItem => {
+    const wrong = shareProblems(item)
+    if (wrong.length === 0) return expanded(item) as WholeItem
+    for (const { pointer, message } of wrong)
+      problems.push(`${item.name}: ${pointer} ${message}`)
+    const { frameworks: _, flattened: __, ...rest } = item
+    return rest
+  })
   // Every source file's item and place, the item's own first.
   const located = new Map<string, Located[]>()
   /** The items holding each installed place (`lib/utils`), the first the one others import. */
   const holders = new Map<string, string[]>()
   type Group = { key: string; files: ReturnType<typeof sourcePlace>[] }
-  const groupsOf = (item: SourceItem): Group[] => {
+  const groupsOf = (item: WholeItem): Group[] => {
     const groups: Group[] = []
     const place = (key: string, files: SourceFile[] | undefined) => {
       if (files === undefined) return
@@ -343,8 +360,8 @@ export function buildRegistry(
         place(`${framework}/${base}`, entry.files)
     return groups
   }
-  const groups = new Map<SourceItem, Group[]>()
-  for (const item of source.items) {
+  const groups = new Map<WholeItem, Group[]>()
+  for (const item of written) {
     if (item.name === "index")
       problems.push("index: an item cannot be named index")
     const found = groupsOf(item)
@@ -394,7 +411,7 @@ export function buildRegistry(
     return file === undefined ? undefined : installed!.items.get(file)
   }
 
-  const items = source.items.map((item): Item => {
+  const items = written.map((item): Item => {
     const dependencies: Packages = { ...item.dependencies }
     const registryDependencies = new Set(item.registryDependencies ?? [])
     /**
@@ -772,10 +789,12 @@ export async function runBuild(
   cwd: string,
   write: (text: string) => void
 ): Promise<number> {
-  const parsed = parseArgs("build", args, INSTALLED_FLAGS, [
-    "--out",
-    ...INSTALLED_VALUES,
-  ])
+  const parsed = parseArgs(
+    "build",
+    args,
+    ["--share", ...INSTALLED_FLAGS],
+    ["--out", ...INSTALLED_VALUES]
+  )
   if (typeof parsed === "string") {
     write(`${parsed}\n`)
     return 2
@@ -829,7 +848,10 @@ export async function runBuild(
   mkdirSync(out, { recursive: true })
   const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
   for (const item of built.items)
-    writeFileSync(path.join(out, `${item.name}.json`), json(item))
+    writeFileSync(
+      path.join(out, `${item.name}.json`),
+      json(parsed.flags.has("--share") ? shareItem(item) : item)
+    )
   writeFileSync(path.join(out, "index.json"), json(built.index))
   write(
     `build: ${built.items.length} item(s) and the index in ${path.relative(cwd, out) || "."}\n`

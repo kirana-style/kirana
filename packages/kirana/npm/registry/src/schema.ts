@@ -130,16 +130,18 @@ export const FRAMEWORKS = [
   "angular",
 ] as const
 
-/**
- * A flattening's files for a base, under its name or under `<framework>/<base>` for one framework's
- * markup on it.
- */
-const BASE_KEYS: Record<string, Schema> = Object.fromEntries(
-  [`^${NAME}$`, `^(${FRAMEWORKS.join("|")})/${NAME}$`].map((key) => [
-    key,
-    { type: "array", items: { $ref: "#/$defs/file" } },
-  ])
-)
+/** A base's key in a flattening: its name, or `<framework>/<base>` for one framework's markup on it. */
+const BASE_KEY = `((${FRAMEWORKS.join("|")})/)?${NAME}`
+
+/** A flattening's files for a base, or the key beside it of the base whose files they are. */
+const BASE_KEYS: Record<string, Schema> = {
+  [`^${BASE_KEY}$`]: {
+    anyOf: [
+      { type: "array", items: { $ref: "#/$defs/file" } },
+      { type: "string", pattern: `^${BASE_KEY}$` },
+    ],
+  },
+}
 
 export const ITEM_TYPES = [
   "component",
@@ -267,9 +269,17 @@ const definitions: Record<string, Schema> = {
   },
   framework: {
     type: "object",
-    description: "The framework's bases, by name: `base`, `aria`, `ark` …",
+    description:
+      "The framework's bases, by name: `base`, `aria`, `ark` … A base may be the name of another written out beside it, whose markup it is.",
     minProperties: 1,
-    patternProperties: { [`^${NAME}$`]: { $ref: "#/$defs/base" } },
+    patternProperties: {
+      [`^${NAME}$`]: {
+        anyOf: [
+          { $ref: "#/$defs/base" },
+          { type: "string", pattern: `^${NAME}$` },
+        ],
+      },
+    },
     additionalProperties: false,
   },
 }
@@ -416,7 +426,7 @@ export const ITEM_SCHEMA: Schema = {
         builds: {
           type: "object",
           description:
-            "For each value of `axis`, each base's build, in place of `styles`: an empty build installs nothing there. A key `<framework>/<base>` holds the build for that framework's markup on the base, taken before the base's own.",
+            "For each value of `axis`, each base's build, in place of `styles`: an empty build installs nothing there. A key `<framework>/<base>` holds the build for that framework's markup on the base, taken before the base's own. A build may be another base's key beside it, whose files it is.",
           patternProperties: {
             "^.+$": {
               type: "object",
@@ -429,7 +439,7 @@ export const ITEM_SCHEMA: Schema = {
         bases: {
           type: "object",
           description:
-            "The files built for each base alone, for a project that keeps one design: with `axis`, installed beside the build for the project's value and base; without, in place of `styles`, where an empty list installs nothing. A key `<framework>/<base>` holds the files for that framework's markup on the base, taken before the base's own.",
+            "The files built for each base alone, for a project that keeps one design: with `axis`, installed beside the build for the project's value and base; without, in place of `styles`, where an empty list installs nothing. A key `<framework>/<base>` holds the files for that framework's markup on the base, taken before the base's own. A base's files may be another's key beside it, whose files they are.",
           patternProperties: BASE_KEYS,
           additionalProperties: false,
         },

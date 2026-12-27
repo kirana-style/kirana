@@ -30,7 +30,8 @@ import { REFERENCE_PATTERN } from "./schema.ts"
 import { runSearch } from "./search.ts"
 import { loadSettings } from "./settings.ts"
 import type { Settings } from "./settings.ts"
-import type { Index, Item } from "./types.ts"
+import { expandItem } from "./share.ts"
+import type { Index, ItemDocument } from "./types.ts"
 import { runView } from "./view.ts"
 
 export { check, hashOf, kindOf } from "./check.ts"
@@ -126,6 +127,7 @@ export {
   SettingsError,
 } from "./settings.ts"
 export type { AliasedType, ImportFile, Registry, Settings } from "./settings.ts"
+export { expandItem, shareItem } from "./share.ts"
 export type * from "./types.ts"
 export { validate } from "./validate.ts"
 export type { Problem } from "./validate.ts"
@@ -234,9 +236,10 @@ const COMMANDS: readonly (readonly [string, readonly string[]])[] = [
       "build a registry from its source: each item's files read, their imports",
       "between the registry's files written as an installed project names them,",
       "their packages and the items they need found, hashed and checked, into",
-      "--out <dir> (public/r): one document per item and index.json; --installed",
-      "also compiles each item as ui add installs it, on each framework and base",
-      "and each design its flattenings give, with the items it needs and the",
+      "--out <dir> (public/r): one document per item and index.json; --share",
+      "writes what several bases share once, for projects whose Kirana knows it;",
+      "--installed also compiles each item as ui add installs it, on each framework",
+      "and base and each design its flattenings give, with the items it needs and the",
       "design system, an error stopping the build: --item <name> and",
       "--on <framework[/base]> (repeatable) limit it, --as-written checks the",
       "files as written alone, --namespace <@ns> is the one its items name",
@@ -374,7 +377,7 @@ async function runValidate(
     parsed,
     documents
       .filter(({ kind }) => kind === "item")
-      .map(({ document }) => document as Item),
+      .map(({ document }) => expandItem(document as ItemDocument)),
     { root: cwd, requires: index?.requires },
     write
   )
