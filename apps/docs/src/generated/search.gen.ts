@@ -6015,7 +6015,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Registries for AI assistants",
     "section": "tooling",
     "heading": "In a workspace",
-    "text": "An assistant keeps its list of servers at the workspace's root, where Kirana has no configuration. Started there, the server reads the project below it: the app whose ui.workspace names the package the components install into, else the only folder that has a kirana.config. list_registries names the folder it read, as project. The add command is then written for the root, where the assistant runs it: Where the project or the workspace's root lists Vite+, the command is Vite+'s: When several apps name a package, or several folders have a kirana.config and no app names one, the server cannot choose. Every tool then answers with their names: start the server in one of them."
+    "text": "An assistant keeps its list of servers at the workspace's root, where Kirana has no configuration. Started there, the server reads the project below it: the app whose ui.workspace names the package the components install into, else the only folder that has a kirana.config. The root needs kirana-style alone: @kirana-style/registry is taken from the app that lists it when the root does not have it. list_registries names the folder it read, as project. The add command is then written for the root, where the assistant runs it: Where the project or the workspace's root lists Vite+, the command is Vite+'s: When several apps name a package, or several folders have a kirana.config and no app names one, the server cannot choose. Every tool then answers with their names: start the server in one of them."
   },
   {
     "id": "/docs/project/status",

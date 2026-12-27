@@ -98,7 +98,8 @@ An assistant keeps its list of servers at the workspace's root, where Kirana
 has no configuration. Started there, the server reads the project below it: the
 app whose [`ui.workspace`](/docs/tooling/components#in-a-monorepo) names the
 package the components install into, else the only folder that has a
-`kirana.config`.
+`kirana.config`. The root needs `kirana-style` alone: `@kirana-style/registry` is
+taken from the app that lists it when the root does not have it.
 
 `list_registries` names the folder it read, as `project`.
 
