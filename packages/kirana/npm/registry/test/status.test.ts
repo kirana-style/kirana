@@ -2,6 +2,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  renameSync,
   rmSync,
   unlinkSync,
   writeFileSync,
@@ -265,5 +266,112 @@ describe("outdated and diff on a file the project only reformatted", () => {
     expect((await run(cwd, "diff")).text).toContain(
       "@acme/util: src/lib/util/a.ts: the registry changed it, the project changed it\n"
     )
+  })
+})
+
+describe("KRN-DX-030 a command on installed items at a workspace's root", () => {
+  /** A workspace: `packages/ui` with `@acme/util` installed, and an app for each name. */
+  async function workspace(...apps: string[]) {
+    const { cwd: ui, write } = await installed(
+      item("1.1.0", [file("util/a.ts", "export const a = 2\n"), V1.files![1]!])
+    )
+    write("package.json", '{ "name": "@workspace/ui" }')
+    // An app reads the package by its name, the package itself by its own alias.
+    write(
+      "tsconfig.json",
+      '{ "compilerOptions": { "paths": { "@/*": ["./src/*"], "@workspace/ui/*": ["./src/*"] } } }'
+    )
+    const top = mkdtempSync(path.join(root, "workspace-"))
+    mkdirSync(path.join(top, "packages"))
+    renameSync(ui, path.join(top, "packages/ui"))
+    writeFileSync(
+      path.join(top, "package.json"),
+      '{ "workspaces": ["apps/*", "packages/*"] }'
+    )
+    for (const app of apps) {
+      mkdirSync(path.join(top, "apps", app), { recursive: true })
+      writeFileSync(
+        path.join(top, "apps", app, "kirana.config.json"),
+        '{ "ui": { "workspace": "../../packages/ui" } }'
+      )
+      writeFileSync(path.join(top, "apps", app, "package.json"), "{}")
+    }
+    return top
+  }
+  const BEHIND = "@acme/util 1.0.0 → 1.1.0 (1 file(s) changed)\n"
+
+  it("reads the one project below that has items installed, and names it", async () => {
+    // Through its app, as the package alone, and for two apps that share it.
+    for (const apps of [["web"], [], ["docs", "web"]]) {
+      const top = await workspace(...apps)
+      expect(await run(top, "outdated")).toEqual({
+        code: 1,
+        text: `in packages/ui\n${BEHIND}`,
+      })
+    }
+  })
+
+  it("updates and compares that project too", async () => {
+    const top = await workspace("web")
+    expect((await run(top, "diff")).text).toMatch(
+      /^in packages\/ui\n@acme\/util: src\/lib\/util\/a\.ts: the registry changed it\n/
+    )
+    expect((await run(top, "update", "--no-check")).code).toBe(0)
+    expect(
+      readFileSync(path.join(top, "packages/ui/src/lib/util/a.ts"), "utf8")
+    ).toBe("export const a = 2\n")
+    expect(await run(top, "outdated")).toEqual({
+      code: 0,
+      text: "in packages/ui\n1 item(s), all up to date\n",
+    })
+  })
+
+  it("finds the package outside the folder it runs in, through the first of its apps", async () => {
+    const top = await workspace("docs", "web")
+    expect(await run(path.join(top, "apps"), "outdated")).toEqual({
+      code: 1,
+      text: BEHIND,
+    })
+  })
+
+  it("stops where several projects below have items, and says where to run it", async () => {
+    const top = await workspace("web")
+    renameSync(
+      path.join(await workspace(), "packages/ui"),
+      path.join(top, "packages/kit")
+    )
+    expect(await run(top, "outdated")).toEqual({
+      code: 2,
+      text: "kirana-style ui outdated: 2 projects are under this folder (packages/kit, packages/ui): run it in one of them\n",
+    })
+  })
+
+  it("loads no configuration that has nothing to do with installed items", async () => {
+    const top = await workspace()
+    mkdirSync(path.join(top, "examples/one"), { recursive: true })
+    writeFileSync(path.join(top, "examples/one/kirana.config.json"), "{")
+    expect((await run(top, "outdated")).text).toBe(`in packages/ui\n${BEHIND}`)
+    writeFileSync(path.join(top, "packages/ui/kirana.config.json"), "{")
+    const failed = await run(top, "outdated")
+    expect(failed.code).toBe(2)
+    expect(failed.text).toContain("packages/ui/kirana.config.json")
+  })
+
+  it("passes over an app whose package has no items installed", async () => {
+    const top = await workspace("web")
+    rmSync(path.join(top, "packages/ui/kirana-style.lock.json"))
+    expect(await run(top, "outdated")).toEqual({
+      code: 0,
+      text: "0 item(s), all up to date\n",
+    })
+  })
+
+  it("keeps to a folder that has a lockfile and no configuration", async () => {
+    const top = await workspace()
+    writeLockfile(top, { lockfileVersion: 1, items: {} })
+    expect(await run(top, "outdated")).toEqual({
+      code: 0,
+      text: "0 item(s), all up to date\n",
+    })
   })
 })

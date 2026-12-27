@@ -564,11 +564,8 @@ export async function runPreset(
     return 2
   }
   const code = parsed.rest[0]!
-  const found = await installedProject(cwd, options)
-  if (typeof found === "string") {
-    write(`${found}\n`)
-    return 2
-  }
+  const found = await installedProject("preset", cwd, write, options)
+  if (found === undefined) return 2
   const { settings, project, lockfile } = found
 
   // The installed design system, as its registry has it now.

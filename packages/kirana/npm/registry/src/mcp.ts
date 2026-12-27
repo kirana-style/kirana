@@ -13,11 +13,7 @@
  */
 import path from "node:path"
 
-import {
-  configuredBelow,
-  findConfigAbove,
-  runCommand,
-} from "@kirana-style/compiler"
+import { runCommand } from "@kirana-style/compiler"
 
 import { failureLine, parseArgs } from "./command.ts"
 import type { Options } from "./command.ts"
@@ -26,7 +22,12 @@ import { RegistryError, registryOf } from "./read.ts"
 import { REFERENCE_PATTERN } from "./schema.ts"
 import { searchRegistries } from "./search.ts"
 import type { Result } from "./search.ts"
-import { loadSettings, SettingsError } from "./settings.ts"
+import {
+  loadSettings,
+  projectsBelow,
+  SettingsError,
+  severalBelow,
+} from "./settings.ts"
 import type { Settings } from "./settings.ts"
 import type { Framework, RegistryFile } from "./types.ts"
 import { version } from "./version.ts"
@@ -240,25 +241,25 @@ async function projectOf(
   cwd: string,
   options: Options
 ): Promise<{ settings: Settings; directory: string }> {
-  const below = findConfigAbove(cwd) === undefined ? configuredBelow(cwd) : []
+  const below = projectsBelow(cwd)
   if (below.length === 0)
     return { settings: await loadSettings(cwd, options.load), directory: cwd }
   const found = await Promise.all(
-    below.map(async (folder) => {
-      const directory = path.join(cwd, folder)
-      return {
-        settings: await loadSettings(directory, options.load),
-        directory,
-      }
-    })
+    below.map(async (directory) => ({
+      settings: await loadSettings(directory, options.load),
+      directory,
+    }))
   )
   const apps = found.filter(({ settings }) => settings.app !== undefined)
   const projects = apps.length > 0 ? apps : found
   if (projects.length > 1)
     throw new SettingsError(
-      `kirana-style ui mcp: ${projects.length} projects are under this folder (${projects
-        .map(({ directory }) => relative(cwd, directory))
-        .join(", ")}): start the server in one of them`
+      severalBelow(
+        "mcp",
+        cwd,
+        projects.map(({ directory }) => directory),
+        "start the server"
+      )
     )
   return projects[0]!
 }

@@ -60,11 +60,8 @@ export async function runUpdate(
     write(`${parsed}\n`)
     return 2
   }
-  const found = await installedProject(cwd, options)
-  if (typeof found === "string") {
-    write(`${found}\n`)
-    return 2
-  }
+  const found = await installedProject("update", cwd, write, options)
+  if (found === undefined) return 2
   const { settings, project, lockfile } = found
   const { statuses, failures } = await statusOf(
     parsed.rest,
@@ -318,11 +315,8 @@ export async function runRemove(
     write("kirana-style ui remove needs at least one item\n")
     return 2
   }
-  const found = await installedProject(cwd, options)
-  if (typeof found === "string") {
-    write(`${found}\n`)
-    return 2
-  }
+  const found = await installedProject("remove", cwd, write, options)
+  if (found === undefined) return 2
   const { settings, project, lockfile } = found
   const keys = parsed.rest.map((reference) => installedKey(reference, lockfile))
   const missing = keys.filter((key) => lockfile.items[key] === undefined)

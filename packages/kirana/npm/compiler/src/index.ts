@@ -43,6 +43,7 @@ export {
   type ReadFile,
   type Tsconfig,
   findConfigAbove,
+  findConfigFile,
   loadConfigFile,
   resolveConfig,
   resolveConfigFile,
