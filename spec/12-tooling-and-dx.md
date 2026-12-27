@@ -382,7 +382,8 @@ alias; a project whose scripts import neither is told to import it by hand. Befo
 it lists (Vite+, Biome, Oxfmt, Prettier, the first found), when it is installed under
 `node_modules`, run by its package manager on those files, else its `format` script; one listed and
 not installed MUST be named, not run. The formatter is looked for in the project, then the app it
-installs from, then the root of the workspace they are in, and run from where it was found; none found MUST be said. A formatter that fails MUST leave the files as written and not
+installs from, then the root of the workspace they are in, and run from where it was found, a file
+outside that folder given by its absolute path; none found MUST be said. A formatter that fails MUST leave the files as written and not
 stop the command, and a file it only laid out otherwise MUST be recorded as the project has it
 (D-108). For `preset` the files are the items it placed again, the settings file it set and
 the app's files it edited (the document, a font's import); `remove` writes no file and runs none. Then `kirana-style check` MUST run on the

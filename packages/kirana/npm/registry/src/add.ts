@@ -1173,8 +1173,31 @@ export function writeEdits(
 export const pathArgument = (file: string): string =>
   file.startsWith("-") ? `./${file}` : file
 
-/** The most files one formatter command takes, so a long list stays under Windows' command length. */
+/**
+ * The most files one formatter command takes, and the most characters their paths have together, so
+ * a long list stays under Windows' command length (8,191 in cmd.exe, which `cmdWord` escapes for).
+ */
 const FILES_PER_COMMAND = 50
+const PATHS_PER_COMMAND = 4000
+
+/** The files as one formatter command after another takes them. */
+function commandFiles(files: readonly string[]): string[][] {
+  const batches: string[][] = []
+  let length = 0
+  for (const file of files) {
+    const last = batches.at(-1)
+    length += file.length
+    if (
+      last === undefined ||
+      last.length === FILES_PER_COMMAND ||
+      length > PATHS_PER_COMMAND
+    ) {
+      batches.push([file])
+      length = file.length
+    } else last.push(file)
+  }
+  return batches
+}
 
 /**
  * Where a formatter is looked for, first found first: the project and the app (the same project
@@ -1203,10 +1226,11 @@ function formatterProjects(
 /**
  * Lays out what `init` or `add` wrote as the project's formatter does (D-108 amended): the
  * files written and those `edited` (each relative to its root), by the first of `projects`, or of
- * the workspace's root above them, that names a formatter, from its root. A file the
- * formatter only re-laid out is recorded as the project has it (`current`), as is one the project
- * reformatted. A formatter that fails leaves the files as written, said; one that
- * cannot run yet is named for the project to run; none found is said too.
+ * the workspace's root above them, that names a formatter, from its root. A file outside that root
+ * (the package's, beside the app that lists the formatter) is given by its absolute path: Vite+ and
+ * Oxfmt refuse one with `..`. A file the formatter only re-laid out is recorded as the project has
+ * it (`current`), as is one the project reformatted. A formatter that fails leaves the files as
+ * written, said; one that cannot run yet is named for the project to run; none found is said too.
  */
 export function formatWritten(
   placed: readonly Placed[],
@@ -1251,20 +1275,13 @@ export function formatWritten(
   const line = commandLine(command)
   write(`format: ${line}${takesFiles ? ` on ${files.length} file(s)` : ""}\n`)
   const run = runOf(options)
-  const relative = files.map((file) =>
-    pathArgument(path.relative(project.root, file).split(path.sep).join("/"))
-  )
+  const given = files.map((file) => {
+    const relative = path.relative(project.root, file)
+    const outside = relative.startsWith(`..${path.sep}`)
+    return pathArgument((outside ? file : relative).split(path.sep).join("/"))
+  })
   const batches = takesFiles
-    ? Array.from(
-        { length: Math.ceil(relative.length / FILES_PER_COMMAND) },
-        (_, index) => [
-          ...command,
-          ...relative.slice(
-            index * FILES_PER_COMMAND,
-            (index + 1) * FILES_PER_COMMAND
-          ),
-        ]
-      )
+    ? commandFiles(given).map((batch) => [...command, ...batch])
     : [command]
   if (!batches.every((batch) => run(batch, project.root) === 0))
     write(`format: ${line} failed: the files stay as they were written\n`)
