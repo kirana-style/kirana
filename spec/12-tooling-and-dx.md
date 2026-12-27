@@ -213,7 +213,10 @@ where it installs, under the project's alias for `ui`, `component`, `lib`, `hook
 never leaves it; `hash` is `sha256-` and the base64 SHA-256 of `content`'s UTF-8 bytes, as
 subresource integrity writes it. A file MAY say `owner: "project"`: it is then the project's own
 once written (KRN-DX-028, D-107), and no other owner is a value. An item MUST list every framework and base it supports, and only
-those, each with at least one file. A `font` item MUST have a `font`, and only a font item has one;
+those, each with at least one file. In a map by base (a framework's bases, a value of `flattened.builds`,
+`flattened.bases`) an entry MAY be the key of another entry of the same map, which stands for it
+(D-145): that entry MUST be written out, not a key itself, and every command that reads an item MUST
+take the entry it names, as if written in full. A `font` item MUST have a `font`, and only a font item has one;
 its `import` is in a package its `dependencies` lists. An axis's `items` name items only for its own
 values. A package's name is one npm takes for a new package; its range is a semver range, a tag or a
 protocol's (`workspace:`, `catalog:`, `npm:`), in letters, digits, `. + ^ ~ * : @ / < > = |` and
@@ -703,7 +706,10 @@ protocol as that range, and any other form, or a package that is not linked or h
 package without a range), the
 framework's own packages and Kirana's left out; a package the item's shared files import MUST go into
 the item's `dependencies` when every base of the item takes one range, else into each base's; its line endings made `\n` and its hash taken. The source's `name`,
-`homepage`, `defaultBase` and `requires` MUST be written into the index. Every item, then the index
+`homepage`, `defaultBase` and `requires` MUST be written into the index. With `--share`, an entry
+equal to an earlier one of its map by base MUST be written as that one's key where the key is shorter
+(KRN-DX-021); without it every entry is written in full. The source MAY itself name a base beside
+another, which is then built from that one's files. Every item, then the index
 once the items are valid, MUST be checked as `validate` checks it, and `<out>/<name>.json` and
 `<out>/index.json` written (`public/r` by default), nothing at all when a problem is found (an
 import of no file of the registry or of no item, a package without a range, a missing file, an item

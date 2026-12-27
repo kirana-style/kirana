@@ -10,6 +10,8 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 import { check } from "./check.ts"
 import type { Kind } from "./check.ts"
 import type { Registry, Settings } from "./settings.ts"
+import { expandItem } from "./share.ts"
+import type { ItemDocument } from "./types.ts"
 
 /** What reading needs from the outside world; tests replace it. */
 export type Io = {
@@ -198,7 +200,8 @@ export function expectation(
 
 /**
  * A registry document, read and checked: it must be the kind and the item asked for, and valid.
- * Anything else is a `RegistryError` naming the document.
+ * Anything else is a `RegistryError` naming the document. An item comes with the entries its bases
+ * share in full (D-145).
  */
 export async function read(
   reference: string,
@@ -217,5 +220,9 @@ export async function read(
         .map((problem) => `${url.href}: ${problem.pointer} ${problem.message}`)
         .join("\n")
     )
-  return { url, kind, document }
+  return {
+    url,
+    kind,
+    document: kind === "item" ? expandItem(document as ItemDocument) : document,
+  }
 }

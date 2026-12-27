@@ -5955,6 +5955,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "Write your registry's source as items whose files name where they are read from, in a registry.json, and kirana-style ui build writes the documents: A file's type comes from the deepest folder in its source's path that names one, and its path in the project from what follows that folder: Where the folders do not say, give the file as an object: { \"source\": …, \"type\": …, \"path\": …, \"target\": … }. The object is also where a file the project owns says so, with \"owner\": \"project\". Each file is read and hashed, and its imports are written for an installed project: an import of another of the registry's files (../lib/utils) becomes @/registry/lib/utils, or ./name beside it, and the item holding that file becomes a registry dependency, unless it is the icon placeholder's own import from icon-placeholder, which installation drops; a package it imports becomes a dependency, at the range your package.json gives it (a workspace's catalog: and named catalog:<name> included), unless the item names one. The framework's own packages and Kirana's are left out: every project has them. A package linked from your own workspace is written as a package manager publishes it, since no other project can i"
   },
   {
+    "id": "/docs/tooling/registries#what-several-bases-share",
+    "href": "/docs/tooling/registries#what-several-bases-share",
+    "page": "Publishing a registry",
+    "section": "tooling",
+    "heading": "What several bases share",
+    "text": "A component's markup or a flattened build is often the same on several bases, and an item repeats it for each. With --share, an entry equal to an earlier one beside it is written as that one's key: it holds in each framework of frameworks, each value of flattened.builds and flattened.bases, where a key names one beside it that is written out; your registry.json may say it too: \"aria\": \"base\" builds the aria markup from the files of base, with or without --share; ui add, ui view, ui validate and the MCP server read the item whole, so a project installs the same files; an item without shared entries stays valid, and --share is never the default: a project on a release of Kirana from before it reads a shared entry as invalid. Use it once the projects you serve have updated. A builder of your own writes the same with shareItem(item) from @kirana-style/registry, and expandItem(document) gives the item back."
+  },
+  {
     "id": "/docs/tooling/registries#on-another-registry-s-components",
     "href": "/docs/tooling/registries#on-another-registry-s-components",
     "page": "Publishing a registry",

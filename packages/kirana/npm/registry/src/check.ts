@@ -14,7 +14,15 @@ import {
   PLACEHOLDER_ITEM,
 } from "./icons.ts"
 import { INDEX_SCHEMA, ITEM_SCHEMA, LOCKFILE_SCHEMA } from "./schema.ts"
-import type { Framework, Index, Item, RegistryFile } from "./types.ts"
+import { shareProblems } from "./share.ts"
+import type {
+  Base,
+  Framework,
+  Index,
+  Item,
+  ItemDocument,
+  RegistryFile,
+} from "./types.ts"
 import { escape, validate } from "./validate.ts"
 import type { Problem } from "./validate.ts"
 
@@ -43,11 +51,13 @@ export function kindOf(document: unknown): Kind {
   return "item"
 }
 
-/** The files of an item, each with its JSON pointer. */
-function filesOf(item: Item): [string, RegistryFile][] {
+/** The files an item writes out, each with its JSON pointer: a shared entry's are at the entry it names. */
+function filesOf(item: ItemDocument): [string, RegistryFile][] {
   const found: [string, RegistryFile][] = []
-  const add = (pointer: string, files: RegistryFile[] = []) =>
-    files.forEach((file, index) => found.push([`${pointer}/${index}`, file]))
+  const add = (pointer: string, files: RegistryFile[] | string = []) => {
+    if (typeof files !== "string")
+      files.forEach((file, index) => found.push([`${pointer}/${index}`, file]))
+  }
   add("/styles", item.styles)
   add("/files", item.files)
   for (const [value, bases] of Object.entries(item.flattened?.builds ?? {}))
@@ -60,12 +70,15 @@ function filesOf(item: Item): [string, RegistryFile][] {
       add(`/flattened/axes/${axis}/${value}`, files)
   for (const [framework, bases] of Object.entries(item.frameworks ?? {}))
     for (const [base, entry] of Object.entries(bases))
-      add(`/frameworks/${framework}/${base}/files`, entry.files)
+      add(
+        `/frameworks/${framework}/${base}/files`,
+        typeof entry === "string" ? entry : entry.files
+      )
   return found
 }
 
 /** What the item schema cannot check: hashes, and targets. */
-function fileProblems(item: Item): Problem[] {
+function fileProblems(item: ItemDocument): Problem[] {
   const problems: Problem[] = []
   for (const [pointer, file] of filesOf(item)) {
     if (file.type === "file" && file.target === undefined)
@@ -100,7 +113,7 @@ const packageOf = (specifier: string) =>
  * package its stylesheet is in, and only a font item has one; an axis build replaces a file the
  * item installs; an axis names items only for its own values.
  */
-function itemProblems(item: Item): Problem[] {
+function itemProblems(item: ItemDocument): Problem[] {
   const problems: Problem[] = []
   if (item.type === "font" && item.font === undefined)
     problems.push({ pointer: "/font", message: "is required for a font item" })
@@ -179,7 +192,7 @@ function indexProblems(index: Index): Problem[] {
  * at its file's content and line. A file keeps a placeholder named at run time when its item, or the
  * base it is in, depends on the placeholder's own item.
  */
-function placeholderProblems(item: Item): Problem[] {
+function placeholderProblems(item: ItemDocument): Problem[] {
   const own = item.name === PLACEHOLDER_ITEM
   return filesOf(item).flatMap(([pointer, file]) => {
     const base = /^\/frameworks\/([^/]+)\/([^/]+)\//.exec(pointer)
@@ -187,8 +200,9 @@ function placeholderProblems(item: Item): Problem[] {
       own ||
       keepsPlaceholder([
         ...(item.registryDependencies ?? []),
+        // A file's base is written out: a shared one has none of its own.
         ...((base &&
-          item.frameworks![base[1] as Framework]![base[2]!]!
+          (item.frameworks![base[1] as Framework]![base[2]!] as Base)
             .registryDependencies) ??
           []),
       ])
@@ -203,7 +217,7 @@ function placeholderProblems(item: Item): Problem[] {
  * Each range a design system names for a package no icon library's icons come from, which no install
  * reads. Kept from the installer, whose release may know fewer libraries than the registry's.
  */
-export const iconPackageProblems = (item: Item): Problem[] =>
+export const iconPackageProblems = (item: Pick<Item, "design">): Problem[] =>
   Object.keys(item.design?.iconPackages ?? {})
     .filter((name) => !ICON_PACKAGES.has(name))
     .map((name) => ({
@@ -222,17 +236,17 @@ export function check(
 ): { kind: Kind; problems: Problem[] } {
   const kind = kindOf(document)
   const problems = validate(document, SCHEMAS[kind])
-  if (kind === "item" && problems.length === 0)
+  if (kind === "item" && problems.length === 0) {
+    const item = document as ItemDocument
     problems.push(
-      ...itemProblems(document as Item),
-      ...fileProblems(document as Item),
+      ...shareProblems(item),
+      ...itemProblems(item),
+      ...fileProblems(item),
       ...(icons
-        ? [
-            ...iconPackageProblems(document as Item),
-            ...placeholderProblems(document as Item),
-          ]
+        ? [...iconPackageProblems(item), ...placeholderProblems(item)]
         : [])
     )
+  }
   if (kind === "index" && problems.length === 0)
     problems.push(...indexProblems(document as Index))
   return { kind, problems }

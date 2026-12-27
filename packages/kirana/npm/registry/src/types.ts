@@ -62,6 +62,18 @@ export type Item = {
   meta?: Record<string, unknown>
 }
 
+/**
+ * An item as its JSON holds it (D-145): in a map by base, an entry equal to another may be that
+ * entry's key (`"aria": "base"`). `read` gives the item with each in full.
+ */
+export type ItemDocument = Omit<Item, "frameworks" | "flattened"> & {
+  frameworks?: Partial<Record<Framework, Record<string, Base | string>>>
+  flattened?: Omit<Flattened, "builds" | "bases"> & {
+    builds?: Record<string, Record<string, RegistryFile[] | string>>
+    bases?: Record<string, RegistryFile[] | string>
+  }
+}
+
 /** A font item's family and the stylesheet that loads it. */
 export type Font = { family: string; import: string }
 

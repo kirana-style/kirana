@@ -83,6 +83,11 @@ project's root) always does. A file the project is meant to rewrite (its brand, 
 `"owner": "project"` in the same object: it is written where the project has none, and never read,
 replaced or recorded after.
 
+`ui build --share` writes a base's markup or build equal to another's beside it as that base's key
+(`"aria": "base"`), which every command reads whole. Use it once the projects served are on a release
+that knows it: an older one reads the item as invalid. `registry.json` may name a base the same way,
+with or without `--share`.
+
 What `ui build` does with each file:
 
 - an import of another of the registry's files (`../lib/utils`) becomes `@/registry/lib/utils`, or
