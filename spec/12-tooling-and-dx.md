@@ -681,7 +681,11 @@ that file added to the importing item's (or base's) `registryDependencies` (not 
 package it imports
 added to its `dependencies` at the range the item (or base) names, else, for a base's files, the
 range `bases/<framework>-<base>/package.json` gives, else the registry's `package.json`
-(a workspace `catalog:` or `catalog:<name>` read from the nearest manifest above with catalogs), the
+(a workspace `catalog:` or `catalog:<name>` read from the nearest manifest above with catalogs; a
+`workspace:` range, which no project outside the workspace can install, written as a package manager
+publishes it: `*`, `^` and `~` with the version of the package linked there, a range after the
+protocol as that range, and any other form, or a package that is not linked or has no version, a
+package without a range), the
 framework's own packages and Kirana's left out; a package the item's shared files import MUST go into
 the item's `dependencies` when every base of the item takes one range, else into each base's; its line endings made `\n` and its hash taken. The source's `name`,
 `homepage`, `defaultBase` and `requires` MUST be written into the index. Every item, then the index

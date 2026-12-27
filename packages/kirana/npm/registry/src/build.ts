@@ -670,12 +670,42 @@ const sorted = (packages: Packages): Packages =>
 /** A workspace's catalogs: the default one (`catalog:`) and the named ones (`catalog:<name>`). */
 type Catalogs = { catalog?: Packages; catalogs?: Record<string, Packages> }
 
+/** The version of a package as `folder` has it installed or linked, in a `node_modules` at or above. */
+function installedVersion(folder: string, name: string): string | undefined {
+  for (let at = path.resolve(folder); ; at = path.dirname(at)) {
+    const file = path.join(at, "node_modules", name, "package.json")
+    if (existsSync(file))
+      return (JSON.parse(readFileSync(file, "utf8")) as { version?: string })
+        .version
+    if (path.dirname(at) === at) return undefined
+  }
+}
+
+/**
+ * A `workspace:` range of `name` as a package manager writes it into what it publishes, since no
+ * project outside the workspace can install one: `workspace:*` as the version of the package linked
+ * in `folder`, `workspace:^` and `workspace:~` with that prefix, and a range after the protocol
+ * (`workspace:^1.2.0`) as that range. Undefined where the package is not linked or has no version,
+ * and for a path or another package's name, which no published range says.
+ */
+function publishedRange(
+  range: string,
+  name: string,
+  folder: string
+): string | undefined {
+  const asked = range.slice("workspace:".length)
+  if (/^[~^<>= ]*\d/.test(asked)) return asked
+  if (!["*", "^", "~"].includes(asked)) return undefined
+  const version = installedVersion(folder, name)
+  return version && `${asked === "*" ? "" : asked}${version}`
+}
+
 /**
  * Each package's range as the registry's `package.json` declares it (its dependencies, then its
  * peer and dev dependencies); for a framework and base, as `bases/<framework>-<base>/package.json`
  * declares it when that names the package, which lets two bases of one framework take two majors of
  * it. A workspace's `catalog:` and `catalog:<name>` are read from the nearest `package.json`
- * above that has catalogs.
+ * above that has catalogs, and a `workspace:` range as `publishedRange` writes it.
  */
 export function versionsFrom(root: string): Versions {
   const read = (file: string) =>
@@ -692,10 +722,11 @@ export function versionsFrom(root: string): Versions {
   }
   const declared = declaredIn(root)
   const bases = new Map<string, Packages>()
-  const baseOf = ({ framework, base }: Combination) => {
-    const folder = `${framework}-${base}`
-    if (!bases.has(folder))
-      bases.set(folder, declaredIn(path.join(root, "bases", folder)))
+  const baseFolder = ({ framework, base }: Combination) =>
+    path.join(root, "bases", `${framework}-${base}`)
+  const baseOf = (combination: Combination) => {
+    const folder = baseFolder(combination)
+    if (!bases.has(folder)) bases.set(folder, declaredIn(folder))
     return bases.get(folder)!
   }
   let catalogs: Catalogs | undefined
@@ -713,9 +744,14 @@ export function versionsFrom(root: string): Versions {
     }
   }
   return (name, combination) => {
-    const range =
-      (combination === undefined ? undefined : baseOf(combination)[name]) ??
-      declared[name]
+    const own = combination && baseOf(combination)[name]
+    const range = own ?? declared[name]
+    if (range?.startsWith("workspace:"))
+      return publishedRange(
+        range,
+        name,
+        own === undefined ? root : baseFolder(combination!)
+      )
     if (range === undefined || !range.startsWith("catalog:")) return range
     const catalog = range.slice("catalog:".length)
     const found = catalogsOf()

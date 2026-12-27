@@ -675,6 +675,18 @@ project:
   unless the item names one. The framework's own packages and Kirana's are left
   out: every project has them.
 
+A package linked from your own workspace is written as a package manager
+publishes it, since no other project can install a `workspace:` range:
+
+| In your `package.json` | In the item, for a package at 1.2.0 |
+| ---------------------- | ----------------------------------- |
+| `workspace:^`          | `^1.2.0`                            |
+| `workspace:~`          | `~1.2.0`                            |
+| `workspace:*`          | `1.2.0`                             |
+
+For a registry only that workspace installs from, name the range in the item: it
+is kept as written.
+
 `name`, `homepage`, `defaultBase` and `requires` go into the index as they are.
 
 ### On another registry's components
