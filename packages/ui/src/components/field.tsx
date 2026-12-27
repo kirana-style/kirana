@@ -11,7 +11,7 @@ import { Separator } from "./separator"
 type El<T extends keyof React.JSX.IntrinsicElements = "div"> = Omit<
   React.ComponentProps<T>,
   "className"
-> & { sx?: Sx }
+> & { sx?: Sx | undefined }
 
 function FieldSet({ sx, ...props }: El<"fieldset">) {
   return <fieldset data-slot="field-set" {...props} sx={[field.set, sx]} />
@@ -21,7 +21,7 @@ function FieldLegend({
   sx,
   variant = "legend",
   ...props
-}: El<"legend"> & { variant?: "legend" | "label" }) {
+}: El<"legend"> & { variant?: "legend" | "label" | undefined }) {
   return (
     <legend
       data-slot="field-legend"
@@ -40,7 +40,9 @@ function Field({
   sx,
   orientation = "vertical",
   ...props
-}: El & { orientation?: "vertical" | "horizontal" | "responsive" }) {
+}: El & {
+  orientation?: "vertical" | "horizontal" | "responsive" | undefined
+}) {
   return (
     <div
       role="group"
@@ -74,7 +76,7 @@ function FieldSeparator({
   children,
   sx,
   ...props
-}: El & { children?: React.ReactNode }) {
+}: El & { children?: React.ReactNode | undefined }) {
   return (
     <div
       data-slot="field-separator"
@@ -97,7 +99,9 @@ function FieldError({
   children,
   errors,
   ...props
-}: El & { errors?: Array<{ message?: string } | undefined> }) {
+}: El & {
+  errors?: Array<{ message?: string | undefined } | undefined> | undefined
+}) {
   const content = useMemo(() => {
     if (children) return children
     if (!errors?.length) return null

@@ -1,4 +1,4 @@
-import { css } from "@kirana-style/core"
+import { css, select } from "@kirana-style/core"
 
 import { axes } from "./axes"
 import { root } from "./root"
@@ -13,6 +13,11 @@ const html = css({
   backgroundColor: theme.background,
   color: theme.foreground,
   fontFamily: font.sans,
+  [select.child("body")]: {
+    backgroundColor: theme.background,
+    color: theme.foreground,
+    fontFamily: font.sans,
+  },
 })
 
 export const htmlStyles = [html, root, axes.anchor]

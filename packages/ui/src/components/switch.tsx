@@ -13,8 +13,8 @@ function Switch({
   size = "default",
   ...props
 }: Omit<React.ComponentProps<typeof SwitchPrimitive.Root>, "className"> & {
-  sx?: Sx
-  size?: "sm" | "default"
+  sx?: Sx | undefined
+  size?: "sm" | "default" | undefined
 }) {
   return (
     <SwitchPrimitive.Root

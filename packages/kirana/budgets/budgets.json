@@ -1805,25 +1805,25 @@
     "libraries": {
       "ui": {
         "css": {
-          "raw": 82878,
-          "gzip": 17243,
-          "brotli": 14812
+          "raw": 75829,
+          "gzip": 17034,
+          "brotli": 14616
         },
         "js": {
-          "raw": 198371,
-          "gzip": 39722,
-          "brotli": 31768
+          "raw": 197779,
+          "gzip": 39477,
+          "brotli": 31609
         },
         "dense": {
           "css": {
-            "raw": 75514,
-            "gzip": 13754,
-            "brotli": 11520
+            "raw": 68667,
+            "gzip": 13551,
+            "brotli": 11360
           },
           "js": {
-            "raw": 179042,
-            "gzip": 34883,
-            "brotli": 28331
+            "raw": 178524,
+            "gzip": 34536,
+            "brotli": 28108
           }
         }
       },

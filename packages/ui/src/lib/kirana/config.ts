@@ -21,7 +21,7 @@ export type IconLibrary =
 
 export const DEFAULT_DESIGN_SYSTEM = {
   framework: "react",
-  base: "base",
+  base: "kirana",
   style: "nova",
   baseColor: "neutral",
   theme: "neutral",

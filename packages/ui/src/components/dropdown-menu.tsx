@@ -54,7 +54,7 @@ function DropdownMenuContent({
   Pick<
     React.ComponentProps<typeof MenuPrimitive.Positioner>,
     "align" | "alignOffset" | "side" | "sideOffset"
-  > & { sx?: Sx }) {
+  > & { sx?: Sx | undefined }) {
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Positioner
@@ -85,8 +85,8 @@ function DropdownMenuLabel({
   inset,
   ...props
 }: Omit<React.ComponentProps<typeof MenuPrimitive.GroupLabel>, "className"> & {
-  inset?: boolean
-  sx?: Sx
+  inset?: boolean | undefined
+  sx?: Sx | undefined
 }) {
   return (
     <MenuPrimitive.GroupLabel
@@ -104,9 +104,9 @@ function DropdownMenuItem({
   variant = "default",
   ...props
 }: Omit<React.ComponentProps<typeof MenuPrimitive.Item>, "className"> & {
-  inset?: boolean
-  variant?: "default" | "destructive"
-  sx?: Sx
+  inset?: boolean | undefined
+  variant?: "default" | "destructive" | undefined
+  sx?: Sx | undefined
 }) {
   return (
     <MenuPrimitive.Item
@@ -139,8 +139,8 @@ function DropdownMenuSubTrigger({
   React.ComponentProps<typeof MenuPrimitive.SubmenuTrigger>,
   "className"
 > & {
-  inset?: boolean
-  sx?: Sx
+  inset?: boolean | undefined
+  sx?: Sx | undefined
 }) {
   return (
     <MenuPrimitive.SubmenuTrigger
@@ -189,8 +189,8 @@ function DropdownMenuCheckboxItem({
   React.ComponentProps<typeof MenuPrimitive.CheckboxItem>,
   "className"
 > & {
-  inset?: boolean
-  sx?: Sx
+  inset?: boolean | undefined
+  sx?: Sx | undefined
 }) {
   return (
     <MenuPrimitive.CheckboxItem
@@ -229,8 +229,8 @@ function DropdownMenuRadioItem({
   inset,
   ...props
 }: Omit<React.ComponentProps<typeof MenuPrimitive.RadioItem>, "className"> & {
-  inset?: boolean
-  sx?: Sx
+  inset?: boolean | undefined
+  sx?: Sx | undefined
 }) {
   return (
     <MenuPrimitive.RadioItem
@@ -253,7 +253,7 @@ function DropdownMenuSeparator({
   sx,
   ...props
 }: Omit<React.ComponentProps<typeof MenuPrimitive.Separator>, "className"> & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <MenuPrimitive.Separator
@@ -267,7 +267,7 @@ function DropdownMenuSeparator({
 function DropdownMenuShortcut({
   sx,
   ...props
-}: Omit<React.ComponentProps<"span">, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<"span">, "className"> & { sx?: Sx | undefined }) {
   return (
     <span
       data-slot="dropdown-menu-shortcut"

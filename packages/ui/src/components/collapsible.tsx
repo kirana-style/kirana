@@ -7,7 +7,7 @@ import { props as styleProps } from "@kirana-style/core"
 
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
 
-type Props<P> = Omit<P, "className"> & { sx?: Sx }
+type Props<P> = Omit<P, "className"> & { sx?: Sx | undefined }
 
 function Collapsible({
   sx,

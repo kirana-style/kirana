@@ -80,7 +80,10 @@ export const chartTooltip = { use: tooltip, motion: false } as const
 export function seriesColors(
   config: Record<
     string,
-    { color?: string; theme?: Record<"light" | "dark", string> }
+    {
+      color?: string | undefined
+      theme?: Record<"light" | "dark", string> | undefined
+    }
   >
 ): Record<string, string> {
   const vars: Record<string, string> = {}
@@ -103,7 +106,7 @@ export function seriesColors(
 export type ChartTooltipRow = {
   name: string
   value: string | number
-  active?: boolean
+  active?: boolean | undefined
 }
 
 /** A point's number, and its category: on y and x for a vertical bar or a line, the other way for a horizontal bar. (Not `valueOf`: a module-level one shadows the global, which Biome refuses.) */

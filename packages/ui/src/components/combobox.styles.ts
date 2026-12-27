@@ -24,7 +24,7 @@ export const combobox = {
   }),
   list: css({
     maxHeight:
-      "min(calc(18rem - 2.25rem), calc(var(--available-height, var(--reka-popper-available-height, var(--bits-floating-available-height, var(--uisdk-available-height)))) - 2.25rem))",
+      "min(calc(18rem - 2.25rem), calc(var(--available-height, var(--reka-popper-available-height, var(--bits-floating-available-height, var(--uisdk-available-height, 100dvh)))) - 2.25rem))",
     scrollPaddingBlock: "0.25rem",
     overflowY: "auto",
     overscrollBehavior: "contain",

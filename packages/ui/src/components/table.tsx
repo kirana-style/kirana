@@ -8,7 +8,7 @@ import { table } from "./table.styles"
 type El<T extends keyof React.JSX.IntrinsicElements> = Omit<
   React.ComponentProps<T>,
   "className"
-> & { sx?: Sx }
+> & { sx?: Sx | undefined }
 
 function Table({ sx, ...props }: El<"table">) {
   return (

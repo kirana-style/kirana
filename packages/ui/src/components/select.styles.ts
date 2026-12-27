@@ -6,17 +6,7 @@ import { fieldScope } from "./field-scope.styles"
 
 export const selectList = relation("select-list")
 
-/*
- * A popup aligned with its trigger puts the chosen item's text where the trigger's was (Kirana
- * Primitives measures as Base UI does), so its edges fall on the trigger's only when the text sits
- * as far in on both. The trigger's text is its border and its start padding in; an item's is the
- * list's padding and its own. The list's padding is also half of what the trigger is taller than a
- * row (2rem against 1.75rem), so the popup's top meets the trigger's too.
- */
-const triggerBorder = "1px"
-const triggerPadding = "0.625rem"
-const listPadding = "0.125rem"
-const textInset = `calc(${triggerBorder} + ${triggerPadding} - ${listPadding})`
+export const selectContent = relation("select-content")
 
 export const select = {
   trigger: css({
@@ -47,7 +37,7 @@ export const select = {
     transitionProperty: "color, background-color, border-color",
     transitionDuration: "150ms",
     transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    borderWidth: triggerBorder,
+    borderWidth: "1px",
     borderStyle: "solid",
     borderColor: {
       base: theme.input,
@@ -61,7 +51,7 @@ export const select = {
     backgroundColor: { base: surface.control, ":hover": surface.controlHover },
     color: { "[data-placeholder]": theme.mutedForeground },
     paddingBlock: "0.5rem",
-    paddingInlineStart: triggerPadding,
+    paddingInlineStart: "0.625rem",
     paddingInlineEnd: "0.5rem",
     fontSize: "0.875rem",
     lineHeight: "1.42858",
@@ -71,7 +61,7 @@ export const select = {
       '[data-size="sm"]': `min(${radius.md}, 10px)`,
     },
     zIndex: { ':is([data-slot="button-group"] *)': { ":focus-visible": 10 } },
-    borderTopLeftRadius: {
+    borderStartStartRadius: {
       ':is([data-slot="button-group"] *)': {
         "[data-slot]": {
           ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]) ~ :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -85,7 +75,7 @@ export const select = {
         },
       },
     },
-    borderTopRightRadius: {
+    borderStartEndRadius: {
       ':is([data-slot="button-group"] *)': {
         "[data-slot]": {
           ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -109,7 +99,7 @@ export const select = {
         },
       },
     },
-    borderBottomLeftRadius: {
+    borderEndStartRadius: {
       ':is([data-slot="button-group"] *)': {
         "[data-slot]": {
           ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]) ~ :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -131,7 +121,7 @@ export const select = {
         },
       },
     },
-    borderBottomRightRadius: {
+    borderEndEndRadius: {
       ':is([data-slot="button-group"] *)': {
         "[data-slot]": {
           ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -163,7 +153,7 @@ export const select = {
         },
       },
     },
-    borderLeftWidth: {
+    borderInlineStartWidth: {
       ':is([data-slot="button-group"] *)': {
         ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]) ~ :is([data-slot], [data-scope="select"][data-part="root"]))':
           "0",
@@ -193,10 +183,7 @@ export const select = {
       },
     },
   }),
-  separator: css({
-    pointerEvents: "none",
-    marginInline: `calc(${listPadding} * -1)`,
-  }),
+  separator: css({ pointerEvents: "none" }),
   triggerFill: css({ width: "100%" }),
   triggerIcon: css({
     pointerEvents: "none",
@@ -213,7 +200,7 @@ export const select = {
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
   }),
-  content: css({
+  content: css(selectContent.anchor, {
     position: "relative",
     isolation: "isolate",
     width:
@@ -226,15 +213,26 @@ export const select = {
     maxHeight: "inherit",
     overflowX: "hidden",
     overflowY: "auto",
-    padding: listPadding,
+    padding: { base: 0, ':has(> [data-slot="select-item"])': "0.25rem" },
     outlineStyle: "none",
   }),
-  // No padding of its own: a group's would move its items' text off the trigger's.
-  group: css({ scrollMarginBlock: "0.25rem" }),
-  label: css({ paddingInlineStart: textInset }),
+  group: css({ scrollMarginBlock: "0.25rem", padding: "0.25rem" }),
+  label: css({
+    paddingInlineStart: {
+      [selectContent.within('[data-align-trigger="true"]')]: {
+        base: "calc(1px + 0.625rem - 0.25rem)",
+        "[data-inset]": "1.75rem",
+      },
+    },
+  }),
   item: css({
     width: "100%",
-    paddingInlineStart: textInset,
+    paddingInlineStart: {
+      [selectContent.within('[data-align-trigger="true"]')]: {
+        base: "calc(1px + 0.625rem - 0.25rem)",
+        "[data-inset]": "1.75rem",
+      },
+    },
     [kiranaSelect.child("span:last-child")]: {
       display: "flex",
       alignItems: "center",
@@ -250,6 +248,7 @@ export const select = {
   }),
   indicator: css({ width: "1rem", height: "1rem" }),
   scrollButton: css({
+    position: "absolute",
     zIndex: "10",
     display: "flex",
     width: "100%",
@@ -268,6 +267,7 @@ export const select = {
   }),
   scrollUp: css({ top: 0 }),
   scrollDown: css({ bottom: 0 }),
+  scrollButtonPlace: css({ display: "contents" }),
   inputWrapper: css({
     paddingInline: "0.25rem",
     paddingTop: "0.25rem",

@@ -20,7 +20,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import SearchIcon from "@hugeicons/core-free-icons/Search01Icon"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 
-type Props<P> = Omit<P, "className"> & { sx?: Sx }
+type Props<P> = Omit<P, "className"> & { sx?: Sx | undefined }
 
 type CommandContextValue = {
   setInputValue: (value: string | undefined) => void
@@ -38,9 +38,11 @@ function Command({
   sx,
   ...props
 }: Props<Omit<React.ComponentProps<typeof CommandPrimitive.Root>, "filter">> & {
-  shouldFilter?: boolean
-  filter?: (value: string, search: string, keywords?: string[]) => number
-  label?: string
+  shouldFilter?: boolean | undefined
+  filter?:
+    | ((value: string, search: string, keywords?: string[]) => number)
+    | undefined
+  label?: string | undefined
 }) {
   const inputChange = React.useRef<((search: string) => void) | undefined>(
     undefined
@@ -89,10 +91,10 @@ function CommandDialog({
   showCloseButton = false,
   ...props
 }: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
-  title?: string
-  description?: string
-  sx?: Sx
-  showCloseButton?: boolean
+  title?: string | undefined
+  description?: string | undefined
+  sx?: Sx | undefined
+  showCloseButton?: boolean | undefined
   children: React.ReactNode
 }) {
   return (
@@ -111,7 +113,7 @@ function CommandDialog({
   )
 }
 
-function CommandInput({
+function CommandField({
   value,
   onValueChange,
   sx,
@@ -122,8 +124,8 @@ function CommandInput({
     "value" | "onChange" | "type"
   >
 > & {
-  value?: string
-  onValueChange?: (search: string) => void
+  value?: string | undefined
+  onValueChange?: ((search: string) => void) | undefined
 }) {
   const context = React.useContext(CommandContext)
   React.useLayoutEffect(() => {
@@ -133,17 +135,26 @@ function CommandInput({
     context?.setInputChange(onValueChange)
   })
   return (
+    <CommandPrimitive.Input
+      data-slot="command-input"
+      cmdk-input=""
+      autoComplete="off"
+      autoCorrect="off"
+      spellCheck={false}
+      {...props}
+      {...styleProps(command.input, sx)}
+    />
+  )
+}
+
+function CommandInput({
+  sx,
+  ...props
+}: React.ComponentProps<typeof CommandField>) {
+  return (
     <div data-slot="command-input-wrapper" sx={command.inputWrapper}>
       <InputGroup sx={command.inputGroup}>
-        <CommandPrimitive.Input
-          data-slot="command-input"
-          cmdk-input=""
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck={false}
-          {...props}
-          {...styleProps(command.input, sx)}
-        />
+        <CommandField {...props} sx={sx} />
         <InputGroupAddon>
           <HugeiconsIcon
             icon={SearchIcon}
@@ -162,7 +173,7 @@ function CommandList({
   children,
   ...props
 }: Props<React.ComponentProps<typeof CommandPrimitive.List>> & {
-  label?: string
+  label?: string | undefined
 }) {
   return (
     <CommandPrimitive.List
@@ -197,7 +208,7 @@ function CommandGroup({
   children,
   ...props
 }: Props<React.ComponentProps<typeof CommandPrimitive.Group>> & {
-  heading?: React.ReactNode
+  heading?: React.ReactNode | undefined
 }) {
   return (
     <CommandPrimitive.Group
@@ -242,8 +253,8 @@ function CommandItem({
     "value" | "label" | "onSelect"
   >
 > & {
-  value?: string
-  onSelect?: (value: string) => void
+  value?: string | undefined
+  onSelect?: ((value: string) => void) | undefined
 }) {
   return (
     <CommandPrimitive.Item
@@ -268,7 +279,7 @@ function CommandItem({
 function CommandShortcut({
   sx,
   ...props
-}: Omit<React.ComponentProps<"span">, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<"span">, "className"> & { sx?: Sx | undefined }) {
   return (
     <span data-slot="command-shortcut" {...props} sx={[command.shortcut, sx]} />
   )
@@ -277,6 +288,7 @@ function CommandShortcut({
 export {
   Command,
   CommandDialog,
+  CommandField,
   CommandInput,
   CommandList,
   CommandEmpty,

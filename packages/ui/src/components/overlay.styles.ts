@@ -4,7 +4,7 @@ export const ANCHOR_WIDTH =
   "var(--anchor-width, var(--trigger-width, var(--reference-width, var(--reka-popper-anchor-width, var(--bits-floating-anchor-width)))))"
 
 export const AVAILABLE_HEIGHT =
-  "var(--available-height, var(--reka-popper-available-height, var(--bits-floating-available-height, var(--uisdk-available-height))))"
+  "var(--available-height, var(--reka-popper-available-height, var(--bits-floating-available-height, var(--uisdk-available-height, 100dvh))))"
 
 export const AVAILABLE_WIDTH =
   "var(--available-width, var(--reka-popper-available-width, var(--bits-floating-available-width, var(--uisdk-available-width))))"

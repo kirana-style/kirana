@@ -5,6 +5,7 @@ import * as React from "react"
 import { Dialog as SheetPrimitive } from "@kirana-ui/react/dialog"
 import { props as styleProps } from "@kirana-style/core"
 
+import { useLabels } from "@workspace/ui/lib/kirana/labels-provider"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
 import { sheet } from "./sheet.styles"
 import { visuallyHidden } from "./visually-hidden.styles"
@@ -38,7 +39,7 @@ function SheetOverlay({
   sx,
   ...props
 }: Omit<React.ComponentProps<typeof SheetPrimitive.Backdrop>, "className"> & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <SheetPrimitive.Backdrop
@@ -54,12 +55,15 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
+  closeLabel,
   ...props
 }: Omit<React.ComponentProps<typeof SheetPrimitive.Popup>, "className"> & {
-  side?: "top" | "right" | "bottom" | "left"
-  showCloseButton?: boolean
-  sx?: Sx
+  side?: "top" | "right" | "bottom" | "left" | undefined
+  showCloseButton?: boolean | undefined
+  closeLabel?: string | undefined
+  sx?: Sx | undefined
 }) {
+  const labels = useLabels("sheet")
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -76,7 +80,7 @@ function SheetContent({
             render={<Button variant="ghost" size="icon-sm" sx={sheet.close} />}
           >
             <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-            <span sx={visuallyHidden}>Close</span>
+            <span sx={visuallyHidden}>{closeLabel ?? labels.close}</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>
@@ -84,7 +88,9 @@ function SheetContent({
   )
 }
 
-type El = Omit<React.ComponentProps<"div">, "className"> & { sx?: Sx }
+type El = Omit<React.ComponentProps<"div">, "className"> & {
+  sx?: Sx | undefined
+}
 
 function SheetHeader({ sx, ...props }: El) {
   return <div data-slot="sheet-header" {...props} sx={[sheet.header, sx]} />
@@ -98,7 +104,7 @@ function SheetTitle({
   sx,
   ...props
 }: Omit<React.ComponentProps<typeof SheetPrimitive.Title>, "className"> & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <SheetPrimitive.Title
@@ -116,7 +122,7 @@ function SheetDescription({
   React.ComponentProps<typeof SheetPrimitive.Description>,
   "className"
 > & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <SheetPrimitive.Description

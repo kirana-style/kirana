@@ -6,6 +6,10 @@ import { alpha, radius, theme } from "@workspace/ui/lib/kirana/tokens"
 
 export const menuRow = relation("menu-row")
 
+export const INSET = {
+  base: "1.75rem",
+}
+
 export const menuPositioner = css({
   isolation: "isolate",
   zIndex: "50",
@@ -15,7 +19,7 @@ export const menuPositioner = css({
 export const menuSurface = css({
   zIndex: "50",
   maxHeight:
-    "var(--available-height, var(--reka-popper-available-height, var(--bits-floating-available-height, var(--uisdk-available-height))))",
+    "var(--available-height, var(--reka-popper-available-height, var(--bits-floating-available-height, var(--uisdk-available-height, 100dvh))))",
   overflowX: "hidden",
   overflowY: "auto",
   outlineStyle: "none",
@@ -44,17 +48,7 @@ export const menuSurface = css({
     [axes.menuColor.translucent]: alpha.foreground10,
   },
   [menuCtx.separator]: { [axes.menuColor.translucent]: alpha.foreground5 },
-  "::before": {
-    content: { [axes.menuColor.translucent]: "''" },
-    pointerEvents: { [axes.menuColor.translucent]: "none" },
-    position: { [axes.menuColor.translucent]: "absolute" },
-    inset: { [axes.menuColor.translucent]: 0 },
-    zIndex: { [axes.menuColor.translucent]: -1 },
-    borderRadius: { [axes.menuColor.translucent]: "inherit" },
-    backdropFilter: {
-      [axes.menuColor.translucent]: "blur(40px) saturate(150%)",
-    },
-  },
+  backdropFilter: { [axes.menuColor.translucent]: "blur(40px) saturate(150%)" },
 })
 
 export const menuList = css({

@@ -11,7 +11,6 @@ export const registryConfig = {
       ['[data-orientation="horizontal"]', '[aria-orientation="vertical"]'],
       ['[data-orientation="vertical"]', '[aria-orientation="horizontal"]'],
       ['[aria-orientation="horizontal"]', '[aria-orientation="vertical"]'],
-      ['[aria-invalid="true"]', "[data-focus-visible]"],
       ['[data-swipe-axis="x"]', '[data-swipe-axis="y"]'],
       ['[data-selected-single="true"]', '[data-range-start="true"]'],
       ['[data-selected-single="true"]', '[data-range-middle="true"]'],

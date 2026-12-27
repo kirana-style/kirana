@@ -22,8 +22,8 @@ function NavigationMenu({
     React.ComponentProps<typeof NavigationMenuPrimitive.Positioner>,
     "align"
   > & {
-    sx?: Sx
-    popupSx?: Sx
+    sx?: Sx | undefined
+    popupSx?: Sx | undefined
   }) {
   return (
     <NavigationMenuPrimitive.Root
@@ -43,7 +43,7 @@ function NavigationMenuList({
 }: Omit<
   React.ComponentPropsWithRef<typeof NavigationMenuPrimitive.List>,
   "className"
-> & { sx?: Sx }) {
+> & { sx?: Sx | undefined }) {
   return (
     <NavigationMenuPrimitive.List
       data-slot="navigation-menu-list"
@@ -59,7 +59,7 @@ function NavigationMenuItem({
 }: Omit<
   React.ComponentPropsWithRef<typeof NavigationMenuPrimitive.Item>,
   "className"
-> & { sx?: Sx }) {
+> & { sx?: Sx | undefined }) {
   return (
     <NavigationMenuPrimitive.Item
       data-slot="navigation-menu-item"
@@ -79,7 +79,7 @@ function NavigationMenuTrigger({
   React.ComponentProps<typeof NavigationMenuPrimitive.Trigger>,
   "className"
 > & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <NavigationMenuPrimitive.Trigger
@@ -105,7 +105,7 @@ function NavigationMenuContent({
   React.ComponentProps<typeof NavigationMenuPrimitive.Content>,
   "className"
 > & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <NavigationMenuPrimitive.Content
@@ -128,8 +128,8 @@ function NavigationMenuPositioner({
   React.ComponentProps<typeof NavigationMenuPrimitive.Positioner>,
   "className"
 > & {
-  sx?: Sx
-  popupSx?: Sx
+  sx?: Sx | undefined
+  popupSx?: Sx | undefined
 }) {
   return (
     <NavigationMenuPrimitive.Portal>
@@ -160,7 +160,7 @@ function NavigationMenuLink({
   React.ComponentProps<typeof NavigationMenuPrimitive.Link>,
   "className"
 > & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <NavigationMenuPrimitive.Link
@@ -177,7 +177,7 @@ function NavigationMenuIndicator({
 }: Omit<
   React.ComponentPropsWithRef<typeof NavigationMenuPrimitive.Icon>,
   "className"
-> & { sx?: Sx }) {
+> & { sx?: Sx | undefined }) {
   return (
     <NavigationMenuPrimitive.Icon
       data-slot="navigation-menu-indicator"

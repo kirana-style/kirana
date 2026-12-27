@@ -9,16 +9,19 @@ import type { Sx } from "@workspace/ui/lib/kirana/sx"
 import { popupMotion } from "./overlay.styles"
 import { tooltip } from "./tooltip.styles"
 
-const Delays = React.createContext<{ delay?: number; closeDelay?: number }>({})
+const Delays = React.createContext<{
+  delay?: number | undefined
+  closeDelay?: number | undefined
+}>({})
 
 function TooltipProvider({
   delay = 0,
   closeDelay,
   children,
 }: {
-  delay?: number
-  closeDelay?: number
-  children?: React.ReactNode
+  delay?: number | undefined
+  closeDelay?: number | undefined
+  children?: React.ReactNode | undefined
 }) {
   return <Delays value={{ delay, closeDelay }}>{children}</Delays>
 }
@@ -55,7 +58,7 @@ function TooltipContent({
   Pick<
     React.ComponentProps<typeof TooltipPrimitive.Positioner>,
     "align" | "alignOffset" | "side" | "sideOffset"
-  > & { sx?: Sx }) {
+  > & { sx?: Sx | undefined }) {
   return (
     <TooltipPrimitive.Portal>
       <TooltipPrimitive.Positioner

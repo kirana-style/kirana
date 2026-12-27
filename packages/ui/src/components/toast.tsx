@@ -10,6 +10,7 @@ import type {
 import { props as styleProps } from "@kirana-style/core"
 
 import { Button } from "./button"
+import { useLabels } from "@workspace/ui/lib/kirana/labels-provider"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
 import { toast as styles } from "./toast.styles"
 import { HugeiconsIcon } from "@hugeicons/react"
@@ -21,21 +22,27 @@ import Loading03Icon from "@hugeicons/core-free-icons/Loading03Icon"
 import MultiplicationSignCircleIcon from "@hugeicons/core-free-icons/MultiplicationSignCircleIcon"
 
 type ToastOptions = {
-  id?: string
-  title?: React.ReactNode
-  description?: React.ReactNode
-  type?: string
-  timeout?: number
-  priority?: "low" | "high"
-  actionProps?: {
-    children?: React.ReactNode
-    onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void
-  }
-  onClose?: () => void
+  id?: string | undefined
+  title?: React.ReactNode | undefined
+  description?: React.ReactNode | undefined
+  type?: string | undefined
+  timeout?: number | undefined
+  priority?: "low" | "high" | undefined
+  actionProps?:
+    | {
+        children?: React.ReactNode | undefined
+        onClick?:
+          | ((event: React.MouseEvent<HTMLButtonElement>) => void)
+          | undefined
+      }
+    | undefined
+  onClose?: (() => void) | undefined
   data?: unknown
 }
 
-function optionsOf(options: ToastOptions): KiranaOptions & { id?: string } {
+function optionsOf(
+  options: ToastOptions
+): KiranaOptions & { id?: string | undefined } {
   const { priority, actionProps, onClose, ...rest } = options
   return {
     ...rest,
@@ -86,8 +93,8 @@ function createToastManager(
       promise: Promise<Value>,
       messages: {
         loading: React.ReactNode | ToastOptions
-        success?: PromiseMessage<Value>
-        error?: PromiseMessage<unknown>
+        success?: PromiseMessage<Value> | undefined
+        error?: PromiseMessage<unknown> | undefined
       }
     ) {
       return toaster.promise(promise, {
@@ -108,32 +115,36 @@ function ToastProvider({
   toastManager = toast,
   children,
 }: {
-  toastManager?: ToastManager
-  children?: React.ReactNode
+  toastManager?: ToastManager | undefined
+  children?: React.ReactNode | undefined
 }) {
   return <ManagerContext value={toastManager}>{children}</ManagerContext>
 }
 
-function ToastPortal({ children }: { children?: React.ReactNode }) {
+function ToastPortal({ children }: { children?: React.ReactNode | undefined }) {
   return <>{children}</>
 }
 
 function ToastViewport({
   sx,
   children,
+  label,
   ...props
 }: Omit<
   React.ComponentProps<typeof ToastPrimitive.Viewport>,
-  "className" | "toaster" | "children"
+  "className" | "toaster" | "children" | "label"
 > & {
-  sx?: Sx
-  children?: (toast: ToastRecord) => React.ReactNode
+  sx?: Sx | undefined
+  children?: ((toast: ToastRecord) => React.ReactNode) | undefined
+  label?: string | undefined
 }) {
   const manager = React.use(ManagerContext)
+  const labels = useLabels("toast")
   return (
     <ToastPrimitive.Viewport
       data-slot="toast-viewport"
       toaster={manager.toaster}
+      label={label ?? labels.label}
       {...props}
       {...styleProps(styles.viewport, sx)}
     >
@@ -146,7 +157,7 @@ function Toast({
   sx,
   ...props
 }: Omit<React.ComponentProps<typeof ToastPrimitive.Root>, "className"> & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <ToastPrimitive.Root
@@ -161,7 +172,7 @@ function ToastContent({
   sx,
   ...props
 }: Omit<React.ComponentProps<typeof ToastPrimitive.Content>, "className"> & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <ToastPrimitive.Content
@@ -176,7 +187,7 @@ function ToastTitle({
   sx,
   ...props
 }: Omit<React.ComponentProps<typeof ToastPrimitive.Title>, "className"> & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <ToastPrimitive.Title
@@ -194,7 +205,7 @@ function ToastDescription({
   React.ComponentProps<typeof ToastPrimitive.Description>,
   "className"
 > & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <ToastPrimitive.Description
@@ -210,7 +221,7 @@ function ToastAction({
   render,
   ...props
 }: Omit<React.ComponentProps<typeof ToastPrimitive.Action>, "className"> & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <ToastPrimitive.Action
@@ -229,14 +240,17 @@ function ToastClose({
   sx,
   children,
   render,
+  label,
   ...props
 }: Omit<React.ComponentProps<typeof ToastPrimitive.Close>, "className"> & {
-  sx?: Sx
+  sx?: Sx | undefined
+  label?: string | undefined
 }) {
+  const labels = useLabels("toast")
   return (
     <ToastPrimitive.Close
       data-slot="toast-close"
-      aria-label="Close toast"
+      aria-label={label ?? labels.close}
       render={
         render ?? (
           <Button variant="ghost" size="icon-sm" sx={[styles.close, sx]} />
@@ -332,15 +346,17 @@ function ToastItem({ item }: { item: ToastRecord }) {
 function Toaster({
   children,
   toastManager = toast,
+  label,
 }: {
-  children?: React.ReactNode
-  toastManager?: ToastManager
+  children?: React.ReactNode | undefined
+  toastManager?: ToastManager | undefined
+  label?: string | undefined
 }) {
   return (
     <ToastProvider toastManager={toastManager}>
       {children}
       <ToastPortal>
-        <ToastViewport>
+        <ToastViewport label={label}>
           {(item) => <ToastItem key={item.id} item={item} />}
         </ToastViewport>
       </ToastPortal>

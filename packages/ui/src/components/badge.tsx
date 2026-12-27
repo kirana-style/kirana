@@ -19,7 +19,7 @@ function Badge({
   >,
   "className"
 > &
-  BadgeVariants & { sx?: Sx }) {
+  BadgeVariants & { sx?: Sx | undefined }) {
   return useRender({
     defaultTagName: "span",
     props: mergeProps(styleProps(badge({ variant }), sx), props),
