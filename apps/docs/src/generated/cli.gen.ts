@@ -24,6 +24,8 @@ export const API: readonly string[] = [
   "select",
   "keyframes",
   "defineTokens",
+  "defineTokens",
+  "defineTokens",
   "defineTheme",
   "mode",
   "firstThatWorks",

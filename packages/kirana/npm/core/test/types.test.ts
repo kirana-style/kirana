@@ -42,6 +42,9 @@ describe("type entries", () => {
   it("types the tokens a condition of defineTokens' when gives a value", () =>
     check("tokens-when"))
 
+  it("types the tokens that read others of their own group", () =>
+    check("tokens-own-group"))
+
   // One entry for both: Preact 11 moved its elements' types out of the `JSX` namespace.
   it.each(["preact10-elements", "preact11-elements"])(
     "types sx on the elements of %s with @kirana-style/core/preact",

@@ -9,7 +9,7 @@ own test suite keeps 100 % line coverage. The [changelog](https://kirana.style/c
 
 ## Built
 
-- `css`, `own`, `cx`, `props`, `recipe`, `relation`, `select`, `keyframes`, `defineTokens`, `defineTheme`, `mode`, `firstThatWorks`, `fallback`, `positionTry`, `counterStyle`, `viewTransition`, `media`, `container` and `supports`
+- `css`, `own`, `cx`, `props`, `recipe`, `relation`, `select`, `keyframes`, `defineTokens`, `defineTokens`, `defineTokens`, `defineTheme`, `mode`, `firstThatWorks`, `fallback`, `positionTry`, `counterStyle`, `viewTransition`, `media`, `container` and `supports`
 - The `sx` prop in React, Preact, Solid, Qwik, Vue, Svelte, Astro, Angular and Ember (as `[sx]` in Angular templates and the
   `sx` helper in Ember's); see [supported frameworks](https://kirana.style/docs/frameworks/overview.md)
 - Conditions: pseudo-classes, attributes, compounds, at-rules, nesting

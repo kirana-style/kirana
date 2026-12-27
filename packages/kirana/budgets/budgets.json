@@ -1597,6 +1597,30 @@
           "brotli": 137
         }
       },
+      "tokens-own-group": {
+        "css": {
+          "raw": 1567,
+          "gzip": 650,
+          "brotli": 560
+        },
+        "js": {
+          "raw": 587,
+          "gzip": 333,
+          "brotli": 267
+        }
+      },
+      "tokens-own-group-errors": {
+        "css": {
+          "raw": 1241,
+          "gzip": 491,
+          "brotli": 438
+        },
+        "js": {
+          "raw": 1083,
+          "gzip": 506,
+          "brotli": 418
+        }
+      },
       "tokens-registered": {
         "css": {
           "raw": 832,
@@ -1908,8 +1932,8 @@
       "instantiations": 229
     },
     "tokens": {
-      "types": 1837,
-      "instantiations": 581
+      "types": 1841,
+      "instantiations": 584
     }
   }
 }

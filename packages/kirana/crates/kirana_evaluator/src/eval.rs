@@ -157,6 +157,9 @@ const FUNCTION: &str = "function";
 /// object literal; where it stopped follows on the line. A call of it is not a handle.
 const OBJECT_FUNCTION: &str = "a function that builds an object: ";
 
+/// The reason of a binding read while its own value is being evaluated.
+const CYCLE: &str = "cycle";
+
 /// The first line of the reason of a value another module knows only at runtime. For a call of a
 /// project function, three more name the callee, where folding it stopped and in which module.
 const NOT_STATIC: &str = "not static in its module";
@@ -167,6 +170,15 @@ fn function_stop(reason: &str) -> Option<(&str, &str)> {
     match first.strip_prefix(OBJECT_FUNCTION) {
         Some(at) => Some((at, rest)),
         None => (first == FUNCTION).then(|| rest.split_once('\n')).flatten(),
+    }
+}
+
+/// The function of the project `value` is, or the reason of one the compiler cannot run.
+pub(crate) fn function_of(value: &Value) -> Option<Result<&Descriptor, &str>> {
+    match value {
+        Value::Function(descriptor) => Some(Ok(descriptor)),
+        Value::Unknown(reason) if &**reason == FUNCTION || function_stop(reason).is_some() => Some(Err(reason)),
+        _ => None,
     }
 }
 
@@ -323,6 +335,8 @@ pub struct Evaluator<'p, 'a, 'c> {
     /// where a style is expected: there it is reported at the key or the spread, not merged at
     /// runtime as a handle, which would apply nothing.
     pub(crate) runtime_objects: RefCell<FxHashMap<(u32, u32), Arc<str>>>,
+    /// The span of each read of a binding inside the value that defines it, with the binding's name.
+    own_reads: RefCell<FxHashMap<(u32, u32), Arc<str>>>,
     diagnostics: RefCell<Vec<Diagnostic>>,
     /// Reports made, a repeat that only counts (`report_repeated`) included: a style that reported
     /// anything is never answered from the session.
@@ -463,6 +477,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             refused: RefCell::default(),
             statements: std::cell::OnceCell::new(),
             runtime_objects: RefCell::default(),
+            own_reads: RefCell::default(),
             diagnostics: RefCell::default(),
             reports: Cell::new(0),
             named: Cell::new(0),
@@ -1230,6 +1245,9 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
         if let Some(chain) = whole.import_cycle() {
             self.report_cycle(name, chain, at);
         }
+        if matches!(&whole, Value::Unknown(reason) if &**reason == CYCLE) {
+            self.own_reads.borrow_mut().insert(span, Arc::from(name));
+        }
         if span == at {
             // A binding of a plain object (`const s = Object.fromEntries(…)`) is one as well.
             if let Value::Dynamic(dynamic) = &whole
@@ -1246,6 +1264,19 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
             }
         }
         Value::Dynamic(Arc::new(Dynamic::Open(span)))
+    }
+
+    /// The binding `value`, itself or as an entry, reads in the call that defines it: `font.sans` inside
+    /// `font`'s own `defineTokens`.
+    pub(crate) fn read_in_own_call(&self, value: &Value) -> Option<Arc<str>> {
+        match value {
+            Value::Dynamic(dynamic) => match &**dynamic {
+                Dynamic::Open(span) => self.own_reads.borrow().get(span).cloned(),
+                _ => None,
+            },
+            Value::Object(entries) => entries.iter().find_map(|(_, value)| self.read_in_own_call(value)),
+            _ => None,
+        }
     }
 
     /// The reason of an object literal with a key or a spread decided at runtime, written here.
@@ -1435,7 +1466,7 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
         let slot = self.symbols.borrow().get(&symbol).cloned();
         if let Some(slot) = slot {
             self.replay_held(Memo::Symbol(symbol));
-            return slot.unwrap_or_else(|| Value::unknown("cycle"));
+            return slot.unwrap_or_else(|| Value::unknown(CYCLE));
         }
         self.symbols.borrow_mut().insert(symbol, None);
         let start = self.held.borrow().len();
@@ -1715,15 +1746,9 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
                 self.stopped.take();
                 let applied = if runtime.is_some() { None } else { apply(descriptor, &arguments, self, span) };
                 applied.unwrap_or_else(|| {
+                    let stop = runtime.unwrap_or_else(|| Stop::Applied(self.stopped_at(descriptor, &arguments, span)));
                     // A helper whose result is an object literal builds a plain object.
-                    let properties = match &*descriptor.body {
-                        Expr::Object(properties) => Some(properties.as_slice()),
-                        _ => None,
-                    };
-                    let stop = runtime.unwrap_or_else(|| {
-                        Stop::Applied(self.stopped_at(descriptor, properties.unwrap_or_default(), &arguments, span))
-                    });
-                    self.stopped_call(call, stop, properties.is_some())
+                    self.stopped_call(call, stop, matches!(*descriptor.body, Expr::Object(_)))
                 })
             }
             _ if let Some(builtin) = self.global_function(&call.callee) => self.global_call(builtin, call),
@@ -1749,6 +1774,24 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
         value
     }
 
+    /// What a function given to a compiled call ([`function_of`]) returns for `given`, or where running
+    /// it stops.
+    pub(crate) fn applied_to(
+        &self,
+        function: Result<&Descriptor, &str>,
+        given: &Value,
+        span: (u32, u32),
+    ) -> Result<Value, String> {
+        let descriptor = function.map_err(|reason| {
+            // One that is `async` or a generator has no place it stops at.
+            function_stop(reason).map_or_else(|| "its signature".to_owned(), |(at, file)| self.located(at, file))
+        })?;
+        // One that does not read what it is given may leave the parameter out.
+        let arguments = &std::slice::from_ref(given)[..descriptor.params.min(1)];
+        self.stopped.take();
+        apply(descriptor, arguments, self, span).ok_or_else(|| self.stopped_at(descriptor, arguments, span))
+    }
+
     /// The value of `call`, of a project function that did not fold: a runtime value, recorded with
     /// where folding stopped, and as a plain object when the function only ever builds one.
     fn stopped_call(&self, call: &oxc_ast::ast::CallExpression<'a>, stop: Stop, object: bool) -> Value {
@@ -1764,15 +1807,9 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
     }
 
     /// Where a helper stopped folding at a call with static arguments: an argument too many, a
-    /// default, or the first property of the object it returns (`properties`) whose value does not
-    /// fold, with the member it could not read there.
-    fn stopped_at(
-        &self,
-        descriptor: &Descriptor,
-        properties: &[(ExprKey, Expr)],
-        arguments: &[Value],
-        span: (u32, u32),
-    ) -> String {
+    /// default, or the first property of the object it returns whose value does not fold, with the
+    /// member it could not read there.
+    fn stopped_at(&self, descriptor: &Descriptor, arguments: &[Value], span: (u32, u32)) -> String {
         if arguments.len() > descriptor.params {
             return "an argument it has no parameter for".to_owned();
         }
@@ -1790,6 +1827,10 @@ impl<'p, 'a, 'c> Evaluator<'p, 'a, 'c> {
         if let Some(member) = stops(&Expr::Value(Value::Undefined)) {
             return at("a parameter's default".to_owned(), member);
         }
+        let properties = match &*descriptor.body {
+            Expr::Object(properties) => properties.as_slice(),
+            _ => &[],
+        };
         for (key, value) in properties {
             if let ExprKey::Static(name) = key
                 && let Some(member) = stops(value)

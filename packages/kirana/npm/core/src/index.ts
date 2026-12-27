@@ -357,27 +357,49 @@ export type TokenValuesWhen<T> = {
     : TokenValuesWhen<T[K]>
 }
 
+/** The options `defineTokens` takes, for a group of the tokens `T`. */
+export type TokenOptions<T> = {
+  /** Emit every token of the group as a custom property (D-035). */
+  readonly variable?: boolean
+  /**
+   * Every token of the group is read at runtime by code the compiler never sees: their custom
+   * properties are always written (D-086). Implies `variable`.
+   */
+  readonly runtime?: boolean
+  /**
+   * The values tokens take while a condition holds on the root element (`<html>`): each key an
+   * attribute, a pseudo-class, `@media` or `@supports` (a `media()` constant as a computed key),
+   * each value the tokens that change under it. They are declared with the tokens, below every
+   * theme, so a theme on the root still wins (D-144); of two conditions that hold together, the
+   * one written later wins. Only variable tokens take one. As a function it is given the group,
+   * whose tokens the values can read (D-146).
+   */
+  readonly when?:
+    | TokenConditions<T>
+    | ((tokens: Tokens<T>) => TokenConditions<T>)
+}
+
+type TokenConditions<T> = { readonly [condition: string]: TokenValuesWhen<T> }
+
 export function defineTokens<const T extends TokenValues>(
-  _namespace: string,
-  _values: T,
-  _options?: {
-    /** Emit every token of the group as a custom property (D-035). */
-    readonly variable?: boolean
-    /**
-     * Every token of the group is read at runtime by code the compiler never sees: their custom
-     * properties are always written (D-086). Implies `variable`.
-     */
-    readonly runtime?: boolean
-    /**
-     * The values tokens take while a condition holds on the root element (`<html>`): each key an
-     * attribute, a pseudo-class, `@media` or `@supports` (a `media()` constant as a computed key),
-     * each value the tokens that change under it. They are declared with the tokens, below every
-     * theme, so a theme on the root still wins (D-144); of two conditions that hold together, the
-     * one written later wins. Only variable tokens take one.
-     */
-    readonly when?: { readonly [condition: string]: TokenValuesWhen<T> }
-  }
-): Tokens<T> {
+  namespace: string,
+  values: T,
+  options?: TokenOptions<T>
+): Tokens<T>
+/**
+ * `derive` is given the group its values make and returns the tokens that read it, each with a name
+ * of its own: `(font) => ({ heading: font.sans })` (D-146).
+ */
+export function defineTokens<
+  const T extends TokenValues,
+  const D extends TokenValues,
+>(
+  namespace: string,
+  values: T,
+  derive: (tokens: Tokens<T>) => D & { readonly [K in keyof T]?: never },
+  options?: TokenOptions<T & NoInfer<D>>
+): Tokens<T & D>
+export function defineTokens(): never {
   return uncompiled("defineTokens")
 }
 

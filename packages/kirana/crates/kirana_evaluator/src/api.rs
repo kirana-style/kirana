@@ -6,13 +6,13 @@ use kirana_cascade::{DeclarationError, RawValue, declare, is_color};
 use kirana_diagnostics::Code;
 use kirana_ir::canonical::{self, Canonical};
 use kirana_ir::{
-    Api, AtomValue, Condition, ConditionSet, Dynamic, EntryKey, Handle, Key, KeyframesDef, Method, Op, Property,
-    Recipe, Registration, RelationValue, Target, ThemeDef, TokenDef, TokenRef, TokenValue, Value, collapse_whitespace,
-    parse_simple_selectors, query_form,
+    Api, AtomValue, Condition, ConditionSet, Dep, Descriptor, Dynamic, EntryKey, Handle, Key, KeyframesDef, Method, Op,
+    Property, Recipe, Registration, RelationValue, Target, ThemeDef, TokenDef, TokenRef, TokenValue, Value,
+    collapse_whitespace, parse_simple_selectors, query_form,
 };
 use oxc_ast::ast::CallExpression;
 
-use crate::eval::{Evaluator, sp};
+use crate::eval::{Evaluator, function_of, sp};
 use crate::ops;
 use crate::style::{Parts, Strings};
 
@@ -23,6 +23,38 @@ enum Overrides {
     Theme,
     /// A condition's values in `defineTokens`' `when`.
     When,
+}
+
+/// Where a token's value can read a token of its own group.
+const DERIVE: &str = "a function after the values is given the group and returns the tokens that read it: `defineTokens(name, values, (tokens) => ({ … }))`";
+
+/// The place in `own`, the tokens one `defineTokens` call defined, of one `deps` reads that is the token
+/// at `place` or reads it, through any number of others.
+fn reads_back(own: &[Arc<TokenDef>], deps: &[Dep], place: usize) -> Option<usize> {
+    deps.iter()
+        .filter_map(|dep| own_place(own, dep))
+        .find(|&read| read == place || reads_back(own, &own[read].deps, place).is_some())
+}
+
+/// Where the token `dep` names is in `own`, when the same call defined it.
+fn own_place(own: &[Arc<TokenDef>], dep: &Dep) -> Option<usize> {
+    let Dep::Token(read) = dep else { return None };
+    own.iter().position(|token| token.variable == read.variable)
+}
+
+/// Makes the token at `place` read the others of its call as they are once `when` is applied: one that
+/// reads another was made before that one had its conditions, and the stylesheet declares what it reads.
+fn settle(own: &mut [Arc<TokenDef>], place: usize, settled: &mut [bool]) {
+    if std::mem::replace(&mut settled[place], true) {
+        return;
+    }
+    for index in 0..own[place].deps.len() {
+        if let Some(read) = own_place(own, &own[place].deps[index]) {
+            settle(own, read, settled);
+            let read = Dep::Token(own[read].clone());
+            Arc::make_mut(&mut own[place]).deps[index] = read;
+        }
+    }
 }
 
 impl<'a> Evaluator<'_, 'a, '_> {
@@ -419,18 +451,83 @@ impl<'a> Evaluator<'_, 'a, '_> {
             return self.not_evaluable(span, "defineTokens(namespace, values) takes a string and an object");
         };
         self.definitions.borrow_mut().namespaces.push((namespace.to_string(), span));
-        let option = |name: &str| matches!(arguments.get(2), Some((options, _)) if matches!(options.get(name), Some(Value::Bool(true))));
+        // A function after the values derives tokens from them; the options come after it.
+        let third = arguments.get(2).map(|(value, _)| value);
+        let derives = third.and_then(function_of);
+        let options = if derives.is_some() { arguments.get(3).map(|(value, _)| value) } else { third };
+        let option = |name: &str| matches!(options.and_then(|options| options.get(name)), Some(Value::Bool(true)));
         // A runtime token is read through its custom property, so it is a variable too (D-086).
         let runtime = option("runtime");
         let first = {
             let definitions = self.definitions.borrow();
             (definitions.tokens.len(), definitions.catalogue.len())
         };
-        let group = self.token_group(namespace, &[], values, span, option("variable") || runtime, runtime);
-        if let Some(when) = arguments.get(2).and_then(|(options, _)| options.get("when")) {
+        let variable = option("variable") || runtime;
+        let mut group = self.token_group(namespace, &[], values, span, variable, runtime);
+        if let Some(derives) = derives
+            && let Some(derived) = self.derived_tokens(derives, &group, namespace, span)
+            && let Value::Object(written) = &group
+            && let Value::Object(derived) = self.token_group(namespace, &[], &derived, span, variable, runtime)
+        {
+            group = Value::Object(Arc::new(written.iter().chain(derived.iter()).cloned().collect()));
+        }
+        if let Some(when) = options.and_then(|options| options.get("when")) {
             self.token_conditions(&group, when, span, first);
         }
         group
+    }
+
+    /// The tokens a function written after the values returns for the group they make (D-146), each
+    /// with a name the values do not have. `None` once reported.
+    fn derived_tokens(
+        &self,
+        derives: Result<&Descriptor, &str>,
+        group: &Value,
+        namespace: &str,
+        span: (u32, u32),
+    ) -> Option<Vec<(Key, Value)>> {
+        let derived = self.given_group(derives, group, span, &format!("the tokens {namespace} derives"))?;
+        let Value::Object(derived) = derived else {
+            self.report(
+                Code::InvalidValue,
+                span,
+                "the function after the values returns an object: the tokens it derives, each with its value",
+                None,
+            );
+            return None;
+        };
+        let new = |(key, _): &&(Key, Value)| {
+            let taken = key.as_str().filter(|name| group.get(name).is_some());
+            if let Some(name) = taken {
+                self.report(
+                    Code::InvalidValue,
+                    self.entry_span(key, span),
+                    format!("{namespace} has a token {name:?} among its values, so it cannot derive another"),
+                    None,
+                );
+            }
+            taken.is_none()
+        };
+        Some(derived.iter().filter(new).cloned().collect())
+    }
+
+    /// What a function in a `defineTokens` call returns for the group. `None` once reported: `what`
+    /// is not known at build time.
+    fn given_group(
+        &self,
+        function: Result<&Descriptor, &str>,
+        group: &Value,
+        span: (u32, u32),
+        what: &str,
+    ) -> Option<Value> {
+        match self.applied_to(function, group, span) {
+            Ok(value) => Some(value),
+            Err(stopped) => {
+                let message = format!("{what} must be known at build time: the function stops folding at {stopped}");
+                self.report(Code::DynamicToken, span, message, None);
+                None
+            }
+        }
     }
 
     /// `when` (KRN-TOK-013): the values the group's tokens take while a condition holds on the root
@@ -438,6 +535,14 @@ impl<'a> Evaluator<'_, 'a, '_> {
     /// the tokens this call defined, which the stylesheet declares them with, and with their entries
     /// in the catalogue: `first` is where each list stood before the call.
     fn token_conditions(&self, group: &Value, when: &Value, span: (u32, u32), first: (usize, usize)) {
+        let returned;
+        let when = if let Some(function) = function_of(when) {
+            let Some(value) = self.given_group(function, group, span, "the values of `when`") else { return };
+            returned = value;
+            &returned
+        } else {
+            when
+        };
         let Value::Object(entries) = when else {
             return self.report(
                 Code::InvalidValue,
@@ -496,13 +601,26 @@ impl<'a> Evaluator<'_, 'a, '_> {
             let text = conditions.canonical();
             let mut definitions = self.definitions.borrow_mut();
             let definitions = &mut *definitions;
+            let own = &mut definitions.tokens[first.0..];
             for (variable, deps, value) in declared {
-                // Every token a value names is one of this group, which this call defined.
-                let token = definitions.tokens[first.0..]
-                    .iter_mut()
-                    .find(|token| token.variable == variable)
-                    .expect("a token of the group");
-                let token = Arc::make_mut(token);
+                // One whose own value was refused is not defined, so it is declared no other.
+                let Some(place) = own.iter().position(|token| token.variable == variable) else { continue };
+                if let Some(read) = reads_back(own, &deps, place) {
+                    let identity = &own[place].identity;
+                    let read = if read == place {
+                        "the token itself, which leaves it with none".to_owned()
+                    } else {
+                        format!("{}, which reads {identity}: CSS gives neither a value", own[read].identity)
+                    };
+                    self.report(
+                        Code::InvalidValue,
+                        at,
+                        format!("`when` value for {identity} reads {read}"),
+                        Some("give one of them a value of its own"),
+                    );
+                    continue;
+                }
+                let token = Arc::make_mut(&mut own[place]);
                 token.deps.extend(deps);
                 let entry = definitions.catalogue[first.1..]
                     .iter_mut()
@@ -516,6 +634,21 @@ impl<'a> Evaluator<'_, 'a, '_> {
                 });
             }
         }
+        let own = &mut self.definitions.borrow_mut().tokens[first.0..];
+        let mut settled = vec![false; own.len()];
+        for place in 0..own.len() {
+            settle(own, place, &mut settled);
+        }
+    }
+
+    /// Reports a value that reads the binding its own call defines, which holds nothing yet, and
+    /// whether it does: `what` names the value, `help` where the group's own tokens can be read.
+    fn reads_own_call(&self, value: &Value, at: (u32, u32), what: &str, help: Option<&str>) -> bool {
+        let read = self.read_in_own_call(value);
+        if let Some(name) = &read {
+            self.report(Code::DynamicToken, at, format!("{what} reads `{name}`, which this call defines"), help);
+        }
+        read.is_some()
     }
 
     fn token_group(
@@ -616,19 +749,19 @@ impl<'a> Evaluator<'_, 'a, '_> {
                             self.token(at, namespace, &inner_path, TokenValue::Plain(plain), variable, runtime, None)
                         }
                         _ if inner.iter().any(|(_, value)| !value.is_static()) => {
-                            self.report(Code::DynamicToken, span, "token values must be known at build time", None);
+                            if !self.reads_own_call(value, at, &format!("token {}", identity()), Some(DERIVE)) {
+                                self.report(Code::DynamicToken, span, "token values must be known at build time", None);
+                            }
                             continue;
                         }
                         _ => self.token_group(namespace, &inner_path, inner, span, group_variable, group_runtime),
                     }
                 }
                 _ if !value.is_static() => {
-                    self.report(
-                        Code::DynamicToken,
-                        at,
-                        format!("token {namespace}.{} is not known at build time", inner_path.join(".")),
-                        None,
-                    );
+                    let token = format!("token {namespace}.{}", inner_path.join("."));
+                    if !self.reads_own_call(value, at, &token, Some(DERIVE)) {
+                        self.report(Code::DynamicToken, at, format!("{token} is not known at build time"), None);
+                    }
                     continue;
                 }
                 _ => {
@@ -751,9 +884,13 @@ impl<'a> Evaluator<'_, 'a, '_> {
         by: Overrides,
         out: &mut Vec<(String, TokenValue)>,
     ) {
-        let (cannot, value_of) = match by {
-            Overrides::Theme => ("a theme cannot override it", "theme value"),
-            Overrides::When => ("`when` cannot give it another value", "`when` value"),
+        let (cannot, value_of, help) = match by {
+            Overrides::Theme => ("a theme cannot override it", "theme value", None),
+            Overrides::When => (
+                "`when` cannot give it another value",
+                "`when` value",
+                Some("write `when` as a function: it is given the group, `when: (tokens) => ({ … })`"),
+            ),
         };
         for (key, value) in overrides {
             let Key::Str(name) = key else { continue };
@@ -779,12 +916,10 @@ impl<'a> Evaluator<'_, 'a, '_> {
                         (Some(light), Some(dark), _) => TokenValue::Modes { light, dark },
                         (_, _, Some(plain)) => TokenValue::Plain(plain),
                         _ => {
-                            self.report(
-                                Code::InvalidValue,
-                                span,
-                                format!("{value_of} for {} is not a CSS value", token.identity),
-                                None,
-                            );
+                            let what = format!("{value_of} for {}", token.identity);
+                            if !self.reads_own_call(value, self.entry_span(key, span), &what, help) {
+                                self.report(Code::InvalidValue, span, format!("{what} is not a CSS value"), None);
+                            }
                             continue;
                         }
                     };

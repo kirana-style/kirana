@@ -53,11 +53,12 @@ export const ctx = defineTokens(
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Namespace        | The first argument names the group. Together with the owning package name it forms the token identity; duplicates within one package are the `token-namespace-collision` diagnostic; one namespace in two packages compiles apart and is the `token-namespace-shared` info when the project uses both groups: a compiled module declares each, or imports a binding (directly or through re-exports) whose value holds its tokens. A group of an installed module the project never imports a binding of does not count. |
 | Value            | A CSS value string, a number, another token (alias), or a mode object `{ light, dark }`.                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `variable: true` | Makes the token a CSS custom property. A third argument `{ variable: true }` does so for every token of the group. Only variable tokens can be overridden by a theme or assigned.                                                                                                                                                                                                                                                                                                                                        |
+| `variable: true` | Makes the token a CSS custom property. The options, the last argument, do so for every token of the group (`{ variable: true }`). Only variable tokens can be overridden by a theme or assigned.                                                                                                                                                                                                                                                                                                                         |
 | Composition      | A value may interpolate tokens: `` `calc(${space[1]} * -1)` ``, `` `color-mix(in oklab, ${theme.primary} 80%, transparent)` ``.                                                                                                                                                                                                                                                                                                                                                                                          |
 | Usage            | Tokens are used as imported values (`space[4]`, `theme.primary`) in `css()`, recipes and other tokens. String paths such as `"space.4"` are not accepted in objects (D-007). A member that does not exist on a token group is `unknown-token`.                                                                                                                                                                                                                                                                           |
 | Assignment       | A variable token used as a computed key assigns its custom property on the element: `css({ [ctx.iconSize]: "1.25rem" })`. Descendants reading `ctx.iconSize` follow the assignment. A non-variable token as a key is `token-not-variable`.                                                                                                                                                                                                                                                                               |
-| `when`           | The third argument's `when` gives tokens of the group other values while a condition holds on the root element: `when: { '[data-theme="blue"]': { primary: "blue" } }` (KRN-TOK-013).                                                                                                                                                                                                                                                                                                                                    |
+| Own group        | A function after the values is given the group and returns more tokens of it: `(font) => ({ heading: font.sans })` (KRN-TOK-014).                                                                                                                                                                                                                                                                                                                                                                                        |
+| `when`           | The options' `when` gives tokens of the group other values while a condition holds on the root element: `when: { '[data-theme="blue"]': { primary: "blue" } }` (KRN-TOK-013).                                                                                                                                                                                                                                                                                                                                            |
 
 **KRN-TOK-002** — `defineTokens` MUST infer precise TypeScript types from its argument (keys, value
 categories, mode presence) so that editors complete token keys and type-check their use. Kirana MUST NOT
@@ -136,7 +137,7 @@ bundle names is what each environment's latest build emitted, read across enviro
 rebuild that no longer names a token leaves it out. A build with no finished bundle (a dev server,
 `kirana-style check`, a host that reports none) declares every variable token its code names.
 
-**KRN-TOK-013** — `defineTokens`' third argument MAY hold `when`: an object whose keys are conditions
+**KRN-TOK-013** — `defineTokens`' options MAY hold `when`: an object whose keys are conditions
 on the root element and whose values give tokens of the group other values, shaped as a theme's
 overrides are (a value, a token, a `{ light, dark }` pair, nested groups) (D-144). A key is a
 condition key as a style writes one (a string, or a condition constant as a computed key) made only
@@ -165,6 +166,31 @@ export const theme = defineTokens(
   { variable: true, when: { '[data-theme="blue"]': { primary: "blue" } } }
 )
 // @layer kirana.tokens { :root{--kv1:navy;--kv2:0.5rem} :root:where([data-theme="blue"]){--kv1:blue} }
+```
+
+**KRN-TOK-014** — `defineTokens` MAY take a function after the values, before the options (D-146). It
+is given the group the values make and returns an object of more tokens, shaped as the values are,
+which are the group's own: the options apply to them, `when` may give them values, a theme overrides
+them, and their identity is the namespace and their key. A name the values have is `invalid-value`.
+`when` MAY be a function too, given the whole group, whose result is read as the object KRN-TOK-013
+describes. Both run at build time as a helper in `css()` does (KRN-CMP-003); one that cannot, or that
+returns no object, is reported at the call (`dynamic-token`, `invalid-value`).
+
+A token written to the stylesheet MUST bring each token of its group it reads, with that one's
+conditions. A `when` value that reads its own token, or one that reads it back through any number of
+steps and whatever the conditions, is `invalid-value` and is left out: on one element CSS makes every
+custom property of such a cycle invalid. A value written in a call that reads the binding the call
+defines (`font.sans` among `font`'s own values) is `dynamic-token`, naming the binding and the
+function that is given the group.
+
+```ts
+export const font = defineTokens(
+  "font",
+  { sans: "Inter" },
+  (font) => ({ heading: font.sans }),
+  { variable: true, when: { '[data-heading="lora"]': { heading: "Lora" } } }
+)
+// @layer kirana.tokens { :root{--kv1:Inter;--kv2:var(--kv1)} :root:where([data-heading="lora"]){--kv2:Lora} }
 ```
 
 ## Modes and themes

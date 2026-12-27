@@ -516,3 +516,19 @@ fn a_key_written_elsewhere_or_twice_is_refused() {
     let renamed = rename(&mut p, "card.tsx", "space.md", 7, "lg").unwrap();
     assert!(renamed["tokens.ts"].contains("const sizes = { lg: \"1rem\" }"), "{}", renamed["tokens.ts"]);
 }
+
+/// A derived token is renamed where the function writes its key. One the function reads through its
+/// parameter, which the text of a use does not name, is refused rather than left reading nothing.
+#[test]
+fn a_token_derived_from_its_group_is_renamed_and_the_one_it_reads_refused() {
+    let tokens = r#"import { defineTokens } from "@kirana-style/core"
+export const font = defineTokens("font", { sans: "Inter" }, (own) => ({ heading: own.sans }), { variable: true })
+"#;
+    let card = "import { css } from \"@kirana-style/core\"\nimport { font } from \"./tokens\"\nexport const card = css({ fontFamily: font.heading })\n";
+    let mut p = project(&[("tokens.ts", tokens), ("card.tsx", card)], json!({}));
+    let renamed = rename(&mut p, "card.tsx", "font.heading", 6, "title").unwrap();
+    assert_eq!(renamed["tokens.ts"], tokens.replace("heading:", "title:"));
+    assert_eq!(renamed["card.tsx"], card.replace("font.heading", "font.title"));
+    let refusal = rename(&mut p, "tokens.ts", "sans:", 1, "body").unwrap_err();
+    assert!(refusal.contains("would not compile to the same styles"), "{refusal}");
+}

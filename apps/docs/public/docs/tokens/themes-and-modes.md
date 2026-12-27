@@ -131,6 +131,26 @@ computed key. Each value names the tokens that change, a nested group as the
 group nests it, and may be a light and dark pair. When two conditions hold
 together and set the same token, the one written later wins.
 
+A value may be another token of the same group. Write `when` as a function, which
+is given the group:
+
+```ts
+export const theme = defineTokens(
+  "theme",
+  { primary: "navy", accent: "gray" },
+  {
+    variable: true,
+    when: (theme) => ({
+      '[data-menu-accent="bold"]': { accent: theme.primary },
+    }),
+  }
+)
+```
+
+The accent then follows `primary` through its themes and its other conditions.
+Two tokens may not read each other this way, under one condition or two: CSS
+gives neither a value, and the compiler reports it (`invalid-value`).
+
 These values are declared with the tokens' defaults, below every theme. So a
 theme wins over them on `<html>` too: a project can put its own `defineTheme` on
 the root of a design system that makes its choices this way. Written as a style
