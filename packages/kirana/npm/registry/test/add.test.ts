@@ -14,7 +14,7 @@ import { pathToFileURL } from "node:url"
 
 import { afterAll, describe, expect, it, vi } from "vite-plus/test"
 
-import { cmdWord, pathArgument, runProgram } from "../src/add.ts"
+import { cmdWord, formatWritten, pathArgument, runProgram } from "../src/add.ts"
 import { buildRegistry } from "../src/build.ts"
 import { check, hashOf } from "../src/check.ts"
 import { main } from "../src/index.ts"
@@ -359,22 +359,26 @@ describe("the project's formatter, run on what was written", () => {
 })
 
 describe("the formatter the workspace's root lists", () => {
-  /** A workspace (`bun.lock` at its root) with these files and the registry in `into`, and `ui add @acme/button` run in `files.cwd`. */
-  async function inWorkspace(files: Record<string, string>, into: string) {
+  /** A workspace (`bun.lock` at its root) with these files and the registry in `into`, and `ui add` of `items` run in `files.cwd`. */
+  async function inWorkspace(
+    files: Record<string, string>,
+    into: string,
+    items = ["@acme/button"]
+  ) {
     const top = mkdtempSync(path.join(root, "workspace-"))
-    const items = [KIT, SX, BUTTON].map((item): [string, string] => [
+    const published = [KIT, SX, BUTTON].map((item): [string, string] => [
       `${into}/acme/${item.name}.json`,
       JSON.stringify(item),
     ])
     for (const [name, text] of Object.entries({
       "bun.lock": "",
-      ...Object.fromEntries(items),
+      ...Object.fromEntries(published),
       ...files,
     })) {
       mkdirSync(path.dirname(path.join(top, name)), { recursive: true })
       writeFileSync(path.join(top, name), text)
     }
-    return { top, ...(await add(path.join(top, files.cwd!), "@acme/button")) }
+    return { top, ...(await add(path.join(top, files.cwd!), ...items)) }
   }
   const PACKAGE = {
     "packages/ui/package.json": JSON.stringify({
@@ -416,6 +420,86 @@ describe("the formatter the workspace's root lists", () => {
       "bunx vp fmt --no-error-on-unmatched-pattern packages/ui/src/lib/kit/axes.ts packages/ui/app/globals.css packages/ui/src/lib/sx.ts packages/ui/src/components/button.styles.ts packages/ui/src/components/button.tsx",
       top,
     ])
+  })
+
+  it("gives the formatter a file outside the folder it runs from by its absolute path", async () => {
+    const LORA: Item = {
+      name: "font-lora",
+      type: "font",
+      version: "1.0.0",
+      dependencies: { "@fontsource-variable/lora": "^5.2.0" },
+      font: {
+        family: "'Lora Variable', serif",
+        import: "@fontsource-variable/lora",
+      },
+    }
+    const workspace = (app: object, ui: object) => ({
+      cwd: "apps/web",
+      "package.json": JSON.stringify({ workspaces: ["apps/*", "packages/*"] }),
+      "node_modules/vite-plus/package.json": "{}",
+      "apps/web/package.json": JSON.stringify(app),
+      "apps/web/kirana.config.json": JSON.stringify({
+        ui: { workspace: "../../packages/ui" },
+      }),
+      "apps/web/src/main.ts": 'import "@kirana-style/core/stylesheet.css"\n',
+      ...PACKAGE,
+      "packages/ui/package.json": JSON.stringify({
+        name: "@workspace/ui",
+        dependencies: { react: "^19.0.0", "@kirana-style/core": "0.3.2" },
+        ...ui,
+      }),
+      "packages/ui/acme/font-lora.json": JSON.stringify(LORA),
+    })
+    const VITE_PLUS = { devDependencies: { "vite-plus": "^1.12.0" } }
+    const command = "bunx vp fmt --no-error-on-unmatched-pattern"
+    // The app lists it: the package's files are outside, the script that imports the font is not.
+    const inApp = await inWorkspace(workspace(VITE_PLUS, {}), "packages/ui", [
+      "@acme/sx",
+      "@acme/font-lora",
+    ])
+    expect(inApp.code).toBe(0)
+    expect(inApp.ran).toContainEqual([
+      `${command} ${path.join(inApp.top, "packages/ui/src/lib/sx.ts")} src/main.ts`,
+      path.join(inApp.top, "apps/web"),
+    ])
+    // The package lists it: the other way round.
+    const inPackage = await inWorkspace(
+      workspace({}, VITE_PLUS),
+      "packages/ui",
+      ["@acme/sx", "@acme/font-lora"]
+    )
+    expect(inPackage.code).toBe(0)
+    expect(inPackage.ran).toContainEqual([
+      `${command} src/lib/sx.ts ${path.join(inPackage.top, "apps/web/src/main.ts")}`,
+      path.join(inPackage.top, "packages/ui"),
+    ])
+  })
+
+  it("splits a long list where a command would hold 50 files or 4,000 characters of paths", () => {
+    const cwd = mkdtempSync(path.join(root, "long-"))
+    const manifest = { devDependencies: { prettier: "^3" } }
+    writeFileSync(path.join(cwd, "package.json"), JSON.stringify(manifest))
+    mkdirSync(path.join(cwd, "node_modules/prettier"), { recursive: true })
+    writeFileSync(path.join(cwd, "node_modules/prettier/package.json"), "{}")
+    /** How many files each command takes, of `count` with names of `length` characters. */
+    const split = (count: number, length: number) => {
+      const files = Array.from({ length: count }, (_, index) =>
+        `${index}`.padStart(length, "x")
+      )
+      const taken: string[][] = []
+      formatWritten([], [{ root: cwd, files }], [readProject(cwd)], () => {}, {
+        // `npx prettier --write --ignore-unknown`, then the files.
+        run: (words) => {
+          taken.push(words.slice(4))
+          return 0
+        },
+      })
+      expect(taken.flat()).toEqual(files)
+      return taken.map((batch) => batch.length)
+    }
+    expect(split(50, 20)).toEqual([50])
+    expect(split(101, 20)).toEqual([50, 50, 1])
+    expect(split(50, 100)).toEqual([40, 10])
   })
 
   it("prefers the project's own formatter, and says when neither it nor the root lists one", async () => {
