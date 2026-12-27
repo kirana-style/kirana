@@ -6,13 +6,25 @@
 type Level = "off" | "info" | "warning" | "error"
 
 /** One export of one module holding a scale's values: `{ module: "@kirana-style/preset-scales", export: "space" }`. */
-export type ScaleSource = { readonly module: string; readonly export: string }
+export type ScaleSource = {
+  readonly module: string
+  readonly export: string
+  /**
+   * The export of `module` a value written in brackets is passed to: with `"fontSizeOf"`,
+   * `text-[0.8rem]` is `fontSizeOf("0.8rem")`. Without one, such a value is used as written.
+   */
+  readonly arbitrary?: string
+}
 
 /**
  * One export of one module and the path to a value inside it, read as an import would read it:
  * `{ module: "@kirana-style/preset-scales", export: "breakpoint", path: ["md"] }` is `breakpoint.md`.
  */
-export type ExportSource = ScaleSource & { readonly path?: readonly string[] }
+export type ExportSource = {
+  readonly module: string
+  readonly export: string
+  readonly path?: readonly string[]
+}
 
 /**
  * A variant: the condition key `css()` accepts (`":hover"`, `"@media (width >= 48rem)"`), or the

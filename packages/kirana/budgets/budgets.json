@@ -1753,6 +1753,18 @@
           "brotli": 230
         }
       },
+      "utility-surface-function": {
+        "css": {
+          "raw": 537,
+          "gzip": 276,
+          "brotli": 253
+        },
+        "js": {
+          "raw": 481,
+          "gzip": 261,
+          "brotli": 236
+        }
+      },
       "values-color-interpolation-margin-trim": {
         "css": {
           "raw": 394,
@@ -1868,7 +1880,7 @@
       "instantiations": 1499
     },
     "states": {
-      "types": 4350,
+      "types": 4349,
       "instantiations": 320
     },
     "sx-react": {

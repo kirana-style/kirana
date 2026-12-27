@@ -20,7 +20,9 @@ beside it, and port in small steps.
    (`variants: { dark: { module: "./styles/mode.ts", export: "DARK" } }`), and the codemod writes
    `[DARK]` and imports it; an `@utility` it already has as a handle goes under `utilities.handles`
    (`{ "scroll-fade": { module, export: "scrollFade" } }`), one that only sets declarations is a
-   `static` rule under `utilities.utilities`.
+   `static` rule under `utilities.utilities`. A scale whose steps are computed names the function for
+   the sizes between them (`fontSize: [{ module, export: "fontSize", arbitrary: "fontSizeOf" }]`), and
+   `text-[0.8rem]` becomes `fontSizeOf("0.8rem")`.
 2. **Dry-run the codemod, read the diff and the report:**
    ```bash
    npx kirana-style migrate tailwind src src/globals.css   # Tailwind: sources plus the CSS that declares variants and utilities

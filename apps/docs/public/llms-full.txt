@@ -1571,6 +1571,17 @@ export default defineConfig({
 })
 ```
 
+A scale may also name the function its bracketed values go through, so
+`text-[0.8rem]` follows your type scale as `text-sm` does:
+
+```ts file="kirana.config.ts"
+utilities: {
+  scales: {
+    fontSize: [{ module: "./src/scales.ts", export: "fontSize", arbitrary: "fontSizeOf" }],
+  },
+}
+```
+
 Your design system's own conditions and styles are names too: a variant may name
 the export that holds its condition, and `utilities.handles` names a style
 handle a utility applies before the string's own declarations:
@@ -9098,6 +9109,7 @@ What each one becomes:
 | You configure                 | The codemod writes                                                    |
 | ----------------------------- | --------------------------------------------------------------------- |
 | a variant as an export        | that export as a computed key, imported: `[DARK]`, `[screen.md]`      |
+| `arbitrary` on a scale        | a bracketed value as that function's call: `fontSizeOf("0.8rem")`     |
 | nothing (the preset's `md:`)  | `{ [breakpoint.md]: space[6] }`: the preset's breakpoints are exports |
 | a handle                      | the handle, imported, first in `sx`: `sx={[scrollFade, styles.list]}` |
 | a handle under a variant      | a report: a handle applies whole                                      |
@@ -10927,6 +10939,22 @@ The application's own grammar, merged after every preset. It has four parts:
 | `utilities` | What each root sets, as rules tried in order.                                                                                                        |
 | `variants`  | A name for any condition `css()` accepts, or the export holding one; a condition starting with `::` is a pseudo-element block.                       |
 | `handles`   | A utility name for a style handle the design system exports, applied whole.                                                                          |
+
+A scale's source may also name a function of the same module, in `arbitrary`.
+Every value written in brackets that a rule on the scale takes is passed to it:
+
+```ts
+fontSize: [
+  { module: "./src/scales.ts", export: "fontSize", arbitrary: "fontSizeOf" },
+]
+```
+
+- `text-[0.8rem]` is `fontSizeOf("0.8rem")`, and `text-(length:--size)` is
+  `fontSizeOf("var(--size)")`: a size between the steps stays on your type scale;
+- `kirana-style migrate tailwind` writes the call, imported;
+- without `arbitrary`, a bracketed value is used as written;
+- the function is one Kirana runs at build time and returns a CSS value. One that
+  does not is `utility-unsupported`.
 
 An export is `{ module, export, path? }`, read as an `import` would read
 `export` and then each key of `path`. A variant written as one is the design

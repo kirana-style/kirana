@@ -1,0 +1,25 @@
+{
+  "utilities": {
+    "scales": {
+      "fontSize": [
+        { "module": "./scales.ts", "export": "fontSize", "arbitrary": "fontSizeOf" }
+      ],
+      "space": [{ "module": "./scales.ts", "export": "space" }],
+      "nothing": [{ "module": "./scales.ts", "export": "space", "arbitrary": "nothing" }],
+      "string": [{ "module": "./scales.ts", "export": "space", "arbitrary": "notAFunction" }],
+      "missing": [{ "module": "./scales.ts", "export": "space", "arbitrary": "missing" }]
+    },
+    "utilities": {
+      "text": [
+        { "properties": ["fontSize"], "scale": "fontSize" },
+        { "properties": ["color"], "scale": "space", "alpha": true }
+      ],
+      "leading": [{ "properties": ["lineHeight"], "number": {} }],
+      "p": [{ "properties": ["padding"], "scale": "space" }],
+      "w": [{ "properties": ["width"], "scale": "nothing" }],
+      "h": [{ "properties": ["height"], "scale": "string" }],
+      "max-w": [{ "properties": ["maxWidth"], "scale": "missing" }]
+    },
+    "variants": { "hover": ":hover" }
+  }
+}

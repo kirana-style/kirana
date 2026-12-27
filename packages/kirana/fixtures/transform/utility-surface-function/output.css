@@ -1,0 +1,30 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.tokens {
+  :root {
+    --kvqsFz: 1;
+  }
+}
+@layer kirana.atoms {
+  .k0_Q2g7 {
+    padding: calc(0.25rem * 3);
+  }
+  .k50_D9ur {
+    color: red;
+  }
+  .k6g_He9h {
+    font-size: calc(0.875rem * var(--kvqsFz));
+  }
+  .k6g_2HMH {
+    font-size: calc(var(--size) * var(--kvqsFz));
+  }
+  .k7i_gmBI {
+    line-height: 1.2;
+  }
+  .kaJ_ES2o {
+    width: 3px;
+  }
+  .k6g-KFHz_7tME:where(:hover) {
+    font-size: calc(0.8rem * var(--kvqsFz));
+  }
+}

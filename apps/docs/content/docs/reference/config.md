@@ -150,6 +150,22 @@ The application's own grammar, merged after every preset. It has four parts:
 | `variants`  | A name for any condition `css()` accepts, or the export holding one; a condition starting with `::` is a pseudo-element block.                       |
 | `handles`   | A utility name for a style handle the design system exports, applied whole.                                                                          |
 
+A scale's source may also name a function of the same module, in `arbitrary`.
+Every value written in brackets that a rule on the scale takes is passed to it:
+
+```ts
+fontSize: [
+  { module: "./src/scales.ts", export: "fontSize", arbitrary: "fontSizeOf" },
+]
+```
+
+- `text-[0.8rem]` is `fontSizeOf("0.8rem")`, and `text-(length:--size)` is
+  `fontSizeOf("var(--size)")`: a size between the steps stays on your type scale;
+- `kirana-style migrate tailwind` writes the call, imported;
+- without `arbitrary`, a bracketed value is used as written;
+- the function is one Kirana runs at build time and returns a CSS value. One that
+  does not is `utility-unsupported`.
+
 An export is `{ module, export, path? }`, read as an `import` would read
 `export` and then each key of `path`. A variant written as one is the design
 system's own condition:

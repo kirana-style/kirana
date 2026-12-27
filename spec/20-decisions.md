@@ -2255,7 +2255,8 @@ Decisions adopted while building M0 and M1.
 
 ### D-115 — A grammar names a design system's conditions and handles
 
-- **Status:** Accepted (2026-10-30). Answers consumer feedback on `migrate tailwind` against a design system.
+- **Status:** Accepted (2026-10-30), amended (2026-12-27). Answers consumer feedback on `migrate
+  tailwind` against a design system.
 - **Decision:** a utility grammar's variant is a condition key or an export holding one,
   `{ module, export, path? }`, read as an import reads it, as a scale names its source.
   `utilities.handles` maps a utility name to an exported style handle in the same shape (the
@@ -2286,6 +2287,14 @@ Decisions adopted while building M0 and M1.
   dark) is not one export; such a project exports one condition for `dark:` or keeps the default.
   A variant's export is read only when used, so a wrong one is reported where it is used, not when
   the configuration is read.
+- **Amended (2026-12-27):** a scale's source may name a function its module exports, `arbitrary`,
+  which every bracketed value a rule on that scale takes is passed to: `text-[0.8rem]` is
+  `fontSizeOf("0.8rem")`, which the codemod writes as that call. A design system whose steps are
+  computed (a type scale over one token) had its steps follow the token and the sizes between them
+  not. It is on the scale and not on a rule, so a design system that points `fontSize` at its own
+  module says both in one place and keeps the preset's `text` root, colours and alignment included;
+  a rule option would have had it restate the root, since a grammar replaces roots whole. The
+  function takes every bracketed value, a relative one (`1.2em`) too: what it makes of each is its own.
 - **Elaborated in:** [06-authoring-api](./06-authoring-api.md#the-utility-surface),
   [07-tokens-themes-presets](./07-tokens-themes-presets.md#presets).
 

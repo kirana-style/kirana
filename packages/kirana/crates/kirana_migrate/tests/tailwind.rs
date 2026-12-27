@@ -1257,6 +1257,29 @@ fn an_exported_variant_is_written_as_its_export() {
     assert_eq!(report, ["`broken:p-2`: `broken` names `NOT_A_CONDITION`, which is not one condition"]);
 }
 
+/// A bracketed value is written as a call of the function its scale names, imported.
+#[test]
+fn a_bracketed_value_is_written_as_the_scales_function() {
+    let mut grammar = design_system(false);
+    let module = root().join("type.ts").to_string_lossy().into_owned();
+    for (scale, arbitrary) in [("fontSize", "fontSizeOf"), ("radius", "missing")] {
+        for source in grammar.scales.get_mut(scale).unwrap() {
+            source.module.clone_from(&module);
+            source.arbitrary = Some(arbitrary.to_owned());
+        }
+    }
+    let (source, report) = run_with(
+        &grammar,
+        "a.tsx",
+        "export const A = () => <p className=\"text-sm md:text-[0.8rem] -mt-[3px] rounded-[2px]\" />\n",
+    );
+    assert!(source.contains("import { fontSize, fontSizeOf } from \"./type\"\n"), "{source}");
+    assert!(source.contains("fontSizeOf(\"0.8rem\")"), "{source}");
+    assert!(source.contains("calc(3px * -1)"), "{source}");
+    assert_eq!(report.len(), 1, "{report:?}");
+    assert!(report[0].contains("`rounded-[2px]`: `missing` is not a function"), "{report:?}");
+}
+
 /// With a `dark` variant of its own, a design system's dark condition sets every property: no
 /// per-mode tokens and no `light-dark()` pairs.
 #[test]
