@@ -207,14 +207,14 @@
       },
       "diagnostics-help": {
         "css": {
-          "raw": 764,
-          "gzip": 374,
-          "brotli": 310
+          "raw": 723,
+          "gzip": 362,
+          "brotli": 302
         },
         "js": {
-          "raw": 1240,
-          "gzip": 688,
-          "brotli": 591
+          "raw": 1234,
+          "gzip": 682,
+          "brotli": 583
         }
       },
       "directives-and-hashbang": {
@@ -1407,14 +1407,14 @@
       },
       "style-closing-tag-definitions": {
         "css": {
-          "raw": 847,
-          "gzip": 391,
+          "raw": 831,
+          "gzip": 381,
           "brotli": 351
         },
         "js": {
-          "raw": 806,
-          "gzip": 472,
-          "brotli": 394
+          "raw": 800,
+          "gzip": 469,
+          "brotli": 421
         }
       },
       "style-helpers": {
@@ -1465,15 +1465,27 @@
           "brotli": 232
         }
       },
-      "themes-and-modes": {
+      "theme-empty": {
         "css": {
-          "raw": 1016,
-          "gzip": 367,
-          "brotli": 319
+          "raw": 297,
+          "gzip": 172,
+          "brotli": 154
         },
         "js": {
-          "raw": 983,
-          "gzip": 488,
+          "raw": 572,
+          "gzip": 342,
+          "brotli": 313
+        }
+      },
+      "themes-and-modes": {
+        "css": {
+          "raw": 1000,
+          "gzip": 358,
+          "brotli": 306
+        },
+        "js": {
+          "raw": 965,
+          "gzip": 480,
           "brotli": 404
         }
       },

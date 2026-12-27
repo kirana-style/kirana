@@ -4,7 +4,7 @@
 // in it would end the `<style>` element of a page that inlines the stylesheet: each is refused
 // where it is written, once. A use of what was refused reports nothing more.
 export const t = ({"script": "var(--kvsD22)", "inline": "var(--kvOzHF)", "mode": "var(--kvf2ZO)", "size": "var(--kv4krL)"})
-export const theme = "kt5gLF"
+export const theme = ""
 const spin = "kfnqqV"
 
 

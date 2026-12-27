@@ -218,6 +218,9 @@ inherited property. A box that declares the token again hands nothing on, so the
 declaration, built there from the box's values, stands. A token no written theme states and no style
 assigns has neither name.
 
+A theme that overrides nothing (`defineTheme(theme, {})`) MUST compile to no class and no rule, as a
+style with no entries does.
+
 Only variable tokens can be overridden: an inlined token has no property to override, so overriding one
 is `token-not-variable` and the fix is to declare the token `variable: true` (D-035). Themes MAY be
 declared in any module (D-006).

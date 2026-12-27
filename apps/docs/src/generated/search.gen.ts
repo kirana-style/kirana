@@ -1620,7 +1620,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Themes and modes",
     "section": "tokens",
     "heading": "Themes",
-    "text": "defineTheme overrides variable tokens for a subtree: Everything inside the section reads the new value; everything outside is untouched. Themes nest, and a theme may override some tokens and leave the rest. Only variable tokens can be overridden: overriding an inlined one is an error (token-not-variable), because there is no variable to change. If a token needs a theme, declare its group with variable: true."
+    "text": "defineTheme overrides variable tokens for a subtree: Everything inside the section reads the new value; everything outside is untouched. Themes nest, and a theme may override some tokens and leave the rest. One that overrides nothing yet (defineTheme(theme, {})) adds no class and no rule, so a project can start from an empty theme on <html>. Only variable tokens can be overridden: overriding an inlined one is an error (token-not-variable), because there is no variable to change. If a token needs a theme, declare its group with variable: true."
   },
   {
     "id": "/docs/tokens/themes-and-modes#per-mode-overrides",

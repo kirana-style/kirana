@@ -726,6 +726,10 @@ impl<'a> Evaluator<'_, 'a, '_> {
         };
         let mut declarations = Vec::new();
         self.overrides(group, overrides, span, Overrides::Theme, &mut declarations);
+        // A theme that sets nothing is a style with no entries: no class to write, no rule to emit.
+        if declarations.is_empty() {
+            return Value::Handle(Arc::new(Handle::default()));
+        }
         let canonical = canonical::text(&declarations);
         let class = self.ctx.names.named('t', &[self.ctx.package, &canonical]);
         let deps = self.deps_in(&canonical);
