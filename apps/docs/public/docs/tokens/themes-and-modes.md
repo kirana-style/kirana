@@ -52,6 +52,8 @@ export const brand = defineTheme(theme, {
 
 Everything inside the section reads the new value; everything outside is
 untouched. Themes nest, and a theme may override some tokens and leave the rest.
+One that overrides nothing yet (`defineTheme(theme, {})`) adds no class and no
+rule, so a project can start from an empty theme on `<html>`.
 
 <!-- ::figure-themes -->
 

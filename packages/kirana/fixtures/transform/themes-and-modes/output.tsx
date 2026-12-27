@@ -4,11 +4,11 @@ import { fixed, theme } from "./tokens"
 
 export const brand = "ktbTwq"
 export const coloured = "ktLqfH"
-export const broken = "ktyEA8"
-export const notVariable = "ktyEA8"
+export const broken = ""
+export const notVariable = ""
 export const invalid = undefined
 // A condition key is not a token name: skipped.
-export const conditional = "ktyEA8"
+export const conditional = ""
 // Two fixed tokens holding the same variable token.
 export const aliases = ({"a": "var(--kvHzaz)", "b": "var(--kvHzaz)"})
 

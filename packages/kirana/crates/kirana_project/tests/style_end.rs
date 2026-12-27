@@ -91,9 +91,8 @@ fn a_theme_value_is_refused_as_a_token_value_is() {
             (Code::InvalidValue, format!("theme value for t.mode: {REASON}"), "mode".to_owned()),
         ]
     );
-    // The theme leaves both tokens as they are.
-    let themes = &sheet[sheet.find("@layer kirana.themes {").unwrap()..sheet.find("@layer kirana.atoms {").unwrap()];
-    assert!(!themes.contains("--kv"), "{sheet}");
+    // The theme leaves both tokens as they are, so it writes no rule.
+    assert!(!sheet.contains("@layer kirana.themes {"), "{sheet}");
     let (diagnostics, sheet) = compile(
         "export const t = defineTokens(\"t\", { note: \"none\" }, { variable: true })\nexport const theme = defineTheme(t, { note: \"'</style>'\" })\nexport const a = css({ content: t.note })\n",
     );
