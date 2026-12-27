@@ -130,6 +130,7 @@ What each one becomes:
 | You configure                 | The codemod writes                                                    |
 | ----------------------------- | --------------------------------------------------------------------- |
 | a variant as an export        | that export as a computed key, imported: `[DARK]`, `[screen.md]`      |
+| `arbitrary` on a scale        | a bracketed value as that function's call: `fontSizeOf("0.8rem")`     |
 | nothing (the preset's `md:`)  | `{ [breakpoint.md]: space[6] }`: the preset's breakpoints are exports |
 | a handle                      | the handle, imported, first in `sx`: `sx={[scrollFade, styles.list]}` |
 | a handle under a variant      | a report: a handle applies whole                                      |

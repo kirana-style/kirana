@@ -11,7 +11,7 @@ use kirana_ir::{Key, Value};
 use kirana_utility::{Expr, Scales, Tree};
 
 use crate::ImportName;
-use crate::eval::Evaluator;
+use crate::eval::{Evaluator, apply};
 use crate::ops;
 
 impl Scales for Evaluator<'_, '_, '_> {
@@ -23,20 +23,22 @@ impl Scales for Evaluator<'_, '_, '_> {
 /// A declaration under its conditions, its value rendered.
 type Lowered = (Vec<String>, String, Value);
 
-/// An expression's value: the token itself, or CSS text around it.
-fn value_of(expr: Expr) -> Value {
-    // A scale value is a string or a token, whose CSS text always exists.
-    let text = |expr: Expr| ops::css_text(&value_of(expr)).unwrap_or_default();
+/// An expression's value: the token itself, or CSS text around it. `call` runs the function a
+/// bracketed value goes through.
+fn value_of(expr: Expr, call: &dyn Fn(&str, &str, Value) -> Value) -> Value {
+    // A scale value is a string or a token, and `call` gives one, so its CSS text always exists.
+    let text = |expr: Expr| ops::css_text(&value_of(expr, call)).unwrap_or_default();
     match expr {
         Expr::Text(text) => Value::str(text),
         Expr::Token { value, .. } => value,
+        Expr::Call { module, export, argument } => call(&module, &export, value_of(*argument, call)),
         Expr::Negate(inner) => Value::str(format!("calc({} * -1)", text(*inner))),
         Expr::Alpha(inner, percent) => {
             Value::str(format!("color-mix(in oklab, {} {percent}%, transparent)", text(*inner)))
         }
         Expr::Concat(parts) => Value::str(parts.into_iter().map(text).collect::<String>()),
         // A pair still here after `kirana_utility::settle_pairs` is its value.
-        Expr::Paired(inner) => value_of(*inner),
+        Expr::Paired(inner) => value_of(*inner, call),
     }
 }
 
@@ -56,6 +58,25 @@ fn tree_value(tree: Tree<Value>) -> Value {
 }
 
 impl Evaluator<'_, '_, '_> {
+    /// What `export` of `module` makes of a bracketed value, as `css()` would read the call. One that
+    /// gives no CSS value is reported, and the value stays as written.
+    fn arbitrary(&self, module: &str, export: &str, argument: Value, span: (u32, u32)) -> Value {
+        // An export that is no function was refused with its utility.
+        if let Value::Function(descriptor) = Scales::export(self, module, export)
+            && let Some(value) = apply(&descriptor, std::slice::from_ref(&argument), self, span)
+            && ops::css_text(&value).is_some()
+        {
+            return value;
+        }
+        self.report(
+            Code::UtilityUnsupported,
+            span,
+            format!("`{export}({:?})` gives no CSS value at build time", ops::css_text(&argument).unwrap_or_default()),
+            Some("the function a scale's `arbitrary` names takes the value written and returns one"),
+        );
+        argument
+    }
+
     /// Lowers a utility string to the handles it applies (`utilities.handles`, D-115) and the style
     /// object the rest stands for, reporting what cannot be lowered. `None` when no grammar is
     /// configured (the surface is disabled).
@@ -98,7 +119,9 @@ impl Evaluator<'_, '_, '_> {
                     blocks.len() - 1
                 }
             };
-            blocks[index].1.push((entry.conditions, entry.property, value_of(entry.value)));
+            let value =
+                value_of(entry.value, &|module, export, argument| self.arbitrary(module, export, argument, span));
+            blocks[index].1.push((entry.conditions, entry.property, value));
         }
         // A property written `{scale.key}` is that token as the key: it sets the custom property.
         let key = |name: &str| match kirana_utility::property_token(grammar, self, name) {

@@ -437,8 +437,12 @@ routed by its shape as Tailwind infers its type (a colour to a root's colour rul
 `bg-[url(…)]` or `bg-[linear-gradient(…)]` to its image rule), a
 variable (`w-(--x)`), either led by the data type Tailwind lets it name (`text-(length:--size)`,
 `bg-[image:var(--x)]`), which goes to the rule whose properties take that type, a negative
-(`-mt-2`), a colour with alpha (`bg-blue-600/50`, mixed with `transparent`), a fraction (`w-1/2`). Variants: the grammar's names (`hover:`, `md:`, `@md:`), each
-a condition key or the export holding one (`breakpoint.md`, D-115), and Tailwind's built-in forms —
+(`-mt-2`), a colour with alpha (`bg-blue-600/50`, mixed with `transparent`), a fraction (`w-1/2`).
+Where a source of the rule's scale names a function (`arbitrary`), a bracketed value or a variable
+MUST be what that function returns for it (`text-[0.8rem]` is `fontSizeOf("0.8rem")`), run at build
+time as `css()` runs a call; one that is no such function, or returns no CSS value, is
+`utility-unsupported` (D-115). Variants: the grammar's names (`hover:`, `md:`, `@md:`), each a
+condition key or the export holding one (`breakpoint.md`, D-115), and Tailwind's built-in forms —
 `data-*`, `aria-*`, `has-*`, `not-*`, `nth-*`, `supports-*`, `[&…]` on the element itself, named and
 arbitrary container queries. A variant whose condition is a pseudo-element
 (`::after`) makes a block of its own (KRN-CAS-007); `::before` and `::after` get `content: ""`.

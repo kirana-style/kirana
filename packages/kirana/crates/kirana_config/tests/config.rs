@@ -235,6 +235,16 @@ fn utility_grammar() {
             "utilities.utilities.e: a number's step must be positive"
         ]
     );
+    // A scale may name the function its bracketed values go through.
+    let config = Config::from_json(
+        r#"{"utilities":{"scales":{"a":[{"module":"@acme/tokens","export":"a","arbitrary":"aOf"}]}}}"#,
+    )
+    .unwrap();
+    assert_eq!(config.utilities.unwrap().scales["a"][0].arbitrary.as_deref(), Some("aOf"));
+    assert_eq!(
+        messages(r#"{"utilities":{"scales":{"a":[{"module":"@acme/tokens","export":"a","arbitrary":""}]}}}"#),
+        ["utilities.scales.a: `arbitrary` names no export"]
+    );
     // A relative module is relative to the project root, wherever the importing file is.
     let config = Config::from_json(
         r#"{"root":"/app/web","utilities":{"scales":{

@@ -59,7 +59,7 @@ describe("mergeGrammars", () => {
           {
             scales: {
               color: [
-                { module: "./theme.ts", export: "theme" },
+                { module: "./theme.ts", export: "theme", arbitrary: "mix" },
                 { module: "@acme/tokens", export: "colors" },
               ],
             },
@@ -69,7 +69,7 @@ describe("mergeGrammars", () => {
         (root, module) => `${root}|${module}`
       )?.scales?.color
     ).toEqual([
-      { module: "/app|./theme.ts", export: "theme" },
+      { module: "/app|./theme.ts", export: "theme", arbitrary: "mix" },
       { module: "@acme/tokens", export: "colors" },
     ])
   })

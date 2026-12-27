@@ -1,0 +1,47 @@
+[
+  {
+    "code": "KRN1707",
+    "name": "utility-unsupported",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 582,
+      "end": 611
+    },
+    "message": "`h-[4px]`: `notAFunction` is not a function known at build time",
+    "help": [
+      "point the scale's `arbitrary` at a function its module exports"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-unsupported"
+  },
+  {
+    "code": "KRN1707",
+    "name": "utility-unsupported",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 582,
+      "end": 611
+    },
+    "message": "`max-w-[5px]`: `missing` is not a function known at build time",
+    "help": [
+      "point the scale's `arbitrary` at a function its module exports"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-unsupported"
+  },
+  {
+    "code": "KRN1707",
+    "name": "utility-unsupported",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 582,
+      "end": 611
+    },
+    "message": "`nothing(\"3px\")` gives no CSS value at build time",
+    "help": [
+      "the function a scale's `arbitrary` names takes the value written and returns one"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#utility-unsupported"
+  }
+]

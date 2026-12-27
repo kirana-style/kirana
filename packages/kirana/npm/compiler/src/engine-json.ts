@@ -88,8 +88,8 @@ export function mergeGrammars(
   for (const grammar of present) {
     for (const [name, sources] of Object.entries(grammar.scales ?? {})) {
       scales[name] = sources.map((source) => ({
+        ...source,
         module: resolved(source.module),
-        export: source.export,
       }))
     }
     Object.assign(utilities, grammar.utilities)

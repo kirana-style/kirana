@@ -210,6 +210,17 @@ export default defineConfig({
 })
 ```
 
+A scale may also name the function its bracketed values go through, so
+`text-[0.8rem]` follows your type scale as `text-sm` does:
+
+```ts file="kirana.config.ts"
+utilities: {
+  scales: {
+    fontSize: [{ module: "./src/scales.ts", export: "fontSize", arbitrary: "fontSizeOf" }],
+  },
+}
+```
+
 Your design system's own conditions and styles are names too: a variant may name
 the export that holds its condition, and `utilities.handles` names a style
 handle a utility applies before the string's own declarations:

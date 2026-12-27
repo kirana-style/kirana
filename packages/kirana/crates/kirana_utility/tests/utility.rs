@@ -148,6 +148,7 @@ fn text(utility: &str) -> Vec<String> {
         match expr {
             Expr::Text(text) => text.clone(),
             Expr::Token { export, path, .. } => format!("{export}.{}", path.join(".")),
+            Expr::Call { export, argument, .. } => format!("{export}({})", render(argument)),
             Expr::Negate(inner) => format!("-({})", render(inner)),
             Expr::Alpha(inner, percent) => format!("{}/{percent}", render(inner)),
             Expr::Concat(parts) => parts.iter().map(render).collect(),
@@ -537,6 +538,58 @@ fn tailwinds_spacing_function_is_steps_of_space_1() {
     for grammar in [bare, none] {
         let declarations = kirana_utility::lower(&grammar, &scales(), "w-[--spacing(2)]").expect("lowers");
         assert_eq!(declarations[0].value, Expr::Text("--spacing(2)".to_owned()));
+    }
+}
+
+/// A value written in brackets goes to the function its scale names, whatever wraps it after; a key
+/// and a value another rule takes do not.
+#[test]
+fn a_scales_function_takes_bracketed_values() {
+    let identity = Value::Function(std::sync::Arc::new(kirana_ir::Descriptor {
+        captured: Vec::new(),
+        params: 1,
+        defaults: Vec::new(),
+        body: std::sync::Arc::new(kirana_ir::Expr::Param(0)),
+    }));
+    let mut scales = scales();
+    scales.0.insert(("./s".to_owned(), "sizeOf".to_owned()), identity);
+    let mut grammar = grammar();
+    let source = |export: &str, arbitrary: Option<&str>| kirana_config::ScaleSource {
+        module: "./s".to_owned(),
+        export: export.to_owned(),
+        arbitrary: arbitrary.map(str::to_owned),
+    };
+    // The first source to name one, after another that only holds keys.
+    grammar.scales.insert("size".to_owned(), vec![source("space", None), source("size", Some("sizeOf"))]);
+    let value = |utility: &str| {
+        let declarations = kirana_utility::lower(&grammar, &scales, utility)?;
+        Ok::<_, kirana_utility::Failure>(declarations.into_iter().next().unwrap().value)
+    };
+    let call = |argument: Expr| Expr::Call {
+        module: "./s".to_owned(),
+        export: "sizeOf".to_owned(),
+        argument: Box::new(argument),
+    };
+    let written = |text: &str| Expr::Text(text.to_owned());
+    assert_eq!(value("text-[2rem]"), Ok(call(written("2rem"))));
+    assert_eq!(value("text-(length:--x)"), Ok(call(written("var(--x)"))));
+    assert_eq!(value("text-[#fff]"), Ok(written("#fff")));
+    assert!(matches!(value("text-sm"), Ok(Expr::Token { .. })));
+    let wrapped: kirana_config::Rule = serde_json::from_value(serde_json::json!({
+        "properties": ["margin"], "scale": "size", "negative": true, "alpha": true, "format": "f({value})"
+    }))
+    .unwrap();
+    grammar.utilities.insert("o".to_owned(), vec![wrapped]);
+    let value = |utility: &str| kirana_utility::lower(&grammar, &scales, utility).unwrap()[0].value.clone();
+    let inner = Expr::Alpha(Box::new(Expr::Negate(Box::new(call(written("2rem"))))), 50.0);
+    assert_eq!(value("-o-[2rem]/50"), Expr::Concat(vec![written("f("), inner, written(")")]));
+    // An export that is no function is named.
+    let mut grammar = grammar.clone();
+    grammar.scales.insert("size".to_owned(), vec![source("size", Some("size"))]);
+    for utility in ["text-[2rem]", "-o-[2rem]/50"] {
+        let failure = kirana_utility::lower(&grammar, &scales, utility).unwrap_err();
+        assert_eq!(failure.code, Code::UtilityUnsupported);
+        assert_eq!(failure.message, format!("`{utility}`: `size` is not a function known at build time"));
     }
 }
 

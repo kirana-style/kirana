@@ -783,6 +783,11 @@ impl<'s> Walker<'s> {
         match expr {
             Expr::Text(text) => vec![Part::Text(text.clone())],
             Expr::Token { module, export, path, .. } => vec![Part::Code(self.token(module, export, path))],
+            Expr::Call { module, export, argument } => {
+                let function = self.token(module, export, &[]);
+                let argument = render_value(&self.parts(argument));
+                vec![Part::Code(format!("{function}({argument})"))]
+            }
             Expr::Negate(inner) => {
                 let mut parts = vec![Part::Text("calc(".to_owned())];
                 parts.extend(self.parts(inner));
@@ -2655,7 +2660,9 @@ fn layers_read(environment: &dyn Environment, expr: &Expr) -> Vec<String> {
     match expr {
         Expr::Text(_) => Vec::new(),
         Expr::Token { .. } => layer(environment, expr).map(|(key, _)| key).into_iter().collect(),
-        Expr::Negate(inner) | Expr::Alpha(inner, _) | Expr::Paired(inner) => layers_read(environment, inner),
+        Expr::Call { argument: inner, .. } | Expr::Negate(inner) | Expr::Alpha(inner, _) | Expr::Paired(inner) => {
+            layers_read(environment, inner)
+        }
         Expr::Concat(parts) => parts.iter().flat_map(|part| layers_read(environment, part)).collect(),
     }
 }
@@ -2677,7 +2684,7 @@ fn substitute(environment: &dyn Environment, expr: &Expr, setters: &[&Entry]) ->
         Expr::Negate(inner) => Ok(Expr::Negate(Box::new(whole(inner)))),
         Expr::Alpha(inner, percent) => Ok(Expr::Alpha(Box::new(whole(inner)), *percent)),
         // A size's paired line height is never a composition's.
-        Expr::Text(_) | Expr::Paired(_) => Ok(expr.clone()),
+        Expr::Text(_) | Expr::Call { .. } | Expr::Paired(_) => Ok(expr.clone()),
         Expr::Concat(parts) => {
             let mut items: Vec<Vec<Result<Expr, Option<String>>>> = vec![Vec::new()];
             for part in parts {

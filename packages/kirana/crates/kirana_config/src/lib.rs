@@ -277,6 +277,10 @@ impl ExportSource {
 pub struct ScaleSource {
     pub module: String,
     pub export: String,
+    /// The export of `module` a value written in brackets is passed to: with `fontSizeOf`,
+    /// `text-[0.8rem]` is `fontSizeOf("0.8rem")`. Without one, such a value is used as written.
+    #[serde(default)]
+    pub arbitrary: Option<String>,
 }
 
 /// What one utility root sets. Which kind a rule is follows from its keys: `static`, else `values`,
@@ -584,6 +588,11 @@ fn validate_grammar(grammar: &Grammar, problems: &mut Vec<Diagnostic>) {
             problems.push(invalid(format!(
                 "utilities.handles: {name:?} is not a utility name (no variant, `-`, `!` or space)"
             )));
+        }
+    }
+    for (name, sources) in &grammar.scales {
+        if sources.iter().any(|source| source.arbitrary.as_deref() == Some("")) {
+            problems.push(invalid(format!("utilities.scales.{name}: `arbitrary` names no export")));
         }
     }
     for (root, rules) in &grammar.utilities {

@@ -22,6 +22,8 @@ pub enum Expr {
     Text(String),
     /// A key of a scale: `path` inside `export` of `module`, and the value found there.
     Token { module: String, export: String, path: Vec<String>, value: Value },
+    /// `export` of `module` called with a value written in brackets (`fontSizeOf("0.8rem")`).
+    Call { module: String, export: String, argument: Box<Expr> },
     /// `calc(<value> * -1)`.
     Negate(Box<Expr>),
     /// `color-mix(in oklab, <value> <percent>%, transparent)`.
@@ -736,6 +738,17 @@ pub fn declarations(
                         Some("the module declaring it must be a dependency of this package".to_owned()),
                     ));
                 }
+                // So must the function a bracketed value goes through.
+                let calls = declarations.iter().find_map(|(_, value)| called(value));
+                if let Some((module, export)) = calls
+                    && !matches!(scales.export(module, export), Value::Function(_))
+                {
+                    return Err(fail(
+                        Code::UtilityUnsupported,
+                        format!("`{utility}`: `{export}` is not a function known at build time"),
+                        Some("point the scale's `arbitrary` at a function its module exports".to_owned()),
+                    ));
+                }
                 return Ok(declarations);
             }
         }
@@ -745,6 +758,16 @@ pub fn declarations(
     } else {
         fail(Code::UnknownUtility, format!("`{utility}` is not a utility"), nearest(grammar.utilities.keys(), name))
     })
+}
+
+/// The function a value calls, as its module and export: a rule calls one at most.
+fn called(value: &Expr) -> Option<(&str, &str)> {
+    match value {
+        Expr::Call { module, export, .. } => Some((module, export)),
+        Expr::Negate(inner) | Expr::Alpha(inner, _) | Expr::Paired(inner) => called(inner),
+        Expr::Concat(parts) => parts.iter().find_map(called),
+        Expr::Text(_) | Expr::Token { .. } => None,
+    }
 }
 
 /// Grammar text with its references resolved: `{scale.key}` is that token, and `{value}` the
@@ -854,7 +877,11 @@ fn apply_scale(
         if !takes(written) {
             return None;
         }
-        written_expr(grammar, scales, written.text.clone())
+        let value = written_expr(grammar, scales, written.text.clone());
+        match rule.scale.as_ref().and_then(|scale| arbitrary_function(grammar, scale)) {
+            Some((module, export)) => Expr::Call { module, export, argument: Box::new(value) },
+            None => value,
+        }
     } else if let Some(fraction) = rule.fractions.then(|| fraction(value)).flatten() {
         Expr::Text(fraction)
     } else if let Some(found) = rule
@@ -909,6 +936,12 @@ fn pair_modifier(grammar: &Grammar, scales: &dyn Scales, property: &str, modifie
             .and_then(Result::ok)?;
         declarations.into_iter().find_map(|(name, expr)| (name == property).then_some(expr))
     })
+}
+
+/// The function a scale passes a bracketed value to: the first of its sources to name one, as its
+/// module and export.
+fn arbitrary_function(grammar: &Grammar, scale: &str) -> Option<(String, String)> {
+    grammar.scales[scale].iter().find_map(|source| Some((source.module.clone(), source.arbitrary.clone()?)))
 }
 
 /// A key's value in a scale: `600` in `color.blue` is written `blue-600`.
