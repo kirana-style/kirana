@@ -12,8 +12,8 @@ import { toggle, toggleScope } from "./toggle.styles"
 import type { ToggleVariants } from "./toggle"
 
 type GroupContext = ToggleVariants & {
-  spacing?: number
-  orientation?: "horizontal" | "vertical"
+  spacing?: number | undefined
+  orientation?: "horizontal" | "vertical" | undefined
 }
 
 const ToggleGroupContext = React.createContext<GroupContext>({
@@ -35,7 +35,7 @@ function ToggleGroup<Value = unknown>({
   React.ComponentProps<typeof ToggleGroupPrimitive<Value>>,
   "className" | "style"
 > &
-  GroupContext & { sx?: Sx }) {
+  GroupContext & { sx?: Sx | undefined }) {
   const own = styleProps(toggleGroup.root, sx)
   return (
     <ToggleGroupPrimitive<Value>
@@ -64,7 +64,7 @@ function ToggleGroupItem({
   size = "default",
   ...props
 }: Omit<React.ComponentProps<typeof TogglePrimitive>, "className"> &
-  ToggleVariants & { sx?: Sx }) {
+  ToggleVariants & { sx?: Sx | undefined }) {
   const context = React.useContext(ToggleGroupContext)
   const chosen = {
     variant: context.variant || variant,

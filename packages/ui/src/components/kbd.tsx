@@ -6,14 +6,14 @@ import { kbd } from "./kbd.styles"
 function Kbd({
   sx,
   ...props
-}: Omit<React.ComponentProps<"kbd">, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<"kbd">, "className"> & { sx?: Sx | undefined }) {
   return <kbd data-slot="kbd" {...props} sx={[kbd.root, sx]} />
 }
 
 function KbdGroup({
   sx,
   ...props
-}: Omit<React.ComponentProps<"kbd">, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<"kbd">, "className"> & { sx?: Sx | undefined }) {
   return <kbd data-slot="kbd-group" {...props} sx={[kbd.group, sx]} />
 }
 

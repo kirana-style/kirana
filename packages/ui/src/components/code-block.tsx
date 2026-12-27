@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { Button } from "./button"
+import { useLabels } from "@workspace/ui/lib/kirana/labels-provider"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
 import { codeBlock } from "./code-block.styles"
 import { visuallyHidden } from "./visually-hidden.styles"
@@ -10,7 +11,9 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 
-type Div = Omit<React.ComponentProps<"div">, "className"> & { sx?: Sx }
+type Div = Omit<React.ComponentProps<"div">, "className"> & {
+  sx?: Sx | undefined
+}
 
 function CodeBlock({
   sx,
@@ -18,8 +21,8 @@ function CodeBlock({
   size = "default",
   ...props
 }: Div & {
-  variant?: "default" | "destructive"
-  size?: "default" | "sm"
+  variant?: "default" | "destructive" | undefined
+  size?: "default" | "sm" | undefined
 }) {
   return (
     <div
@@ -60,8 +63,15 @@ function CodeBlockCopyButton({
   size = "icon-xs",
   sx,
   onClick,
+  copyLabel,
+  copiedLabel,
   ...props
-}: React.ComponentProps<typeof Button> & { value: string }) {
+}: React.ComponentProps<typeof Button> & {
+  value: string
+  copyLabel?: string | undefined
+  copiedLabel?: string | undefined
+}) {
+  const labels = useLabels("codeBlock")
   const [copied, setCopied] = React.useState(false)
 
   React.useEffect(() => {
@@ -80,7 +90,9 @@ function CodeBlockCopyButton({
         data-copied={copied || undefined}
         variant={variant}
         size={size}
-        aria-label={copied ? "Copied" : "Copy"}
+        aria-label={
+          copied ? (copiedLabel ?? labels.copied) : (copyLabel ?? labels.copy)
+        }
         sx={[codeBlock.copyButton, sx]}
         onClick={(event) => {
           onClick?.(event)
@@ -98,7 +110,7 @@ function CodeBlockCopyButton({
         )}
       </Button>
       <span aria-live="polite" sx={visuallyHidden}>
-        {copied ? "Copied" : ""}
+        {copied ? (copiedLabel ?? labels.copied) : ""}
       </span>
     </>
   )
@@ -113,10 +125,10 @@ function CodeBlockContent({
   startLine = 1,
   ...props
 }: Omit<React.ComponentProps<"pre">, "className"> & {
-  sx?: Sx
-  wrap?: boolean
-  lineNumbers?: boolean
-  startLine?: number
+  sx?: Sx | undefined
+  wrap?: boolean | undefined
+  lineNumbers?: boolean | undefined
+  startLine?: number | undefined
 }) {
   return (
     <pre
@@ -149,8 +161,8 @@ function CodeBlockLine({
   children,
   ...props
 }: Omit<React.ComponentProps<"span">, "className"> & {
-  sx?: Sx
-  variant?: "default" | "added" | "removed" | "highlighted"
+  sx?: Sx | undefined
+  variant?: "default" | "added" | "removed" | "highlighted" | undefined
 }) {
   const empty =
     children === undefined ||

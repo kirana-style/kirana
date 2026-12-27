@@ -13,7 +13,7 @@ function Separator({
   orientation = "horizontal",
   ...props
 }: Omit<React.ComponentProps<typeof SeparatorPrimitive>, "className"> & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <SeparatorPrimitive

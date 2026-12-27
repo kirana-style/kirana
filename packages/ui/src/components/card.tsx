@@ -3,13 +3,15 @@ import * as React from "react"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
 import { card } from "./card.styles"
 
-type El = Omit<React.ComponentProps<"div">, "className"> & { sx?: Sx }
+type El = Omit<React.ComponentProps<"div">, "className"> & {
+  sx?: Sx | undefined
+}
 
 function Card({
   sx,
   size = "default",
   ...props
-}: El & { size?: "default" | "sm" }) {
+}: El & { size?: "default" | "sm" | undefined }) {
   return (
     <div data-slot="card" data-size={size} {...props} sx={[card.root, sx]} />
   )

@@ -23,11 +23,11 @@ type Theme = "light" | "dark"
 export type ChartConfig = Record<
   string,
   {
-    label?: React.ReactNode
-    icon?: React.ComponentType
+    label?: React.ReactNode | undefined
+    icon?: React.ComponentType | undefined
   } & (
-    | { color?: string; theme?: never }
-    | { color?: never; theme: Record<Theme, string> }
+    | { color?: string | undefined; theme?: undefined }
+    | { color?: undefined; theme: Record<Theme, string> }
   )
 >
 
@@ -56,10 +56,10 @@ type ChartContainerProps<
   "className" | "style" | "renderTooltipBody" | "renderer"
 > & {
   config: ChartConfig
-  tooltip?: React.ReactNode
-  motion?: boolean | ChartMotionOptions
-  legend?: React.ReactNode
-  sx?: Sx
+  tooltip?: React.ReactNode | undefined
+  motion?: boolean | ChartMotionOptions | undefined
+  legend?: React.ReactNode | undefined
+  sx?: Sx | undefined
 }
 
 function ChartContainer<
@@ -114,9 +114,9 @@ function ChartContainer<
     ...rest,
     ...(width === undefined ? {} : { initialWidth: width }),
     ...(rest.height === undefined && !fill ? { aspectRatio } : {}),
-    className: plotProps.className,
-    style: fill ? { ...plotProps.style, height: "auto" } : plotProps.style,
-    renderTooltipBody,
+    ...plotProps,
+    ...(fill ? { style: { ...plotProps.style, height: "auto" } } : {}),
+    ...(renderTooltipBody === undefined ? {} : { renderTooltipBody }),
   }
   const plot = renderer ? (
     <RendererChart key={width ?? "server"} renderer={renderer} {...shared} />
@@ -154,7 +154,7 @@ function ChartContainer<
 export type ChartTooltipRow = {
   name: string
   value: React.ReactNode
-  active?: boolean
+  active?: boolean | undefined
 }
 
 function ChartTooltipContent({
@@ -171,27 +171,33 @@ function ChartTooltipContent({
   nameKey,
   labelKey,
 }: {
-  hideLabel?: boolean
-  hideIndicator?: boolean
-  indicator?: "line" | "dot" | "dashed"
-  label?: React.ReactNode
-  labelFormatter?: (
-    label: React.ReactNode,
-    points: readonly ChartPoint[]
-  ) => React.ReactNode
-  formatter?: (
-    value: ChartValue,
-    name: string,
-    point: ChartPoint,
-    index: number,
-    datum: unknown
-  ) => React.ReactNode
-  color?: string
-  nameKey?: string
-  labelKey?: string
-  rows?: (points: readonly ChartPoint[]) => readonly ChartTooltipRow[]
-  sx?: Sx
-  labelSx?: Sx
+  hideLabel?: boolean | undefined
+  hideIndicator?: boolean | undefined
+  indicator?: "line" | "dot" | "dashed" | undefined
+  label?: React.ReactNode | undefined
+  labelFormatter?:
+    | ((
+        label: React.ReactNode,
+        points: readonly ChartPoint[]
+      ) => React.ReactNode)
+    | undefined
+  formatter?:
+    | ((
+        value: ChartValue,
+        name: string,
+        point: ChartPoint,
+        index: number,
+        datum: unknown
+      ) => React.ReactNode)
+    | undefined
+  color?: string | undefined
+  nameKey?: string | undefined
+  labelKey?: string | undefined
+  rows?:
+    | ((points: readonly ChartPoint[]) => readonly ChartTooltipRow[])
+    | undefined
+  sx?: Sx | undefined
+  labelSx?: Sx | undefined
 }) {
   const { config } = useChart()
   const points = React.useContext(PointsContext)
@@ -336,10 +342,10 @@ function ChartLegendContent({
   verticalAlign = "bottom",
   keys,
 }: {
-  hideIcon?: boolean
-  verticalAlign?: "top" | "bottom"
-  keys?: readonly string[]
-  sx?: Sx
+  hideIcon?: boolean | undefined
+  verticalAlign?: "top" | "bottom" | undefined
+  keys?: readonly string[] | undefined
+  sx?: Sx | undefined
 }) {
   const { config } = useChart()
   const entries = (keys ?? Object.keys(config)).filter(

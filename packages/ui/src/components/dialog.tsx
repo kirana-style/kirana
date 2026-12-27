@@ -5,6 +5,7 @@ import * as React from "react"
 import { Dialog as DialogPrimitive } from "@kirana-ui/react/dialog"
 import { props as styleProps } from "@kirana-style/core"
 
+import { useLabels } from "@workspace/ui/lib/kirana/labels-provider"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
 import { dialog } from "./dialog.styles"
 import { backdropMotion, modalMotion } from "./overlay.styles"
@@ -41,7 +42,7 @@ function DialogOverlay({
   sx,
   ...props
 }: Omit<React.ComponentProps<typeof DialogPrimitive.Backdrop>, "className"> & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <DialogPrimitive.Backdrop
@@ -56,11 +57,14 @@ function DialogContent({
   sx,
   children,
   showCloseButton = true,
+  closeLabel,
   ...props
 }: Omit<React.ComponentProps<typeof DialogPrimitive.Popup>, "className"> & {
-  showCloseButton?: boolean
-  sx?: Sx
+  showCloseButton?: boolean | undefined
+  closeLabel?: string | undefined
+  sx?: Sx | undefined
 }) {
+  const labels = useLabels("dialog")
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -76,7 +80,7 @@ function DialogContent({
             render={<Button variant="ghost" size="icon-sm" sx={dialog.close} />}
           >
             <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-            <span sx={visuallyHidden}>Close</span>
+            <span sx={visuallyHidden}>{closeLabel ?? labels.close}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>
@@ -84,7 +88,9 @@ function DialogContent({
   )
 }
 
-type El = Omit<React.ComponentProps<"div">, "className"> & { sx?: Sx }
+type El = Omit<React.ComponentProps<"div">, "className"> & {
+  sx?: Sx | undefined
+}
 
 function DialogHeader({ sx, ...props }: El) {
   return <div data-slot="dialog-header" {...props} sx={[dialog.header, sx]} />
@@ -93,15 +99,20 @@ function DialogHeader({ sx, ...props }: El) {
 function DialogFooter({
   sx,
   showCloseButton = false,
+  closeLabel,
   children,
   ...props
-}: El & { showCloseButton?: boolean }) {
+}: El & {
+  showCloseButton?: boolean | undefined
+  closeLabel?: string | undefined
+}) {
+  const labels = useLabels("dialog")
   return (
     <div data-slot="dialog-footer" {...props} sx={[dialog.footer, sx]}>
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close render={<Button variant="outline" />}>
-          Close
+          {closeLabel ?? labels.close}
         </DialogPrimitive.Close>
       )}
     </div>
@@ -112,7 +123,7 @@ function DialogTitle({
   sx,
   ...props
 }: Omit<React.ComponentProps<typeof DialogPrimitive.Title>, "className"> & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <DialogPrimitive.Title
@@ -130,7 +141,7 @@ function DialogDescription({
   React.ComponentProps<typeof DialogPrimitive.Description>,
   "className"
 > & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <DialogPrimitive.Description

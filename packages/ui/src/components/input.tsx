@@ -9,7 +9,7 @@ function Input({
   sx,
   type,
   ...props
-}: Omit<React.ComponentProps<"input">, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<"input">, "className"> & { sx?: Sx | undefined }) {
   return (
     <InputPrimitive
       type={type}

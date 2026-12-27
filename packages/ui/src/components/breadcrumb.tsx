@@ -1,8 +1,11 @@
+"use client"
+
 import * as React from "react"
 import { mergeProps, useRender } from "@kirana-ui/react/use-render"
 import type { PartComponentProps } from "@kirana-ui/react/runtime"
 import { props as styleProps } from "@kirana-style/core"
 
+import { useLabels } from "@workspace/ui/lib/kirana/labels-provider"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
 import { breadcrumb } from "./breadcrumb.styles"
 import { visuallyHidden } from "./visually-hidden.styles"
@@ -13,11 +16,23 @@ import MoreHorizontalCircle01Icon from "@hugeicons/core-free-icons/MoreHorizonta
 type El<T extends "nav" | "ol" | "li" | "span"> = Omit<
   React.ComponentProps<T>,
   "className"
-> & { sx?: Sx }
+> & { sx?: Sx | undefined }
 
-function Breadcrumb({ sx, ...props }: El<"nav">) {
+function Breadcrumb({
+  sx,
+  label,
+  ...props
+}: El<"nav"> & {
+  label?: string | undefined
+}) {
+  const labels = useLabels("breadcrumb")
   return (
-    <nav aria-label="breadcrumb" data-slot="breadcrumb" {...props} sx={sx} />
+    <nav
+      aria-label={label ?? labels.label}
+      data-slot="breadcrumb"
+      {...props}
+      sx={sx}
+    />
   )
 }
 
@@ -37,7 +52,7 @@ function BreadcrumbLink({
   sx,
   render,
   ...props
-}: Omit<PartComponentProps<"a">, "className"> & { sx?: Sx }) {
+}: Omit<PartComponentProps<"a">, "className"> & { sx?: Sx | undefined }) {
   return useRender({
     defaultTagName: "a",
     props: mergeProps(styleProps(breadcrumb.link, sx), props),
@@ -73,7 +88,14 @@ function BreadcrumbSeparator({ children, sx, ...props }: El<"li">) {
   )
 }
 
-function BreadcrumbEllipsis({ sx, ...props }: El<"span">) {
+function BreadcrumbEllipsis({
+  sx,
+  label,
+  ...props
+}: El<"span"> & {
+  label?: string | undefined
+}) {
+  const labels = useLabels("breadcrumb")
   return (
     <span
       data-slot="breadcrumb-ellipsis"
@@ -83,7 +105,7 @@ function BreadcrumbEllipsis({ sx, ...props }: El<"span">) {
       sx={[breadcrumb.ellipsis, sx]}
     >
       <HugeiconsIcon icon={MoreHorizontalCircle01Icon} strokeWidth={2} />
-      <span sx={visuallyHidden}>More</span>
+      <span sx={visuallyHidden}>{label ?? labels.more}</span>
     </span>
   )
 }

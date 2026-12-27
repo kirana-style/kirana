@@ -6,7 +6,9 @@ import { textarea } from "./textarea.styles"
 function Textarea({
   sx,
   ...props
-}: Omit<React.ComponentProps<"textarea">, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<"textarea">, "className"> & {
+  sx?: Sx | undefined
+}) {
   return <textarea data-slot="textarea" {...props} sx={[textarea, sx]} />
 }
 

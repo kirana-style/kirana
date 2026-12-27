@@ -18,7 +18,7 @@ function Accordion<Value = unknown>({
   React.ComponentProps<typeof AccordionPrimitive.Root<Value>>,
   "className"
 > & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <AccordionPrimitive.Root<Value>
@@ -33,7 +33,7 @@ function AccordionItem({
   sx,
   ...props
 }: Omit<React.ComponentProps<typeof AccordionPrimitive.Item>, "className"> & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <AccordionPrimitive.Item
@@ -52,7 +52,7 @@ function AccordionTrigger({
   React.ComponentProps<typeof AccordionPrimitive.Trigger>,
   "className"
 > & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <AccordionPrimitive.Header {...styleProps(accordion.header)}>
@@ -84,7 +84,7 @@ function AccordionContent({
   children,
   ...props
 }: Omit<React.ComponentProps<typeof AccordionPrimitive.Panel>, "className"> & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <AccordionPrimitive.Panel

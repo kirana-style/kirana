@@ -1,6 +1,5 @@
 import { relation } from "@kirana-style/core"
 
-import { axes } from "@workspace/ui/lib/kirana/axes"
 import { radius } from "@workspace/ui/lib/kirana/tokens"
 
 export const tooltipScope = relation("tooltip-content", { optional: true })
@@ -61,13 +60,6 @@ export const joinedInButtonGroup = {
             ':not(:has(~ :is([data-slot], [data-scope="select"][data-part="root"])))':
               {
                 base: radius.lg,
-                [axes.style.vega]: radius.md,
-                [axes.style.lyra]: "0",
-                [axes.style.maia]: radius["4xl"],
-                [axes.style.mira]: radius.md,
-                [axes.style.luma]: radius["4xl"],
-                [axes.style.rhea]: radius["2xl"],
-                [axes.style.sera]: "0",
               },
           },
         ':is([data-slot="button-group"][data-orientation="vertical"] > :is([data-slot], [data-scope="select"][data-part="root"]) ~ :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -80,13 +72,6 @@ export const joinedInButtonGroup = {
             ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > [data-scope="select"][data-part="root"]:not(:has(~ :is([data-slot], [data-scope="select"][data-part="root"]))) > [data-slot="select-trigger"])':
               {
                 base: radius.lg,
-                [axes.style.vega]: radius.md,
-                [axes.style.lyra]: "0",
-                [axes.style.maia]: radius["4xl"],
-                [axes.style.mira]: radius.md,
-                [axes.style.luma]: radius["4xl"],
-                [axes.style.rhea]: radius["2xl"],
-                [axes.style.sera]: "0",
               },
           },
         ':is([data-slot="button-group"][data-orientation="vertical"] > :is([data-slot], [data-scope="select"][data-part="root"]) ~ [data-scope="select"][data-part="root"] > [data-slot="select-trigger"])':
@@ -105,13 +90,6 @@ export const joinedInButtonGroup = {
             ':not(:has(~ :is([data-slot], [data-scope="select"][data-part="root"])))':
               {
                 base: radius.lg,
-                [axes.style.vega]: radius.md,
-                [axes.style.lyra]: "0",
-                [axes.style.maia]: radius["4xl"],
-                [axes.style.mira]: radius.md,
-                [axes.style.luma]: radius["4xl"],
-                [axes.style.rhea]: radius["2xl"],
-                [axes.style.sera]: "0",
               },
           },
         ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > :is([data-slot], [data-scope="select"][data-part="root"]) ~ [data-scope="select"][data-part="root"] > [data-slot="select-trigger"])':
@@ -122,13 +100,6 @@ export const joinedInButtonGroup = {
             ':is([data-slot="button-group"][data-orientation="vertical"] > [data-scope="select"][data-part="root"]:not(:has(~ :is([data-slot], [data-scope="select"][data-part="root"]))) > [data-slot="select-trigger"])':
               {
                 base: radius.lg,
-                [axes.style.vega]: radius.md,
-                [axes.style.lyra]: "0",
-                [axes.style.maia]: radius["4xl"],
-                [axes.style.mira]: radius.md,
-                [axes.style.luma]: radius["4xl"],
-                [axes.style.rhea]: radius["2xl"],
-                [axes.style.sera]: "0",
               },
           },
       },
@@ -143,13 +114,6 @@ export const joinedInButtonGroup = {
             ':not(:has(~ :is([data-slot], [data-scope="select"][data-part="root"])))':
               {
                 base: radius.lg,
-                [axes.style.vega]: radius.md,
-                [axes.style.lyra]: "0",
-                [axes.style.maia]: radius["4xl"],
-                [axes.style.mira]: radius.md,
-                [axes.style.luma]: radius["4xl"],
-                [axes.style.rhea]: radius["2xl"],
-                [axes.style.sera]: "0",
               },
           },
         ':is([data-slot="button-group"][data-orientation="vertical"] > :is([data-slot], [data-scope="select"][data-part="root"]))':
@@ -158,13 +122,6 @@ export const joinedInButtonGroup = {
             ':not(:has(~ :is([data-slot], [data-scope="select"][data-part="root"])))':
               {
                 base: radius.lg,
-                [axes.style.vega]: radius.md,
-                [axes.style.lyra]: "0",
-                [axes.style.maia]: radius["4xl"],
-                [axes.style.mira]: radius.md,
-                [axes.style.luma]: radius["4xl"],
-                [axes.style.rhea]: radius["2xl"],
-                [axes.style.sera]: "0",
               },
           },
         ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > [data-slot="select"] > [data-slot="select-trigger"])':
@@ -175,13 +132,6 @@ export const joinedInButtonGroup = {
             ':is([data-slot="button-group"]:not([data-orientation="vertical"]) > [data-scope="select"][data-part="root"]:not(:has(~ :is([data-slot], [data-scope="select"][data-part="root"]))) > [data-slot="select-trigger"])':
               {
                 base: radius.lg,
-                [axes.style.vega]: radius.md,
-                [axes.style.lyra]: "0",
-                [axes.style.maia]: radius["4xl"],
-                [axes.style.mira]: radius.md,
-                [axes.style.luma]: radius["4xl"],
-                [axes.style.rhea]: radius["2xl"],
-                [axes.style.sera]: "0",
               },
           },
         ':is([data-slot="button-group"][data-orientation="vertical"] > [data-scope="select"][data-part="root"] > [data-slot="select-trigger"])':
@@ -190,13 +140,6 @@ export const joinedInButtonGroup = {
             ':is([data-slot="button-group"][data-orientation="vertical"] > [data-scope="select"][data-part="root"]:not(:has(~ :is([data-slot], [data-scope="select"][data-part="root"]))) > [data-slot="select-trigger"])':
               {
                 base: radius.lg,
-                [axes.style.vega]: radius.md,
-                [axes.style.lyra]: "0",
-                [axes.style.maia]: radius["4xl"],
-                [axes.style.mira]: radius.md,
-                [axes.style.luma]: radius["4xl"],
-                [axes.style.rhea]: radius["2xl"],
-                [axes.style.sera]: "0",
               },
           },
       },

@@ -6,7 +6,7 @@ import { skeleton } from "./skeleton.styles"
 function Skeleton({
   sx,
   ...props
-}: Omit<React.ComponentProps<"div">, "className"> & { sx?: Sx }) {
+}: Omit<React.ComponentProps<"div">, "className"> & { sx?: Sx | undefined }) {
   return <div data-slot="skeleton" {...props} sx={[skeleton, sx]} />
 }
 

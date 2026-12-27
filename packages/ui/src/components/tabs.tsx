@@ -13,7 +13,7 @@ function Tabs<Value = unknown>({
   orientation = "horizontal",
   ...props
 }: Omit<React.ComponentProps<typeof TabsPrimitive.Root<Value>>, "className"> & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <TabsPrimitive.Root<Value>
@@ -31,8 +31,8 @@ function TabsList({
   variant = "default",
   ...props
 }: Omit<React.ComponentProps<typeof TabsPrimitive.List>, "className"> & {
-  sx?: Sx
-  variant?: "default" | "line"
+  sx?: Sx | undefined
+  variant?: "default" | "line" | undefined
 }) {
   return (
     <TabsPrimitive.List
@@ -52,7 +52,7 @@ function TabsTrigger({
   sx,
   ...props
 }: Omit<React.ComponentProps<typeof TabsPrimitive.Tab>, "className"> & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <TabsPrimitive.Tab
@@ -67,7 +67,7 @@ function TabsContent({
   sx,
   ...props
 }: Omit<React.ComponentProps<typeof TabsPrimitive.Panel>, "className"> & {
-  sx?: Sx
+  sx?: Sx | undefined
 }) {
   return (
     <TabsPrimitive.Panel

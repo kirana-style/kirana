@@ -14,7 +14,7 @@ type ButtonProps = Omit<
   React.ComponentProps<typeof ButtonPrimitive>,
   "className"
 > &
-  ButtonVariants & { sx?: Sx }
+  ButtonVariants & { sx?: Sx | undefined }
 
 function withLabels(children: React.ReactNode) {
   const items: React.ReactNode[] = []
