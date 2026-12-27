@@ -389,6 +389,42 @@ describe("KRN-DX-021 an item", () => {
   })
 })
 
+describe("a design system's scales (D-109)", () => {
+  const pointers = (module: string, arbitrary?: string) =>
+    check({
+      name: "kit",
+      type: "design-system",
+      version: "1.0.0",
+      setup: {
+        utilities: {
+          scales: {
+            color: [
+              {
+                module,
+                export: "theme",
+                ...(arbitrary === undefined ? {} : { arbitrary }),
+              },
+            ],
+          },
+        },
+      },
+    }).problems.map((problem) => problem.pointer)
+  const at = "/setup/utilities/scales/color/0"
+
+  it("name an installed file or a package's module, and an export", () => {
+    for (const module of [
+      "@/registry/lib/kit/tokens",
+      "@kirana-style/preset-scales",
+      "tokens",
+      "@acme/tokens/scales.js",
+    ])
+      expect(pointers(module, "colorOf")).toEqual([])
+    for (const module of ["./tokens", "../tokens", "/tokens", "@/lib/tokens"])
+      expect(pointers(module)).toEqual([`${at}/module`])
+    expect(pointers("tokens", "colour()")).toEqual([`${at}/arbitrary`])
+  })
+})
+
 describe("an item's package names, ranges and paths, which reach a command line", () => {
   const item = (
     dependencies: Record<string, string>,

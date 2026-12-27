@@ -38,6 +38,8 @@ const BASE = "https://kirana.style/schema"
 
 /** A lower-case, hyphenated name: an item's, a base's, a namespace's after its `@`. */
 const NAME = "[a-z0-9]+(-[a-z0-9]+)*"
+/** The name of a module's export. */
+const IDENTIFIER = "^[A-Za-z_$][\\w$]*$"
 /**
  * The characters a path's segment holds: those of the routers' file names, Next's `[slug]`,
  * `(group)` and `@slot`, SvelteKit's `+page` and `[id=matcher]`, React Router's and TanStack
@@ -186,7 +188,32 @@ const definitions: Record<string, Schema> = {
     required: ["module", "export"],
     properties: {
       module: { $ref: "#/$defs/installed" },
-      export: { type: "string", pattern: "^[A-Za-z_$][\\w$]*$" },
+      export: { type: "string", pattern: IDENTIFIER },
+    },
+    additionalProperties: false,
+  },
+  scale: {
+    type: "object",
+    required: ["module", "export"],
+    properties: {
+      module: {
+        description:
+          "An installed file (`@/registry/<type>/<path>`), or a package's module.",
+        anyOf: [
+          { $ref: "#/$defs/installed" },
+          {
+            type: "string",
+            pattern: "^(@[a-z0-9~-][\\w.~-]*/)?[a-z0-9~-][\\w.~-]*(/.+)?$",
+          },
+        ],
+      },
+      export: { type: "string", pattern: IDENTIFIER },
+      arbitrary: {
+        type: "string",
+        description:
+          'The export of `module` a value in brackets goes through: `text-[0.8rem]` is `fontSizeOf("0.8rem")`.',
+        pattern: IDENTIFIER,
+      },
     },
     additionalProperties: false,
   },
@@ -482,6 +509,29 @@ export const ITEM_SCHEMA: Schema = {
         document: {
           $ref: "#/$defs/export",
           description: "The styles `<html>` takes.",
+        },
+        utilities: {
+          type: "object",
+          description:
+            "The design's scales for Tailwind's utilities (`text-sm`, `bg-primary`), which string `sx` and `migrate tailwind` read: written to the project's `utilities`, with the scales preset when it has none.",
+          required: ["scales"],
+          properties: {
+            scales: {
+              type: "object",
+              description:
+                "Each scale's sources, searched in order. A scale named here replaces the preset's, so list the preset's too to keep its keys.",
+              minProperties: 1,
+              patternProperties: {
+                [IDENTIFIER]: {
+                  type: "array",
+                  minItems: 1,
+                  items: { $ref: "#/$defs/scale" },
+                },
+              },
+              additionalProperties: false,
+            },
+          },
+          additionalProperties: false,
         },
       },
       additionalProperties: false,

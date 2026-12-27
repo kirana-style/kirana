@@ -188,24 +188,24 @@ own checks read, so the format has one definition.
 
 **KRN-DX-021** — A registry item MUST be one JSON document, valid against the item schema:
 
-| Field                | Holds                                                                                                                                                                      |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| name                 | lower case and hyphens, unique in its registry                                                                                                                             |
-| type                 | `component`, `block`, `chart`, `lib`, `hook`, `font` or `design-system`                                                                                                    |
-| version              | the item's semantic version, which the lockfile records                                                                                                                    |
-| title, description   | for listings                                                                                                                                                               |
-| kirana               | the Kirana versions it was built and checked with, as a range                                                                                                              |
-| registryDependencies | other items: `name` in the same registry, or `@namespace/name`                                                                                                             |
-| dependencies         | npm packages every framework needs, with version ranges                                                                                                                    |
-| axes                 | the design axes its styles read, which installation flattens (`style`, `menuColor` …)                                                                                      |
-| styles               | its style modules as written: one source for every framework                                                                                                               |
-| frameworks           | per framework (`react`, `vue`, `svelte`, `solid`, `angular`), per base (`base`, `aria`, `ark` …): the markup files, and the packages and items only that base needs        |
-| files                | files every framework installs alike (a library, a stylesheet)                                                                                                             |
-| setup                | a design system's wiring: the configuration it spreads, the stylesheets the app imports, the styles `<html>` takes, each by `module` and `export` or an `@/registry/` path |
-| font                 | a font item's `family` (the stack a design's tokens write) and `import`, the stylesheet that loads it, from a package in `dependencies`                                    |
-| design               | a design system's axes: the `<html>` attribute, its values (the first the default), the item each installs (`items`); the flattened axis; presets; `iconPackages`' ranges  |
-| flattened            | its style modules flattened for each value of that axis and each base (`builds.vega.base`), which installation takes for the project's design; files per base (`bases`)    |
-| meta                 | free data, for documentation and provenance                                                                                                                                |
+| Field                | Holds                                                                                                                                                                                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| name                 | lower case and hyphens, unique in its registry                                                                                                                                                                                                                      |
+| type                 | `component`, `block`, `chart`, `lib`, `hook`, `font` or `design-system`                                                                                                                                                                                             |
+| version              | the item's semantic version, which the lockfile records                                                                                                                                                                                                             |
+| title, description   | for listings                                                                                                                                                                                                                                                        |
+| kirana               | the Kirana versions it was built and checked with, as a range                                                                                                                                                                                                       |
+| registryDependencies | other items: `name` in the same registry, or `@namespace/name`                                                                                                                                                                                                      |
+| dependencies         | npm packages every framework needs, with version ranges                                                                                                                                                                                                             |
+| axes                 | the design axes its styles read, which installation flattens (`style`, `menuColor` …)                                                                                                                                                                               |
+| styles               | its style modules as written: one source for every framework                                                                                                                                                                                                        |
+| frameworks           | per framework (`react`, `vue`, `svelte`, `solid`, `angular`), per base (`base`, `aria`, `ark` …): the markup files, and the packages and items only that base needs                                                                                                 |
+| files                | files every framework installs alike (a library, a stylesheet)                                                                                                                                                                                                      |
+| setup                | a design system's wiring: the configuration it spreads, the stylesheets the app imports, the styles `<html>` takes, each by `module` and `export` or an `@/registry/` path; and `utilities.scales`, its scales as the configuration's `utilities.scales` takes them |
+| font                 | a font item's `family` (the stack a design's tokens write) and `import`, the stylesheet that loads it, from a package in `dependencies`                                                                                                                             |
+| design               | a design system's axes: the `<html>` attribute, its values (the first the default), the item each installs (`items`); the flattened axis; presets; `iconPackages`' ranges                                                                                           |
+| flattened            | its style modules flattened for each value of that axis and each base (`builds.vega.base`), which installation takes for the project's design; files per base (`bases`)                                                                                             |
+| meta                 | free data, for documentation and provenance                                                                                                                                                                                                                         |
 
 `name`, `type` and `version` are required. A file is `{ path, type, content, hash }`: `type` says
 where it installs, under the project's alias for `ui`, `component`, `lib`, `hook` or `page`, or for
@@ -405,7 +405,11 @@ design system's registry index's `defaultBase` for the framework, when it names 
 design-system item (`--design <item>`, else the index's first item of that type) installed as `add`
 installs it. Its `setup` is then wired in (D-109): the configuration spread first into
 `defineConfig`, imported by relative path with its extension (a tsconfig that type-checks the
-configuration and emits nothing then allows `.ts` imports); each stylesheet imported after
+configuration and emits nothing then allows `.ts` imports); its scales (`setup.utilities.scales`)
+written as the configuration's `utilities`, an installed file by the project's alias, with
+`presets: [scales()]` and `@kirana-style/preset-scales` where neither the project nor the design
+system's configuration has presets, and a step by hand where the project has `utilities` that do not
+name them; each stylesheet imported after
 Kirana's stylesheet; the `<html>` styles on the `<html>` element as `sx`, or, in an app whose
 document is static HTML, set on `document.documentElement` beside Kirana's stylesheet import (in an
 Inertia app, whose entry the server may run too, only where there is a document, and added to the

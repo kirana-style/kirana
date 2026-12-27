@@ -161,15 +161,16 @@ they read from it the same across versions: the project's copy is never updated.
 
 ## A design system item
 
-| Entry                 | What `ui init` does with it                                                                                                                                                          |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `setup.config`        | spreads the export into the project's `kirana.config.ts`                                                                                                                             |
-| `setup.stylesheets`   | imports each where the project imports Kirana's stylesheet, after it                                                                                                                 |
-| `setup.document`      | puts the export on `<html>` as `sx`, or sets its classes from the entry of a static page                                                                                             |
-| `design.axes`         | each axis: the `data-*` attribute it writes on `<html>`, its values (the first the default), and `items` a value installs (a font per family)                                        |
-| `design.flatten`      | the axis your items carry flattened style modules for                                                                                                                                |
-| `design.presets`      | layouts by a code's first letter: fields from bit 0, each `{ axis, values, bits }`                                                                                                   |
-| `design.iconPackages` | the range each icon library's package installs at (`"lucide-react": "^1.0.0"`), for every framework you serve; with it `ui init` installs the project's library without a preset too |
+| Entry                 | What `ui init` does with it                                                                                                                                                                                                                                    |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `setup.config`        | spreads the export into the project's `kirana.config.ts`                                                                                                                                                                                                       |
+| `setup.stylesheets`   | imports each where the project imports Kirana's stylesheet, after it                                                                                                                                                                                           |
+| `setup.document`      | puts the export on `<html>` as `sx`, or sets its classes from the entry of a static page                                                                                                                                                                       |
+| `setup.utilities`     | writes `scales` (`{ color: [{ module, export, arbitrary? }] }`, a module `@/registry/<type>/<path>` or a package's) to the project's `utilities`, with `presets: [scales()]` where it has none, so `bg-primary` and `migrate tailwind` use the design's tokens |
+| `design.axes`         | each axis: the `data-*` attribute it writes on `<html>`, its values (the first the default), and `items` a value installs (a font per family)                                                                                                                  |
+| `design.flatten`      | the axis your items carry flattened style modules for                                                                                                                                                                                                          |
+| `design.presets`      | layouts by a code's first letter: fields from bit 0, each `{ axis, values, bits }`                                                                                                                                                                             |
+| `design.iconPackages` | the range each icon library's package installs at (`"lucide-react": "^1.0.0"`), for every framework you serve; with it `ui init` installs the project's library without a preset too                                                                           |
 
 `ui init` installs the first design system in the index (`--design <item>` picks another). A preset
 code is the layout's letter and a base-62 number holding one index per field; with the layout above,

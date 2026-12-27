@@ -123,7 +123,15 @@ export type Setup = {
   config?: Export
   stylesheets?: string[]
   document?: Export
+  /** The design's own scales, which a project's Tailwind utilities read (`utilities.scales`). */
+  utilities?: { scales: Record<string, SetupScale[]> }
 }
+
+/**
+ * One export holding a scale's values, as `utilities.scales` takes it: of a file the item installs
+ * (`@/registry/lib/tokens`), or of a package. `arbitrary` is the export a bracketed value goes through.
+ */
+export type SetupScale = { module: string; export: string; arbitrary?: string }
 
 /** An index entry: what `ui search` lists. */
 export type IndexEntry = Pick<
