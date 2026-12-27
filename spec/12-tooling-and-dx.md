@@ -335,8 +335,8 @@ the project already has with other code MUST stop the command before anything is
 `--overwrite`; one whose code is the same with other formatting MUST be kept as the project
 has it, marked `~` and said apart from a changed one (`!`), with or without `--overwrite`. A file of
 an installed item that the project left as its lockfile entry says it was written, or only
-reformatted, is not a change of the project's: it MUST be replaced, marked `+`, without
-`--overwrite`. With `--keep` (D-142), a file the project has with other code MUST be kept as the
+reformatted, is not a change of the project's: it MUST be replaced, marked `+` and said updated,
+without `--overwrite`. With `--keep` (D-142), a file the project has with other code MUST be kept as the
 project has it, marked `~` and said kept, and every other file written; the lockfile MUST record it
 with the hashes of what installing it would have written, so that `ui diff`, `ui update` and
 `ui remove` read the project's text as its change to an installed file. `--keep` with `--overwrite`
@@ -344,7 +344,10 @@ MUST be refused, with exit 2. An item that only the named ones need, which the l
 the same registry at the registry's version and for the framework, base and design the project gets
 now, MUST be left as it is (D-142): none of its files is compared or written, its lockfile entry
 stays, it still provides what the other items import and holds its place, and the command names it
-in one line. A named item is always placed. A file that says `owner: "project"` (D-107) MUST be
+in one line. One the lockfile records otherwise is placed as the registry has it now, and the command
+MUST name it as updated, in one line before the items' own. `--dry-run` MUST then give the `ui update` command
+that takes those items alone. An installed item's own line MUST show both versions where they
+differ. A named item is always placed. A file that says `owner: "project"` (D-107) MUST be
 written only where the project has no file at its place, as any new file is, marked `+` and said to
 be the project's from then on; where the project has one, that file MUST be left as it is, whatever
 it holds: it is not read or compared, never stops the command, is not replaced by `--overwrite`,

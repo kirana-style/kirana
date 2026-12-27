@@ -35,7 +35,9 @@ component's icons are then `<svg>` elements in its file, and so are yours.
 When `ui add` stops on a file the project changed (`!`), pass `--keep`: the project's file stays and
 the rest is written, and `ui diff` then shows the project's lines against the registry's. An
 installed item the new ones only need is left as it is while its registry has nothing new for it,
-so an edited theme does not stop the next component.
+so an edited theme does not stop the next component. One its registry has a newer version of is
+updated with them. `ui add <item> --dry-run` names those items first and gives the
+`ui update` command that takes them alone: run it as a change of its own where the update matters.
 
 ## Another base, a new project, a monorepo
 

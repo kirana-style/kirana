@@ -87,6 +87,11 @@ export type Planned = {
    * placed, they only provide what the others import.
    */
   left?: true
+  /**
+   * Needed by a named item and installed otherwise than its registry has it now, so this run updates
+   * it.
+   */
+  updated?: true
 }
 
 /** A file about to be written, and how it stands against the project's. */
@@ -134,8 +139,8 @@ export const MARKS = {
 export const isOwned = (file: Placed): boolean => file.file.owner === "project"
 
 /**
- * A placed file's line in a command's list: its mark, its place, and what the mark does not say of
- * a file that is the project's.
+ * A placed file's line in a command's list: its mark, its place, and what the mark does not say: of
+ * a file that is the project's, and of an installed one written over.
  */
 export const placedLine = (file: Placed): string => {
   const words =
@@ -145,7 +150,9 @@ export const placedLine = (file: Placed): string => {
         ? ": yours, left as it is"
         : isOwned(file) && file.state === "new"
           ? ": yours from now on"
-          : ""
+          : file.state === "untouched"
+            ? ": updated"
+            : ""
   return `  ${MARKS[file.state]} ${file.relative}${words}\n`
 }
 
@@ -348,8 +355,8 @@ export function planItem(
 /**
  * The items to install, each after the items it needs, every item read once. A reference that is not
  * an item, or one whose markup the project cannot take, stops it. With the project's lockfile
- * (`installed`), an item only needed by the named ones that is installed as its registry has it now
- * is `left`.
+ * (`installed`), an item only needed by the named ones is `left` when it is installed as its registry
+ * has it now, and `updated` when it is installed otherwise.
  */
 export async function plan(
   references: readonly string[],
@@ -386,8 +393,7 @@ export async function plan(
  * version, for the same framework, base and design. The registry then has nothing new for it, so
  * whatever its files differ in is the project's own.
  */
-const installedAs = (entry: Planned, locked: Locked | undefined): boolean =>
-  locked !== undefined &&
+const installedAs = (entry: Planned, locked: Locked): boolean =>
   locked.registry === entry.template &&
   locked.version === entry.item.version &&
   locked.framework === entry.framework &&
@@ -485,10 +491,13 @@ export async function planFrom(
     ])
       await visit(qualify(dependency, namespace))
     const planning = planItem(key, item, settings, chosen, framework)
+    const locked = named.has(key) ? undefined : installed?.items[key]
     planned.push(
-      !named.has(key) && installedAs(planning, installed?.items[key])
-        ? { ...planning, left: true }
-        : planning
+      locked === undefined
+        ? planning
+        : installedAs(planning, locked)
+          ? { ...planning, left: true }
+          : { ...planning, updated: true }
     )
   }
   for (const reference of references) await visit(reference)
@@ -914,7 +923,7 @@ export async function runAdd(
   const project = readProject(settings.root)
   let planned: Planned[]
   let placed: Placed[]
-  let lockfile
+  let lockfile: Lockfile
   try {
     lockfile = readLockfile(project.root)
     planned = await plan(parsed.rest, settings, project, options, lockfile)
@@ -928,16 +937,27 @@ export async function runAdd(
   const left = planned.filter((entry) => entry.left)
   // What this run installs: the lines, the packages, the fonts and the lockfile are these items'.
   const added = planned.filter((entry) => !entry.left)
+  const updated = added.filter((entry) => entry.updated)
+  /** An item's version, after the one it is installed at when that is another. */
+  const versions = ({ key, item }: Planned) => {
+    const was = lockfile.items[key]?.version ?? item.version
+    return was === item.version ? was : `${was} → ${item.version}`
+  }
   if (settings.app) write(workspaceLine(settings, cwd))
   if (left.length > 0)
     write(
       `installed as the registry has them, left as they are: ${left.map((entry) => entry.key).join(", ")}\n`
     )
-  for (const { key, item, framework, base } of added) {
+  if (updated.length > 0)
     write(
-      `${key} ${item.version}${framework ? ` · ${framework}/${base}` : ""}\n`
+      `installed, not as the registry has them now, updated: ${updated.map((entry) => entry.key).join(", ")}\n`
     )
-    for (const file of placed.filter((entry) => entry.item === key))
+  for (const entry of added) {
+    const { key, framework, base } = entry
+    write(
+      `${key} ${versions(entry)}${framework ? ` · ${framework}/${base}` : ""}\n`
+    )
+    for (const file of placed.filter(({ item }) => item === key))
       write(placedLine(file))
   }
   // A font is imported where Kirana's stylesheet is, and its package installed there: in a
@@ -964,6 +984,10 @@ export async function runAdd(
     return 1
   sayKept(placed, write)
   if (parsed.flags.has("--dry-run")) {
+    if (updated.length > 0)
+      write(
+        `to update what is installed first, on its own: kirana-style ui update ${updated.map((entry) => entry.key).join(" ")}\n`
+      )
     write("dry run: nothing written\n")
     return 0
   }

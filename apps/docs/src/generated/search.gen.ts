@@ -5796,6 +5796,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "The installed files are yours to edit, and a theme you changed does not stop the next component. An item that only the named ones need is left as it is while the registry has nothing new for it: the lockfile records it from the same registry at the registry's version, for the framework, base and design your project gets now. Its files are not compared, and one line names it: Name an item to have it placed again, whatever the lockfile says. A file you changed can still be in the way: its item has a new version in the registry, or the file was yours before the item. add then marks it ! and writes nothing. There are two ways on. --overwrite replaces your file with the registry's. --keep keeps yours and writes everything else: The lockfile records a kept file as the registry's file with your change on it. So ui diff shows your lines against the registry's, ui update keeps the file and stops only when the registry changes it too, and ui remove leaves it. The two flags answer the same question, so passing both is refused."
   },
   {
+    "id": "/docs/tooling/components#installed-items-an-add-updates",
+    "href": "/docs/tooling/components#installed-items-an-add-updates",
+    "page": "Installing components",
+    "section": "tooling",
+    "heading": "Installed items an add updates",
+    "text": "An item says which others it needs, not which version of them it was written on. So where the registry has a newer version of an installed item the new one needs, add updates it too. It names those items first, and shows the version you have and the one you get on each one's own line: A file it writes over says updated; one it adds says nothing. To look at the update apart from the new component, run the command --dry-run gives, commit it, then add the component. An installed item is also placed again, under the same version, when your project now gets it for another framework, base or design, or from another registry."
+  },
+  {
     "id": "/docs/tooling/components#your-formatter-s-changes",
     "href": "/docs/tooling/components#your-formatter-s-changes",
     "page": "Installing components",

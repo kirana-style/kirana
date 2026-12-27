@@ -3241,6 +3241,10 @@ Decisions adopted while building M0 and M1.
     now. None of its files is compared or written and its lockfile entry stays. It still provides
     what the other items import, and no other item may install at its place. The command names the
     items it left in one line. A named item is placed as before.
+  - Amended (2026-12-28): one the lockfile records otherwise is updated, and the command names
+    those items first, in one line. An installed item's own line shows its version and the
+    registry's, a file written over an installed one says it is updated, and `--dry-run` gives the
+    `ui update` command that takes those items alone.
   - `--keep` keeps each file the project has with other code and writes the rest. The lockfile
     records a kept file with the hashes of what installing it would have written, as if the
     registry's file had been installed and the project had then changed it. `--keep` with
@@ -3256,7 +3260,9 @@ Decisions adopted while building M0 and M1.
   is written. Recording a kept file as an installed file the project changed needs no new field in
   the lockfile, and gives it the life such a file already has: `ui diff` shows it against the
   registry's, `ui update` keeps it and stops only where the registry changes it too, and
-  `ui remove` leaves it.
+  `ui remove` leaves it. An item that is behind is updated and not left, since an item names the
+  ones it needs without the version it was written on: left behind, one may lack what the new files
+  import from it. The update is named first because, listed like the new files, it went unseen.
 - **Trade-off:** `add` no longer brings an installed item back to the registry's text as a side
   effect of adding another: a file of it the project deleted stays deleted, and one written for
   another icon library or alias stays as it is, until the item is named. A file kept
