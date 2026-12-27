@@ -8,8 +8,9 @@
  * (`owned`), neither compared nor counted.
  */
 import { existsSync, readFileSync } from "node:fs"
+import path from "node:path"
 
-import { diffChange } from "@kirana-style/compiler"
+import { diffChange, findConfigFile } from "@kirana-style/compiler"
 
 import {
   appOf,
@@ -24,11 +25,16 @@ import { hashOf } from "./check.ts"
 import { againstInstalled, hasCode } from "./code.ts"
 import { failureLine, parseArgs } from "./command.ts"
 import type { Failure, Options } from "./command.ts"
-import { readLockfile } from "./lockfile.ts"
+import { LOCKFILE, readLockfile } from "./lockfile.ts"
 import { frameworkOf, readProject } from "./project.ts"
 import type { Project } from "./project.ts"
 import { parseReference, read, RegistryError } from "./read.ts"
-import { loadSettings } from "./settings.ts"
+import {
+  loadSettings,
+  projectsBelow,
+  SettingsError,
+  severalBelow,
+} from "./settings.ts"
 import type { Settings } from "./settings.ts"
 import type { Framework, Item, Locked, Lockfile } from "./types.ts"
 
@@ -241,19 +247,69 @@ function projectSide(
   }
 }
 
-/** Settings, project and lockfile for a command on installed items, or the message for exit 2. */
-export async function installedProject(
+/** Whether a lockfile is beside a folder's configuration, which is where installed items are. */
+const hasLockfile = (root: string) => existsSync(path.join(root, LOCKFILE))
+
+/**
+ * The settings of the project a command on installed items is for: `cwd`'s, or at a workspace's root,
+ * with neither a configuration nor a lockfile, those of the one project below it that has a
+ * lockfile. It is read through the app that names it in `ui.workspace` when one app does, as a
+ * command run in that app reads it. Several with a lockfile stop the command, which cannot choose.
+ */
+async function installedSettings(
+  command: string,
   cwd: string,
   options: Options
+): Promise<Settings> {
+  const found = new Map<string, Settings[]>()
+  for (const directory of hasLockfile(cwd) ? [] : projectsBelow(cwd)) {
+    // Loading a configuration runs it, so only one that can lead to installed items is: the one
+    // beside a lockfile, or one that writes `ui.workspace`.
+    if (
+      !hasLockfile(directory) &&
+      !readFileSync(findConfigFile(directory)!, "utf8").includes("workspace")
+    )
+      continue
+    const settings = await loadSettings(directory, options.load)
+    if (hasLockfile(settings.root))
+      found.set(settings.root, [...(found.get(settings.root) ?? []), settings])
+  }
+  if (found.size > 1)
+    throw new SettingsError(
+      severalBelow(command, cwd, [...found.keys()].sort(), "run it")
+    )
+  const [project] = found.values()
+  if (project === undefined) return loadSettings(cwd, options.load)
+  const apps = project.filter((settings) => settings.app !== undefined)
+  return apps.length === 1
+    ? apps[0]!
+    : (project.find((settings) => settings.app === undefined) ?? project[0]!)
+}
+
+/**
+ * Settings, project and lockfile for a command on installed items; nothing when they cannot be read,
+ * which is said and is exit 2. A project found below `cwd` is named first, since the paths a command
+ * prints are from that project's folder.
+ */
+export async function installedProject(
+  command: string,
+  cwd: string,
+  write: (text: string) => void,
+  options: Options
 ): Promise<
-  { settings: Settings; project: Project; lockfile: Lockfile } | string
+  { settings: Settings; project: Project; lockfile: Lockfile } | undefined
 > {
   try {
-    const settings = await loadSettings(cwd, options.load)
+    const settings = await installedSettings(command, cwd, options)
     const project = readProject(settings.root)
-    return { settings, project, lockfile: readLockfile(project.root) }
+    const lockfile = readLockfile(project.root)
+    const inside = path.relative(cwd, settings.root)
+    if (inside !== "" && !inside.startsWith(".."))
+      write(`in ${inside.split(path.sep).join("/")}\n`)
+    return { settings, project, lockfile }
   } catch (error) {
-    return (error as Error).message
+    write(`${(error as Error).message}\n`)
+    return undefined
   }
 }
 
@@ -272,11 +328,8 @@ export async function runOutdated(
     write(`${parsed}\n`)
     return 2
   }
-  const found = await installedProject(cwd, options)
-  if (typeof found === "string") {
-    write(`${found}\n`)
-    return 2
-  }
+  const found = await installedProject("outdated", cwd, write, options)
+  if (found === undefined) return 2
   const { statuses, failures } = await statusOf(
     parsed.rest,
     found.settings,
@@ -322,11 +375,8 @@ export async function runDiff(
     write(`${parsed}\n`)
     return 2
   }
-  const found = await installedProject(cwd, options)
-  if (typeof found === "string") {
-    write(`${found}\n`)
-    return 2
-  }
+  const found = await installedProject("diff", cwd, write, options)
+  if (found === undefined) return 2
   const { statuses, failures } = await statusOf(
     parsed.rest,
     found.settings,

@@ -8,6 +8,7 @@
 import path from "node:path"
 
 import {
+  configuredBelow,
   findConfigAbove,
   loadConfigFile,
   readPackage,
@@ -103,6 +104,26 @@ export async function loadSettings(
     ? followed({ root, file }, ui as { workspace: string }, load)
     : settingsOf(root, file, ui)
 }
+
+/**
+ * The folders with a configuration under `cwd`, where a command run at a workspace's root finds its
+ * project; none where a `kirana.config` is at or above `cwd`, which is the project then.
+ */
+export const projectsBelow = (cwd: string): string[] =>
+  findConfigAbove(cwd) === undefined
+    ? configuredBelow(cwd).map((folder) => path.join(cwd, folder))
+    : []
+
+/** The message for several projects under the folder a command runs in, which it cannot choose from. */
+export const severalBelow = (
+  command: string,
+  cwd: string,
+  directories: readonly string[],
+  instead: string
+) =>
+  `kirana-style ui ${command}: ${directories.length} projects are under this folder (${directories
+    .map((directory) => path.relative(cwd, directory).split(path.sep).join("/"))
+    .join(", ")}): ${instead} in one of them`
 
 /** The settings of the package the app's `ui.workspace` names, which must have a configuration. */
 async function followed(

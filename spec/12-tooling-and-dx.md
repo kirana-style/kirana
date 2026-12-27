@@ -585,6 +585,12 @@ A file the item gives the project (`owner: "project"`) is no installed file: nei
 it, and an item is not behind for one the project changed or deleted. `outdated` counts such items in one line and does not exit 1 for them. `diff` shows, for each file either side changed, the lines between the project's file and
 what installing the item now would write.
 
+At a workspace's root, with neither a configuration at or above it nor a lockfile in it, `outdated`,
+`diff`, `update`, `remove` and `preset` MUST work on the one project below it that has a lockfile,
+read through the app that names it in `ui.workspace` when one app does, and print that project's
+folder first (`in packages/ui`). Several with a lockfile stop the command with their folders: exit 2.
+Only a configuration beside a lockfile, or one that writes `workspace`, is loaded to find it.
+
 **KRN-DX-031** — `kirana-style ui update [item…]` (every outdated item by default) MUST write each
 file the registry changed or added, and delete each it removed, where the project left the file as
 it was installed or only reformatted it; keep each file the project changed that the registry did not; and, where both
