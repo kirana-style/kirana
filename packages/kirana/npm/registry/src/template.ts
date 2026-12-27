@@ -24,6 +24,7 @@ import {
   fetchBytes,
   fetchJson,
   locate,
+  noteUnknown,
   parseReference,
   registryOf,
   RegistryError,
@@ -38,7 +39,7 @@ import {
 } from "./schema.ts"
 import { loadSettings } from "./settings.ts"
 import type { TemplateEntry, Templates } from "./types.ts"
-import { validate } from "./validate.ts"
+import { readable } from "./validate.ts"
 import { version as release } from "./version.ts"
 
 /** Kirana's source at a release, as GitHub serves a tag. */
@@ -439,8 +440,8 @@ async function locateTemplate(
   // Beside the registry's index: the document its template names `templates/index`.
   const index = locate(registry.template, "templates/index", settings.root)
   const headers = expandHeaders(registry, env)
-  const document = await fetchJson(index, headers, options)
-  const problems = validate(document, TEMPLATES_SCHEMA)
+  const fetched = await fetchJson(index, headers, options)
+  const { document, unknown, problems } = readable(fetched, TEMPLATES_SCHEMA)
   if (problems.length > 0)
     throw new RegistryError(
       problems
@@ -450,6 +451,7 @@ async function locateTemplate(
         )
         .join("\n")
     )
+  await noteUnknown(index, unknown, options)
   const { templates } = document as Templates
   const entry = templates.find((candidate) => candidate.name === name)
   if (!entry)

@@ -311,6 +311,12 @@ const definitions: Record<string, Schema> = {
   },
 }
 
+/**
+ * What a reader must know every key of (D-147): one a release does not know may say where or how the
+ * file is written.
+ */
+export const CLOSED: ReadonlySet<Schema> = new Set([definitions.file!])
+
 /** One item, as `ui add` installs it (KRN-DX-021). */
 export const ITEM_SCHEMA: Schema = {
   $schema: DIALECT,

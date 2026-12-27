@@ -84,9 +84,9 @@ project's root) always does. A file the project is meant to rewrite (its brand, 
 replaced or recorded after.
 
 `ui build --share` writes a base's markup or build equal to another's beside it as that base's key
-(`"aria": "base"`), which every command reads whole. Use it once the projects served are on a release
-that knows it: an older one reads the item as invalid. `registry.json` may name a base the same way,
-with or without `--share`.
+(`"aria": "base"`), which every command reads whole. Use it once the projects served are on 0.4.12 or
+later: an older release refuses the item. `registry.json` may name a base the same way, with or
+without `--share`.
 
 What `ui build` does with each file:
 
@@ -158,6 +158,13 @@ write it only where the project has no file at its place, leave the one it has w
 `ui update` do not see it and `ui remove` leaves it. Your other files may import it, so keep what
 they read from it the same across versions: the project's copy is never updated. An older
 `@kirana-style/registry` reads an item with the field as invalid.
+
+A project on 0.4.12 or later leaves out a field its release does not know, says so in one line and
+installs the rest, so a newer field can be published before every project has updated. Not so a field
+of a file, or a new kind of value in a field it knows: those are refused, and the message names the
+release to update to where the item's `kirana` does. An earlier release refuses any field it does not
+know, `design.iconPackages` and `setup.utilities` among them. `ui build` and `ui validate` refuse one
+too, which finds a misspelt field.
 
 ## A design system item
 

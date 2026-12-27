@@ -796,7 +796,11 @@ describe("KRN-DX-022 an index", () => {
       check({ defaultBase: { qwik: "kirana", react: "Kirana" }, items })
         .problems
     ).toEqual([
-      { pointer: "/defaultBase/qwik", message: "is not allowed here" },
+      {
+        pointer: "/defaultBase/qwik",
+        message: "is not allowed here",
+        unknown: true,
+      },
       expect.objectContaining({ pointer: "/defaultBase/react" }),
     ])
   })
@@ -886,7 +890,11 @@ describe("KRN-DX-022 an index", () => {
         items,
       }).problems
     ).toEqual([
-      { pointer: "/requires/qwik", message: "is not allowed here" },
+      {
+        pointer: "/requires/qwik",
+        message: "is not allowed here",
+        unknown: true,
+      },
       expect.objectContaining({ pointer: "/requires/solid/uisdk" }),
       expect.objectContaining({ pointer: "/requires/react" }),
     ])
