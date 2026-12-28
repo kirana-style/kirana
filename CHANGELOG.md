@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.4.12](https://github.com/kirana-style/kirana/compare/v0.4.11...v0.4.12) (2026-12-27)
+
+
+### Features
+
+* `ui build --share` writes once what a registry item's bases share ([#637](https://github.com/kirana-style/kirana/pull/637)) ([caa8013](https://github.com/kirana-style/kirana/commit/caa8013bc607acc0c8ffd246f7f5cae67235ed66))
+* a scale's bracketed values go through its function ([#636](https://github.com/kirana-style/kirana/pull/636)) ([1b57ced](https://github.com/kirana-style/kirana/commit/1b57ceddfc463dee26ccb3fb8caf00135041a443))
+* a token group's tokens can read each other ([#638](https://github.com/kirana-style/kirana/pull/638)) ([d3c3624](https://github.com/kirana-style/kirana/commit/d3c3624095e62afd610e409fb3422ed6b2905bf2))
+* ui add names the installed items it updates ([#645](https://github.com/kirana-style/kirana/pull/645)) ([0ed024c](https://github.com/kirana-style/kirana/commit/0ed024ced124d8eaa48e3303cea3095d91d3c096))
+* ui init gives tailwind's utilities the design's scales ([#639](https://github.com/kirana-style/kirana/pull/639)) ([a4bd041](https://github.com/kirana-style/kirana/commit/a4bd04114df901366c265767567535d82233fd08))
+* ui init installs the design's icon library, and `design.iconPackages` sets its version range ([#634](https://github.com/kirana-style/kirana/pull/634)) ([f86cac4](https://github.com/kirana-style/kirana/commit/f86cac4702e0325f0789cf146a5f48520cbac0f9))
+* ui reads a newer registry, leaving out fields it does not know ([#641](https://github.com/kirana-style/kirana/pull/641)) ([f6debc3](https://github.com/kirana-style/kirana/commit/f6debc3ac8047024c5722b9354a030c6c6b064ce))
+
+
+### Bug fixes
+
+* a theme keeps its value inside a light or dark section ([#630](https://github.com/kirana-style/kirana/pull/630)) ([a0089c1](https://github.com/kirana-style/kirana/commit/a0089c1653a2c3ac7eb3dc2ff2f2851e2fff104e))
+* a theme with no overrides writes no class and no rule ([#635](https://github.com/kirana-style/kirana/pull/635)) ([2d56caa](https://github.com/kirana-style/kirana/commit/2d56caa261e42082857ebc8b46105314d66090b9))
+* ui add formats the files it writes into a workspace's package ([#644](https://github.com/kirana-style/kirana/pull/644)) ([c9b660c](https://github.com/kirana-style/kirana/commit/c9b660c6b02ee3f9711d2f8de165efed82a6bdf2))
+* ui build adds no dependency on another registry's icon placeholder ([#627](https://github.com/kirana-style/kirana/pull/627)) ([09d6999](https://github.com/kirana-style/kirana/commit/09d6999165e7ca7f0ef6ab9f2d11f060124bfdc8))
+* ui build writes a workspace range as a published version ([#629](https://github.com/kirana-style/kirana/pull/629)) ([360dc87](https://github.com/kirana-style/kirana/commit/360dc873ca0304d0c2580ab941804d698ae4b6a8))
+* ui imports a design's font in a next.js app ([#625](https://github.com/kirana-style/kirana/pull/625)) ([514d8d9](https://github.com/kirana-style/kirana/commit/514d8d9084fa2a9c649e772c369a88318be2c382))
+* ui mcp at a workspace's root takes the app's registry package ([#626](https://github.com/kirana-style/kirana/pull/626)) ([ed260ca](https://github.com/kirana-style/kirana/commit/ed260ca8b6436100e1a7e3b47270720c22a8063d))
+* ui outdated and update at a workspace's root use the app's package ([#640](https://github.com/kirana-style/kirana/pull/640)) ([8bf36b6](https://github.com/kirana-style/kirana/commit/8bf36b66d45920dd334ab71434dc1765bce326d2))
+* ui outdated at a workspace's root reads the project below ([#631](https://github.com/kirana-style/kirana/pull/631)) ([25974ce](https://github.com/kirana-style/kirana/commit/25974ce2fd82d5c90647989472ac058db3326bf8))
+
+
+### Performance
+
+* a build and a changed module compile with less work ([#633](https://github.com/kirana-style/kirana/pull/633)) ([e8249d2](https://github.com/kirana-style/kirana/commit/e8249d2162b2d0887f39fc2445a54786cc5929d0))
+
+
+### Dependencies
+
+* primitives 0.4.10, radix 1.10.1, reka 2.13.1, the week's updates ([#643](https://github.com/kirana-style/kirana/pull/643)) ([521a8f9](https://github.com/kirana-style/kirana/commit/521a8f97ebeb8f17e0b1383708091936fd8c60ed))
+
 ## [0.4.11](https://github.com/kirana-style/kirana/compare/v0.4.10...v0.4.11) (2026-12-26)
 
 
