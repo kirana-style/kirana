@@ -4,7 +4,7 @@ import { css } from "@kirana-style/core"
 import { SVGL } from "@/generated/svgl-icons.gen"
 
 import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"
-import { CodeBlock } from "@workspace/docs-ui/markdown/code-block.tsx"
+import { CodeBlock } from "@workspace/ui/components/docs/code-block"
 import { Button } from "@workspace/ui/components/button"
 import { theme } from "@workspace/docs-ui/kit/theme"
 import { breakpoint, duration, spacing } from "@workspace/docs-ui/kit/tokens"

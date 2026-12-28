@@ -1,13 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router"
 import { css, props as styleProps } from "@kirana-style/core"
-import { Markdown } from "@tanstack/markdown/react"
 import type { MarkdownDocument } from "@tanstack/markdown"
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon"
 import { SVGL } from "@/generated/svgl-icons.gen"
 
 import { accents } from "@workspace/docs-ui/accent.ts"
 import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"
-import { TableOfContents } from "@workspace/docs-ui/toc.tsx"
 import { CopyMark, useCopied } from "@workspace/docs-ui/kit/copy-mark.tsx"
 import { Icon } from "@workspace/docs-ui/kit/icon"
 import { radius, theme } from "@workspace/docs-ui/kit/theme"
@@ -22,8 +20,11 @@ import {
   textTracking,
 } from "@workspace/docs-ui/kit/typography"
 
+import { TableOfContents } from "@workspace/ui/components/docs/toc"
+
 import { PostLabel, PostRow, blog } from "@/components/blog/post-row"
-import { markdownComponents } from "@/components/markdown"
+import { tocMark } from "@/components/docs-frame"
+import { SiteDocument } from "@/components/markdown"
 import { SiteFooter, SiteHeader } from "@/components/site-chrome"
 import { ChapterLabel, chapter } from "@/components/site/chapter"
 import { Rail } from "@/components/site/patterns"
@@ -208,7 +209,10 @@ function Post() {
         </header>
         <Rail sx={styles.layout}>
           <aside sx={styles.toc}>
-            <TableOfContents headings={meta.headings} />
+            <TableOfContents
+              headings={meta.headings}
+              markSx={tocMark("dawn")}
+            />
           </aside>
           <article sx={styles.article} data-slot="docs-article">
             {meta.cover ? (
@@ -218,7 +222,7 @@ function Post() {
                 sx={styles.cover}
               />
             ) : null}
-            <Markdown components={markdownComponents}>{document}</Markdown>
+            <SiteDocument document={document} />
             <div sx={styles.colophon}>
               <span sx={styles.byline}>
                 Written by <span sx={styles.bylineName}>{meta.author}</span>

@@ -11,7 +11,8 @@ import type { Sx } from "@workspace/ui/lib/kirana/sx"
 
 import { theme } from "./theme"
 
-const styles = {
+/** The switch's look, for a row of tabs another component draws. */
+export const switchLook = {
   list: css({
     height: { "*": null, base: "auto" },
     gap: "2px",
@@ -46,12 +47,12 @@ export function SwitchList({
   sx,
   ...props
 }: Omit<React.ComponentProps<typeof TabsList>, "variant">) {
-  return <TabsList {...props} sx={[styles.list, sx as Sx]} />
+  return <TabsList {...props} sx={[switchLook.list, sx as Sx]} />
 }
 
 export function SwitchTab({
   sx,
   ...props
 }: React.ComponentProps<typeof TabsTrigger>) {
-  return <TabsTrigger {...props} sx={[styles.tab, sx as Sx]} />
+  return <TabsTrigger {...props} sx={[switchLook.tab, sx as Sx]} />
 }

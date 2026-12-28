@@ -1,9 +1,8 @@
 /**
- * A callout, as `> [!NOTE] Title` writes it: a card of the page's white with a rim of colour all
- * round, in its kind's colourway: note in azure, tip in lagoon, important in orchid, warning in
+ * The site's callout: the docs registry's, as a card of the page's white with a rim of colour all
+ * round in its kind's colourway: note in azure, tip in lagoon, important in orchid, warning in
  * citrus, caution in garnet. Never a stripe down one side.
  */
-import { createContext } from "react"
 import { css } from "@kirana-style/core"
 import type { StyleHandle } from "@kirana-style/core"
 import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
@@ -11,16 +10,17 @@ import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02I
 import Idea01Icon from "@hugeicons/core-free-icons/Idea01Icon"
 import InformationCircleIcon from "@hugeicons/core-free-icons/InformationCircleIcon"
 
+import { field } from "@workspace/docs-ui/kit/bloom.ts"
+import { Icon } from "@workspace/docs-ui/kit/icon"
+import { theme } from "@workspace/docs-ui/kit/theme"
+import { spacing } from "@workspace/docs-ui/kit/tokens"
 import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@workspace/ui/components/alert"
-import { Icon } from "../kit/icon"
-import { field } from "../kit/bloom.ts"
-import { theme } from "../kit/theme"
-import { spacing } from "../kit/tokens"
-import { fontSize, fontWeight, lineHeight } from "../kit/typography"
+  fontSize,
+  fontWeight,
+  lineHeight,
+} from "@workspace/docs-ui/kit/typography"
+import { Callout } from "@workspace/ui/components/docs/callout"
+import type { CalloutProps } from "@workspace/ui/components/docs/callout"
 
 const KINDS: Record<
   string,
@@ -34,13 +34,14 @@ const KINDS: Record<
 }
 
 const styles = {
-  // A note on the page: a card of the page's white with a rim of colour, the colourway its kind.
   rim: css({
     padding: "3px",
     borderRadius: "1rem",
     marginBlockEnd: spacing[5],
   }),
+  // The rim's radius less its width, so the two curves run together.
   callout: css({
+    marginBlockEnd: 0,
     borderColor: "transparent",
     borderRadius: "0.8125rem",
     backgroundColor: theme.background,
@@ -60,31 +61,17 @@ const styles = {
   body: css({ color: theme.foreground }),
 }
 
-/** Whether a paragraph is inside a callout, which spaces it tighter (`markdown/index.tsx`). */
-export const InCallout = createContext(false)
-
-/** A `md-callout` node. */
-export function Callout({
-  kind,
-  title,
-  children,
-}: {
-  kind: string
-  title?: React.ReactNode
-  children?: React.ReactNode
-}) {
-  const { icon, way } = KINDS[kind] ?? KINDS.note!
-
+export function SiteCallout(props: CalloutProps) {
+  const { icon, way } = KINDS[props.kind] ?? KINDS.note!
   return (
     <div sx={[field.base, way, styles.rim]}>
-      {/* A note on the page, not an announcement: `role="note"`, where the alert's own is "alert". */}
-      <Alert role="note" sx={styles.callout}>
-        <Icon icon={icon} sx={styles.icon} />
-        {title ? <AlertTitle sx={styles.title}>{title}</AlertTitle> : null}
-        <AlertDescription sx={styles.body}>
-          <InCallout value>{children}</InCallout>
-        </AlertDescription>
-      </Alert>
+      <Callout
+        {...props}
+        icon={<Icon icon={icon} sx={styles.icon} />}
+        sx={styles.callout}
+        titleSx={styles.title}
+        bodySx={styles.body}
+      />
     </div>
   )
 }
