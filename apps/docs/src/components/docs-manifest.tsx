@@ -5,6 +5,10 @@
  */
 import { useMemo } from "react"
 
+import {
+  DocsProvider as FrameProvider,
+  useDocs as useFrame,
+} from "@kirana-docs/react/provider"
 import { DocsProvider, useDocs } from "@workspace/docs-ui/provider.tsx"
 import type { DocsConfig } from "@workspace/docs-ui/provider.tsx"
 
@@ -18,6 +22,12 @@ export const MANIFEST: Pick<DocsConfig, "nav" | "pages"> = {
 /** The site's docs configuration with the manifest in it, for everything it wraps. */
 export function DocsManifest({ children }: { children: React.ReactNode }) {
   const config = useDocs()
+  const frame = useFrame()
   const value = useMemo(() => ({ ...config, ...MANIFEST }), [config])
-  return <DocsProvider value={value}>{children}</DocsProvider>
+  const framed = useMemo(() => ({ ...frame, ...MANIFEST }), [frame])
+  return (
+    <FrameProvider value={framed}>
+      <DocsProvider value={value}>{children}</DocsProvider>
+    </FrameProvider>
+  )
 }

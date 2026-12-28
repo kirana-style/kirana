@@ -10,6 +10,8 @@ import SourceCodeIcon from "@hugeicons/core-free-icons/SourceCodeIcon"
 import { useCallback, useState } from "react"
 import { useRouter } from "@tanstack/react-router"
 
+import { DocsProvider as FrameProvider } from "@kirana-docs/react/provider"
+import type { DocsConfig as FrameConfig } from "@kirana-docs/react/provider"
 import { DocsProvider } from "@workspace/docs-ui/provider.tsx"
 import type { DocsConfig, DocsTab } from "@workspace/docs-ui/provider.tsx"
 
@@ -96,6 +98,14 @@ export function SiteDocsProvider({ children }: { children: React.ReactNode }) {
       ]),
     []
   )
+  const navigate = (href: string) => {
+    const [path = "", hash] = href.split("#")
+    void router.navigate({
+      to: "/docs/$",
+      params: { _splat: path.replace(/^\/docs\/?/, "") },
+      hash,
+    })
+  }
   const value: DocsConfig = {
     Link: DocsLink,
     ...manifest,
@@ -104,17 +114,24 @@ export function SiteDocsProvider({ children }: { children: React.ReactNode }) {
     sidebarFooter: <SidebarSponsor />,
     search: (query) => search(query),
     loadSearch: load,
-    navigate: (href) => {
-      const [path = "", hash] = href.split("#")
-      void router.navigate({
-        to: "/docs/$",
-        params: { _splat: path.replace(/^\/docs\/?/, "") },
-        hash,
-      })
-    },
+    navigate,
     siteUrl: SITE_URL,
     siteName: "Kirana",
     pageIcon,
   }
-  return <DocsProvider value={value}>{children}</DocsProvider>
+  // The docs frame, installed from the Kirana Docs registry, reads its own provider: the same
+  // link, navigation, manifest and search. The Markdown components read the one above.
+  const frame: FrameConfig = {
+    Link: DocsLink,
+    navigate,
+    ...manifest,
+    search: (query) => search(query),
+    loadSearch: load,
+    site: { url: SITE_URL, name: "Kirana" },
+  }
+  return (
+    <FrameProvider value={frame}>
+      <DocsProvider value={value}>{children}</DocsProvider>
+    </FrameProvider>
+  )
 }

@@ -2,9 +2,19 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 import { Markdown } from "@tanstack/markdown/react"
 import { pageHeadings } from "@kirana-docs/core/pages"
 
-import { DocsPage } from "@workspace/docs-ui/docs-page.tsx"
+import { PageContext } from "@workspace/docs-ui/page-context.ts"
+import { SectionWay } from "@workspace/docs-ui/provider.tsx"
+import { DocsPage } from "@workspace/ui/components/docs/page"
 
+import { TABS } from "@/components/docs-config"
+import {
+  ASSISTANTS,
+  PageLead,
+  pagerTile,
+  useTabLook,
+} from "@/components/docs-frame"
 import { markdownComponents } from "@/components/markdown"
+import { RailSponsor } from "@/components/site/sponsor-slots"
 import { neighbours } from "@/lib/pages"
 import { pageHead } from "@/lib/page-head"
 
@@ -36,15 +46,29 @@ export const Route = createFileRoute("/docs/$")({
 function Page() {
   const { meta, document } = Route.useLoaderData()
   const { previous, next } = neighbours(meta.href)
+  const look = useTabLook(meta.href)
 
   return (
     <DocsPage
-      meta={meta}
+      page={meta}
       headings={pageHeadings(document)}
       previous={previous}
       next={next}
+      tabs={TABS}
+      lead={<PageLead page={meta} />}
+      railFooter={<RailSponsor />}
+      assistants={ASSISTANTS}
+      pagerTile={pagerTile}
+      pagerTileSx={look.pagerTileSx}
+      tocMarkSx={look.tocMarkSx}
+      widthToggleSx={look.widthToggleSx}
     >
-      <Markdown components={markdownComponents}>{document}</Markdown>
+      {/* The Markdown components read the page and its section's colourway from here. */}
+      <SectionWay value={look.way}>
+        <PageContext value={meta}>
+          <Markdown components={markdownComponents}>{document}</Markdown>
+        </PageContext>
+      </SectionWay>
     </DocsPage>
   )
 }

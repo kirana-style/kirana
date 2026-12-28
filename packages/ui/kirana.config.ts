@@ -13,6 +13,10 @@ export default defineConfig({
       hook: "@workspace/ui/hooks",
     },
     iconLibrary: "hugeicons",
+    // The docs frame: installed as source from the Kirana Docs registry, beside Kirana UI.
+    registries: {
+      "@kirana-docs": "https://docs.kirana-style.workers.dev/r/{name}.json",
+    },
     design: {
       menuColor: "default-translucent",
       menuAccent: "subtle",
