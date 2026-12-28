@@ -1,8 +1,6 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
-import { Markdown } from "@tanstack/markdown/react"
 import { pageHeadings } from "@kirana-docs/core/pages"
 
-import { PageContext } from "@workspace/docs-ui/page-context.ts"
 import { SectionWay } from "@workspace/docs-ui/provider.tsx"
 import { DocsPage } from "@workspace/ui/components/docs/page"
 
@@ -13,7 +11,7 @@ import {
   pagerTile,
   useTabLook,
 } from "@/components/docs-frame"
-import { markdownComponents } from "@/components/markdown"
+import { SiteDocument } from "@/components/markdown"
 import { RailSponsor } from "@/components/site/sponsor-slots"
 import { neighbours } from "@/lib/pages"
 import { pageHead } from "@/lib/page-head"
@@ -63,11 +61,9 @@ function Page() {
       tocMarkSx={look.tocMarkSx}
       widthToggleSx={look.widthToggleSx}
     >
-      {/* The Markdown components read the page and its section's colourway from here. */}
+      {/* A figure in the text reads its section's colourway from here. */}
       <SectionWay value={look.way}>
-        <PageContext value={meta}>
-          <Markdown components={markdownComponents}>{document}</Markdown>
-        </PageContext>
+        <SiteDocument document={document} page={meta} />
       </SectionWay>
     </DocsPage>
   )

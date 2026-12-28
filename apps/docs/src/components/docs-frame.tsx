@@ -19,6 +19,7 @@ import ChatGptIcon from "@hugeicons/core-free-icons/ChatGptIcon"
 import ClaudeIcon from "@hugeicons/core-free-icons/ClaudeIcon"
 
 import { PANE, field, inkSoft, pane } from "@workspace/docs-ui/kit/bloom.ts"
+import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
 import { Icon } from "@workspace/docs-ui/kit/icon"
 import type { IconProps } from "@workspace/docs-ui/kit/icon"
 import { alpha, radius, theme } from "@workspace/docs-ui/kit/theme"
@@ -161,10 +162,17 @@ export function useTabLook(current: string) {
     markSx: [field.base, field[way], styles.rowBud],
     /** For the page: the pager's tiles and the mark in the table of contents. */
     pagerTileSx: [field.base, field[way], styles.pagerChip],
-    tocMarkSx: [field.base, field[way], styles.tocMark],
+    tocMarkSx: tocMark(way),
     widthToggleSx: styles.widthToggle,
   }
 }
+
+/** The mark in a table of contents: a small field in a colourway. */
+export const tocMark = (way: Colourway) => [
+  field.base,
+  field[way],
+  styles.tocMark,
+]
 
 /** The search palette's own look, the same on every tab. */
 export const searchLook = {

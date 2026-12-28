@@ -16,6 +16,7 @@
     "@kirana-style/states": "workspace:*",
     "@kirana-ui/react": "0.4.10",
     "@tanstack/charts": "catalog:",
+    "@tanstack/markdown": "^1.2.4",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

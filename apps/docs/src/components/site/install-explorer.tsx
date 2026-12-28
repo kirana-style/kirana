@@ -8,8 +8,7 @@ import { css } from "@kirana-style/core"
 import type { MarkdownDocument } from "@tanstack/markdown"
 
 import { accent, tint } from "@workspace/docs-ui/accent.ts"
-import { CodeBlock } from "@workspace/docs-ui/markdown/code-block.tsx"
-import { InstallTabs } from "@workspace/docs-ui/markdown/install-tabs.tsx"
+import { CodeBlock } from "@workspace/ui/components/docs/code-block"
 import {
   Select,
   SelectContent,
@@ -30,6 +29,7 @@ import {
 } from "@workspace/docs-ui/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
+import { SiteInstallTabs } from "@/components/markdown/tabs"
 import { LogoIcon, PAGE_LOGOS } from "@/components/site/brands"
 import { More } from "@/components/page-section"
 
@@ -305,7 +305,7 @@ export function InstallExplorer() {
             <>
               {setup.install ? (
                 <Step n={1} title="Install">
-                  <InstallTabs {...setup.install} />
+                  <SiteInstallTabs {...setup.install} />
                 </Step>
               ) : null}
               {setup.blocks.map((block, i) => (

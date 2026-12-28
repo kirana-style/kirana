@@ -9,7 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table"
-import { DOCS_CHROME } from "@workspace/docs-ui/chrome.ts"
+import { CHROME } from "@workspace/ui/components/docs/chrome"
 import { theme } from "@workspace/docs-ui/kit/theme"
 import { spacing } from "@workspace/docs-ui/kit/tokens"
 import { fontFamily, fontSize } from "@workspace/docs-ui/kit/typography"
@@ -32,7 +32,7 @@ const styles = {
   family: css({ color: theme.mutedForeground }),
   // An editor's link lands on a row: under the docs chrome, and marked among its neighbours.
   row: css({
-    scrollMarginBlockStart: `calc(${DOCS_CHROME} + ${spacing[4]})`,
+    scrollMarginBlockStart: `calc(${CHROME} + ${spacing[4]})`,
     backgroundColor: { ":target": theme.muted },
   }),
 }

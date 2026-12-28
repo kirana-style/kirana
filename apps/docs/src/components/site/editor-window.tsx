@@ -8,11 +8,10 @@
 import { css } from "@kirana-style/core"
 import SourceCodeIcon from "@hugeicons/core-free-icons/SourceCodeIcon"
 
-import {
-  CodeBlock,
-  TrafficLights,
-} from "@workspace/docs-ui/markdown/code-block.tsx"
-import type { CodeBlockProps } from "@workspace/docs-ui/markdown/code-block.tsx"
+import { markupLines } from "@kirana-docs/react/code"
+
+import { CodeBlock } from "@workspace/ui/components/docs/code-block"
+import type { CodeBlockProps } from "@workspace/ui/components/docs/code-block"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
 import { Icon } from "@workspace/docs-ui/kit/icon"
 import { radius } from "@workspace/docs-ui/kit/theme"
@@ -144,6 +143,13 @@ const styles = {
     color: CHROME.muted,
     whiteSpace: "nowrap",
   }),
+  lights: css({ display: "flex", gap: "6px", marginInlineEnd: spacing[1] }),
+  light: css({
+    width: "10px",
+    height: "10px",
+    borderRadius: radius.full,
+    backgroundColor: "color-mix(in oklab, currentColor 28%, transparent)",
+  }),
   path: css({
     display: "inline-flex",
     alignItems: "center",
@@ -207,6 +213,17 @@ const styles = {
     height: "0.9em",
     marginInlineEnd: "0.5ch",
   }),
+}
+
+/** A window's three dots, uncoloured: the site keeps colour for its fields. */
+function TrafficLights() {
+  return (
+    <span sx={styles.lights} aria-hidden="true">
+      <span sx={styles.light} />
+      <span sx={styles.light} />
+      <span sx={styles.light} />
+    </span>
+  )
 }
 
 /** The window: title bar with traffic lights and the file's path, then the body. */
@@ -298,30 +315,6 @@ export function Hint({
   )
 }
 
-/**
- * Highlighted markup cut into lines, each one whole: a token that runs on (a comment over two
- * lines) is closed at the end of a line and opened again at the start of the next. Cut at the
- * newline alone, a line would hold an unclosed `<span>` that the browser closes its own way, and
- * the page would hydrate differently from the server's markup.
- */
-function splitLines(html: string): string[] {
-  const lines: string[] = []
-  const open: string[] = []
-  let line = ""
-  for (const part of html.split(/(<\/?span[^>]*>|\n)/)) {
-    if (part === "\n") {
-      lines.push(line + "</span>".repeat(open.length))
-      line = open.join("")
-    } else {
-      if (part.startsWith("<span")) open.push(part)
-      else if (part === "</span>") open.pop()
-      line += part
-    }
-  }
-  lines.push(line)
-  return lines
-}
-
 /** Highlighted lines, numbered, each followed by its hint when it has one. */
 export function EditorLines({
   html,
@@ -332,7 +325,7 @@ export function EditorLines({
   hints?: readonly { line: number; text: string }[]
   start?: number
 }) {
-  const lines = splitLines(html)
+  const lines = markupLines(html)
   return (
     <pre sx={styles.code} data-slot="code-block-source">
       <code>
@@ -351,8 +344,14 @@ export function EditorLines({
   )
 }
 
-/** The site's code block: `editor` blocks as an editor window, the rest as docs-ui draws them. */
-export function SiteCodeBlock(props: CodeBlockProps) {
+/** The site's code block: `editor` blocks as an editor window, the rest as the docs draw them. */
+export function SiteCodeBlock({
+  hints,
+  ...props
+}: CodeBlockProps & {
+  /** An editor block's hints, as JSON (`[{ line, text }]`). */
+  hints?: string
+}) {
   if (props.variant !== "editor") return <CodeBlock {...props} />
   const file = props.file ?? props.title ?? `example.${props.lang}`
   const slash = file.lastIndexOf("/")
@@ -362,7 +361,7 @@ export function SiteCodeBlock(props: CodeBlockProps) {
       path={slash > 0 ? file.slice(0, slash).replaceAll("/", " / ") : undefined}
       file={file.slice(slash + 1)}
     >
-      <EditorLines html={props.html} hints={JSON.parse(props.hints ?? "[]")} />
+      <EditorLines html={props.html} hints={JSON.parse(hints ?? "[]")} />
     </EditorWindow>
   )
 }

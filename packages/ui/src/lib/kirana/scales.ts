@@ -1,3 +1,5 @@
+import { fontFamily as families } from "@kirana-style/preset-scales"
+
 import { font } from "./tokens"
 
 export {
@@ -6,7 +8,6 @@ export {
   color,
   containerSize,
   duration,
-  fontFamily,
   fontWeight,
   leading,
   letterSpacing,
@@ -17,6 +18,12 @@ export {
 } from "@kirana-style/preset-scales"
 
 export { fontSize } from "./tokens"
+
+/** The type families, with the site's monospace in front of the system's. */
+export const fontFamily = {
+  ...families,
+  mono: `"JetBrains Mono Variable", ${families.mono}`,
+} as const
 
 /**
  * A text size between the scale's steps, on the scale: `fontSizeOf("0.625rem")` is 0.625rem times

@@ -1,5 +1,5 @@
 /**
- * This site's docs, as docs-ui needs them: its link, its search, its data and
+ * This site's docs, as the installed frame needs them: its link, its search, its data and
  * the five tabs its sections are grouped into.
  */
 import BookOpen01Icon from "@hugeicons/core-free-icons/BookOpen01Icon"
@@ -10,14 +10,11 @@ import SourceCodeIcon from "@hugeicons/core-free-icons/SourceCodeIcon"
 import { useCallback, useState } from "react"
 import { useRouter } from "@tanstack/react-router"
 
-import { DocsProvider as FrameProvider } from "@kirana-docs/react/provider"
-import type { DocsConfig as FrameConfig } from "@kirana-docs/react/provider"
-import { DocsProvider } from "@workspace/docs-ui/provider.tsx"
-import type { DocsConfig, DocsTab } from "@workspace/docs-ui/provider.tsx"
+import { DocsProvider } from "@kirana-docs/react/provider"
+import type { DocsConfig } from "@kirana-docs/react/provider"
+import type { DocsTab } from "@workspace/docs-ui/provider.tsx"
 
 import { DocsLink } from "@/components/docs-link"
-import { pageIcon } from "@/components/site/brands"
-import { RailSponsor, SidebarSponsor } from "@/components/site/sponsor-slots"
 import { SITE_URL } from "@/data/links"
 import { loadSearch, search } from "@/lib/search"
 
@@ -108,30 +105,11 @@ export function SiteDocsProvider({ children }: { children: React.ReactNode }) {
   }
   const value: DocsConfig = {
     Link: DocsLink,
-    ...manifest,
-    tabs: TABS,
-    railFooter: <RailSponsor />,
-    sidebarFooter: <SidebarSponsor />,
-    search: (query) => search(query),
-    loadSearch: load,
-    navigate,
-    siteUrl: SITE_URL,
-    siteName: "Kirana",
-    pageIcon,
-  }
-  // The docs frame, installed from the Kirana Docs registry, reads its own provider: the same
-  // link, navigation, manifest and search. The Markdown components read the one above.
-  const frame: FrameConfig = {
-    Link: DocsLink,
     navigate,
     ...manifest,
     search: (query) => search(query),
     loadSearch: load,
     site: { url: SITE_URL, name: "Kirana" },
   }
-  return (
-    <FrameProvider value={frame}>
-      <DocsProvider value={value}>{children}</DocsProvider>
-    </FrameProvider>
-  )
+  return <DocsProvider value={value}>{children}</DocsProvider>
 }
