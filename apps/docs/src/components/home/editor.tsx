@@ -15,18 +15,18 @@ import TextFontIcon from "@hugeicons/core-free-icons/TextFontIcon"
 import ViewOffSlashIcon from "@hugeicons/core-free-icons/ViewOffSlashIcon"
 import VisualStudioCodeIcon from "@hugeicons/core-free-icons/VisualStudioCodeIcon"
 
-import { pane } from "@workspace/docs-ui/kit/bloom.ts"
-import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import type { IconProps } from "@workspace/docs-ui/kit/icon"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { pane } from "@/design/kit/bloom.ts"
+import type { Colourway } from "@/design/kit/bloom.ts"
+import { Icon } from "@/design/kit/icon"
+import type { IconProps } from "@/design/kit/icon"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   letterSpacing,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { Backdrop } from "@/components/site/backdrop"

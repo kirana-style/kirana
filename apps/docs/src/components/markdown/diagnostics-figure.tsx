@@ -8,11 +8,11 @@ import CommandLineIcon from "@hugeicons/core-free-icons/CommandLineIcon"
 import FileCodeIcon from "@hugeicons/core-free-icons/FileCodeIcon"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 
-import { accents } from "@workspace/docs-ui/accent.ts"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { radius, theme } from "@workspace/docs-ui/kit/theme"
-import { spacing } from "@workspace/docs-ui/kit/tokens"
-import { fontSize } from "@workspace/docs-ui/kit/typography"
+import { accents } from "@/design/accent.ts"
+import { Icon } from "@/design/kit/icon"
+import { radius, theme } from "@/design/kit/theme"
+import { spacing } from "@/design/kit/tokens"
+import { fontSize } from "@/design/kit/typography"
 
 import {
   At,
@@ -24,7 +24,7 @@ import {
   T,
   Tag,
   Tile,
-} from "@/components/site/visuals"
+} from "@/design/bloom/figure.tsx"
 
 const FILES = [
   { name: "button.tsx", code: null },

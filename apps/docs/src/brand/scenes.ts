@@ -2,12 +2,12 @@
  * The scenes, and what each one gives the site.
  *
  * Every page and docs tab stands in one scene. The scene's id picks the page's colourway (`wayFor`,
- * the fields of `kit/bloom.ts`), and its hue tints the page's `accent` (`PALETTE` in docs-ui).
+ * the fields of `kit/bloom.ts`), and its hue tints the page's `accent` (`PALETTE` in `design/accent.ts`).
  * Which page stands where, and why, is in each scene's `uses` and `reason`, shown on the brand page.
  *
  * A scene is described by its mood, never by a place.
  */
-import type { AccentName } from "@workspace/docs-ui/accent.ts"
+import type { AccentName } from "@/design/accent.ts"
 
 export type SceneId =
   | "highlands"

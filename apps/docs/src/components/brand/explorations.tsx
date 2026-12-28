@@ -1,13 +1,13 @@
 import { css } from "@kirana-style/core"
 
-import { radius, theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { radius, theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { PETAL_K, SURFACES } from "@/brand/explorations"
 import type { Exploration } from "@/brand/explorations"

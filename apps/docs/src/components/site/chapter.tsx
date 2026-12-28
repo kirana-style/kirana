@@ -6,16 +6,16 @@
 import { css, props as styleProps } from "@kirana-style/core"
 
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
-import { field, tone } from "@workspace/docs-ui/kit/bloom.ts"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
+import { field, tone } from "@/design/kit/bloom.ts"
 import {
   fontFamily,
   fontWeight,
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 export const chapter = {
   // From `lg`, three columns: the chapter's name in the margin, its title and lede, and a link at

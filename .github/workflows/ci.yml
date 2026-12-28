@@ -353,8 +353,8 @@ jobs:
           (cd packages/kirana && cargo build --release -p kirana_cli)
           kirana=packages/kirana/target/release/kirana-style
           config='{"layers":{"before":["reset","typeset"]}}'
-          RAYON_NUM_THREADS=1 "$kirana" --config-json "$config" build packages/ui/src packages/docs-ui/src apps/docs/src --out one.css --minify
-          "$kirana" --config-json "$config" build packages/ui/src packages/docs-ui/src apps/docs/src --out all.css --minify
+          RAYON_NUM_THREADS=1 "$kirana" --config-json "$config" build packages/ui/src apps/docs/src --out one.css --minify
+          "$kirana" --config-json "$config" build packages/ui/src apps/docs/src --out all.css --minify
           cmp one.css all.css
           test -s one.css
           if command -v sha256sum > /dev/null; then sha256sum one.css; else shasum -a 256 one.css; fi | cut -d' ' -f1 > stylesheet.sha256

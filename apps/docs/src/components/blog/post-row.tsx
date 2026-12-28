@@ -7,9 +7,9 @@ import { Link } from "@tanstack/react-router"
 import { css, props as styleProps } from "@kirana-style/core"
 
 import type { BlogMeta } from "@kirana-docs/core/types"
-import { accent } from "@workspace/docs-ui/accent.ts"
-import { radius, theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, duration, spacing } from "@workspace/docs-ui/kit/tokens"
+import { accent } from "@/design/accent.ts"
+import { radius, theme } from "@/design/kit/theme"
+import { breakpoint, duration, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -17,7 +17,7 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 export const blog = {
   label: css({

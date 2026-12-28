@@ -3,8 +3,8 @@
  * (`stylex-swc`), and a colouring. The lines need every tool told apart, so each takes its logo's
  * colour, softened so Kirana's line in the accent reads first.
  */
-import { accent } from "@workspace/docs-ui/accent.ts"
-import type { ChartConfig } from "@workspace/docs-ui/kit/chart"
+import { accent } from "@/design/accent.ts"
+import type { ChartConfig } from "@/design/kit/chart"
 
 import { TOOLS } from "@/data/benchmarks"
 import type { Tool } from "@/data/benchmarks"

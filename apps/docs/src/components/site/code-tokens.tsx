@@ -7,9 +7,9 @@
 import { css } from "@kirana-style/core"
 
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
-import { alpha, radius, theme } from "@workspace/docs-ui/kit/theme"
-import { spacing } from "@workspace/docs-ui/kit/tokens"
-import { fontFamily } from "@workspace/docs-ui/kit/typography"
+import { alpha, radius, theme } from "@/design/kit/theme"
+import { spacing } from "@/design/kit/tokens"
+import { fontFamily } from "@/design/kit/typography"
 
 const styles = {
   root: css({ fontFamily: fontFamily.mono, overflowWrap: "anywhere" }),

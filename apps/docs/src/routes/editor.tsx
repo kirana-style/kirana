@@ -6,8 +6,8 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { css } from "@kirana-style/core"
 
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -15,8 +15,8 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/docs-ui/kit/typography"
-import { field, tone } from "@workspace/docs-ui/kit/bloom.ts"
+} from "@/design/kit/typography"
+import { field, tone } from "@/design/kit/bloom.ts"
 
 import { DocsLink } from "@/components/docs-link"
 import { EditorLines, EditorWindow } from "@/components/site/editor-window"

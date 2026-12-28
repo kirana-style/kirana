@@ -7,7 +7,7 @@ import { useEffect, useState } from "react"
 import { css } from "@kirana-style/core"
 import type { MarkdownDocument } from "@tanstack/markdown"
 
-import { accent, tint } from "@workspace/docs-ui/accent.ts"
+import { accent, tint } from "@/design/accent.ts"
 import { CodeBlock } from "@workspace/ui/components/docs/code-block"
 import {
   Select,
@@ -18,15 +18,15 @@ import {
   SelectTrigger,
 } from "@workspace/ui/components/select"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import { radius, theme } from "@workspace/docs-ui/kit/theme"
-import { duration, spacing } from "@workspace/docs-ui/kit/tokens"
+import { radius, theme } from "@/design/kit/theme"
+import { duration, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   letterSpacing,
   lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { SiteInstallTabs } from "@/components/markdown/tabs"

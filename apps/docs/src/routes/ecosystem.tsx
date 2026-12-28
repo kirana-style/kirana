@@ -4,10 +4,10 @@ import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 import LinkSquare02Icon from "@hugeicons/core-free-icons/LinkSquare02Icon"
 import PlayIcon from "@hugeicons/core-free-icons/PlayIcon"
 
-import { accent, tint } from "@workspace/docs-ui/accent.ts"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { radius, theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, duration, spacing } from "@workspace/docs-ui/kit/tokens"
+import { accent, tint } from "@/design/accent.ts"
+import { Icon } from "@/design/kit/icon"
+import { radius, theme } from "@/design/kit/theme"
+import { breakpoint, duration, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -16,7 +16,7 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { More } from "@/components/page-section"
@@ -25,7 +25,7 @@ import { InlineCode } from "@/components/site/code-tokens"
 import { FrameworkGrid } from "@/components/site/framework-grid"
 import { IllustratedCard } from "@/components/site/illustrated-card"
 import { FamilyCards } from "@/components/site/family"
-import { Card, Row, T } from "@/components/site/visuals"
+import { Card, Row, T } from "@/design/bloom/figure.tsx"
 import { PLAYGROUND } from "@/data/links"
 import { PackageGroups } from "@/components/site/packages"
 import { Page, PageHero, PageSection } from "@/components/site/page"
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/ecosystem")({
 })
 
 /** What a row says when it is not there to use as it is; a row without one works today. */
-type Status = "Planned" | "Deferred" | "Not packaged"
+type Status = "Planned" | "Deferred"
 
 /** From `/docs/project/ecosystem`, the source of truth for status; each row opens its guide. */
 const BUNDLERS: {
@@ -161,9 +161,8 @@ const TOOLING: { name: string; status?: Status; note: string; href: string }[] =
       href: "/docs/project/agent-skills",
     },
     {
-      name: "Docs frame (docs-ui)",
-      status: "Not packaged",
-      note: "What this site is drawn with, in this repository, on the engine @kirana-docs/core",
+      name: "Docs frame (Kirana Docs)",
+      note: "What these docs are drawn with, installed from the @kirana-docs registry",
       href: "/docs",
     },
   ]

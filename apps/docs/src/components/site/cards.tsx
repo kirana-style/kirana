@@ -4,19 +4,19 @@
  */
 import { css } from "@kirana-style/core"
 
-import { accent } from "@workspace/docs-ui/accent.ts"
-import { field, pane } from "@workspace/docs-ui/kit/bloom.ts"
-import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
+import { accent } from "@/design/accent.ts"
+import { field, pane } from "@/design/kit/bloom.ts"
+import type { Colourway } from "@/design/kit/bloom.ts"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
-import type { IconProps } from "@workspace/docs-ui/kit/icon"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, duration, spacing } from "@workspace/docs-ui/kit/tokens"
+import type { IconProps } from "@/design/kit/icon"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, duration, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 

@@ -11,9 +11,9 @@ import SourceCodeIcon from "@hugeicons/core-free-icons/SourceCodeIcon"
 import Wrench01Icon from "@hugeicons/core-free-icons/Wrench01Icon"
 
 import { Button } from "@workspace/ui/components/button"
-import { radius, theme } from "@workspace/docs-ui/kit/theme"
-import { spacing } from "@workspace/docs-ui/kit/tokens"
-import { fontFamily, fontSize } from "@workspace/docs-ui/kit/typography"
+import { radius, theme } from "@/design/kit/theme"
+import { spacing } from "@/design/kit/tokens"
+import { fontFamily, fontSize } from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { Card, CardGrid } from "@/components/site/cards"

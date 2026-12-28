@@ -4,12 +4,12 @@ import type { MarkdownDocument } from "@tanstack/markdown"
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon"
 import { SVGL } from "@/generated/svgl-icons.gen"
 
-import { accents } from "@workspace/docs-ui/accent.ts"
-import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"
-import { CopyMark, useCopied } from "@workspace/docs-ui/kit/copy-mark.tsx"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { radius, theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, duration, spacing } from "@workspace/docs-ui/kit/tokens"
+import { accents } from "@/design/accent.ts"
+import { BrandIcon } from "@/design/brand-icon.tsx"
+import { CopyMark, useCopied } from "@/design/kit/copy-mark.tsx"
+import { Icon } from "@/design/kit/icon"
+import { radius, theme } from "@/design/kit/theme"
+import { breakpoint, duration, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -18,7 +18,7 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { TableOfContents } from "@workspace/ui/components/docs/toc"
 

@@ -5,15 +5,11 @@ import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
 import { DocsLink } from "@/components/docs-link"
 import { VERSION } from "@/data/release"
 
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { PANE, field } from "@workspace/docs-ui/kit/bloom.ts"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, duration, spacing } from "@workspace/docs-ui/kit/tokens"
-import {
-  fontSize,
-  fontWeight,
-  lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+import { Icon } from "@/design/kit/icon"
+import { PANE, field } from "@/design/kit/bloom.ts"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, duration, spacing } from "@/design/kit/tokens"
+import { fontSize, fontWeight, lineHeight } from "@/design/kit/typography"
 
 const styles = {
   // A strip of field across the top of the docs, with the news on a pane in front of it.

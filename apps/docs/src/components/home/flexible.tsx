@@ -5,23 +5,23 @@
  */
 import { css } from "@kirana-style/core"
 
-import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"
-import type { AccentName } from "@workspace/docs-ui/accent.ts"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { BrandIcon } from "@/design/brand-icon.tsx"
+import type { AccentName } from "@/design/accent.ts"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { COUNTS, Word } from "@/data/facts"
 import { SHOWCASE } from "@/generated/showcase.gen"
 import { BloomCard } from "@/components/bloom/card"
 import { DocsLink } from "@/components/docs-link"
 import { IllustratedCard, PillLinks } from "@/components/site/illustrated-card"
-import { At, Scene, Tile } from "@/components/site/visuals"
+import { At, Scene, Tile } from "@/design/bloom/figure.tsx"
 import { SVGL } from "@/generated/svgl-icons.gen"
 
 import { DiagnosticArt } from "./agents"

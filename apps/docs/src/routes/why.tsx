@@ -5,16 +5,16 @@ import CpuIcon from "@hugeicons/core-free-icons/CpuIcon"
 import Flag01Icon from "@hugeicons/core-free-icons/Flag01Icon"
 import SourceCodeIcon from "@hugeicons/core-free-icons/SourceCodeIcon"
 
-import { accent, tint } from "@workspace/docs-ui/accent.ts"
+import { accent, tint } from "@/design/accent.ts"
 import { Button } from "@workspace/ui/components/button"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { Vista } from "@/components/bloom/vista"

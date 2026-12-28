@@ -2,16 +2,12 @@ import { lazy, Suspense } from "react"
 import { css } from "@kirana-style/core"
 
 import { Tabs, TabsContent } from "@workspace/ui/components/tabs"
-import { SwitchList, SwitchTab } from "@workspace/docs-ui/kit/switch.tsx"
+import { SwitchList, SwitchTab } from "@/design/kit/switch.tsx"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { field, pane, wayOf } from "@workspace/docs-ui/kit/bloom.ts"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
-import {
-  fontFamily,
-  fontSize,
-  lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+import { theme } from "@/design/kit/theme"
+import { field, pane, wayOf } from "@/design/kit/bloom.ts"
+import { breakpoint, spacing } from "@/design/kit/tokens"
+import { fontFamily, fontSize, lineHeight } from "@/design/kit/typography"
 
 import { EXAMPLES } from "@/generated/examples.gen"
 

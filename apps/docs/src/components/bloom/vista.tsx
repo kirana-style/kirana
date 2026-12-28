@@ -6,15 +6,11 @@
  */
 import { css } from "@kirana-style/core"
 
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
-import {
-  fontFamily,
-  fontSize,
-  fontWeight,
-} from "@workspace/docs-ui/kit/typography"
-import { field } from "@workspace/docs-ui/kit/bloom.ts"
-import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
+import { fontFamily, fontSize, fontWeight } from "@/design/kit/typography"
+import { field } from "@/design/kit/bloom.ts"
+import type { Colourway } from "@/design/kit/bloom.ts"
 
 import { DocsLink } from "@/components/docs-link"
 import { PillLinks } from "@/components/site/illustrated-card"

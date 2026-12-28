@@ -6,11 +6,11 @@
  */
 import { css } from "@kirana-style/core"
 
-import type { SvglIcon } from "@workspace/docs-ui/brand-icon.tsx"
-import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"
+import type { SvglIcon } from "@/design/brand-icon.tsx"
+import { BrandIcon } from "@/design/brand-icon.tsx"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { fontFamily, fontWeight } from "@workspace/docs-ui/kit/typography"
+import { theme } from "@/design/kit/theme"
+import { fontFamily, fontWeight } from "@/design/kit/typography"
 
 import { SVGL } from "@/generated/svgl-icons.gen"
 

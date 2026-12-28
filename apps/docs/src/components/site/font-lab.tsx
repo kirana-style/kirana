@@ -1,6 +1,6 @@
 /**
  * The font lab: a floating panel for trying typefaces on the running site. Every font role in
- * `@workspace/docs-ui/kit/typography` reads a custom property (`--font-heading`, …); the lab sets
+ * `@/design/kit/typography` reads a custom property (`--font-heading`, …); the lab sets
  * them on the root and loads the family from Google Fonts. The root route loads it only under
  * `import.meta.env.DEV`. It never ships a choice: a chosen face is installed from
  * `@fontsource-variable` and written into `typeface`.
@@ -23,14 +23,10 @@ import {
   ComboboxLabel,
   ComboboxList,
 } from "@workspace/ui/components/combobox"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { radius, theme } from "@workspace/docs-ui/kit/theme"
-import { shadow, spacing, zIndex } from "@workspace/docs-ui/kit/tokens"
-import {
-  fontSize,
-  fontWeight,
-  typeface,
-} from "@workspace/docs-ui/kit/typography"
+import { Icon } from "@/design/kit/icon"
+import { radius, theme } from "@/design/kit/theme"
+import { shadow, spacing, zIndex } from "@/design/kit/tokens"
+import { fontSize, fontWeight, typeface } from "@/design/kit/typography"
 
 type Kind = "sans" | "serif" | "mono"
 

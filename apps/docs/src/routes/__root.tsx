@@ -11,15 +11,15 @@ import {
   ThemeProvider,
   themeStyles,
   useTheme,
-} from "@workspace/docs-ui/kit/theme-provider"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { bloom } from "@workspace/docs-ui/kit/bloom.ts"
-import type { ThemeMode } from "@workspace/docs-ui/kit/theme-provider"
-import { fontFamily } from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/theme-provider"
+import { theme } from "@/design/kit/theme"
+import { bloom } from "@/design/kit/bloom.ts"
+import type { ThemeMode } from "@/design/kit/theme-provider"
+import { fontFamily } from "@/design/kit/typography"
 import { htmlStyles } from "@workspace/ui/lib/kirana/document"
 import { font } from "@workspace/ui/lib/kirana/tokens"
 
-import { schemeMarker } from "@workspace/docs-ui/scheme.ts"
+import { schemeMarker } from "@/design/scheme.ts"
 
 import { SiteDocsProvider } from "@/components/docs-config"
 import { NotFound } from "@/components/not-found"
@@ -30,7 +30,7 @@ import {
   ThemeColorMeta,
   modeScript,
   readThemeMode,
-} from "@workspace/docs-ui/kit/theme-document.tsx"
+} from "@/design/kit/theme-document.tsx"
 
 // The font lab is a development tool: under `vite build` this branch is dead, so production bundles
 // leave the lab out entirely.

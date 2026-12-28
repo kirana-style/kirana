@@ -2,16 +2,16 @@ import { css } from "@kirana-style/core"
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { alpha, theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { Icon } from "@/design/kit/icon"
+import { alpha, theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   letterSpacing,
   lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { Rail } from "@/components/site/patterns"
 

@@ -4,9 +4,9 @@
  */
 import { css } from "@kirana-style/core"
 
-import { PANE, field, pane, wayOf } from "@workspace/docs-ui/kit/bloom.ts"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import type { IconProps } from "@workspace/docs-ui/kit/icon"
+import { PANE, field, pane, wayOf } from "@/design/kit/bloom.ts"
+import { Icon } from "@/design/kit/icon"
+import type { IconProps } from "@/design/kit/icon"
 
 const styles = {
   keycap: css({

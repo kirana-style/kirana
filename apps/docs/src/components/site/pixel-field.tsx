@@ -14,7 +14,7 @@ import {
   MARK,
   PAINT_ORDER,
   PARTS,
-} from "@workspace/docs-ui/brand/kirana-mark.ts"
+} from "@/design/brand/kirana-mark.ts"
 
 /** The vertex shader every pixel canvas shares: one triangle covering the viewport. */
 const VERTEX = `

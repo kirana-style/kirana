@@ -8,10 +8,10 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
-import { accent, accents } from "@workspace/docs-ui/accent.ts"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { alpha, radius, theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { accent, accents } from "@/design/accent.ts"
+import { Icon } from "@/design/kit/icon"
+import { alpha, radius, theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -20,15 +20,11 @@ import {
   lineHeight,
   textLeading,
   textSize,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
-import {
-  GRADIENTS,
-  PAINT_ORDER,
-  PARTS,
-} from "@workspace/docs-ui/brand/kirana-mark.ts"
-import type { Part } from "@workspace/docs-ui/brand/kirana-mark.ts"
-import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
+import { GRADIENTS, PAINT_ORDER, PARTS } from "@/design/brand/kirana-mark.ts"
+import type { Part } from "@/design/brand/kirana-mark.ts"
+import { KiranaMark } from "@/design/brand/kirana-mark-svg.tsx"
 import { COLOURS, VARIANTS, fileName, toSvg } from "@/brand/logo"
 import type { Lockup, Variant } from "@/brand/logo"
 import { LogoSvg } from "@/brand/logo-svg"
@@ -36,15 +32,15 @@ import { DocsLink } from "@/components/docs-link"
 import { CopyButton, DownloadButton } from "@/components/brand/asset-buttons"
 import { Explorations } from "@/components/brand/explorations"
 import { SCENES } from "@/brand/scenes"
-import { Field } from "@/components/bloom/field"
-import { nameOf } from "@workspace/docs-ui/kit/bloom.ts"
-import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
+import { Field } from "@/design/bloom/field.tsx"
+import { nameOf } from "@/design/kit/bloom.ts"
+import type { Colourway } from "@/design/kit/bloom.ts"
 import { sectionStyles } from "@/components/page-section"
 import { chapter } from "@/components/site/chapter"
 import { framed } from "@/components/site/framed-card"
 import { Accent, PageHero, PageSection } from "@/components/site/page"
 import { PixelField } from "@/components/site/pixel-field"
-import { Wordmark } from "@workspace/docs-ui/wordmark.tsx"
+import { Wordmark } from "@/design/wordmark.tsx"
 
 /** Fixed surfaces for previews: a logo is shown on the surface it is made for. */
 const SURFACE = {

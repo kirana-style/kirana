@@ -6,12 +6,12 @@
 import { css } from "@kirana-style/core"
 import CommandLineIcon from "@hugeicons/core-free-icons/CommandLineIcon"
 
-import { Icon } from "@workspace/docs-ui/kit/icon"
+import { Icon } from "@/design/kit/icon"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
-import { fontFamily } from "@workspace/docs-ui/kit/typography"
-import { PANE, pane, tone } from "@workspace/docs-ui/kit/bloom.ts"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
+import { fontFamily } from "@/design/kit/typography"
+import { PANE, pane, tone } from "@/design/kit/bloom.ts"
 
 const styles = {
   pane: css({

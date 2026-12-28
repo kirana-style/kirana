@@ -8,20 +8,16 @@ import { css } from "@kirana-style/core"
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 import FavouriteIcon from "@hugeicons/core-free-icons/FavouriteIcon"
 
-import { accent, accents, tint } from "@workspace/docs-ui/accent.ts"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { alpha, radius, theme } from "@workspace/docs-ui/kit/theme"
-import { duration, spacing } from "@workspace/docs-ui/kit/tokens"
-import {
-  fontSize,
-  fontWeight,
-  lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+import { accent, accents, tint } from "@/design/accent.ts"
+import { Icon } from "@/design/kit/icon"
+import { alpha, radius, theme } from "@/design/kit/theme"
+import { duration, spacing } from "@/design/kit/tokens"
+import { fontSize, fontWeight, lineHeight } from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { SPONSORS } from "@/components/sponsors/data"
-import { PANE, RIM } from "@workspace/docs-ui/kit/bloom.ts"
-import { LIFT, REST } from "@workspace/docs-ui/kit/recipes"
+import { PANE, RIM } from "@/design/kit/bloom.ts"
+import { LIFT, REST } from "@/design/kit/recipes"
 
 /** Inside a field (`data-on-field`), where a place is a pane. */
 const ON_FIELD = ":is([data-on-field] *)"

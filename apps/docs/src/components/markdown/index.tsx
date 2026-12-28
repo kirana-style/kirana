@@ -8,7 +8,7 @@ import { DocsDocument } from "@kirana-docs/react/document"
 import type { Directives } from "@kirana-docs/react/document"
 import { css } from "@kirana-style/core"
 
-import { accent, tint } from "@workspace/docs-ui/accent.ts"
+import { accent, tint } from "@/design/accent.ts"
 import { tabsComponents } from "@workspace/ui/components/docs/markdown-tabs"
 import {
   ProseLook,

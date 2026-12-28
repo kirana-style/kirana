@@ -7,20 +7,20 @@
 import { useContext } from "react"
 import { css, keyframes } from "@kirana-style/core"
 
-import { PALETTE, SUN, accent, tint } from "@workspace/docs-ui/accent.ts"
-import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"
-import type { SvglIcon } from "@workspace/docs-ui/brand-icon.tsx"
+import { PALETTE, SUN, accent, tint } from "@/design/accent.ts"
+import { BrandIcon } from "@/design/brand-icon.tsx"
+import type { SvglIcon } from "@/design/brand-icon.tsx"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import type { IconProps } from "@workspace/docs-ui/kit/icon"
-import { alpha, radius, theme } from "@workspace/docs-ui/kit/theme"
-import { PANE, RIM, TILE_RIM, field } from "@workspace/docs-ui/kit/bloom.ts"
-import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
-import { SectionWay } from "@workspace/docs-ui/provider.tsx"
-import { spacing } from "@workspace/docs-ui/kit/tokens"
-import { fontFamily, fontWeight } from "@workspace/docs-ui/kit/typography"
+import { Icon } from "@/design/kit/icon"
+import type { IconProps } from "@/design/kit/icon"
+import { alpha, radius, theme } from "@/design/kit/theme"
+import { PANE, RIM, TILE_RIM, field } from "@/design/kit/bloom.ts"
+import type { Colourway } from "@/design/kit/bloom.ts"
+import { SectionWay } from "@/design/provider.tsx"
+import { spacing } from "@/design/kit/tokens"
+import { fontFamily, fontWeight } from "@/design/kit/typography"
 
-import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
+import { KiranaMark } from "@/design/brand/kirana-mark-svg.tsx"
 
 /** What a drawing marks as wrong, right, a warning or a note: the theme's red and three accent hues. */
 export const DANGER = theme.destructive

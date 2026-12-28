@@ -1875,27 +1875,27 @@
           }
         }
       },
-      "docs-ui": {
+      "design": {
         "css": {
-          "raw": 26398,
-          "gzip": 7029,
-          "brotli": 6090
+          "raw": 26412,
+          "gzip": 7037,
+          "brotli": 6121
         },
         "js": {
-          "raw": 81910,
-          "gzip": 24569,
-          "brotli": 21369
+          "raw": 81550,
+          "gzip": 24555,
+          "brotli": 21349
         },
         "dense": {
           "css": {
-            "raw": 24437,
-            "gzip": 5736,
-            "brotli": 4788
+            "raw": 24455,
+            "gzip": 5751,
+            "brotli": 4815
           },
           "js": {
-            "raw": 77101,
-            "gzip": 23010,
-            "brotli": 20006
+            "raw": 76757,
+            "gzip": 22990,
+            "brotli": 19989
           }
         }
       }

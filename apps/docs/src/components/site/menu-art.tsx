@@ -8,7 +8,17 @@ import FileScriptIcon from "@hugeicons/core-free-icons/FileScriptIcon"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 
 import type { Featured } from "./nav"
-import { At, Card, Caret, Pill, Row, Scene, T, Tag, Tile } from "./visuals"
+import {
+  At,
+  Card,
+  Caret,
+  Pill,
+  Row,
+  Scene,
+  T,
+  Tag,
+  Tile,
+} from "@/design/bloom/figure.tsx"
 
 function Compile() {
   return (

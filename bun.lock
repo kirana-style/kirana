@@ -21,6 +21,7 @@
         "@fontsource-variable/oxanium": "^6.0.0",
         "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
         "@hugeicons/core-free-icons": "catalog:",
+        "@hugeicons/react": "^1.1.11",
         "@kirana-docs/core": "catalog:",
         "@kirana-docs/react": "catalog:",
         "@kirana-style/core": "workspace:*",
@@ -29,7 +30,6 @@
         "@tanstack/markdown": "^1.2.4",
         "@tanstack/react-router": "catalog:",
         "@tanstack/react-start": "catalog:",
-        "@workspace/docs-ui": "workspace:*",
         "@workspace/ui": "workspace:*",
         "d3-scale": "4.0.3",
         "d3-shape": "3.2.1",
@@ -47,25 +47,6 @@
         "playwright": "catalog:",
         "vite": "catalog:",
         "vite-plus": "catalog:",
-      },
-    },
-    "packages/docs-ui": {
-      "name": "@workspace/docs-ui",
-      "version": "0.0.0",
-      "dependencies": {
-        "@hugeicons/core-free-icons": "catalog:",
-        "@hugeicons/react": "^1.1.11",
-        "@kirana-docs/core": "catalog:",
-        "@kirana-style/core": "workspace:*",
-        "@tanstack/charts": "catalog:",
-        "@tanstack/react-start": "catalog:",
-        "@workspace/ui": "workspace:*",
-        "react": "catalog:",
-        "react-dom": "catalog:",
-      },
-      "devDependencies": {
-        "@types/react": "catalog:",
-        "@types/react-dom": "catalog:",
       },
     },
     "packages/kirana": {
@@ -2444,8 +2425,6 @@
     "@webassemblyjs/wast-printer": ["@webassemblyjs/wast-printer@1.14.1", "", { "dependencies": { "@webassemblyjs/ast": "1.14.1", "@xtuc/long": "4.2.2" } }, "sha512-kPSSXE6De1XOR820C90RIo2ogvZG+c3KiHzqUoO/F34Y2shGzesfqv7o57xrxovZJH/MetF5UjroJ/R/3isoiw=="],
 
     "@webref/css": ["@webref/css@8.8.4", "", { "peerDependencies": { "css-tree": "^3.2.1" } }, "sha512-LPQjIPnD+ThecXKrFfebxj3nwRyCGo1u/ktvqrXu3UzBnyrYG8+dhdvp2cx43XE/K+n5rkC7zHbpWDm49GQZjw=="],
-
-    "@workspace/docs-ui": ["@workspace/docs-ui@workspace:packages/docs-ui"],
 
     "@workspace/ui": ["@workspace/ui@workspace:packages/ui"],
 

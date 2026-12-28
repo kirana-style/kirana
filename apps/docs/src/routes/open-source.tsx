@@ -7,8 +7,8 @@ import SourceCodeIcon from "@hugeicons/core-free-icons/SourceCodeIcon"
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 
 import { Button } from "@workspace/ui/components/button"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { fontSize } from "@workspace/docs-ui/kit/typography"
+import { theme } from "@/design/kit/theme"
+import { fontSize } from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { NextStep } from "@/components/site/accents"

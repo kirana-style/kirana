@@ -5,10 +5,10 @@
  */
 import { css } from "@kirana-style/core"
 
-import { accent } from "@workspace/docs-ui/accent.ts"
+import { accent } from "@/design/accent.ts"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { fontFamily } from "@workspace/docs-ui/kit/typography"
+import { theme } from "@/design/kit/theme"
+import { fontFamily } from "@/design/kit/typography"
 
 import {
   CIRCLES,
@@ -20,10 +20,10 @@ import {
   WIDTH_CIRCLES,
   arcsOf,
   joints,
-} from "@workspace/docs-ui/brand/kirana-mark.ts"
-import type { Part } from "@workspace/docs-ui/brand/kirana-mark.ts"
-import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
-import type { MarkVariant } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
+} from "@/design/brand/kirana-mark.ts"
+import type { Part } from "@/design/brand/kirana-mark.ts"
+import { KiranaMark } from "@/design/brand/kirana-mark-svg.tsx"
+import type { MarkVariant } from "@/design/brand/kirana-mark-svg.tsx"
 
 /** The reference's outline in comparisons: a red that reads on both schemes. */
 export const REFERENCE_RED =

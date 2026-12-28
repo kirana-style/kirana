@@ -6,14 +6,14 @@
 import { css } from "@kirana-style/core"
 
 import { Badge } from "@workspace/ui/components/badge"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   letterSpacing,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import {
   AGAINST,

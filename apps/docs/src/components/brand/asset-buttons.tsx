@@ -4,8 +4,8 @@
 import Download04Icon from "@hugeicons/core-free-icons/Download04Icon"
 
 import { Button } from "@workspace/ui/components/button"
-import { CopyMark, useCopied } from "@workspace/docs-ui/kit/copy-mark.tsx"
-import { Icon } from "@workspace/docs-ui/kit/icon"
+import { CopyMark, useCopied } from "@/design/kit/copy-mark.tsx"
+import { Icon } from "@/design/kit/icon"
 
 export function CopyButton({ text, label }: { text: string; label: string }) {
   const [copied, copy] = useCopied(1500)

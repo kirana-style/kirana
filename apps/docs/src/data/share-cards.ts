@@ -3,7 +3,7 @@
  * its own headline, with the second sentence apart, the colourways taken in turn. The pictures are `public/share/<name>.jpg`, and a post's `public/share/blog/<slug>.jpg`, drawn by
  * `scripts/share-cards.ts`; the consistency check fails on one that is missing.
  */
-import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
+import type { Colourway } from "@/design/kit/bloom.ts"
 
 type Card = {
   field: Colourway

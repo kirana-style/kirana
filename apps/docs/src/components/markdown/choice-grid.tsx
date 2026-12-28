@@ -7,18 +7,14 @@ import { css } from "@kirana-style/core"
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 import PackageIcon from "@hugeicons/core-free-icons/PackageIcon"
 
-import { accent, tint } from "@workspace/docs-ui/accent.ts"
-import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"
-import type { SvglIcon } from "@workspace/docs-ui/brand-icon.tsx"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import type { IconProps } from "@workspace/docs-ui/kit/icon"
-import { radius, theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, duration, spacing } from "@workspace/docs-ui/kit/tokens"
-import {
-  fontSize,
-  fontWeight,
-  lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+import { accent, tint } from "@/design/accent.ts"
+import { BrandIcon } from "@/design/brand-icon.tsx"
+import type { SvglIcon } from "@/design/brand-icon.tsx"
+import { Icon } from "@/design/kit/icon"
+import type { IconProps } from "@/design/kit/icon"
+import { radius, theme } from "@/design/kit/theme"
+import { breakpoint, duration, spacing } from "@/design/kit/tokens"
+import { fontSize, fontWeight, lineHeight } from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { LogoIcon } from "@/components/site/brands"

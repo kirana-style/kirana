@@ -12,7 +12,7 @@ import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
 import LinkSquare02Icon from "@hugeicons/core-free-icons/LinkSquare02Icon"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 
-import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"
+import { BrandIcon } from "@/design/brand-icon.tsx"
 import {
   Accordion,
   AccordionContent,
@@ -20,11 +20,11 @@ import {
   AccordionTrigger,
 } from "@workspace/ui/components/accordion"
 import { Tabs } from "@workspace/ui/components/tabs"
-import { SwitchList, SwitchTab } from "@workspace/docs-ui/kit/switch.tsx"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { VisuallyHidden } from "@workspace/docs-ui/kit/visually-hidden"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { SwitchList, SwitchTab } from "@/design/kit/switch.tsx"
+import { Icon } from "@/design/kit/icon"
+import { VisuallyHidden } from "@/design/kit/visually-hidden"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -33,9 +33,9 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
-import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
+import { KiranaMark } from "@/design/brand/kirana-mark-svg.tsx"
 import { DocsLink } from "@/components/docs-link"
 import { More } from "@/components/page-section"
 import { Accent, Page, PageHero, PageSection } from "@/components/site/page"

@@ -8,22 +8,22 @@ import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { alpha, radius, theme } from "@workspace/docs-ui/kit/theme"
+import { Icon } from "@/design/kit/icon"
+import { alpha, radius, theme } from "@/design/kit/theme"
 import {
   breakpoint,
   duration,
   easing,
   shadow,
   spacing,
-} from "@workspace/docs-ui/kit/tokens"
+} from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   letterSpacing,
   lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { More, sectionStyles } from "@/components/page-section"
@@ -40,7 +40,7 @@ import {
   TIERS,
 } from "./data"
 import type { Channel, Tier } from "./data"
-import { LIFT, REST } from "@workspace/docs-ui/kit/recipes"
+import { LIFT, REST } from "@/design/kit/recipes"
 
 /** The Platinum tier's edge: a cool grey, lighter on a dark page. */
 const PLATINUM = "light-dark(oklch(0.62 0.03 255), oklch(0.8 0.03 255))"

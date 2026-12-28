@@ -8,18 +8,14 @@ import { createFileRoute } from "@tanstack/react-router"
 import { css } from "@kirana-style/core"
 
 import { Tabs } from "@workspace/ui/components/tabs"
-import { SwitchList, SwitchTab } from "@workspace/docs-ui/kit/switch.tsx"
+import { SwitchList, SwitchTab } from "@/design/kit/switch.tsx"
 import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
 import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02Icon"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
-import {
-  fontFamily,
-  fontSize,
-  fontWeight,
-} from "@workspace/docs-ui/kit/typography"
-import { field } from "@workspace/docs-ui/kit/bloom.ts"
+import { Icon } from "@/design/kit/icon"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
+import { fontFamily, fontSize, fontWeight } from "@/design/kit/typography"
+import { field } from "@/design/kit/bloom.ts"
 
 import { DocsLink } from "@/components/docs-link"
 import { QuickStart } from "@/components/site/cta"

@@ -11,8 +11,8 @@ import viteReact from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 import { lazyPlugins } from "vite-plus"
 
-/** The brands' logos of the docs frame (`packages/docs-ui/src/brands`), on either kind of path. */
-const LOGO = /[\\/]docs-ui[\\/]src[\\/]brands[\\/]/
+/** The brands' logos (`apps/docs/src/design/brands`), on either kind of path. */
+const LOGO = /[\\/]src[\\/]design[\\/]brands[\\/]/
 
 /**
  * @param {{ cloudflare?: boolean, prerender?: boolean }} [options] `cloudflare` builds a Cloudflare

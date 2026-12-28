@@ -7,14 +7,14 @@
  */
 import { css } from "@kirana-style/core"
 
-import { spacing } from "@workspace/docs-ui/kit/tokens"
-import { theme } from "@workspace/docs-ui/kit/theme"
+import { spacing } from "@/design/kit/tokens"
+import { theme } from "@/design/kit/theme"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   letterSpacing,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { PAGE_LOGOS } from "@/components/site/brands"
 import { FRAMEWORK_GUIDES, GUIDE_GROUPS } from "@/data/frameworks"

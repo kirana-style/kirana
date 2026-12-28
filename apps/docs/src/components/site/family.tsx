@@ -6,13 +6,13 @@
 import { css } from "@kirana-style/core"
 import Layout01Icon from "@hugeicons/core-free-icons/Layout01Icon"
 
-import type { SvglIcon } from "@workspace/docs-ui/brand-icon.tsx"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import type { SvglIcon } from "@/design/brand-icon.tsx"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 
 import { SCENES } from "@/brand/scenes"
 import { IllustratedCard } from "@/components/site/illustrated-card"
 import { AddArt } from "@/components/site/kirana-ui"
-import { At, Scene, Tile } from "@/components/site/visuals"
+import { At, Scene, Tile } from "@/design/bloom/figure.tsx"
 import { UI_FRAMEWORKS, UI_ON } from "@/data/kirana-ui"
 import { UI_PAGES } from "@/data/links"
 import { SVGL } from "@/generated/svgl-icons.gen"

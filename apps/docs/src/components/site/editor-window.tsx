@@ -13,12 +13,12 @@ import { markupLines } from "@kirana-docs/react/code"
 import { CodeBlock } from "@workspace/ui/components/docs/code-block"
 import type { CodeBlockProps } from "@workspace/ui/components/docs/code-block"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { radius } from "@workspace/docs-ui/kit/theme"
-import { spacing } from "@workspace/docs-ui/kit/tokens"
-import { fontFamily } from "@workspace/docs-ui/kit/typography"
+import { Icon } from "@/design/kit/icon"
+import { radius } from "@/design/kit/theme"
+import { spacing } from "@/design/kit/tokens"
+import { fontFamily } from "@/design/kit/typography"
 
-import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
+import { KiranaMark } from "@/design/brand/kirana-mark-svg.tsx"
 
 /**
  * The site's own windows (the homepage showcase, the migrate page): one dark theme, whatever the

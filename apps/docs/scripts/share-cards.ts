@@ -16,7 +16,7 @@ import { dirname, join } from "node:path"
 
 import { chromium } from "playwright"
 
-import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
+import type { Colourway } from "@/design/kit/bloom.ts"
 
 import { SITE_URL } from "../src/data/links.ts"
 import { SHARE_CARDS } from "../src/data/share-cards.ts"
@@ -27,7 +27,7 @@ const repository = join(app, "../..")
 const SIZE = { width: 1200, height: 630 }
 
 const kit = readFileSync(
-  join(repository, "packages/docs-ui/src/kit/bloom.ts"),
+  join(repository, "apps/docs/src/design/kit/bloom.ts"),
   "utf8"
 )
 

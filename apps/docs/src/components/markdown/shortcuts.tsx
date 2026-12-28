@@ -14,16 +14,16 @@ import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 import { SVGL } from "@/generated/svgl-icons.gen"
 
-import { PANE } from "@workspace/docs-ui/kit/bloom.ts"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
-import { fontFamily } from "@workspace/docs-ui/kit/typography"
+import { PANE } from "@/design/kit/bloom.ts"
+import { Icon } from "@/design/kit/icon"
+import { breakpoint, spacing } from "@/design/kit/tokens"
+import { fontFamily } from "@/design/kit/typography"
 
-import { wayOfTab } from "@workspace/docs-ui/provider.tsx"
+import { wayOfTab } from "@/design/provider.tsx"
 
 import { TABS } from "@/components/docs-config"
 import { IllustratedCard } from "@/components/site/illustrated-card"
-import { At, Card, Row, Scene, T, Tag, Tile } from "@/components/site/visuals"
+import { At, Card, Row, Scene, T, Tag, Tile } from "@/design/bloom/figure.tsx"
 import { SHORTCUTS } from "@/data/shortcuts"
 import type { Shortcut } from "@/data/shortcuts"
 

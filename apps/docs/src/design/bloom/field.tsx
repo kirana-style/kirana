@@ -4,8 +4,8 @@
  * card keeps the same field every time it is drawn.
  */
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
-import { field, wayOf } from "@workspace/docs-ui/kit/bloom.ts"
-import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
+import { field, wayOf } from "@/design/kit/bloom.ts"
+import type { Colourway } from "@/design/kit/bloom.ts"
 
 /** The colourway a name stands for: the kit's own, so the docs and the site agree. */
 export const wayFor = wayOf

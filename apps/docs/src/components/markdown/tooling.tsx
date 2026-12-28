@@ -5,22 +5,22 @@
 import { css } from "@kirana-style/core"
 import CommandLineIcon from "@hugeicons/core-free-icons/CommandLineIcon"
 
-import { accent, accents, tint } from "@workspace/docs-ui/accent.ts"
-import type { SvglIcon } from "@workspace/docs-ui/brand-icon.tsx"
-import { radius, theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, duration, spacing } from "@workspace/docs-ui/kit/tokens"
+import { accent, accents, tint } from "@/design/accent.ts"
+import type { SvglIcon } from "@/design/brand-icon.tsx"
+import { radius, theme } from "@/design/kit/theme"
+import { breakpoint, duration, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { EDITORS, LINTERS, LINT_RULES } from "@/data/tooling"
 import type { ToolChoice } from "@/data/tooling"
 import { SVGL } from "@/generated/svgl-icons.gen"
-import { LIFT, REST } from "@workspace/docs-ui/kit/recipes"
+import { LIFT, REST } from "@/design/kit/recipes"
 
 import { ChoiceGrid } from "./choice-grid"
 
