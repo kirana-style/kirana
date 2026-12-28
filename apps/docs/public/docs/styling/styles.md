@@ -175,5 +175,9 @@ known at render time, which is its own topic:
 
 ## Next
 
-- [The `sx` prop](https://kirana.style/docs/styling/sx.md): putting a handle on an element.
-- [Conditions](https://kirana.style/docs/styling/conditions.md): hover, breakpoints, attributes.
+
+
+- [The `sx` prop](https://kirana.style/docs/styling/sx.md): Putting a handle on an element.
+- [Conditions](https://kirana.style/docs/styling/conditions.md): Hover, breakpoints, attributes.
+
+

@@ -368,10 +368,8 @@ A condition written as a style's key, where it does not compile, gets **Move
 :hover into its properties**. Each declaration under it moves into the value of the
 property it sets, beside the value the style already gives that property:
 
-```tsx
-// before
+```tsx remove={1} add={2}
 css({ color: "red", ":hover": { color: "blue", opacity: 0.8 } })
-// after
 css({ color: { base: "red", ":hover": "blue" }, opacity: { ":hover": 0.8 } })
 ```
 

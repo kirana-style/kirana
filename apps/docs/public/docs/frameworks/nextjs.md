@@ -31,15 +31,16 @@ npm install -D @kirana-style/next @kirana-style/postcss postcss
 
 ## 2. Wrap the configuration
 
-```ts file="next.config.ts"
-import type { NextConfig } from "next"
-import { withKirana } from "@kirana-style/next"
+```diff file="next.config.ts"
+  import type { NextConfig } from "next"
++ import { withKirana } from "@kirana-style/next"
 
-const nextConfig: NextConfig = {
-  // your Next.js configuration
-}
+  const nextConfig: NextConfig = {
+    // your Next.js configuration
+  }
 
-export default withKirana(nextConfig)
+- export default nextConfig
++ export default withKirana(nextConfig)
 ```
 
 `withKirana` configures both bundlers: a Turbopack rule that compiles your

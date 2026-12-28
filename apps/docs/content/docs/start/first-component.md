@@ -45,6 +45,10 @@ why that keeps the stylesheet small.
 
 ## Next
 
-- [How it works](/docs/start/how-it-works): what happens between the file and
+<!-- ::start:cards -->
+
+- [How it works](/docs/start/how-it-works): What happens between the file and
   the stylesheet.
-- [Mental model](/docs/start/mental-model): the five ideas the rest builds on.
+- [Mental model](/docs/start/mental-model): The five ideas the rest builds on.
+
+<!-- ::end:cards -->

@@ -5,6 +5,7 @@
  */
 import { generate } from "@kirana-docs/core/generate"
 
+import { DIAGNOSTICS } from "../src/generated/diagnostics.gen.ts"
 import { FACTS, VERSION } from "../src/data/facts.ts"
 import { PLAYGROUND, SITE_URL, UI_PAGES, UI_SITE } from "../src/data/links.ts"
 
@@ -50,6 +51,13 @@ await generate({
     ],
   },
   facts: FACTS,
+  // The day each page last changed, asked of git by the deploy alone (`.github/workflows/site.yml`),
+  // which has the whole history. Elsewhere the committed file stays, with no days in it.
+  lastModified: process.env.PAGE_DAYS === "1",
+  // The link check reads headings; the diagnostics page draws an id per code.
+  links: {
+    ids: { "/docs/tooling/diagnostics": DIAGNOSTICS.map(({ name }) => name) },
+  },
   plain: {
     frameworks: frameworksMarkdown,
     guides: ({ group }) => guidesMarkdown(group as GuideGroup | undefined),

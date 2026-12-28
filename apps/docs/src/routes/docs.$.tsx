@@ -1,5 +1,5 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
-import { pageHeadings } from "@kirana-docs/core/pages"
+import { pageHeadings, updatedDay } from "@kirana-docs/core/pages"
 
 import { SectionWay } from "@/design/provider.tsx"
 import { DocsPage } from "@workspace/ui/components/docs/page"
@@ -13,6 +13,7 @@ import {
 } from "@/components/docs-frame"
 import { SiteDocument } from "@/components/markdown"
 import { RailSponsor } from "@/components/site/sponsor-slots"
+import { UPDATED } from "@/generated/updated.gen"
 import { neighbours } from "@/lib/pages"
 import { pageHead } from "@/lib/page-head"
 
@@ -52,6 +53,7 @@ function Page() {
       headings={pageHeadings(document)}
       previous={previous}
       next={next}
+      updated={updatedDay(UPDATED, meta)}
       tabs={TABS}
       lead={<PageLead page={meta} />}
       railFooter={<RailSponsor />}

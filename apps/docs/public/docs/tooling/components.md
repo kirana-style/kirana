@@ -488,10 +488,21 @@ The package needs a `package.json` with its name. Its aliases start with that
 name, so the app imports `@workspace/ui/components/button`. `init` makes the
 package a Kirana project and wires the app to it:
 
-| Folder        | What `init` writes there                                                                                                                                                                                                     |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/ui` | `kirana.config.ts` with the `ui` settings and the design system's configuration; `"@workspace/ui/*": ["./src/*"]` in its tsconfig, or a tsconfig with the app's JSX options; the components, their packages and the lockfile |
-| `apps/web`    | Kirana's own setup; `ui.workspace` and the same configuration in its `kirana.config.ts`; `"@workspace/ui/*": ["../../packages/ui/src/*"]` in its tsconfig, read by Vite; the reset and the `<html>` styles in its entry      |
+
+
+- apps/
+  - web/: Kirana's own setup, and in the app's entry the reset and the `<html>` styles
+    - kirana.config.ts: `ui.workspace`, and the design system's configuration
+    - tsconfig.json: `"@workspace/ui/*": ["../../packages/ui/src/*"]`, read by Vite
+- packages/
+  - ui/
+    - src/
+      - components/: where `ui add` writes the components
+    - kirana.config.ts: the `ui` settings, and the design system's configuration
+    - kirana-style.lock.json: what is installed
+    - tsconfig.json: `"@workspace/ui/*": ["./src/*"]`; a new one takes the app's JSX options
+
+
 
 A tsconfig a framework generates is never edited: a Nuxt app gets the package as
 an alias in its Nuxt configuration instead, which Nuxt writes into the tsconfigs

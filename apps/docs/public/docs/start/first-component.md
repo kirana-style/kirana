@@ -38,6 +38,10 @@ why that keeps the stylesheet small.
 
 ## Next
 
-- [How it works](https://kirana.style/docs/start/how-it-works.md): what happens between the file and
+
+
+- [How it works](https://kirana.style/docs/start/how-it-works.md): What happens between the file and
   the stylesheet.
-- [Mental model](https://kirana.style/docs/start/mental-model.md): the five ideas the rest builds on.
+- [Mental model](https://kirana.style/docs/start/mental-model.md): The five ideas the rest builds on.
+
+

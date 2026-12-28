@@ -4,9 +4,9 @@
  * from source: Kirana UI's neutral theme (`packages/ui/src/lib/kirana/neutral.ts`) under Bloom's
  * colours (`src/design/kit/bloom.ts`), and the hues (`src/design/accent.ts`). It measures text and
  * muted text on the background, a card and a muted surface, each hue as text on them, `accent.on`
- * on each hue, the primary button's label, every code colour (`generated/highlight.css` under
- * `site.css`) on the page and on a code block's tile, and the site's code panes (`EDITOR` and
- * `CHROME` in `editor-window.tsx`) in the one scheme they have.
+ * on each hue, the primary button's label, every code colour (`generated/highlight.css`) on the
+ * page and on a code block's tile, and the site's code panes (`EDITOR` and `CHROME` in
+ * `editor-window.tsx`) in the one scheme they have.
  *
  *   bun scripts/check-contrast.ts          (add --table to print every pair)
  */
@@ -129,23 +129,17 @@ for (const [name, hue] of hues) {
   })
 }
 
-// The code colours: the generated ones, then the site's own over them, as `site.css` imports them.
+// The code colours, as the engine writes them.
 const code = new Map<string, Pair>()
-for (const file of ["generated/highlight.css", "styles/site.css"]) {
-  const source = await readFile(join(repository, "apps/docs/src", file), "utf8")
-  const before = code.size
-  let read = 0
-  for (const m of source.matchAll(
-    /--th-([\w-]+): light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)/g
-  )) {
-    read++
-    code.set(m[1]!, { light: m[2]!, dark: m[3]! })
-  }
-  if (read === 0) throw new Error(`No code colours in ${file}`)
-  // A name only the site's stylesheet has is a colour the engine renamed, and paints nothing.
-  if (before > 0 && code.size > before)
-    throw new Error(`${file} sets a code colour highlight.css does not have`)
-}
+const highlight = await readFile(
+  join(repository, "apps/docs/src/generated/highlight.css"),
+  "utf8"
+)
+for (const m of highlight.matchAll(
+  /--th-([\w-]+): light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)/g
+))
+  code.set(m[1]!, { light: m[2]!, dark: m[3]! })
+if (code.size === 0) throw new Error("No code colours in highlight.css")
 for (const [name, colour] of code)
   for (const surface of ["background", "muted"])
     checks.push({

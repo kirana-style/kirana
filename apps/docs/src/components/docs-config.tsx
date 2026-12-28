@@ -109,6 +109,7 @@ export function SiteDocsProvider({ children }: { children: React.ReactNode }) {
     ...manifest,
     search: (query) => search(query),
     loadSearch: load,
+    editUrl: "https://github.com/kirana-style/kirana/edit/main/apps/docs",
     site: { url: SITE_URL, name: "Kirana" },
   }
   return <DocsProvider value={value}>{children}</DocsProvider>

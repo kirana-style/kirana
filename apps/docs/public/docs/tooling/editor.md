@@ -353,11 +353,9 @@ A condition written as a style's key, where it does not compile, gets **Move
 :hover into its properties**. Each declaration under it moves into the value of the
 property it sets, beside the value the style already gives that property:
 
-```tsx
-// before
-css({ color: "red", ":hover": { color: "blue", opacity: 0.8 } })
-// after
-css({ color: { base: "red", ":hover": "blue" }, opacity: { ":hover": 0.8 } })
+```diff
+- css({ color: "red", ":hover": { color: "blue", opacity: 0.8 } })
++ css({ color: { base: "red", ":hover": "blue" }, opacity: { ":hover": 0.8 } })
 ```
 
 The key stays as you wrote it, `[md]` or `[breakpoint.md]` included. The fix is not
