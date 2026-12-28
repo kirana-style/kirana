@@ -6,7 +6,7 @@ import {
 } from "@tanstack/react-router"
 import { css, props as styleProps } from "@kirana-style/core"
 
-import { DocsLayout } from "@workspace/docs-ui/docs-layout.tsx"
+import { DocsLayout } from "@workspace/ui/components/docs/layout"
 import { theme } from "@workspace/docs-ui/kit/theme"
 import { pointer, spacing } from "@workspace/docs-ui/kit/tokens"
 import { ThemeMenu } from "@workspace/docs-ui/theme-menu.tsx"
@@ -17,6 +17,15 @@ import { QuickStart } from "@/components/site/cta"
 import { HeaderLinks } from "@/components/site/header"
 import { Wordmark } from "@workspace/docs-ui/wordmark.tsx"
 import { StatusBanner } from "@/components/status-banner"
+import { TABS } from "@/components/docs-config"
+import {
+  searchLook,
+  sidebarIcon,
+  switcherMark,
+  tabMark,
+  useTabLook,
+} from "@/components/docs-frame"
+import { SidebarSponsor } from "@/components/site/sponsor-slots"
 import { UI_SITE } from "@/data/links"
 
 const styles = {
@@ -49,32 +58,52 @@ function Docs() {
   const current = path.replace(/\/+$/, "") || "/docs"
   return (
     <DocsManifest>
-      <DocsLayout
-        current={current}
-        logo={
-          <Link
-            to="/"
-            aria-label="kirana style, home"
-            {...styleProps(styles.brand)}
-          >
-            <KiranaMark variant="blue" title={null} sx={styles.logo} />
-            <Wordmark />
-          </Link>
-        }
-        actions={
-          <>
-            <ThemeMenu />
-            <HeaderLinks />
-            {/* Kirana UI where the site header has "Quick start": the reader is past the start. */}
-            <QuickStart size="sm" href={UI_SITE} hue="around" hideOnPhone>
-              Kirana UI
-            </QuickStart>
-          </>
-        }
-        banner={<StatusBanner />}
-      >
-        <Outlet />
-      </DocsLayout>
+      <Frame current={current} />
     </DocsManifest>
+  )
+}
+
+/** Inside the manifest, where the tab a page is in can be read. */
+function Frame({ current }: { current: string }) {
+  const look = useTabLook(current)
+  return (
+    <DocsLayout
+      current={current}
+      tabs={TABS}
+      badge="Docs"
+      tabMark={tabMark}
+      pageIcon={sidebarIcon}
+      labelSx={look.labelSx}
+      markSx={look.markSx}
+      sx={look.frameSx}
+      sheetSx={look.sheetSx}
+      switcherMark={switcherMark}
+      switcherSx={look.switcherSx}
+      {...searchLook}
+      sidebarFooter={<SidebarSponsor />}
+      logo={
+        <Link
+          to="/"
+          aria-label="kirana style, home"
+          {...styleProps(styles.brand)}
+        >
+          <KiranaMark variant="blue" title={null} sx={styles.logo} />
+          <Wordmark />
+        </Link>
+      }
+      actions={
+        <>
+          <ThemeMenu />
+          <HeaderLinks />
+          {/* Kirana UI where the site header has "Quick start": the reader is past the start. */}
+          <QuickStart size="sm" href={UI_SITE} hue="around" hideOnPhone>
+            Kirana UI
+          </QuickStart>
+        </>
+      }
+      banner={<StatusBanner />}
+    >
+      <Outlet />
+    </DocsLayout>
   )
 }

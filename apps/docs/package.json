@@ -35,6 +35,7 @@
     "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
     "@hugeicons/core-free-icons": "catalog:",
     "@kirana-docs/core": "catalog:",
+    "@kirana-docs/react": "catalog:",
     "@kirana-style/core": "workspace:*",
     "@tanstack/charts": "catalog:",
     "@tanstack/highlight": "^1.2.12",
