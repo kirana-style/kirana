@@ -21,6 +21,18 @@
 @import "../generated/highlight.css";
 
 /*
+ * Two of the code colours, darker by day: GitHub's are chosen for white, and on the grey tile a code
+ * block stands on they fall below 4.5 : 1. `scripts/check-contrast.ts` measures every one.
+ */
+@layer base {
+  [data-slot="code-block-source"],
+  [data-slot="code-inline"] {
+    --th-comment: light-dark(#57606a, #8b949e);
+    --th-string: light-dark(#08745b, #a5d6ff);
+  }
+}
+
+/*
  * What the site's reset had beyond the design system's: figures that sit on the line in headings and
  * stats, and code in the site's monospace.
  */

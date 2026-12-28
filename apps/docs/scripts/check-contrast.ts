@@ -4,8 +4,9 @@
  * from source: Kirana UI's neutral theme (`packages/ui/src/lib/kirana/neutral.ts`) under Bloom's
  * colours (`kit/bloom.ts`), and the hues (`packages/docs-ui/src/accent.ts`). It measures text and
  * muted text on the background, a card and a muted surface, each hue as text on them, `accent.on`
- * on each hue, the primary button's label, and the site's code panes (`EDITOR` and `CHROME` in
- * `editor-window.tsx`) in the one scheme they have.
+ * on each hue, the primary button's label, every code colour (`generated/highlight.css` under
+ * `site.css`) on the page and on a code block's tile, and the site's code panes (`EDITOR` and
+ * `CHROME` in `editor-window.tsx`) in the one scheme they have.
  *
  *   bun scripts/check-contrast.ts          (add --table to print every pair)
  */
@@ -16,7 +17,8 @@ const repository = join(new URL("..", import.meta.url).pathname, "../..")
 const table = process.argv.includes("--table")
 
 type Oklch = [number, number, number]
-type Pair = { light: Oklch; dark: Oklch }
+type Colour = Oklch | string
+type Pair = { light: Colour; dark: Colour }
 
 /** `name: "light-dark(oklch(a b c), oklch(d e f))"`, quoted or backticked, at any indent. */
 const PAIR =
@@ -57,8 +59,6 @@ function linearHex(hex: string): [number, number, number] {
     return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
   }) as [number, number, number]
 }
-
-type Colour = Oklch | string
 
 function luminance(colour: Colour): number {
   const [r, g, b] =
@@ -128,6 +128,32 @@ for (const [name, hue] of hues) {
     min: 4.5,
   })
 }
+
+// The code colours: the generated ones, then the site's own over them, as `site.css` imports them.
+const code = new Map<string, Pair>()
+for (const file of ["generated/highlight.css", "styles/site.css"]) {
+  const source = await readFile(join(repository, "apps/docs/src", file), "utf8")
+  const before = code.size
+  let read = 0
+  for (const m of source.matchAll(
+    /--th-([\w-]+): light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)/g
+  )) {
+    read++
+    code.set(m[1]!, { light: m[2]!, dark: m[3]! })
+  }
+  if (read === 0) throw new Error(`No code colours in ${file}`)
+  // A name only the site's stylesheet has is a colour the engine renamed, and paints nothing.
+  if (before > 0 && code.size > before)
+    throw new Error(`${file} sets a code colour highlight.css does not have`)
+}
+for (const [name, colour] of code)
+  for (const surface of ["background", "muted"])
+    checks.push({
+      what: `code ${name} on ${surface}`,
+      fg: colour,
+      bg: need(surface, theme),
+      min: 4.5,
+    })
 
 /**
  * One palette object's colours in `editor-window.tsx`: `name: "oklch(l c h)"`, `"oklch(l c h / a)"`
