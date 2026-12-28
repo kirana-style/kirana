@@ -316,9 +316,13 @@ same first run for pnpm, Yarn and Bun.
 
 ## Where to go next
 
-- [Your first component](https://kirana.style/docs/start/first-component.md): a button, and the CSS it compiles to.
-- [Mental model](https://kirana.style/docs/start/mental-model.md): the five ideas that make the rest predictable.
-- [Every framework guide](https://kirana.style/docs/frameworks/overview.md), with what `sx` compiles to in each.
+
+
+- [Your first component](https://kirana.style/docs/start/first-component.md): A button, and the CSS it compiles to.
+- [Mental model](https://kirana.style/docs/start/mental-model.md): The five ideas that make the rest predictable.
+- [Every framework guide](https://kirana.style/docs/frameworks/overview.md): What `sx` compiles to in each.
+
+
 ---
 # Installation
 Source: https://kirana.style/docs/start/installation
@@ -453,6 +457,8 @@ npm install @kirana-style/core
 npm install -D kirana-style @kirana-style/vite
 ```
 
+
+
 ## Machines without a native build
 
 The engine is native code for eight platforms. Anywhere else (a WebContainer, an
@@ -467,6 +473,10 @@ npm install -D @kirana-style/compiler-wasm32-wasi --force
 
 `KIRANA_FORCE_WASI=1` uses it even where the native engine works.
 
+
+
+
+
 ## Two versions in one process
 
 On Linux with glibc, the engines of 0.4.0 and 0.4.1 cannot load beside another
@@ -479,6 +489,8 @@ raise glibc's reserve for the run:
 ```bash
 GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 npx vite
 ```
+
+
 
 ## Yarn Plug'n'Play
 
@@ -726,9 +738,13 @@ why that keeps the stylesheet small.
 
 ## Next
 
-- [How it works](https://kirana.style/docs/start/how-it-works.md): what happens between the file and
+
+
+- [How it works](https://kirana.style/docs/start/how-it-works.md): What happens between the file and
   the stylesheet.
-- [Mental model](https://kirana.style/docs/start/mental-model.md): the five ideas the rest builds on.
+- [Mental model](https://kirana.style/docs/start/mental-model.md): The five ideas the rest builds on.
+
+
 ---
 # Mental model
 Source: https://kirana.style/docs/start/mental-model
@@ -1090,8 +1106,12 @@ known at render time, which is its own topic:
 
 ## Next
 
-- [The `sx` prop](https://kirana.style/docs/styling/sx.md): putting a handle on an element.
-- [Conditions](https://kirana.style/docs/styling/conditions.md): hover, breakpoints, attributes.
+
+
+- [The `sx` prop](https://kirana.style/docs/styling/sx.md): Putting a handle on an element.
+- [Conditions](https://kirana.style/docs/styling/conditions.md): Hover, breakpoints, attributes.
+
+
 ---
 # The sx prop
 Source: https://kirana.style/docs/styling/sx
@@ -2479,9 +2499,13 @@ of one attribute never hold together, so `open` and `closed` need no nesting.
 
 ## Next
 
-- [Conditions](https://kirana.style/docs/styling/conditions.md): every key a condition can be.
-- [Relations](https://kirana.style/docs/styling/relations.md): style an element from another element's
+
+
+- [Conditions](https://kirana.style/docs/styling/conditions.md): Every key a condition can be.
+- [Relations](https://kirana.style/docs/styling/relations.md): Style an element from another element's
   state.
+
+
 ---
 # Relations
 Source: https://kirana.style/docs/styling/relations
@@ -3723,10 +3747,14 @@ css({ width: sizes[ctx.iconSize] }) // width: 0.875rem
 
 ## Next
 
+
+
 - [Using the scales preset](https://kirana.style/docs/tokens/preset-scales.md): Tailwind's vocabulary,
   ready to import.
-- [Semantic tokens](https://kirana.style/docs/tokens/semantic-tokens.md): building your own layer on
+- [Semantic tokens](https://kirana.style/docs/tokens/semantic-tokens.md): Building your own layer on
   top.
+
+
 ---
 # Starting with no preset, then scales
 Source: https://kirana.style/docs/tokens/preset-scales
@@ -4955,15 +4983,16 @@ npm install -D @kirana-style/next @kirana-style/postcss postcss
 
 ## 2. Wrap the configuration
 
-```ts file="next.config.ts"
-import type { NextConfig } from "next"
-import { withKirana } from "@kirana-style/next"
+```diff file="next.config.ts"
+  import type { NextConfig } from "next"
++ import { withKirana } from "@kirana-style/next"
 
-const nextConfig: NextConfig = {
-  // your Next.js configuration
-}
+  const nextConfig: NextConfig = {
+    // your Next.js configuration
+  }
 
-export default withKirana(nextConfig)
+- export default nextConfig
++ export default withKirana(nextConfig)
 ```
 
 `withKirana` configures both bundlers: a Turbopack rule that compiles your
@@ -12618,11 +12647,9 @@ A condition written as a style's key, where it does not compile, gets **Move
 :hover into its properties**. Each declaration under it moves into the value of the
 property it sets, beside the value the style already gives that property:
 
-```tsx
-// before
-css({ color: "red", ":hover": { color: "blue", opacity: 0.8 } })
-// after
-css({ color: { base: "red", ":hover": "blue" }, opacity: { ":hover": 0.8 } })
+```diff
+- css({ color: "red", ":hover": { color: "blue", opacity: 0.8 } })
++ css({ color: { base: "red", ":hover": "blue" }, opacity: { ":hover": 0.8 } })
 ```
 
 The key stays as you wrote it, `[md]` or `[breakpoint.md]` included. The fix is not
@@ -14076,10 +14103,21 @@ The package needs a `package.json` with its name. Its aliases start with that
 name, so the app imports `@workspace/ui/components/button`. `init` makes the
 package a Kirana project and wires the app to it:
 
-| Folder        | What `init` writes there                                                                                                                                                                                                     |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/ui` | `kirana.config.ts` with the `ui` settings and the design system's configuration; `"@workspace/ui/*": ["./src/*"]` in its tsconfig, or a tsconfig with the app's JSX options; the components, their packages and the lockfile |
-| `apps/web`    | Kirana's own setup; `ui.workspace` and the same configuration in its `kirana.config.ts`; `"@workspace/ui/*": ["../../packages/ui/src/*"]` in its tsconfig, read by Vite; the reset and the `<html>` styles in its entry      |
+
+
+- apps/
+  - web/: Kirana's own setup, and in the app's entry the reset and the `<html>` styles
+    - kirana.config.ts: `ui.workspace`, and the design system's configuration
+    - tsconfig.json: `"@workspace/ui/*": ["../../packages/ui/src/*"]`, read by Vite
+- packages/
+  - ui/
+    - src/
+      - components/: where `ui add` writes the components
+    - kirana.config.ts: the `ui` settings, and the design system's configuration
+    - kirana-style.lock.json: what is installed
+    - tsconfig.json: `"@workspace/ui/*": ["./src/*"]`; a new one takes the app's JSX options
+
+
 
 A tsconfig a framework generates is never edited: a Nuxt app gets the package as
 an alias in its Nuxt configuration instead, which Nuxt writes into the tsconfigs

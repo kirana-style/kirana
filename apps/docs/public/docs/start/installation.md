@@ -132,6 +132,8 @@ npm install @kirana-style/core
 npm install -D kirana-style @kirana-style/vite
 ```
 
+
+
 ## Machines without a native build
 
 The engine is native code for eight platforms. Anywhere else (a WebContainer, an
@@ -146,6 +148,10 @@ npm install -D @kirana-style/compiler-wasm32-wasi --force
 
 `KIRANA_FORCE_WASI=1` uses it even where the native engine works.
 
+
+
+
+
 ## Two versions in one process
 
 On Linux with glibc, the engines of 0.4.0 and 0.4.1 cannot load beside another
@@ -158,6 +164,8 @@ raise glibc's reserve for the run:
 ```bash
 GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 npx vite
 ```
+
+
 
 ## Yarn Plug'n'Play
 

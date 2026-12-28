@@ -351,6 +351,10 @@ of one attribute never hold together, so `open` and `closed` need no nesting.
 
 ## Next
 
-- [Conditions](/docs/styling/conditions): every key a condition can be.
-- [Relations](/docs/styling/relations): style an element from another element's
+<!-- ::start:cards -->
+
+- [Conditions](/docs/styling/conditions): Every key a condition can be.
+- [Relations](/docs/styling/relations): Style an element from another element's
   state.
+
+<!-- ::end:cards -->

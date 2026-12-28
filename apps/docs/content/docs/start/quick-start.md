@@ -26,6 +26,10 @@ same first run for pnpm, Yarn and Bun.
 
 ## Where to go next
 
-- [Your first component](/docs/start/first-component): a button, and the CSS it compiles to.
-- [Mental model](/docs/start/mental-model): the five ideas that make the rest predictable.
-- [Every framework guide](/docs/frameworks/overview), with what `sx` compiles to in each.
+<!-- ::start:cards -->
+
+- [Your first component](/docs/start/first-component): A button, and the CSS it compiles to.
+- [Mental model](/docs/start/mental-model): The five ideas that make the rest predictable.
+- [Every framework guide](/docs/frameworks/overview): What `sx` compiles to in each.
+
+<!-- ::end:cards -->

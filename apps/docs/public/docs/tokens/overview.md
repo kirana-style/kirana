@@ -169,7 +169,11 @@ css({ width: sizes[ctx.iconSize] }) // width: 0.875rem
 
 ## Next
 
+
+
 - [Using the scales preset](https://kirana.style/docs/tokens/preset-scales.md): Tailwind's vocabulary,
   ready to import.
-- [Semantic tokens](https://kirana.style/docs/tokens/semantic-tokens.md): building your own layer on
+- [Semantic tokens](https://kirana.style/docs/tokens/semantic-tokens.md): Building your own layer on
   top.
+
+

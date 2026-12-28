@@ -20,6 +20,10 @@ same first run for pnpm, Yarn and Bun.
 
 ## Where to go next
 
-- [Your first component](https://kirana.style/docs/start/first-component.md): a button, and the CSS it compiles to.
-- [Mental model](https://kirana.style/docs/start/mental-model.md): the five ideas that make the rest predictable.
-- [Every framework guide](https://kirana.style/docs/frameworks/overview.md), with what `sx` compiles to in each.
+
+
+- [Your first component](https://kirana.style/docs/start/first-component.md): A button, and the CSS it compiles to.
+- [Mental model](https://kirana.style/docs/start/mental-model.md): The five ideas that make the rest predictable.
+- [Every framework guide](https://kirana.style/docs/frameworks/overview.md): What `sx` compiles to in each.
+
+

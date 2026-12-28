@@ -182,5 +182,9 @@ known at render time, which is its own topic:
 
 ## Next
 
-- [The `sx` prop](/docs/styling/sx): putting a handle on an element.
-- [Conditions](/docs/styling/conditions): hover, breakpoints, attributes.
+<!-- ::start:cards -->
+
+- [The `sx` prop](/docs/styling/sx): Putting a handle on an element.
+- [Conditions](/docs/styling/conditions): Hover, breakpoints, attributes.
+
+<!-- ::end:cards -->

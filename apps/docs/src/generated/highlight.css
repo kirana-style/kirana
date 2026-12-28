@@ -7,7 +7,7 @@
     --th-attr: light-dark(#0550ae, #79c0ff);
     --th-code-inline: light-dark(#953800, #ffa657);
     --th-command: light-dark(#8250df, #d2a8ff);
-    --th-comment: light-dark(#6e7781, #8b949e);
+    --th-comment: light-dark(#57606a, #8b949e);
     --th-deleted: light-dark(#cf222e, #ff7b72);
     --th-function: light-dark(#8250df, #d2a8ff);
     --th-heading: light-dark(#0550ae, #79c0ff);
@@ -20,7 +20,7 @@
     --th-operator: light-dark(#8250df, #d2a8ff);
     --th-property: light-dark(#0550ae, #79c0ff);
     --th-selector: light-dark(#116329, #7ee787);
-    --th-string: light-dark(#0a7f64, #a5d6ff);
+    --th-string: light-dark(#08745b, #a5d6ff);
     --th-tag: light-dark(#116329, #7ee787);
     --th-token: light-dark(#24292f, #c9d1d9);
     --th-type: light-dark(#953800, #ffa657);
@@ -146,5 +146,79 @@
   [data-slot="code-block-source"] .th-line--highlighted {
     background-color: light-dark(#0550ae14, #79c0ff26);
     box-shadow: inset 2px 0 0 0 light-dark(#0550ae, #79c0ff);
+  }
+
+  /*
+   * Added and removed lines. Every line of such a block is set in, for a column of signs before the
+   * code and its numbers. The sign is drawn after the line and stands before it, so it is never
+   * selected. A screen reader is told in words, which a site in another language gives in
+   * --th-say-added and --th-say-removed.
+   */
+  [data-slot="code-block-source"] code:has(.th-line--added, .th-line--removed) .th-line {
+    box-sizing: border-box;
+    position: relative;
+    /* An empty line has a ground too. */
+    min-height: 1lh;
+    vertical-align: top;
+    padding-inline-start: 3ch;
+  }
+
+  [data-slot="code-block-source"] code:has(.th-line--added, .th-line--removed) :is(.th-line--added, .th-line--removed) {
+    padding-inline-start: calc(3ch - 2px);
+  }
+
+  [data-slot="code-block-source"] :is(.th-line--added, .th-line--removed)::after {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(1ch - 2px);
+    user-select: none;
+  }
+
+  [data-slot="code-block-source"] .th-line--added {
+    border-inline-start: 2px solid var(--th-inserted);
+    background-color: light-dark(#e6ffec, #12261e);
+  }
+
+  [data-slot="code-block-source"] .th-line--added::after {
+    content: "+";
+    color: var(--th-inserted);
+  }
+
+  @supports (content: "" / "") {
+    [data-slot="code-block-source"] .th-line--added::after {
+      content: "+" / "";
+    }
+
+    [data-slot="code-block-source"] .th-line--added::before {
+      content: "" / var(--th-say-added, "added line: ");
+    }
+
+    [data-slot="code-block-source"][data-line-numbers] .th-line--added::before {
+      content: counter(th-line) / var(--th-say-added, "added line: ");
+    }
+  }
+
+  [data-slot="code-block-source"] .th-line--removed {
+    border-inline-start: 2px solid var(--th-deleted);
+    background-color: light-dark(#fff0ee, #2d1a1d);
+  }
+
+  [data-slot="code-block-source"] .th-line--removed::after {
+    content: "-";
+    color: var(--th-deleted);
+  }
+
+  @supports (content: "" / "") {
+    [data-slot="code-block-source"] .th-line--removed::after {
+      content: "-" / "";
+    }
+
+    [data-slot="code-block-source"] .th-line--removed::before {
+      content: "" / var(--th-say-removed, "removed line: ");
+    }
+
+    [data-slot="code-block-source"][data-line-numbers] .th-line--removed::before {
+      content: counter(th-line) / var(--th-say-removed, "removed line: ");
+    }
   }
 }

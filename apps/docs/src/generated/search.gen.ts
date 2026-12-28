@@ -157,7 +157,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Quick start",
     "section": "start",
     "heading": "Where to go next",
-    "text": "Your first component: a button, and the CSS it compiles to. Mental model: the five ideas that make the rest predictable. Every framework guide, with what sx compiles to in each."
+    "text": "Your first component: A button, and the CSS it compiles to. Mental model: The five ideas that make the rest predictable. Every framework guide: What sx compiles to in each."
   },
   {
     "id": "/docs/start/installation",
@@ -196,23 +196,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installation",
     "section": "start",
     "heading": "Install by hand",
-    "text": "The runtime package, the command line and your bundler's adapter (Vite here; your guide names yours):"
-  },
-  {
-    "id": "/docs/start/installation#machines-without-a-native-build",
-    "href": "/docs/start/installation#machines-without-a-native-build",
-    "page": "Installation",
-    "section": "start",
-    "heading": "Machines without a native build",
-    "text": "The engine is native code for eight platforms. Anywhere else (a WebContainer, an unusual CPU), install its WebAssembly build as well; Kirana uses it when no native engine loads, and it writes exactly the same CSS, about twice as slowly: the shadcn/ui port's 106 files compile in 63 ms native and 136 ms in WebAssembly, on one machine (the measurement): KIRANA_FORCE_WASI=1 uses it even where the native engine works."
-  },
-  {
-    "id": "/docs/start/installation#two-versions-in-one-process",
-    "href": "/docs/start/installation#two-versions-in-one-process",
-    "page": "Installation",
-    "section": "start",
-    "heading": "Two versions in one process",
-    "text": "On Linux with glibc, the engines of 0.4.0 and 0.4.1 cannot load beside another Kirana engine in the same process: a monorepo whose packages resolve two versions into one Vite, Vitest or editor process, say. Whichever loads second fails with cannot allocate memory in static TLS block. Engines released after 0.4.1 load side by side. Until every package is on one of them, give the workspace one version, or raise glibc's reserve for the run:"
+    "text": "The runtime package, the command line and your bundler's adapter (Vite here; your guide names yours): Machines without a native build The engine is native code for eight platforms. Anywhere else (a WebContainer, an unusual CPU), install its WebAssembly build as well; Kirana uses it when no native engine loads, and it writes exactly the same CSS, about twice as slowly: the shadcn/ui port's 106 files compile in 63 ms native and 136 ms in WebAssembly, on one machine (the measurement): KIRANA_FORCE_WASI=1 uses it even where the native engine works. Two versions in one process On Linux with glibc, the engines of 0.4.0 and 0.4.1 cannot load beside another Kirana engine in the same process: a monorepo whose packages resolve two versions into one Vite, Vitest or editor process, say. Whichever loads second fails with cannot allocate memory in static TLS block. Engines released after 0.4.1 load side by side. Until every package is on one of them, give the workspace one version, or raise glibc's reserve for the run:"
   },
   {
     "id": "/docs/start/installation#yarn-plug-n-play",
@@ -331,7 +315,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Your first component",
     "section": "start",
     "heading": "Next",
-    "text": "How it works: what happens between the file and the stylesheet. Mental model: the five ideas the rest builds on."
+    "text": "How it works: What happens between the file and the stylesheet. Mental model: The five ideas the rest builds on."
   },
   {
     "id": "/docs/start/mental-model",
@@ -520,7 +504,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Writing styles",
     "section": "writing",
     "heading": "Next",
-    "text": "The sx prop: putting a handle on an element. Conditions: hover, breakpoints, attributes."
+    "text": "The sx prop: Putting a handle on an element. Conditions: Hover, breakpoints, attributes."
   },
   {
     "id": "/docs/styling/sx",
@@ -1000,7 +984,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Component states",
     "section": "composition",
     "heading": "Next",
-    "text": "Conditions: every key a condition can be. Relations: style an element from another element's state."
+    "text": "Conditions: Every key a condition can be. Relations: Style an element from another element's state."
   },
   {
     "id": "/docs/styling/relations",
@@ -1471,7 +1455,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Tokens",
     "section": "tokens",
     "heading": "Next",
-    "text": "Using the scales preset: Tailwind's vocabulary, ready to import. Semantic tokens: building your own layer on top."
+    "text": "Using the scales preset: Tailwind's vocabulary, ready to import. Semantic tokens: Building your own layer on top."
   },
   {
     "id": "/docs/tokens/preset-scales",
@@ -5817,7 +5801,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installing components",
     "section": "tooling",
     "heading": "In a monorepo",
-    "text": "In a Turborepo or any other workspace, the components can live in a package that every app imports, as shadcn/ui's monorepo template has them. Run init in the app, with the package's folder from the workspace's root: The package needs a package.json with its name. Its aliases start with that name, so the app imports @workspace/ui/components/button. init makes the package a Kirana project and wires the app to it: A tsconfig a framework generates is never edited: a Nuxt app gets the package as an alias in its Nuxt configuration instead, which Nuxt writes into the tsconfigs it generates and gives Vite (Nuxt). Every later command run in the app reads ui.workspace and works on the package: the button lands in packages/ui/src/components, and its packages are installed in the package; the package's lockfile records it, and the package's configuration checks it; a font, and the attributes preset sets, still go into the app, which loads the stylesheets and renders <html>. The app's ui holds workspace alone. The other settings are the package's, a registry given as a path among them. The app's build compiles the package's files with the app's configuration, which is why both spread the desig"
+    "text": "In a Turborepo or any other workspace, the components can live in a package that every app imports, as shadcn/ui's monorepo template has them. Run init in the app, with the package's folder from the workspace's root: The package needs a package.json with its name. Its aliases start with that name, so the app imports @workspace/ui/components/button. init makes the package a Kirana project and wires the app to it: apps/ web/: Kirana's own setup, and in the app's entry the reset and the <html> styles kirana.config.ts: ui.workspace, and the design system's configuration tsconfig.json: \"@workspace/ui/*\": [\"../../packages/ui/src/*\"], read by Vite packages/ ui/ src/ components/: where ui add writes the components kirana.config.ts: the ui settings, and the design system's configuration kirana-style.lock.json: what is installed tsconfig.json: \"@workspace/ui/*\": [\"./src/*\"]; a new one takes the app's JSX options A tsconfig a framework generates is never edited: a Nuxt app gets the package as an alias in its Nuxt configuration instead, which Nuxt writes into the tsconfigs it generates and gives Vite (Nuxt). Every later command run in the app reads ui.workspace and works on the package: the bu"
   },
   {
     "id": "/docs/tooling/components#the-lockfile",

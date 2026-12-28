@@ -9,6 +9,9 @@ import type { Directives } from "@kirana-docs/react/document"
 import { css } from "@kirana-style/core"
 
 import { accent, tint } from "@/design/accent.ts"
+import { cardsDirectives } from "@workspace/ui/components/docs/cards"
+import { detailsDirectives } from "@workspace/ui/components/docs/details"
+import { fileTreeDirectives } from "@workspace/ui/components/docs/file-tree"
 import { tabsComponents } from "@workspace/ui/components/docs/markdown-tabs"
 import {
   ProseLook,
@@ -83,6 +86,9 @@ const components = {
 
 const directives: Directives = {
   ...proseDirectives,
+  ...cardsDirectives,
+  ...detailsDirectives,
+  ...fileTreeDirectives,
   install: SiteInstallTabs,
   tabs: SiteTabs,
   example: Example,

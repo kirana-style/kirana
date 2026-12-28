@@ -46,7 +46,7 @@ shows, so you can also do them by hand.
 
 ## 2. Wrap the configuration
 
-```ts file="next.config.ts"
+```ts file="next.config.ts" add={2,9} remove={8}
 import type { NextConfig } from "next"
 import { withKirana } from "@kirana-style/next"
 
@@ -54,6 +54,7 @@ const nextConfig: NextConfig = {
   // your Next.js configuration
 }
 
+export default nextConfig
 export default withKirana(nextConfig)
 ```
 

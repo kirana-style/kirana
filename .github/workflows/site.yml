@@ -30,6 +30,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The whole history: the day each page last changed is read from it (`Page days`).
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: ./.github/actions/setup
@@ -37,6 +39,12 @@ jobs:
       - uses: ./.github/actions/setup-rust
         with:
           cache-key: release
+
+      # "Last updated" under each docs page (`src/generated/updated.gen.ts`), before the build reads it.
+      - name: Page days
+        env:
+          PAGE_DAYS: "1"
+        run: bun run --cwd apps/docs generate:content
 
       # The native engine first (the `engine` task), which the docs' Vite plugin compiles with, then
       # the site: the Worker and its static assets, the Build Output in

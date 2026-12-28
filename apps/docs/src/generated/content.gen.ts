@@ -26,6 +26,7 @@ type Packed =
 const PACKED: readonly Packed[] = [
   {
     "href": "/docs",
+    "file": "content/docs/index.md",
     "title": "Introduction",
     "description": "Kirana is a compile-time styling system: write typed styles next to your components, and ship small, predictable CSS.",
     "section": "start",
@@ -33,6 +34,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/start/why-kirana",
+    "file": "content/docs/start/why-kirana.md",
     "title": "Why Kirana",
     "description": "Why CSS-in-JS got a bad name, what a compiler changes, and what Kirana answers that StyleX left open.",
     "section": "start",
@@ -40,6 +42,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/start/quick-start",
+    "file": "content/docs/start/quick-start.md",
     "title": "Quick start",
     "description": "Add Kirana to your project in three steps (install it, add the plugin, import the stylesheet), read from your framework's own guide.",
     "section": "start",
@@ -47,6 +50,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/start/installation",
+    "file": "content/docs/start/installation.md",
     "title": "Installation",
     "description": "Set a project up with kirana-style init or your framework's guide, see what every setup has, and try unreleased changes from a checkout.",
     "section": "start",
@@ -54,6 +58,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/start/first-component",
+    "file": "content/docs/start/first-component.md",
     "title": "Your first component",
     "description": "Build a button with a hover state and a quiet variant, and read the CSS the compiler produced from it.",
     "section": "start",
@@ -61,6 +66,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/start/mental-model",
+    "file": "content/docs/start/mental-model.md",
     "title": "Mental model",
     "description": "Five ideas make Kirana predictable: properties instead of classes, entries instead of properties, a ladder instead of specificity, styling only what you render, and an editor that shows what each element gets.",
     "section": "start",
@@ -68,6 +74,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/start/how-it-works",
+    "file": "content/docs/start/how-it-works.md",
     "title": "How it works",
     "description": "What happens between the file you write and the stylesheet the browser loads, and what is left at runtime.",
     "section": "start",
@@ -75,6 +82,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/styling/styles",
+    "file": "content/docs/styling/styles.md",
     "title": "Writing styles",
     "description": "How css() turns a style object into a handle, with property names, values, custom properties, and what the compiler refuses.",
     "section": "writing",
@@ -82,6 +90,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/styling/sx",
+    "file": "content/docs/styling/sx.md",
     "title": "The sx prop",
     "description": "How sx works on elements and on components, what it compiles to, and how className and style survive it.",
     "section": "writing",
@@ -89,6 +98,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/styling/conditions",
+    "file": "content/docs/styling/conditions.md",
     "title": "Conditions",
     "description": "Hover, focus, attributes, breakpoints and container queries, all written inside the value they change.",
     "section": "writing",
@@ -96,6 +106,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/styling/utilities",
+    "file": "content/docs/styling/utilities.md",
     "title": "Utility strings",
     "description": "Write sx as Tailwind-style utility strings; each one compiles to the same atoms as the style object it stands for.",
     "section": "writing",
@@ -103,6 +114,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/styling/at-rules",
+    "file": "content/docs/styling/at-rules.md",
     "title": "At-rules",
     "description": "Where each CSS at-rule lives with Kirana. Counter styles with counterStyle(), the ones a helper or a condition writes, and the ones a plain stylesheet does better.",
     "section": "writing",
@@ -110,6 +122,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/styling/merging",
+    "file": "content/docs/styling/merging.md",
     "title": "Merging and removal",
     "description": "How styles combine per entry, and how to remove a value with null.",
     "section": "cascade",
@@ -117,6 +130,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/styling/precedence",
+    "file": "content/docs/styling/precedence.md",
     "title": "Precedence",
     "description": "The ladder that decides which value wins, why specificity is not part of it, and what to do when the compiler says two values are ambiguous.",
     "section": "cascade",
@@ -124,6 +138,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/styling/external-components",
+    "file": "content/docs/styling/external-components.md",
     "title": "Styling other people's components",
     "description": "Style components that do not read sx with props(), and read what the sx-on-external-component diagnostic is telling you.",
     "section": "composition",
@@ -131,6 +146,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/styling/states",
+    "file": "content/docs/styling/states.md",
     "title": "Component states",
     "description": "Style a headless component's states (checked, open, the side a popup opened on) with typed condition keys, from Base UI, Radix UI, Headless UI, React Aria, Ark UI and the other headless libraries, or any library that marks state with attributes.",
     "section": "composition",
@@ -138,6 +154,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/styling/relations",
+    "file": "content/docs/styling/relations.md",
     "title": "Relations",
     "description": "Style an element from another element's state, as group and peer variants do, with the anchor stated in the source.",
     "section": "composition",
@@ -145,6 +162,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/styling/contextual",
+    "file": "content/docs/styling/contextual.md",
     "title": "Contextual styles",
     "description": "Style the elements below you with select.descendant and select.child, in a layer their own styles still beat.",
     "section": "composition",
@@ -152,6 +170,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/styling/recipes",
+    "file": "content/docs/styling/recipes.md",
     "title": "Recipes",
     "description": "Variants, compound variants and slots with recipe(), resolved at build time when the options are known.",
     "section": "composition",
@@ -159,6 +178,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/styling/animation",
+    "file": "content/docs/styling/animation.md",
     "title": "Animation",
     "description": "Animate with keyframes() and transitions, including a custom property the browser can interpolate.",
     "section": "dynamic",
@@ -166,6 +186,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/styling/dynamic",
+    "file": "content/docs/styling/dynamic.md",
     "title": "Values known at runtime",
     "description": "What happens to a style that depends on props: class expressions, the custom-property bridge, and the runtime helper.",
     "section": "dynamic",
@@ -173,6 +194,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/styling/fallbacks",
+    "file": "content/docs/styling/fallbacks.md",
     "title": "Fallback values",
     "description": "Write one property several times with firstThatWorks(), so a browser that does not know the preferred value keeps the one before it, and read the first token an element sets with fallback().",
     "section": "dynamic",
@@ -180,6 +202,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/styling/anchor-positioning",
+    "file": "content/docs/styling/anchor-positioning.md",
     "title": "Anchor positioning",
     "description": "Define fallback positions for an anchored element with positionTry(), each an @position-try rule checked at build time.",
     "section": "dynamic",
@@ -187,6 +210,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/styling/view-transitions",
+    "file": "content/docs/styling/view-transitions.md",
     "title": "View transitions",
     "description": "Style the pseudo-elements of a view transition with viewTransition(), which is at once a style for sx and the class name a framework's transition API takes.",
     "section": "dynamic",
@@ -194,6 +218,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/tokens/overview",
+    "file": "content/docs/tokens/overview.md",
     "title": "Tokens",
     "description": "Declare tokens with defineTokens, choose between inlined values and custom properties, and keep each token a typed constant.",
     "section": "tokens",
@@ -201,6 +226,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/tokens/preset-scales",
+    "file": "content/docs/tokens/preset-scales.md",
     "title": "Starting with no preset, then scales",
     "description": "Kirana ships no design decisions. Start with plain CSS values, adopt @kirana-style/preset-scales when you want a vocabulary, and keep the parts you need.",
     "section": "tokens",
@@ -208,6 +234,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/tokens/semantic-tokens",
+    "file": "content/docs/tokens/semantic-tokens.md",
     "title": "Semantic tokens",
     "description": "Name your design decisions in a variable layer of light-dark() pairs, so dark mode needs no variant.",
     "section": "tokens",
@@ -215,6 +242,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/tokens/themes-and-modes",
+    "file": "content/docs/tokens/themes-and-modes.md",
     "title": "Themes and modes",
     "description": "Set the colour mode on the root element with mode.system, mode.light or mode.dark, and override tokens for a subtree with defineTheme.",
     "section": "tokens",
@@ -222,6 +250,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/config/file",
+    "file": "content/docs/config/file.md",
     "title": "The configuration file",
     "description": "Where kirana.config.ts lives, how it is found, and what overrides what.",
     "section": "config",
@@ -229,6 +258,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/config/layers",
+    "file": "content/docs/config/layers.md",
     "title": "Layers and global CSS",
     "description": "Where a reset goes, why Kirana emits nothing unlayered, and how to keep third-party CSS below your styles.",
     "section": "config",
@@ -236,6 +266,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/overview",
+    "file": "content/docs/frameworks/overview.md",
     "title": "Choose a framework",
     "description": "Install Kirana with your framework, on your bundler, or from the command line for server templates, with a guide for each that is tested on every change.",
     "section": "frameworks",
@@ -243,6 +274,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/react",
+    "file": "content/docs/frameworks/react.md",
     "title": "React",
     "description": "Install Kirana in a React app on Vite: the plugin, the stylesheet, sx types and a first component.",
     "section": "frameworks",
@@ -250,6 +282,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/nextjs",
+    "file": "content/docs/frameworks/nextjs.md",
     "title": "Next.js",
     "description": "Install Kirana in a Next.js app on Turbopack (the default) or webpack, with one withKirana, the stylesheet through PostCSS, and server components.",
     "section": "frameworks",
@@ -257,6 +290,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/vinext",
+    "file": "content/docs/frameworks/vinext.md",
     "title": "vinext",
     "description": "Install Kirana in a vinext app, a Next.js app built by Vite, where server and client components compile sx to className in the App Router and the Pages Router.",
     "section": "frameworks",
@@ -264,6 +298,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/react-router",
+    "file": "content/docs/frameworks/react-router.md",
     "title": "React Router",
     "description": "Install Kirana in a React Router app in framework mode on Vite, where sx compiles to className for server rendering and single-page mode alike.",
     "section": "frameworks",
@@ -271,6 +306,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/tanstack-start",
+    "file": "content/docs/frameworks/tanstack-start.md",
     "title": "TanStack Start",
     "description": "Install Kirana in a TanStack Start app: the plugin, the root document, stylesheet order and server rendering.",
     "section": "frameworks",
@@ -278,6 +314,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/gatsby",
+    "file": "content/docs/frameworks/gatsby.md",
     "title": "Gatsby",
     "description": "Install Kirana in a Gatsby site, where one plugin adds Kirana to every webpack stage so the server render and the browser name the same classes.",
     "section": "frameworks",
@@ -285,6 +322,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/remix",
+    "file": "content/docs/frameworks/remix.md",
     "title": "Remix",
     "description": "Install Kirana in a Remix 3 app, where node-tsx and the asset server compile the JSX and Kirana compiles the styles after them, served as router middleware.",
     "section": "frameworks",
@@ -292,6 +330,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/waku",
+    "file": "content/docs/frameworks/waku.md",
     "title": "Waku",
     "description": "Install Kirana in a Waku app, where server components and client components compile sx to className, and static pages carry the class names in their HTML.",
     "section": "frameworks",
@@ -299,6 +338,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/vike",
+    "file": "content/docs/frameworks/vike.md",
     "title": "Vike",
     "description": "Install Kirana in a Vike app on Vite, with vike-react, vike-vue or vike-solid, where sx compiles in pages, layouts and prerendered HTML.",
     "section": "frameworks",
@@ -306,6 +346,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/docusaurus",
+    "file": "content/docs/frameworks/docusaurus.md",
     "title": "Docusaurus",
     "description": "Install Kirana in a Docusaurus site through a local plugin that adds Kirana's webpack plugin, with Docusaurus's aliases declared and the stylesheet in the theme's Root.",
     "section": "frameworks",
@@ -313,6 +354,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/preact",
+    "file": "content/docs/frameworks/preact.md",
     "title": "Preact",
     "description": "Install Kirana in a Preact app on Vite, where sx compiles to class, detected from jsxImportSource.",
     "section": "frameworks",
@@ -320,6 +362,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/solid",
+    "file": "content/docs/frameworks/solid.md",
     "title": "Solid",
     "description": "Install Kirana in a Solid 1 or Solid 2 app on Vite, where sx compiles to class, detected from jsxImportSource.",
     "section": "frameworks",
@@ -327,6 +370,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/solid-start",
+    "file": "content/docs/frameworks/solid-start.md",
     "title": "SolidStart",
     "description": "Install Kirana in a SolidStart 2 app on Vite, where sx compiles to class for the server render and after hydration alike.",
     "section": "frameworks",
@@ -334,6 +378,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/vue",
+    "file": "content/docs/frameworks/vue.md",
     "title": "Vue",
     "description": "Install Kirana in a Vue app on Vite, with styles in the script and :sx in the template, compiled before Vue sees the component.",
     "section": "frameworks",
@@ -341,6 +386,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/nuxt",
+    "file": "content/docs/frameworks/nuxt.md",
     "title": "Nuxt",
     "description": "Install Kirana in a Nuxt app, with the Vite plugin in nuxt.config, the stylesheet in css, and :sx in components rendered on the server.",
     "section": "frameworks",
@@ -348,6 +394,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/vitepress",
+    "file": "content/docs/frameworks/vitepress.md",
     "title": "VitePress",
     "description": "Install Kirana in a VitePress site, with the default theme's CSS in a layer below your styles, and sx in the theme's and the pages' Vue components.",
     "section": "frameworks",
@@ -355,6 +402,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/svelte",
+    "file": "content/docs/frameworks/svelte.md",
     "title": "Svelte",
     "description": "Install Kirana in a Svelte app on Vite, with styles in the script and sx on elements, compiled before Svelte sees the component.",
     "section": "frameworks",
@@ -362,6 +410,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/sveltekit",
+    "file": "content/docs/frameworks/sveltekit.md",
     "title": "SvelteKit",
     "description": "Install Kirana in a SvelteKit app, with the Vite plugin before sveltekit(), the stylesheet in the root layout, and sx in server-rendered components.",
     "section": "frameworks",
@@ -369,6 +418,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/astro",
+    "file": "content/docs/frameworks/astro.md",
     "title": "Astro",
     "description": "Install Kirana in an Astro site, with the integration, styles in the frontmatter, sx on elements, and the stylesheet Astro links or inlines.",
     "section": "frameworks",
@@ -376,6 +426,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/qwik",
+    "file": "content/docs/frameworks/qwik.md",
     "title": "Qwik",
     "description": "Install Kirana in a Qwik 2 app on Vite, where sx compiles to class, detected from jsxImportSource, rendered on the server and resumed in the browser.",
     "section": "frameworks",
@@ -383,6 +434,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/angular",
+    "file": "content/docs/frameworks/angular.md",
     "title": "Angular",
     "description": "Install Kirana in an Angular app, through Kirana's builders for the Angular CLI or through Analog on Vite, and style templates with the [sx] directive.",
     "section": "frameworks",
@@ -390,6 +442,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/ember",
+    "file": "content/docs/frameworks/ember.md",
     "title": "Ember.js",
     "description": "Install Kirana in an Ember app on Embroider and Vite, with css() in .gjs and .gts files and the sx helper in templates.",
     "section": "frameworks",
@@ -397,6 +450,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/meteor",
+    "file": "content/docs/frameworks/meteor.md",
     "title": "Meteor",
     "description": "Install Kirana in a Meteor 3.4+ app, where Meteor bundles app code with Rspack and Kirana's Rspack plugin goes in its configuration.",
     "section": "frameworks",
@@ -404,6 +458,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/vanilla",
+    "file": "content/docs/frameworks/vanilla.md",
     "title": "No framework",
     "description": "Use Kirana without a framework: style handles are class strings, merged with cx, for plain TypeScript, web components and server templates.",
     "section": "frameworks",
@@ -411,6 +466,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/server-templates",
+    "file": "content/docs/frameworks/server-templates.md",
     "title": "Server templates",
     "description": "How Kirana styles Blade, Twig, ERB, HEEx and Edge templates: styles in TypeScript modules, a class map the CLI writes, and a small helper per template language.",
     "section": "server",
@@ -418,6 +474,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/laravel",
+    "file": "content/docs/frameworks/laravel.md",
     "title": "Laravel",
     "description": "Install Kirana in a Laravel app, with styles in TypeScript modules, the Kirana CLI beside artisan serve, and @kirana in Blade.",
     "section": "server",
@@ -425,6 +482,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/symfony",
+    "file": "content/docs/frameworks/symfony.md",
     "title": "Symfony",
     "description": "Install Kirana in a Symfony app, with styles in TypeScript modules, the Kirana CLI, and kirana() in Twig.",
     "section": "server",
@@ -432,6 +490,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/rails",
+    "file": "content/docs/frameworks/rails.md",
     "title": "Ruby on Rails",
     "description": "Install Kirana in a Rails app, with styles in TypeScript modules, the Kirana CLI in bin/dev, and the kirana helper in ERB views.",
     "section": "server",
@@ -439,6 +498,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/phoenix",
+    "file": "content/docs/frameworks/phoenix.md",
     "title": "Phoenix",
     "description": "Install Kirana in a Phoenix app, with styles in TypeScript modules, the Kirana CLI as a watcher, and kirana/1 in HEEx.",
     "section": "server",
@@ -446,6 +506,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/adonisjs",
+    "file": "content/docs/frameworks/adonisjs.md",
     "title": "AdonisJS",
     "description": "Install Kirana in an AdonisJS app, with styles in TypeScript modules, the Kirana CLI, and kirana() in Edge templates.",
     "section": "server",
@@ -453,6 +514,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/desktop",
+    "file": "content/docs/frameworks/desktop.md",
     "title": "Desktop and mobile apps",
     "description": "Style a desktop or mobile app whose pages run in a webview, on Electron, Tauri, Electrobun or Capacitor, with the same Kirana you use on the web.",
     "section": "desktop",
@@ -460,6 +522,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/electron",
+    "file": "content/docs/frameworks/electron.md",
     "title": "Electron",
     "description": "Install Kirana in an Electron app built by electron-vite, where only the renderer compiles styles.",
     "section": "desktop",
@@ -467,6 +530,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/tauri",
+    "file": "content/docs/frameworks/tauri.md",
     "title": "Tauri",
     "description": "Install Kirana in a Tauri app, whose frontend Vite builds and the system's webview shows on desktop and mobile.",
     "section": "desktop",
@@ -474,6 +538,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/electrobun",
+    "file": "content/docs/frameworks/electrobun.md",
     "title": "Electrobun",
     "description": "Install Kirana in an Electrobun app, where Vite builds the view its Vite templates copy into the app.",
     "section": "desktop",
@@ -481,6 +546,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/frameworks/capacitor",
+    "file": "content/docs/frameworks/capacitor.md",
     "title": "Capacitor",
     "description": "Install Kirana in a Capacitor app, whose Vite-built web app runs as a native iOS and Android app.",
     "section": "desktop",
@@ -488,6 +554,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/integrations/bundlers",
+    "file": "content/docs/integrations/bundlers.md",
     "title": "Choose a bundler",
     "description": "Kirana on every bundler (Vite, Rolldown, webpack, Rspack, Rsbuild, Parcel, Bun, esbuild, PostCSS and Jest), each with its own guide and tested example.",
     "section": "bundlers",
@@ -495,6 +562,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/integrations/vite",
+    "file": "content/docs/integrations/vite.md",
     "title": "Vite",
     "description": "The @kirana-style/vite plugin: its options, the stylesheet entry, hot updates and the built asset.",
     "section": "bundlers",
@@ -502,6 +570,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/integrations/rolldown",
+    "file": "content/docs/integrations/rolldown.md",
     "title": "Rolldown",
     "description": "Kirana on Rolldown without Vite, where the plugin compiles styles and writes the stylesheet as its own asset.",
     "section": "bundlers",
@@ -509,6 +578,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/integrations/webpack",
+    "file": "content/docs/integrations/webpack.md",
     "title": "webpack",
     "description": "Kirana on webpack 5, with a pre loader that reads sx before your JSX compiler and a plugin that writes the stylesheet before minification.",
     "section": "bundlers",
@@ -516,6 +586,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/integrations/rspack",
+    "file": "content/docs/integrations/rspack.md",
     "title": "Rspack and Rsbuild",
     "description": "Kirana on Rspack and Rsbuild, through Rsbuild's pluginKirana or the webpack plugin, which Rspack runs unchanged.",
     "section": "bundlers",
@@ -523,6 +594,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/integrations/parcel",
+    "file": "content/docs/integrations/parcel.md",
     "title": "Parcel",
     "description": "Kirana on Parcel, where a transformer compiles styles in scripts and @kirana-style/postcss writes the stylesheet where @kirana; stands.",
     "section": "bundlers",
@@ -530,6 +602,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/integrations/bun",
+    "file": "content/docs/integrations/bun.md",
     "title": "Bun",
     "description": "Kirana with Bun's bundler and dev server, through one plugin for Bun.build and bunfig.toml.",
     "section": "bundlers",
@@ -537,6 +610,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/integrations/esbuild",
+    "file": "content/docs/integrations/esbuild.md",
     "title": "esbuild",
     "description": "Kirana on esbuild, through a plugin that compiles styles and finishes the bundled CSS, on disk, in memory, in watch mode and when serving.",
     "section": "bundlers",
@@ -544,6 +618,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/integrations/postcss",
+    "file": "content/docs/integrations/postcss.md",
     "title": "PostCSS",
     "description": "The @kirana-style/postcss plugin writes the whole project's stylesheet where @kirana; stands, for pipelines whose scripts another step compiles.",
     "section": "bundlers",
@@ -551,6 +626,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/integrations/jest",
+    "file": "content/docs/integrations/jest.md",
     "title": "Jest",
     "description": "Kirana under Jest, through a transformer that compiles styles, then hands the module to the transformer you already use.",
     "section": "testing",
@@ -558,6 +634,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/integrations/storybook",
+    "file": "content/docs/integrations/storybook.md",
     "title": "Storybook",
     "description": "Use Kirana in Storybook with the Vite builder, which reads your project's vite.config, so stories compile and render as the app does.",
     "section": "testing",
@@ -565,6 +642,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/migration/from-tailwind",
+    "file": "content/docs/migration/from-tailwind.md",
     "title": "Migrating from Tailwind",
     "description": "The mental shift, the utility mapping, and the pitfalls that actually cost time.",
     "section": "migration",
@@ -572,6 +650,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/migration/from-stylex",
+    "file": "content/docs/migration/from-stylex.md",
     "title": "Migrating from StyleX",
     "description": "The API maps almost directly; this page shows the mapping, and the one difference in how styles merge that will bite you.",
     "section": "migration",
@@ -579,6 +658,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/migration/from-styled-components",
+    "file": "content/docs/migration/from-styled-components.md",
     "title": "Migrating from styled-components",
     "description": "From styled-components or Emotion. A styled component becomes a handle and a component that takes sx; the codemod rewrites the rest and reports what it will not guess.",
     "section": "migration",
@@ -586,6 +666,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/migration/from-css-modules",
+    "file": "content/docs/migration/from-css-modules.md",
     "title": "Migrating from CSS Modules",
     "description": "Each module becomes a module of handles beside it, and the scripts that import it read the handles; the codemod reports what CSS decided by file order.",
     "section": "migration",
@@ -593,6 +674,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/migration/conformance",
+    "file": "content/docs/migration/conformance.md",
     "title": "Verifying a migration",
     "description": "How to check a rewrite against the build you came from, by comparing computed styles instead of pixels.",
     "section": "migration",
@@ -600,6 +682,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/building/tips",
+    "file": "content/docs/building/tips.md",
     "title": "Habits for a new project",
     "description": "The habits that would have saved us the most time on day one, learnt building and migrating three applications on Kirana.",
     "section": "building",
@@ -607,6 +690,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/building/design-system",
+    "file": "content/docs/building/design-system.md",
     "title": "Building a design system",
     "description": "How the layered system in this repository is put together, and why each layer exists.",
     "section": "building",
@@ -614,6 +698,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/building/libraries",
+    "file": "content/docs/building/libraries.md",
     "title": "Publishing a library",
     "description": "Ship a component library styled with Kirana: the package keeps its styles uncompiled, and each app that lists it in libraries compiles them.",
     "section": "building",
@@ -621,6 +706,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/building/output",
+    "file": "content/docs/building/output.md",
     "title": "The output",
     "description": "What the stylesheet looks like, how classes are named, and what determinism buys you.",
     "section": "building",
@@ -628,6 +714,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/building/cloudflare-workers",
+    "file": "content/docs/building/cloudflare-workers.md",
     "title": "Cloudflare Workers",
     "description": "Run a Kirana app on Cloudflare Workers with Cloudflare's Vite plugin, in development inside workerd and in production.",
     "section": "building",
@@ -635,6 +722,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/reference/api",
+    "file": "content/docs/reference/api.md",
     "title": "API reference",
     "description": "Every export of @kirana-style/core, with its signature and what it returns.",
     "section": "reference",
@@ -643,6 +731,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/reference/config",
+    "file": "content/docs/reference/config.md",
     "title": "Configuration reference",
     "description": "Every key that exists today, with its type, default and what it changes.",
     "section": "reference",
@@ -651,6 +740,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/tooling/cli",
+    "file": "content/docs/tooling/cli.md",
     "title": "The CLI",
     "description": "What each kirana command does and what it prints, for init, doctor, dev, build, check, analyze, export, trace, migrate, lsp and ui.",
     "section": "tooling",
@@ -659,6 +749,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/tooling/editor",
+    "file": "content/docs/tooling/editor.md",
     "title": "Editor support",
     "description": "The Kirana language server shows each element's compiled CSS, which entry wins and why, colour swatches and the compiler's diagnostics as you type, in VS Code, Cursor, Windsurf, Antigravity, Zed, Neovim and Helix.",
     "section": "tooling",
@@ -666,6 +757,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/tooling/lint",
+    "file": "content/docs/tooling/lint.md",
     "title": "Lint",
     "description": "Kirana's rules under Oxlint, ESLint and Biome: the compiler's diagnostics, and the overrides and forwarding mistakes that lose styles silently.",
     "section": "tooling",
@@ -673,6 +765,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/tooling/diagnostics",
+    "file": "content/docs/tooling/diagnostics.md",
     "title": "Diagnostics reference",
     "description": "Every code the compiler can emit, its default severity, and which ones you can re-level.",
     "section": "tooling",
@@ -681,6 +774,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/tooling/debugging",
+    "file": "content/docs/tooling/debugging.md",
     "title": "Debugging styles",
     "description": "Why doesn't my style apply? A short list, in the order worth checking.",
     "section": "tooling",
@@ -688,6 +782,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/tooling/components",
+    "file": "content/docs/tooling/components.md",
     "title": "Installing components",
     "description": "Set a project up for a component registry, add components, and keep them up to date with kirana-style ui.",
     "section": "tooling",
@@ -695,6 +790,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/tooling/registries",
+    "file": "content/docs/tooling/registries.md",
     "title": "Publishing a registry",
     "description": "The component registry format kirana-style ui reads, and how to host, check and wire a design system for it.",
     "section": "tooling",
@@ -702,6 +798,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/tooling/mcp",
+    "file": "content/docs/tooling/mcp.md",
     "title": "Registries for AI assistants",
     "description": "kirana-style ui mcp serves your project's component registries to an AI assistant over the Model Context Protocol, to search, view and install components.",
     "section": "tooling",
@@ -709,6 +806,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/project/status",
+    "file": "content/docs/project/status.md",
     "title": "What works today",
     "description": "What is built, what is partial and what is planned.",
     "section": "project",
@@ -716,6 +814,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/project/roadmap",
+    "file": "content/docs/project/roadmap.md",
     "title": "Roadmap",
     "description": "The milestones, what each one delivered, and what comes before 1.0.",
     "section": "project",
@@ -723,6 +822,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/project/releases",
+    "file": "content/docs/project/releases.md",
     "title": "Releases and upgrading",
     "description": "How versions work, what before 1.0 means, and how a breaking change is announced.",
     "section": "project",
@@ -730,6 +830,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/project/benchmarks",
+    "file": "content/docs/project/benchmarks.md",
     "title": "Benchmarks",
     "description": "Kirana measured against StyleX, compiled by Babel and by SWC, and Tailwind on the same applications, on every release, with every number's confidence interval.",
     "section": "project",
@@ -737,6 +838,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/project/ecosystem",
+    "file": "content/docs/project/ecosystem.md",
     "title": "Ecosystem and status",
     "description": "What exists today, by package, bundler, framework, tool and runtime, and the page that tells you more about each.",
     "section": "project",
@@ -744,6 +846,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/project/contributing",
+    "file": "content/docs/project/contributing.md",
     "title": "Contributing",
     "description": "How to report a bug, fix the docs, get a pull request merged, and support Kirana.",
     "section": "project",
@@ -751,6 +854,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/project/llms",
+    "file": "content/docs/project/llms.md",
     "title": "For LLMs",
     "description": "Plain-text endpoints of this documentation, written for coding agents: llms.txt, the full text, and a markdown twin of every page.",
     "section": "project",
@@ -758,6 +862,7 @@ const PACKED: readonly Packed[] = [
   },
   {
     "href": "/docs/project/agent-skills",
+    "file": "content/docs/project/agent-skills.md",
     "title": "Agent skills",
     "description": "Installable skills teach a coding agent to write Kirana, to build and publish a design system on it, and to migrate to it, with the rules that cause real bugs, the check, trace and report loop, and every diagnostic and lint rule.",
     "section": "project",

@@ -35,8 +35,8 @@
     ],
     "catalog": {
       "@hugeicons/core-free-icons": "^4.5.1",
-      "@kirana-docs/core": "^0.1.1",
-      "@kirana-docs/react": "^0.1.1",
+      "@kirana-docs/core": "^0.1.2",
+      "@kirana-docs/react": "^0.1.2",
       "@tanstack/charts": "^1.6.1",
       "@tanstack/react-router": "^1.172.1",
       "@tanstack/react-start": "^1.170.3",

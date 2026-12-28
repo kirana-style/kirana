@@ -176,7 +176,11 @@ css({ width: sizes[ctx.iconSize] }) // width: 0.875rem
 
 ## Next
 
+<!-- ::start:cards -->
+
 - [Using the scales preset](/docs/tokens/preset-scales): Tailwind's vocabulary,
   ready to import.
-- [Semantic tokens](/docs/tokens/semantic-tokens): building your own layer on
+- [Semantic tokens](/docs/tokens/semantic-tokens): Building your own layer on
   top.
+
+<!-- ::end:cards -->

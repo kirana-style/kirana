@@ -331,6 +331,10 @@ of one attribute never hold together, so `open` and `closed` need no nesting.
 
 ## Next
 
-- [Conditions](https://kirana.style/docs/styling/conditions.md): every key a condition can be.
-- [Relations](https://kirana.style/docs/styling/relations.md): style an element from another element's
+
+
+- [Conditions](https://kirana.style/docs/styling/conditions.md): Every key a condition can be.
+- [Relations](https://kirana.style/docs/styling/relations.md): Style an element from another element's
   state.
+
+
