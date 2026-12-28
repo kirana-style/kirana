@@ -104,7 +104,7 @@ reads changed.
   lines. `vp run coverage` checks it. A change that lowers it fails CI.
 - **The budgets record, when the output or the types change.** It records:
   - what the compiler's output weighs: each golden fixture, `packages/ui`,
-    `packages/docs-ui` and the runtime, raw, gzip and brotli;
+    `apps/docs/src/design` and the runtime, raw, gzip and brotli;
   - how many types and instantiations checking the API costs.
 
   A change to either fails `vp run budgets` until `bun run budgets --update` in

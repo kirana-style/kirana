@@ -15,18 +15,18 @@ import PlugSocketIcon from "@hugeicons/core-free-icons/PlugSocketIcon"
 import RoboticIcon from "@hugeicons/core-free-icons/RoboticIcon"
 import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon"
 
-import { accent } from "@workspace/docs-ui/accent.ts"
-import type { AccentName } from "@workspace/docs-ui/accent.ts"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import type { IconProps } from "@workspace/docs-ui/kit/icon"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, duration, spacing } from "@workspace/docs-ui/kit/tokens"
+import { accent } from "@/design/accent.ts"
+import type { AccentName } from "@/design/accent.ts"
+import { Icon } from "@/design/kit/icon"
+import type { IconProps } from "@/design/kit/icon"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, duration, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { BloomCard, WAYS } from "@/components/bloom/card"
@@ -40,7 +40,7 @@ import {
   T,
   Tag,
   Tile,
-} from "@/components/site/visuals"
+} from "@/design/bloom/figure.tsx"
 import { SVGL } from "@/generated/svgl-icons.gen"
 import { PACKAGES, SKILLS } from "@/generated/packages.gen"
 

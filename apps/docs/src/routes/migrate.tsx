@@ -3,11 +3,11 @@ import { createFileRoute } from "@tanstack/react-router"
 import { css } from "@kirana-style/core"
 import { SVGL } from "@/generated/svgl-icons.gen"
 
-import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"
+import { BrandIcon } from "@/design/brand-icon.tsx"
 import { CodeBlock } from "@workspace/ui/components/docs/code-block"
 import { Button } from "@workspace/ui/components/button"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, duration, spacing } from "@workspace/docs-ui/kit/tokens"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, duration, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -16,8 +16,8 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/docs-ui/kit/typography"
-import { field, tone } from "@workspace/docs-ui/kit/bloom.ts"
+} from "@/design/kit/typography"
+import { field, tone } from "@/design/kit/bloom.ts"
 
 import { DocsLink } from "@/components/docs-link"
 import { More } from "@/components/page-section"
@@ -28,7 +28,7 @@ import { CodeTokens } from "@/components/site/code-tokens"
 import { Accent, Page, PageHero, PageSection } from "@/components/site/page"
 import { SHOWCASE } from "@/generated/showcase.gen"
 import { ShowcaseScene } from "@/components/home/showcase"
-import { Terminal } from "@/components/bloom/terminal"
+import { Terminal } from "@/design/bloom/terminal.tsx"
 import { MIGRATION } from "@/data/benchmarks"
 import { pageHead } from "@/lib/page-head"
 

@@ -12,10 +12,10 @@ import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import { SVGL } from "@/generated/svgl-icons.gen"
 
-import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import type { Colourway } from "@/design/kit/bloom.ts"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 
-import { PictureCard } from "@/components/bloom/picture-card"
+import { PictureCard } from "@/design/bloom/picture-card.tsx"
 import { PillLinks } from "@/components/site/illustrated-card"
 import {
   At,
@@ -27,7 +27,7 @@ import {
   T,
   Tag,
   Tile,
-} from "@/components/site/visuals"
+} from "@/design/bloom/figure.tsx"
 
 const styles = {
   editor: css({

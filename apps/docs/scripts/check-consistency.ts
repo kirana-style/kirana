@@ -1267,7 +1267,6 @@ for (const path of [
   ...(await files(join(app, "src"), /\.(ts|tsx)$/)),
   ...(await files(join(app, "scripts"), /\.ts$/)),
   ...(await files(join(app, "content"), /\.md$/)),
-  ...(await files(join(repository, "packages/docs-ui/src"), /\.(ts|tsx)$/)),
 ]) {
   if (path === LINKS || path === SELF) continue
   const text = await readFile(path, "utf8")
@@ -1411,7 +1410,7 @@ for (const entry of await readdir(examplesFolder, { withFileTypes: true })) {
 // The search dialog's foot says the arrows move through the hits and Enter opens one. Those keys go
 // through the command's own input part: a plain `<input>` inside `<Command>` types and no more.
 for (const path of await files(
-  join(repository, "packages/docs-ui/src"),
+  join(repository, "packages/ui/src/components"),
   /\.tsx$/
 )) {
   const text = await readFile(path, "utf8")

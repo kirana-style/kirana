@@ -6,8 +6,8 @@
 import { css } from "@kirana-style/core"
 
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { fontWeight, typeface } from "@workspace/docs-ui/kit/typography"
+import { theme } from "@/design/kit/theme"
+import { fontWeight, typeface } from "@/design/kit/typography"
 
 const styles = {
   root: css({

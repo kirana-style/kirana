@@ -15,7 +15,7 @@ import PencilEdit01Icon from "@hugeicons/core-free-icons/PencilEdit01Icon"
 import Settings02Icon from "@hugeicons/core-free-icons/Settings02Icon"
 import SlidersHorizontalIcon from "@hugeicons/core-free-icons/SlidersHorizontalIcon"
 
-import type { IconProps } from "@workspace/docs-ui/kit/icon"
+import type { IconProps } from "@/design/kit/icon"
 
 const ICONS: Record<string, IconProps["icon"]> = {
   Parsing: BracketsIcon,

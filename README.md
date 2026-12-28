@@ -330,7 +330,7 @@ the brand's own website for one neither has (Vike's). They are
 kept in the repository, so nothing is fetched at runtime, in dev, in builds or
 in CI:
 
-- `packages/docs-ui/src/brands/*.svg`: the files, and `manifest.json`, what was
+- `apps/docs/src/design/brands/*.svg`: the files, and `manifest.json`, what was
   fetched and from which source;
 - `apps/docs/src/generated/svgl-icons.gen.ts`: the `SVGL` map, each logo a Vite
   asset import (`?url`).
@@ -347,7 +347,7 @@ its website; a file holding a script or an event handler is refused. Then:
 (cd apps/docs && bun run generate:svgl)   # downloads the files and rewrites the map
 ```
 
-Use it as `<BrandIcon icon={SVGL.name} />` (`@workspace/docs-ui/brand-icon.tsx`).
+Use it as `<BrandIcon icon={SVGL.name} />` (`@/design/brand-icon.tsx`).
 A logo with light and dark files follows the site's theme switch, not the
 operating system's. `bun run verify:generated` (in `apps/docs`) checks the map
 against the manifest offline. A brand with no logo in any source shows a monogram.

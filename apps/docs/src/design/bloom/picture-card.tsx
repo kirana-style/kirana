@@ -6,10 +6,10 @@
 import { css } from "@kirana-style/core"
 
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
-import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
-import { field, tone } from "@workspace/docs-ui/kit/bloom.ts"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
-import { fontFamily } from "@workspace/docs-ui/kit/typography"
+import type { Colourway } from "@/design/kit/bloom.ts"
+import { field, tone } from "@/design/kit/bloom.ts"
+import { breakpoint, spacing } from "@/design/kit/tokens"
+import { fontFamily } from "@/design/kit/typography"
 
 const REDUCED = "@media (prefers-reduced-motion: reduce)"
 

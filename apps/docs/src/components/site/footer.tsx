@@ -2,10 +2,10 @@
 import { css, props as styleProps } from "@kirana-style/core"
 import { Link } from "@tanstack/react-router"
 
-import { accents } from "@workspace/docs-ui/accent.ts"
-import { ThemeToggle } from "@workspace/docs-ui/theme-toggle.tsx"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, pointer, spacing } from "@workspace/docs-ui/kit/tokens"
+import { accents } from "@/design/accent.ts"
+import { ThemeToggle } from "@/design/theme-toggle.tsx"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, pointer, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -15,9 +15,9 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
-import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
+import { KiranaMark } from "@/design/brand/kirana-mark-svg.tsx"
 import { SCENES } from "@/brand/scenes"
 import type { SceneId } from "@/brand/scenes"
 import { DocsLink } from "@/components/docs-link"
@@ -26,7 +26,7 @@ import { FOOTER } from "./nav"
 import { Rail } from "./patterns"
 import { useScene } from "./scene-context"
 import { ScenePixels } from "./scene-pixels"
-import { Wordmark } from "@workspace/docs-ui/wordmark.tsx"
+import { Wordmark } from "@/design/wordmark.tsx"
 
 const styles = {
   footer: css({}),

@@ -11,8 +11,8 @@ import { Link } from "@tanstack/react-router"
 import FavouriteIcon from "@hugeicons/core-free-icons/FavouriteIcon"
 import Menu01Icon from "@hugeicons/core-free-icons/Menu01Icon"
 
-import { accents, tint } from "@workspace/docs-ui/accent.ts"
-import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"
+import { accents, tint } from "@/design/accent.ts"
+import { BrandIcon } from "@/design/brand-icon.tsx"
 import { Button } from "@workspace/ui/components/button"
 import {
   NavigationMenu,
@@ -29,8 +29,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@workspace/ui/components/sheet"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { alpha, radius, theme } from "@workspace/docs-ui/kit/theme"
+import { Icon } from "@/design/kit/icon"
+import { alpha, radius, theme } from "@/design/kit/theme"
 import {
   breakpoint,
   pointer,
@@ -38,32 +38,32 @@ import {
   easing,
   motion,
   spacing,
-} from "@workspace/docs-ui/kit/tokens"
+} from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { GITHUB } from "@/data/links"
 import { SVGL } from "@/generated/svgl-icons.gen"
 import { compact, useRepoStats } from "@/lib/repo-stats"
 
-import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
+import { KiranaMark } from "@/design/brand/kirana-mark-svg.tsx"
 import { SCENES } from "@/brand/scenes"
-import { ink, nameOf } from "@workspace/docs-ui/kit/bloom.ts"
+import { ink, nameOf } from "@/design/kit/bloom.ts"
 
-import { Field } from "@/components/bloom/field"
+import { Field } from "@/design/bloom/field.tsx"
 
 import { QuickStart } from "./cta"
 import { MenuArt } from "./menu-art"
-import { Wordmark } from "@workspace/docs-ui/wordmark.tsx"
+import { Wordmark } from "@/design/wordmark.tsx"
 import { MENUS, SPONSOR } from "./nav"
 import type { Featured, Menu, NavLinkItem } from "./nav"
-import { LIFT, REST } from "@workspace/docs-ui/kit/recipes"
-import { IconTile } from "./icon-tile"
+import { LIFT, REST } from "@/design/kit/recipes"
+import { IconTile } from "@/design/bloom/icon-tile.tsx"
 import { Rail } from "./patterns"
 
 /** The sponsor heart's rose: a `light-dark()` pair like the palette's, deep on paper, light on the night. */

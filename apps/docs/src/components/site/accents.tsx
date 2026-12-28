@@ -5,9 +5,9 @@
 import { css } from "@kirana-style/core"
 
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
-import { field, pane } from "@workspace/docs-ui/kit/bloom.ts"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { field, pane } from "@/design/kit/bloom.ts"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -15,13 +15,13 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
-import { wayFor } from "@/components/bloom/field"
+import { wayFor } from "@/design/bloom/field.tsx"
 
 import { useScene } from "./scene-context"
 
-export { Keycap } from "@workspace/docs-ui/bloom/keycap.tsx"
+export { Keycap } from "@/design/bloom/keycap.tsx"
 
 const styles = {
   // The strip a page ends on: a field in the page's colourway, and the last word on a pane.

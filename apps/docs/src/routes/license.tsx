@@ -3,16 +3,16 @@ import { css } from "@kirana-style/core"
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 
-import { accent } from "@workspace/docs-ui/accent.ts"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { radius, theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { accent } from "@/design/accent.ts"
+import { Icon } from "@/design/kit/icon"
+import { radius, theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { Accent, Page, PageHero, PageSection } from "@/components/site/page"
 import { pageHead } from "@/lib/page-head"

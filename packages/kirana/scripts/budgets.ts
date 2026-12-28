@@ -1,6 +1,6 @@
 /**
  * Size and type budgets, recorded in `budgets/budgets.json`: each golden fixture's output,
- * `packages/ui` and `packages/docs-ui` compiled module by module, with hashed names and as a
+ * `packages/ui` and `apps/docs/src/design` compiled module by module, with hashed names and as a
  * production build writes them, the minified private runtime, and each `budgets/types/` project
  * above the `empty` one. Every measure is deterministic, so the record changes only when the output
  * or the types do. Run it with Node: Bun's zlib gives other sizes.
@@ -76,11 +76,11 @@ function fixtures(): Budgets["size"]["fixtures"] {
  * it: every module renamed as a chunk, then the finished stylesheet in dense names, keeping the
  * definitions the modules name (D-084, D-086). Every module counts as bundled.
  */
-async function library(root: string): Promise<Library> {
+async function library(root: string, folder = "src"): Promise<Library> {
   const { Driver } = await import("@kirana-style/compiler")
   const { definitionNames } =
     await import("@kirana-style/compiler/definition-names")
-  const source = path.join(root, "src")
+  const source = path.join(root, folder)
   const files = (readdirSync(source, { recursive: true }) as string[])
     .filter((file) => /\.tsx?$/.test(file) && !file.endsWith(".d.ts"))
     .map((file) => file.replaceAll("\\", "/"))
@@ -186,7 +186,7 @@ export async function measure(): Promise<Budgets> {
       fixtures: fixtures(),
       libraries: {
         ui: await library(path.join(workspace, "packages/ui")),
-        "docs-ui": await library(path.join(workspace, "packages/docs-ui")),
+        design: await library(path.join(workspace, "apps/docs"), "src/design"),
       },
       runtime: await runtime(),
     },

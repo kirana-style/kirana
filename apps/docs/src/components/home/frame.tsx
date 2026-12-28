@@ -4,16 +4,12 @@
  */
 import { css } from "@kirana-style/core"
 
-import { accents } from "@workspace/docs-ui/accent.ts"
-import type { AccentName } from "@workspace/docs-ui/accent.ts"
+import { accents } from "@/design/accent.ts"
+import type { AccentName } from "@/design/accent.ts"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
-import {
-  fontSize,
-  fontWeight,
-  lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
+import { fontSize, fontWeight, lineHeight } from "@/design/kit/typography"
 
 import { Chapter, chapter } from "@/components/site/chapter"
 import { Rail } from "@/components/site/patterns"

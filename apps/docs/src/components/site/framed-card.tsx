@@ -4,7 +4,7 @@
  */
 import { css } from "@kirana-style/core"
 
-import { theme } from "@workspace/docs-ui/kit/theme"
+import { theme } from "@/design/kit/theme"
 
 export const framed = {
   /** The sheet: the picture above, the words below. */

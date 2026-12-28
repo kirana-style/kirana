@@ -2,8 +2,8 @@ import { css } from "@kirana-style/core"
 
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
 
-import { MARK } from "@workspace/docs-ui/brand/kirana-mark.ts"
-import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
+import { MARK } from "@/design/brand/kirana-mark.ts"
+import { KiranaMark } from "@/design/brand/kirana-mark-svg.tsx"
 import { COLOURS, ICON, LOCKUPS, placement } from "./logo"
 import type { Lockup, Variant } from "./logo"
 

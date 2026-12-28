@@ -7,16 +7,16 @@
 import { useEffect, useState } from "react"
 import { css, keyframes } from "@kirana-style/core"
 
-import { CopyMark, useCopied } from "@workspace/docs-ui/kit/copy-mark.tsx"
+import { CopyMark, useCopied } from "@/design/kit/copy-mark.tsx"
 
-import { PANE, field, pane, tone } from "@workspace/docs-ui/kit/bloom.ts"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { PANE, field, pane, tone } from "@/design/kit/bloom.ts"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { Rail } from "@/components/site/patterns"

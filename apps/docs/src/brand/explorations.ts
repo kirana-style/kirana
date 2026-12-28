@@ -9,7 +9,7 @@ import {
   PAINT_ORDER,
   PARTS,
   placePath,
-} from "@workspace/docs-ui/brand/kirana-mark.ts"
+} from "@/design/brand/kirana-mark.ts"
 
 export type Exploration = {
   id: string

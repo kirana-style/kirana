@@ -8,11 +8,11 @@ import type { ComponentProps, ReactNode } from "react"
 import { css } from "@kirana-style/core"
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 
-import { accent, accents } from "@workspace/docs-ui/accent.ts"
+import { accent, accents } from "@/design/accent.ts"
 import { Button } from "@workspace/ui/components/button"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { theme } from "@workspace/docs-ui/kit/theme"
+import { Icon } from "@/design/kit/icon"
+import { theme } from "@/design/kit/theme"
 import {
   breakpoint,
   pointer,
@@ -20,8 +20,8 @@ import {
   easing,
   motion,
   spacing,
-} from "@workspace/docs-ui/kit/tokens"
-import { fontSize, fontWeight } from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/tokens"
+import { fontSize, fontWeight } from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { SCENES } from "@/brand/scenes"

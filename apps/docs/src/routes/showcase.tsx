@@ -3,14 +3,10 @@ import { css } from "@kirana-style/core"
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 
 import { Button } from "@workspace/ui/components/button"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
-import {
-  fontFamily,
-  fontSize,
-  fontWeight,
-} from "@workspace/docs-ui/kit/typography"
+import { Icon } from "@/design/kit/icon"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
+import { fontFamily, fontSize, fontWeight } from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { NextStep } from "@/components/site/accents"
@@ -22,7 +18,7 @@ import {
   DocsSiteArt,
   StatesArt,
 } from "@/components/art/showcase-art"
-import { Stage } from "@/components/site/visuals"
+import { Stage } from "@/design/bloom/figure.tsx"
 import { pageHead } from "@/lib/page-head"
 
 export const Route = createFileRoute("/showcase")({

@@ -10,13 +10,13 @@ import { css } from "@kirana-style/core"
 
 import ArrowDown02Icon from "@hugeicons/core-free-icons/ArrowDown02Icon"
 
-import { field, pane, tone } from "@workspace/docs-ui/kit/bloom.ts"
-import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
-import { fontFamily } from "@workspace/docs-ui/kit/typography"
+import { field, pane, tone } from "@/design/kit/bloom.ts"
+import type { Colourway } from "@/design/kit/bloom.ts"
+import { Icon } from "@/design/kit/icon"
+import { breakpoint, spacing } from "@/design/kit/tokens"
+import { fontFamily } from "@/design/kit/typography"
 
-import { Field } from "@/components/bloom/field"
+import { Field } from "@/design/bloom/field.tsx"
 import { DocsLink } from "@/components/docs-link"
 import {
   APPS,

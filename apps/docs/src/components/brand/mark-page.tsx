@@ -2,20 +2,20 @@
  * The petal K, evaluated: how it is built (grid, widths, Fibonacci circles, tangent joins), the
  * formula to redraw it, its balance, how close it stays to the reference drawing, and how it looks
  * in colour, in one colour, small, as an app icon and in the header. Every drawing on this page is
- * made from the construction data in `@workspace/docs-ui/brand/kirana-mark.ts`; nothing is drawn by hand.
+ * made from the construction data in `@/design/brand/kirana-mark.ts`; nothing is drawn by hand.
  */
 import { css } from "@kirana-style/core"
 
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   letterSpacing,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import {
   ONE_COLOUR,
@@ -26,17 +26,17 @@ import {
   FIDELITY,
   RULES,
   WIDTHS,
-} from "@workspace/docs-ui/brand/kirana-mark.ts"
-import type { Part } from "@workspace/docs-ui/brand/kirana-mark.ts"
-import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
-import type { MarkVariant } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
+} from "@/design/brand/kirana-mark.ts"
+import type { Part } from "@/design/brand/kirana-mark.ts"
+import { KiranaMark } from "@/design/brand/kirana-mark-svg.tsx"
+import type { MarkVariant } from "@/design/brand/kirana-mark-svg.tsx"
 import { DocsLink } from "@/components/docs-link"
 import {
   Section,
   SectionHeader,
   sectionStyles,
 } from "@/components/page-section"
-import { Wordmark } from "@workspace/docs-ui/wordmark.tsx"
+import { Wordmark } from "@/design/wordmark.tsx"
 
 import { PART_TINT, Plan, REFERENCE_RED } from "@/components/brand/mark-plan"
 import type { Layers } from "@/components/brand/mark-plan"

@@ -10,11 +10,11 @@ import {
   TableRow,
 } from "@workspace/ui/components/table"
 import { CHROME } from "@workspace/ui/components/docs/chrome"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { spacing } from "@workspace/docs-ui/kit/tokens"
-import { fontFamily, fontSize } from "@workspace/docs-ui/kit/typography"
+import { theme } from "@/design/kit/theme"
+import { spacing } from "@/design/kit/tokens"
+import { fontFamily, fontSize } from "@/design/kit/typography"
 
-import { Icon } from "@workspace/docs-ui/kit/icon"
+import { Icon } from "@/design/kit/icon"
 import { familyIcon } from "@/data/diagnostic-families"
 import { DIAGNOSTICS } from "@/generated/diagnostics.gen"
 

@@ -6,19 +6,19 @@
  */
 import { css } from "@kirana-style/core"
 
-import { accent, accents } from "@workspace/docs-ui/accent.ts"
-import type { AccentName } from "@workspace/docs-ui/accent.ts"
+import { accent, accents } from "@/design/accent.ts"
+import type { AccentName } from "@/design/accent.ts"
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@workspace/ui/components/accordion"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import type { IconProps } from "@workspace/docs-ui/kit/icon"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
-import { fontSize, fontWeight } from "@workspace/docs-ui/kit/typography"
+import { Icon } from "@/design/kit/icon"
+import type { IconProps } from "@/design/kit/icon"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
+import { fontSize, fontWeight } from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { FAQ } from "@/data/faq"

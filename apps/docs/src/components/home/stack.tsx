@@ -4,11 +4,11 @@
  */
 import { css } from "@kirana-style/core"
 
-import { field } from "@workspace/docs-ui/kit/bloom.ts"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { field } from "@/design/kit/bloom.ts"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 
-import { Terminal } from "@/components/bloom/terminal"
+import { Terminal } from "@/design/bloom/terminal.tsx"
 import { DocsLink } from "@/components/docs-link"
 import { More } from "@/components/page-section"
 import { FrameworkGrid } from "@/components/site/framework-grid"

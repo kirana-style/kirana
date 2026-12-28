@@ -6,9 +6,9 @@
 import { css } from "@kirana-style/core"
 import LinkSquare02Icon from "@hugeicons/core-free-icons/LinkSquare02Icon"
 
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { Icon } from "@/design/kit/icon"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -17,7 +17,7 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { InlineCode } from "@/components/site/code-tokens"
 import { PACKAGES } from "@/generated/packages.gen"

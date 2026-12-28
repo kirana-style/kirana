@@ -5,22 +5,22 @@
  */
 import { css } from "@kirana-style/core"
 
-import { accents } from "@workspace/docs-ui/accent.ts"
+import { accents } from "@/design/accent.ts"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontWeight,
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
-import { field } from "@workspace/docs-ui/kit/bloom.ts"
+import { field } from "@/design/kit/bloom.ts"
 
 import { SCENES } from "@/brand/scenes"
-import { wayFor } from "@/components/bloom/field"
+import { wayFor } from "@/design/bloom/field.tsx"
 import type { SceneId } from "@/brand/scenes"
 import { SiteFooter, SiteHeader } from "@/components/site-chrome"
 

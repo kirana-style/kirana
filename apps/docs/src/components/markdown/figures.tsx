@@ -25,18 +25,18 @@ import Sorting01Icon from "@hugeicons/core-free-icons/Sorting01Icon"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import { SVGL } from "@/generated/svgl-icons.gen"
 
-import { PALETTE, accents } from "@workspace/docs-ui/accent.ts"
-import type { AccentName } from "@workspace/docs-ui/accent.ts"
-import { PANE } from "@workspace/docs-ui/kit/bloom.ts"
-import { alpha, radius, theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing, duration } from "@workspace/docs-ui/kit/tokens"
+import { PALETTE, accents } from "@/design/accent.ts"
+import type { AccentName } from "@/design/accent.ts"
+import { PANE } from "@/design/kit/bloom.ts"
+import { alpha, radius, theme } from "@/design/kit/theme"
+import { breakpoint, spacing, duration } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   textLeading,
   textSize,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import {
   At,
@@ -48,7 +48,7 @@ import {
   T,
   Tag,
   Tile,
-} from "@/components/site/visuals"
+} from "@/design/bloom/figure.tsx"
 
 const styles = {
   root: css({

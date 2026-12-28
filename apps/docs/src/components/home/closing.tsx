@@ -5,15 +5,15 @@
  */
 import { css } from "@kirana-style/core"
 
-import { field, pane, tone } from "@workspace/docs-ui/kit/bloom.ts"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { field, pane, tone } from "@/design/kit/bloom.ts"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   letterSpacing,
   lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { Plan } from "@/components/brand/mark-plan"
 import { DocsLink } from "@/components/docs-link"

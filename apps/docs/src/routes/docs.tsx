@@ -7,15 +7,15 @@ import {
 import { css, props as styleProps } from "@kirana-style/core"
 
 import { DocsLayout } from "@workspace/ui/components/docs/layout"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { pointer, spacing } from "@workspace/docs-ui/kit/tokens"
-import { ThemeMenu } from "@workspace/docs-ui/theme-menu.tsx"
+import { theme } from "@/design/kit/theme"
+import { pointer, spacing } from "@/design/kit/tokens"
+import { ThemeMenu } from "@/design/theme-menu.tsx"
 
-import { KiranaMark } from "@workspace/docs-ui/brand/kirana-mark-svg.tsx"
+import { KiranaMark } from "@/design/brand/kirana-mark-svg.tsx"
 import { DocsManifest } from "@/components/docs-manifest"
 import { QuickStart } from "@/components/site/cta"
 import { HeaderLinks } from "@/components/site/header"
-import { Wordmark } from "@workspace/docs-ui/wordmark.tsx"
+import { Wordmark } from "@/design/wordmark.tsx"
 import { StatusBanner } from "@/components/status-banner"
 import { TABS } from "@/components/docs-config"
 import {

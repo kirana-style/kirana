@@ -6,10 +6,10 @@
 import { css } from "@kirana-style/core"
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
-import { fontSize, fontWeight } from "@workspace/docs-ui/kit/typography"
+import { Icon } from "@/design/kit/icon"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
+import { fontSize, fontWeight } from "@/design/kit/typography"
 
 import { BloomCard, WAYS } from "@/components/bloom/card"
 import type { SceneId } from "@/brand/scenes"

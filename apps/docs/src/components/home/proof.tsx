@@ -6,9 +6,9 @@
  */
 import { css } from "@kirana-style/core"
 
-import { field, pane } from "@workspace/docs-ui/kit/bloom.ts"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { field, pane } from "@/design/kit/bloom.ts"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -16,7 +16,7 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { BenchChart } from "@/components/site/bench-chart"

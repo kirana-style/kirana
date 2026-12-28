@@ -4,23 +4,18 @@
  */
 import { css } from "@kirana-style/core"
 
-import { PANE, field } from "@workspace/docs-ui/kit/bloom.ts"
-import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
-import { theme } from "@workspace/docs-ui/kit/theme"
+import { PANE, field } from "@/design/kit/bloom.ts"
+import type { Colourway } from "@/design/kit/bloom.ts"
+import { theme } from "@/design/kit/theme"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
-import {
-  breakpoint,
-  pointer,
-  duration,
-  spacing,
-} from "@workspace/docs-ui/kit/tokens"
+import { breakpoint, pointer, duration, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
   fontWeight,
   letterSpacing,
   lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { LogoIcon, PAGE_LOGOS } from "@/components/site/brands"

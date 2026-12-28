@@ -8,23 +8,19 @@
 import { css } from "@kirana-style/core"
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 
-import { accent, tint } from "@workspace/docs-ui/accent.ts"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, duration, spacing } from "@workspace/docs-ui/kit/tokens"
-import {
-  fontFamily,
-  fontSize,
-  fontWeight,
-} from "@workspace/docs-ui/kit/typography"
-import { PANE, pane, tone } from "@workspace/docs-ui/kit/bloom.ts"
+import { accent, tint } from "@/design/accent.ts"
+import { Icon } from "@/design/kit/icon"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, duration, spacing } from "@/design/kit/tokens"
+import { fontFamily, fontSize, fontWeight } from "@/design/kit/typography"
+import { PANE, pane, tone } from "@/design/kit/bloom.ts"
 
 import { DocsLink } from "@/components/docs-link"
 import { InlineCode } from "@/components/site/code-tokens"
-import { PictureCard } from "@/components/bloom/picture-card"
+import { PictureCard } from "@/design/bloom/picture-card.tsx"
 import { PillLinks } from "@/components/site/illustrated-card"
 import type { CardLink } from "@/components/site/illustrated-card"
-import { DANGER } from "@/components/site/visuals"
+import { DANGER } from "@/design/bloom/figure.tsx"
 import { LISTS, sentence } from "@/data/facts"
 import { RUNS } from "@/generated/runs.gen"
 

@@ -11,8 +11,8 @@ import {
   MARK,
   PAINT_ORDER,
   PARTS,
-} from "@workspace/docs-ui/brand/kirana-mark.ts"
-import type { Palette, Part } from "@workspace/docs-ui/brand/kirana-mark.ts"
+} from "@/design/brand/kirana-mark.ts"
+import type { Palette, Part } from "@/design/brand/kirana-mark.ts"
 
 /** Neutral colours, as hex so every file works everywhere (the site uses the same values in oklch). */
 export const COLOURS = {

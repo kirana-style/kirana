@@ -1,7 +1,7 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 import { pageHeadings } from "@kirana-docs/core/pages"
 
-import { SectionWay } from "@workspace/docs-ui/provider.tsx"
+import { SectionWay } from "@/design/provider.tsx"
 import { DocsPage } from "@workspace/ui/components/docs/page"
 
 import { TABS } from "@/components/docs-config"

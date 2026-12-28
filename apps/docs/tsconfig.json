@@ -8,8 +8,7 @@
     "types": ["vite/client", "@kirana-style/core/react"],
     "paths": {
       "@/*": ["./src/*"],
-      "@workspace/ui/*": ["../../packages/ui/src/*"],
-      "@workspace/docs-ui/*": ["../../packages/docs-ui/src/*"]
+      "@workspace/ui/*": ["../../packages/ui/src/*"]
     },
 
     /* Bundler mode */

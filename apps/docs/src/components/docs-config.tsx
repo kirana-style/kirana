@@ -12,7 +12,7 @@ import { useRouter } from "@tanstack/react-router"
 
 import { DocsProvider } from "@kirana-docs/react/provider"
 import type { DocsConfig } from "@kirana-docs/react/provider"
-import type { DocsTab } from "@workspace/docs-ui/provider.tsx"
+import type { DocsTab } from "@/design/provider.tsx"
 
 import { DocsLink } from "@/components/docs-link"
 import { SITE_URL } from "@/data/links"

@@ -8,7 +8,7 @@ import Files01Icon from "@hugeicons/core-free-icons/Files01Icon"
 import FilterHorizontalIcon from "@hugeicons/core-free-icons/FilterHorizontalIcon"
 
 import { NOTED } from "@/data/benchmarks"
-import { At, Pill, Scene, Stage, Tag, Tile } from "@/components/site/visuals"
+import { At, Pill, Scene, Stage, Tag, Tile } from "@/design/bloom/figure.tsx"
 
 /** Modules in, most set aside unread, the rest compiled into one stylesheet. */
 export function PipelineArt() {

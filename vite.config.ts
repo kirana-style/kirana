@@ -187,10 +187,15 @@ export default defineConfig({
         cwd: "packages/kirana",
         dependsOn: ["engine"],
         // The fixtures and the two libraries it measures, what they import, and the engine. The
-        // docs site's stylesheets it prints are not recorded, so `apps/docs` is not an input.
+        // docs site's stylesheets it prints are not recorded, so the rest of `apps/docs` is not an
+        // input.
         cache: {
           input: [
-            ...sourcesIn("packages/kirana", "packages/ui", "packages/docs-ui"),
+            ...sourcesIn(
+              "packages/kirana",
+              "packages/ui",
+              "apps/docs/src/design"
+            ),
             "packages/kirana/npm/compiler/*.node",
           ],
           output: [],

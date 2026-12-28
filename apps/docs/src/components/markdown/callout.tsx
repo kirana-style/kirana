@@ -10,15 +10,11 @@ import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02I
 import Idea01Icon from "@hugeicons/core-free-icons/Idea01Icon"
 import InformationCircleIcon from "@hugeicons/core-free-icons/InformationCircleIcon"
 
-import { field } from "@workspace/docs-ui/kit/bloom.ts"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { spacing } from "@workspace/docs-ui/kit/tokens"
-import {
-  fontSize,
-  fontWeight,
-  lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+import { field } from "@/design/kit/bloom.ts"
+import { Icon } from "@/design/kit/icon"
+import { theme } from "@/design/kit/theme"
+import { spacing } from "@/design/kit/tokens"
+import { fontSize, fontWeight, lineHeight } from "@/design/kit/typography"
 import { Callout } from "@workspace/ui/components/docs/callout"
 import type { CalloutProps } from "@workspace/ui/components/docs/callout"
 

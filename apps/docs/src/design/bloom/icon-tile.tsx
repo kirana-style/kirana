@@ -6,11 +6,11 @@
  */
 import { css } from "@kirana-style/core"
 
-import { accent, tint } from "@workspace/docs-ui/accent.ts"
+import { accent, tint } from "@/design/accent.ts"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import type { IconProps } from "@workspace/docs-ui/kit/icon"
-import { alpha, theme } from "@workspace/docs-ui/kit/theme"
+import { Icon } from "@/design/kit/icon"
+import type { IconProps } from "@/design/kit/icon"
+import { alpha, theme } from "@/design/kit/theme"
 
 /** Each size: the tile, the gap to the card, the corner and the glyph. */
 const SIZES = {

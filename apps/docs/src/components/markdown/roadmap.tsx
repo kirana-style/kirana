@@ -5,9 +5,9 @@
  */
 import { css } from "@kirana-style/core"
 
-import { accent } from "@workspace/docs-ui/accent.ts"
-import { radius, theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, duration, spacing } from "@workspace/docs-ui/kit/tokens"
+import { accent } from "@/design/accent.ts"
+import { radius, theme } from "@/design/kit/theme"
+import { breakpoint, duration, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -16,7 +16,7 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { MILESTONES } from "@/data/roadmap"
 

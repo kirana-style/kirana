@@ -16,16 +16,12 @@ import {
   ChartTooltipContent,
   chartTheme,
   chartTooltip,
-} from "@workspace/docs-ui/kit/chart"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { field, pane } from "@workspace/docs-ui/kit/bloom.ts"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
-import {
-  fontSize,
-  fontWeight,
-  lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/chart"
+import { Icon } from "@/design/kit/icon"
+import { theme } from "@/design/kit/theme"
+import { field, pane } from "@/design/kit/bloom.ts"
+import { breakpoint, spacing } from "@/design/kit/tokens"
+import { fontSize, fontWeight, lineHeight } from "@/design/kit/typography"
 
 import {
   distinctConfig,

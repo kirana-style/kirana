@@ -6,15 +6,11 @@
  */
 import { css } from "@kirana-style/core"
 
-import { IconTile } from "@/components/site/icon-tile"
+import { IconTile } from "@/design/bloom/icon-tile.tsx"
 import { Button } from "@workspace/ui/components/button"
-import { alpha, radius, theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
-import {
-  fontSize,
-  fontWeight,
-  lineHeight,
-} from "@workspace/docs-ui/kit/typography"
+import { alpha, radius, theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
+import { fontSize, fontWeight, lineHeight } from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { sectionStyles } from "@/components/page-section"

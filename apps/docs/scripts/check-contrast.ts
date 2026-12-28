@@ -2,7 +2,7 @@
  * Fails when a colour pair the site sets text in falls below WCAG AA (4.5 : 1), in both schemes.
  * The tokens only exist once compiled, so this reads every `light-dark(oklch(…), oklch(…))` pair
  * from source: Kirana UI's neutral theme (`packages/ui/src/lib/kirana/neutral.ts`) under Bloom's
- * colours (`kit/bloom.ts`), and the hues (`packages/docs-ui/src/accent.ts`). It measures text and
+ * colours (`src/design/kit/bloom.ts`), and the hues (`src/design/accent.ts`). It measures text and
  * muted text on the background, a card and a muted surface, each hue as text on them, `accent.on`
  * on each hue, the primary button's label, every code colour (`generated/highlight.css` under
  * `site.css`) on the page and on a code block's tile, and the site's code panes (`EDITOR` and
@@ -75,7 +75,7 @@ function contrast(a: Colour, b: Colour): number {
 // puts in the theme's tokens (`key: tone.name`).
 const theme = await pairs("packages/ui/src/lib/kirana/neutral.ts")
 {
-  const file = "packages/docs-ui/src/kit/bloom.ts"
+  const file = "apps/docs/src/design/kit/bloom.ts"
   const tones = await pairs(file)
   const source = await readFile(join(repository, file), "utf8")
   const body = /defineTheme\(theme, \{([^}]*)\}\)/.exec(source)?.[1]
@@ -85,7 +85,7 @@ const theme = await pairs("packages/ui/src/lib/kirana/neutral.ts")
     if (pair) theme.set(m[1]!, pair)
   }
 }
-const hues = await pairs("packages/docs-ui/src/accent.ts")
+const hues = await pairs("apps/docs/src/design/accent.ts")
 
 const need = (name: string, from: Map<string, Pair>) => {
   const pair = from.get(name)

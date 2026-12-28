@@ -10,10 +10,10 @@ import LinkSquare02Icon from "@hugeicons/core-free-icons/LinkSquare02Icon"
 
 import { sectionTitle, sentence } from "@kirana-docs/core/changelog"
 import type { Release } from "@kirana-docs/core/changelog"
-import { accent } from "@workspace/docs-ui/accent.ts"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { accent } from "@/design/accent.ts"
+import { Icon } from "@/design/kit/icon"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -22,7 +22,7 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { DocsLink } from "@/components/docs-link"
 import { More } from "@/components/page-section"

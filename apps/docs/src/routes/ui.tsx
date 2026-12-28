@@ -7,8 +7,8 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { css } from "@kirana-style/core"
 
-import { theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, duration, spacing } from "@workspace/docs-ui/kit/tokens"
+import { theme } from "@/design/kit/theme"
+import { breakpoint, duration, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -16,9 +16,9 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/docs-ui/kit/typography"
-import { field } from "@workspace/docs-ui/kit/bloom.ts"
-import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
+} from "@/design/kit/typography"
+import { field } from "@/design/kit/bloom.ts"
+import type { Colourway } from "@/design/kit/bloom.ts"
 
 import { NextStep } from "@/components/site/accents"
 import { QuickStart, SecondaryCta } from "@/components/site/cta"
@@ -29,7 +29,7 @@ import { ChartArt, DesignArt, UiFrameworks } from "@/components/site/kirana-ui"
 import { Accent, Page, PageHero, PageSection } from "@/components/site/page"
 import { UI_AGENTS, UI_ON } from "@/data/kirana-ui"
 import { UI_PAGES } from "@/data/links"
-import { Terminal } from "@/components/bloom/terminal"
+import { Terminal } from "@/design/bloom/terminal.tsx"
 import { SHOWCASE } from "@/generated/showcase.gen"
 import { pageHead } from "@/lib/page-head"
 

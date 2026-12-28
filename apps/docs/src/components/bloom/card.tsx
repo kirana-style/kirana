@@ -1,19 +1,18 @@
 /**
- * The bloom card with this site's link: the design system keeps the card
- * (`@workspace/docs-ui/bloom/card.tsx`), and a card that leads somewhere here is a `DocsLink`, so
- * a docs address is followed as the router follows it.
+ * The bloom card (`@/design/bloom/card.tsx`) with this site's link: a card that leads somewhere is
+ * a `DocsLink`, so a docs address is followed as the router follows it.
  */
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
 import {
   BloomCard as Card,
   BloomCardInside,
   bloomCard,
-} from "@workspace/docs-ui/bloom/card.tsx"
-import type { Colourway } from "@workspace/docs-ui/kit/bloom.ts"
+} from "@/design/bloom/card.tsx"
+import type { Colourway } from "@/design/kit/bloom.ts"
 
 import { DocsLink } from "@/components/docs-link"
 
-export { WAYS } from "@workspace/docs-ui/bloom/card.tsx"
+export { WAYS } from "@/design/bloom/card.tsx"
 
 export function BloomCard({
   way,

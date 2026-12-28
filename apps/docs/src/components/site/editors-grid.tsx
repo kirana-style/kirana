@@ -6,12 +6,12 @@
 import { css } from "@kirana-style/core"
 import CommandLineIcon from "@hugeicons/core-free-icons/CommandLineIcon"
 
-import { BrandIcon } from "@workspace/docs-ui/brand-icon.tsx"
+import { BrandIcon } from "@/design/brand-icon.tsx"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
-import { fontFamily, fontWeight } from "@workspace/docs-ui/kit/typography"
-import { PANE, tone } from "@workspace/docs-ui/kit/bloom.ts"
+import { Icon } from "@/design/kit/icon"
+import { breakpoint, spacing } from "@/design/kit/tokens"
+import { fontFamily, fontWeight } from "@/design/kit/typography"
+import { PANE, tone } from "@/design/kit/bloom.ts"
 
 import { SVGL } from "@/generated/svgl-icons.gen"
 

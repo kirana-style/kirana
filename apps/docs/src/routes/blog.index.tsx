@@ -3,10 +3,10 @@ import { createFileRoute, Link } from "@tanstack/react-router"
 import { css, props as styleProps } from "@kirana-style/core"
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon"
 
-import { accent, tint } from "@workspace/docs-ui/accent.ts"
-import { Icon } from "@workspace/docs-ui/kit/icon"
-import { radius, theme } from "@workspace/docs-ui/kit/theme"
-import { breakpoint, duration, spacing } from "@workspace/docs-ui/kit/tokens"
+import { accent, tint } from "@/design/accent.ts"
+import { Icon } from "@/design/kit/icon"
+import { radius, theme } from "@/design/kit/theme"
+import { breakpoint, duration, spacing } from "@/design/kit/tokens"
 import {
   fontFamily,
   fontSize,
@@ -15,7 +15,7 @@ import {
   textLeading,
   textSize,
   textTracking,
-} from "@workspace/docs-ui/kit/typography"
+} from "@/design/kit/typography"
 
 import { PostLabel, PostRow, blog, slugOf } from "@/components/blog/post-row"
 import { DocsLink } from "@/components/docs-link"

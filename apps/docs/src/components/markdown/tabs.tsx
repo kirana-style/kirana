@@ -6,12 +6,9 @@ import type { ComponentProps } from "react"
 import { css } from "@kirana-style/core"
 import type { PackageManager } from "@kirana-docs/core/package-managers"
 
-import {
-  BrandIcon,
-  PACKAGE_MANAGER_ICONS,
-} from "@workspace/docs-ui/brand-icon.tsx"
-import { switchLook } from "@workspace/docs-ui/kit/switch.tsx"
-import { breakpoint, spacing } from "@workspace/docs-ui/kit/tokens"
+import { BrandIcon, PACKAGE_MANAGER_ICONS } from "@/design/brand-icon.tsx"
+import { switchLook } from "@/design/kit/switch.tsx"
+import { breakpoint, spacing } from "@/design/kit/tokens"
 import { InstallTabs } from "@workspace/ui/components/docs/install-tabs"
 import { MarkdownTabs } from "@workspace/ui/components/docs/markdown-tabs"
 

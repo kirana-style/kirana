@@ -15,7 +15,7 @@ import {
   T,
   Tag,
   Tile,
-} from "@/components/site/visuals"
+} from "@/design/bloom/figure.tsx"
 
 /** Components rendering, each appending its own rule: the old model. */
 export function RuntimeArt() {

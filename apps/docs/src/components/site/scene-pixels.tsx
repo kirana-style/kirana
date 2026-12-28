@@ -7,7 +7,7 @@ import { css } from "@kirana-style/core"
 import type { Sx } from "@workspace/ui/lib/kirana/sx"
 
 import type { SceneId } from "@/brand/scenes"
-import { Field } from "@/components/bloom/field"
+import { Field } from "@/design/bloom/field.tsx"
 
 type Dissolve = "up" | "down" | "left" | "right" | "hero"
 
