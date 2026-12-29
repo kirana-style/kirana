@@ -3394,9 +3394,10 @@ Decisions adopted while building M0 and M1.
 
 - **Status:** Accepted (2026-12-29). Answers consumer feedback on a registry that moves to a new release.
 - **Decision:** an item's `kirana` is the range of releases its files compile on, and starts at the
-  oldest. A command that would write a file of an item whose range starts later than its own release
-  writes nothing, names the items and the release, and gives the command that updates the project's
-  Kirana packages. `--allow-newer` writes them all the same.
+  oldest. A command that would write a file of an item whose range starts later than the project's
+  release writes nothing, names the items and the release, and gives the command that updates the
+  project's Kirana packages, in a workspace every package's: another app may compile the same files.
+  `--allow-newer` writes them all the same.
 - **Rationale:** D-147 lets a project install from a newer registry's documents, but the code in an
   item's files is compiled by the project's own Kirana. A design system that used something new was
   written over the installed one that every component reads, the project stopped compiling, and the

@@ -14,6 +14,7 @@ import { afterAll, describe, expect, it } from "vite-plus/test"
 import { hashOf, main } from "../src/index.ts"
 import type { Item } from "../src/index.ts"
 import { isLater, startOf, version } from "../src/version.ts"
+import { membersOf } from "../src/workspace.ts"
 
 const root = mkdtempSync(path.join(tmpdir(), "kirana-registry-release-"))
 afterAll(() => rmSync(root, { recursive: true, force: true }))
@@ -97,6 +98,9 @@ describe("KRN-DX-038 the release a range starts at", () => {
       ["0.4.1 - 0.5.0", "0.4.1"],
       ["^0.5", "0.5.0"],
       ["1.x", "1.0.0"],
+      ["<0.4.0 || >=0.4.12", "0.4.12"],
+      ["< 1.0 0.4.12", "0.4.12"],
+      ["<=0.4.11-beta.2 ^0.5.0", "0.5.0"],
       ["0.5.0-beta.1", "0.5.0-beta.1"],
       ["<10.5.0", undefined],
       ["<=1.0.0", undefined],
@@ -197,6 +201,31 @@ describe("KRN-DX-038 an item built for a later Kirana than the project's", () =>
     }
   })
 
+  it("compares with what the project has installed, where a later command runs", async () => {
+    const cwd = folder({
+      ...files({
+        dependencies: { "@kirana-style/core": "^0.0.1" },
+        devDependencies: {
+          "kirana-style": "^0.0.1",
+          "@kirana-style/vite": own,
+        },
+      }),
+      "node_modules/@kirana-style/core/package.json": { version: "0.0.2" },
+      "node_modules/kirana-style/package.json": { version: "0.0.1" },
+    })
+    publish(cwd, lib("kit", own), lib("old", "0.0.1"))
+    const { code, lines } = await ui(cwd, "add", "@acme/kit")
+    expect(code).toBe(1)
+    expect(lines.slice(-3)).toEqual([
+      `built for Kirana ${own} or later, and this project has 0.0.1: @acme/kit`,
+      REFUSED,
+      first(
+        `npm install --save-exact @kirana-style/core@${own} && npm install --save-exact -D kirana-style@${own}`
+      ),
+    ])
+    expect((await ui(cwd, "add", "@acme/old", "--no-check")).code).toBe(0)
+  })
+
   it("stops update, for an item it changes and for one newly needed", async () => {
     const cwd = folder(files({}))
     publish(cwd, lib("kit"), lib("sx"))
@@ -272,14 +301,16 @@ describe("KRN-DX-038 the update of a workspace", () => {
         )
       ),
       "packages/ui/tsconfig.json": {
-        compilerOptions: { paths: { "@workspace/ui/*": ["./src/*"] } },
+        compilerOptions: {
+          paths: { "@workspace/ui/*": ["./src/*"], "@/*": ["./src/*"] },
+        },
       },
     })
     publish(path.join(cwd, "packages/ui"), lib("kit", "99.0.0"))
     return path.join(cwd, "apps/web")
   }
 
-  it("is each package.json's that lists an earlier one, the app's last", async () => {
+  it("is each package.json's that lists an earlier one, and ends where it starts", async () => {
     const app = workspace(
       { devDependencies: { "kirana-style": own } },
       { devDependencies: { ...OLD_DEV, react: "^19.0.0" } },
@@ -290,6 +321,40 @@ describe("KRN-DX-038 the update of a workspace", () => {
     expect(lines.at(-1)).toBe(
       first(
         "cd ../.. && bun add --exact -d kirana-style@99.0.0 && cd packages/ui && bun add --exact @kirana-style/core@99.0.0 && cd ../../apps/web && bun add --exact -d kirana-style@99.0.0 @kirana-style/vite@99.0.0"
+      )
+    )
+  })
+
+  it("is another app's too, which compiles the same package", async () => {
+    const app = workspace(
+      { workspaces: { packages: ["apps/*", "packages/*"] } },
+      { devDependencies: { "kirana-style": own } },
+      { dependencies: OLD }
+    )
+    const top = path.join(app, "../..")
+    for (const [name, packageJson] of [
+      ["apps/admin", { devDependencies: { "@kirana-style/vite": own } }],
+      ["apps/docs", { devDependencies: { "@kirana-style/vite": "99.0.0" } }],
+      ["apps/plain", { dependencies: { react: "^19.0.0" } }],
+      ["tools/old", { devDependencies: OLD_DEV }],
+    ] as const) {
+      mkdirSync(path.join(top, name), { recursive: true })
+      writeFileSync(
+        path.join(top, name, "package.json"),
+        JSON.stringify(packageJson)
+      )
+    }
+    expect((await ui(app, "add", "@acme/kit")).lines.at(-1)).toBe(
+      first(
+        "cd ../admin && bun add --exact -d @kirana-style/vite@99.0.0 && cd ../../packages/ui && bun add --exact @kirana-style/core@99.0.0 && cd ../../apps/web && bun add --exact -d kirana-style@99.0.0"
+      )
+    )
+    // From the package's own folder, it ends there.
+    expect(
+      (await ui(path.join(top, "packages/ui"), "add", "@acme/kit")).lines.at(-1)
+    ).toBe(
+      first(
+        "cd ../../apps/admin && bun add --exact -d @kirana-style/vite@99.0.0 && cd ../web && bun add --exact -d kirana-style@99.0.0 && cd ../../packages/ui && bun add --exact @kirana-style/core@99.0.0"
       )
     )
   })
@@ -315,5 +380,86 @@ describe("KRN-DX-038 the update of a workspace", () => {
         "bun add --exact -d kirana-style@99.0.0; @kirana-style/core at 99.0.0 in the workspace's catalog, by hand"
       )
     )
+  })
+})
+
+describe("KRN-DX-038 the packages of a workspace", () => {
+  /** The packages found under a root with these files, among the same folders each time. */
+  const members = (top: Record<string, unknown>) => {
+    const cwd = folder({
+      ...Object.fromEntries(
+        [
+          "apps/web",
+          "apps/web/e2e",
+          "apps/web/node_modules/dep",
+          "apps/api-v1.0",
+          "apps/.hidden",
+          "libs/build",
+          "libs/web-kit",
+          "site",
+        ].map((name) => [`${name}/package.json`, {}])
+      ),
+      "apps/notes/readme.md": "no package\n",
+      ...top,
+    })
+    return membersOf(cwd).map(
+      (directory) =>
+        path.relative(cwd, directory).split(path.sep).join("/") || "."
+    )
+  }
+  const listed = (...workspaces: string[]) =>
+    members({ "package.json": { workspaces } })
+
+  it("are those package.json's patterns name, without what one leaves out", () => {
+    expect(listed("site", "./libs/*/", "gone", "gone/*")).toEqual([
+      "libs/build",
+      "libs/web-kit",
+      "site",
+    ])
+    expect(listed("apps/*", "apps/web")).toEqual(["apps/api-v1.0", "apps/web"])
+    expect(listed("apps/**", "!apps/api-*")).toEqual([
+      "apps/web",
+      "apps/web/e2e",
+    ])
+    expect(listed("{apps,libs}/web*")).toEqual(["apps/web", "libs/web-kit"])
+    expect(listed("apps/api-v1.*", "libs/{web", "apps/we{b")).toEqual([
+      "apps/api-v1.0",
+    ])
+    expect(members({ "package.json": { workspaces: {} } })).toEqual([])
+    expect(members({ "package.json": {} })).toEqual([])
+  })
+
+  it("are those pnpm-workspace.yaml lists, however it writes them", () => {
+    const yaml = (text: string) =>
+      members({
+        "package.json": { workspaces: ["site"] },
+        "pnpm-workspace.yaml": text,
+      })
+    expect(
+      yaml(
+        [
+          "# apps/web",
+          "catalog:",
+          "  react: ^19.0.0",
+          "packages:",
+          "  # the apps",
+          '  - "apps/*" # but one',
+          "  - '!apps/api-v1.0'",
+          "",
+          "  - libs/web-kit",
+          "  - .",
+          "onlyBuiltDependencies:",
+          "  - site",
+          "",
+        ].join("\n")
+      )
+    ).toEqual([".", "apps/web", "libs/web-kit"])
+    expect(yaml("packages:\r\n- site\r\n- libs/*\r\n")).toEqual([
+      "libs/build",
+      "libs/web-kit",
+      "site",
+    ])
+    expect(yaml('packages: ["apps/web", site]\n')).toEqual(["apps/web", "site"])
+    expect(yaml("nodeLinker: hoisted\n")).toEqual([])
   })
 })

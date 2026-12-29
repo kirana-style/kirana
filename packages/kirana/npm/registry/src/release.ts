@@ -1,7 +1,7 @@
 /**
  * The Kirana an item needs against the project's (KRN-DX-038, D-148). An item's `kirana` starts at the
  * oldest release its files compile on. A command that would write one built for a later release than
- * its own stops before it writes, and gives the commands that move the project's Kirana packages.
+ * the project's stops before it writes, and gives the commands that move its Kirana packages.
  */
 import path from "node:path"
 
@@ -10,8 +10,8 @@ import { commandLine, installArgs } from "@kirana-style/compiler"
 import type { Placed, Planned } from "./add.ts"
 import { readProject } from "./project.ts"
 import type { Project } from "./project.ts"
-import { isLater, startOf, version } from "./version.ts"
-import { workspaceRootOf } from "./workspace.ts"
+import { installedVersion, isLater, startOf, version } from "./version.ts"
+import { membersOf, workspaceRootOf } from "./workspace.ts"
 
 /** The option that writes items built for a later Kirana all the same. */
 export const ALLOW_NEWER = "--allow-newer"
@@ -21,8 +21,23 @@ export const isKirana = (name: string): boolean =>
   name === "kirana-style" || name.startsWith("@kirana-style/")
 
 /**
+ * The release that compiles these projects' files: this package's, or an earlier one a Kirana package
+ * they list is installed at (`npx` ran this one).
+ */
+async function releaseIn(projects: readonly Project[]): Promise<string> {
+  let release = await version()
+  for (const { root, listed } of projects)
+    for (const name of Object.keys(listed).filter(isKirana)) {
+      const installed = installedVersion(root, name)
+      if (installed !== undefined && isLater(release, installed))
+        release = installed
+    }
+  return release
+}
+
+/**
  * Says which of the items about to be written (`files`, those written) are built for a later Kirana
- * than this one, and stops the command (true) unless `flags` has `--allow-newer`. `projects` are the
+ * than the project's, and stops the command (true) unless `flags` has `--allow-newer`. `projects` are the
  * ones the command changes: the project, and in a workspace its app after it.
  */
 export async function refusesNewer(
@@ -33,7 +48,7 @@ export async function refusesNewer(
   cwd: string,
   write: (text: string) => void
 ): Promise<boolean> {
-  const own = await version()
+  const own = await releaseIn(projects)
   const written = new Set(files.map((file) => file.item))
   const needed = new Map<string, string[]>()
   for (const { key, item } of items)
@@ -58,8 +73,9 @@ export async function refusesNewer(
 
 /**
  * How a project moves to a release: every package of Kirana's that a package.json lists at an earlier
- * one, there and at its workspace's root, installed at it, exactly, as `init` records them. Versions
- * a catalog sets are named to change by hand. Where nothing listed is behind, it is this package
+ * one, installed at it, exactly, as `init` records them: in a workspace, its root's and every
+ * package's, since another app may compile the same files. It ends in the folder it starts in.
+ * Versions a catalog sets are named to change by hand. Where nothing listed is behind, it is this package
  * that is (`npx` ran an earlier one).
  */
 function updateTo(
@@ -68,14 +84,20 @@ function updateTo(
   cwd: string
 ): string {
   const top = workspaceRootOf(projects[0]!.root)
-  const roots = new Map(
-    [...(top === undefined ? [] : [readProject(top)]), ...projects].map(
-      (project) => [project.root, project]
-    )
-  )
+  const others = new Set(top === undefined ? [] : [top, ...membersOf(top)])
+  for (const { root } of projects) others.delete(root)
+  const roots = [...[...others].map(readProject), ...new Set(projects)]
+  const start = path.resolve(cwd)
   const steps: string[] = []
-  let at = path.resolve(cwd)
-  for (const { root, packageJson, manager } of roots.values()) {
+  let at = start
+  const go = (to: string) => {
+    if (to !== at)
+      steps.push(
+        commandLine(["cd", path.relative(at, to).split(path.sep).join("/")])
+      )
+    at = to
+  }
+  for (const { root, packageJson, manager } of roots) {
     const behind = (listed: Readonly<Record<string, string>> = {}) =>
       Object.entries(listed)
         .filter(([name, range]) => isKirana(name) && isLater(release, range))
@@ -87,14 +109,11 @@ function updateTo(
       { exact: true }
     )
     if (commands.length === 0) continue
-    if (root !== at)
-      steps.push(
-        commandLine(["cd", path.relative(at, root).split(path.sep).join("/")])
-      )
-    at = root
+    go(root)
     steps.push(...commands.map(commandLine))
   }
-  const inCatalog = [...roots.values()]
+  go(start)
+  const inCatalog = roots
     .flatMap(({ listed }) => Object.entries(listed))
     .filter(([name, range]) => isKirana(name) && range.startsWith("catalog:"))
     .map(([name]) => name)

@@ -36,6 +36,7 @@ import type {
   RegistryFile,
   Requires,
 } from "./types.ts"
+import { installedVersion } from "./version.ts"
 
 /** A file in the source: where it is read from, and where it installs. */
 export type SourceFile =
@@ -689,17 +690,6 @@ const sorted = (packages: Packages): Packages =>
 
 /** A workspace's catalogs: the default one (`catalog:`) and the named ones (`catalog:<name>`). */
 type Catalogs = { catalog?: Packages; catalogs?: Record<string, Packages> }
-
-/** The version of a package as `folder` has it installed or linked, in a `node_modules` at or above. */
-function installedVersion(folder: string, name: string): string | undefined {
-  for (let at = path.resolve(folder); ; at = path.dirname(at)) {
-    const file = path.join(at, "node_modules", name, "package.json")
-    if (existsSync(file))
-      return (JSON.parse(readFileSync(file, "utf8")) as { version?: string })
-        .version
-    if (path.dirname(at) === at) return undefined
-  }
-}
 
 /**
  * A `workspace:` range of `name` as a package manager writes it into what it publishes, since no

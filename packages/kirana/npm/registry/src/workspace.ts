@@ -7,7 +7,7 @@
  * source, so the app imports `@workspace/ui/components/button`. Both configurations spread the
  * design system's: the app's build compiles the package's files with the app's own.
  */
-import { existsSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 
 import {
@@ -41,6 +41,96 @@ export function workspaceRootOf(start: string): string | undefined {
       return directory
     if (path.dirname(directory) === directory) return undefined
   }
+}
+
+/** What a line of `pnpm-workspace.yaml` lists: each value quoted, or plain. */
+const LISTED = /"([^"]*)"|'([^']*)'|(?<=^|[\s,[])([^\s"',[\]#-][^\s"',[\]]*)/g
+
+/** The patterns under `packages:` in a `pnpm-workspace.yaml`, as a block or in brackets. */
+function pnpmPatterns(yaml: string): string[] {
+  const lines = yaml.split(/\r?\n/)
+  const start = lines.findIndex((line) => line.startsWith("packages:"))
+  if (start < 0) return []
+  const rest = lines.slice(start + 1)
+  const end = rest.findIndex((line) => /^[^\s#\]-]/.test(line))
+  return [
+    lines[start]!.slice("packages:".length),
+    ...rest.slice(0, end < 0 ? rest.length : end),
+  ].flatMap((line) =>
+    [...line.split(/(?:^|\s)#/)[0]!.matchAll(LISTED)].map(
+      ([, double, single, plain]) => (double ?? single ?? plain)!
+    )
+  )
+}
+
+/** The folders in one, without installed packages and hidden ones. */
+const foldersIn = (directory: string): string[] =>
+  existsSync(directory)
+    ? readdirSync(directory, { withFileTypes: true })
+        .filter(
+          (entry) =>
+            entry.isDirectory() &&
+            entry.name !== "node_modules" &&
+            !entry.name.startsWith(".")
+        )
+        .map((entry) => path.join(directory, entry.name))
+    : []
+
+const withBelow = (directory: string): string[] => [
+  directory,
+  ...foldersIn(directory).flatMap(withBelow),
+]
+
+/** The names one part of a pattern matches: `*`, `web-*`, `{apps,libs}`. */
+const namesOf = (part: string): RegExp =>
+  new RegExp(
+    `^${part
+      .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+      .replaceAll("*", ".*")
+      .replace(
+        /\\\{([^{}]*)\\\}/g,
+        (_, names: string) => `(?:${names.replaceAll(",", "|")})`
+      )}$`
+  )
+
+/** The folders a workspace's pattern names: `apps/*`, `packages/**`, `{apps,libs}/web-*`. */
+function matching(top: string, pattern: string): string[] {
+  let found = [top]
+  for (const part of pattern.split("/")) {
+    if (part === "**") found = found.flatMap(withBelow)
+    else if (/[*{]/.test(part)) {
+      const names = namesOf(part)
+      found = found
+        .flatMap(foldersIn)
+        .filter((directory) => names.test(path.basename(directory)))
+    } else found = found.map((directory) => path.join(directory, part))
+  }
+  return found
+}
+
+/**
+ * The folders of a workspace's packages, as its root lists them (`workspaces`, or pnpm's `packages`),
+ * without those a pattern with `!` leaves out.
+ */
+export function membersOf(top: string): string[] {
+  const { workspaces } = readPackage(top) as {
+    workspaces?: string[] | { packages?: string[] }
+  }
+  const yaml = path.join(top, "pnpm-workspace.yaml")
+  const patterns = existsSync(yaml)
+    ? pnpmPatterns(readFileSync(yaml, "utf8"))
+    : ((Array.isArray(workspaces) ? workspaces : workspaces?.packages) ?? [])
+  const named = (out: boolean) =>
+    patterns
+      .filter((pattern) => pattern.startsWith("!") === out)
+      .flatMap((pattern) => matching(top, pattern.slice(out ? 1 : 0)))
+  const left = new Set(named(true))
+  return [...new Set(named(false))]
+    .filter(
+      (directory) =>
+        !left.has(directory) && existsSync(path.join(directory, "package.json"))
+    )
+    .sort()
 }
 
 /**

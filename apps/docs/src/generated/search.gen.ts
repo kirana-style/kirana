@@ -5793,7 +5793,7 @@ export const SEARCH: readonly SearchRecord[] = [
     "page": "Installing components",
     "section": "tooling",
     "heading": "Components for a newer Kirana",
-    "text": "A registry moves to new releases of Kirana before your project does. A component says which release it is built for, and where that is later than yours, add writes nothing: The last line is ready to run, with your package manager. It moves every Kirana package your project lists, since they are released together, and in a workspace goes through each package.json that lists one. Read the release notes, run it, then add the component. --allow-newer writes the files as they are. Parts of them may not compile until you update, the installed components they share a module with included, and the check that follows says which. update, preset and init stop the same way and take the same option."
+    "text": "A registry moves to new releases of Kirana before your project does. A component says which release it is built for, and where that is later than yours, add writes nothing: The last line is ready to run, with your package manager. It moves every Kirana package your project lists, since they are released together. In a workspace it goes through each package.json that lists one, your other apps' included, since they may compile the same components. Read the release notes, run it, then add the component. --allow-newer writes the files as they are. Parts of them may not compile until you update, the installed components they share a module with included, and the check that follows says which. update, preset and init stop the same way and take the same option."
   },
   {
     "id": "/docs/tooling/components#your-formatter-s-changes",

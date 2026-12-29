@@ -415,8 +415,9 @@ to update Kirana first: npm install --save-exact -D kirana-style@0.5.0 @kirana-s
 ```
 
 The last line is ready to run, with your package manager. It moves every Kirana
-package your project lists, since they are released together, and in a workspace
-goes through each `package.json` that lists one. Read the
+package your project lists, since they are released together. In a workspace it
+goes through each `package.json` that lists one, your other apps' included, since
+they may compile the same components. Read the
 [release notes](https://kirana.style/changelog), run it, then add the component.
 
 `--allow-newer` writes the files as they are. Parts of them may not compile until
