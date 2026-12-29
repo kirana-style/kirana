@@ -49,6 +49,7 @@ import {
 } from "./project.ts"
 import type { Project, ReadFile } from "./project.ts"
 import { parseReference, read, RegistryError, registryOf } from "./read.ts"
+import { ALLOW_NEWER, refusesNewer } from "./release.ts"
 import { baseRefusal, defaultBaseOn, runtimeOf } from "./runtime.ts"
 import { REFERENCE_PATTERN } from "./schema.ts"
 import { loadSettings } from "./settings.ts"
@@ -134,6 +135,10 @@ export const MARKS = {
   kept: "~",
   owned: "~",
 } as const
+
+/** Whether a placed file is written, and not left as the project has it. */
+export const isWritten = ({ state }: Placed): boolean =>
+  state === "new" || state === "differs" || state === "untouched"
 
 /** Whether a placed file is one its item gives the project as its own (D-107). */
 export const isOwned = (file: Placed): boolean => file.file.owner === "project"
@@ -883,7 +888,7 @@ const WAYS_OUT = "--overwrite replaces them, --keep leaves them as they are"
 
 /**
  * `add <item…>`: plans, refuses or writes, installs packages, records the lockfile. Exit 1 when an
- * item cannot be read or installed, 2 without an item, for an unknown option, for `--keep` with
+ * item cannot be read or installed or is built for a later Kirana, 2 without an item, for an unknown option, for `--keep` with
  * `--overwrite`, or with settings it cannot use.
  */
 export async function runAdd(
@@ -896,6 +901,7 @@ export async function runAdd(
     "--dry-run",
     "--overwrite",
     "--keep",
+    ALLOW_NEWER,
     "--no-check",
     "--no-format",
   ])
@@ -980,6 +986,17 @@ export async function runAdd(
     ranges: iconRanges(planned.map((entry) => entry.item)),
   })
   writeCommands(commands, write)
+  if (
+    await refusesNewer(
+      added,
+      placed.filter(isWritten),
+      parsed.flags,
+      [project, app],
+      cwd,
+      write
+    )
+  )
+    return 1
   if (refuses(placed, parsed.flags.has("--overwrite"), write, WAYS_OUT))
     return 1
   sayKept(placed, write)
@@ -1263,12 +1280,7 @@ export function formatWritten(
   write: (text: string) => void,
   options: Options
 ): void {
-  const written = placed.filter(
-    (file) =>
-      file.state === "new" ||
-      file.state === "differs" ||
-      file.state === "untouched"
-  )
+  const written = placed.filter(isWritten)
   const files = written.map((file) => file.destination)
   for (const { root, files: changed } of edited)
     for (const file of changed) files.push(path.join(root, file))
@@ -1365,12 +1377,7 @@ export function sayKept(
  */
 export function writePlaced(placed: readonly Placed[]): void {
   for (const file of placed)
-    if (
-      file.state !== "same" &&
-      file.state !== "reformatted" &&
-      file.state !== "kept" &&
-      file.state !== "owned"
-    ) {
+    if (isWritten(file)) {
       mkdirSync(path.dirname(file.destination), { recursive: true })
       writeFileSync(file.destination, file.content)
     }

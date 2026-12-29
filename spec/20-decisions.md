@@ -3372,7 +3372,7 @@ Decisions adopted while building M0 and M1.
 - **Status:** Accepted (2026-12-27). Answers consumer feedback on moving a registry to newer fields.
 - **Decision:** a command that reads an item, an index or a list of templates takes it without the
   fields its release does not know, and says which. A field of a file is refused, and so is a value
-  the schema does not allow; the message names the release the item was built with (`kirana`), where
+  the schema does not allow; the message names the release the item is built for (`kirana`), where
   it is a later one. `ui build`, `ui validate` and the lockfile stay strict.
 - **Rationale:** the schemas are closed so that a misspelt field is found, and the installer read them
   the same way. One new field in a design system, which every component depends on, then stopped
@@ -3390,21 +3390,48 @@ Decisions adopted while building M0 and M1.
   release's own (`design.iconPackages`, `setup.utilities`, shared entries) once its projects have moved.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md) (KRN-DX-037).
 
+### D-148 — An item built for a later Kirana stops the command before it writes
+
+- **Status:** Accepted (2026-12-29). Answers consumer feedback on a registry that moves to a new release.
+- **Decision:** an item's `kirana` is the range of releases its files compile on, and starts at the
+  oldest. A command that would write a file of an item whose range starts later than the project's
+  release writes nothing, names the items and the release, and gives the command that updates the
+  project's Kirana packages, in a workspace every package's: another app may compile the same files.
+  `--allow-newer` writes them all the same.
+- **Rationale:** D-147 lets a project install from a newer registry's documents, but the code in an
+  item's files is compiled by the project's own Kirana. A design system that used something new was
+  written over the installed one that every component reads, the project stopped compiling, and the
+  check that said so came after the files, naming no release. The project cannot tell from the code
+  what it would need; the registry knows, and had a field for it.
+- **Rejected:**
+  - A field of its own for the oldest release, beside the one an item was built with. `kirana` is a
+    range already, and what built an item changes nothing for who installs it. Releases before
+    0.4.12 would refuse the new field.
+  - Only a warning: it scrolls past above the files, and what it warns of breaks components that
+    were not named.
+  - Compiling the files before they are written: it finds what does not compile, not the release
+    that would, and an installed component a new design system breaks shows only when the whole
+    project is compiled with it.
+- **Trade-off:** a registry that names its own release at every bump stops every project behind it,
+  so its authors have to keep the range honest; `ui validate --installed`, run at the release the
+  range starts at, checks it. Releases before this one do not compare.
+- **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md) (KRN-DX-038).
+
 ## Index by document
 
-| Document                                                      | Decisions                                                                                                                                                                                                                                    |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| the brand notes                                               | D-001                                                                                                                                                                                                                                        |
-| [06-authoring-api](./06-authoring-api.md)                     | D-003, D-004, D-006, D-019, D-020, D-035, D-038, D-041, D-043, D-047, D-057, D-058, D-060, D-061, D-074, D-075, D-076, D-088, D-091, D-094, D-096, D-098, D-101, D-112, D-115, D-117, D-120, D-121, D-122, D-135, D-136                      |
-| [07-tokens-themes-presets](./07-tokens-themes-presets.md)     | D-005, D-007, D-008, D-009, D-010, D-035, D-047, D-057, D-058, D-059, D-086, D-099, D-115, D-117, D-132, D-134, D-144, D-146                                                                                                                 |
-| [08-conditions-and-cascade](./08-conditions-and-cascade.md)   | D-011, D-012, D-013, D-014, D-015, D-016, D-036, D-038, D-042, D-061, D-062, D-089, D-090, D-092, D-096, D-098, D-099, D-101, D-104, D-105, D-112, D-114, D-117, D-119, D-131, D-133, D-136, D-137, D-138, D-139, D-143                      |
-| [09-dynamic-styles](./09-dynamic-styles.md)                   | D-017, D-018, D-037, D-043, D-083, D-084, D-095                                                                                                                                                                                              |
-| [10-compiler-architecture](./10-compiler-architecture.md)     | D-006, D-021, D-022, D-023, D-024, D-025, D-037, D-039, D-041, D-044, D-045, D-084, D-085, D-113, D-116, D-118, D-123, D-131, D-132, D-137, D-139, D-143                                                                                     |
-| [11-integrations](./11-integrations.md)                       | D-027, D-028, D-029, D-050, D-052, D-053, D-054, D-055, D-065, D-067, D-068, D-069, D-070, D-071, D-072, D-073, D-099, D-100, D-102, D-113, D-130, D-135, D-137, D-140                                                                       |
-| [12-tooling-and-dx](./12-tooling-and-dx.md)                   | D-003, D-030, D-031, D-063, D-064, D-066, D-077, D-078, D-079, D-080, D-081, D-082, D-093, D-096, D-097, D-103, D-106, D-107, D-108, D-109, D-110, D-111, D-116, D-120, D-124, D-125, D-126, D-127, D-128, D-129, D-141, D-142, D-145, D-147 |
-| [13-output-and-performance](./13-output-and-performance.md)   | D-020, D-026, D-027, D-036, D-037, D-039, D-044, D-048, D-083, D-087, D-114, D-123, D-134                                                                                                                                                    |
-| [14-benchmark-methodology](./14-benchmark-methodology.md)     | D-032                                                                                                                                                                                                                                        |
-| [15-testing-and-conformance](./15-testing-and-conformance.md) | D-032, D-046                                                                                                                                                                                                                                 |
-| the repository notes                                          | D-029, D-033, D-034, D-040, D-050, D-064                                                                                                                                                                                                     |
-| the licensing notes                                           | D-002, D-010, D-025, D-044                                                                                                                                                                                                                   |
-| the roadmap                                                   | D-033, D-051, D-056                                                                                                                                                                                                                          |
+| Document                                                      | Decisions                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| the brand notes                                               | D-001                                                                                                                                                                                                                                               |
+| [06-authoring-api](./06-authoring-api.md)                     | D-003, D-004, D-006, D-019, D-020, D-035, D-038, D-041, D-043, D-047, D-057, D-058, D-060, D-061, D-074, D-075, D-076, D-088, D-091, D-094, D-096, D-098, D-101, D-112, D-115, D-117, D-120, D-121, D-122, D-135, D-136                             |
+| [07-tokens-themes-presets](./07-tokens-themes-presets.md)     | D-005, D-007, D-008, D-009, D-010, D-035, D-047, D-057, D-058, D-059, D-086, D-099, D-115, D-117, D-132, D-134, D-144, D-146                                                                                                                        |
+| [08-conditions-and-cascade](./08-conditions-and-cascade.md)   | D-011, D-012, D-013, D-014, D-015, D-016, D-036, D-038, D-042, D-061, D-062, D-089, D-090, D-092, D-096, D-098, D-099, D-101, D-104, D-105, D-112, D-114, D-117, D-119, D-131, D-133, D-136, D-137, D-138, D-139, D-143                             |
+| [09-dynamic-styles](./09-dynamic-styles.md)                   | D-017, D-018, D-037, D-043, D-083, D-084, D-095                                                                                                                                                                                                     |
+| [10-compiler-architecture](./10-compiler-architecture.md)     | D-006, D-021, D-022, D-023, D-024, D-025, D-037, D-039, D-041, D-044, D-045, D-084, D-085, D-113, D-116, D-118, D-123, D-131, D-132, D-137, D-139, D-143                                                                                            |
+| [11-integrations](./11-integrations.md)                       | D-027, D-028, D-029, D-050, D-052, D-053, D-054, D-055, D-065, D-067, D-068, D-069, D-070, D-071, D-072, D-073, D-099, D-100, D-102, D-113, D-130, D-135, D-137, D-140                                                                              |
+| [12-tooling-and-dx](./12-tooling-and-dx.md)                   | D-003, D-030, D-031, D-063, D-064, D-066, D-077, D-078, D-079, D-080, D-081, D-082, D-093, D-096, D-097, D-103, D-106, D-107, D-108, D-109, D-110, D-111, D-116, D-120, D-124, D-125, D-126, D-127, D-128, D-129, D-141, D-142, D-145, D-147, D-148 |
+| [13-output-and-performance](./13-output-and-performance.md)   | D-020, D-026, D-027, D-036, D-037, D-039, D-044, D-048, D-083, D-087, D-114, D-123, D-134                                                                                                                                                           |
+| [14-benchmark-methodology](./14-benchmark-methodology.md)     | D-032                                                                                                                                                                                                                                               |
+| [15-testing-and-conformance](./15-testing-and-conformance.md) | D-032, D-046                                                                                                                                                                                                                                        |
+| the repository notes                                          | D-029, D-033, D-034, D-040, D-050, D-064                                                                                                                                                                                                            |
+| the licensing notes                                           | D-002, D-010, D-025, D-044                                                                                                                                                                                                                          |
+| the roadmap                                                   | D-033, D-051, D-056                                                                                                                                                                                                                                 |

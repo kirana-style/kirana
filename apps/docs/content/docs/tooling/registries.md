@@ -998,6 +998,41 @@ compiles the valid items as they install, from the folder it runs in, with the
 npx kirana-style ui validate public/r/*.json --installed --on react/aria
 ```
 
+## The Kirana an item needs
+
+Each release of Kirana adds something your modules may want to use, and a project
+on an earlier one cannot compile it. Say in an item's `kirana` which releases its
+files compile on, as a range:
+
+```json
+{
+  "name": "kit",
+  "version": "1.1.0",
+  "kirana": ">=0.4.12"
+}
+```
+
+The range starts at the oldest release that will do. `ui add`, `update`, `preset`
+and `init` compare it with the project's before they write. In a project on an
+earlier one they write nothing, and say
+[how to update](/docs/tooling/components#components-for-a-newer-kirana).
+
+- Raise it when a file starts to use something new, not at every release you build
+  with. An exact version (`0.4.12`) stops every project that is behind yours, even
+  where the files would compile.
+- An item without `kirana` stops no project.
+- Each item says its own. A component need not repeat what its design system
+  needs: `add` compares every item it writes.
+
+To check the release you name, compile the built items on it:
+
+```bash
+npx @kirana-style/registry@0.4.12 validate public/r/*.json --installed
+```
+
+Projects compare from 0.4.13 on. An earlier one installs the item as it did,
+and its check then reports what does not compile.
+
 ## Newer fields
 
 Kirana adds fields to these documents, and the projects you serve do not all
@@ -1007,7 +1042,7 @@ installed, and the command says so in one line:
 
 ```console
 $ npx kirana-style ui add @acme/card
-https://acme.dev/r/kit.json: left out /setup/example, which Kirana 0.4.12 does not know; the item was built with Kirana 0.5.0
+https://acme.dev/r/kit.json: left out /setup/example, which Kirana 0.4.12 does not know; the item is built for Kirana 0.5.0
 ```
 
 Three things still stop a project until it updates:
@@ -1018,8 +1053,8 @@ Three things still stop a project until it updates:
   that is the icon packages of a design, the scales in its `setup`, and shared
   bases: publish them once the projects you serve are on 0.4.12.
 
-Set an item's `kirana` to the version you build it with. The message for an item
-that cannot be read then names the release to update to.
+The message for an item that cannot be read names the release to update to, from
+the item's [`kirana`](#the-kirana-an-item-needs).
 
 `ui build` and `ui validate` refuse a field they do not know, so a misspelt one is
 found before you publish.

@@ -194,7 +194,7 @@ own checks read, so the format has one definition.
 | type                 | `component`, `block`, `chart`, `lib`, `hook`, `font` or `design-system`                                                                                                                                                                                             |
 | version              | the item's semantic version, which the lockfile records                                                                                                                                                                                                             |
 | title, description   | for listings                                                                                                                                                                                                                                                        |
-| kirana               | the Kirana versions it was built and checked with, as a range                                                                                                                                                                                                       |
+| kirana               | the Kirana versions its files compile on, as a range that starts at the oldest (KRN-DX-038)                                                                                                                                                                         |
 | registryDependencies | other items: `name` in the same registry, or `@namespace/name`                                                                                                                                                                                                      |
 | dependencies         | npm packages every framework needs, with version ranges                                                                                                                                                                                                             |
 | axes                 | the design axes its styles read, which installation flattens (`style`, `menuColor` …)                                                                                                                                                                               |
@@ -287,6 +287,19 @@ protocol. A file's field MUST be refused, and so MUST a key that a map's pattern
 value the schema does not allow. Where an item is refused and its `kirana` starts at a later version
 than the command's, the message MUST name that version and say to update. `ui validate`, `ui build` and the reading of a
 lockfile MUST report every field the schema does not name.
+
+**KRN-DX-038** — `ui add`, `ui update`, `ui preset` and `ui init` MUST compare the `kirana` of each
+item they are about to write a file of with the project's version, before they write anything
+(D-148): their own, or the earliest a Kirana package the project lists is installed at, where that is
+earlier. Where its range starts at a later version, the command MUST name the item and that version,
+write nothing and exit 1, with `--dry-run` as without it, unless `--allow-newer`, which MUST still
+name them. It MUST then give the commands that move the project: every package of Kirana's that the
+project's `package.json` lists at an earlier version, or in a workspace its root's and any of its
+packages', installed exactly at the latest of those versions, each in its own folder and as the kind
+of dependency it is, ending in the folder they start in; the ones a catalog sets named to change by
+hand; and where none is listed at an earlier one, this package at that version. An item without
+`kirana`, one whose range names no version, and one no file of which is written MUST NOT stop a
+command.
 
 **KRN-DX-027** — `kirana-style ui view <item…>` MUST read each item as KRN-DX-026 does and show its
 name, version, type, title and description, its Kirana range, its registry and npm dependencies, its

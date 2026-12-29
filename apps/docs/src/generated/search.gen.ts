@@ -5788,6 +5788,14 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "An item says which others it needs, not which version of them it was written on. So where the registry has a newer version of an installed item the new one needs, add updates it too. It names those items first, and shows the version you have and the one you get on each one's own line: A file it writes over says updated; one it adds says nothing. To look at the update apart from the new component, run the command --dry-run gives, commit it, then add the component. An installed item is also placed again, under the same version, when your project now gets it for another framework, base or design, or from another registry."
   },
   {
+    "id": "/docs/tooling/components#components-for-a-newer-kirana",
+    "href": "/docs/tooling/components#components-for-a-newer-kirana",
+    "page": "Installing components",
+    "section": "tooling",
+    "heading": "Components for a newer Kirana",
+    "text": "A registry moves to new releases of Kirana before your project does. A component says which release it is built for, and where that is later than yours, add writes nothing: The last line is ready to run, with your package manager. It moves every Kirana package your project lists, since they are released together. In a workspace it goes through each package.json that lists one, your other apps' included, since they may compile the same components. Read the release notes, run it, then add the component. --allow-newer writes the files as they are. Parts of them may not compile until you update, the installed components they share a module with included, and the check that follows says which. update, preset and init stop the same way and take the same option."
+  },
+  {
     "id": "/docs/tooling/components#your-formatter-s-changes",
     "href": "/docs/tooling/components#your-formatter-s-changes",
     "page": "Installing components",
@@ -5995,12 +6003,20 @@ export const SEARCH: readonly SearchRecord[] = [
     "text": "validate checks each document against its schema and each file's hash, and an item's icon placeholders as build does, by file content and line. Run it in your registry's CI before you publish, on what build wrote or on documents you write yourself. With --installed, and the options build's takes, it then compiles the valid items as they install, from the folder it runs in, with the requires of an index among them:"
   },
   {
+    "id": "/docs/tooling/registries#the-kirana-an-item-needs",
+    "href": "/docs/tooling/registries#the-kirana-an-item-needs",
+    "page": "Publishing a registry",
+    "section": "tooling",
+    "heading": "The Kirana an item needs",
+    "text": "Each release of Kirana adds something your modules may want to use, and a project on an earlier one cannot compile it. Say in an item's kirana which releases its files compile on, as a range: The range starts at the oldest release that will do. ui add, update, preset and init compare it with the project's before they write. In a project on an earlier one they write nothing, and say how to update. Raise it when a file starts to use something new, not at every release you build with. An exact version (0.4.12) stops every project that is behind yours, even where the files would compile. An item without kirana stops no project. Each item says its own. A component need not repeat what its design system needs: add compares every item it writes. To check the release you name, compile the built items on it: Projects compare from 0.4.13 on. An earlier one installs the item as it did, and its check then reports what does not compile."
+  },
+  {
     "id": "/docs/tooling/registries#newer-fields",
     "href": "/docs/tooling/registries#newer-fields",
     "page": "Publishing a registry",
     "section": "tooling",
     "heading": "Newer fields",
-    "text": "Kirana adds fields to these documents, and the projects you serve do not all update on the same day. From 0.4.12 on, a project installs from a document that has a field its release does not know. The field is left out, the rest is installed, and the command says so in one line: Three things still stop a project until it updates: a field of a file, which may say how the file is written, as owner does; a new kind of value in a field it knows, such as a list in defaultBase; any newer field, in a project on a release before 0.4.12. Of the fields above, that is the icon packages of a design, the scales in its setup, and shared bases: publish them once the projects you serve are on 0.4.12. Set an item's kirana to the version you build it with. The message for an item that cannot be read then names the release to update to. ui build and ui validate refuse a field they do not know, so a misspelt one is found before you publish."
+    "text": "Kirana adds fields to these documents, and the projects you serve do not all update on the same day. From 0.4.12 on, a project installs from a document that has a field its release does not know. The field is left out, the rest is installed, and the command says so in one line: Three things still stop a project until it updates: a field of a file, which may say how the file is written, as owner does; a new kind of value in a field it knows, such as a list in defaultBase; any newer field, in a project on a release before 0.4.12. Of the fields above, that is the icon packages of a design, the scales in its setup, and shared bases: publish them once the projects you serve are on 0.4.12. The message for an item that cannot be read names the release to update to, from the item's kirana. ui build and ui validate refuse a field they do not know, so a misspelt one is found before you publish."
   },
   {
     "id": "/docs/tooling/mcp",
