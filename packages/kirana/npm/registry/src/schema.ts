@@ -334,7 +334,7 @@ export const ITEM_SCHEMA: Schema = {
     kirana: {
       type: "string",
       description:
-        "The Kirana versions the item was built and checked with, as a range.",
+        "The Kirana versions the item's files compile on, as a range: `ui add` stops before it writes them in a project on an earlier one than it starts at.",
       minLength: 1,
     },
     registryDependencies: {

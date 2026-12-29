@@ -396,6 +396,34 @@ it, then add the component.
 An installed item is also placed again, under the same version, when your project
 now gets it for another framework, base or design, or from another registry.
 
+### Components for a newer Kirana
+
+A registry moves to new releases of Kirana before your project does. A component
+says which release it is built for, and where that is later than yours, `add`
+writes nothing:
+
+```console
+$ npx kirana-style ui add @acme/card
+installed, not as the registry has them now, updated: @acme/kit
+@acme/kit 1.0.0 → 1.1.0
+  + src/lib/kit/axes.ts: updated
+@acme/card 1.0.0 · react/base
+  + src/components/ui/card.tsx
+built for Kirana 0.5.0 or later, and this project has 0.4.13: @acme/kit, @acme/card
+nothing written; --allow-newer writes them all the same
+to update Kirana first: npm install --save-exact -D kirana-style@0.5.0 @kirana-style/registry@0.5.0 @kirana-style/vite@0.5.0
+```
+
+The last line is ready to run, with your package manager. It moves every Kirana
+package your project lists, since they are released together, and in a workspace
+goes through each `package.json` that lists one. Read the
+[release notes](https://kirana.style/changelog), run it, then add the component.
+
+`--allow-newer` writes the files as they are. Parts of them may not compile until
+you update, the installed components they share a module with included, and the
+check that follows says which. `update`, `preset` and `init` stop the same way and
+take the same option.
+
 ### Your formatter's changes
 
 Once Prettier, Biome, Oxfmt or `vp fmt` has reformatted an installed file, it is

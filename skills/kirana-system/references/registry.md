@@ -130,23 +130,23 @@ if (built.problems.length > 0) throw new Error(built.problems.join("\n"))
 
 ## An item
 
-| Field                  | Holds                                                                                                              |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `name`                 | lower case words joined by `-`; never `index`                                                                      |
-| `type`                 | `component`, `block`, `chart`, `lib`, `hook`, `font` or `design-system`                                            |
-| `title`, `description` | what `ui search` and the MCP server's `search_items` match, with the name                                          |
-| `version`              | a semantic version; a new one whenever a file changes                                                              |
-| `kirana`               | the Kirana versions it was built and checked with, as a range (`ui view` shows it)                                 |
-| `registryDependencies` | items it needs: `name` in the same registry, or `@namespace/name`                                                  |
-| `dependencies`         | npm packages and ranges every base needs                                                                           |
-| `axes`                 | the design axes its styles read                                                                                    |
-| `styles`               | its style modules, one source for every framework                                                                  |
-| `files`                | other files every framework installs                                                                               |
-| `frameworks`           | `react`, `vue`, `svelte`, `solid`, `angular`: each base by name, `{ files, dependencies?, registryDependencies? }` |
-| `font`                 | a font item's `{ family, import }`; `import` from a package in `dependencies`                                      |
-| `design`, `setup`      | a design system's axes and presets, and its wiring                                                                 |
-| `flattened`            | style modules built per value of one axis and per base, files per base alone, files per value of other axes        |
-| `meta`                 | anything else, unread                                                                                              |
+| Field                  | Holds                                                                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `name`                 | lower case words joined by `-`; never `index`                                                                                  |
+| `type`                 | `component`, `block`, `chart`, `lib`, `hook`, `font` or `design-system`                                                        |
+| `title`, `description` | what `ui search` and the MCP server's `search_items` match, with the name                                                      |
+| `version`              | a semantic version; a new one whenever a file changes                                                                          |
+| `kirana`               | the Kirana versions its files compile on, as a range (`>=0.4.12`); a project on an earlier one is stopped before it is written |
+| `registryDependencies` | items it needs: `name` in the same registry, or `@namespace/name`                                                              |
+| `dependencies`         | npm packages and ranges every base needs                                                                                       |
+| `axes`                 | the design axes its styles read                                                                                                |
+| `styles`               | its style modules, one source for every framework                                                                              |
+| `files`                | other files every framework installs                                                                                           |
+| `frameworks`           | `react`, `vue`, `svelte`, `solid`, `angular`: each base by name, `{ files, dependencies?, registryDependencies? }`             |
+| `font`                 | a font item's `{ family, import }`; `import` from a package in `dependencies`                                                  |
+| `design`, `setup`      | a design system's axes and presets, and its wiring                                                                             |
+| `flattened`            | style modules built per value of one axis and per base, files per base alone, files per value of other axes                    |
+| `meta`                 | anything else, unread                                                                                                          |
 
 Each file is `{ path, type, target?, owner?, content, hash }`: `target` only on a `file`, and `hash`
 is `sha256-` and the base64 SHA-256 of the content. List every framework and base the item supports,
@@ -322,24 +322,27 @@ a changed one.
 
 ## The commands
 
-| Command                                | Reads                                | Writes                                                                                 | Exit                                        |
-| -------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `ui build [registry.json] --out <dir>` | the source and its files             | `<dir>/<name>.json` and `index.json` (`public/r` by default), nothing on a problem     | 1 on a problem                              |
-| `ui validate <document…>`              | files, URLs or `@ns/name` references | nothing: each schema problem and hash mismatch                                         | 1 on a problem, 2 with no document          |
-| `ui search [query] --registry @ns`     | every index                          | nothing (`--json`)                                                                     | 1 when a document cannot be read            |
-| `ui view <item…>`                      | items                                | nothing (`--json` prints them as read)                                                 | 1 when a document cannot be read            |
-| `ui init`                              | the index, the design system         | Kirana's setup, `ui` settings, aliases, the design system and its wiring, the lockfile | 1 when a file of the project's would change |
-| `ui add <item…>`                       | items and what they need             | files at the aliases, packages, the lockfile; then `kirana-style check`                | 1 when a file of the project's would change |
-| `ui outdated [item…]`                  | the lockfile and the registry        | nothing                                                                                | 1 when an item is behind                    |
-| `ui diff [item…]`                      | the lockfile and the registry        | nothing: the lines between the project's file and what installing now would write      |                                             |
-| `ui update [item…]`                    | the lockfile and the registry        | the registry's changes, keeping the project's; a file both changed stops it            | 1 when refused                              |
-| `ui preset <code>`                     | the design system's layouts          | `ui.design`, `<html>`'s attributes, every installed item placed again                  | 2 for another framework's code              |
-| `ui remove <item…>`                    | the lockfile                         | deletes files left as installed, unless another item needs it                          |                                             |
-| `ui mcp`                               | the project's registries             | nothing: a Model Context Protocol server over stdio                                    |                                             |
+| Command                                | Reads                                | Writes                                                                                 | Exit                                                                         |
+| -------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `ui build [registry.json] --out <dir>` | the source and its files             | `<dir>/<name>.json` and `index.json` (`public/r` by default), nothing on a problem     | 1 on a problem                                                               |
+| `ui validate <document…>`              | files, URLs or `@ns/name` references | nothing: each schema problem and hash mismatch                                         | 1 on a problem, 2 with no document                                           |
+| `ui search [query] --registry @ns`     | every index                          | nothing (`--json`)                                                                     | 1 when a document cannot be read                                             |
+| `ui view <item…>`                      | items                                | nothing (`--json` prints them as read)                                                 | 1 when a document cannot be read                                             |
+| `ui init`                              | the index, the design system         | Kirana's setup, `ui` settings, aliases, the design system and its wiring, the lockfile | 1 when a file of the project's would change, or an item needs a later Kirana |
+| `ui add <item…>`                       | items and what they need             | files at the aliases, packages, the lockfile; then `kirana-style check`                | 1 when a file of the project's would change, or an item needs a later Kirana |
+| `ui outdated [item…]`                  | the lockfile and the registry        | nothing                                                                                | 1 when an item is behind                                                     |
+| `ui diff [item…]`                      | the lockfile and the registry        | nothing: the lines between the project's file and what installing now would write      |                                                                              |
+| `ui update [item…]`                    | the lockfile and the registry        | the registry's changes, keeping the project's; a file both changed stops it            | 1 when refused                                                               |
+| `ui preset <code>`                     | the design system's layouts          | `ui.design`, `<html>`'s attributes, every installed item placed again                  | 2 for another framework's code                                               |
+| `ui remove <item…>`                    | the lockfile                         | deletes files left as installed, unless another item needs it                          |                                                                              |
+| `ui mcp`                               | the project's registries             | nothing: a Model Context Protocol server over stdio                                    |                                                                              |
 
 `init`, `add`, `update`, `preset` and `remove` take `--dry-run`; all but `remove` take
 `--overwrite` (replace files the project changed; one left as installed is replaced without it),
-`--no-check` and `--no-format` (skip the project's formatter they run on what they wrote). `add`
+`--no-check`, `--no-format` (skip the project's formatter they run on what they wrote) and
+`--allow-newer`. An item whose `kirana` starts at a later release than the project's stops them before
+they write, with the command that updates Kirana; `--allow-newer` writes it all the same, and parts of
+it may not compile. `add`
 also takes `--keep`: each file the project changed is kept and the rest written, the kept file
 recorded as an installed file the project edited, which `ui diff` shows and `ui update` keeps. An
 item `add` only needs, recorded in the lockfile at its registry's version for the project's

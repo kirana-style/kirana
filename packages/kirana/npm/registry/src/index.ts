@@ -153,7 +153,7 @@ const COMMANDS: readonly (readonly [string, readonly string[]])[] = [
       "by hand), --no-pointer and --no-rtl take them off; --workspace <package>",
       "(from the workspace's root, as packages/ui) makes that package the",
       "project ui installs into, named in the app's ui.workspace; --dry-run,",
-      "--overwrite, --no-check, --no-format;",
+      "--overwrite, --allow-newer, --no-check, --no-format;",
       "in a project set up already, --base <base> switches its base, every",
       "installed item placed again for it",
     ],
@@ -167,7 +167,7 @@ const COMMANDS: readonly (readonly [string, readonly string[]])[] = [
       "ui.workspace names a package, into that package; an item only needed,",
       "installed as its registry has it, is left as it is; a file the project",
       "changed stops it, unless --overwrite replaces it or --keep leaves it;",
-      "--dry-run, --no-check, --no-format",
+      "--dry-run, --allow-newer, --no-check, --no-format",
     ],
   ],
   [
@@ -188,7 +188,7 @@ const COMMANDS: readonly (readonly [string, readonly string[]])[] = [
     [
       "write what the registry changed since install, keep what the project changed;",
       "a file both changed stops it (--overwrite takes the registry's); --dry-run,",
-      "--no-check, --no-format",
+      "--allow-newer, --no-check, --no-format",
     ],
   ],
   [
@@ -204,7 +204,7 @@ const COMMANDS: readonly (readonly [string, readonly string[]])[] = [
       "change the project's design: the code read with its design system's layouts,",
       "ui.design and <html>'s attributes set, every item placed again for it;",
       "--pointer, --rtl, --no-pointer, --no-rtl as init's; --dry-run, --overwrite,",
-      "--no-check, --no-format",
+      "--allow-newer, --no-check, --no-format",
     ],
   ],
   [
@@ -266,6 +266,10 @@ const NO_CHECK =
 const NO_FORMAT =
   "--no-format skips the project's formatter, which init, add, update and preset run on what they wrote."
 
+/** What the same commands take where an item is built for a later Kirana than the project's. */
+const NEWER =
+  "--allow-newer writes an item built for a later Kirana than the project's, which stops them otherwise."
+
 const USAGE = `Usage: kirana-style ui <command>
        npx @kirana-style/registry <command>   (where no project has the package yet)
 
@@ -276,6 +280,7 @@ ${COMMANDS.map(
 ).join("")}
 ${NO_CHECK}
 ${NO_FORMAT}
+${NEWER}
 
 \`kirana-style ui <command> --help\` prints one command's help.
 `
@@ -287,7 +292,7 @@ function helpOf(name: string): string | undefined {
   const [command, help] = found
   const checks = help.some((line) => line.includes("--no-check"))
   const formats = help.some((line) => line.includes("--no-format"))
-  return `Usage: kirana-style ui ${command}\n\n${help.join("\n")}\n${checks ? `\n${NO_CHECK}\n` : ""}${formats ? `${NO_FORMAT}\n` : ""}`
+  return `Usage: kirana-style ui ${command}\n\n${help.join("\n")}\n${checks ? `\n${NO_CHECK}\n` : ""}${formats ? `${NO_FORMAT}\n${NEWER}\n` : ""}`
 }
 
 /**

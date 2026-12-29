@@ -12,7 +12,7 @@ import type { Kind } from "./check.ts"
 import type { Registry, Settings } from "./settings.ts"
 import { expandItem } from "./share.ts"
 import type { ItemDocument } from "./types.ts"
-import { version } from "./version.ts"
+import { isLater, version } from "./version.ts"
 
 /** What reading needs from the outside world; tests replace it. */
 export type Io = {
@@ -206,21 +206,12 @@ const list = (names: readonly string[]) =>
     ? names[0]!
     : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`
 
-/** Whether a range's first version is a later release than `own`: `0.5.0`, `^1.2.0`, `>=1.0.0 <2`. */
-function isLater(range: string, own: string): boolean {
-  const [found, mine] = [range, own].map((text) =>
-    /(\d+)\.(\d+)\.(\d+)/.exec(text)?.slice(1).map(Number)
-  )
-  const at = found?.findIndex((part, index) => part !== mine![index]) ?? -1
-  return at >= 0 && found![at]! > mine![at]!
-}
-
 const fieldOf = (pointer: string) => pointer.slice(pointer.lastIndexOf("/"))
 
 /**
  * Tells `io` the fields of a document that this release does not know (D-147). One that each entry
- * of an index has, or each base of an item, is named where it comes first. `later` is the release
- * the item was built with, where it is a later one.
+ * of an index has, or each base of an item, is named where it comes first. `later` is the range of
+ * releases the item is built for, where it starts at a later one.
  */
 export async function noteUnknown(
   url: URL,
@@ -235,14 +226,14 @@ export async function noteUnknown(
   )
   io.note?.(
     url.href,
-    `left out ${list(first)}, which Kirana ${await version()} does not know${later === undefined ? "" : `; the item was built with Kirana ${later}`}`
+    `left out ${list(first)}, which Kirana ${await version()} does not know${later === undefined ? "" : `; the item is built for Kirana ${later}`}`
   )
 }
 
 /**
  * A registry document, read and checked: it must be the kind and the item asked for, and valid.
  * Anything else is a `RegistryError` naming the document, and the release to update to where the
- * item was built with a later one. A field this release does not know is left out, and noted
+ * item is built for a later one. A field this release does not know is left out, and noted
  * (D-147). An item comes with the entries its bases share in full (D-145).
  */
 export async function read(
@@ -272,7 +263,7 @@ export async function read(
         ...(later === undefined
           ? []
           : [
-              `${url.href}: the item was built with Kirana ${later}, and this project has ${own}: update kirana-style and @kirana-style/registry`,
+              `${url.href}: the item is built for Kirana ${later}, and this project has ${own}: update kirana-style and @kirana-style/registry`,
             ]),
       ].join("\n")
     )

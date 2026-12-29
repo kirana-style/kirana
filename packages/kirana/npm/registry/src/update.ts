@@ -31,6 +31,7 @@ import { failureLine, parseArgs } from "./command.ts"
 import type { Options } from "./command.ts"
 import { writeLockfile } from "./lockfile.ts"
 import { read } from "./read.ts"
+import { ALLOW_NEWER, refusesNewer } from "./release.ts"
 import {
   changedInPlace,
   installedKey,
@@ -54,6 +55,7 @@ export async function runUpdate(
   const parsed = parseArgs("update", args, [
     "--dry-run",
     "--overwrite",
+    ALLOW_NEWER,
     "--no-check",
     "--no-format",
   ])
@@ -152,6 +154,17 @@ export async function runUpdate(
     { ranges }
   )
   writeCommands(commands, write)
+  if (
+    await refusesNewer(
+      [...outdated, ...newcomers],
+      writes,
+      parsed.flags,
+      [project, app],
+      cwd,
+      write
+    )
+  )
+    return 1
   if (conflicts.length > 0) {
     write(
       `${conflicts.length} file(s) changed on both sides: nothing written; kirana-style ui diff shows them, --overwrite takes the registry's\n`

@@ -17,6 +17,7 @@ import {
   iconRanges,
   indexReader,
   installBoth,
+  isWritten,
   packageCommands,
   place,
   placedLine,
@@ -51,6 +52,7 @@ import {
 } from "./project.ts"
 import type { Project } from "./project.ts"
 import { parseReference, read } from "./read.ts"
+import { ALLOW_NEWER, refusesNewer } from "./release.ts"
 import { FRAMEWORKS, ICON_LIBRARIES } from "./schema.ts"
 import type { Settings } from "./settings.ts"
 import { installedProject, statusOf } from "./status.ts"
@@ -428,6 +430,7 @@ function withUi(
 export const SWITCH_FLAGS = [
   "--dry-run",
   "--overwrite",
+  ALLOW_NEWER,
   "--no-check",
   "--no-format",
 ]
@@ -443,6 +446,7 @@ export async function switchBase(
   base: string,
   flags: ReadonlySet<string>,
   settings: Settings,
+  cwd: string,
   write: (text: string) => void,
   options: Options
 ): Promise<number> {
@@ -516,6 +520,17 @@ export async function switchBase(
     { ranges: iconRanges(statuses.map((status) => status.item)) }
   )
   writeCommands(commands, write)
+  if (
+    await refusesNewer(
+      statuses,
+      writes,
+      flags,
+      [project, appProject],
+      cwd,
+      write
+    )
+  )
+    return 1
   if (conflicts.length > 0) {
     write(
       `${conflicts.length} file(s) you changed would change: nothing written; --overwrite replaces them\n`
@@ -579,6 +594,7 @@ export async function runPreset(
   const parsed = parseArgs("preset", args, [
     "--dry-run",
     "--overwrite",
+    ALLOW_NEWER,
     "--no-check",
     "--no-format",
     "--pointer",
@@ -858,6 +874,17 @@ export async function runPreset(
     { ranges: iconRanges([system.item]), library }
   )
   writeCommands(commands, write)
+  if (
+    await refusesNewer(
+      [...statuses, ...added],
+      [...writes, ...fonts.filter(isWritten)],
+      parsed.flags,
+      [project, appProject],
+      cwd,
+      write
+    )
+  )
+    return 1
   if (conflicts.length > 0) {
     write(
       `${conflicts.length} file(s) you changed would change: nothing written; --overwrite replaces them\n`

@@ -39,6 +39,10 @@ so an edited theme does not stop the next component. One its registry has a newe
 updated with them. `ui add <item> --dry-run` names those items first and gives the
 `ui update` command that takes them alone: run it as a change of its own where the update matters.
 
+When it stops on a component built for a later Kirana, run the update command it prints, check the
+project, then add the component. `--allow-newer` writes files this Kirana may not compile, installed
+components' shared modules among them: do not reach for it to get past the message.
+
 ## Another base, a new project, a monorepo
 
 To move a project to another base, run `kirana-style ui init --base <base>` again: it places every

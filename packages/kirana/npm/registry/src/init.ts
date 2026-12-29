@@ -34,6 +34,7 @@ import {
   iconRanges,
   indexReader,
   installPackages,
+  isWritten,
   markUntouched,
   place,
   placedLine,
@@ -86,6 +87,7 @@ import {
 } from "./project.ts"
 import type { Generator, Project } from "./project.ts"
 import { parseReference, read, RegistryError } from "./read.ts"
+import { ALLOW_NEWER, isKirana, refusesNewer } from "./release.ts"
 import {
   FRAMEWORKS,
   NAMESPACE_PATTERN,
@@ -1480,6 +1482,7 @@ export async function runInit(
     [
       "--dry-run",
       "--overwrite",
+      ALLOW_NEWER,
       "--no-check",
       "--no-format",
       "--pointer",
@@ -1609,7 +1612,7 @@ export async function runInit(
       )
       return 2
     }
-    return switchBase(chosen.base, parsed.flags, loaded, write, options)
+    return switchBase(chosen.base, parsed.flags, loaded, cwd, write, options)
   }
   const configFile = findConfigAbove(cwd)
   const app = configFile === undefined ? cwd : path.dirname(configFile)
@@ -2003,6 +2006,17 @@ export async function runInit(
   for (const command of commands) write(`packages: ${commandLine(command)}\n`)
   for (const command of appCommands)
     write(`packages: app: ${commandLine(command)}\n`)
+  if (
+    await refusesNewer(
+      planned,
+      placed.filter(isWritten),
+      parsed.flags,
+      [project, appProject],
+      start,
+      write
+    )
+  )
+    return 1
   if (refuses(placed, parsed.flags.has("--overwrite"), write)) return 1
   if (parsed.flags.has("--dry-run")) {
     write("dry run: nothing written\n")
@@ -2074,8 +2088,7 @@ function installCommands(
   versions: readonly string[] = versioned
 ): string[][] {
   const named = (entry: string) => entry.replace(/(?<=.)@.*$/, "")
-  const ours = (entry: string) =>
-    named(entry) === "kirana-style" || named(entry).startsWith("@kirana-style/")
+  const ours = (entry: string) => isKirana(named(entry))
   const at = (name: string) =>
     versions.find((entry) => named(entry) === name) ?? `${name}@${release}`
   const unnamed = (names: readonly string[]) =>

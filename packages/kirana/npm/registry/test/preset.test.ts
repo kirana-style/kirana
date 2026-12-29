@@ -700,6 +700,36 @@ describe("kirana-style ui add takes the build written for the project's framewor
 })
 
 describe("KRN-DX-032 kirana-style ui preset", () => {
+  it("stops at an item built for a later Kirana, before it writes, unless --allow-newer", async () => {
+    const cwd = await installed()
+    expect((await run(cwd, "preset", code(1, 0), "--no-check")).code).toBe(0)
+    // Another colour changes no file of the button's: what it is built for is not asked.
+    writeFileSync(
+      path.join(cwd, "acme/button.json"),
+      JSON.stringify({ ...BUTTON, kirana: "99.0.0" })
+    )
+    const colour = await run(cwd, "preset", code(1, 1), "--no-check")
+    expect(colour.code).toBe(0)
+    expect(colour.text).not.toContain("built for Kirana")
+    const before = read(cwd, "kirana.config.json")
+    const stopped = await run(cwd, "preset", code(0, 1))
+    expect(stopped.code).toBe(1)
+    expect(stopped.text).toMatch(
+      /\nbuilt for Kirana 99\.0\.0 or later, and this project has [\d.]+: @acme\/button\nnothing written; --allow-newer writes them all the same\nto update Kirana first: .+\n$/
+    )
+    expect(stopped.commands).toEqual([])
+    expect(read(cwd, "kirana.config.json")).toBe(before)
+    const forced = await run(
+      cwd,
+      "preset",
+      code(0, 1),
+      "--allow-newer",
+      "--no-check"
+    )
+    expect(forced.code).toBe(0)
+    expect(read(cwd, "kirana.config.json")).not.toBe(before)
+  })
+
   it("writes the design, sets <html>'s attributes, and places every item again", async () => {
     const cwd = await installed()
     const vegaAria = code(1, 1, 1, 0, 1)
@@ -817,8 +847,20 @@ describe("KRN-DX-032 kirana-style ui preset", () => {
     // A file the project has stops it, unless --overwrite; an item the registry lacks stops it too.
     const serif = await run(cwd, "preset", "f4", "--no-check")
     expect(serif.code).toBe(1)
+    expect(serif.text).not.toContain("built for Kirana")
     expect(serif.text).toContain("  ! src/serif.css\n")
     expect(read(cwd, "src/serif.css")).toBe("/* mine */\n")
+    // An item the code newly names is asked which Kirana it is built for, as an installed one is.
+    const at = path.join(cwd, "acme/font-serif.json")
+    const published = readFileSync(at, "utf8")
+    writeFileSync(
+      at,
+      JSON.stringify({ ...JSON.parse(published), kirana: "99.0.0" })
+    )
+    const newer = await run(cwd, "preset", "f4", "--overwrite")
+    expect(newer.code).toBe(1)
+    expect(newer.text).toContain(": @acme/font-serif\nnothing written;")
+    writeFileSync(at, published)
     const overwritten = await run(cwd, "preset", "f4", "--overwrite")
     expect(overwritten.code).toBe(0)
     expect(read(cwd, "src/serif.css")).toBe("@font-face {}\n")
@@ -2066,13 +2108,35 @@ describe("kirana-style ui init --base switches the base of a project set up alre
     )
   })
 
+  it("stops at an item built for a later Kirana, before it sets the base, unless --allow-newer", async () => {
+    const cwd = await switched()
+    writeFileSync(
+      path.join(cwd, "acme/button.json"),
+      JSON.stringify({ ...SWITCHED, kirana: "99.0.0" })
+    )
+    const stopped = await init(cwd, ["--base", "aria"])
+    expect(stopped.code).toBe(1)
+    expect(stopped.text).toMatch(
+      /\nbuilt for Kirana 99\.0\.0 or later, and this project has [\d.]+: @acme\/button\nnothing written; --allow-newer writes them all the same\nto update Kirana first: .+\n$/
+    )
+    expect(JSON.parse(read(cwd, "kirana.config.json")).ui.base).toBe("base")
+    const forced = await init(cwd, [
+      "--base",
+      "aria",
+      "--allow-newer",
+      "--no-check",
+    ])
+    expect(forced.code).toBe(0)
+    expect(read(cwd, BUTTON_FILE)).toBe("export const Button = 'aria'\n")
+  })
+
   it("takes only the flags a switch reads", async () => {
     const cwd = await installed()
     expect(
       await init(cwd, ["--base", "aria", "--pointer", "--preset", "x"])
     ).toMatchObject({
       code: 2,
-      text: "kirana-style ui init --base switches the base of a project set up already, with --dry-run, --overwrite, --no-check, --no-format only: not --pointer, --preset\n",
+      text: "kirana-style ui init --base switches the base of a project set up already, with --dry-run, --overwrite, --allow-newer, --no-check, --no-format only: not --pointer, --preset\n",
     })
   })
 })

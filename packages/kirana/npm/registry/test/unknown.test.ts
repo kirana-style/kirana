@@ -175,7 +175,7 @@ describe("KRN-DX-037 reading a registry built with a later release", () => {
     expect(notes).toEqual([
       [
         urlOf("a"),
-        `left out /setup/palette and /frameworks/react/base/peers, which Kirana ${own} does not know; the item was built with Kirana ^99.1.0`,
+        `left out /setup/palette and /frameworks/react/base/peers, which Kirana ${own} does not know; the item is built for Kirana ^99.1.0`,
       ],
       [
         urlOf("index"),
@@ -221,7 +221,7 @@ describe("KRN-DX-037 reading a registry built with a later release", () => {
     ])
       expect(await message(later)).toEqual([
         refused,
-        `a: the item was built with Kirana ${later}, and this project has ${own}: update kirana-style and @kirana-style/registry`,
+        `a: the item is built for Kirana ${later}, and this project has ${own}: update kirana-style and @kirana-style/registry`,
       ])
     for (const other of [undefined, own, "0.0.1", "next"])
       expect(await message(other)).toEqual([refused])
