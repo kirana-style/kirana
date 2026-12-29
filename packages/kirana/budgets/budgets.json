@@ -1853,25 +1853,25 @@
     "libraries": {
       "ui": {
         "css": {
-          "raw": 85559,
-          "gzip": 19184,
-          "brotli": 16620
+          "raw": 85619,
+          "gzip": 19199,
+          "brotli": 16624
         },
         "js": {
-          "raw": 336203,
-          "gzip": 73985,
-          "brotli": 58914
+          "raw": 336438,
+          "gzip": 74079,
+          "brotli": 58886
         },
         "dense": {
           "css": {
-            "raw": 77652,
-            "gzip": 15347,
-            "brotli": 12880
+            "raw": 77706,
+            "gzip": 15357,
+            "brotli": 12910
           },
           "js": {
-            "raw": 308974,
-            "gzip": 67377,
-            "brotli": 54715
+            "raw": 309197,
+            "gzip": 67468,
+            "brotli": 54850
           }
         }
       },
