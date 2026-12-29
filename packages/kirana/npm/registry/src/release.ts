@@ -1,11 +1,13 @@
 /**
  * The Kirana an item needs against the project's (KRN-DX-038, D-148). An item's `kirana` starts at the
  * oldest release its files compile on. A command that would write one built for a later release than
- * the project's stops before it writes, and gives the commands that move its Kirana packages.
+ * the project's stops before it writes, and gives the commands that move its Kirana packages. The
+ * packages of Kirana's an item brings are installed at the project's release.
  */
 import path from "node:path"
 
 import { commandLine, installArgs } from "@kirana-style/compiler"
+import type { PackageManager } from "@kirana-style/compiler"
 
 import type { Placed, Planned } from "./add.ts"
 import { readProject } from "./project.ts"
@@ -20,19 +22,53 @@ export const ALLOW_NEWER = "--allow-newer"
 export const isKirana = (name: string): boolean =>
   name === "kirana-style" || name.startsWith("@kirana-style/")
 
+/** A range that is one version (`0.4.11`), as Kirana's packages are recorded. */
+const EXACT = /^\d+\.\d+\.\d+[\w.-]*$/
+
 /**
  * The release that compiles these projects' files: this package's, or an earlier one a Kirana package
- * they list is installed at (`npx` ran this one).
+ * they list is at (`npx` ran this one): as installed, else as listed where that is one version, in a
+ * fresh clone or under Yarn's Plug'n'Play.
  */
-async function releaseIn(projects: readonly Project[]): Promise<string> {
+export async function releaseIn(projects: readonly Project[]): Promise<string> {
   let release = await version()
   for (const { root, listed } of projects)
     for (const name of Object.keys(listed).filter(isKirana)) {
-      const installed = installedVersion(root, name)
-      if (installed !== undefined && isLater(release, installed))
-        release = installed
+      const range = listed[name]!
+      const at =
+        installedVersion(root, name) ?? (EXACT.test(range) ? range : release)
+      if (isLater(release, at)) release = at
     }
   return release
+}
+
+/**
+ * The commands that install packages: Kirana's own at `release`, the project's, recorded exactly, then
+ * the others as named. Kirana's packages are released together, and an item (`versioned`, its packages
+ * as `name@range`) names the release its registry was built with, which is not taken: a project
+ * would have two.
+ */
+export function installCommands(
+  manager: PackageManager,
+  release: string,
+  versioned: readonly string[],
+  dependencies: readonly string[] = [],
+  development: readonly string[] = []
+): string[][] {
+  const named = (entry: string) => entry.replace(/(?<=.)@.*$/, "")
+  const ours = (entry: string) => isKirana(named(entry))
+  const pinned = (entries: readonly string[]) =>
+    entries.filter(ours).map((entry) => `${named(entry)}@${release}`)
+  const others = (entries: readonly string[]) =>
+    entries.filter((entry) => !ours(entry))
+  const unnamed = (names: readonly string[]) =>
+    names.filter((name) => !versioned.some((entry) => named(entry) === name))
+  const runtime = [...unnamed(dependencies), ...versioned]
+  const dev = unnamed(development)
+  return [
+    ...installArgs(manager, pinned(runtime), pinned(dev), { exact: true }),
+    ...installArgs(manager, others(runtime), others(dev)),
+  ]
 }
 
 /**

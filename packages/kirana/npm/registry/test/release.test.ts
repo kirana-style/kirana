@@ -285,6 +285,105 @@ describe("KRN-DX-038 an item built for a later Kirana than the project's", () =>
   })
 })
 
+describe("KRN-DX-028 the packages of Kirana's an item brings", () => {
+  const STATES = "@kirana-style/states"
+  /** An item that needs a package of Kirana's, at the release its registry was built with. */
+  const kit = (built: string, more: Partial<Item> = {}) =>
+    lib("kit", ">=0.0.1", undefined, {
+      dependencies: { [STATES]: built, nanoid: "^5.0.0" },
+      ...more,
+    })
+  const installs = (release: string) => [
+    `npm install --save-exact ${STATES}@${release}`,
+    "npm install nanoid@^5.0.0",
+  ]
+
+  it("are installed at the project's release, exactly, and the others as named", async () => {
+    for (const [packageJson, installed, release] of [
+      // At this one, whether the registry was built with a later release or an earlier one.
+      [{ dependencies: OLD }, own, own],
+      [{ dependencies: OLD }, undefined, own],
+      // At an earlier one the project has installed, whatever it lists.
+      [{ dependencies: OLD }, "0.0.1", "0.0.1"],
+      // Not installed: at the one it lists, where that is one version.
+      [{ dependencies: { "@kirana-style/core": "0.0.2" } }, undefined, "0.0.2"],
+      [{ dependencies: { "@kirana-style/core": "^0.0.2" } }, undefined, own],
+      [{ dependencies: { "@kirana-style/core": "catalog:" } }, undefined, own],
+      [{}, undefined, own],
+    ] as const)
+      for (const built of ["99.0.0", "0.0.1", "^0.0.1"]) {
+        const cwd = folder({
+          ...files(packageJson),
+          ...(installed === undefined
+            ? {}
+            : {
+                "node_modules/@kirana-style/core/package.json": {
+                  version: installed,
+                },
+              }),
+        })
+        publish(cwd, kit(built))
+        const { code, lines, commands } = await ui(
+          cwd,
+          "add",
+          "@acme/kit",
+          "--no-check"
+        )
+        expect(code).toBe(0)
+        expect(commands).toEqual(installs(release))
+        expect(lines.filter((line) => line.startsWith("packages:"))).toEqual(
+          installs(release).map((line) => `packages: ${line}`)
+        )
+      }
+  })
+
+  it("are left where the project lists them, whatever release it lists", async () => {
+    const cwd = folder(files({ dependencies: { [STATES]: "0.0.1" } }))
+    publish(cwd, kit("99.0.0"))
+    const { commands } = await ui(cwd, "add", "@acme/kit", "--no-check")
+    expect(commands).toEqual(["npm install nanoid@^5.0.0"])
+  })
+
+  it("are at it in an update that newly needs one", async () => {
+    const cwd = folder(
+      files({ dependencies: { "@kirana-style/core": "0.0.2" } })
+    )
+    publish(cwd, lib("kit", ">=0.0.1"))
+    expect((await ui(cwd, "add", "@acme/kit", "--no-check")).commands).toEqual(
+      []
+    )
+    publish(cwd, kit("99.0.0", { version: "1.1.0" }))
+    const { code, commands } = await ui(cwd, "update", "--no-check")
+    expect(code).toBe(0)
+    expect(commands).toEqual(installs("0.0.2"))
+  })
+
+  it("are at it in init, with the ones of its own it adds", async () => {
+    const cwd = folder({
+      ...files({
+        dependencies: { react: "^19.0.0", "@kirana-style/core": "0.0.2" },
+      }),
+      "kirana.config.json": { ui: {} },
+    })
+    publish(cwd, kit("99.0.0", { type: "design-system" }))
+    const { code, commands } = await ui(
+      cwd,
+      "init",
+      "--registry",
+      "@acme=acme/{name}.json",
+      "--design",
+      "@acme/kit",
+      "--no-check"
+    )
+    expect(code).toBe(0)
+    expect(commands).toEqual([
+      `npm install --save-exact ${STATES}@0.0.2`,
+      "npm install --save-exact -D kirana-style@0.0.2 @kirana-style/registry@0.0.2",
+      "npm install nanoid@^5.0.0",
+    ])
+  })
+})
+
 describe("KRN-DX-038 the update of a workspace", () => {
   /** A workspace whose app installs into `packages/ui`, each package.json as given. */
   function workspace(top: object, web: object, kit: object): string {

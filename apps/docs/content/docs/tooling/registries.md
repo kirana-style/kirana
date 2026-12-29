@@ -1023,6 +1023,9 @@ earlier one they write nothing, and say
 - An item without `kirana` stops no project.
 - Each item says its own. A component need not repeat what its design system
   needs: `add` compares every item it writes.
+- A package of Kirana's in an item's `dependencies` (`@kirana-style/states`) is
+  installed at the project's release, whatever version you name. Kirana's packages
+  are released together, and a project needs all of them at one.
 
 To check the release you name, compile the built items on it:
 
@@ -1030,8 +1033,9 @@ To check the release you name, compile the built items on it:
 npx @kirana-style/registry@0.4.12 validate public/r/*.json --installed
 ```
 
-Projects compare from 0.4.13 on. An earlier one installs the item as it did,
-and its check then reports what does not compile.
+Projects do both from 0.4.13 on. An earlier one installs the item, and Kirana's
+packages at the versions you name, and its check then reports what does not
+compile.
 
 ## Newer fields
 

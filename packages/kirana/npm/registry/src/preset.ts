@@ -512,7 +512,7 @@ export async function switchBase(
       `unused: ${unused.join(", ")}, which no item on the ${base} base needs: remove with the project's package manager\n`
     )
   const appProject = appOf(settings, project)
-  const commands = packageCommands(
+  const commands = await packageCommands(
     statuses.map((status) => status.planned),
     project,
     writes,
@@ -866,7 +866,7 @@ export async function runPreset(
     write(
       `unused: ${unused.join(", ")}, which no file imports now: remove with the project's package manager\n`
     )
-  const commands = packageCommands(
+  const commands = await packageCommands(
     added,
     project,
     [...writes, ...fonts],

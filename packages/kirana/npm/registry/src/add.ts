@@ -16,7 +16,6 @@ import path from "node:path"
 import {
   commandLine,
   formatDiagnostics,
-  installArgs,
   main as kirana,
   parseDiagnostics,
 } from "@kirana-style/compiler"
@@ -49,7 +48,12 @@ import {
 } from "./project.ts"
 import type { Project, ReadFile } from "./project.ts"
 import { parseReference, read, RegistryError, registryOf } from "./read.ts"
-import { ALLOW_NEWER, refusesNewer } from "./release.ts"
+import {
+  ALLOW_NEWER,
+  installCommands,
+  refusesNewer,
+  releaseIn,
+} from "./release.ts"
 import { baseRefusal, defaultBaseOn, runtimeOf } from "./runtime.ts"
 import { REFERENCE_PATTERN } from "./schema.ts"
 import { loadSettings } from "./settings.ts"
@@ -784,18 +788,22 @@ export function splitPackages(
 /** Install commands, each a program and its arguments: the project's, and the app's in a workspace. */
 export type Commands = { own: string[][]; app: string[][] }
 
-/** The install commands of `splitPackages`' two lists, each with its project's package manager. */
-export function packageCommands(
+/**
+ * The install commands of `splitPackages`' two lists, each with its project's package manager, Kirana's
+ * packages at the release of both.
+ */
+export async function packageCommands(
   planned: readonly Pick<Planned, "item" | "packages">[],
   project: Project,
   placed: readonly Placed[],
   app: Project,
   icons: Icons
-): Commands {
+): Promise<Commands> {
   const packages = splitPackages(planned, project, placed, app, icons)
+  const release = await releaseIn([project, app])
   return {
-    own: installArgs(project.manager, packages.own, []),
-    app: installArgs(app.manager, packages.app, []),
+    own: installCommands(project.manager, release, packages.own),
+    app: installCommands(app.manager, release, packages.app),
   }
 }
 
@@ -982,7 +990,7 @@ export async function runAdd(
   for (const line of fonts.report) write(`font: ${line}\n`)
   for (const line of fonts.manual) write(`by hand: ${line}\n`)
   // An item left as it is still says what the icons it drew before are installed at.
-  const commands = packageCommands(added, project, placed, app, {
+  const commands = await packageCommands(added, project, placed, app, {
     ranges: iconRanges(planned.map((entry) => entry.item)),
   })
   writeCommands(commands, write)
