@@ -512,8 +512,8 @@
     "@emnapi/core": "2.0.0-rc.1",
     "@emnapi/runtime": "2.0.0-rc.1",
     "@hugeicons/core-free-icons": "^4.5.1",
-    "@kirana-docs/core": "^0.1.2",
-    "@kirana-docs/react": "^0.1.2",
+    "@kirana-docs/core": "^0.1.3",
+    "@kirana-docs/react": "^0.1.3",
     "@napi-rs/cli": "^3.13.0",
     "@napi-rs/wasm-runtime": "1.3.1",
     "@parcel/plugin": "^2.16.4",
@@ -1102,9 +1102,9 @@
 
     "@keyv/serialize": ["@keyv/serialize@1.1.1", "", {}, "sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA=="],
 
-    "@kirana-docs/core": ["@kirana-docs/core@0.1.2", "", { "dependencies": { "@standard-schema/spec": "^1.1.0", "@tanstack/highlight": "^1.2.12", "@tanstack/markdown": "^1.2.4", "yaml": "^2.9.1" } }, "sha512-NEE4C+Ab3bEnVNOebMaR0tP4RoOH+WSR20VwsiVU1bQL7pPR+74EE25lBcEn2jBYmszOVlOAt1inktQWqEewPg=="],
+    "@kirana-docs/core": ["@kirana-docs/core@0.1.3", "", { "dependencies": { "@standard-schema/spec": "^1.1.0", "@tanstack/highlight": "^1.2.12", "@tanstack/markdown": "^1.2.4", "yaml": "^2.9.1" } }, "sha512-AwLwgjGoGWdbuwnL6dWcK0qXDYVeAuQlob6co3Y/qXo9103MFw6YRMwJwu6rQgwla9aWel0HvTDJdSj6IKO1Gw=="],
 
-    "@kirana-docs/react": ["@kirana-docs/react@0.1.2", "", { "dependencies": { "@kirana-docs/core": "0.1.2", "@tanstack/markdown": "^1.2.4" }, "peerDependencies": { "@kirana-style/core": ">=0.4.10 <0.5.0", "@tanstack/react-start": "^1.170.3", "react": "^19.0.0" }, "optionalPeers": ["@tanstack/react-start"] }, "sha512-0CP7RB8oF42sLB8bJ4zEeDZpgbuBurpdFsGTl3hxDX5E0Vh0d66otQQ4LtuE+3I8cSRn9ZITVQznuaxfPOfVxQ=="],
+    "@kirana-docs/react": ["@kirana-docs/react@0.1.3", "", { "dependencies": { "@kirana-docs/core": "0.1.3", "@tanstack/markdown": "^1.2.4" }, "peerDependencies": { "@kirana-style/core": ">=0.4.10 <0.5.0", "@tanstack/react-start": "^1.170.3", "react": "^19.0.0" }, "optionalPeers": ["@tanstack/react-start"] }, "sha512-G3itEXyVMUd3uiG2qaDLLXrQStbuS0BZPw+0htAAFSKYGFaMxKLKuCQCum167C1c6uJd3w/A6MS00qZ7IemPRg=="],
 
     "@kirana-style/adonis": ["@kirana-style/adonis@workspace:packages/kirana/npm/adonis"],
 

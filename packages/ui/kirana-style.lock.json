@@ -117,57 +117,57 @@
     },
     "@kirana-docs/install-tabs": {
       "registry": "https://docs.kirana-style.workers.dev/r/{name}.json",
-      "version": "0.2.0",
-      "framework": "react",
-      "base": "kirana",
+      "version": "0.2.1",
       "files": {
         "src/components/docs/install-tabs.styles.ts": {
-          "source": "sha256-o466canWQU+k54oLfKbA1iTo4ssI0jPWMxoaY00UeUM=",
-          "written": "sha256-hg/2i/XnLJxMs56JG3e6nBx+iJqDWSHazyArda6nuuc=",
-          "code": "sha256-mhn3DDKKK600B+edxrnV9DHAQZa34jwhmFZ9q7QScQs="
+          "source": "sha256-hJXQYH1GC6weto48Kh7NWcwZ4gu6UDDwPX0IjGCbW7M=",
+          "written": "sha256-jx209E98XIjcNrnHno7x9byKZvhU19FZAMNRn6jjUJg=",
+          "code": "sha256-qstI3iJytLpqBuo2ah67+nNGxJ41ul+wT8oSx279C4k="
         },
         "src/components/docs/install-tabs.tsx": {
           "source": "sha256-2WVS3qaAq/wVFY8Xivg3en6s8fj81KLTHB870NYtKWQ=",
           "written": "sha256-8MB5XD1V2p2ZGlCfFjx6IZY+nUS83znHI3iF5S8DSwE=",
           "code": "sha256-ZIj1BlMtneCk+pYeIVUJIMF2t8tTtsEVTqd8I9sTtOU="
         }
-      }
+      },
+      "framework": "react",
+      "base": "kirana"
     },
     "@kirana-docs/layout": {
       "registry": "https://docs.kirana-style.workers.dev/r/{name}.json",
-      "version": "0.2.0",
-      "framework": "react",
-      "base": "kirana",
+      "version": "0.2.1",
       "files": {
         "src/components/docs/layout.styles.ts": {
-          "source": "sha256-Xwl2kZzACgsJGof7TF/FoGwqo/5IE+v61+TNqaAT82k=",
-          "written": "sha256-91cb795GnWoUhPdcdlKqHYpc8J2qiw2djL20INDZjHI=",
-          "code": "sha256-Ljf+08YTWQKcy6zJmtYDdDqblKJmbm89L8Kb0NQBJUE="
+          "source": "sha256-8ZoxrxtFUeMTH7zbWcmOdzqTcAedELPEDDfN0el9sro=",
+          "written": "sha256-7rGiXzMmpBkApY8Z8xn+a0yxJ1cDafD2aeFN5iC69eI=",
+          "code": "sha256-njdxbbIbU3qYGPDkswEGA0JXGG/JBRorksnJIjiuFjw="
         },
         "src/components/docs/layout.tsx": {
           "source": "sha256-3dq3kudp74sXmvfI76dq3OBUPgOc0DjlQhu6wGWGNmw=",
           "written": "sha256-ox+Ro7lhBEJ+RGw8gDm6uowwXDcF2dWgP6zJdWTC0/o=",
           "code": "sha256-P3eqtJaL7hFsgBOgexGrr7suDP6wYhJ9ftdlSnr/na0="
         }
-      }
+      },
+      "framework": "react",
+      "base": "kirana"
     },
     "@kirana-docs/markdown-tabs": {
       "registry": "https://docs.kirana-style.workers.dev/r/{name}.json",
-      "version": "0.3.0",
-      "framework": "react",
-      "base": "kirana",
+      "version": "0.3.1",
       "files": {
         "src/components/docs/markdown-tabs.styles.ts": {
-          "source": "sha256-tHjbZ1NGGa/wdh16XY+NXzMno887YqBxSSFSNHBzp68=",
-          "written": "sha256-3dT6LgFIwb1VfzWiwkp5nlWa4g0p6avphstDBWId6xw=",
-          "code": "sha256-Igi7HhJ9aRZPlutCXAvuHJyIcPknD7L+3Emv/8aprMY="
+          "source": "sha256-TMk3/RKKPyqAYPTmnIT9BvJN3jSZFCqKJP1uPKsIUug=",
+          "written": "sha256-XT9QmTtwlRbVO6zEy0XiJgC9qm7dGRoQuC0QFHoP6YY=",
+          "code": "sha256-4RplX8ACp9Ep1thW/4uvRNsrmTanaZWGBat56C3tjBM="
         },
         "src/components/docs/markdown-tabs.tsx": {
           "source": "sha256-JSb1mTRhXIi/hPRoBO/WbZtLmtYxGAebGTCriuQP/Wk=",
           "written": "sha256-lydspuxBL5616bcpbpmu/wMM2BEhT4t/a1Vol5iCEIQ=",
           "code": "sha256-3oiXKQ0sqE2tdO/8InItRTbmqJR/RJDdkPYRoH/Li+k="
         }
-      }
+      },
+      "framework": "react",
+      "base": "kirana"
     },
     "@kirana-docs/page": {
       "registry": "https://docs.kirana-style.workers.dev/r/{name}.json",
