@@ -103,7 +103,9 @@ What `ui build` does with each file:
   (`catalog:` and `catalog:<name>` resolved), unless the item names one; a base's own
   `bases/<framework>-<base>/package.json` comes first, so two bases can take two majors of one
   package. React, React DOM, Vue, Svelte, `solid-js`, `@solidjs/web`, `@angular/core`, `kirana-style`
-  and `@kirana-style/*` are never dependencies: every project has them;
+  and `@kirana-style/*` are never dependencies: every project has them. Name one a project may lack
+  (`@kirana-style/states`) in the item yourself: it is installed at the project's release, whatever
+  version you name;
 - `name`, `homepage`, `defaultBase` and `requires` go into the index as they are; `flattened` is
   copied as written, never read from a source;
 - every item, then the index, is checked as `ui validate` checks it. On any problem nothing is

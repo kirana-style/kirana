@@ -19,7 +19,6 @@ import {
   compiles,
   findConfigAbove,
   readJsonc,
-  installArgs,
   planInit,
   REGISTRY,
   runCommand,
@@ -87,7 +86,12 @@ import {
 } from "./project.ts"
 import type { Generator, Project } from "./project.ts"
 import { parseReference, read, RegistryError } from "./read.ts"
-import { ALLOW_NEWER, isKirana, refusesNewer } from "./release.ts"
+import {
+  ALLOW_NEWER,
+  installCommands,
+  refusesNewer,
+  releaseIn,
+} from "./release.ts"
 import {
   FRAMEWORKS,
   NAMESPACE_PATTERN,
@@ -134,7 +138,6 @@ import type {
   Item,
   SetupScale,
 } from "./types.ts"
-import { version } from "./version.ts"
 import {
   prepareWorkspace,
   tsconfigOf,
@@ -1953,12 +1956,11 @@ export async function runInit(
     write(`setup: ${line}\n`)
   for (const line of manual) write(`by hand: ${line}\n`)
   // Kirana's own packages, this one among them so that `kirana-style ui` runs in the project,
-  // recorded exactly as a template's are: at this release, unless the design system names
-  // a version of one. Other packages (Next.js's PostCSS, the design system's) as they are named. In a
+  // recorded exactly as a template's are, at one release. Other packages (Next.js's PostCSS, the design system's) as they are named. In a
   // workspace the items' packages are the package's, with the core its files import, and Kirana's
   // own setup the app's, with the fonts' packages, since the app imports their stylesheets, and the
   // icon library's, since its pages draw icons too.
-  const release = await version()
+  const release = await releaseIn([project, appProject])
   const { own: versioned, app: appPackages } = splitPackages(
     planned,
     project,
@@ -1981,16 +1983,15 @@ export async function runInit(
       ? installCommands(
           project.manager,
           release,
+          versioned,
           [...kirana.dependencies, ...unlisted(imported.own, project)],
-          development,
-          versioned
+          development
         )
       : installCommands(
           project.manager,
           release,
-          unlisted([CORE, ...imported.own], project),
-          [],
-          versioned
+          versioned,
+          unlisted([CORE, ...imported.own], project)
         )
   const appCommands =
     root === app
@@ -1998,10 +1999,9 @@ export async function runInit(
       : installCommands(
           appProject.manager,
           release,
-          [...kirana.dependencies, ...unlisted(imported.app, appProject)],
-          development,
           appPackages,
-          versioned
+          [...kirana.dependencies, ...unlisted(imported.app, appProject)],
+          development
         )
   for (const command of commands) write(`packages: ${commandLine(command)}\n`)
   for (const command of appCommands)
@@ -2073,41 +2073,3 @@ function serverOnly(
 
 /** The core a workspace package's files import (D-129). */
 const CORE = "@kirana-style/core"
-
-/**
- * The install commands: Kirana's packages at `release` unless `versions` names one (the design
- * system's), recorded exactly, then the others as named. `versioned` are the items' packages
- * installed here; `versions` defaults to them, and in a workspace's app is the package's.
- */
-function installCommands(
-  manager: PackageManager,
-  release: string,
-  dependencies: readonly string[],
-  development: readonly string[],
-  versioned: readonly string[],
-  versions: readonly string[] = versioned
-): string[][] {
-  const named = (entry: string) => entry.replace(/(?<=.)@.*$/, "")
-  const ours = (entry: string) => isKirana(named(entry))
-  const at = (name: string) =>
-    versions.find((entry) => named(entry) === name) ?? `${name}@${release}`
-  const unnamed = (names: readonly string[]) =>
-    names.filter((name) => !versioned.some((entry) => named(entry) === name))
-  const pinned = (names: readonly string[]) =>
-    unnamed(names.filter(ours)).map(at)
-  const others = (names: readonly string[]) =>
-    unnamed(names.filter((name) => !ours(name)))
-  return [
-    ...installArgs(
-      manager,
-      [...pinned(dependencies), ...versioned.filter(ours)],
-      pinned(development),
-      { exact: true }
-    ),
-    ...installArgs(
-      manager,
-      [...others(dependencies), ...versioned.filter((entry) => !ours(entry))],
-      others(development)
-    ),
-  ]
-}

@@ -289,16 +289,16 @@ describe("KRN-DX-029 kirana-style ui init", () => {
       "setup: src/main.tsx: imports @/components/ui/reset.css",
       "setup: src/main.tsx: sets <html>'s classes from htmlStyles",
       'setup: index.html: <meta name="color-scheme" content="light dark" />, the scheme before <html> has its classes',
-      "packages: npm install --save-exact @kirana-style/core@0.3.2",
+      `packages: npm install --save-exact @kirana-style/core@${release}`,
       `packages: npm install --save-exact -D kirana-style@${release} @kirana-style/vite@${release} @kirana-style/registry@${release}`,
       "format: the project's package.json lists no formatter (vite-plus, @biomejs/biome, oxfmt, prettier) and no format script: the files stay as they were written",
       "kirana-style.lock.json: 1 item(s) recorded",
       "",
     ])
-    // Kirana's packages at this release, the registry among them, recorded exactly; the
-    // design system's own version of one wins.
+    // Kirana's packages at this release, the registry among them, recorded exactly: the one the
+    // design system names, the release it was built with (0.3.2), as well.
     expect(commands).toEqual([
-      "npm install --save-exact @kirana-style/core@0.3.2",
+      `npm install --save-exact @kirana-style/core@${release}`,
       `npm install --save-exact -D kirana-style@${release} @kirana-style/vite@${release} @kirana-style/registry@${release}`,
     ])
     expect(read(cwd, "kirana.config.ts")).toBe(
@@ -1506,7 +1506,7 @@ void createInertiaApp({});
       )
       expect(config.indexOf("...kitConfig")).toBeLessThan(config.indexOf("ui:"))
       expect(commands[0]).toBe(
-        `npm install --save-exact @kirana-style/preset-scales@${release} @kirana-style/core@0.3.2`
+        `npm install --save-exact @kirana-style/preset-scales@${release} @kirana-style/core@${release}`
       )
       // Once installed, a second run finds them, and asks for nothing.
       const installed = withCore(cwd)
@@ -1890,8 +1890,9 @@ describe("ui init where the tsconfig compiles one folder, or the framework gener
       "setup: nuxt.config.ts: css lists @/components/ui/reset.css",
       "setup: app/app.vue: <Html />, which Nuxt renders <html> from",
       'setup: app/app.vue: <Html :sx="htmlStyles">',
-      "packages: npm install --save-exact @kirana-style/core@0.3.2",
-      `packages: npm install --save-exact -D kirana-style@${await version()} @kirana-style/registry@${await version()}`,
+      // At the release of the Vite plugin the project lists.
+      "packages: npm install --save-exact @kirana-style/core@0.4.0",
+      "packages: npm install --save-exact -D kirana-style@0.4.0 @kirana-style/registry@0.4.0",
       "packages: npm run postinstall",
       "format: the project's package.json lists no formatter (vite-plus, @biomejs/biome, oxfmt, prettier) and no format script: the files stay as they were written",
       "kirana-style.lock.json: 1 item(s) recorded",
@@ -2039,7 +2040,7 @@ describe("ui init where the tsconfig compiles one folder, or the framework gener
       )
     expect(await add()).toBe(0)
     expect(commands).toEqual([
-      "npm install @kirana-style/core@0.3.2",
+      `npm install --save-exact @kirana-style/core@${await version()}`,
       "npm run prepare",
     ])
     expect(text).toContain("packages: npm run prepare\n")
@@ -2048,7 +2049,9 @@ describe("ui init where the tsconfig compiles one folder, or the framework gener
     writeFileSync(path.join(cwd, "node_modules/$app/tsconfig.json"), "{}")
     commands.length = 0
     expect(await add()).toBe(0)
-    expect(commands).toEqual(["npm install @kirana-style/core@0.3.2"])
+    expect(commands).toEqual([
+      `npm install --save-exact @kirana-style/core@${await version()}`,
+    ])
     let failed = ""
     expect(
       await main(
@@ -2547,8 +2550,8 @@ describe("ui init in a workspace (D-129)", () => {
       "setup: app: src/main.tsx: imports @workspace/ui/components/reset.css",
       "setup: app: src/main.tsx: sets <html>'s classes from htmlStyles",
       'setup: app: index.html: <meta name="color-scheme" content="light dark" />, the scheme before <html> has its classes',
-      "packages: npm install --save-exact @kirana-style/core@0.3.2",
-      "packages: app: npm install --save-exact @kirana-style/core@0.3.2",
+      `packages: npm install --save-exact @kirana-style/core@${release}`,
+      `packages: app: npm install --save-exact @kirana-style/core@${release}`,
       `packages: app: npm install --save-exact -D kirana-style@${release} @kirana-style/vite@${release} @kirana-style/registry@${release}`,
       "format: neither the package's, the app's nor the workspace's package.json lists a formatter (vite-plus, @biomejs/biome, oxfmt, prettier) or a format script: the files stay as they were written",
       "kirana-style.lock.json: 1 item(s) recorded",
@@ -2556,8 +2559,8 @@ describe("ui init in a workspace (D-129)", () => {
     ])
     // The package's packages in the package, the app's in the app, at one core.
     expect(commands).toEqual([
-      "npm install --save-exact @kirana-style/core@0.3.2",
-      "npm install --save-exact @kirana-style/core@0.3.2",
+      `npm install --save-exact @kirana-style/core@${release}`,
+      `npm install --save-exact @kirana-style/core@${release}`,
       `npm install --save-exact -D kirana-style@${release} @kirana-style/vite@${release} @kirana-style/registry@${release}`,
     ])
     expect(read(ui, "kirana.config.ts")).toBe(
@@ -2703,8 +2706,8 @@ describe("ui init in a workspace (D-129)", () => {
       "packages: app: npm install @fontsource-variable/inter@^5.2.0\n"
     )
     expect(ran).toEqual([
-      ["npm install --save-exact @kirana-style/core@0.3.2", ui],
-      ["npm install --save-exact @kirana-style/core@0.3.2", app],
+      [`npm install --save-exact @kirana-style/core@${release}`, ui],
+      [`npm install --save-exact @kirana-style/core@${release}`, app],
       [
         `npm install --save-exact -D kirana-style@${release} @kirana-style/vite@${release} @kirana-style/registry@${release}`,
         app,

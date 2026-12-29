@@ -2073,7 +2073,8 @@ Decisions adopted while building M0 and M1.
   framework than it records; `init` and `ui preset` refuse a code or flag for another framework than
   the project's. Amended 2026-11-29: `init --template` knows Deno, and a failed install
   says how to go on. Amended 2026-11-29: a template's README names the installing
-  package manager's commands through placeholders.
+  package manager's commands through placeholders. Amended 2026-12-29: a package of Kirana's an item
+  names is installed at the project's release.
 - **Decision:** `@kirana-style/registry` has one bin, `kirana-style-ui`, which runs its own `main`, so
   `npx @kirana-style/registry init --template vite-react my-app` starts from an empty folder. The
   `kirana-style` CLI still runs the project's copy (D-103). `ui init` installs Kirana's packages,
@@ -2176,6 +2177,12 @@ Decisions adopted while building M0 and M1.
   option the archive does not declare is refused before anything is written. Trade-off: an option
   adds files only. One that changes a file every project has (a script in `package.json`) is another
   archive, or written by the option's own instructions.
+- **Amended (2026-12-29):** `init`, `add`, `update` and `preset` install a package of Kirana's that an
+  item names at the project's release, exactly, whatever version the item names. `init` took the
+  design system's version, and the others the item's, which is the one the registry was built with:
+  a project on another release got `@kirana-style/states` at one and its compiler at the other,
+  each with its own core. Since D-148 a registry serves projects on several releases, and it cannot
+  say theirs: a range would install the latest. An item that needs a later one says so in `kirana`.
 - **Elaborated in:** [12-tooling-and-dx](./12-tooling-and-dx.md).
 
 ### D-112 — A relation may be read where its anchor is not installed

@@ -290,16 +290,16 @@ lockfile MUST report every field the schema does not name.
 
 **KRN-DX-038** — `ui add`, `ui update`, `ui preset` and `ui init` MUST compare the `kirana` of each
 item they are about to write a file of with the project's version, before they write anything
-(D-148): their own, or the earliest a Kirana package the project lists is installed at, where that is
-earlier. Where its range starts at a later version, the command MUST name the item and that version,
-write nothing and exit 1, with `--dry-run` as without it, unless `--allow-newer`, which MUST still
-name them. It MUST then give the commands that move the project: every package of Kirana's that the
-project's `package.json` lists at an earlier version, or in a workspace its root's and any of its
-packages', installed exactly at the latest of those versions, each in its own folder and as the kind
-of dependency it is, ending in the folder they start in; the ones a catalog sets named to change by
-hand; and where none is listed at an earlier one, this package at that version. An item without
-`kirana`, one whose range names no version, and one no file of which is written MUST NOT stop a
-command.
+(D-148): the command's own, or the earliest a Kirana package the project lists is at, where that is
+earlier, as installed, else as listed where that is one version. Where its range starts at a later
+version, the command MUST name the item and that version, write nothing and exit 1, with `--dry-run`
+as without it, unless `--allow-newer`, which MUST still name them. It MUST then give the commands
+that move the project: every package of Kirana's that the project's `package.json` lists at an
+earlier version, or in a workspace its root's and any of its packages', installed exactly at the
+latest of those versions, each in its own folder and as the kind of dependency it is, ending in the
+folder they start in; the ones a catalog sets named to change by hand; and where none is listed at
+an earlier one, this package at that version. An item without `kirana`, one whose range names no
+version, and one no file of which is written MUST NOT stop a command.
 
 **KRN-DX-027** — `kirana-style ui view <item…>` MUST read each item as KRN-DX-026 does and show its
 name, version, type, title and description, its Kirana range, its registry and npm dependencies, its
@@ -388,7 +388,8 @@ first number is 2 or more, `solid1` (Solid's default) for one below; the index i
 then, once per registry, and a project whose packages do not say, an index that cannot be read or
 one whose `requires` does not name the framework, is not checked.
 The npm packages the items and their icons need and the project does not list are installed with its
-package manager, an icon library's at the range a design system among the items read names for it
+package manager, Kirana's own at the project's version (KRN-DX-038), recorded exactly, whatever
+version an item names (D-111), an icon library's at the range a design system among the items read names for it
 (`design.iconPackages`), else at its newest release, and each item is recorded in the lockfile
 (KRN-DX-025) with the hashes of every file. A font item's `import` MUST be imported once
 in the script that imports Kirana's stylesheet, after it; where a stylesheet of the project's holds it
@@ -523,7 +524,7 @@ entry's, else what its app's packages say. `init` in a project MUST refuse a bas
 another runtime than the project's as `add` does, before anything is written, naming the index's
 bases for the framework on the project's runtime. `--dry-run`
 cannot start from a template (exit 2). It then checks what it wrote, as `add` does. Kirana's packages it installs, `@kirana-style/registry` among them when the project
-lacks it, MUST be at the release's version (unless the design system names one) and recorded
+lacks it, MUST be at the project's version (KRN-DX-038), whatever version the design system names, and recorded
 exactly, with the package manager's exact flag, so the project can run `kirana-style ui` alone
 (D-111). A named import it adds joins the module's existing named import of the same module; in
 an Astro component it goes into the frontmatter, and in a Svelte or Vue component into

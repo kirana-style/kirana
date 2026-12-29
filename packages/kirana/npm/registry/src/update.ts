@@ -140,7 +140,7 @@ export async function runUpdate(
       write(isOwned(file) ? placedLine(file) : `  + ${file.relative}\n`)
   }
 
-  const commands = packageCommands(
+  const commands = await packageCommands(
     [
       ...outdated.map((status) => ({
         item: status.item,

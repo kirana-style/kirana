@@ -282,7 +282,8 @@ npx kirana-style ui add button dialog
 Each component comes with the components it needs, in order. Its files land under
 your alias for their type, `@/components/ui` for components by default, and its
 icons are drawn with your icon library. The packages it needs are installed with
-your package manager, and Kirana checks what was written before your next build.
+your package manager, Kirana's own (`@kirana-style/states`) at the release your
+project is on, and Kirana checks what was written before your next build.
 
 <!-- consistency: subset -->
 
