@@ -89,7 +89,7 @@ styles worth it (a misspelt property, condition or token is a compile error, a t
 a value you pass and delete with its component), and the output is still atomic:
 one rule per distinct declaration, shared by every element that uses it. On the
 same three applications built three ways, Kirana 0.4.12's cold
-builds are 7 % faster than Tailwind and 30 % faster than StyleX (SWC), and its
+builds are 9 % faster than Tailwind and 1.5× faster than StyleX (SWC), and its
 CSS and JavaScript, gzipped, are 5 % smaller than StyleX (SWC) and
 5 % smaller than Tailwind. Every measure, with its confidence interval, is on the
 [benchmarks page](https://kirana.style/docs/project/benchmarks.md).
