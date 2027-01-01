@@ -307,15 +307,17 @@ impl Evaluator<'_, '_, '_> {
                     Some("use an inlined token or a literal value"),
                 );
             }
-            if kirana_ir::style_end_outside_string(&text) {
-                return self.invalid(
-                    Code::InvalidCounterStyle,
-                    span,
-                    format!("{descriptor}: {}", kirana_ir::STYLE_END_REASON),
-                    Some(kirana_ir::STYLE_END_HELP),
-                );
+            match kirana_ir::value_text(&text) {
+                Ok(text) => descriptors.push((descriptor, text.into_owned())),
+                Err(refusal) => {
+                    return self.invalid(
+                        Code::InvalidCounterStyle,
+                        span,
+                        format!("{descriptor}: {}", refusal.reason),
+                        Some(refusal.help),
+                    );
+                }
             }
-            descriptors.push((descriptor, text));
         }
         if let Some(reason) = missing_symbols(&descriptors) {
             return self.invalid(Code::InvalidCounterStyle, span, reason, None);

@@ -1,5 +1,6 @@
 //! The `@kirana-style/core` API calls.
 
+use std::borrow::Cow;
 use std::sync::Arc;
 
 use kirana_cascade::{DeclarationError, RawValue, declare, is_color};
@@ -7,8 +8,8 @@ use kirana_diagnostics::Code;
 use kirana_ir::canonical::{self, Canonical};
 use kirana_ir::{
     Api, AtomValue, Condition, ConditionSet, Dep, Descriptor, Dynamic, EntryKey, Handle, Key, KeyframesDef, Method, Op,
-    Property, Recipe, Registration, RelationValue, Target, ThemeDef, TokenDef, TokenRef, TokenValue, Value,
-    collapse_whitespace, parse_simple_selectors, query_form,
+    Property, Recipe, Refusal, Registration, RelationValue, Target, ThemeDef, TokenDef, TokenRef, TokenValue, Value,
+    collapse_whitespace, parse_simple_selectors, query_form, refusal, value_text,
 };
 use oxc_ast::ast::CallExpression;
 
@@ -124,8 +125,8 @@ impl<'a> Evaluator<'_, 'a, '_> {
                 Some((Value::Str(query), _)) if !query.trim().is_empty() => {
                     let at_rule = if api == Api::Media { "@media" } else { "@supports" };
                     let key = format!("{at_rule} {query}");
-                    if kirana_ir::style_end_outside_string(&key) {
-                        return self.refused_condition(&key, span);
+                    if let Some(refusal) = refusal(&key) {
+                        return self.refused_condition(&key, refusal, span);
                     }
                     self.check_features(&key, span);
                     Value::Conditions(Arc::new(vec![if api == Api::Media {
@@ -154,12 +155,12 @@ impl<'a> Evaluator<'_, 'a, '_> {
         Value::unknown(message)
     }
 
-    /// `unknown-condition` for a `media()`, `supports()` or `container()` whose text holds `</style`
-    /// outside a string (KRN-OUT-011), as the condition key `key` it makes would be. The value is
-    /// reported, so the key it becomes is not a `dynamic-key` too.
-    fn refused_condition(&self, key: &str, span: (u32, u32)) -> Value {
-        let message = format!("{key:?}: {}", kirana_ir::STYLE_END_REASON);
-        self.report(Code::UnknownCondition, span, message, Some(kirana_ir::STYLE_END_HELP));
+    /// `unknown-condition` for a `media()`, `supports()` or `container()` whose text the stylesheet
+    /// cannot hold, as the condition key `key` it makes would be. The value is reported, so the key it
+    /// becomes is not a `dynamic-key` too.
+    fn refused_condition(&self, key: &str, refusal: Refusal, span: (u32, u32)) -> Value {
+        let message = format!("{key:?}: {}", refusal.reason);
+        self.report(Code::UnknownCondition, span, message, Some(refusal.help));
         Value::unknown(crate::helpers::REPORTED)
     }
 
@@ -181,8 +182,8 @@ impl<'a> Evaluator<'_, 'a, '_> {
         // The name is written before the query, so the two are judged as the key they make.
         let named = given.map_or_else(String::new, |name| format!("{name} "));
         let key = format!("@container {named}{query}");
-        if kirana_ir::style_end_outside_string(&format!("{named}{query}")) {
-            return self.refused_condition(&key, span);
+        if let Some(refusal) = refusal(&format!("{named}{query}")) {
+            return self.refused_condition(&key, refusal, span);
         }
         let (written, query) = kirana_ir::container_parts(query);
         let refused = |reason: String, help: &str| {
@@ -365,14 +366,14 @@ impl<'a> Evaluator<'_, 'a, '_> {
             let (Key::Str(selector), Value::Object(declarations)) = (key, style) else {
                 return self.not_evaluable(span, "each keyframe is a selector string with a style object");
             };
-            // A selector is written as authored, so it may not end the `<style>` element (KRN-OUT-011);
-            // the frame is left out, as a declaration it refuses is.
-            if kirana_ir::style_end_outside_string(selector) {
+            // A selector is written as authored, so one the stylesheet cannot hold is refused; the
+            // frame is left out, as a declaration it refuses is.
+            if let Some(refusal) = refusal(selector) {
                 self.report(
                     Code::InvalidValue,
                     self.entry_span(key, span),
-                    format!("keyframe selector {selector:?}: {}", kirana_ir::STYLE_END_REASON),
-                    Some(kirana_ir::STYLE_END_HELP),
+                    format!("keyframe selector {selector:?}: {}", refusal.reason),
+                    Some(refusal.help),
                 );
                 continue;
             }
@@ -785,7 +786,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
         at: (u32, u32),
         namespace: &str,
         path: &[String],
-        value: TokenValue,
+        mut value: TokenValue,
         variable: bool,
         runtime: bool,
         registration: Option<Registration>,
@@ -806,21 +807,22 @@ impl<'a> Evaluator<'_, 'a, '_> {
             span: at,
             when: Vec::new(),
         });
-        // A value that would end the `<style>` element is refused where it is written (KRN-OUT-011).
-        // The token stays, so a use of it is not a second error, but nothing writes the value: a use
-        // reads a custom property no rule sets, as if the declaration were left out.
-        let refused = ends_style(&value);
-        if refused {
-            self.report(
-                Code::InvalidValue,
-                at,
-                format!("token {identity}: {}", kirana_ir::STYLE_END_REASON),
-                Some(kirana_ir::STYLE_END_HELP),
-            );
+        // A value the stylesheet cannot hold is refused where it is written. The token stays, so a use
+        // of it is not a second error, but nothing writes the value: a use reads a custom property no
+        // rule sets, as if the declaration were left out. An inlined token's text may be a part of a
+        // value (one quote of a string), so what a part left open makes is judged where it is used.
+        let refused = match &mut value {
+            TokenValue::Plain(css) if !variable => {
+                refusal(css).filter(|refusal| refusal.reason == kirana_ir::STYLE_END_REASON)
+            }
+            value => normalize(value),
+        };
+        if let Some(refusal) = refused {
+            self.report(Code::InvalidValue, at, format!("token {identity}: {}", refusal.reason), Some(refusal.help));
         }
         // Modes always need a variable.
         let value = match value {
-            TokenValue::Plain(css) if !variable && !refused => {
+            TokenValue::Plain(css) if !variable && refused.is_none() => {
                 return Value::Token(Arc::new(TokenRef { css, variable: None, identity, deps: Vec::new() }));
             }
             value => value,
@@ -842,7 +844,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
             when: Vec::new(),
         });
         let unset = matches!(&definition.value, TokenValue::Plain(css) if css.is_empty());
-        if !refused {
+        if refused.is_none() {
             self.definitions.borrow_mut().tokens.push(definition);
         }
         Value::Token(Arc::new(TokenRef {
@@ -905,7 +907,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                         );
                         continue;
                     };
-                    let token_value = match (
+                    let mut token_value = match (
                         value.get("light").and_then(css_text),
                         value.get("dark").and_then(css_text),
                         css_text(value),
@@ -923,13 +925,13 @@ impl<'a> Evaluator<'_, 'a, '_> {
                             continue;
                         }
                     };
-                    // Refused as a token's own value is (KRN-OUT-011); the theme leaves the token as it is.
-                    if ends_style(&token_value) {
+                    // Refused as a token's own value is; the theme leaves the token as it is.
+                    if let Some(refusal) = normalize(&mut token_value) {
                         self.report(
                             Code::InvalidValue,
                             self.entry_span(key, span),
-                            format!("{value_of} for {}: {}", token.identity, kirana_ir::STYLE_END_REASON),
-                            Some(kirana_ir::STYLE_END_HELP),
+                            format!("{value_of} for {}: {}", token.identity, refusal.reason),
+                            Some(refusal.help),
                         );
                         continue;
                     }
@@ -1147,14 +1149,21 @@ fn css_text(value: &Value) -> Option<String> {
     }
 }
 
-/// Whether a token's value holds `</style` outside a string (KRN-OUT-011), in any of its modes.
-fn ends_style(value: &TokenValue) -> bool {
-    match value {
-        TokenValue::Plain(css) => kirana_ir::style_end_outside_string(css),
-        TokenValue::Modes { light, dark } => {
-            kirana_ir::style_end_outside_string(light) || kirana_ir::style_end_outside_string(dark)
+/// Writes a token's value in the form a property's value has (KRN-CAS-009), in each of its modes, or
+/// says why the stylesheet cannot hold it.
+fn normalize(value: &mut TokenValue) -> Option<Refusal> {
+    let texts = match value {
+        TokenValue::Plain(css) => [Some(css), None],
+        TokenValue::Modes { light, dark } => [Some(light), Some(dark)],
+    };
+    for css in texts.into_iter().flatten() {
+        match value_text(css) {
+            Ok(Cow::Borrowed(_)) => {}
+            Ok(Cow::Owned(normal)) => *css = normal,
+            Err(refusal) => return Some(refusal),
         }
     }
+    None
 }
 
 /// The attributes the handles in `value` claim (`own()`), each once.

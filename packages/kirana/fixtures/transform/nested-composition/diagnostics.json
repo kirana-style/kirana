@@ -1,0 +1,28 @@
+[
+  {
+    "code": "KRN1605",
+    "name": "dynamic-variant",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 957,
+      "end": 973
+    },
+    "message": "variant options are chosen at runtime from the recipe's table",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-variant"
+  },
+  {
+    "code": "KRN1605",
+    "name": "dynamic-variant",
+    "severity": "info",
+    "file": "input.tsx",
+    "span": {
+      "start": 1352,
+      "end": 1368
+    },
+    "message": "variant options are chosen at runtime from the recipe's table",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#dynamic-variant"
+  }
+]

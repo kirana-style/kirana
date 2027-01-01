@@ -1,0 +1,94 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@property --kvV43X {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 1px;
+}
+@layer kirana.tokens {
+  :root {
+    --kvTpAB: 0 1px 2px rgb(0 0 0 / 0.2), 0 4px 8px rgb(0 0 0 / 0.1);
+    --kvZuIm: cubic-bezier( 0.2, 0, 0, 1 );
+    --kvrHna: light-dark(oklch( 0.2 0 0 ), white);
+  }
+  @media (prefers-contrast: more) {
+    :root {
+      --kvTpAB: 0 0 0 1px black;
+    }
+  }
+  @keyframes kfP8KT {
+    from {
+      transform: rotate(0deg) scale(1);
+    }
+    to {
+      transform: rotate(360deg) scale(2);
+    }
+  }
+}
+@layer kirana.themes {
+  .kt9uC5 {
+    --kvTpAB: 0 0 0 1px white, 0 4px 8px black;
+  }
+}
+@layer kirana.atoms {
+  .k8c_1WUU {
+    outline-color: red;
+  }
+  .k8e_L7uX {
+    outline-style: solid;
+  }
+  .k8f_Jl4D {
+    outline-width: 1px;
+  }
+  .k3O_J3F7 {
+    animation-name: kfP8KT;
+  }
+  .k45_kBtV {
+    background-image: linear-gradient( to right, red, blue ), url( a.png );
+  }
+  .k4M_9PkZ {
+    box-shadow: var(--kvTpAB);
+  }
+  .k50_Zxj0 {
+    color: var(--kvrHna);
+  }
+  .k5P_fqMV {
+    display: grid;
+  }
+  .k6S_jqVa {
+    grid-template-areas: "head head" "side main";
+  }
+  .k6T_aGvU {
+    grid-template-columns: [start] minmax(0, 1fr) [end] 200px;
+  }
+  .kK0Iug_G2Au {
+    --list: a b;
+  }
+  .kaJ_pykp {
+    width: calc( 100% - 2rem );
+  }
+  .kaq_Ewtl {
+    transition-timing-function: var(--kvZuIm);
+  }
+  @supports ( display: grid ) {
+    .kaJ-y7LO_KC4J {
+      width: 60%;
+    }
+  }
+  @media (width >= 600px) and (width <= 900px) {
+    .k6W-0Ygg_eK8R {
+      height: 1px;
+    }
+    .kaJ-0Ygg_odPr {
+      width: 50%;
+    }
+  }
+  @container card (width >= 20rem) {
+    .k6W-eKXM_kbjD {
+      height: 2px;
+    }
+  }
+  .kaJ-8Uld_uerY:where(:hover, :focus-visible) {
+    width: 70%;
+  }
+}

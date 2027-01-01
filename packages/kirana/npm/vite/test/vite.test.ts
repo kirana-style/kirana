@@ -487,6 +487,76 @@ describe("KRN-INT-002 production build", () => {
     expect(readMapComment(linked.css)!.text).toBe(off.css.trimEnd())
   })
 
+  // Run, not read: a list in a list and the same list written out must give an element one set of
+  // classes, whatever the props are, under both kinds of names.
+  it.each(["dense", "hashed"] as const)(
+    "merges nested styles as the same styles in one list, with %s names",
+    async (names) => {
+      const root = app()
+      const source = `import { css, props, recipe } from "@kirana-style/core"
+const red = css({ color: "red", padding: "1px" })
+const blue = css({ color: "blue" })
+const hover = css({ color: { ":hover": "green" }, margin: "2px" })
+const space = css({ padding: "3px" })
+const given = css({ margin: "7px", color: "olive" })
+const button = recipe({
+  base: { color: "black", padding: "9px" },
+  variants: {
+    size: { sm: { padding: "4px" }, lg: { padding: "8px" } },
+    tone: { quiet: { color: "gray" }, loud: { color: "teal" } },
+  },
+  defaultVariants: { size: "sm" },
+})
+export const pairs = [true, false].flatMap((on) =>
+  (["sm", "lg"] as const).flatMap((size) =>
+    [undefined, given].flatMap((sx) => [
+      [props([[red, blue], [hover]]), props(red, blue, hover)],
+      [props([[red, on && blue], hover]), props(red, on && blue, hover)],
+      [
+        props([[red, [on && blue, [space]]], on ? [hover, space] : null, sx]),
+        props(red, on && blue, space, on && hover, on && space, sx),
+      ],
+      [
+        props([[button({ size: "lg", tone: "quiet" })], blue]),
+        props(button({ size: "lg", tone: "quiet" }), blue),
+      ],
+      [
+        props([button({ size, tone: on ? "quiet" : "loud" }), [on && space]]),
+        on
+          ? props(button({ size, tone: "quiet" }), space)
+          : props(button({ size, tone: "loud" })),
+      ],
+      [
+        props([[button({ size }), on && blue], [red, !on && [hover, space]]]),
+        props(button({ size }), on && blue, red, !on && hover, !on && space),
+      ],
+    ])
+  )
+)
+`
+      writeFileSync(path.join(root, "src/server.ts"), source)
+      const built = (await build({
+        root,
+        logLevel: "silent",
+        configFile: false,
+        plugins: [kirana({ names })],
+        ssr: { noExternal: true },
+        build: { write: false, minify: false, ssr: "src/server.ts" },
+      })) as Rolldown.RolldownOutput
+      const { code } = built.output[0]
+      const { pairs } = (await import(
+        `data:text/javascript,${encodeURIComponent(code)}`
+      )) as { pairs: { className: string }[][] }
+      const classes = ({ className }: { className: string }) =>
+        className.split(" ").sort()
+      expect(pairs).toHaveLength(48)
+      for (const [nested, flat] of pairs) {
+        expect(classes(nested!)).toEqual(classes(flat!))
+        expect(nested!.className).not.toBe("")
+      }
+    }
+  )
+
   it("compiles modules and replaces the stylesheet placeholder", async () => {
     const root = app()
     const output = (await build({

@@ -11,8 +11,7 @@ use std::sync::{Arc, OnceLock};
 use kirana_css_data::grammar::Takes;
 use kirana_css_data::{accepts_number, is_known_property, physical_counterpart};
 use kirana_ir::{
-    ConditionSet, EntryKey, Handle, Op, Property, STYLE_END_HELP, STYLE_END_REASON, Target, find_style_end,
-    number_to_css, style_end_outside_string,
+    ConditionSet, EntryKey, Handle, Op, Property, Target, find_style_end, number_to_css, opaque, value_text,
 };
 use kirana_shared::kebab_case;
 use lightningcss::properties::{Property as LProperty, PropertyId};
@@ -237,14 +236,9 @@ fn expand(
     let property = kebab_case(name);
     if property.starts_with("--") {
         let text = match raw {
-            RawValue::Str(text) => normalize_text(text),
+            RawValue::Str(text) => string_value(&property, text)?,
             RawValue::Number(number) => number_to_css(number),
         };
-        // A custom property takes almost any tokens, but not an end tag its stylesheet's page
-        // would read (KRN-OUT-011), in its value or its name.
-        if style_end_outside_string(&text) {
-            return Err(DeclarationError::InvalidValue { property, reason: style_end_reason(), nearest: None });
-        }
         if find_style_end(&property, 0).is_some() {
             let reason = "a custom property's name cannot hold `</style`, which would end the `<style>` element of \
                           a page that inlines the stylesheet"
@@ -261,7 +255,7 @@ fn expand(
         RawValue::Number(number) => {
             return Err(DeclarationError::UnitlessLength { property, number: number_to_css(number) });
         }
-        RawValue::Str(text) => normalize_text(text),
+        RawValue::Str(text) => string_value(&property, text)?,
     };
     if text.is_empty() {
         return Err(DeclarationError::InvalidValue {
@@ -408,85 +402,47 @@ fn grammar_problem(
     })
 }
 
-/// Collapses whitespace outside quoted strings and trims.
-pub fn normalize_text(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    let mut quote: Option<char> = None;
-    let mut pending_space = false;
-    for character in text.trim().chars() {
-        match quote {
-            Some(q) => {
-                out.push(character);
-                if character == q {
-                    quote = None;
-                }
-            }
-            None if character.is_whitespace() => pending_space = true,
-            None => {
-                if pending_space {
-                    out.push(' ');
-                    pending_space = false;
-                }
-                if character == '"' || character == '\'' {
-                    quote = Some(character);
-                }
-                out.push(character);
-            }
-        }
-    }
-    out
-}
-
-/// Why a value is refused for holding `</style` outside a string, with how to write it: an
-/// invalid value carries no help of its own.
-fn style_end_reason() -> String {
-    format!("{STYLE_END_REASON}; {STYLE_END_HELP}")
+/// A value written as a string, in normal form, or the error of one the stylesheet cannot hold.
+fn string_value(property: &str, text: &str) -> Result<String, DeclarationError> {
+    value_text(text).map(Cow::into_owned).map_err(|refusal| DeclarationError::InvalidValue {
+        property: property.to_owned(),
+        reason: format!("{}; {}", refusal.reason, refusal.help),
+        nearest: None,
+    })
 }
 
 /// Problems no CSS value can have: unbalanced brackets, a declaration separator outside brackets,
-/// `!important`, and an end tag that would end the `<style>` element of a page that inlines the
-/// stylesheet (KRN-OUT-011).
+/// and `!important`.
 fn structural_problem(text: &str) -> Option<String> {
     let mut stack = Vec::new();
-    let mut quote: Option<char> = None;
-    for character in text.chars() {
-        if let Some(q) = quote {
-            if character == q {
-                quote = None;
-            }
+    let mut at = 0;
+    while let Some(&byte) = text.as_bytes().get(at) {
+        if let Some(part) = opaque(text, at) {
+            at = part.end;
             continue;
         }
-        match character {
-            '"' | '\'' => quote = Some(character),
-            '(' | '[' | '{' => stack.push(character),
-            ')' | ']' | '}' => {
-                let open = match character {
-                    ')' => '(',
-                    ']' => '[',
-                    _ => '{',
+        match byte {
+            b'(' | b'[' | b'{' => stack.push(byte),
+            b')' | b']' | b'}' => {
+                let open = match byte {
+                    b')' => b'(',
+                    b']' => b'[',
+                    _ => b'{',
                 };
                 if stack.pop() != Some(open) {
-                    return Some(format!("unbalanced {character:?}"));
+                    return Some(format!("unbalanced {:?}", char::from(byte)));
                 }
             }
             // Inside brackets a semicolon belongs to the value: `if()` separates its branches with one.
-            ';' if stack.is_empty() => return Some("a value cannot contain ';'".to_owned()),
+            b';' if stack.is_empty() => return Some("a value cannot contain ';'".to_owned()),
+            b'!' if text[at..].get(..10).is_some_and(|flag| flag.eq_ignore_ascii_case("!important")) => {
+                return Some("`!important` is not supported; the precedence ladder decides order".to_owned());
+            }
             _ => {}
         }
+        at += 1;
     }
-    if quote.is_some() {
-        return Some("unterminated string".to_owned());
-    }
-    if !stack.is_empty() {
-        return Some("unclosed bracket".to_owned());
-    }
-    if text.to_ascii_lowercase().contains("!important") {
-        return Some("`!important` is not supported; the precedence ladder decides order".to_owned());
-    }
-    if style_end_outside_string(text) {
-        return Some(style_end_reason());
-    }
-    None
+    (!stack.is_empty()).then(|| "unclosed bracket".to_owned())
 }
 
 /// Whether a value is a colour (so a `{ light, dark }` token can use `light-dark()`).

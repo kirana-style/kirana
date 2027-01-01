@@ -141,4 +141,7 @@ fn layer_sizes_skip_braces_in_strings() {
     let sizes = layer_sizes(css);
     let size = |layer: &str, bytes: usize| LayerSize { layer: layer.to_owned(), bytes };
     assert_eq!(sizes, [size("order", 11), size("@property", 40), size("kirana.atoms", css.len() - 51)]);
+    // An escaped backslash before the closing quote escapes the backslash, not the quote.
+    let css = "@layer a{.a{content:\"\\\\\"}}@layer b{.b{color:red}}";
+    assert_eq!(layer_sizes(css), [size("a", 26), size("b", css.len() - 26)]);
 }

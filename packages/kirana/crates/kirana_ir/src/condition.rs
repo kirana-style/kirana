@@ -10,6 +10,8 @@ use kirana_css_data::supports::{misspelt_declaration, misspelt_function};
 use kirana_css_data::{is_pseudo_class, nearest_pseudo_class, pseudo_class_rank};
 use kirana_shared::{FxHashMap, hash_parts};
 
+use crate::{collapse_whitespace, find_outside, refusal};
+
 /// How a relation reader is placed relative to the anchor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum RelationKind {
@@ -80,11 +82,6 @@ impl fmt::Display for ConditionError {
     }
 }
 
-/// Collapses runs of whitespace to one space and trims.
-pub fn collapse_whitespace(text: &str) -> String {
-    text.split_whitespace().collect::<Vec<_>>().join(" ")
-}
-
 impl Condition {
     /// The class used by ladder step 3. A `parent()` read ranks with the pseudo-classes: it compiles
     /// to the selector on the element's parent that `:where(… > *)` writes, and replaces it (D-104).
@@ -139,8 +136,9 @@ impl Condition {
 pub fn parse_condition_key(key: &str) -> Result<Vec<Condition>, ConditionError> {
     let error = |reason: &str| ConditionError { key: key.to_owned(), reason: reason.to_owned() };
     let trimmed = key.trim();
-    if crate::style_end_outside_string(trimmed) {
-        return Err(error(crate::STYLE_END_REASON));
+    // `parse_simple_selectors` refuses a selector itself.
+    if let Some(refusal) = trimmed.starts_with('@').then(|| refusal(trimmed)).flatten() {
+        return Err(error(refusal.reason));
     }
     if let Some(query) = trimmed.strip_prefix("@media") {
         let query = query_form(query);
@@ -211,7 +209,7 @@ pub fn query_form(query: &str) -> String {
     // For each group open around the text read so far, whether it is a function's or inside one.
     let mut arguments: Vec<bool> = Vec::new();
     let mut rest = query.as_str();
-    while let Some(at) = rest.find(['(', ')']) {
+    while let Some(at) = find_outside(rest, 0, b"()") {
         out.push_str(&rest[..at]);
         let opens = rest.as_bytes()[at] == b'(';
         rest = &rest[at + 1..];
@@ -222,7 +220,7 @@ pub fn query_form(query: &str) -> String {
         }
         let argument = arguments.last() == Some(&true) || out.ends_with(is_name_character);
         out.push('(');
-        match rest.find(['(', ')']) {
+        match find_outside(rest, 0, b"()") {
             // A leaf: a group with no group inside it.
             Some(close) if rest.as_bytes()[close] == b')' => {
                 let inside = &rest[..close];
@@ -332,12 +330,10 @@ pub fn misspelt_features(key: &str) -> Vec<FeatureMiss> {
         (_, Some(query)) => (query, true),
         _ => return key.strip_prefix("@supports").map(misspelt_supports).unwrap_or_default(),
     };
-    let bytes = query.as_bytes();
     let mut misses = Vec::new();
     let mut at = 0;
-    while let Some(offset) = query[at..].find('(') {
-        let open = at + offset;
-        let Some(close) = find_closing(bytes, open, b'(', b')') else { break };
+    while let Some(open) = find_outside(query, at, b"(") {
+        let Some(close) = find_closing(query, open, b'(', b')') else { break };
         let inner = &query[open + 1..close];
         let function = query[..open].ends_with(|c: char| c.is_ascii_alphanumeric() || c == '-' || c == '_');
         if !function && inner.contains('(') {
@@ -359,12 +355,10 @@ pub fn misspelt_features(key: &str) -> Vec<FeatureMiss> {
 /// (a: b))`, `((a: b) or (c: d))`), read the same way, so `not`, `and` and `or` nest as written. A
 /// function's arguments are never looked at, and what is not one of these is left alone.
 fn misspelt_supports(condition: &str) -> Vec<FeatureMiss> {
-    let bytes = condition.as_bytes();
     let mut misses = Vec::new();
     let mut at = 0;
-    while let Some(offset) = condition[at..].find('(') {
-        let open = at + offset;
-        let Some(close) = find_closing(bytes, open, b'(', b')') else { break };
+    while let Some(open) = find_outside(condition, at, b"(") {
+        let Some(close) = find_closing(condition, open, b'(', b')') else { break };
         let inner = &condition[open + 1..close];
         let name = condition[..open].rsplit(|c: char| !is_name_character(c)).next().unwrap_or_default();
         if !name.is_empty() {
@@ -421,12 +415,12 @@ pub fn own_state(key: &str) -> Option<&str> {
 /// (`@meda` → `@media`) or pseudo-class (`:hovr` → `:hover`) nearest to a misspelt one
 /// ([`kirana_shared::nearest`]), a pseudo-class written without its colon (`hover`), or the selector
 /// without the `&` that nested CSS writes before it (`&:hover`), which only a key under a `select`
-/// target takes ([`target_condition_help`]), or `base` for a `default` key. A key refused for a
-/// `</style` outside a string is told to quote it ([`crate::STYLE_END_HELP`]).
+/// target takes ([`target_condition_help`]), or `base` for a `default` key. A key the stylesheet
+/// cannot hold is told what to write ([`refusal`]).
 pub fn condition_help(key: &str) -> Option<String> {
     let trimmed = key.trim();
-    if crate::style_end_outside_string(trimmed) {
-        return Some(crate::STYLE_END_HELP.to_owned());
+    if let Some(refusal) = refusal(trimmed) {
+        return Some(refusal.help.to_owned());
     }
     if let Some(rest) = trimmed.strip_prefix('&') {
         let rest = rest.trim();
@@ -486,8 +480,8 @@ fn meant_condition(trimmed: &str) -> Option<String> {
     })
 }
 
-/// Splits a compound selector made only of pseudo-classes and attribute selectors. One holding
-/// `</style` outside a string is refused ([`crate::style_end_outside_string`]).
+/// Splits a compound selector made only of pseudo-classes and attribute selectors. One the
+/// stylesheet cannot hold is refused ([`refusal`]).
 pub fn parse_simple_selectors(text: &str) -> Result<Vec<Condition>, String> {
     let bytes = text.as_bytes();
     let mut conditions = Vec::new();
@@ -495,13 +489,13 @@ pub fn parse_simple_selectors(text: &str) -> Result<Vec<Condition>, String> {
     if bytes.is_empty() {
         return Err("empty condition".to_owned());
     }
-    if crate::style_end_outside_string(text) {
-        return Err(crate::STYLE_END_REASON.to_owned());
+    if let Some(refusal) = refusal(text) {
+        return Err(refusal.reason.to_owned());
     }
     while index < bytes.len() {
         match bytes[index] {
             b'[' => {
-                let end = find_closing(bytes, index, b'[', b']').ok_or("unclosed attribute selector")?;
+                let end = find_closing(text, index, b'[', b']').ok_or("unclosed attribute selector")?;
                 let inner = collapse_whitespace(&text[index + 1..end]);
                 if inner.is_empty() {
                     return Err("empty attribute selector".to_owned());
@@ -525,7 +519,7 @@ pub fn parse_simple_selectors(text: &str) -> Result<Vec<Condition>, String> {
                     return Err(format!("{name} is not a pseudo-class"));
                 }
                 if bytes.get(name_end) == Some(&b'(') {
-                    let end = find_closing(bytes, name_end, b'(', b')').ok_or("unclosed parenthesis")?;
+                    let end = find_closing(text, name_end, b'(', b')').ok_or("unclosed parenthesis")?;
                     let argument = collapse_whitespace(&text[name_end + 1..end]);
                     conditions.push(Condition::Pseudo(format!("{}({argument})", name.to_ascii_lowercase())));
                     index = end + 1;
@@ -583,7 +577,7 @@ fn without_classes(compound: &str) -> Option<String> {
             open @ (b'[' | b'(') => {
                 let close = if open == b'[' { b']' } else { b')' };
                 // An unclosed one is copied whole, so `parse_simple_selectors` refuses it.
-                let end = find_closing(bytes, index, open, close).map_or(bytes.len(), |end| end + 1);
+                let end = find_closing(compound, index, open, close).map_or(bytes.len(), |end| end + 1);
                 out.push_str(&compound[index..end]);
                 index = end;
             }
@@ -607,23 +601,16 @@ fn is_identifier(name: &str) -> bool {
     after_dash.chars().next().is_some_and(|first| !first.is_ascii_digit())
 }
 
-fn find_closing(bytes: &[u8], open_index: usize, open: u8, close: u8) -> Option<usize> {
-    let mut depth = 0usize;
-    let mut quote: Option<u8> = None;
-    for (index, byte) in bytes.iter().enumerate().skip(open_index) {
-        match quote {
-            Some(q) if *byte == q => quote = None,
-            Some(_) => {}
-            None if *byte == b'"' || *byte == b'\'' => quote = Some(*byte),
-            None if *byte == open => depth += 1,
-            None if *byte == close => {
-                depth -= 1;
-                if depth == 0 {
-                    return Some(index);
-                }
-            }
-            None => {}
+/// Where the group that `open` opens at `open_index` ends.
+fn find_closing(text: &str, open_index: usize, open: u8, close: u8) -> Option<usize> {
+    let mut depth = 1usize;
+    let mut at = open_index + 1;
+    while let Some(bracket) = find_outside(text, at, &[open, close]) {
+        depth = if text.as_bytes()[bracket] == open { depth + 1 } else { depth - 1 };
+        if depth == 0 {
+            return Some(bracket);
         }
+        at = bracket + 1;
     }
     None
 }
@@ -1022,7 +1009,7 @@ fn negated(query: &str) -> Option<&str> {
 /// parentheses around a whole condition (`((a) and (b))` is `(a) and (b)`).
 fn bare(query: &str, media: bool) -> &str {
     let mut query = if media { strip_keyword(query, "all and ").unwrap_or(query) } else { query };
-    while query.starts_with('(') && find_closing(query.as_bytes(), 0, b'(', b')') == Some(query.len() - 1) {
+    while query.starts_with('(') && find_closing(query, 0, b'(', b')') == Some(query.len() - 1) {
         let inner = query[1..query.len() - 1].trim();
         if !inner.starts_with('(') {
             break;

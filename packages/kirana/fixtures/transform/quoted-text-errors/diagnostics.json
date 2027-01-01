@@ -1,0 +1,215 @@
+[
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 301,
+      "end": 311
+    },
+    "message": "token t.open: unterminated string",
+    "help": [
+      "close it on its own line; inside it, write its own quote as `\\\"` or `\\'` and a line break as `\\a `"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 327,
+      "end": 331
+    },
+    "message": "token t.mode: unterminated comment",
+    "help": [
+      "close it with `*/`"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 430,
+      "end": 445
+    },
+    "message": "theme value for t.whole: unterminated string",
+    "help": [
+      "close it on its own line; inside it, write its own quote as `\\\"` or `\\'` and a line break as `\\a `"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 476,
+      "end": 484
+    },
+    "message": "keyframe selector \"from \\\"\": unterminated string",
+    "help": [
+      "close it on its own line; inside it, write its own quote as `\\\"` or `\\'` and a line break as `\\a `"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 539,
+      "end": 573
+    },
+    "message": "\"@media (width < 40rem) /* phones\": unterminated comment",
+    "help": [
+      "close it with `*/`"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
+  },
+  {
+    "code": "KRN1210",
+    "name": "invalid-counter-style",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 596,
+      "end": 645
+    },
+    "message": "symbols: unterminated string",
+    "help": [
+      "close it on its own line; inside it, write its own quote as `\\\"` or `\\'` and a line break as `\\a `"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-counter-style"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 676,
+      "end": 693
+    },
+    "message": "content: unterminated string; close it on its own line; inside it, write its own quote as `\\\"` or `\\'` and a line break as `\\a `",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 697,
+      "end": 717
+    },
+    "message": "font-family: unterminated string; close it on its own line; inside it, write its own quote as `\\\"` or `\\'` and a line break as `\\a `",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 721,
+      "end": 739
+    },
+    "message": "width: unterminated comment; close it with `*/`",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 743,
+      "end": 775
+    },
+    "message": "background-image: unterminated `url()`; close it, and quote an address that holds a quote",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 779,
+      "end": 793
+    },
+    "message": "--open: unterminated string; close it on its own line; inside it, write its own quote as `\\\"` or `\\'` and a line break as `\\a `",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 797,
+      "end": 813
+    },
+    "message": "--slash: a backslash escapes nothing; write `\\\\` for the character itself",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 882,
+      "end": 902
+    },
+    "message": "\"[title=\\\"a]\": unterminated string",
+    "help": [
+      "close it on its own line; inside it, write its own quote as `\\\"` or `\\'` and a line break as `\\a `"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 904,
+      "end": 929
+    },
+    "message": "\"[title=\\\"a\\nb\\\"]\": unterminated string",
+    "help": [
+      "close it on its own line; inside it, write its own quote as `\\\"` or `\\'` and a line break as `\\a `"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 979,
+      "end": 991
+    },
+    "message": "\"::part(\\\"a)\": unterminated string",
+    "help": [
+      "close it on its own line; inside it, write its own quote as `\\\"` or `\\'` and a line break as `\\a `"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
+  }
+]

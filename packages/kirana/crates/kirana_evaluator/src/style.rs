@@ -567,13 +567,13 @@ impl<'a> Evaluator<'_, 'a, '_> {
                 Key::Str(name) if name.starts_with("::") => {
                     let pseudo = name.split('(').next().unwrap_or(name);
                     // A functional pseudo-element's argument (`::part(label)`) is written as authored,
-                    // so it may not end the `<style>` element (KRN-OUT-011).
-                    if kirana_ir::style_end_outside_string(name) {
+                    // so one the stylesheet cannot hold is refused.
+                    if let Some(refusal) = kirana_ir::refusal(name) {
                         self.report(
                             Code::UnknownCondition,
                             span,
-                            format!("{name:?}: {}", kirana_ir::STYLE_END_REASON),
-                            Some(kirana_ir::STYLE_END_HELP),
+                            format!("{name:?}: {}", refusal.reason),
+                            Some(refusal.help),
                         );
                     } else if !kirana_css_data::is_pseudo_element(pseudo) {
                         let help = kirana_css_data::nearest_pseudo_element(pseudo).map(kirana_shared::did_you_mean);

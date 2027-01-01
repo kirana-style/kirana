@@ -1,5 +1,5 @@
 use kirana_cascade::*;
-use kirana_ir::{AtomValue, ConditionSet, EntryKey, Handle, Op, Property, Target};
+use kirana_ir::{AtomValue, ConditionSet, EntryKey, Handle, Op, Property, Target, normalize_text};
 
 fn expand(name: &str, value: &str) -> Vec<String> {
     let expanded = declare(name, RawValue::Str(value)).unwrap();
@@ -206,7 +206,6 @@ fn rejections() {
     assert_eq!(invalid("[a}"), "unbalanced '}'");
     assert_eq!(invalid("red; color: blue"), "a value cannot contain ';'");
     assert_eq!(invalid("rgb(1 2 3); color: blue"), "a value cannot contain ';'");
-    assert_eq!(invalid("\"abc"), "unterminated string");
     assert!(invalid("red !important").contains("!important"));
     // Brackets inside strings do not count.
     assert_eq!(expand("content", "\")(\""), ["content=\")(\""]);
@@ -310,6 +309,48 @@ fn normalization_is_idempotent() {
         assert_eq!(normalize_text(&once), once);
     }
     assert_eq!(normalize_text("'x  y'  z"), "'x  y' z");
+    assert_eq!(normalize_text("red /* don't */"), "red");
+    assert_eq!(normalize_text("calc(1px/* a */+\n 2px)"), "calc(1px + 2px)");
+}
+
+/// An escaped quote is a character of its string, a comment none of the value, and the address of an
+/// unquoted `url()` no CSS: each of these is a value a browser reads.
+#[test]
+fn quoted_text_is_kept_as_written() {
+    assert_eq!(expand("content", r#""say \"hi   now""#), [r#"content="say \"hi   now""#]);
+    assert_eq!(expand("content", r"'it\'s'"), [r"content='it\'s'"]);
+    assert_eq!(expand("content", r#""a\\"  "b""#), [r#"content="a\\" "b""#]);
+    assert_eq!(expand("content", "\"!important; }\""), ["content=\"!important; }\""]);
+    assert_eq!(expand("fontFamily", r#""O\"Font",   serif"#), [r#"font-family="O\"Font", serif"#]);
+    assert_eq!(expand("--note", r#""a \"b   c"   d"#), [r#"--note="a \"b   c" d"#]);
+    assert_eq!(expand("width", "calc(1px /* don't */ + 2px)"), ["width=calc(1px + 2px)"]);
+    assert_eq!(
+        expand("backgroundImage", "url(data:image/svg+xml;utf8,[a/*b)"),
+        ["background-image=url(data:image/svg+xml;utf8,[a/*b)"]
+    );
+    assert_eq!(
+        expand("gridTemplateAreas", "\n  \"a   a\"\n  \"b   c\"\n"),
+        ["grid-template-areas=\"a   a\" \"b   c\""]
+    );
+}
+
+/// Text left open would take in the rules after its own, so it is refused in a custom property too.
+#[test]
+fn text_left_open_is_refused() {
+    let reason = |name: &str, value: &str| match declare(name, RawValue::Str(value)) {
+        Err(DeclarationError::InvalidValue { property, reason, nearest: None }) => format!("{property}: {reason}"),
+        other => panic!("{other:?}"),
+    };
+    let string = "unterminated string; close it on its own line; inside it, write its own quote as `\\\"` or `\\'` and a \
+                  line break as `\\a `";
+    assert_eq!(reason("content", "\"abc"), format!("content: {string}"));
+    assert_eq!(reason("content", "\"a\nb\""), format!("content: {string}"));
+    assert_eq!(reason("--note", "\"abc"), format!("--note: {string}"));
+    assert_eq!(
+        reason("backgroundImage", "url(it's.png)"),
+        "background-image: unterminated `url()`; close it, and quote an address that holds a quote"
+    );
+    assert_eq!(reason("--note", "a\\"), "--note: a backslash escapes nothing; write `\\\\` for the character itself");
 }
 
 #[test]
@@ -430,7 +471,7 @@ proptest::proptest! {
     #[test]
     fn normalize_never_panics_and_is_idempotent(text in "\\PC{0,40}") {
         let once = normalize_text(&text);
-        proptest::prop_assert_eq!(normalize_text(&once), once);
+        proptest::prop_assert_eq!(normalize_text(&once), once.as_ref());
     }
 }
 
