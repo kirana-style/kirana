@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.4.13](https://github.com/kirana-style/kirana/compare/v0.4.12...v0.4.13) (2027-01-01)
+
+
+### Features
+
+* ui add stops at an item built for a later kirana ([#656](https://github.com/kirana-style/kirana/issues/656)) ([3c619a4](https://github.com/kirana-style/kirana/commit/3c619a4ea71ee5ca78043da6bbbb19f17bcb8399))
+
+
+### Bug fixes
+
+* a value or condition that would end its rule is refused ([#659](https://github.com/kirana-style/kirana/issues/659)) ([2740241](https://github.com/kirana-style/kirana/commit/274024192443e61fff7bea546857c5e2e9214c25))
+* css strings, comments and line breaks are read as css reads them ([#658](https://github.com/kirana-style/kirana/issues/658)) ([f5ca672](https://github.com/kirana-style/kirana/commit/f5ca6720b6a63e4469a412f493e648c91804c5f7))
+* refuse !important in custom properties and tokens ([#660](https://github.com/kirana-style/kirana/issues/660)) ([ec6f8b3](https://github.com/kirana-style/kirana/commit/ec6f8b342812f0b918e2cddc992fab2f6f0cd81d))
+* ui add installs kirana's packages at the project's release ([#657](https://github.com/kirana-style/kirana/issues/657)) ([464dccc](https://github.com/kirana-style/kirana/commit/464dccc4b8c4be92e9b5a81d75c2ba61cfbbd485))
+
+
+### Documentation
+
+* take the benchmarks of kirana 0.4.12 from kirana-lab ([#648](https://github.com/kirana-style/kirana/issues/648)) ([68d43c0](https://github.com/kirana-style/kirana/commit/68d43c0af52c7b627e2f70dd4de64b27fdfa8a05))
+* take the benchmarks of kirana 0.4.12 from kirana-lab ([#654](https://github.com/kirana-style/kirana/issues/654)) ([2cd7861](https://github.com/kirana-style/kirana/commit/2cd7861e46871368685185eb6e6381f3ada4b29b))
+
 ## [0.4.12](https://github.com/kirana-style/kirana/compare/v0.4.11...v0.4.12) (2026-12-27)
 
 
