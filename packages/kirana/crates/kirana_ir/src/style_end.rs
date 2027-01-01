@@ -65,12 +65,15 @@ pub fn style_end_outside_string(text: &str) -> bool {
 
 /// Whether the `(` at `open` opens a `url(` whose address is not quoted: an unquoted address is one
 /// token, which may hold `\/`, where a quoted one is a string inside a function.
-fn opens_unquoted_url(bytes: &[u8], open: usize) -> bool {
-    let named_url = open >= 3 && bytes[open - 3..open].eq_ignore_ascii_case(b"url");
+#[inline]
+pub(crate) fn opens_unquoted_url(bytes: &[u8], open: usize) -> bool {
+    if open < 3 || !bytes[open - 3..open].eq_ignore_ascii_case(b"url") {
+        return false;
+    }
     let whole_name = open < 4 || !matches!(bytes[open - 4], b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'_');
     let quoted = bytes[open + 1..]
         .iter()
         .find(|byte| !byte.is_ascii_whitespace())
         .is_some_and(|byte| matches!(byte, b'"' | b'\''));
-    named_url && whole_name && !quoted
+    whole_name && !quoted
 }

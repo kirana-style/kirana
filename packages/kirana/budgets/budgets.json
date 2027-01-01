@@ -913,6 +913,18 @@
           "brotli": 460
         }
       },
+      "multi-line-values": {
+        "css": {
+          "raw": 1799,
+          "gzip": 879,
+          "brotli": 772
+        },
+        "js": {
+          "raw": 705,
+          "gzip": 403,
+          "brotli": 353
+        }
+      },
       "namespace-export-star": {
         "css": {
           "raw": 362,
@@ -923,6 +935,18 @@
           "raw": 385,
           "gzip": 239,
           "brotli": 201
+        }
+      },
+      "nested-composition": {
+        "css": {
+          "raw": 548,
+          "gzip": 246,
+          "brotli": 215
+        },
+        "js": {
+          "raw": 2358,
+          "gzip": 713,
+          "brotli": 622
         }
       },
       "number-call-folded": {
@@ -1055,6 +1079,30 @@
           "raw": 1351,
           "gzip": 580,
           "brotli": 486
+        }
+      },
+      "quoted-text": {
+        "css": {
+          "raw": 1893,
+          "gzip": 804,
+          "brotli": 706
+        },
+        "js": {
+          "raw": 744,
+          "gzip": 479,
+          "brotli": 408
+        }
+      },
+      "quoted-text-errors": {
+        "css": {
+          "raw": 351,
+          "gzip": 222,
+          "brotli": 213
+        },
+        "js": {
+          "raw": 388,
+          "gzip": 269,
+          "brotli": 221
         }
       },
       "recipe-empty-options": {

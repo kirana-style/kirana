@@ -1,0 +1,23 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.tokens {
+  :root {
+    --kvpWO0: "a";
+  }
+  @keyframes kfqKLs {
+    to {
+      opacity: 1;
+    }
+  }
+}
+@layer kirana.atoms {
+  .k3O_VygG {
+    animation-name: kfqKLs;
+  }
+  .k50_D9ur {
+    color: red;
+  }
+  .k8G_lvo9 {
+    quotes: var(--kvUxhj);
+  }
+}

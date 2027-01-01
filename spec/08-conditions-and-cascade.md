@@ -159,28 +159,36 @@ Rules:
 
 ## Value normalization
 
-**KRN-CAS-009** — Before atom identity is computed, values MUST be normalized: whitespace collapsed
-outside quoted strings, a bare number written in full with the fewest digits that read back as it (never
-with an exponent, which `<integer>` refuses: `1e21` is `1000000000000000000000`), a value that is one
-zero length (`0px`, `0rem`) written `0` where the property reads a bare `0` as that length and as
-nothing else (D-138), and token references replaced by their representation
-([07](./07-tokens-themes-presets.md#inlined-or-variable)). A longhand keeps the author's text otherwise;
-a value produced by splitting a shorthand is printed by the typed parser (`transparent` may print as
-`#0000`), and a component the shorthand does not carry is reset with `initial`, as the shorthand itself
-resets it. Colours are never converted between colour functions or
-spaces, and `calc()` is never simplified (the minified output may still write a constant `calc()` as the
-number it equals, D-044; identity is computed first). Equal normalized atoms are one rule project-wide.
+**KRN-CAS-009** — Before atom identity is computed, values MUST be normalized: whitespace, line breaks
+included, collapsed outside quoted strings, a comment read as the space it may stand for, a bare number
+written in full with the fewest digits that read back as it (never with an exponent, which `<integer>`
+refuses: `1e21` is `1000000000000000000000`), a value that is one zero length (`0px`, `0rem`) written `0`
+where the property reads a bare `0` as that length and as nothing else (D-138), and token references
+replaced by their representation ([07](./07-tokens-themes-presets.md#inlined-or-variable)). A longhand
+keeps the author's text otherwise; a value produced by splitting a shorthand is printed by the typed
+parser (`transparent` may print as `#0000`), and a component the shorthand does not carry is reset with
+`initial`, as the shorthand itself resets it. A variable token's, a theme's and a keyframe's value and a
+`counterStyle()` descriptor have the same whitespace and comments. A condition's text has its whitespace
+collapsed the same way. Colours are never converted between colour functions or spaces, and `calc()` is
+never simplified (the minified output may still write a constant `calc()` as the number it equals, D-044;
+identity is computed first). Equal normalized atoms are one rule project-wide.
 
 Values are checked for structure — empty values, unbalanced brackets, a `;` outside brackets (`if()`
-separates its branches with one), unterminated strings and `!important` are `invalid-value`. So is a
-`</style`, in any case, outside a quoted string and an unquoted `url()`: it would end the `<style>`
-element of a page that inlines the stylesheet, and the escape the stylesheet writes inside a string
-(KRN-OUT-011) would change the tokens there. A custom property, whose value is not otherwise checked,
-is held to this too, in its value and its name; a condition key, a relation's state, the text and
-name of `media()`, `supports()` and `container()`, and a functional pseudo-element's argument holding
-one are `unknown-condition`; a token's or a theme's value and a keyframe's selector `invalid-value`; a
-`select` target `unsupported-contextual-target`; and a `counterStyle()` descriptor
-`invalid-counter-style`.
+separates its branches with one) and `!important` outside a quoted string are `invalid-value`. So is text
+left open, which would take in the rules written after it: a quoted string with no closing quote on its
+line, a comment, an unquoted `url()` (or one with a quote in its address, which CSS reads as no address)
+and a `\` with nothing after it. Inside a string an escaped quote (`\"`) is a character like any other,
+and so is a bracket, a `;` or a run of spaces; every reading of a value or a condition takes a string, a
+comment, an unquoted `url()` and an escaped character whole. So is a `</style`, in any case, outside a
+quoted string and an unquoted `url()`: it would end the `<style>` element of a page that inlines the
+stylesheet, and the escape the stylesheet writes inside a string (KRN-OUT-011) would change the tokens
+there. A custom property, whose value is not otherwise checked, is held to both too, and its name to the
+second; a condition key, a relation's state, the text and name of `media()`, `supports()` and
+`container()`, and a functional pseudo-element's argument holding either are `unknown-condition`; a
+token's or a theme's value and a keyframe's selector `invalid-value`; a `select` target
+`unsupported-contextual-target`; and a `counterStyle()` descriptor `invalid-counter-style`. An inlined
+token may hold a part of a value, one quote of a string among them, so what it leaves open is judged in
+the value that uses it.
 
 **KRN-CAS-010** — A value MUST also fit its property's grammar as `mdn-data` writes it, or as its
 specification does for a property a browser has released before `mdn-data` names it (D-137)

@@ -1,0 +1,109 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.tokens {
+  :root {
+    --kvTZSU: "a \"b   c";
+    --kvDRfv: "day   1";
+    --kvUxhj: 'it\'s';
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --kvDRfv: "night   1";
+    }
+  }
+  .km-light {
+    --kvDRfv: "day   1";
+  }
+  .km-dark {
+    --kvDRfv: "night   1";
+  }
+  @keyframes kfFF2e {
+    to {
+      content: "\"   x";
+    }
+  }
+}
+@layer kirana.themes {
+  .ktvMrk {
+    --kvTZSU: "d \"e   f";
+  }
+}
+@layer kirana.contextual {
+  .k50-AIB_jWjM :where([title="a   b"]) {
+    color: gray;
+  }
+}
+@layer kirana.atoms {
+  .k3O_DY5Y {
+    animation-name: kfFF2e;
+  }
+  .k45_wft2 {
+    background-image: url(data:image/svg+xml;utf8,[a/*b);
+  }
+  .k50-3OH_UnZd::highlight("a   b") {
+    color: tan;
+  }
+  .k50_W0yl {
+    color: black;
+  }
+  .k50_D9ur {
+    color: red;
+  }
+  .k5o_zLSy {
+    content: "!important; }";
+  }
+  .k5o_ZolL {
+    content: "a   b";
+  }
+  .k5o_sYgl {
+    content: "say \"hi   now";
+  }
+  .k5o_4Fk1 {
+    content: var(--kvTZSU);
+  }
+  .k6a_TjBW {
+    font-family: "My \" Font", serif;
+  }
+  .k8G_bhRG {
+    quotes: "\"" "\"" '\'' "'";
+  }
+  .kaJ_97Ar {
+    width: calc(1px + 2px);
+  }
+  .kd8u0X_Y5PX {
+    --note: "a \"b   c" d;
+  }
+  @supports (content: "a   b") {
+    .k50-Bdrx_F2Xx {
+      color: gold;
+    }
+  }
+  @supports (content: "c   d") {
+    .k6W-8OFf_eK8R {
+      height: 1px;
+    }
+  }
+  @container style(--x: "a )   b") {
+    .k50-NIVy_QvDx {
+      color: plum;
+    }
+  }
+  .k50-5DC7_s0K3:where(:has([title="a   )"])) {
+    color: teal;
+  }
+  .k5o-KFHz_c96P:where(:hover) {
+    content: var(--kvDRfv);
+  }
+  .k50-wJZm_Qu6L:where([title="]"]) {
+    color: pink;
+  }
+  .k50-zNkA_D9ur:where([title="a   b"]) {
+    color: red;
+  }
+  .k50-hUcm_LB88:where([title="a b"]) {
+    color: blue;
+  }
+  .k50-SYNf_49ob:where([title="a\" b"]) {
+    color: green;
+  }
+}

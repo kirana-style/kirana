@@ -122,7 +122,10 @@ name of `media()`, `supports()` and `container()` and a functional pseudo-elemen
 (`unknown-condition`), a `select` target and a `counterStyle()` descriptor. Each is reported once:
 a refused token stays a token, so a use of it is no second error, but its value is never written and
 a use reads a custom property no rule sets; a theme leaves the token as it was; a keyframe's frame is
-left out; a condition a helper refused makes the value it keys report nothing more. Any other text,
+left out; a condition a helper refused makes the value it keys report nothing more. Text left open (a
+string, a comment, a `url()`, a last `\`) is refused in the same places, since it would take in the rules
+after it ([08](./08-conditions-and-cascade.md#value-normalization)), and minifying changes nothing
+inside a string, an unquoted `url()` or an escape. Any other text,
 such as `</b>` or `<!--`, is written as authored, and a stylesheet holding no `</` costs one search
 and no copy.
 

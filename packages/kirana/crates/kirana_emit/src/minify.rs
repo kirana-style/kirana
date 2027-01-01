@@ -3,6 +3,8 @@
 //! number a browser simplifies it to. It never changes a colour, a value's meaning or a name, so class
 //! names, which hash the unminified text, are unaffected.
 
+use kirana_ir::{OpaqueKind, opaque};
+
 /// What the text is, which decides the rules that apply.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
@@ -11,52 +13,50 @@ pub enum Kind {
     AtRule,
 }
 
-/// Minifies `text` of the given kind. Quoted strings and `url(…)` bodies pass through unchanged.
+/// Minifies `text` of the given kind. Strings, comments, unquoted `url()`s and escaped characters
+/// pass through unchanged.
 pub fn compact(text: &str, kind: Kind) -> String {
-    let text = if kind == Kind::AtRule { ranges(text) } else { text.to_owned() };
-    // PERF: sized for the text, as a `collect` grows from a quarter of it, a reallocation or two a call.
-    let mut chars: Vec<char> = Vec::with_capacity(text.len());
-    chars.extend(text.chars());
+    let bytes = text.as_bytes();
     let mut out = String::with_capacity(text.len());
     let mut index = 0;
-    while index < chars.len() {
-        let character = chars[index];
-        if character == '"' || character == '\'' {
-            let end = (index + 1..chars.len()).find(|at| chars[*at] == character).unwrap_or(chars.len() - 1);
-            let quoted: String = chars[index..=end].iter().collect();
-            out.push_str(&unquote(&out, &quoted, &chars, end, kind));
-            index = end + 1;
+    // Where the last opaque part ended: its last character is no CSS, so a space after it stays.
+    let mut after_part = None;
+    while index < bytes.len() {
+        if let Some(part) = opaque(text, index) {
+            let written = &text[index..part.end];
+            let value = part.kind == OpaqueKind::String && kind == Kind::Selector && out.ends_with('=');
+            out.push_str(if value && bytes.get(part.end) == Some(&b']') { unquote(written) } else { written });
+            index = part.end;
+            after_part = Some(index);
             continue;
         }
-        if out.ends_with("url(") {
-            let end = (index..chars.len()).find(|at| chars[*at] == ')').unwrap_or(chars.len());
-            out.extend(&chars[index..end]);
-            index = end;
-            continue;
-        }
-        if character == ' ' {
-            let previous = out.chars().last();
-            let next = chars.get(index + 1).copied();
-            if previous.is_some_and(|previous| tight_after(previous, kind))
-                || next.is_some_and(|next| tight_before(next, kind))
+        let last = out.as_bytes().last().copied();
+        let next = bytes.get(index + 1).copied();
+        match bytes[index] {
+            b' ' if after_part != Some(index) && last.is_some_and(|last| tight_after(last, kind))
+                || next.is_some_and(|next| tight_before(next, kind)) => {}
+            b'0' if next == Some(b'.')
+                && bytes.get(index + 2).is_some_and(u8::is_ascii_digit)
+                && !last.is_some_and(|last| last.is_ascii_alphanumeric() || matches!(last, b'.' | b'_'))
+                && kind != Kind::Selector => {}
+            b'(' if kind == Kind::AtRule
+                && let Some((feature, range)) = range(&text[index..]) =>
             {
-                index += 1;
+                out.push_str(range);
+                index += feature.len();
+                continue;
+            }
+            // Everything up to the next byte read above.
+            _ => {
+                let end = bytes[index + 1..]
+                    .iter()
+                    .position(|byte| matches!(byte, b' ' | b'0' | b'(' | b'"' | b'\'' | b'/' | b'\\'))
+                    .map_or(bytes.len(), |offset| index + 1 + offset);
+                out.push_str(&text[index..end]);
+                index = end;
                 continue;
             }
         }
-        if character == '0'
-            && chars.get(index + 1) == Some(&'.')
-            && chars.get(index + 2).is_some_and(char::is_ascii_digit)
-            && !out
-                .chars()
-                .last()
-                .is_some_and(|previous| previous.is_ascii_alphanumeric() || previous == '.' || previous == '_')
-            && kind != Kind::Selector
-        {
-            index += 1;
-            continue;
-        }
-        out.push(character);
         index += 1;
     }
     out
@@ -64,39 +64,38 @@ pub fn compact(text: &str, kind: Kind) -> String {
 
 /// Characters after which a space separates nothing. A space after `)` stays: it can separate two
 /// component values (`var(--a) var(--b)`).
-fn tight_after(character: char, kind: Kind) -> bool {
+fn tight_after(character: u8, kind: Kind) -> bool {
     match kind {
-        Kind::Value => matches!(character, ',' | '/' | '*' | '('),
-        Kind::Selector => matches!(character, ',' | '>' | '~' | '+' | '('),
-        Kind::AtRule => matches!(character, ',' | ':' | '(' | '<' | '>' | '='),
+        Kind::Value => matches!(character, b',' | b'/' | b'*' | b'('),
+        Kind::Selector => matches!(character, b',' | b'>' | b'~' | b'+' | b'('),
+        Kind::AtRule => matches!(character, b',' | b':' | b'(' | b'<' | b'>' | b'='),
     }
 }
 
 /// Characters before which a space separates nothing. A space before `(` stays: without it a name
 /// would become a function (`@container card (…)`, `and (…)`).
-fn tight_before(character: char, kind: Kind) -> bool {
+fn tight_before(character: u8, kind: Kind) -> bool {
     match kind {
-        Kind::Value => matches!(character, ',' | '/' | '*' | ')'),
-        Kind::Selector => matches!(character, ',' | '>' | '~' | '+' | ')'),
-        Kind::AtRule => matches!(character, ',' | ':' | ')' | '<' | '>' | '='),
+        Kind::Value => matches!(character, b',' | b'/' | b'*' | b')'),
+        Kind::Selector => matches!(character, b',' | b'>' | b'~' | b'+' | b')'),
+        Kind::AtRule => matches!(character, b',' | b':' | b')' | b'<' | b'>' | b'='),
     }
 }
 
-/// An attribute selector's quoted value (`[data-x="y"]`) loses its quotes when it is an identifier.
-fn unquote(out: &str, quoted: &str, chars: &[char], end: usize, kind: Kind) -> String {
-    let inner = &quoted[1..quoted.len() - 1];
-    let identifier = inner.chars().next().is_some_and(|first| first.is_ascii_alphabetic() || first == '_')
+/// An attribute selector's quoted value (`[data-x="y"]`) without its quotes, when it is an identifier.
+fn unquote(quoted: &str) -> &str {
+    let inner = quoted.get(1..quoted.len() - 1).unwrap_or_default();
+    let identifier = inner.starts_with(|first: char| first.is_ascii_alphabetic() || first == '_')
         && inner.chars().all(|character| character.is_ascii_alphanumeric() || character == '_' || character == '-');
-    if kind == Kind::Selector && identifier && out.ends_with('=') && chars.get(end + 1) == Some(&']') {
-        inner.to_owned()
-    } else {
-        quoted.to_owned()
-    }
+    if identifier { inner } else { quoted }
 }
 
-/// `(min-width: X)` and `(max-width: X)` as range syntax, which the default targets support.
-fn ranges(text: &str) -> String {
-    text.replace("(min-width:", "(width>=").replace("(max-width:", "(width<=")
+/// The feature that opens `text`, `(min-width:` or `(max-width:`, and its range syntax, which the
+/// default targets support.
+fn range(text: &str) -> Option<(&'static str, &'static str)> {
+    [("(min-width:", "(width>="), ("(max-width:", "(width<=")]
+        .into_iter()
+        .find(|(feature, _)| text.starts_with(feature))
 }
 
 /// `value` of `property` with each `calc()` at its top level that holds only numbers folded to one

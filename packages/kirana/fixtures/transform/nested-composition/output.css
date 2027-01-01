@@ -1,0 +1,40 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.atoms {
+  .k0_GvB4 {
+    padding: 1px;
+  }
+  .k0_pq3K {
+    padding: 3px;
+  }
+  .k0_zgUg {
+    padding: 4px;
+  }
+  .k0_MKOQ {
+    padding: 8px;
+  }
+  .k0_xPh0 {
+    padding: 9px;
+  }
+  .k5_8bbU {
+    margin: 2px;
+  }
+  .k50_W0yl {
+    color: black;
+  }
+  .k50_LB88 {
+    color: blue;
+  }
+  .k50_jWjM {
+    color: gray;
+  }
+  .k50_D9ur {
+    color: red;
+  }
+  .k50_s0K3 {
+    color: teal;
+  }
+  .k50-KFHz_49ob:where(:hover) {
+    color: green;
+  }
+}

@@ -105,7 +105,7 @@ export const a = css(slide)
 /// read as the frames of a keyframes rule, whose name and frames keep that order.
 #[test]
 fn a_namespace_keeps_its_order() {
-    let names = ["a", "a!", "a b", "a\"", "a\\", "a[", "a\n", "a\t", "a\u{1}", "aé", "ab", "a$", "b"];
+    let names = ["a", "a!", "a b", "a\"\"", "a\\b", "a[", "a\n", "a\t", "a\u{1}", "aé", "ab", "a$", "b"];
     let mut module = String::new();
     for (index, name) in names.iter().enumerate() {
         let quoted = serde_json::to_string(name).unwrap();
@@ -115,10 +115,10 @@ fn a_namespace_keeps_its_order() {
         &[("t.ts", &module)],
         "import * as t from \"./t\"\nexport const k = keyframes(t)\nexport const a = css({ animationName: k })\n",
     );
-    assert_named(&sheet, "@keyframes kfdoAY {");
+    assert_named(&sheet, "@keyframes kfv3fr {");
     let order: Vec<&str> =
         sheet.lines().filter_map(|line| line.trim().strip_prefix("opacity: ")?.strip_suffix(';')).collect();
-    // "a b", "a!", "a", "a$", "a[", "a\"", "a\\", "a\n", "a\t", "a\u{1}", "ab", "aé", "b".
+    // "a b", "a!", "a", "a$", "a[", "a\"\"", "a\\b", "a\n", "a\t", "a\u{1}", "ab", "aé", "b".
     assert_eq!(
         order,
         ["0.02", "0.01", "0", "0.11", "0.05", "0.03", "0.04", "0.06", "0.07", "0.08", "0.1", "0.09", "0.12"]

@@ -327,6 +327,25 @@ fn minification_keeps_meaning() {
     assert_eq!(compact("url(open", Kind::Value), "url(open");
 }
 
+/// What a string, an unquoted `url()` and an escape hold is not CSS, so no rule applies to it.
+#[test]
+fn minification_keeps_quoted_text() {
+    use kirana_emit::minify::{Kind, compact};
+    assert_eq!(compact(r#""a \"b , c\" 0.5" , 0.5px"#, Kind::Value), r#""a \"b , c\" 0.5",.5px"#);
+    assert_eq!(compact(r"'it\'s , 0.5' , a", Kind::Value), r"'it\'s , 0.5',a");
+    assert_eq!(
+        compact(r#".k:where([title="a \" > \" b"] > [title="a"])"#, Kind::Selector),
+        r#".k:where([title="a \" > \" b"]>[title=a])"#
+    );
+    assert_eq!(compact(r".a\, .b , .c", Kind::Selector), r".a\, .b,.c");
+    assert_eq!(
+        compact("@supports (content: \"(min-width: 3px) , 0.5\") and (width: 0.5px)", Kind::AtRule),
+        "@supports (content:\"(min-width: 3px) , 0.5\") and (width:.5px)"
+    );
+    assert_eq!(compact("é , é", Kind::Value), "é,é");
+    assert_eq!(compact("=\"", Kind::Selector), "=\"");
+}
+
 /// A declaration written once, for every rule that carries it.
 #[test]
 fn rules_that_repeat_a_declaration_share_it() {

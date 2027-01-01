@@ -287,23 +287,20 @@ fn declaration(atom: &crate::SiteAtom) -> String {
     out
 }
 
-/// The bytes of each top-level block of a stylesheet, by layer; strings are skipped so a brace in
-/// `content` does not end a block.
+/// The bytes of each top-level block of a stylesheet, by layer. A brace in a string ends no block.
 pub fn layer_sizes(css: &str) -> Vec<LayerSize> {
     let mut sizes: Vec<LayerSize> = Vec::new();
     let bytes = css.as_bytes();
-    let (mut start, mut depth, mut quote) = (0, 0usize, None);
-    for (index, &byte) in bytes.iter().enumerate() {
-        match (quote, byte) {
-            (Some(open), _) if byte == open && bytes[index - 1] != b'\\' => quote = None,
-            (Some(_), _) => {}
-            (None, b'"' | b'\'') => quote = Some(byte),
-            (None, b'{') => depth += 1,
-            (None, b'}') => depth = depth.saturating_sub(1),
+    let (mut start, mut depth, mut at) = (0, 0usize, 0);
+    while let Some(index) = kirana_ir::find_outside(css, at, b"{};") {
+        at = index + 1;
+        let byte = bytes[index];
+        match byte {
+            b'{' => depth += 1,
+            b'}' => depth = depth.saturating_sub(1),
             _ => {}
         }
-        let ends = quote.is_none() && ((byte == b'}' && depth == 0) || (byte == b';' && depth == 0));
-        if !ends {
+        if byte == b'{' || depth > 0 {
             continue;
         }
         let block = css[start..=index].trim();
