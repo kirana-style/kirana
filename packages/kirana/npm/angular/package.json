@@ -1,6 +1,6 @@
 {
   "name": "@kirana-style/angular",
-  "version": "0.4.12",
+  "version": "0.4.13",
   "description": "Kirana for Angular: the [sx] directive, the Analog (Vite) plugin and Angular CLI builders.",
   "keywords": [
     "kirana",
