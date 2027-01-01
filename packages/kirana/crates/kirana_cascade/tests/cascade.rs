@@ -338,8 +338,7 @@ fn quoted_text_is_kept_as_written() {
 /// its declaration or its rule.
 #[test]
 fn a_custom_property_holds_its_whole_value() {
-    for value in
-        ["{ a: b; c: d }", "red !important", "[1, {a: (1)}]", "if(print: a; else: b)", "\";}!\"", r"\;\}\!", ""]
+    for value in ["{ a: b; c: d !important }", "!x", "[1, {a: (1)}]", "if(print: a; else: b)", "\";}!\"", r"\;\}\!", ""]
     {
         assert_eq!(expand("--a", value), [format!("--a={value}")]);
     }
@@ -357,8 +356,13 @@ fn a_custom_property_holds_its_whole_value() {
         assert_eq!(reason("--a", value), refused, "{value}");
     }
     // Any other property refuses `!important`, inside brackets and with a space in it too.
+    let refused = "`!important` is not supported; the precedence ladder decides order";
     for value in ["var(--a)!important", "calc(var(--a) ! IMPORTANT)"] {
-        assert!(reason("width", value).starts_with("`!important` is not supported"), "{value}");
+        assert_eq!(reason("width", value), refused, "{value}");
+    }
+    // A custom property holds one only in a block, where it is not the property's own.
+    for value in ["red !important", "[a] ! Important", "red !/* a */important"] {
+        assert_eq!(reason("--a", value), refused, "{value}");
     }
     assert_eq!(expand("width", "var(--a, !x \"!important\")"), ["width=var(--a, !x \"!important\")"]);
 

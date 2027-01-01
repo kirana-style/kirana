@@ -409,6 +409,18 @@
           "brotli": 239
         }
       },
+      "important-custom-properties": {
+        "css": {
+          "raw": 437,
+          "gzip": 269,
+          "brotli": 233
+        },
+        "js": {
+          "raw": 411,
+          "gzip": 293,
+          "brotli": 236
+        }
+      },
       "imports-folded": {
         "css": {
           "raw": 1050,
