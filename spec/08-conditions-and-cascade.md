@@ -187,7 +187,12 @@ place the stylesheet writes it at and change the rules after it, wherever an aut
 
 Inside a string an escaped quote (`\"`) is a character like any other, and so is a bracket, a `;` or a run
 of spaces; every reading of a value or a condition takes a string, a comment, an unquoted `url()` and an
-escaped character whole. `!important` outside a string is `invalid-value` on a property with a grammar.
+escaped character whole.
+
+`!important` outside a string, with or without a space in it, is refused in every value, since the
+precedence ladder decides order: a custom property or a token that held one would win over each condition,
+mode and theme that sets it after. Inside brackets a custom property may hold it, as a part of a block
+(`--x: { a: b !important }`); a property with a grammar may not.
 
 These rules apply to every value, a custom property's included, which is not checked otherwise, to a
 token's and a theme's value and to a keyframe's selector (`invalid-value`); to a condition key, a

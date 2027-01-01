@@ -110,14 +110,15 @@ pub fn find_outside(text: &str, from: usize, wanted: &[u8]) -> Option<usize> {
 }
 
 /// The bytes [`is_plain`] stops at: those an opaque part may start with (a comment at its `*`), `<`,
-/// those that may end the place a text is written at, and those that may be whitespace to collapse.
+/// those that may end the place a text is written at, `!`, and those that may be whitespace to
+/// collapse.
 const MARKS: [bool; 256] = {
     let mut marks = [false; 256];
     let mut byte = 0;
     while byte < 256 {
         marks[byte] = matches!(
             byte as u8,
-            b' ' | b'*' | b'(' | b')' | b'"' | b'\'' | b'\\' | b'<' | b'[' | b']' | b'{' | b'}' | b';' | b'\t'
+            b' ' | b'*' | b'(' | b')' | b'"' | b'\'' | b'\\' | b'<' | b'[' | b']' | b'{' | b'}' | b';' | b'!' | b'\t'
                 ..=b'\r' | 0x80..
         );
         byte += 1;
@@ -125,8 +126,8 @@ const MARKS: [bool; 256] = {
     marks
 };
 
-/// Whether `text` is its own normal form and holds nothing to look into: no opaque part, no `<`, and
-/// no bracket but parentheses that match. Most values are.
+/// Whether `text` is its own normal form and holds nothing to look into: no opaque part, no `<`, no
+/// `!`, and no bracket but parentheses that match. Most values are.
 ///
 /// PERF: one pass and a table, for every token and every value of a project.
 fn is_plain(text: &str) -> bool {
@@ -163,7 +164,37 @@ pub fn value_text(text: &str) -> Result<Cow<'_, str>, Refusal> {
     if is_plain(text) {
         return Ok(Cow::Borrowed(text));
     }
-    refusal(text, Place::Value).map_or_else(|| Ok(normalize_text(text)), Err)
+    if let Some(refusal) = refusal(text, Place::Value) {
+        return Err(refusal);
+    }
+    let normal = normalize_text(text);
+    if holds_important(&normal, false) { Err(IMPORTANT) } else { Ok(normal) }
+}
+
+/// The refusal of an `!important`, which would win over every condition, mode and theme that comes
+/// after it.
+pub const IMPORTANT: Refusal =
+    Refusal { reason: "`!important` is not supported; the precedence ladder decides order", help: None };
+
+/// Whether a value whose brackets match holds `!important`, with or without a space in it. Inside
+/// brackets it is the declaration's own only on a property with a grammar: a custom property may hold
+/// a block of declarations.
+pub fn holds_important(value: &str, in_brackets: bool) -> bool {
+    let (mut at, mut depth) = (0, 0usize);
+    while let Some(found) = find_outside(value, at, b"!([{}])") {
+        at = found + 1;
+        match value.as_bytes()[found] {
+            b'(' | b'[' | b'{' => depth += 1,
+            b'!' => {
+                let flag = value[at..].trim_start().get(..9);
+                if (in_brackets || depth == 0) && flag.is_some_and(|flag| flag.eq_ignore_ascii_case("important")) {
+                    return true;
+                }
+            }
+            _ => depth -= 1,
+        }
+    }
+    false
 }
 
 /// Collapses runs of whitespace to one space and trims. A string, a comment and an escaped character

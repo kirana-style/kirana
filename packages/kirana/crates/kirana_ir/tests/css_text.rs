@@ -1,8 +1,8 @@
 use std::borrow::Cow;
 
 use kirana_ir::{
-    OpaqueKind, Place, STYLE_END_REASON, collapse_whitespace, condition_help, find_outside, opaque,
-    parse_condition_key, query_form, refusal, value_text, without_comments,
+    IMPORTANT, OpaqueKind, Place, STYLE_END_REASON, collapse_whitespace, condition_help, find_outside, holds_important,
+    opaque, parse_condition_key, query_form, refusal, value_text, without_comments,
 };
 
 /// The opaque part at the start of `text`: its kind, its text and whether something closes it.
@@ -116,6 +116,22 @@ fn what_ends_its_place_is_refused() {
     ] {
         assert_eq!(reason(text, Place::Value), value.map(|reason| (reason, None)), "{text}");
         assert_eq!(reason(text, Place::Prelude), prelude.map(|reason| (reason, None)), "{text}");
+    }
+}
+
+#[test]
+fn a_value_holds_important_only_in_brackets() {
+    for value in ["a !important", "a!IMPORTANT", "(a) [b] {c} ! important"] {
+        assert!(holds_important(value, false) && holds_important(value, true), "{value}");
+        assert_eq!(value_text(value), Err(IMPORTANT), "{value}");
+    }
+    for value in ["{ a: b !important }", "([ !important ])"] {
+        assert!(!holds_important(value, false) && holds_important(value, true), "{value}");
+        assert_eq!(value_text(value).unwrap(), value, "{value}");
+    }
+    for value in ["\"!important\"", "a ! b", "a !", "\\!important", "url(!important)", "<!-- a"] {
+        assert!(!holds_important(value, true), "{value}");
+        assert_eq!(value_text(value).unwrap(), value, "{value}");
     }
 }
 

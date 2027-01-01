@@ -1,0 +1,26 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.tokens {
+  :root {
+    --kvjSfA: red;
+  }
+  @keyframes kf9WXH {
+    to {
+      opacity: 1;
+    }
+  }
+}
+@layer kirana.atoms {
+  .kTaqSi_DtZJ {
+    --block: { color: red !important };
+  }
+  .k3O_MzHB {
+    animation-name: kf9WXH;
+  }
+  .kxPR8r_86dW {
+    --text: "!important";
+  }
+  .ko5Bid-KFHz_LB88:where(:hover) {
+    --ink: blue;
+  }
+}

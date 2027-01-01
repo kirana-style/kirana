@@ -84,6 +84,10 @@ included. Text that would change the rules after it is an error in every value,
 token and condition: a string, a comment or a `url()` you leave open, a bracket
 with no other, or a `;` outside brackets.
 
+`!important` is an error in every value too, a custom property and a token
+included: it would win over the conditions, modes and themes that set the same
+name, and the [precedence ladder](https://kirana.style/docs/styling/precedence.md) decides that.
+
 A page that inlines the stylesheet in a `<style>` element ends the element at the
 first `</style`, so no value may end it. Inside a quoted string or a `url()`, the
 stylesheet writes it `<\/style`, the same text to CSS; anywhere else it is an

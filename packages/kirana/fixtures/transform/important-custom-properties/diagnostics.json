@@ -1,0 +1,106 @@
+[
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 317,
+      "end": 340
+    },
+    "message": "token t.plain: `!important` is not supported; the precedence ladder decides order",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 346,
+      "end": 350
+    },
+    "message": "token t.mode: `!important` is not supported; the precedence ladder decides order",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 464,
+      "end": 489
+    },
+    "message": "`when` value for t.whole: `!important` is not supported; the precedence ladder decides order",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 536,
+      "end": 560
+    },
+    "message": "theme value for t.whole: `!important` is not supported; the precedence ladder decides order",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 638,
+      "end": 701
+    },
+    "message": "keyframe declaration --turn: \"1turn !important\" is invalid: `!important` is not supported; the precedence ladder decides order",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 743,
+      "end": 765
+    },
+    "message": "--ink: `!important` is not supported; the precedence ladder decides order",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 789,
+      "end": 810
+    },
+    "message": "--inlined: `!important` is not supported; the precedence ladder decides order",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 907,
+      "end": 930
+    },
+    "message": "color: `!important` is not supported; the precedence ladder decides order",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  }
+]

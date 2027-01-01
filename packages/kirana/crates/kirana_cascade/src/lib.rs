@@ -10,7 +10,9 @@ use std::sync::{Arc, OnceLock};
 
 use kirana_css_data::grammar::Takes;
 use kirana_css_data::{accepts_number, is_known_property, physical_counterpart};
-use kirana_ir::{ConditionSet, EntryKey, Handle, Op, Property, Target, find_outside, number_to_css, value_text};
+use kirana_ir::{
+    ConditionSet, EntryKey, Handle, IMPORTANT, Op, Property, Target, holds_important, number_to_css, value_text,
+};
 use kirana_shared::kebab_case;
 use lightningcss::properties::{Property as LProperty, PropertyId};
 use lightningcss::stylesheet::{ParserOptions, PrinterOptions};
@@ -262,9 +264,9 @@ fn expand(
             nearest: None,
         });
     }
-    if text.contains('!') && holds_important(&text) {
-        let reason = "`!important` is not supported; the precedence ladder decides order".to_owned();
-        return Err(DeclarationError::InvalidValue { property, reason, nearest: None });
+    // Outside brackets it was refused with the rest.
+    if text.contains('!') && holds_important(&text, true) {
+        return Err(DeclarationError::InvalidValue { property, reason: IMPORTANT.reason.to_owned(), nearest: None });
     }
     if let Some((reason, nearest)) = grammar_problem(&property, &text, variable_value) {
         return Err(DeclarationError::InvalidValue { property, reason, nearest });
@@ -399,19 +401,6 @@ fn grammar_problem(
         }),
         Verdict::Accepted | Verdict::Unchecked => None,
     })
-}
-
-/// Whether `text` holds `!important`, with or without a space in it, outside a string.
-fn holds_important(text: &str) -> bool {
-    let mut at = 0;
-    while let Some(mark) = find_outside(text, at, b"!") {
-        at = mark + 1;
-        let flag = text[at..].trim_start().get(..9);
-        if flag.is_some_and(|flag| flag.eq_ignore_ascii_case("important")) {
-            return true;
-        }
-    }
-    false
 }
 
 /// Whether CSS reads `name` whole as an identifier. Any other character would end the name there.
