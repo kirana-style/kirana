@@ -1,0 +1,49 @@
+@layer kirana;
+@layer kirana.tokens, kirana.themes, kirana.contextual, kirana.atoms;
+@layer kirana.tokens {
+  :root {
+    --kvXqcy: [a, (b)];
+    --kvAl9g: if(media(print): 1px; else: 2px);
+    --kvHXJt: { a: b; c: d };
+  }
+}
+@layer kirana.atoms {
+  .kTaqSi_QwXW {
+    --block: { color: red; margin: 0 !important };
+  }
+  .k6T_6ErO {
+    grid-template-columns: var(--kvXqcy);
+  }
+  .k6W_c4Cj {
+    height: var(--kvAl9g);
+  }
+  .kOsyJr_RlZ9 {
+    --empty: ;
+  }
+  .kaJ_97Ar {
+    width: calc(1px + 2px);
+  }
+  .khnUFY_drGI {
+    --escaped: a\;b\};
+  }
+  .km4LJ1_DsZz {
+    --é: var(--kvHXJt);
+  }
+  .knd2pS_DMJy {
+    --branch: if(media(print): a; else: b);
+  }
+  .kt1P4W_GwA5 {
+    --json: [1, {"a": "}"}];
+  }
+  .kwjuxP_tIfm {
+    --state\:open: 1;
+  }
+  .kxPR8r_8wiP {
+    --text: ";}!";
+  }
+  @supports (--a: { b: c; }) {
+    .k6W-jXQl_eK8R {
+      height: 1px;
+    }
+  }
+}

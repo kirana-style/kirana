@@ -184,13 +184,13 @@ fn parses_compound_selectors() {
     assert_eq!(parse(":nth-child(2n + 1)"), [Condition::Pseudo(":nth-child(2n + 1)".into())]);
     assert_eq!(parse(":is(:not(x))"), [Condition::Pseudo(":is(:not(x))".into())]);
     assert_eq!(fail(""), "empty condition");
-    assert_eq!(fail("[x"), "unclosed attribute selector");
+    assert_eq!(fail("[x"), "unclosed bracket");
     assert_eq!(fail("[ ]"), "empty attribute selector");
     assert_eq!(fail("::after"), "pseudo-elements are style keys, not conditions");
     assert_eq!(fail(":"), "missing pseudo-class name");
     assert_eq!(fail(":(x)"), "missing pseudo-class name");
     assert_eq!(fail(":bogus"), ":bogus is not a pseudo-class");
-    assert_eq!(fail(":has(x"), "unclosed parenthesis");
+    assert_eq!(fail(":has(x"), "unclosed bracket");
     assert!(fail("hover").contains("expected a pseudo-class"));
     let error = parse_condition_key("hover").unwrap_err();
     assert!(error.to_string().starts_with("\"hover\": "));

@@ -230,8 +230,8 @@ fn a_style_end_tag_outside_a_string_is_refused() {
     assert_eq!(reason("--note", "\"a\" </style"), format!("--note: {refused}"));
     assert_eq!(
         reason("--note</STYLE>", "1"),
-        "--note</STYLE>: a custom property's name cannot hold `</style`, which would end the `<style>` element of a \
-         page that inlines the stylesheet"
+        "--note</STYLE>: a custom property's name holds letters, digits, `-` and `_`; write a `\\` before any other \
+         character"
     );
     // Quoted, or in a `url()`, it is a value; other end tags and comment openers are anything's.
     assert_eq!(expand("content", "\"</style><script>x</script>\""), ["content=\"</style><script>x</script>\""]);
@@ -332,6 +332,42 @@ fn quoted_text_is_kept_as_written() {
         expand("gridTemplateAreas", "\n  \"a   a\"\n  \"b   c\"\n"),
         ["grid-template-areas=\"a   a\" \"b   c\""]
     );
+}
+
+/// A custom property takes any value CSS lets it hold, a block included, and nothing that would end
+/// its declaration or its rule.
+#[test]
+fn a_custom_property_holds_its_whole_value() {
+    for value in
+        ["{ a: b; c: d }", "red !important", "[1, {a: (1)}]", "if(print: a; else: b)", "\";}!\"", r"\;\}\!", ""]
+    {
+        assert_eq!(expand("--a", value), [format!("--a={value}")]);
+    }
+    let reason = |name: &str, value: &str| match declare(name, RawValue::Str(value)) {
+        Err(DeclarationError::InvalidValue { reason, nearest: None, .. }) => reason,
+        other => panic!("{name}: {value}: {other:?}"),
+    };
+    for (value, refused) in [
+        ("x; } b { color: blue", "a value cannot contain ';'"),
+        ("x;", "a value cannot contain ';'"),
+        ("x }", "unbalanced '}'"),
+        ("(x]", "unbalanced ']'"),
+        ("{ x", "unclosed bracket"),
+    ] {
+        assert_eq!(reason("--a", value), refused, "{value}");
+    }
+    // Any other property refuses `!important`, inside brackets and with a space in it too.
+    for value in ["var(--a)!important", "calc(var(--a) ! IMPORTANT)"] {
+        assert!(reason("width", value).starts_with("`!important` is not supported"), "{value}");
+    }
+    assert_eq!(expand("width", "var(--a, !x \"!important\")"), ["width=var(--a, !x \"!important\")"]);
+
+    for name in ["--a", "--A_1-", "--é", r"--a\:b"] {
+        assert!(declare(name, RawValue::Number(1.0)).is_ok(), "{name}");
+    }
+    for name in ["--a: x; } b { --c", "--a b", "--a}", "--a\\", "--a\\\n"] {
+        assert!(reason(name, "1").starts_with("a custom property's name holds letters"), "{name}");
+    }
 }
 
 /// Text left open would take in the rules after its own, so it is refused in a custom property too.

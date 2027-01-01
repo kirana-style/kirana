@@ -8,8 +8,8 @@ use kirana_diagnostics::Code;
 use kirana_ir::canonical::{self, Canonical};
 use kirana_ir::{
     Api, AtomValue, Condition, ConditionSet, Dep, Descriptor, Dynamic, EntryKey, Handle, Key, KeyframesDef, Method, Op,
-    Property, Recipe, Refusal, Registration, RelationValue, Target, ThemeDef, TokenDef, TokenRef, TokenValue, Value,
-    collapse_whitespace, parse_simple_selectors, query_form, refusal, value_text,
+    Place, Property, Recipe, Refusal, Registration, RelationValue, Target, ThemeDef, TokenDef, TokenRef, TokenValue,
+    Value, collapse_whitespace, parse_simple_selectors, query_form, refusal, value_text,
 };
 use oxc_ast::ast::CallExpression;
 
@@ -125,7 +125,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                 Some((Value::Str(query), _)) if !query.trim().is_empty() => {
                     let at_rule = if api == Api::Media { "@media" } else { "@supports" };
                     let key = format!("{at_rule} {query}");
-                    if let Some(refusal) = refusal(&key) {
+                    if let Some(refusal) = refusal(&key, Place::Prelude) {
                         return self.refused_condition(&key, refusal, span);
                     }
                     self.check_features(&key, span);
@@ -160,7 +160,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
     /// becomes is not a `dynamic-key` too.
     fn refused_condition(&self, key: &str, refusal: Refusal, span: (u32, u32)) -> Value {
         let message = format!("{key:?}: {}", refusal.reason);
-        self.report(Code::UnknownCondition, span, message, Some(refusal.help));
+        self.report(Code::UnknownCondition, span, message, refusal.help);
         Value::unknown(crate::helpers::REPORTED)
     }
 
@@ -182,7 +182,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
         // The name is written before the query, so the two are judged as the key they make.
         let named = given.map_or_else(String::new, |name| format!("{name} "));
         let key = format!("@container {named}{query}");
-        if let Some(refusal) = refusal(&format!("{named}{query}")) {
+        if let Some(refusal) = refusal(&format!("{named}{query}"), Place::Prelude) {
             return self.refused_condition(&key, refusal, span);
         }
         let (written, query) = kirana_ir::container_parts(query);
@@ -368,12 +368,12 @@ impl<'a> Evaluator<'_, 'a, '_> {
             };
             // A selector is written as authored, so one the stylesheet cannot hold is refused; the
             // frame is left out, as a declaration it refuses is.
-            if let Some(refusal) = refusal(selector) {
+            if let Some(refusal) = refusal(selector, Place::Prelude) {
                 self.report(
                     Code::InvalidValue,
                     self.entry_span(key, span),
                     format!("keyframe selector {selector:?}: {}", refusal.reason),
-                    Some(refusal.help),
+                    refusal.help,
                 );
                 continue;
             }
@@ -813,12 +813,12 @@ impl<'a> Evaluator<'_, 'a, '_> {
         // value (one quote of a string), so what a part left open makes is judged where it is used.
         let refused = match &mut value {
             TokenValue::Plain(css) if !variable => {
-                refusal(css).filter(|refusal| refusal.reason == kirana_ir::STYLE_END_REASON)
+                kirana_ir::style_end_outside_string(css).then_some(kirana_ir::STYLE_END)
             }
             value => normalize(value),
         };
         if let Some(refusal) = refused {
-            self.report(Code::InvalidValue, at, format!("token {identity}: {}", refusal.reason), Some(refusal.help));
+            self.report(Code::InvalidValue, at, format!("token {identity}: {}", refusal.reason), refusal.help);
         }
         // Modes always need a variable.
         let value = match value {
@@ -931,7 +931,7 @@ impl<'a> Evaluator<'_, 'a, '_> {
                             Code::InvalidValue,
                             self.entry_span(key, span),
                             format!("{value_of} for {}: {}", token.identity, refusal.reason),
-                            Some(refusal.help),
+                            refusal.help,
                         );
                         continue;
                     }

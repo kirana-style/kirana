@@ -110,31 +110,45 @@ pub fn find_outside(text: &str, from: usize, wanted: &[u8]) -> Option<usize> {
 }
 
 /// The bytes [`is_plain`] stops at: those an opaque part may start with (a comment at its `*`), `<`,
-/// and those that may be whitespace to collapse.
+/// those that may end the place a text is written at, and those that may be whitespace to collapse.
 const MARKS: [bool; 256] = {
     let mut marks = [false; 256];
     let mut byte = 0;
     while byte < 256 {
-        marks[byte] = matches!(byte as u8, b' ' | b'*' | b'(' | b'"' | b'\'' | b'\\' | b'<' | b'\t'..=b'\r' | 0x80..);
+        marks[byte] = matches!(
+            byte as u8,
+            b' ' | b'*' | b'(' | b')' | b'"' | b'\'' | b'\\' | b'<' | b'[' | b']' | b'{' | b'}' | b';' | b'\t'
+                ..=b'\r' | 0x80..
+        );
         byte += 1;
     }
     marks
 };
 
-/// Whether `text` is its own normal form and holds no opaque part and no `<`, as most values are.
+/// Whether `text` is its own normal form and holds nothing to look into: no opaque part, no `<`, and
+/// no bracket but parentheses that match. Most values are.
 ///
 /// PERF: one pass and a table, for every token and every value of a project.
 fn is_plain(text: &str) -> bool {
     let bytes = text.as_bytes();
-    bytes.iter().enumerate().all(|(at, &byte)| {
+    let mut depth = 0i32;
+    let plain = bytes.iter().enumerate().all(|(at, &byte)| {
         !MARKS[usize::from(byte)]
             || match byte {
                 b' ' => at > 0 && bytes.get(at + 1).is_some_and(|next| *next != b' '),
                 b'*' => at == 0 || bytes[at - 1] != b'/',
-                b'(' => at == 0 || !matches!(bytes[at - 1], b'l' | b'L') || !opens_unquoted_url(bytes, at),
+                b'(' => {
+                    depth += 1;
+                    at == 0 || !matches!(bytes[at - 1], b'l' | b'L') || !opens_unquoted_url(bytes, at)
+                }
+                b')' => {
+                    depth -= 1;
+                    depth >= 0
+                }
                 _ => false,
             }
-    })
+    });
+    plain && depth == 0
 }
 
 /// A value's text in normal form (KRN-CAS-009): trimmed, each run of whitespace one space and each
@@ -149,7 +163,7 @@ pub fn value_text(text: &str) -> Result<Cow<'_, str>, Refusal> {
     if is_plain(text) {
         return Ok(Cow::Borrowed(text));
     }
-    refusal(text).map_or_else(|| Ok(normalize_text(text)), Err)
+    refusal(text, Place::Value).map_or_else(|| Ok(normalize_text(text)), Err)
 }
 
 /// Collapses runs of whitespace to one space and trims. A string, a comment and an escaped character
@@ -208,25 +222,80 @@ pub fn without_comments(text: &str) -> Cow<'_, str> {
     Cow::Owned(out)
 }
 
-/// Why the stylesheet cannot hold a text as it is written, and what to write instead.
+/// Where the stylesheet writes a text, which decides what would end it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Place {
+    /// After a property's colon, where a block is a part of the value (`--x: { a: b }`).
+    Value,
+    /// Before a rule's block: a selector, a query, a keyframe's selector.
+    Prelude,
+}
+
+/// Why the stylesheet cannot hold a text as it is written, and what to write instead where the
+/// reason does not say it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Refusal {
     pub reason: &'static str,
-    pub help: &'static str,
+    pub help: Option<&'static str>,
 }
 
-/// What makes `text` reach past the place the stylesheet writes it at: a `</style` that would end
-/// the page's `<style>` element (KRN-OUT-011), or a part left open, which would take in the text
-/// after it.
-pub fn refusal(text: &str) -> Option<Refusal> {
+/// The refusal of a `</style` that would end the page's `<style>` element (KRN-OUT-011).
+pub const STYLE_END: Refusal = Refusal { reason: STYLE_END_REASON, help: Some(STYLE_END_HELP) };
+
+/// What makes `text` reach past the place the stylesheet writes it at, so that it would change the
+/// rules after it: a `</style`, a part or a bracket left open, a bracket that closes none, and
+/// outside brackets a `;` or, before a rule's own block, another.
+pub fn refusal(text: &str, place: Place) -> Option<Refusal> {
     if is_plain(text) {
         return None;
     }
     if style_end_outside_string(text) {
-        return Some(Refusal { reason: STYLE_END_REASON, help: STYLE_END_HELP });
+        return Some(STYLE_END);
     }
-    let (_, open) = parts(text).find(|(_, part)| !part.closed)?;
-    let (reason, help) = match open.kind {
+    // What closes each bracket that is open.
+    let mut closers = Vec::new();
+    let mut at = 0;
+    while let Some(&byte) = text.as_bytes().get(at) {
+        if let Some(part) = opaque(text, at) {
+            if !part.closed {
+                return Some(left_open(part.kind));
+            }
+            at = part.end;
+            continue;
+        }
+        let outside = closers.is_empty();
+        let reason = match byte {
+            b'(' => {
+                closers.push(b')');
+                None
+            }
+            b'[' => {
+                closers.push(b']');
+                None
+            }
+            b'{' if outside && place == Place::Prelude => Some("a '{' outside brackets opens a block"),
+            b'{' => {
+                closers.push(b'}');
+                None
+            }
+            b')' if closers.pop() != Some(byte) => Some("unbalanced ')'"),
+            b']' if closers.pop() != Some(byte) => Some("unbalanced ']'"),
+            b'}' if closers.pop() != Some(byte) => Some("unbalanced '}'"),
+            b';' if outside && place == Place::Prelude => Some("a ';' outside brackets ends the rule"),
+            b';' if outside => Some("a value cannot contain ';'"),
+            _ => None,
+        };
+        if let Some(reason) = reason {
+            return Some(Refusal { reason, help: None });
+        }
+        at += 1;
+    }
+    (!closers.is_empty()).then_some(Refusal { reason: "unclosed bracket", help: None })
+}
+
+/// The refusal of a part nothing closes, which would take in the text after it.
+fn left_open(kind: OpaqueKind) -> Refusal {
+    let (reason, help) = match kind {
         OpaqueKind::String => (
             "unterminated string",
             "close it on its own line; inside it, write its own quote as `\\\"` or `\\'` and a line break as `\\a `",
@@ -235,5 +304,5 @@ pub fn refusal(text: &str) -> Option<Refusal> {
         OpaqueKind::Url => ("unterminated `url()`", "close it, and quote an address that holds a quote"),
         OpaqueKind::Escape => ("a backslash escapes nothing", "write `\\\\` for the character itself"),
     };
-    Some(Refusal { reason, help })
+    Refusal { reason, help: Some(help) }
 }

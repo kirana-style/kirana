@@ -1,8 +1,8 @@
 use std::borrow::Cow;
 
 use kirana_ir::{
-    OpaqueKind, STYLE_END_REASON, collapse_whitespace, condition_help, find_outside, opaque, parse_condition_key,
-    query_form, refusal, value_text, without_comments,
+    OpaqueKind, Place, STYLE_END_REASON, collapse_whitespace, condition_help, find_outside, opaque,
+    parse_condition_key, query_form, refusal, value_text, without_comments,
 };
 
 /// The opaque part at the start of `text`: its kind, its text and whether something closes it.
@@ -97,9 +97,51 @@ fn a_comment_separates_as_a_space_does() {
     assert_eq!(without_comments("é /* é */ é"), "é   é");
 }
 
+/// What ends a value is not what ends a rule's prelude: a block is a part of the first.
+#[test]
+fn what_ends_its_place_is_refused() {
+    let reason = |text: &str, place: Place| refusal(text, place).map(|refusal| (refusal.reason, refusal.help));
+    for (text, value, prelude) in [
+        ("(a) [b] ({;!})", None, None),
+        ("\";}\" \\; /* } */ url(;})", None, None),
+        ("{ a: b; }", None, Some("a '{' outside brackets opens a block")),
+        ("a;", Some("a value cannot contain ';'"), Some("a ';' outside brackets ends the rule")),
+        ("a)", Some("unbalanced ')'"), Some("unbalanced ')'")),
+        (")(", Some("unbalanced ')'"), Some("unbalanced ')'")),
+        ("([)]", Some("unbalanced ')'"), Some("unbalanced ')'")),
+        ("[a}", Some("unbalanced '}'"), Some("unbalanced '}'")),
+        ("(a]", Some("unbalanced ']'"), Some("unbalanced ']'")),
+        ("(a", Some("unclosed bracket"), Some("unclosed bracket")),
+        ("[a", Some("unclosed bracket"), Some("unclosed bracket")),
+    ] {
+        assert_eq!(reason(text, Place::Value), value.map(|reason| (reason, None)), "{text}");
+        assert_eq!(reason(text, Place::Prelude), prelude.map(|reason| (reason, None)), "{text}");
+    }
+}
+
+/// A condition or a selector may not end the prelude it is written in, nor open its rule's block.
+#[test]
+fn a_condition_stays_in_its_prelude() {
+    for key in [
+        "@media (width > 1px) { b",
+        "@media print; b",
+        "@supports (display: grid",
+        "@container style(--a: {)",
+        "[title=a(b]",
+        ":is(.a } b)",
+        ":has([a)",
+    ] {
+        assert!(parse_condition_key(key).is_err(), "{key}");
+        assert_eq!(condition_help(key), None, "{key}");
+    }
+    for key in ["@supports (--a: {b: c;})", "@container style(--a: [(1)])", ":is([a=\"}\"], [b])"] {
+        assert!(parse_condition_key(key).is_ok(), "{key}");
+    }
+}
+
 #[test]
 fn text_left_open_is_refused() {
-    let reason = |text: &str| refusal(text).map(|refusal| refusal.reason);
+    let reason = |text: &str| refusal(text, Place::Value).map(|refusal| refusal.reason);
     assert_eq!(reason("\"a"), Some("unterminated string"));
     assert_eq!(reason("\"a\nb\""), Some("unterminated string"));
     assert_eq!(reason("a /* b"), Some("unterminated comment"));

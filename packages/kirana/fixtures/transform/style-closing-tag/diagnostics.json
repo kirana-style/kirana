@@ -34,7 +34,7 @@
       "start": 1257,
       "end": 1275
     },
-    "message": "--a</style>: a custom property's name cannot hold `</style`, which would end the `<style>` element of a page that inlines the stylesheet",
+    "message": "--a</style>: a custom property's name holds letters, digits, `-` and `_`; write a `\\` before any other character",
     "help": [],
     "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
   },
