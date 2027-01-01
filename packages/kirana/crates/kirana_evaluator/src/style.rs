@@ -568,12 +568,12 @@ impl<'a> Evaluator<'_, 'a, '_> {
                     let pseudo = name.split('(').next().unwrap_or(name);
                     // A functional pseudo-element's argument (`::part(label)`) is written as authored,
                     // so one the stylesheet cannot hold is refused.
-                    if let Some(refusal) = kirana_ir::refusal(name) {
+                    if let Some(refusal) = kirana_ir::refusal(name, kirana_ir::Place::Prelude) {
                         self.report(
                             Code::UnknownCondition,
                             span,
                             format!("{name:?}: {}", refusal.reason),
-                            Some(refusal.help),
+                            refusal.help,
                         );
                     } else if !kirana_css_data::is_pseudo_element(pseudo) {
                         let help = kirana_css_data::nearest_pseudo_element(pseudo).map(kirana_shared::did_you_mean);

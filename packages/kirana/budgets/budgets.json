@@ -205,6 +205,18 @@
           "brotli": 225
         }
       },
+      "custom-property-values": {
+        "css": {
+          "raw": 878,
+          "gzip": 493,
+          "brotli": 430
+        },
+        "js": {
+          "raw": 398,
+          "gzip": 314,
+          "brotli": 300
+        }
+      },
       "diagnostics-help": {
         "css": {
           "raw": 723,
@@ -1511,6 +1523,18 @@
           "raw": 487,
           "gzip": 281,
           "brotli": 232
+        }
+      },
+      "text-that-ends-its-rule": {
+        "css": {
+          "raw": 350,
+          "gzip": 221,
+          "brotli": 207
+        },
+        "js": {
+          "raw": 486,
+          "gzip": 303,
+          "brotli": 257
         }
       },
       "theme-empty": {

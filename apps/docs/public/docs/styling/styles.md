@@ -77,9 +77,12 @@ css({ "--note": "</style>" }) // error: invalid-value - it would end an inlined 
 
 A value, a token or a condition may run over several lines: line breaks and runs of
 spaces become one space. Text inside quotes stays as you wrote it, an escaped quote
-(`\"`) included, and a comment in a value is left out of the stylesheet. A string, a
-comment or a `url()` you leave open is an error, since it would take in the rules
-after it.
+(`\"`) included, and a comment in a value is left out of the stylesheet.
+
+A custom property takes any value CSS lets it hold, a block such as `{ a: b }`
+included. Text that would change the rules after it is an error in every value,
+token and condition: a string, a comment or a `url()` you leave open, a bracket
+with no other, or a `;` outside brackets.
 
 A page that inlines the stylesheet in a `<style>` element ends the element at the
 first `</style`, so no value may end it. Inside a quoted string or a `url()`, the

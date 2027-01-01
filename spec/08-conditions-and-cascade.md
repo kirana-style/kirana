@@ -173,22 +173,29 @@ collapsed the same way. Colours are never converted between colour functions or 
 never simplified (the minified output may still write a constant `calc()` as the number it equals, D-044;
 identity is computed first). Equal normalized atoms are one rule project-wide.
 
-Values are checked for structure — empty values, unbalanced brackets, a `;` outside brackets (`if()`
-separates its branches with one) and `!important` outside a quoted string are `invalid-value`. So is text
-left open, which would take in the rules written after it: a quoted string with no closing quote on its
-line, a comment, an unquoted `url()` (or one with a quote in its address, which CSS reads as no address)
-and a `\` with nothing after it. Inside a string an escaped quote (`\"`) is a character like any other,
-and so is a bracket, a `;` or a run of spaces; every reading of a value or a condition takes a string, a
-comment, an unquoted `url()` and an escaped character whole. So is a `</style`, in any case, outside a
-quoted string and an unquoted `url()`: it would end the `<style>` element of a page that inlines the
-stylesheet, and the escape the stylesheet writes inside a string (KRN-OUT-011) would change the tokens
-there. A custom property, whose value is not otherwise checked, is held to both too, and its name to the
-second; a condition key, a relation's state, the text and name of `media()`, `supports()` and
-`container()`, and a functional pseudo-element's argument holding either are `unknown-condition`; a
-token's or a theme's value and a keyframe's selector `invalid-value`; a `select` target
-`unsupported-contextual-target`; and a `counterStyle()` descriptor `invalid-counter-style`. An inlined
-token may hold a part of a value, one quote of a string among them, so what it leaves open is judged in
-the value that uses it.
+An empty value is `invalid-value`, but for a custom property's. So is any text that would reach past the
+place the stylesheet writes it at and change the rules after it, wherever an author's text is written:
+
+- an unbalanced bracket, and outside brackets a `;` (`if()` separates its branches with one). Before a
+  rule's block, in a condition or a selector, a `{` outside brackets too; in a value it opens a block,
+  which a custom property may hold (`--x: { a: b; }`);
+- text left open: a quoted string with no closing quote on its line, a comment, an unquoted `url()` (or
+  one with a quote in its address, which CSS reads as no address) and a `\` with nothing after it;
+- a `</style`, in any case, outside a quoted string and an unquoted `url()`: it would end the `<style>`
+  element of a page that inlines the stylesheet, and the escape the stylesheet writes inside a string
+  (KRN-OUT-011) would change the tokens there.
+
+Inside a string an escaped quote (`\"`) is a character like any other, and so is a bracket, a `;` or a run
+of spaces; every reading of a value or a condition takes a string, a comment, an unquoted `url()` and an
+escaped character whole. `!important` outside a string is `invalid-value` on a property with a grammar.
+
+These rules apply to every value, a custom property's included, which is not checked otherwise, to a
+token's and a theme's value and to a keyframe's selector (`invalid-value`); to a condition key, a
+relation's state, the text and name of `media()`, `supports()` and `container()`, and a functional
+pseudo-element's argument (`unknown-condition`); to a `select` target (`unsupported-contextual-target`);
+and to a `counterStyle()` descriptor (`invalid-counter-style`). A custom property's name is an identifier,
+with any other character escaped. An inlined token may hold a part of a value, one quote of a string or
+one bracket of two, so it is judged in the value that uses it.
 
 **KRN-CAS-010** — A value MUST also fit its property's grammar as `mdn-data` writes it, or as its
 specification does for a property a browser has released before `mdn-data` names it (D-137)

@@ -1,0 +1,303 @@
+[
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 376,
+      "end": 406
+    },
+    "message": "token t.size: a value cannot contain ';'",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 412,
+      "end": 428
+    },
+    "message": "token t.open: unclosed bracket",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 434,
+      "end": 438
+    },
+    "message": "token t.mode: unbalanced '}'",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 477,
+      "end": 482
+    },
+    "message": "token t.typed: unbalanced '}'",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 593,
+      "end": 611
+    },
+    "message": "`when` value for t.whole: unbalanced '}'",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 658,
+      "end": 671
+    },
+    "message": "theme value for t.whole: a value cannot contain ';'",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 690,
+      "end": 772
+    },
+    "message": "keyframe declaration --a: \"x }\" is invalid: unbalanced '}'",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 704,
+      "end": 716
+    },
+    "message": "keyframe selector \"from { } b\": a '{' outside brackets opens a block",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1210",
+    "name": "invalid-counter-style",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 795,
+      "end": 848
+    },
+    "message": "symbols: a value cannot contain ';'",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-counter-style"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 879,
+      "end": 910
+    },
+    "message": "--end: a value cannot contain ';'",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 914,
+      "end": 930
+    },
+    "message": "--brace: unbalanced '}'",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 934,
+      "end": 948
+    },
+    "message": "--open: unclosed bracket",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 952,
+      "end": 968
+    },
+    "message": "--mixed: unbalanced ']'",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1202",
+    "name": "invalid-value",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 972,
+      "end": 999
+    },
+    "message": "--name: x; } b { --c: a custom property's name holds letters, digits, `-` and `_`; write a `\\` before any other character",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#invalid-value"
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1075,
+      "end": 1109
+    },
+    "message": "\"@media (width > 1px) { b\": a '{' outside brackets opens a block",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1115,
+      "end": 1150
+    },
+    "message": "\"@supports (display: grid\": unclosed bracket",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1156,
+      "end": 1177
+    },
+    "message": "\"[title=a(b]\": unbalanced ']'",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1183,
+      "end": 1204
+    },
+    "message": "\":is(.a } b)\": unbalanced '}'",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1245,
+      "end": 1262
+    },
+    "message": "\"@media print; b\": a ';' outside brackets ends the rule",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1277,
+      "end": 1305
+    },
+    "message": "\"@supports (display: grid))\": unbalanced ')'",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1320,
+      "end": 1348
+    },
+    "message": "\"@container (width > 1px) {\": a '{' outside brackets opens a block",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
+  },
+  {
+    "code": "KRN1301",
+    "name": "unknown-condition",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1365,
+      "end": 1380
+    },
+    "message": "\"::part(a) } b\": unbalanced '}'",
+    "help": [],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unknown-condition"
+  },
+  {
+    "code": "KRN1303",
+    "name": "unsupported-contextual-target",
+    "severity": "error",
+    "file": "input.tsx",
+    "span": {
+      "start": 1432,
+      "end": 1459
+    },
+    "message": "a contextual target is one compound selector: an element name, classes, attribute selectors and pseudo-classes, with no combinator or pseudo-element",
+    "help": [
+      "for example select.descendant('svg'), select.descendant('.ts-chart__grid') or select.child('[data-slot=\"icon\"]:hover'); a pseudo-element is a key inside the target's style"
+    ],
+    "href": "https://kirana.style/docs/tooling/diagnostics#unsupported-contextual-target"
+  }
+]

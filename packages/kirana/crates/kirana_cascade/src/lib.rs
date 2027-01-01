@@ -10,9 +10,7 @@ use std::sync::{Arc, OnceLock};
 
 use kirana_css_data::grammar::Takes;
 use kirana_css_data::{accepts_number, is_known_property, physical_counterpart};
-use kirana_ir::{
-    ConditionSet, EntryKey, Handle, Op, Property, Target, find_style_end, number_to_css, opaque, value_text,
-};
+use kirana_ir::{ConditionSet, EntryKey, Handle, Op, Property, Target, find_outside, number_to_css, value_text};
 use kirana_shared::kebab_case;
 use lightningcss::properties::{Property as LProperty, PropertyId};
 use lightningcss::stylesheet::{ParserOptions, PrinterOptions};
@@ -239,9 +237,9 @@ fn expand(
             RawValue::Str(text) => string_value(&property, text)?,
             RawValue::Number(number) => number_to_css(number),
         };
-        if find_style_end(&property, 0).is_some() {
-            let reason = "a custom property's name cannot hold `</style`, which would end the `<style>` element of \
-                          a page that inlines the stylesheet"
+        if !is_name(&property) {
+            let reason = "a custom property's name holds letters, digits, `-` and `_`; write a `\\` before any other \
+                          character"
                 .to_owned();
             return Err(DeclarationError::InvalidValue { property, reason, nearest: None });
         }
@@ -264,7 +262,8 @@ fn expand(
             nearest: None,
         });
     }
-    if let Some(reason) = structural_problem(&text) {
+    if text.contains('!') && holds_important(&text) {
+        let reason = "`!important` is not supported; the precedence ladder decides order".to_owned();
         return Err(DeclarationError::InvalidValue { property, reason, nearest: None });
     }
     if let Some((reason, nearest)) = grammar_problem(&property, &text, variable_value) {
@@ -402,47 +401,39 @@ fn grammar_problem(
     })
 }
 
+/// Whether `text` holds `!important`, with or without a space in it, outside a string.
+fn holds_important(text: &str) -> bool {
+    let mut at = 0;
+    while let Some(mark) = find_outside(text, at, b"!") {
+        at = mark + 1;
+        let flag = text[at..].trim_start().get(..9);
+        if flag.is_some_and(|flag| flag.eq_ignore_ascii_case("important")) {
+            return true;
+        }
+    }
+    false
+}
+
+/// Whether CSS reads `name` whole as an identifier. Any other character would end the name there.
+fn is_name(name: &str) -> bool {
+    let mut characters = name.chars();
+    while let Some(character) = characters.next() {
+        let escaped =
+            character == '\\' && characters.next().is_some_and(|escaped| !matches!(escaped, '\n' | '\r' | '\x0c'));
+        if !(escaped || character.is_ascii_alphanumeric() || matches!(character, '-' | '_') || !character.is_ascii()) {
+            return false;
+        }
+    }
+    true
+}
+
 /// A value written as a string, in normal form, or the error of one the stylesheet cannot hold.
 fn string_value(property: &str, text: &str) -> Result<String, DeclarationError> {
     value_text(text).map(Cow::into_owned).map_err(|refusal| DeclarationError::InvalidValue {
         property: property.to_owned(),
-        reason: format!("{}; {}", refusal.reason, refusal.help),
+        reason: refusal.help.map_or_else(|| refusal.reason.to_owned(), |help| format!("{}; {help}", refusal.reason)),
         nearest: None,
     })
-}
-
-/// Problems no CSS value can have: unbalanced brackets, a declaration separator outside brackets,
-/// and `!important`.
-fn structural_problem(text: &str) -> Option<String> {
-    let mut stack = Vec::new();
-    let mut at = 0;
-    while let Some(&byte) = text.as_bytes().get(at) {
-        if let Some(part) = opaque(text, at) {
-            at = part.end;
-            continue;
-        }
-        match byte {
-            b'(' | b'[' | b'{' => stack.push(byte),
-            b')' | b']' | b'}' => {
-                let open = match byte {
-                    b')' => b'(',
-                    b']' => b'[',
-                    _ => b'{',
-                };
-                if stack.pop() != Some(open) {
-                    return Some(format!("unbalanced {:?}", char::from(byte)));
-                }
-            }
-            // Inside brackets a semicolon belongs to the value: `if()` separates its branches with one.
-            b';' if stack.is_empty() => return Some("a value cannot contain ';'".to_owned()),
-            b'!' if text[at..].get(..10).is_some_and(|flag| flag.eq_ignore_ascii_case("!important")) => {
-                return Some("`!important` is not supported; the precedence ladder decides order".to_owned());
-            }
-            _ => {}
-        }
-        at += 1;
-    }
-    (!stack.is_empty()).then(|| "unclosed bracket".to_owned())
 }
 
 /// Whether a value is a colour (so a `{ light, dark }` token can use `light-dark()`).

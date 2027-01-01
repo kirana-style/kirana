@@ -10,7 +10,7 @@ use kirana_css_data::supports::{misspelt_declaration, misspelt_function};
 use kirana_css_data::{is_pseudo_class, nearest_pseudo_class, pseudo_class_rank};
 use kirana_shared::{FxHashMap, hash_parts};
 
-use crate::{collapse_whitespace, find_outside, refusal};
+use crate::{Place, collapse_whitespace, find_outside, refusal};
 
 /// How a relation reader is placed relative to the anchor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -137,7 +137,7 @@ pub fn parse_condition_key(key: &str) -> Result<Vec<Condition>, ConditionError> 
     let error = |reason: &str| ConditionError { key: key.to_owned(), reason: reason.to_owned() };
     let trimmed = key.trim();
     // `parse_simple_selectors` refuses a selector itself.
-    if let Some(refusal) = trimmed.starts_with('@').then(|| refusal(trimmed)).flatten() {
+    if let Some(refusal) = trimmed.starts_with('@').then(|| refusal(trimmed, Place::Prelude)).flatten() {
         return Err(error(refusal.reason));
     }
     if let Some(query) = trimmed.strip_prefix("@media") {
@@ -419,8 +419,8 @@ pub fn own_state(key: &str) -> Option<&str> {
 /// cannot hold is told what to write ([`refusal`]).
 pub fn condition_help(key: &str) -> Option<String> {
     let trimmed = key.trim();
-    if let Some(refusal) = refusal(trimmed) {
-        return Some(refusal.help.to_owned());
+    if let Some(refusal) = refusal(trimmed, Place::Prelude) {
+        return refusal.help.map(str::to_owned);
     }
     if let Some(rest) = trimmed.strip_prefix('&') {
         let rest = rest.trim();
@@ -489,13 +489,13 @@ pub fn parse_simple_selectors(text: &str) -> Result<Vec<Condition>, String> {
     if bytes.is_empty() {
         return Err("empty condition".to_owned());
     }
-    if let Some(refusal) = refusal(text) {
+    if let Some(refusal) = refusal(text, Place::Prelude) {
         return Err(refusal.reason.to_owned());
     }
     while index < bytes.len() {
         match bytes[index] {
             b'[' => {
-                let end = find_closing(text, index, b'[', b']').ok_or("unclosed attribute selector")?;
+                let end = find_closing(text, index, b'[', b']').expect("the brackets match");
                 let inner = collapse_whitespace(&text[index + 1..end]);
                 if inner.is_empty() {
                     return Err("empty attribute selector".to_owned());
@@ -519,7 +519,7 @@ pub fn parse_simple_selectors(text: &str) -> Result<Vec<Condition>, String> {
                     return Err(format!("{name} is not a pseudo-class"));
                 }
                 if bytes.get(name_end) == Some(&b'(') {
-                    let end = find_closing(text, name_end, b'(', b')').ok_or("unclosed parenthesis")?;
+                    let end = find_closing(text, name_end, b'(', b')').expect("the brackets match");
                     let argument = collapse_whitespace(&text[name_end + 1..end]);
                     conditions.push(Condition::Pseudo(format!("{}({argument})", name.to_ascii_lowercase())));
                     index = end + 1;

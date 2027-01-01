@@ -314,7 +314,7 @@ impl Evaluator<'_, '_, '_> {
                         Code::InvalidCounterStyle,
                         span,
                         format!("{descriptor}: {}", refusal.reason),
-                        Some(refusal.help),
+                        refusal.help,
                     );
                 }
             }
